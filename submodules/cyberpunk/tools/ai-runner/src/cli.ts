@@ -4,7 +4,6 @@ import {
   attackRivalOnlyStrategy,
   createMonteCarloStrategy,
   firstLegalStrategy,
-  getSafeAutomatedActionStrategyOption,
   greedyStrategy,
   randomStrategy,
   runAutoMatch,
@@ -40,6 +39,11 @@ import {
 } from "./deck-round-robin.ts";
 import { buildRecording, loadRecording, replayRecording, saveRecording } from "./replay.ts";
 import { bindStrategyToDeck } from "./bind-deck-strategy.ts";
+import {
+  LEARN_MODE_BANNER,
+  assertFairStrategies,
+  fairStrategyList,
+} from "./fair-play.ts";
 import { trainGreedy } from "./train.ts";
 import { playCoachMatch, writeCoachDump } from "./coach-play.ts";
 import { runSelfImproveBatch } from "./self-improve-batch.ts";
@@ -47,7 +51,8 @@ import { recordKeep } from "./self-improve-journal.ts";
 
 const SAVEABLE_STRATEGIES: Record<string, AIStrategy> = {
   "expert-oracle": expertOracleStrategy,
-  default: getSafeAutomatedActionStrategyOption().strategy,
+  // CardQuest: "default" is the fair greedy bot, not upstream's oracle (see fair-play.ts).
+  default: greedyStrategy,
   "attack-rival-only": attackRivalOnlyStrategy,
   "first-legal": firstLegalStrategy,
   random: randomStrategy,
@@ -119,6 +124,8 @@ interface ParsedArgs {
   keep?: "keep" | "reject";
   /** Print engine move logs and game events for every match in a batch. */
   printGameLog: boolean;
+  /** CardQuest learn mode: allow hidden-information bots; output is stamped. */
+  learn: boolean;
 }
 
 function parsePositiveInt(flag: string, raw: string | undefined): number {
@@ -155,6 +162,7 @@ function parseArgs(argv: string[]): ParsedArgs {
   let workers = 1;
   let seedsPerSeat = 8;
   let printGameLog = false;
+  let learn = false;
   let strategy: string | undefined;
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i]!;
@@ -195,6 +203,9 @@ function parseArgs(argv: string[]): ParsedArgs {
         break;
       case "--print-game-log":
         printGameLog = true;
+        break;
+      case "--learn":
+        learn = true;
         break;
       case "--real-cards":
         realCards = true;
@@ -355,6 +366,7 @@ function parseArgs(argv: string[]): ParsedArgs {
     output: args.output,
     opponent: args.opponent,
     keep: args.keep,
+    learn,
   };
 }
 
@@ -385,7 +397,7 @@ Modes:
   --tournament          Round-robin every strategy against every other
   --deck-round-robin    Round-robin every deck in a deck pool against every
                         other with one shared strategy (default pool:
-                        authored-botlab; default strategy: default/tactical).
+                        authored-botlab; default strategy: greedy).
                         Seat-balanced: each pairing plays --seeds-per-seat
                         games in each seat. --workers parallelizes pairings.
   replay <path>         Replay a saved recording, asserting per-step
@@ -446,6 +458,10 @@ Common options:
   --save-log <path>     Save the first match as a replayable recording
                         (single-matchup mode only). Replay later via
                         \`ai-runner replay <path>\`.
+  --learn               Learn mode: allow bots that see hidden information
+                        (expert-oracle, monte-carlo*, mcts*). Prints a banner
+                        and stamps JSON reports learnMode=true. Never use
+                        learn-mode results for deck rankings.
   -h, --help            Show this help
 
 Single-matchup options:
@@ -453,7 +469,8 @@ Single-matchup options:
   --strategy-b <name>   Strategy for player 2 (default: random)
 
 Tournament options:
-  --strategies <list>   Comma-separated subset (default: every built-in)
+  --strategies <list>   Comma-separated subset (default: every fair built-in;
+                        add --learn to include hidden-information bots)
                         e.g. --strategies greedy,random
 
 Training options:
@@ -583,6 +600,18 @@ function printVerboseLog(summary: BatchSummary): void {
 
 async function main() {
   const parsed = parseArgs(process.argv.slice(2));
+  learnMode = parsed.learn;
+  assertFairStrategies(
+    [
+      parsed.strategyA,
+      parsed.strategyB,
+      parsed.strategy,
+      parsed.opponent,
+      ...(parsed.strategies ?? []),
+    ],
+    parsed.learn,
+  );
+  if (parsed.learn) console.log(LEARN_MODE_BANNER);
 
   if (parsed.mode === "replay") {
     if (!parsed.replayPath) throw new Error("replay mode requires a recording path");
@@ -724,7 +753,7 @@ async function main() {
   }
 
   if (parsed.mode === "tournament") {
-    const strategies = parsed.strategies ?? listStrategies();
+    const strategies = parsed.strategies ?? fairStrategyList(listStrategies(), parsed.learn);
     const summary = runTournament({
       strategies,
       matches: parsed.matches,
@@ -1001,9 +1030,16 @@ function writeTournamentReport(path: string, summary: TournamentSummary): void {
   });
 }
 
+/** Set from --learn in main(); stamps every JSON report this process writes. */
+let learnMode = false;
+
 function writeJson(path: string, value: unknown): void {
   mkdirSync(dirname(path), { recursive: true });
-  writeFileSync(path, `${JSON.stringify(value, null, 2)}\n`, "utf8");
+  const stamped =
+    value && typeof value === "object" && !Array.isArray(value)
+      ? { fairPlay: !learnMode, learnMode, ...(value as Record<string, unknown>) }
+      : value;
+  writeFileSync(path, `${JSON.stringify(stamped, null, 2)}\n`, "utf8");
 }
 
 function saveFailureRecording(

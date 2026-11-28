@@ -4,7 +4,6 @@ import {
   attackRivalOnlyStrategy,
   createMonteCarloStrategy,
   firstLegalStrategy,
-  getSafeAutomatedActionStrategyOption,
   greedyStrategy,
   mctsGreedyStrategy,
   mctsStrategy,
@@ -44,7 +43,8 @@ export type StrategyName =
 
 const STRATEGIES: Record<StrategyName, AIStrategy> = {
   "expert-oracle": expertOracleStrategy,
-  default: getSafeAutomatedActionStrategyOption().strategy,
+  // CardQuest: "default" is the fair greedy bot, not upstream's oracle (see fair-play.ts).
+  default: greedyStrategy,
   "first-legal": firstLegalStrategy,
   "attack-rival-only": attackRivalOnlyStrategy,
   random: randomStrategy,

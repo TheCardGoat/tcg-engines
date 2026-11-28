@@ -6,7 +6,6 @@ import {
   monteCarloGreedyStrategy,
   firstLegalStrategy,
   greedyStrategy,
-  getSafeAutomatedActionStrategyOption,
   randomStrategy,
   runAutoMatch,
   tacticalStrategy,
@@ -64,7 +63,8 @@ export interface ReplayStep {
 
 const REPLAY_STRATEGIES: Record<string, AIStrategy> = {
   "expert-oracle": expertOracleStrategy,
-  default: getSafeAutomatedActionStrategyOption().strategy,
+  // CardQuest: "default" is the fair greedy bot, not upstream's oracle (see fair-play.ts).
+  default: greedyStrategy,
   "attack-rival-only": attackRivalOnlyStrategy,
   "first-legal": firstLegalStrategy,
   random: randomStrategy,
