@@ -27,6 +27,7 @@ import {
   type GeneratedDeck,
 } from "./legal-decks.ts";
 import { bindStrategyToDeck } from "./bind-deck-strategy.ts";
+import { heuristicStrategy, heuristicVariant } from "./heuristic-bot.ts";
 
 export type StrategyName =
   | "default"
@@ -39,7 +40,8 @@ export type StrategyName =
   | "monte-carlo-greedy"
   | "mcts"
   | "mcts-greedy"
-  | "tactical";
+  | "tactical"
+  | "heuristic";
 
 const STRATEGIES: Record<StrategyName, AIStrategy> = {
   "expert-oracle": expertOracleStrategy,
@@ -61,6 +63,8 @@ const STRATEGIES: Record<StrategyName, AIStrategy> = {
   mcts: mctsStrategy,
   "mcts-greedy": mctsGreedyStrategy,
   tactical: tacticalStrategy,
+  // CardQuest level 2 pilot: profiled greedy plus threat checks (heuristic-bot.ts).
+  heuristic: heuristicStrategy,
 };
 
 export interface SearchStrategyOptions {
@@ -69,6 +73,8 @@ export interface SearchStrategyOptions {
 }
 
 export function lookupStrategy(name: string, opts: SearchStrategyOptions = {}): AIStrategy {
+  // "heuristic+ruleA+ruleB" runs the level 2 pilot with only those rules on (A/B ablations).
+  if (name.startsWith("heuristic+")) return heuristicVariant(name);
   const s = lookupSearchStrategy(name, opts) ?? STRATEGIES[name as StrategyName];
   if (!s)
     throw new Error(

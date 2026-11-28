@@ -38,7 +38,7 @@ export function assertFairStrategies(names: readonly (string | undefined)[], lea
   throw new Error(
     `${blocked.join(", ")} can see hidden information (the rival's hand or deck order). ` +
       `Re-run with --learn to use it in learn mode; learn-mode results are stamped and ` +
-      `must not be used for deck rankings. Fair strategies: greedy, tactical, random, ` +
+      `must not be used for deck rankings. Fair strategies: greedy, heuristic, tactical, random, ` +
       `first-legal, attack-rival-only.`,
   );
 }
