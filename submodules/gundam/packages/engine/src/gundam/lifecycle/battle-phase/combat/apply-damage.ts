@@ -7,7 +7,11 @@ import {
   enqueueObserverTriggers,
   enqueueOwnCardTriggers,
 } from "../../../effects/pending-effects.ts";
+import { handleUnitDefeated } from "../../../effects/handlers/combat.ts";
+import { getEffectiveStats, getKeywordValue } from "../../../rules/derived-state.ts";
 import { applyDamageReduction } from "./damage-prevention.ts";
+import type { BattleEffCtx } from "./types.ts";
+import { enqueueAttackerDestroyedDefenderTrigger } from "./unit-destroy-event.ts";
 
 /**
  * Apply battle damage to a card. Centralizes the rule-5-5-5 guard so
@@ -28,7 +32,8 @@ export function applyBattleDamage(
   attackKind: "direct" | "fight" = "fight",
 ): boolean {
   const redirectedCardId = resolveBattleDamageRedirect(g, cardId);
-  if (redirectedCardId && redirectedCardId !== cardId) {
+  const redirected = redirectedCardId !== undefined && redirectedCardId !== cardId;
+  if (redirected) {
     cardId = redirectedCardId;
   }
   amount = applyDamageReduction(cardId, sourceCardId, amount, g, framework, "battle");
@@ -72,7 +77,58 @@ export function applyBattleDamage(
     enqueueObserverTriggers(g, event, framework, sourceCardId);
   }
 
+  // The battle resolvers only check whether the two battling Units are
+  // destroyed, so a Unit that received redirected damage is checked here.
+  if (redirected && targetDef?.type === "unit" && sourceOwnerId) {
+    destroyIfDefeated(g, framework, cardId, sourceCardId, sourceOwnerId);
+  }
+
   return true;
+}
+
+/** Rule 5-5-2: a card that receives damage equal to or greater than its HP is destroyed. */
+function destroyIfDefeated(
+  g: GundamG,
+  framework: FrameworkWriteAPI,
+  unitId: string,
+  sourceCardId: string,
+  sourcePlayerId: string,
+): void {
+  if (g.damage[unitId]! < getEffectiveStats(unitId, g, framework.cards, framework).hp) return;
+
+  const ctx: BattleEffCtx = {
+    G: g,
+    framework,
+    sourcePlayerId,
+    sourceCardId,
+    destructionDamageType: "battle",
+  };
+  const isAttacker = g.turnMetadata.pendingCombat?.attackerId === sourceCardId;
+  const pairedPilotId = g.pilotAssignments[unitId];
+  handleUnitDefeated(unitId, {
+    ...ctx,
+    ...(isAttacker
+      ? {
+          battleDestroyBreachValue: getKeywordValue(
+            sourceCardId,
+            "Breach",
+            g,
+            framework.cards,
+            framework,
+          ),
+        }
+      : {}),
+  });
+  if (isAttacker) {
+    enqueueAttackerDestroyedDefenderTrigger(
+      g,
+      sourceCardId,
+      unitId,
+      sourcePlayerId,
+      ctx,
+      pairedPilotId,
+    );
+  }
 }
 
 function resolveBattleDamageRedirect(g: GundamG, cardId: string): string | undefined {
