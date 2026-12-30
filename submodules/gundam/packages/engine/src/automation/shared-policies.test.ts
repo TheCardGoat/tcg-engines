@@ -4,8 +4,11 @@ import type { CardEffect } from "@tcg/gundam-types";
 import {
   GundamTestEngine,
   PLAYER_ONE,
+  activeResources,
+  createMockCommand,
   createMockUnit,
   createMockResource,
+  expectSuccess,
 } from "../gundam/testing/index.ts";
 import type { PendingEffect } from "../gundam/types.ts";
 import type { PlayerId } from "../types/branded.ts";
@@ -212,6 +215,80 @@ describe("composeStrategy: chooseOne ranking via directive-intent", () => {
     if (only?.family !== "resolveEffect") throw new Error("type narrow");
     // Option 1 (draw) is `accept`; should win over option 0 (discard).
     expect(only.chooseOneAnswers?.[0]).toBe(1);
+  });
+});
+
+describe("composeStrategy: chooseOne options without legal targets", () => {
+  it("picks an option that the prompt offers, even when a better-ranked one has no target", () => {
+    // Both options rank as `accept`; the first one has no legal target, so
+    // the prompt only offers the second and the engine rejects the first.
+    const command = createMockCommand({
+      level: 1,
+      cost: 1,
+      effects: [
+        {
+          type: "command",
+          activation: { timing: ["main"] },
+          directives: [
+            {
+              kind: "chooseOne",
+              options: [
+                {
+                  label: "Destroy an enemy Unit that is Lv.1 or lower",
+                  directives: [
+                    {
+                      action: {
+                        action: "destroy",
+                        target: {
+                          owner: "opponent",
+                          cardType: "unit",
+                          count: 1,
+                          attributeFilters: [{ attribute: "level", comparison: "lte", value: 1 }],
+                        },
+                      },
+                    },
+                  ],
+                },
+                {
+                  label: "Destroy an enemy Unit",
+                  directives: [
+                    {
+                      action: {
+                        action: "destroy",
+                        target: { owner: "opponent", cardType: "unit", count: 1 },
+                      },
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
+          sourceText: "Choose 1 of the following effects.",
+        } as CardEffect,
+      ],
+    });
+    const engine = GundamTestEngine.create(
+      { hand: [command], resourceArea: activeResources(1) },
+      { play: [createMockUnit({ level: 5 })] },
+    );
+    expectSuccess(engine.asPlayer(PLAYER_ONE).playCommand(command));
+    const prompt = engine.runtime.getPendingChoice({
+      role: "player",
+      playerId: PLAYER_ONE as PlayerId,
+    });
+    if (prompt?.kind !== "chooseOne") throw new Error("expected a chooseOne prompt");
+    expect(prompt.options.map((option) => option.index)).toEqual([1]);
+
+    const result = takeAutomatedActionWithFallback(
+      engine.runtime,
+      PLAYER_ONE as PlayerId,
+      greedyLegalStrategy,
+      engine.runtime.getStaticResources(),
+    );
+
+    expect(result.outcome).toBe("candidate-succeeded");
+    if (result.selectedCandidate?.family !== "resolveEffect") throw new Error("type narrow");
+    expect(result.selectedCandidate.chooseOneAnswers?.[0]).toBe(1);
   });
 });
 

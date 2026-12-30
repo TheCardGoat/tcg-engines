@@ -129,7 +129,7 @@ const defaultResolveEffect: FamilyPolicy<"resolveEffect"> = (ctx) => {
         ctx.parent,
         prompt.effectId,
         prompt.directiveIndex,
-        prompt.options.length,
+        prompt.options.map((option) => option.index),
       );
       const matching = ctx.candidates.find(
         (c) => c.chooseOneAnswers?.[prompt.directiveIndex] === bestIdx,
@@ -151,33 +151,37 @@ const defaultResolveEffect: FamilyPolicy<"resolveEffect"> = (ctx) => {
 /**
  * Pick the chooseOne option with the strongest directive-intent on its
  * first action. `accept` beats `neutral` beats `decline`; ties resolve to
- * the lowest option index for determinism. When the head can't be
- * located or has no chooseOne directive at the prompt index, falls back
- * to `0` so the bot still makes a legal pick.
+ * the lowest option index for determinism. Only `legalIndexes` (the
+ * options the prompt offers) are ranked: the prompt leaves out options
+ * without legal targets, and the engine rejects them. When the head can't
+ * be located or has no chooseOne directive at the prompt index, falls
+ * back to the first legal option so the bot still makes a legal pick.
  */
 function pickBestChooseOneOption(
   parent: CandidateStrategyContext,
   effectId: string,
   directiveIndex: number,
-  optionCount: number,
+  legalIndexes: readonly number[],
 ): number {
   const g = parent.state.G as unknown as GundamG;
   const turnPlayerId = (parent.state.ctx.status.turnPlayer ??
     parent.state.ctx.status.activePlayer) as unknown as string;
   const head = priorityHead(g, turnPlayerId);
   const pe = head?.id === effectId ? head : g.pendingEffects.find((p) => p.id === effectId);
-  if (!pe) return 0;
+  const fallback = legalIndexes[0] ?? 0;
+  if (!pe) return fallback;
   const choice = findChoiceDirective(pe);
-  if (!choice || choice.kind !== "chooseOne" || choice.directiveIndex !== directiveIndex) return 0;
+  if (!choice || choice.kind !== "chooseOne" || choice.directiveIndex !== directiveIndex) {
+    return fallback;
+  }
   const intentRank = (intent: ReturnType<typeof classifyDirectiveIntent>): number => {
     if (intent === "accept") return 2;
     if (intent === "neutral") return 1;
     return 0;
   };
-  let bestIdx = 0;
+  let bestIdx = fallback;
   let bestRank = -1;
-  const upper = Math.min(optionCount, choice.directive.options.length);
-  for (let i = 0; i < upper; i++) {
+  for (const i of legalIndexes) {
     const option = choice.directive.options[i];
     if (!option) continue;
     const firstAction = firstActionOf(option.directives);
