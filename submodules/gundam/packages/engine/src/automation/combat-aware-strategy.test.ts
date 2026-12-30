@@ -117,21 +117,26 @@ describe("combatAwareStrategy attacks", () => {
           activation: {
             timing: [],
             conditions: [
-              { type: "cardInZone", owner: "friendly", zone: "trash", comparison: "gte", count: 1 },
+              { type: "cardInZone", owner: "friendly", zone: "trash", comparison: "gte", count: 4 },
             ],
           },
           directives: [bonus("ap"), bonus("hp")],
-          sourceText: "While there is a card in your trash, this Unit gets AP+1 and HP+1.",
+          sourceText:
+            "While there are 4 or more cards in your trash, this Unit gets AP+1 and HP+1.",
         },
       ],
     });
-    const engine = GundamTestEngine.create({ play: [attacker], trash: [createMockUnit()] });
-    const attackerId = instanceId(engine, PLAYER_ONE, "Conditional");
+    const valueWithTrash = (count: number) => {
+      const engine = GundamTestEngine.create({
+        play: [{ card: attacker, damage: 2 }],
+        trash: Array.from({ length: count }, () => createMockUnit()),
+      });
+      const attackerId = instanceId(engine, PLAYER_ONE, "Conditional");
+      return combatUnitValue(strategyContext(engine), attackerId);
+    };
 
-    expect(combatUnitValue(strategyContext(engine), attackerId)).toMatchObject({
-      ap: 4,
-      remainingHp: 4,
-    });
+    expect(valueWithTrash(3)).toMatchObject({ ap: 3, remainingHp: 1 });
+    expect(valueWithTrash(4)).toMatchObject({ ap: 4, remainingHp: 2 });
   });
 
   it("keeps direct pressure ahead of an unfavorable Unit sacrifice", () => {
