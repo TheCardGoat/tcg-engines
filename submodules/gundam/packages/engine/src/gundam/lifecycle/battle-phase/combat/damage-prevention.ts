@@ -334,27 +334,41 @@ function inlineConstantDamageReduction(
   return total;
 }
 
+/**
+ * Whether cards in `zone` are protected from damage dealt by a Unit. Official
+ * FAQ Q151/Q192: "can't receive damage" covers battle damage and damage from
+ * effects such as <Breach>, which counts as "effect" here.
+ */
 export function hasZoneDamagePreventionFor(
   zone: Zone,
   defenderPlayerId: string,
   attackerCardId: string,
   g: GundamG,
   framework: FrameworkReadAPI,
+  damageType: "battle" | "effect" = "battle",
 ): boolean {
+  // The source may already have left play (both Units destroyed, then
+  // <Breach>), so match that card itself instead of the battle area.
+  const source = framework.cards.get(attackerCardId);
+  if (!source) return false;
   for (const effect of g.continuousEffects) {
     if (effect.targetId !== defenderPlayerId) continue;
     const p = effect.payload;
     if (p.kind !== "prevent-damage-to-zone") continue;
+    if (p.damageType && p.damageType !== damageType) continue;
     if (!protectedAreaContainsZone(p.protectedArea, zone)) continue;
     const tgtCtx = buildTargetResolutionContext(g, defenderPlayerId, framework);
-    const battleCards = getAllBattleAreaRuntimeCards(g, framework);
-    const matches = evaluateTargetFilter(p.unitFilter, battleCards, tgtCtx);
+    const matches = evaluateTargetFilter(p.unitFilter, [source], tgtCtx);
     if (matches.includes(attackerCardId as CardInstanceId)) return true;
   }
-  if (inlineConstantZoneDamagePrevention(zone, defenderPlayerId, attackerCardId, g, framework)) {
-    return true;
-  }
-  return false;
+  return inlineConstantZoneDamagePrevention(
+    zone,
+    defenderPlayerId,
+    source,
+    g,
+    framework,
+    damageType,
+  );
 }
 
 /**
@@ -373,15 +387,15 @@ function protectedAreaContainsZone(
 function inlineConstantZoneDamagePrevention(
   zone: Zone,
   defenderPlayerId: string,
-  attackerCardId: string,
+  source: RuntimeCard,
   g: GundamG,
   framework: FrameworkReadAPI,
+  damageType: "battle" | "effect",
 ): boolean {
   const sourceIds = [
     ...framework.zones.getCards({ zone: "battleArea", playerId: defenderPlayerId }),
     ...framework.zones.getCards({ zone: "baseSection", playerId: defenderPlayerId }),
   ];
-  const battleCards = getAllBattleAreaRuntimeCards(g, framework);
 
   for (const sourceId of sourceIds) {
     const def = framework.cards.getDefinition(sourceId) as Card | undefined;
@@ -405,10 +419,11 @@ function inlineConstantZoneDamagePrevention(
         if (!("action" in directive)) continue;
         const action = (directive as EffectDirective).action;
         if (action.action !== "preventDamageToZone") continue;
+        if (action.damageType && action.damageType !== damageType) continue;
         if (!protectedAreaContainsZone(action.protectedArea, zone)) continue;
 
-        const matches = evaluateTargetFilter(action.unitFilter, battleCards, tgtCtx);
-        if (matches.includes(attackerCardId as CardInstanceId)) return true;
+        const matches = evaluateTargetFilter(action.unitFilter, [source], tgtCtx);
+        if (matches.includes(source.instanceId as CardInstanceId)) return true;
       }
     }
   }

@@ -69,6 +69,7 @@ export const gd03FreedomGundam070: UnitCard = {
           action: {
             action: "preventDamageToZone",
             protectedArea: { kind: "zone", zone: "shieldArea" },
+            damageType: "battle",
             unitFilter: {
               owner: "opponent",
               cardType: "unit",

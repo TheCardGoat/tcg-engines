@@ -182,6 +182,45 @@ describe("Peaceful Timbre (ST02-013)", () => {
 
       expect(p1.getCardZone(st02PeacefulTimbre013)).toBe(`hand:${PLAYER_ONE}`);
     });
+
+    // Official FAQ Q151: this covers battle damage and damage from effects like <Breach>.
+    it("prevents <Breach> damage from an enemy Lv.4 Unit to the controller's Base and Shields", () => {
+      for (const withBase of [true, false]) {
+        const attacker = createMockUnit({
+          level: 4,
+          ap: 3,
+          hp: 5,
+          keywordEffects: [{ keyword: "Breach", value: 3 }],
+        });
+        const engine = GundamTestEngine.create(
+          {
+            hand: [st02PeacefulTimbre013],
+            play: [{ card: createMockUnit({ ap: 1, hp: 2 }), exhausted: true }],
+            baseSection: withBase ? [createMockBase({ hp: 5 })] : [],
+            shieldArea: [createMockUnit({ name: "Shield" })],
+            resourceArea: activeResources(4),
+            deck: 3,
+          },
+          { play: [attacker], deck: 3 },
+          { initialActivePlayer: PLAYER_TWO },
+        );
+        const p1 = engine.asPlayer(PLAYER_ONE);
+        const p2 = engine.asPlayer(PLAYER_TWO);
+        const defenderId = p1.getCardsInZone("battleArea")[0]!;
+
+        expectSuccess(p2.enterBattle(p2.getCardsInZone("battleArea")[0]!, defenderId));
+        expectSuccess(p1.passBlock());
+        expectSuccess(p1.playCommand(st02PeacefulTimbre013));
+        expectSuccess(p2.passBattleAction());
+        expectSuccess(p1.passBattleAction());
+
+        expect(p1.getCardZone(defenderId)).toBe(`trash:${PLAYER_ONE}`);
+        expect(p1.getCardsInZone("shieldArea")).toHaveLength(1);
+        for (const baseId of p1.getCardsInZone("baseSection")) {
+          expect(p1.getDamage(baseId)).toBe(0);
+        }
+      }
+    });
   });
 
   describe("【Pilot】[Quatre Raberba Winner]", () => {

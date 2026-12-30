@@ -1354,6 +1354,11 @@ export type EffectAction =
       action: "preventDamageToZone";
       protectedArea: DamageProtectionArea;
       unitFilter: TargetFilter;
+      /**
+       * Set to "battle" when the text says "battle damage". Omit it when the
+       * text only says "damage": that also covers effect damage and <Breach>.
+       */
+      damageType?: "battle" | "effect";
       duration: EffectDuration;
     }
   /**

@@ -24,6 +24,7 @@ import {
 import {
   applyDamageReduction,
   hasDamagePreventionFor,
+  hasZoneDamagePreventionFor,
 } from "../../lifecycle/battle-phase/combat/damage-prevention.ts";
 import { enqueueShieldAreaCardDestroyedByUnitDamageTrigger } from "../../lifecycle/battle-phase/combat/shield-area-destroy-event.ts";
 
@@ -86,6 +87,20 @@ export function handleDealDamageAction(
         ctx.framework,
         "effect",
         amount,
+      )
+    ) {
+      continue;
+    }
+    if (
+      ctx.sourceCardId &&
+      (targetZone === "baseSection" || targetZone === "shieldArea") &&
+      hasZoneDamagePreventionFor(
+        targetZone,
+        ctx.framework.cards.getOwner(cardId as string) as string,
+        ctx.sourceCardId,
+        ctx.G,
+        ctx.framework,
+        "effect",
       )
     ) {
       continue;
@@ -345,6 +360,18 @@ export function handleUnitDefeated(cardId: string, ctx: DestructionContext): voi
     if (breachValue <= 0) return;
 
     const bases = ctx.framework.zones.getCards({ zone: "baseSection", playerId: ownerId });
+    if (
+      hasZoneDamagePreventionFor(
+        bases.length > 0 ? "baseSection" : "shieldArea",
+        ownerId,
+        ctx.sourceCardId,
+        ctx.G,
+        ctx.framework,
+        "effect",
+      )
+    ) {
+      return;
+    }
     if (bases.length > 0) {
       const baseId = bases[0]!;
       ctx.G.damage[baseId] = (ctx.G.damage[baseId] ?? 0) + breachValue;

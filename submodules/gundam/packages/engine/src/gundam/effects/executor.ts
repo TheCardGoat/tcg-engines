@@ -2501,6 +2501,7 @@ function handlePreventiveAction(
           kind: "prevent-damage-to-zone",
           protectedArea: action.protectedArea,
           unitFilter: action.unitFilter,
+          ...(action.damageType ? { damageType: action.damageType } : {}),
         },
         ctx.sourcePlayerId,
         mapDuration(action.duration),

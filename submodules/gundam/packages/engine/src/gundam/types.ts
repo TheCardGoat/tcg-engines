@@ -127,6 +127,7 @@ export type ContinuousEffectPayload =
       kind: "prevent-damage-to-zone";
       protectedArea: DamageProtectionArea;
       unitFilter: TargetFilter;
+      damageType?: "battle" | "effect";
     }
   /** Forces this card to only attack targets matching attackTarget */
   | { kind: "force-attack-target"; attackTarget: TargetFilter; attackTargetId?: string }
