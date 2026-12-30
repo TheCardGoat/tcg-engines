@@ -234,7 +234,7 @@ function resolveNumericRhs(
   if (!self) return undefined;
   switch (value.stat) {
     case "hp":
-      return ctx.getCardHP(self);
+      return currentHP(self, ctx);
     case "ap":
       return ctx.getCardAP(self);
     case "cost":
@@ -242,6 +242,13 @@ function resolveNumericRhs(
     case "level":
       return ctx.getCardLevel(self);
   }
+}
+
+/**
+ * The HP that card text refers to: what is left after damage (official rule Q&A, Q95).
+ */
+function currentHP(card: RuntimeCard, ctx: TargetResolutionContext): number | undefined {
+  return ctx.getCardRemainingHP?.(card) ?? ctx.getCardHP(card);
 }
 
 function findUnitPairedWithPilot(
@@ -265,7 +272,7 @@ export function evaluateAttributeFilter(
 ): boolean {
   switch (filter.attribute) {
     case "hp": {
-      const hp = ctx.getCardHP(card);
+      const hp = currentHP(card, ctx);
       const rhs = resolveNumericRhs(filter.value, ctx);
       return hp !== undefined && rhs !== undefined && compare(hp, filter.comparison, rhs);
     }
@@ -660,7 +667,7 @@ function numericProperty(
     case "ap":
       return ctx.getCardAP(card);
     case "hp":
-      return ctx.getCardHP(card);
+      return currentHP(card, ctx);
   }
 }
 
@@ -1050,10 +1057,7 @@ export function evaluateCondition(
       const selfId = ctx.selfIdentityCardId ?? ctx.sourceCardId;
       const self = ctx.getCardById(selfId);
       if (self === undefined) return false;
-      const val =
-        condition.stat === "ap"
-          ? ctx.getCardAP(self)
-          : (ctx.getCardRemainingHP?.(self) ?? ctx.getCardHP(self));
+      const val = condition.stat === "ap" ? ctx.getCardAP(self) : currentHP(self, ctx);
       return val !== undefined && compare(val, condition.comparison, condition.value);
     }
 
