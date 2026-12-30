@@ -62,6 +62,7 @@ describe.each(printed)("%s links with %s", (cardNumber, linkCondition) => {
   });
 
   it("attacks on the turn it is deployed once its Pilot is paired", () => {
+    expect(versions.length).toBeGreaterThan(0);
     const pilot = pilotFor(linkCondition);
     const engine = GundamTestEngine.create({
       hand: [versions[0]!, pilot],
@@ -70,13 +71,16 @@ describe.each(printed)("%s links with %s", (cardNumber, linkCondition) => {
     });
     const p1 = engine.asPlayer(PLAYER_ONE);
 
+    const pilotId = p1.getHand()[1]!;
     expectSuccess(p1.deployUnit(versions[0]!));
     const unitId = p1.getCardsInZone("battleArea")[0]!;
-    // ST04-002 draws 1 and then discards 1 when deployed.
-    if (p1.getBoardView().pendingChoice) {
-      const drawn = p1.getHand().at(-1)!;
-      expectSuccess(p1.resolveEffect({ targets: [drawn] }));
+    if (cardNumber === "ST04-002") {
+      // Draws 1 and then discards 1 when deployed: discard the drawn card, not the Pilot.
+      const drawn = p1.getHand().filter((cardId) => cardId !== pilotId);
+      expect(drawn).toHaveLength(1);
+      expectSuccess(p1.resolveEffect({ targets: drawn }));
     }
+    expect(p1.getBoardView().pendingChoice).toBeUndefined();
     expectSuccess(p1.assignPilot(pilot, unitId));
 
     expectSuccess(p1.enterBattle(unitId, "direct"));
