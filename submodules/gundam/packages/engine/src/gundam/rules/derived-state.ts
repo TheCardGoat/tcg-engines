@@ -1247,10 +1247,18 @@ export function getDamage(cardId: string, G: ReadonlyGundamG): number {
 
 /**
  * Whether a unit's accumulated damage meets or exceeds its effective HP.
+ *
+ * Needs the framework because HP can come from a constant effect whose
+ * condition reads other zones ("While there are 4 or more Command cards in
+ * your trash, this Unit gets AP+1 and HP+1").
  */
-export function isDefeated(cardId: string, G: ReadonlyGundamG, cards: CardReadAPI): boolean {
+export function isDefeated(
+  cardId: string,
+  G: ReadonlyGundamG,
+  framework: FrameworkReadAPI,
+): boolean {
   const damage = getDamage(cardId, G);
-  const stats = getEffectiveStats(cardId, G, cards);
+  const stats = getEffectiveStats(cardId, G, framework.cards, framework);
   return damage >= stats.hp;
 }
 

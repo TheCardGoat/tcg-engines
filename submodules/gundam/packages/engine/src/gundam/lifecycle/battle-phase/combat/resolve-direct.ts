@@ -206,7 +206,7 @@ export function resolveDirectBattle(
       if (!hasDamagePreventionFor(attackerId, target, g, ctx.framework)) {
         if (
           applyBattleDamage(g, ctx.framework, attackerId, targetStats.ap, target) &&
-          isDefeated(attackerId, g, ctx.framework.cards)
+          isDefeated(attackerId, g, ctx.framework)
         ) {
           const blockerCtx: BattleEffCtx = {
             ...ctx,
@@ -222,7 +222,7 @@ export function resolveDirectBattle(
     if (hasDamagePreventionFor(attackerId, target, g, ctx.framework)) {
       if (
         applyBattleDamage(g, ctx.framework, target, attackerStats.ap, attackerId) &&
-        isDefeated(target, g, ctx.framework.cards)
+        isDefeated(target, g, ctx.framework)
       ) {
         const defeatedPairedPilotId = g.pilotAssignments[target];
         handleUnitDefeated(target, battleDestroyCtx);
@@ -265,7 +265,7 @@ export function resolveDirectBattle(
     if (attackerFirstStrike && !targetFirstStrike) {
       if (
         applyBattleDamage(g, ctx.framework, target, attackerStats.ap, attackerId) &&
-        isDefeated(target, g, ctx.framework.cards)
+        isDefeated(target, g, ctx.framework)
       ) {
         const defeatedPairedPilotId = g.pilotAssignments[target];
         handleUnitDefeated(target, battleDestroyCtx);
@@ -281,7 +281,7 @@ export function resolveDirectBattle(
       }
       if (
         applyBattleDamage(g, ctx.framework, attackerId, targetStats.ap, target) &&
-        isDefeated(attackerId, g, ctx.framework.cards)
+        isDefeated(attackerId, g, ctx.framework)
       ) {
         handleUnitDefeated(attackerId, targetDefeatCtx);
       }
@@ -291,14 +291,14 @@ export function resolveDirectBattle(
     if (targetFirstStrike && !attackerFirstStrike) {
       if (
         applyBattleDamage(g, ctx.framework, attackerId, targetStats.ap, target) &&
-        isDefeated(attackerId, g, ctx.framework.cards)
+        isDefeated(attackerId, g, ctx.framework)
       ) {
         handleUnitDefeated(attackerId, targetDefeatCtx);
         return;
       }
       if (
         applyBattleDamage(g, ctx.framework, target, attackerStats.ap, attackerId) &&
-        isDefeated(target, g, ctx.framework.cards)
+        isDefeated(target, g, ctx.framework)
       ) {
         const defeatedPairedPilotId = g.pilotAssignments[target];
         handleUnitDefeated(target, battleDestroyCtx);
@@ -318,8 +318,8 @@ export function resolveDirectBattle(
     applyBattleDamage(g, ctx.framework, target, attackerStats.ap, attackerId);
     applyBattleDamage(g, ctx.framework, attackerId, targetStats.ap, target);
 
-    const attackerDefeated = isDefeated(attackerId, g, ctx.framework.cards);
-    const targetDefeated = isDefeated(target, g, ctx.framework.cards);
+    const attackerDefeated = isDefeated(attackerId, g, ctx.framework);
+    const targetDefeated = isDefeated(target, g, ctx.framework);
 
     // Rule 13-1-2-3: destroying the defender still satisfies attacker-side
     // battle-destruction triggers when both Units are destroyed. Enqueue the

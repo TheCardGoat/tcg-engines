@@ -59,7 +59,7 @@ export function resolveBlockedBattle(
       applyBattleDamage(g, ctx.framework, blockerId, attackerStats.ap, attackerId);
     }
 
-    if (isDefeated(blockerId, g, ctx.framework.cards)) {
+    if (isDefeated(blockerId, g, ctx.framework)) {
       const defeatedPairedPilotId = g.pilotAssignments[blockerId];
       handleUnitDefeated(blockerId, attackerDestroyCtx);
       enqueueAttackerDestroyedDefenderTrigger(
@@ -77,7 +77,7 @@ export function resolveBlockedBattle(
       applyBattleDamage(g, ctx.framework, attackerId, blockerStats.ap, blockerId);
     }
 
-    if (isDefeated(attackerId, g, ctx.framework.cards)) {
+    if (isDefeated(attackerId, g, ctx.framework)) {
       handleUnitDefeated(attackerId, blockerCtx);
     }
     return;
@@ -88,7 +88,7 @@ export function resolveBlockedBattle(
       applyBattleDamage(g, ctx.framework, attackerId, blockerStats.ap, blockerId);
     }
 
-    if (isDefeated(attackerId, g, ctx.framework.cards)) {
+    if (isDefeated(attackerId, g, ctx.framework)) {
       handleUnitDefeated(attackerId, blockerCtx);
       return;
     }
@@ -97,7 +97,7 @@ export function resolveBlockedBattle(
       applyBattleDamage(g, ctx.framework, blockerId, attackerStats.ap, attackerId);
     }
 
-    if (isDefeated(blockerId, g, ctx.framework.cards)) {
+    if (isDefeated(blockerId, g, ctx.framework)) {
       const defeatedPairedPilotId = g.pilotAssignments[blockerId];
       handleUnitDefeated(blockerId, attackerDestroyCtx);
       enqueueAttackerDestroyedDefenderTrigger(
@@ -119,8 +119,8 @@ export function resolveBlockedBattle(
     applyBattleDamage(g, ctx.framework, blockerId, attackerStats.ap, attackerId);
   }
 
-  const attackerDefeated = isDefeated(attackerId, g, ctx.framework.cards);
-  const blockerDefeated = isDefeated(blockerId, g, ctx.framework.cards);
+  const attackerDefeated = isDefeated(attackerId, g, ctx.framework);
+  const blockerDefeated = isDefeated(blockerId, g, ctx.framework);
 
   // Publish before either combatant leaves play when both are destroyed so
   // the attacking Unit and defeated Blocker's Pair state remain available to
