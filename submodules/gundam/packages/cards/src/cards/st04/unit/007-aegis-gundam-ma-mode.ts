@@ -71,6 +71,7 @@ export const st04AegisGundamMaMode007: UnitCard = {
   cost: 3,
   ap: 3,
   hp: 4,
+  linkCondition: "[Athrun Zala]",
   effect:
     "&lt;Breach 3&gt; (When this Unit's attack destroys an enemy Unit, deal the specified amount of damage to the first card in that opponent's shield area.)<br>",
   keywordEffects: [{ keyword: "Breach", value: 3 }],

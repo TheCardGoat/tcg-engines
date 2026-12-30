@@ -55,6 +55,7 @@ export const st05GundamGusionRebake005: UnitCard = {
   cost: 3,
   ap: 3,
   hp: 4,
+  linkCondition: "[Akihiro Altland]",
   effect: "【Destroyed】Choose 1 enemy Unit with 4 or less AP. Rest it.<br>",
   effects: [
     {

@@ -55,6 +55,7 @@ export const st06SugaiSGelgoogGq008: UnitCard = {
   cost: 2,
   ap: 3,
   hp: 3,
+  linkCondition: "(Clan) Trait",
   effect: "-",
   effects: [],
   keywordEffects: [],

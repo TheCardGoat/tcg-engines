@@ -55,6 +55,7 @@ export const st03Gouf009: UnitCard = {
   cost: 3,
   ap: 2,
   hp: 3,
+  linkCondition: "[Ramba Ral]",
   effect: "【Deploy】Deploy 1 rested [Zaku Ⅱ]((Zeon)･AP1･HP1) Unit token.<br>",
   effects: [
     {

@@ -55,6 +55,7 @@ export const st05GrazeCommanderType008: UnitCard = {
   cost: 2,
   ap: 3,
   hp: 2,
+  linkCondition: "(Gjallarhorn) Trait",
   effect: "&lt;Blocker&gt; (Rest this Unit to change the attack target to it.)<br>",
   keywordEffects: [{ keyword: "Blocker" }],
   rarity: "common",

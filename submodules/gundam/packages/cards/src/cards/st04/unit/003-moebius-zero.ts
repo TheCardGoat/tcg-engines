@@ -55,6 +55,7 @@ export const st04MoebiusZero003: UnitCard = {
   cost: 2,
   ap: 2,
   hp: 4,
+  linkCondition: "[Mu La Flaga]",
   effect: "-",
   effects: [],
   keywordEffects: [],

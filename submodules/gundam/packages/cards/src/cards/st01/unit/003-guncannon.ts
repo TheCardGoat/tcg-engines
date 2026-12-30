@@ -55,6 +55,7 @@ export const st01Guncannon003: UnitCard = {
   cost: 2,
   ap: 2,
   hp: 4,
+  linkCondition: "[Kai Shiden]",
   effect: "-",
   effects: [],
   keywordEffects: [],

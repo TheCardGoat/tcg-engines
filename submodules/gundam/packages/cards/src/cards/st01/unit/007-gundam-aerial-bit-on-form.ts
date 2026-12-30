@@ -71,6 +71,7 @@ export const st01GundamAerialBitOnForm007: UnitCard = {
   cost: 2,
   ap: 3,
   hp: 4,
+  linkCondition: "[Suletta Mercury]",
   effect: "-",
   effects: [],
   keywordEffects: [],

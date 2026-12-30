@@ -87,6 +87,7 @@ export const st06GquuuuuuxOmegaPsycommu002: UnitCard = {
   cost: 3,
   ap: 4,
   hp: 2,
+  linkCondition: "[Amate Yuzuriha (Machu)]",
   effect:
     "【Deploy】If another friendly (Clan) Unit is in play, choose 1 enemy Unit. Deal 1 damage to it.<br>",
   effects: [

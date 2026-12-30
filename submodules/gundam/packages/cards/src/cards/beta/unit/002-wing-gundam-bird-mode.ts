@@ -103,6 +103,7 @@ export const betaWingGundamBirdMode002: UnitCard = {
   cost: 3,
   ap: 2,
   hp: 2,
+  linkCondition: "[Heero Yuy]",
   effect: "【Deploy】Place 1 EX Resource.<br>",
   effects: [
     {

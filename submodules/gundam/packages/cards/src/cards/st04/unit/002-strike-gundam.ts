@@ -103,6 +103,7 @@ export const st04StrikeGundam002: UnitCard = {
   cost: 2,
   ap: 3,
   hp: 3,
+  linkCondition: "[Kira Yamato]",
   effect: "【Deploy】Draw 1. Then, discard 1.<br>",
   effects: [
     {

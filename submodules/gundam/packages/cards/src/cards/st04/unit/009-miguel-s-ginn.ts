@@ -55,6 +55,7 @@ export const st04MiguelSGinn009: UnitCard = {
   cost: 2,
   ap: 3,
   hp: 1,
+  linkCondition: "[Miguel Ayman]",
   effect: "【During Pair】【Destroyed】If you have another Link Unit in play, draw 1.<br>",
   effects: [
     {

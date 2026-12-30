@@ -87,6 +87,7 @@ export const st05GundamBarbatos2ndForm002: UnitCard = {
   cost: 2,
   ap: 2,
   hp: 4,
+  linkCondition: "[Mikazuki Augus]",
   effect: "While this Unit is damaged, it gets AP+2.<br>",
   effects: [
     {

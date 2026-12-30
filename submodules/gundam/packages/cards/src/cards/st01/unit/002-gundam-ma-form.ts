@@ -71,6 +71,7 @@ export const st01GundamMaForm002: UnitCard = {
   cost: 3,
   ap: 4,
   hp: 3,
+  linkCondition: "[Amuro Ray]",
   effect: "【When Paired･(White Base Team) Pilot】Draw 1.<br>",
   effects: [
     {

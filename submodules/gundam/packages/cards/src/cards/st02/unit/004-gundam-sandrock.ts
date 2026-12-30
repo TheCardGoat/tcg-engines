@@ -55,6 +55,7 @@ export const st02GundamSandrock004: UnitCard = {
   cost: 2,
   ap: 4,
   hp: 3,
+  linkCondition: "[Quatre Raberba Winner]",
   effect: "-",
   effects: [],
   keywordEffects: [],

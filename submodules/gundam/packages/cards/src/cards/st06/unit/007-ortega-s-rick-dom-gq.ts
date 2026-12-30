@@ -55,6 +55,7 @@ export const st06OrtegaSRickDomGq007: UnitCard = {
   cost: 2,
   ap: 3,
   hp: 2,
+  linkCondition: "[Ortega]",
   effect:
     "【Deploy】Choose 1 of your other (Clan) Units. During this turn, it may choose an active enemy Unit with 3 or less AP as its attack target.<br>",
   effects: [

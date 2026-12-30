@@ -55,6 +55,7 @@ export const st03AngeloSGearaZulu002: UnitCard = {
   cost: 3,
   ap: 3,
   hp: 3,
+  linkCondition: "[Angelo Sauper]",
   effect:
     "【Activate･Main】&lt;Support 2&gt; (Rest this Unit. 1 other friendly Unit gets AP+(specified amount) during this turn.)<br>",
   keywordEffects: [{ keyword: "Support", value: 2 }],

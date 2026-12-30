@@ -55,6 +55,7 @@ export const st02GundamHeavyarms003: UnitCard = {
   cost: 3,
   ap: 3,
   hp: 4,
+  linkCondition: "[Trowa Barton]",
   effect:
     "【During Pair】During your turn, when this Unit destroys an enemy Unit with battle damage, deal 1 damage to all enemy Units that are Lv.3 or lower.<br>",
   effects: [

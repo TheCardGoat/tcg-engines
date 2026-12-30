@@ -55,6 +55,7 @@ export const st01Guntank004: UnitCard = {
   cost: 2,
   ap: 2,
   hp: 3,
+  linkCondition: "[Hayato Kobayashi]",
   effect: "【Deploy】Choose 1 enemy Unit with 2 or less HP. Rest it.<br>",
   effects: [
     {

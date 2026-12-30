@@ -55,6 +55,7 @@ export const st02Leo007: UnitCard = {
   cost: 2,
   ap: 2,
   hp: 2,
+  linkCondition: "(OZ) Trait",
   effect: "-",
   effects: [],
   keywordEffects: [],

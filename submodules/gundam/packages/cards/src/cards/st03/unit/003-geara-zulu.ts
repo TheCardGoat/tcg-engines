@@ -55,6 +55,7 @@ export const st03GearaZulu003: UnitCard = {
   cost: 2,
   ap: 3,
   hp: 2,
+  linkCondition: "(Neo Zeon) Trait",
   effect: "-",
   effects: [],
   keywordEffects: [],

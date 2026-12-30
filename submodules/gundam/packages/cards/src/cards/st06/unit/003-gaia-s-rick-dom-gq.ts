@@ -55,6 +55,7 @@ export const st06GaiaSRickDomGq003: UnitCard = {
   cost: 2,
   ap: 2,
   hp: 2,
+  linkCondition: "[Gaia]",
   effect:
     "【Activate･Main】&lt;Support 1&gt; (Rest this Unit. 1 other friendly Unit gets AP+(specified amount) during this turn.)<br>",
   keywordEffects: [{ keyword: "Support", value: 1 }],
