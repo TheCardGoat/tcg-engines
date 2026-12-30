@@ -8,7 +8,7 @@ import {
   enqueueOwnCardTriggers,
 } from "../../../effects/pending-effects.ts";
 import { handleUnitDefeated } from "../../../effects/handlers/combat.ts";
-import { getEffectiveStats, getKeywordValue } from "../../../rules/derived-state.ts";
+import { getDamage, getEffectiveStats, getKeywordValue } from "../../../rules/derived-state.ts";
 import { applyDamageReduction } from "./damage-prevention.ts";
 import type { BattleEffCtx } from "./types.ts";
 import { enqueueAttackerDestroyedDefenderTrigger } from "./unit-destroy-event.ts";
@@ -94,7 +94,7 @@ function destroyIfDefeated(
   sourceCardId: string,
   sourcePlayerId: string,
 ): void {
-  if (g.damage[unitId]! < getEffectiveStats(unitId, g, framework.cards, framework).hp) return;
+  if (getDamage(unitId, g) < getEffectiveStats(unitId, g, framework.cards, framework).hp) return;
 
   const ctx: BattleEffCtx = {
     G: g,
@@ -103,6 +103,8 @@ function destroyIfDefeated(
     sourceCardId,
     destructionDamageType: "battle",
   };
+  // <Breach> and the battle destruction triggers apply "during your turn"
+  // (rule 13-1-2-1), so only to the attacking Unit, as in the battle resolvers.
   const isAttacker = g.turnMetadata.pendingCombat?.attackerId === sourceCardId;
   const pairedPilotId = g.pilotAssignments[unitId];
   handleUnitDefeated(unitId, {
