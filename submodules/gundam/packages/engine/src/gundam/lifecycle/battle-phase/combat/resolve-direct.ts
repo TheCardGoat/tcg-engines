@@ -103,6 +103,13 @@ export function resolveDirectBattle(
             ownerId: defenderPlayerId,
             defeatedBy: attackerPlayerId,
           });
+
+          // Rule 5-17-2-5: a token (the EX Base) only reaches the trash
+          // momentarily, then it is removed from the game.
+          if (ctx.framework.cards.getMeta(baseId)?.isToken === true) {
+            ctx.framework.zones.removeCard(baseId);
+            ctx.framework.cards.deregisterDefinition(baseId);
+          }
         }
       } else {
         const shieldsBefore = ctx.framework.zones.getCards({
