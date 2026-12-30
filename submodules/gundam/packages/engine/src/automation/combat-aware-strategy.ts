@@ -36,7 +36,7 @@ export function combatUnitValue(
   cardId: string,
 ): CombatUnitValue {
   const g = parent.state.G as unknown as GundamG;
-  const stats = getEffectiveStats(cardId, g, parent.cards);
+  const stats = getEffectiveStats(cardId, g, parent.cards, parent.framework);
   const remainingHp = Math.max(0, stats.hp - (g.damage[cardId] ?? 0));
   const keywordValue =
     Number(stats.keywords.includes("Blocker")) * 2 +
@@ -146,7 +146,12 @@ export const selectConservativeBlock: FamilyPolicy<"declareBlock"> = (ctx) => {
   return ctx.candidates
     .filter((candidate) => candidate.blockerId !== combat.target)
     .filter((candidate) =>
-      getEffectiveStats(candidate.blockerId, g, ctx.parent.cards).keywords.includes("Blocker"),
+      getEffectiveStats(
+        candidate.blockerId,
+        g,
+        ctx.parent.cards,
+        ctx.parent.framework,
+      ).keywords.includes("Blocker"),
     )
     .map((candidate, index) => {
       const blocker = combatUnitValue(ctx.parent, candidate.blockerId);

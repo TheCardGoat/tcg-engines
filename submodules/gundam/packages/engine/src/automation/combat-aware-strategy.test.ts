@@ -11,7 +11,7 @@ import {
 import type { PlayerId } from "../types/branded.ts";
 
 import { enumerateGundamBotCandidates } from "./candidate-enumerator.ts";
-import { combatAwareStrategy } from "./combat-aware-strategy.ts";
+import { combatAwareStrategy, combatUnitValue } from "./combat-aware-strategy.ts";
 import type { GundamBotCandidate } from "./candidate-types.ts";
 
 function strategyContext(
@@ -33,6 +33,7 @@ function strategyContext(
     turnNumber: 0,
     pendingChoice: null,
     cards: engine.runtime.getCardReadAPI(),
+    framework: engine.runtime.getFrameworkReadAPI(),
   };
 }
 
@@ -93,6 +94,43 @@ describe("combatAwareStrategy attacks", () => {
       family: "enterBattle",
       attackerId: boostedId,
       target: instanceId(engine, PLAYER_TWO, "Target"),
+    });
+  });
+
+  it("counts AP and HP gained from a conditional constant effect", () => {
+    const bonus = (stat: "ap" | "hp") => ({
+      action: {
+        action: "statModifier" as const,
+        stat,
+        amount: 1,
+        duration: "permanent" as const,
+        target: { owner: "self" as const, cardType: "unit" as const },
+      },
+    });
+    const attacker = createMockUnit({
+      name: "Conditional",
+      ap: 3,
+      hp: 3,
+      effects: [
+        {
+          type: "constant",
+          activation: {
+            timing: [],
+            conditions: [
+              { type: "cardInZone", owner: "friendly", zone: "trash", comparison: "gte", count: 1 },
+            ],
+          },
+          directives: [bonus("ap"), bonus("hp")],
+          sourceText: "While there is a card in your trash, this Unit gets AP+1 and HP+1.",
+        },
+      ],
+    });
+    const engine = GundamTestEngine.create({ play: [attacker], trash: [createMockUnit()] });
+    const attackerId = instanceId(engine, PLAYER_ONE, "Conditional");
+
+    expect(combatUnitValue(strategyContext(engine), attackerId)).toMatchObject({
+      ap: 4,
+      remainingHp: 4,
     });
   });
 

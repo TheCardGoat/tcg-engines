@@ -2,7 +2,7 @@ import type { PlayerId } from "../types/branded.ts";
 import type { MatchState } from "../types/match-state.ts";
 import type { FilteredMatchView } from "../types/projection.ts";
 import type { CommandFailure } from "../types/command.ts";
-import type { CardReadAPI } from "../types/move-types.ts";
+import type { CardReadAPI, FrameworkReadAPI } from "../types/move-types.ts";
 import type { PendingChoicePrompt } from "../gundam/types.ts";
 
 import type { GundamBotCandidate } from "./candidate-types.ts";
@@ -36,6 +36,13 @@ export interface CandidateStrategyContext {
    * surface only.
    */
   readonly cards: CardReadAPI;
+  /**
+   * Lets derived-state lookups evaluate constant effects whose condition reads
+   * the board ("While there are 4 or more Command cards in your trash, this
+   * Unit gets AP+1 and HP+1"). The planner always provides it; without it those
+   * bonuses are not counted.
+   */
+  readonly framework?: FrameworkReadAPI;
 }
 
 /**

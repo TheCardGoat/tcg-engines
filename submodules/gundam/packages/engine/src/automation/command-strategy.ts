@@ -22,7 +22,7 @@ function visibleCardValue(parent: CandidateStrategyContext, cardId: string): num
   if (!definition) return 0;
   if (definition.type === "unit") {
     const g = parent.state.G as unknown as GundamG;
-    const stats = getEffectiveStats(cardId, g, parent.cards);
+    const stats = getEffectiveStats(cardId, g, parent.cards, parent.framework);
     const remainingHp = Math.max(0, stats.hp - (g.damage[cardId] ?? 0));
     return Math.max(1, stats.cost * 2 + stats.ap + remainingHp);
   }
@@ -43,7 +43,8 @@ function scoreTargetedAction(
       if (definition?.type !== "unit") return 0;
       const remainingHp = Math.max(
         0,
-        getEffectiveStats(targetId, g, parent.cards).hp - (g.damage[targetId] ?? 0),
+        getEffectiveStats(targetId, g, parent.cards, parent.framework).hp -
+          (g.damage[targetId] ?? 0),
       );
       const realized = Math.min(action.amount, remainingHp);
       const lethal = action.amount >= remainingHp && remainingHp > 0;
@@ -69,14 +70,19 @@ function scoreTargetedAction(
       if (action.stat === "cost") return Math.abs(action.amount) * 2;
       const magnitude = Math.abs(action.amount);
       if (definition?.type !== "unit") return magnitude * 2;
-      const stats = getEffectiveStats(targetId, g, parent.cards);
+      const stats = getEffectiveStats(targetId, g, parent.cards, parent.framework);
       const remainingHp = Math.max(0, stats.hp - (g.damage[targetId] ?? 0));
       const lethalSwing = action.stat === "hp" && action.amount < 0 && magnitude >= remainingHp;
       return magnitude * 3 + (lethalSwing ? 20 + visibleCardValue(parent, targetId) : 0);
     }
     case "grantKeyword": {
       if (definition?.type !== "unit") return 0;
-      if (getEffectiveStats(targetId, g, parent.cards).keywords.includes(action.keyword)) return 0;
+      if (
+        getEffectiveStats(targetId, g, parent.cards, parent.framework).keywords.includes(
+          action.keyword,
+        )
+      )
+        return 0;
       if (action.keyword === "FirstStrike" || action.keyword === "Blocker") return 6;
       if (action.keyword === "HighManeuver" || action.keyword === "Breach") return 5;
       return 3;

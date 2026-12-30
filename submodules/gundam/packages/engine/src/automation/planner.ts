@@ -162,6 +162,7 @@ export function takeAutomatedActionWithFallback(
     turnNumber,
     pendingChoice,
     cards,
+    framework: runtime.getFrameworkReadAPI(),
   };
 
   const ordered = strategy.selectCandidates(ctx);
