@@ -1,3 +1,4 @@
+import { renderGrandArchiveCatalogFace } from "../GrandArchiveCardFace";
 import {
   nextTargetedBeat,
   targetedHoldMs,
@@ -334,7 +335,7 @@ export function GrandArchivePlayMotionPage() {
               if (n) nodes.current.set("subject", n);
               else nodes.current.delete("subject");
             }}
-            imageUrl={card.imageUrl}
+            fallback={renderGrandArchiveCatalogFace(card)}
             selected={targeted && ["disclose", "resolve", "outcome", "targets"].includes(phase)}
             interactive
             role="button"
@@ -363,7 +364,7 @@ export function GrandArchivePlayMotionPage() {
               if (n) nodes.current.set("hero", n);
               else nodes.current.delete("hero");
             }}
-            imageUrl={cards[0].imageUrl}
+            fallback={renderGrandArchiveCatalogFace(cards[0])}
           />
           {targets.map((t) => (
             <CardSurface
@@ -373,7 +374,7 @@ export function GrandArchivePlayMotionPage() {
                 if (n) nodes.current.set(t.id, n);
                 else nodes.current.delete(t.id);
               }}
-              imageUrl={t.card.imageUrl}
+              fallback={renderGrandArchiveCatalogFace(t.card)}
               selected={highlight && target === t.id}
               interactive={targeted}
               role="button"

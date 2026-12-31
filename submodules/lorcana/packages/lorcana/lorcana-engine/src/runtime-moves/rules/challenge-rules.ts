@@ -1075,17 +1075,17 @@ function reduceDamageByResist(
   return Math.max(0, reduced);
 }
 
-export function finalizeChallengeDamageAmount(
+export function finalizeChallengeDamage(
   ctx: ChallengeCardStateContext,
   targetId: CardInstanceId,
   targetDef: CharacterCard | LocationCard,
   incomingDamage: number,
   opponentCardId: CardInstanceId | undefined,
   registry: import("../../rules/static-effect-registry").StaticEffectRegistry,
-): number {
+): { amount: number; reducedToZero: boolean } {
   const reduced = reduceDamageByResist(ctx, targetId, targetDef, incomingDamage, registry);
   if (takesNoDamageFromChallenges(ctx, targetId, opponentCardId)) {
-    return 0;
+    return { amount: 0, reducedToZero: false };
   }
 
   // Check registry for "cant-be-dealt-damage" restriction.
@@ -1101,10 +1101,10 @@ export function finalizeChallengeDamageAmount(
       registry,
     })
   ) {
-    return 0;
+    return { amount: 0, reducedToZero: false };
   }
 
-  return reduced;
+  return { amount: reduced, reducedToZero: incomingDamage > 0 && reduced === 0 };
 }
 
 export interface ChallengeDamageResult {
@@ -1234,27 +1234,27 @@ export function computeChallengeDamageResult(
   const attackerToDefenderDamage =
     finalDefenderTargetDef &&
     (isCharacterCard(finalDefenderTargetDef) || isLocationCard(finalDefenderTargetDef))
-      ? finalizeChallengeDamageAmount(
+      ? finalizeChallengeDamage(
           ctx,
           finalDefenderTargetId,
           finalDefenderTargetDef,
           defenderPreviewEvent.amount,
           attackerId,
           registry,
-        )
+        ).amount
       : 0;
   const defenderToAttackerDamage =
     isCharacterCard(defenderDef) &&
     finalAttackerTargetDef &&
     isCharacterCard(finalAttackerTargetDef)
-      ? finalizeChallengeDamageAmount(
+      ? finalizeChallengeDamage(
           ctx,
           finalAttackerTargetId,
           finalAttackerTargetDef,
           attackerPreviewEvent.amount,
           defenderId,
           registry,
-        )
+        ).amount
       : 0;
 
   const attackerNextDamage = attackerCurrentDamage + defenderToAttackerDamage;

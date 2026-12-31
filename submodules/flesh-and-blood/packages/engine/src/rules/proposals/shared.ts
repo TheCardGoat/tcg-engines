@@ -12,6 +12,7 @@ import {
   type FabZone,
 } from "@tcg/flesh-and-blood-types";
 import { FAB_ZONE_KINDS } from "../../state.ts";
+import { isFabZonePublic } from "../public-zone.ts";
 import { nextRandom } from "../../random.ts";
 import type {
   FabEventBindings,
@@ -34,11 +35,14 @@ import { fabBindingContinuationRef } from "../binding-reanchor.ts";
 import { fabAllDefenders } from "../../game/combat.ts";
 import type { FabRulesSnapshot } from "../../kernel/transaction-kernel.ts";
 import type { FabContinuousExpiry, FabObjectRef } from "../continuous/ir.ts";
+import { printedIdentityKey } from "../printed-identity.ts";
 import type { FabTargetMap } from "../targets.ts";
 import {
   catalogZoneMatchesTargetZones,
   catalogZoneToEngine,
   expandCatalogZonesForScan,
+  defendingEquipmentZone,
+  targetZoneIds,
   isOnCombatChain,
 } from "../zones.ts";
 import { libraryPlayerId } from "../shared-library.ts";
@@ -80,6 +84,29 @@ export interface ProposalContext {
   readonly effectPaymentPitches: Readonly<Record<string, readonly FabObjectRef[]>>;
   readonly effectPath: readonly number[];
   readonly targetPath: string;
+}
+
+/** CR 1.9.3. Proposal only previews the random word. The reducer
+ * checks and consumes it on commit, including replay and undo barriers.
+ */
+export function prependRandomIndex(
+  ctx: ProposalContext,
+  maxExclusive: number,
+  result: number,
+  proposal: FabEffectProposalResult,
+): FabEffectProposalResult {
+  if (!proposal.supported || maxExclusive <= 1) return proposal;
+  const roll: ProposedEvent = {
+    ...baseEvent(ctx.layer, ctx.processId),
+    name: "consume-random-index",
+    affected: [],
+    data: { maxExclusive, result },
+  };
+  return {
+    ...proposal,
+    events: [roll, ...proposal.events],
+    ...(proposal.eventGroups ? { eventGroups: [[roll], ...proposal.eventGroups] } : {}),
+  };
 }
 
 export function withObjectIncarnationOffset(
@@ -209,6 +236,7 @@ export function baseEvent(layer: FabRulesStackLayer, processId: FabProcessId) {
     cause: {
       kind: "layer" as const,
       layerId: layer.layerId,
+      layerKind: layer.kind,
       source: layer.source,
       controllerId: layer.controllerId,
     },
@@ -216,6 +244,76 @@ export function baseEvent(layer: FabRulesStackLayer, processId: FabProcessId) {
     source: layer.source,
     bindings: layer.bindings,
   };
+}
+
+/**
+ * Keep a single subject set for decision discovery and resolution.
+ * An explicit chooser on "all" orders the public objects but cannot
+ * change which of them are included. Otherwise keep deterministic order.
+ */
+export function forEachSubjects(
+  state: FabRulesSnapshot,
+  layer: FabRulesStackLayer,
+  target: FabTarget,
+  targetPath: string,
+  order?: readonly string[],
+): readonly (string | FabObjectSnapshot)[] | null {
+  if (target.selector !== "object") return heroTargets(state, layer, target, targetPath);
+  if (
+    target.declared !== "at-resolution" ||
+    typeof target.count !== "object" ||
+    target.count.type !== "all"
+  )
+    return null;
+  let pool = scanAtResolutionObjectPool(state, layer, target);
+  if (!pool) return null;
+  if (target.filter?.differentNames) {
+    const seen = new Set<string>();
+    pool = pool.filter((object) => {
+      const key = printedIdentityKey(object.current.names, object.canonicalId);
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+  }
+  if (!target.chooser) return pool;
+  if (
+    pool.some(
+      (object) =>
+        !isFabZonePublic(object.zone) ||
+        object.markers.some((marker) => marker.kind === "face-down"),
+    )
+  )
+    return null;
+  if (!order) return pool;
+  const byId = new Map(pool.map((object) => [object.instanceId, object]));
+  if (order.length !== pool.length || new Set(order).size !== pool.length) return null;
+  const result: FabObjectSnapshot[] = [];
+  for (const id of order) {
+    const object = byId.get(id);
+    if (!object) return null;
+    result.push(object);
+  }
+  return result;
+}
+
+/**
+ * A later instruction about "that hero" refers to the declaration even
+ * when zero tokens are created. Both the choice walk and resolution need
+ * this target before the next step can count that player's permanents.
+ */
+export function layerWithTokenRecipient(
+  state: FabRulesSnapshot,
+  layer: FabRulesStackLayer,
+  step: FabEffect & { type: "create-token" },
+  targetPath: string,
+  effectTargets: FabTargetMap,
+  effectPath: readonly number[],
+): FabRulesStackLayer {
+  if (step.controller !== "target-controller" || !step.target) return layer;
+  const seats = heroTargets(state, layer, step.target, targetPath, effectTargets, effectPath);
+  if (!seats || seats.length !== 1) return layer;
+  return { ...layer, bindings: { ...layer.bindings, "target-controller": seats[0]! } };
 }
 
 export function heroTargets(
@@ -475,6 +573,17 @@ export function availableChoiceOptionIndexes(
 ): readonly number[] {
   const indexes: number[] = [];
   effect.options.forEach((option, index) => {
+    // CR 8.5.41c. A modular equip cannot choose an occupied seat. Keep
+    // the original option indexes stable for replay and explicit answers.
+    if (
+      option.type === "equip" &&
+      option.zone &&
+      option.zone !== "weapon" &&
+      option.target.selector === "self" &&
+      nonWeaponEquipmentSeatOccupied(state, layer.controllerId, option.zone)
+    )
+      return;
+
     if ("target" in option) {
       const target = option.target;
       if (
@@ -495,6 +604,20 @@ export function availableChoiceOptionIndexes(
     indexes.push(index);
   });
   return indexes;
+}
+
+/** CR 1.8.6c. Duplicate names can reduce the required number without
+ * removing any of the copies that a player can choose between. */
+export function requiredObjectCount(
+  objects: readonly FabObjectSnapshot[],
+  requested: number,
+  differentNames?: boolean,
+): number {
+  const available = differentNames
+    ? new Set(objects.map((object) => printedIdentityKey(object.current.names, object.canonicalId)))
+        .size
+    : objects.length;
+  return Math.min(requested, available);
 }
 
 /**
@@ -554,7 +677,7 @@ export function scanAtResolutionObjectPool(
         const zoneOwnerId = libraryPlayerId(state, playerId, engineZone);
         const zoneOwner = state.players[zoneOwnerId];
         if (!zoneOwner) continue;
-        let instanceIds = [...state.containers.zonesByPlayerId[zoneOwnerId]![engineZone]];
+        let instanceIds = targetZoneIds(state, zoneOwnerId, engineZone);
         if (
           engineZone === "combatChain" &&
           instanceIds.length === 0 &&
@@ -583,7 +706,17 @@ export function scanAtResolutionObjectPool(
         if (target.position === "top") instanceIds = instanceIds.slice().reverse();
         if (target.position === "bottom") instanceIds = instanceIds.slice();
         for (const instanceId of instanceIds) {
-          const object = snapshotObject(state, instanceId, zoneOwnerId, engineZone);
+          const physicalZone = state.containers.zonesByPlayerId[zoneOwnerId]!.combatChain.includes(
+            instanceId,
+          )
+            ? "combatChain"
+            : engineZone;
+          if (
+            physicalZone === "combatChain" &&
+            playerObjects.some((item) => item.instanceId === instanceId)
+          )
+            continue;
+          const object = snapshotObject(state, instanceId, zoneOwnerId, physicalZone);
           if (target.playerRelation === "owner" && !relatedPlayerIdSet.has(object.ownerId))
             continue;
           if (relationCandidates && !relationCandidates.has(object.instanceId)) continue;
@@ -615,6 +748,13 @@ export function scanAtResolutionObjectPool(
         if (seen.has(instanceId)) return;
         const object = findObject(state, instanceId);
         if (!object) return;
+        // Only equipment from a matching seat can remain equipped while
+        // defending. targetZoneIds already handled it above.
+        if (
+          !target.zones.includes("combat-chain") &&
+          object.current.typeBox.types.includes("Equipment")
+        )
+          return;
         if (target.playerRelation === "owner") {
           if (!relatedPlayerIdSet.has(object.ownerId)) return;
         } else if (snapshotPlayerId(object) !== playerId) return;
@@ -784,7 +924,16 @@ export function objectTargets(
         object.current.typeBox.types.includes("Weapon") &&
         isOnCombatChain(state, object.instanceId) &&
         (target.zones.includes("weapon") || target.zones.includes("permanent"));
-      if (!zoneMatches && !seatedWeaponMatches) return [];
+      const equipped =
+        objectZone === "combat-chain"
+          ? defendingEquipmentZone(state, object.instanceId)
+          : undefined;
+      if (
+        !zoneMatches &&
+        !seatedWeaponMatches &&
+        !(equipped && catalogZoneMatchesTargetZones(equipped, target.zones))
+      )
+        return [];
       if (
         target.filter &&
         !matchesFabSnapshotFilter(
@@ -950,7 +1099,7 @@ export function objectTargets(
     }
     // An empty legal set is a no-op, not an unresolved parameter.
     if (objects.length === 0) return [];
-    // Explicit empty persist (exact N with pool < N) is a no-op, not unresolved.
+    // A recorded empty choice includes X=0 and declined optional choices.
     if (selected && selected.length === 0) return [];
     // CR 1.8.6c: exact N with pool.length <= N is determined (all legal
     // objects). "up to" still needs a player choice because 0 is legal.
@@ -959,7 +1108,7 @@ export function objectTargets(
       typeof count === "number" &&
       !target.upTo &&
       !isUpToCountValue(target.count) &&
-      objects.length <= count
+      objects.length === requiredObjectCount(objects, count, target.filter?.differentNames)
     ) {
       return objects;
     }
@@ -967,7 +1116,7 @@ export function objectTargets(
       !selected ||
       selected.length > count! ||
       (!(target.upTo || isUpToCountValue(target.count)) &&
-        selected.length !== Math.min(count!, objects.length))
+        selected.length !== requiredObjectCount(objects, count!, target.filter?.differentNames))
     ) {
       return null;
     }
@@ -1161,6 +1310,7 @@ export function continuousFutureApplicability(effect: FabEffect):
     (duration === "until-end-of-next-turn" || duration === "until-end-of-their-next-turn") &&
     targetSelector === "this-attack";
   const observesOpponent =
+    effect.appliesTo.controller === "any" ||
     nextTurnTheirObject ||
     (typeof target === "object" &&
       target !== null &&
@@ -1483,6 +1633,9 @@ export function amountDependsOnLayerBindings(amount: FabSelectionCount | FabAmou
           amount.what === "resources-paid-this-way" ||
           amount.what === "counters-removed" ||
           amount.what === "counters-removed-for-cost" ||
+          // A resolved power bonus counts wagers already made. A subsequent
+          // wager cannot increase a previously resolved mode (HVY103).
+          amount.what === "times-it-has-wagered" ||
           amount.what === "banished-for-cost")
       );
     case "event-amount":
@@ -1518,6 +1671,10 @@ export function amountUsesFutureSubject(amount: FabSelectionCount | FabAmount): 
       return true;
     case "conditional":
       return (
+        // CR 6.2.2d. A condition on the active attack applies continuously,
+        // even if the keyword is granted after the declaration.
+        (amount.condition.type === "has-keyword" &&
+          amount.condition.target?.selector === "this-attack") ||
         amountUsesFutureSubject(amount.then) ||
         (amount.else !== undefined && amountUsesFutureSubject(amount.else))
       );
@@ -1708,6 +1865,10 @@ export function liveReanchorBindings(
 ): ProposedEvent["bindings"] {
   const next: Record<string, ProposedEvent["bindings"][string]> = { ...bindings };
   for (const [key, value] of Object.entries(bindings)) {
+    // Movement receipts describe the objects as they left the arena. Keep
+    // that LKI through a preview. Its hypothetical graveyard incarnation
+    // does not exist when a later damage step pauses for prevention.
+    if (key === "destroyed-this-way" || key === "put-into-graveyard-this-way") continue;
     if (isObjectSnapshot(value)) {
       const live = findObject(state, value.instanceId);
       if (live) next[key] = live;
@@ -1784,21 +1945,29 @@ export function lookCohortBindingRole(
   return null;
 }
 
-function matchingSearchPoolSize(
+function searchPool(
   state: FabRulesSnapshot,
   layer: FabRulesStackLayer,
   effect: Extract<FabEffect, { type: "search" }>,
-): number {
+): { available: number; publicMatch: boolean } {
   const playerIds = playersForFabPlayer(
     state,
     layer.controllerId,
     effect.player ?? "controller",
     layer.bindings,
   );
-  if (!playerIds || playerIds.length !== 1) return 0;
+  if (!playerIds || playerIds.length !== 1) return { available: 0, publicMatch: false };
   const playerId = playerIds[0]!;
-  let total = 0;
-  for (const zoneName of effect.zones) {
+  let available = 0;
+  let publicMatch = false;
+  const filter = effect.fromBinding
+    ? { ...effect.filter, inObjectBinding: effect.fromBinding }
+    : effect.filter;
+  const zones =
+    effect.zones.length > 0
+      ? effect.zones
+      : (["deck", "hand", "graveyard", "arsenal", "banished"] as const);
+  for (const zoneName of zones) {
     const engineZone = zoneName === "deck" ? "deck" : catalogZoneToEngine(zoneName);
     if (!engineZone) continue;
     const zone = state.containers.zonesByPlayerId[playerId]?.[engineZone] ?? [];
@@ -1806,13 +1975,14 @@ function matchingSearchPoolSize(
       const object = findObject(state, instanceId);
       if (
         object &&
-        matchesFabSnapshotFilter(state, object, effect.filter, layer.bindings, layer.controllerId)
+        matchesFabSnapshotFilter(state, object, filter, layer.bindings, layer.controllerId)
       ) {
-        total += 1;
+        available += 1;
+        if (isFabZonePublic(zoneName)) publicMatch = true;
       }
     }
   }
-  return total;
+  return { available, publicMatch };
 }
 
 /** Search count, including printed "up to N" (Reel In) as a 0..N chooser. */
@@ -1820,28 +1990,41 @@ export function resolveSearchCount(
   state: FabRulesSnapshot,
   layer: FabRulesStackLayer,
   effect: Extract<FabEffect, { type: "search" }>,
-): { count: number; upTo: boolean } | null {
+): { count: number; upTo: boolean; available: number; actorId: string } | null {
+  const actors = playersForFabPlayer(
+    state,
+    layer.controllerId,
+    effect.chooser ?? effect.player ?? "controller",
+    layer.bindings,
+  );
+  if (actors?.length !== 1) return null;
+  const actorId = actors[0]!;
   const spec = effect.count;
-  const mayFail = effect.mayFail === true;
-  if (spec === undefined) return { count: 1, upTo: mayFail };
+  // CR 8.5.19a-d. Use the same legality at the prompt and at resolution.
+  // An explicit "up to" still permits zero, independently of search failure.
+  const { available, publicMatch } = searchPool(state, layer, effect);
+  const filtered = Object.values(effect.filter).some(
+    (value) => value !== undefined && !(Array.isArray(value) && value.length === 0),
+  );
+  const mayFail = filtered && !publicMatch && effect.mayFail !== false;
+  if (spec === undefined) return { actorId, available, count: 1, upTo: mayFail };
   if (typeof spec === "number") {
     if (!Number.isFinite(spec) || spec < 0) return null;
-    return { count: Math.floor(spec), upTo: mayFail };
+    return { actorId, available, count: Math.floor(spec), upTo: mayFail };
   }
   if (isQuantifier(spec)) {
-    const pool = matchingSearchPoolSize(state, layer, effect);
-    if (spec.type === "all") return { count: pool, upTo: mayFail };
-    return { count: pool, upTo: true };
+    if (spec.type === "all") return { actorId, available, count: available, upTo: mayFail };
+    return { actorId, available, count: available, upTo: true };
   }
   if (isUpToCount(spec)) {
     const amount =
       typeof spec.amount === "number" ? spec.amount : resolveLayerAmount(state, layer, spec.amount);
     if (amount === null || !Number.isFinite(amount) || amount < 0) return null;
-    return { count: Math.floor(amount), upTo: true };
+    return { actorId, available, count: Math.floor(amount), upTo: true };
   }
   const resolved = resolveLayerAmount(state, layer, spec);
   if (resolved === null || !Number.isFinite(resolved) || resolved < 0) return null;
-  return { count: Math.floor(resolved), upTo: mayFail };
+  return { actorId, available, count: Math.floor(resolved), upTo: mayFail };
 }
 
 function snapshotBindings(value: unknown): readonly FabObjectSnapshot[] {

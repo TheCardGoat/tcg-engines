@@ -41,6 +41,7 @@ export const marlynn = defineCard(fabCardIdentitiesByCanonicalId["N7PFFQLkdzRMDh
         kind: "event-and-state",
         event: {
           name: "draw",
+          grouping: "individual",
           actor: {
             kind: "player",
             player: "ability-controller",

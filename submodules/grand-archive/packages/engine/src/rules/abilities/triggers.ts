@@ -1,4 +1,9 @@
-import { grandArchiveEventRecipientBinding } from "../../kernel/observed-events.ts";
+import { abilityObservesNamedTrigger } from "./named-trigger-family.ts";
+import { declareGrandArchiveTriggerAnnouncement } from "../../procedures/activation/trigger-announcement.ts";
+import {
+  grandArchiveEventNameMatches,
+  grandArchiveEventRecipientBinding,
+} from "../../kernel/observed-events.ts";
 import { continuousEffectSourceContext } from "../state/continuous-source.ts";
 import type {
   GrandArchiveEventPattern,
@@ -7,8 +12,9 @@ import type {
   GrandArchiveTriggeredAbility,
 } from "@tcg/grand-archive-types";
 import {
-  declareGrandArchiveTargetsWithRandom,
-  getGrandArchiveAnnouncementModes,
+  declareGrandArchiveModes,
+  grandArchiveModeTrackingEvents,
+  grandArchiveTriggerAnnouncementContext,
   grandArchiveAnnouncementModesHaveLegalSelection,
   grandArchiveTargetDeclarationHasLegalSelection,
   grandArchiveTargetingContext,
@@ -29,7 +35,6 @@ import {
   evaluateGrandArchiveCondition,
   evaluateGrandArchiveAmount,
   grandArchiveCounterKey,
-  grandArchiveEvaluationObject,
   grandArchiveLastKnownObject,
   matchesGrandArchiveEventPattern,
   resolveGrandArchivePlayers,
@@ -62,8 +67,8 @@ import {
   type GrandArchiveObservedEvent,
 } from "../../kernel/observed-events.ts";
 import {
-  activeGrandArchivePlayers,
   grandArchiveOpportunityIsSuppressed,
+  grandArchiveTurnOpportunityHolder,
   openGrandArchiveOpportunity,
 } from "../../procedures/game-flow/opportunity.ts";
 import { grandArchivePlayerHasState } from "../state/player-continuous.ts";
@@ -465,6 +470,15 @@ function intrinsicBindings(
     ...observedBindings(observed),
     ...abilityPatternBindings(ability, observed),
   };
+  if (
+    "departureLinkCount" in ability &&
+    ability.departureLinkCount &&
+    observed.committedEvent.type === "object-moved" &&
+    observed.committedEvent.objectId === source.id
+  ) {
+    const value = observed.committedEvent.previousLinkCounts?.[ability.id];
+    if (value !== undefined) return { ...bindings, [ability.departureLinkCount.binding]: value };
+  }
   if (!("intrinsic" in ability) || !ability.intrinsic || ability.keyword.name !== "intercept") {
     return bindings;
   }
@@ -512,12 +526,21 @@ type TriggerCandidate = TriggerCandidateBase &
         readonly source?: never;
         readonly gameSource: import("../../game/model.ts").GrandArchiveGameAbilitySource;
       }
+    | {
+        readonly source?: never;
+        readonly sourceLkiEventId?: never;
+        readonly gameSource?: never;
+        readonly masterySource: NonNullable<GrandArchiveStackItem["masterySource"]>;
+      }
   );
 
 function triggerCandidateSourceKey(candidate: TriggerCandidate): string {
-  if (candidate.source) return candidate.source.id;
+  if (candidate.source)
+    return candidate.masterySource
+      ? `mastery:${candidate.masterySource.playerId}:${candidate.masterySource.name}`
+      : candidate.source.id;
   if (candidate.gameSource) return `game:${candidate.gameSource.name}`;
-  return assertNever(candidate);
+  return `mastery:${candidate.masterySource.playerId}:${candidate.masterySource.name}`;
 }
 
 type TriggerSourceIdentity =
@@ -567,6 +590,8 @@ function triggerLimitUsageKey(
   identity: TriggerSourceIdentity,
 ): string | undefined {
   if (!("limit" in ability) || !ability.limit) return undefined;
+  // Spirit Dissonance 2: one claim across all objects and players in the game.
+  if (ability.keyword?.name === "spirit-dissonance") return "keyword:spirit-dissonance:game";
   const abilityKey = `${triggerSourceIdentityKey(identity)}:ability:${ability.id}`;
   switch (ability.limit.per) {
     case "source-instance":
@@ -593,6 +618,8 @@ function committedObservationId(
   if (!("eventId" in observed.committedEvent)) {
     throw new Error("Trigger collection requires a committed event observation");
   }
+  if (!groupGameEvent && observed.dieIndex !== undefined)
+    return `${observed.committedEvent.eventId}:die:${observed.dieIndex}`;
   if (
     !groupGameEvent &&
     observed.committedEvent.type === "tokens-summoned" &&
@@ -709,11 +736,15 @@ function observedBindings(
   })();
   return {
     ...(observed.actorId ? { eventActor: [observed.actorId] } : {}),
-    ...(observed.subjectIds?.length
-      ? { eventSubject: observed.subjectIds }
-      : observed.subjectId
-        ? { eventSubject: [observed.subjectId] }
-        : {}),
+    // Level-up matching examines the incoming lineage card, but effects referring
+    // to the champion act on its stable field object, not that inner-lineage card.
+    ...(observed.name === "champion-leveled-up" && observed.previousObjectId
+      ? { eventSubject: [observed.previousObjectId] }
+      : observed.subjectIds?.length
+        ? { eventSubject: observed.subjectIds }
+        : observed.subjectId
+          ? { eventSubject: [observed.subjectId] }
+          : {}),
     ...(observed.subjectIds?.length
       ? { eventSource: observed.subjectIds }
       : eventSourceId
@@ -769,6 +800,9 @@ export function grandArchiveEventPatternBindings(
       pattern.subject,
       observed.subjectIds ?? (observed.subjectId ? [observed.subjectId] : []),
     ),
+    ...("sourceObject" in pattern
+      ? subjectBinding(pattern.sourceObject, observed.sourceId ? [observed.sourceId] : [])
+      : {}),
     ...("host" in pattern
       ? subjectBinding(pattern.host, observed.hostId ? [observed.hostId] : [])
       : {}),
@@ -794,7 +828,9 @@ function abilityPatternBindings(
   if (!ability.trigger || ability.trigger.kind !== "event") return {};
   const patterns =
     "anyOf" in ability.trigger.event ? ability.trigger.event.anyOf : [ability.trigger.event];
-  const pattern = patterns.find((candidate) => candidate.name === observed.name);
+  const pattern = patterns.find((candidate) =>
+    grandArchiveEventNameMatches(candidate.name, observed.name),
+  );
   return pattern ? grandArchiveEventPatternBindings(pattern, observed) : {};
 }
 
@@ -940,14 +976,16 @@ function pendingTriggerEvents(
           ? { masterySource: candidate.masterySource }
           : candidate.gameSource
             ? { gameSource: candidate.gameSource }
-            : {
-                sourceId: candidate.source.id,
-                sourceIncarnation:
-                  state.objects[candidate.source.id]?.incarnation ?? candidate.source.incarnation,
-                ...(candidate.sourceLkiEventId
-                  ? { sourceLkiEventId: candidate.sourceLkiEventId }
-                  : {}),
-              }),
+            : candidate.source
+              ? {
+                  sourceId: candidate.source.id,
+                  sourceIncarnation:
+                    state.objects[candidate.source.id]?.incarnation ?? candidate.source.incarnation,
+                  ...(candidate.sourceLkiEventId
+                    ? { sourceLkiEventId: candidate.sourceLkiEventId }
+                    : {}),
+                }
+              : { masterySource: candidate.masterySource }),
         controllerId: candidate.controllerId,
         ability: candidate.ability,
         selectedModeIds,
@@ -964,23 +1002,6 @@ function pendingTriggerEvents(
     pendingOffset += 1;
   }
   return events;
-}
-
-function abilityObservesNamedTrigger(
-  ability: GrandArchiveTriggeredAbility,
-  triggerName: "on-attack" | "on-hit" | "on-enter",
-): boolean {
-  if (("intrinsic" in ability && ability.intrinsic) || !ability.trigger) return false;
-  if (ability.trigger.kind !== "event") return false;
-  const expectedEvent =
-    triggerName === "on-enter"
-      ? "object-entered-field"
-      : triggerName === "on-attack"
-        ? "attack-declared"
-        : "attack-hit";
-  const patterns =
-    "anyOf" in ability.trigger.event ? ability.trigger.event.anyOf : [ability.trigger.event];
-  return patterns.some((pattern) => pattern.name === expectedEvent);
 }
 
 interface TriggerMultiplier {
@@ -1183,6 +1204,22 @@ export function collectGrandArchiveTriggeredAbilityEvents(
 ): readonly GrandArchiveProposedEvent[] {
   const candidates: TriggerCandidate[] = state.generatedTriggers.flatMap(
     (generated): readonly TriggerCandidate[] => {
+      if (generated.masterySource) {
+        return [
+          {
+            masterySource: generated.masterySource,
+            controllerId: generated.controllerId,
+            ability: generated.ability,
+            bindings: generated.bindings,
+            variables: generated.variables,
+            activationPayment: [],
+            createdAtVersion: generated.createdAtVersion,
+            cascadeCounts: {},
+            advanceCascadeOnObject: false,
+            generatedTriggerId: generated.id,
+          },
+        ];
+      }
       const source = state.objects[generated.sourceId];
       return source
         ? [
@@ -1205,6 +1242,37 @@ export function collectGrandArchiveTriggeredAbilityEvents(
   const delayedUses = new Map<string, number>();
   const onChargeTriggeredThisBatch = new Set<string>();
   const admission = createTriggerAdmissionLedger(state);
+  const sources = candidateSources(state, committedEvents);
+  const triggeredByUnchangedSource = new WeakMap<
+    GrandArchiveCardInstance,
+    readonly GrandArchiveTriggeredAbility[]
+  >();
+  const movementsBySource = new Map<
+    string,
+    Extract<
+      GrandArchiveCommittedEvent,
+      { readonly type: "object-moved" | "object-removed-from-game" }
+    >[]
+  >();
+  const latestFieldDepartures = new Map<
+    string,
+    Extract<
+      GrandArchiveCommittedEvent,
+      { readonly type: "object-moved" | "object-removed-from-game" }
+    >
+  >();
+  for (const event of committedEvents) {
+    if (event.type === "object-moved" || event.type === "object-removed-from-game") {
+      const id = event.type === "object-moved" ? event.objectId : event.object.id;
+      const movements = movementsBySource.get(id) ?? [];
+      movements.push(event);
+      movementsBySource.set(id, movements);
+    }
+    if (event.type === "object-moved" && event.from === "field" && event.to !== "field")
+      latestFieldDepartures.set(event.objectId, event);
+    else if (event.type === "object-removed-from-game")
+      latestFieldDepartures.set(event.object.id, event);
+  }
   for (const committedEvent of committedEvents) {
     for (const observed of observeGrandArchiveCommittedEvent(committedEvent)) {
       if (
@@ -1269,28 +1337,15 @@ export function collectGrandArchiveTriggeredAbilityEvents(
           }
         }
       }
-      for (const source of candidateSources(state, committedEvents)) {
-        // A returned object is a new field instance. Its earlier departure cannot
-        // supply last-known information for this entry's own triggered abilities.
-        const sourceEvents =
-          observed.name === "object-entered-field" && observed.subjectId === source.id
-            ? committedEvents.filter((event) => event.stateVersion >= committedEvent.stateVersion)
-            : committedEvents;
-        const fieldDeparture = [...sourceEvents]
-          .reverse()
-          .find(
-            (
-              event,
-            ): event is Extract<
-              GrandArchiveCommittedEvent,
-              { readonly type: "object-moved" | "object-removed-from-game" }
-            > =>
-              (event.type === "object-moved" &&
-                event.objectId === source.id &&
-                event.from === "field" &&
-                event.to !== "field") ||
-              (event.type === "object-removed-from-game" && event.object.id === source.id),
-          );
+      for (const source of sources) {
+        const latestFieldDeparture = latestFieldDepartures.get(source.id);
+        const fieldDeparture =
+          observed.name === "object-entered-field" &&
+          observed.subjectId === source.id &&
+          latestFieldDeparture &&
+          latestFieldDeparture.stateVersion < committedEvent.stateVersion
+            ? undefined
+            : latestFieldDeparture;
         // A level-up removes the previous face's active abilities. Discover that transition
         // from the previous face; the separate On Enter observation uses the new face.
         const sourceForDiscovery = fieldDeparture
@@ -1319,20 +1374,38 @@ export function collectGrandArchiveTriggeredAbilityEvents(
               committedEvent.championId === source.id
             ? { ...source, activeDefinitionId: committedEvent.previousActiveDefinitionId }
             : source;
+        const unchangedSource = !fieldDeparture && sourceForDiscovery === source;
+        let triggeredAbilities = unchangedSource
+          ? triggeredByUnchangedSource.get(source)
+          : undefined;
+        if (!triggeredAbilities) {
+          triggeredAbilities = executableTriggeredAbilitiesForObject(
+            program,
+            state,
+            sourceForDiscovery,
+            fieldDeparture?.type === "object-moved" && fieldDeparture.previousAbilities
+              ? fieldDeparture.previousAbilities
+              : grandArchiveObjectActiveAbilities(
+                  program,
+                  state,
+                  sourceForDiscovery,
+                  collectionContext,
+                ),
+          );
+          if (unchangedSource) triggeredByUnchangedSource.set(source, triggeredAbilities);
+        }
+        // Most sources in a large movement batch have no triggers. Only look
+        // up movement history and functional zones for actual abilities.
+        if (triggeredAbilities.length === 0) continue;
         const face = grandArchiveObjectFace(program, sourceForDiscovery);
-        for (const [abilityOccurrenceIndex, ability] of executableTriggeredAbilitiesForObject(
-          program,
-          state,
-          sourceForDiscovery,
-          fieldDeparture?.type === "object-moved" && fieldDeparture.previousAbilities
-            ? fieldDeparture.previousAbilities
-            : grandArchiveObjectActiveAbilities(
-                program,
-                state,
-                sourceForDiscovery,
-                collectionContext,
-              ),
-        ).entries()) {
+        // A returned object is a new field instance. Its earlier departure cannot
+        // supply last-known information for this entry's own triggered abilities.
+        const movements = movementsBySource.get(source.id) ?? [];
+        const sourceEvents =
+          observed.name === "object-entered-field" && observed.subjectId === source.id
+            ? movements.filter((event) => event.stateVersion >= committedEvent.stateVersion)
+            : movements;
+        for (const [abilityOccurrenceIndex, ability] of triggeredAbilities.entries()) {
           const functionalZones = grandArchiveAbilityFunctionalZones(face, ability);
           const sourceDeparture = [...sourceEvents]
             .reverse()
@@ -1480,9 +1553,13 @@ export function collectGrandArchiveTriggeredAbilityEvents(
               : {}),
           };
           const triggerFamily = triggerFamilyForObservedAbility(ability, observed);
-          const triggerCount = triggerFamily
+          const copies = triggerFamily
             ? triggerMultiplierTotal(program, state, observed, triggerFamily)
             : 1;
+          const collection = "cascade" in ability && ability.cascade?.triggerForEach;
+          const triggerCount = collection
+            ? copies * evaluateGrandArchiveAmount({ kind: "count", collection }, evaluation)
+            : copies;
           for (let triggerIndex = 0; triggerIndex < triggerCount; triggerIndex += 1) {
             candidates.push(
               triggerIndex === 0 ? candidate : { ...candidate, triggerLimitUsageKey: undefined },
@@ -1777,30 +1854,13 @@ export function collectGrandArchivePendingTriggerProgressEvents(
       },
     ];
   }
-  const evaluation: GrandArchiveEvaluationContext = {
-    program,
-    state,
-    controllerId: pending.controllerId,
-    ...(pending.sourceId
-      ? {
-          sourceId: pending.sourceId,
-          abilityBearerId: pending.sourceId,
-          sourceIdentityId: pending.sourceId,
-          sourceIncarnation: pending.sourceIncarnation,
-        }
-      : {}),
-    ...(pending.sourceLkiEventId ? { sourceLkiEventId: pending.sourceLkiEventId } : {}),
-    ...(pending.sourceLkiEventId ? { sourceInformationBasis: "last-known" } : {}),
-    bindings: pending.bindings,
-  };
-  const modes = getGrandArchiveAnnouncementModes(
-    pending.ability.modes,
-    "effect" in pending.ability ? pending.ability.effect : undefined,
+  const {
     evaluation,
-  );
-  if (modes?.random) {
-    throw new GrandArchiveUnsupportedRuleError("random triggered-ability modes");
-  }
+    sourceSubtypes,
+    modeDeclaration: modes,
+    cascade,
+    cascadeModes,
+  } = grandArchiveTriggerAnnouncementContext(program, state, pending);
   if (modes && !grandArchiveAnnouncementModesHaveLegalSelection(modes, evaluation)) {
     return [
       {
@@ -1810,24 +1870,19 @@ export function collectGrandArchivePendingTriggerProgressEvents(
       },
     ];
   }
-  const cascade = "cascade" in pending.ability ? pending.ability.cascade : undefined;
-  const cascadeModes = cascade
-    ? pending.selectedModeIds.flatMap((modeId) => {
-        const mode = cascade.modes.find((entry) => entry.id === modeId);
-        return mode ? [mode] : [];
-      })
-    : [];
+  if (modes?.random) {
+    // A random outcome cannot be used to tailor an earlier player decision.
+    // Require a common declaration before placing the trigger on the stack.
+    declareGrandArchiveModes(modes, undefined, evaluation, "inspect");
+  }
   const baseTargets = cascade
     ? cascadeModes.flatMap((mode) => mode.targets ?? [])
     : (pending.ability.targets ?? []);
-  const source = pending.sourceId
-    ? grandArchiveEvaluationObject(pending.sourceId, evaluation, true)
-    : undefined;
   const targetEvaluation: GrandArchiveEvaluationContext = {
     ...evaluation,
     targeting: grandArchiveTargetingContext(
       "triggered-ability",
-      source ? grandArchiveObjectCurrentCharacteristics(program, state, source).subtypes : [],
+      sourceSubtypes,
       [pending.ability.effect, ...cascadeModes.map((mode) => mode.effect)],
       "resolutionAs" in pending.ability && pending.ability.resolutionAs === "spell",
     ),
@@ -1845,26 +1900,30 @@ export function collectGrandArchivePendingTriggerProgressEvents(
       },
     ];
   }
-  const randomTargetsCanBeAutomatic =
-    !modes && baseTargets.length > 0 && baseTargets.every((target) => target.method === "random");
   const hasChosenVariables = pending.ability.variables?.some(
     (variable) => variable.kind === "chosen",
   );
-  if (!modes && !hasChosenVariables && (baseTargets.length === 0 || randomTargetsCanBeAutomatic)) {
-    const targetDeclaration = randomTargetsCanBeAutomatic
-      ? declareGrandArchiveTargetsWithRandom(baseTargets, undefined, targetEvaluation)
-      : { targets: [] as const };
+  if (
+    (!modes || modes.random) &&
+    !hasChosenVariables &&
+    baseTargets.every((target) => target.method === "random")
+  ) {
+    const announcement = declareGrandArchiveTriggerAnnouncement(program, state, pending, {});
     const events: GrandArchiveProposedEvent[] = [
       {
         type: "pending-trigger-removed",
         triggerId: pending.id,
         cause: { kind: "rule", rule: "trigger-ready-for-stack" },
       },
-      ...(targetDeclaration.random
+      ...grandArchiveModeTrackingEvents(announcement.modes, pending.controllerId, {
+        kind: "rule",
+        rule: "triggered-mode-selected",
+      }),
+      ...(announcement.random
         ? [
             {
               type: "random-state-changed" as const,
-              random: targetDeclaration.random,
+              random: announcement.random,
               actorId: pending.controllerId,
               cause: { kind: "rule" as const, rule: "random-trigger-announcement" },
             },
@@ -1875,22 +1934,16 @@ export function collectGrandArchivePendingTriggerProgressEvents(
         item: createGrandArchiveTriggeredStackItem(
           state,
           pending,
-          targetDeclaration.targets,
-          pending.selectedModeIds,
-          pending.variables,
+          announcement.targets,
+          [...pending.selectedModeIds, ...announcement.modes.ids],
+          announcement.variables,
         ),
         actorId: pending.controllerId,
         cause: { kind: "rule", rule: "triggered-ability" },
       },
     ];
     if (state.pendingTriggers.length === 1 && !grandArchiveOpportunityIsSuppressed(state)) {
-      const activePlayers = activeGrandArchivePlayers(state);
-      const turnPlayerIndex = state.turnOrder.indexOf(state.turn.playerId);
-      const opportunityStarter = activePlayers.includes(state.turn.playerId)
-        ? state.turn.playerId
-        : [...state.turnOrder, ...state.turnOrder]
-            .slice(turnPlayerIndex + 1, turnPlayerIndex + 1 + state.turnOrder.length)
-            .find((playerId) => activePlayers.includes(playerId));
+      const opportunityStarter = grandArchiveTurnOpportunityHolder(state);
       if (!opportunityStarter) return events;
       events.push({
         type: "opportunity-opened",
@@ -1908,7 +1961,7 @@ export function collectGrandArchivePendingTriggerProgressEvents(
         kind: "announce-triggered-ability",
         playerId: pending.controllerId,
         pendingTriggerId: pending.id,
-        ...(modes
+        ...(modes && !modes.random
           ? {
               modes: {
                 choose: modes.choose,

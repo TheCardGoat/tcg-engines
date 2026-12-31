@@ -8,6 +8,7 @@ export const swuAmnestyHousing = {
   id: "4642946597",
   rarity: "common",
   aspects: ["cunning"],
+  traits: ["coruscant"],
   types: ["base"],
   setId: {
     set: "SEC",

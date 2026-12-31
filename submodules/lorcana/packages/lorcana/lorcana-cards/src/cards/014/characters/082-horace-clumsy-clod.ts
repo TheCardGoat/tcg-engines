@@ -31,6 +31,7 @@ export const horaceClumsyClod: CharacterCard = {
   inkable: true,
   externalIds: {
     lorcast: "crd_e633f88196544f4885ad5bc2403e00f3",
+    tcgPlayer: "722432",
   },
   text: [
     {

@@ -36,6 +36,22 @@ export const swuReckoning = {
       rarity: "uncommon",
       imageUrl: "https://cdn.starwarsunlimited.com//08010187_EN_Reckoning_a9be222aaf.png",
     },
+    {
+      id: "6701289899",
+      artId: "swu-db:6701289899",
+      setCode: "ASH",
+      collectorNumber: "451",
+      rarity: "uncommon",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/451.png",
+    },
+    {
+      id: "8504370594",
+      artId: "swu-db:8504370594",
+      setCode: "ASH",
+      collectorNumber: "689",
+      rarity: "uncommon",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/689.png",
+    },
   ],
   abilities: [
     ability.action({

@@ -1,0 +1,14 @@
+[
+  {
+    "key": "season3-fexar-clarity-vs-season3-silou-clarity/block-1/b-seat-1",
+    "matches": true,
+    "expectedHash": "fnv1a32:f9dddb38",
+    "actualHash": "fnv1a32:f9dddb38"
+  },
+  {
+    "key": "season3-fexar-clarity-vs-season3-fexar-clarity/block-2/a-seat-1",
+    "matches": true,
+    "expectedHash": "fnv1a32:95ca0196",
+    "actualHash": "fnv1a32:95ca0196"
+  }
+]

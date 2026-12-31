@@ -11,3 +11,16 @@ describe("Quickstep Treads — entry draw", () => {
     cost: { kind: "memory", amount: 1 },
   });
 });
+
+import {
+  proveOpposingActivationTax,
+  provePantheonOpposingTax,
+} from "../../../testing/opposing-activation-tax.ts";
+/** @covers rZ6LEFqqIS-a2 */
+describe("Quickstep Treads — class, distant and own-turn tax", () => {
+  proveOpposingActivationTax(quickstepTreads, "distant");
+});
+
+describe("quickstepTreads — all Pantheon opponents", () => {
+  provePantheonOpposingTax(quickstepTreads, "distant");
+});

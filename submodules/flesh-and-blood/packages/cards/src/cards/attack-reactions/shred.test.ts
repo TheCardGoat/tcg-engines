@@ -28,7 +28,7 @@ describe("Shred (DYN130) AAA", () => {
     Arakni.must.playReaction(shredRed);
     game.passBoth();
 
-    expectFabCard(Dash, snatchRed).toHaveDefense(-2);
+    expectFabCard(Dash, snatchRed).toHaveDefense(0);
     expectFabCard(Arakni, shredRed).toBeIn("graveyard");
   });
 
@@ -62,6 +62,7 @@ describe("Shred (DYN130) AAA", () => {
     Arakni.must.playReaction(shredRed);
     game.helpers.resolveRestOfCombat();
 
-    expectFabPlayer(Dash).toHaveLife(15);
+    // CR 2.0.3c. The defense bottoms out at zero. Prowl deals its 3 power.
+    expectFabPlayer(Dash).toHaveLife(17);
   });
 });

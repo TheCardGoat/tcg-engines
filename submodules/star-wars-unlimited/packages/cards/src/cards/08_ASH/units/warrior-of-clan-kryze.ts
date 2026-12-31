@@ -40,6 +40,22 @@ export const swuWarriorOfClanKryze = {
       imageUrl:
         "https://cdn.starwarsunlimited.com//08010120_EN_Warrior_of_Clan_Kryze_263f9f4e4c.png",
     },
+    {
+      id: "0941862747",
+      artId: "swu-db:0941862747",
+      setCode: "ASH",
+      collectorNumber: "384",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/384.png",
+    },
+    {
+      id: "1127139078",
+      artId: "swu-db:1127139078",
+      setCode: "ASH",
+      collectorNumber: "622",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/622.png",
+    },
   ],
   abilities: [
     {

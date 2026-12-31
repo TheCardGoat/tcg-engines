@@ -19,7 +19,7 @@ export const queenOfHeartsWonderlandEmpressI18n: Record<Languages, I18nPropertie
       {
         title: "Alle Wege hier sind meine Wege",
         description:
-          "Jedes Mal, wenn dieser Charakter erkundet, erhalten deine anderen Schurkinnen und Schurken in diesem Zug +1 {L}.",
+          "Jedes Mal, wenn dieser Charakter erkundet, erhalten deine anderen Schurken in diesem Zug +1 {L}.",
       },
     ],
   },

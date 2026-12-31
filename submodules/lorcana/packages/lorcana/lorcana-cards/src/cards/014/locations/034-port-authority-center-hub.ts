@@ -31,6 +31,7 @@ export const portAuthorityCenterHub: LocationCard = {
   inkable: false,
   externalIds: {
     lorcast: "crd_4829c0432f0642cdb297b45a9de0ee60",
+    tcgPlayer: "722384",
   },
   text: [
     {
@@ -39,6 +40,7 @@ export const portAuthorityCenterHub: LocationCard = {
         "Once during your turn, whenever a character moves here, each player gets 1 ink drop and gains 1 lore. (Each ink drop may be removed to pay 1 {I}.)",
     },
   ],
+  classifications: ["Hyperia City"],
   abilities: [
     {
       id: "iKo-1",
@@ -76,6 +78,5 @@ export const portAuthorityCenterHub: LocationCard = {
       },
     },
   ],
-  classifications: ["Hyperia City"],
   i18n: portAuthorityCenterHubI18n,
 };

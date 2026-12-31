@@ -68,20 +68,8 @@ export const gd05Tallgeese070: UnitCard = {
       type: "triggered",
       activation: {
         timing: ["onDestroyByBattle"],
-        conditions: [
-          {
-            type: "isTurn",
-            whose: "friendly",
-          },
-          {
-            type: "eventCardIsSelf",
-          },
-        ],
-        restrictions: [
-          {
-            type: "oncePerTurn",
-          },
-        ],
+        conditions: [{ type: "isTurn", whose: "friendly" }, { type: "eventCardIsSelf" }],
+        restrictions: [{ type: "oncePerTurn" }],
       },
       directives: [
         {
@@ -90,59 +78,21 @@ export const gd05Tallgeese070: UnitCard = {
             target: {
               owner: "friendly",
               cardType: "unit",
+              count: 1,
               state: "rested",
               attributeFilters: [
                 {
                   attribute: "or",
                   filters: [
-                    {
-                      attribute: "trait",
-                      comparison: "includes",
-                      value: "preventer",
-                    },
-                    {
-                      attribute: "trait",
-                      comparison: "includes",
-                      value: "g team",
-                    },
-                  ],
-                },
-              ],
-              isLinkUnit: true,
-              count: 1,
-            },
-          },
-        },
-        {
-          action: {
-            action: "cantAttack",
-            duration: "thisTurn",
-            target: {
-              owner: "friendly",
-              cardType: "unit",
-              count: 1,
-              attributeFilters: [
-                {
-                  attribute: "or",
-                  filters: [
-                    {
-                      attribute: "trait",
-                      comparison: "includes",
-                      value: "preventer",
-                    },
-                    {
-                      attribute: "trait",
-                      comparison: "includes",
-                      value: "g team",
-                    },
+                    { attribute: "trait", comparison: "includes", value: "preventer" },
+                    { attribute: "trait", comparison: "includes", value: "g team" },
                   ],
                 },
               ],
               isLinkUnit: true,
             },
+            cantAttackDuration: "thisTurn",
           },
-          dependsOnPrevious: true,
-          sharesTargetChoiceWithPrevious: true,
         },
       ],
       sourceText:

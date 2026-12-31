@@ -101,19 +101,16 @@ export const nurielSeraphicPaladin: GrandArchiveCard<GrandArchiveAbilityDefiniti
             },
           },
           effect: {
-            kind: "conditional",
-            condition: {
-              kind: "activation-state",
-              state: "imbued",
+            kind: "add-counter",
+            subject: {
+              kind: "source",
             },
-            then: {
-              kind: "add-counter",
-              subject: {
-                kind: "source",
-              },
-              counter: "bulwark",
-              amount: 1,
-            },
+            counter: "bulwark",
+            amount: 1,
+          },
+          interveningCondition: {
+            kind: "activation-state",
+            state: "imbued",
           },
         },
       ],

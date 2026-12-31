@@ -22,7 +22,7 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 
-it("keeps preparation interactive for a waiting player and exposes recovery", () => {
+function exampleSession() {
   const hero = registerFabCardDefinition(dorinthea);
   const session = MatchSessionSchema.parse({
     schemaVersion: 2,
@@ -82,6 +82,11 @@ it("keeps preparation interactive for a waiting player and exposes recovery", ()
     },
   });
   if (session.phase !== "preparation") throw new Error("Expected preparation");
+  return session;
+}
+
+it("keeps preparation interactive for a waiting player and exposes recovery", () => {
+  const session = exampleSession();
   const page = () => (
     <MantineProvider>
       <FabPresentationCatalogProvider>
@@ -123,4 +128,57 @@ it("keeps preparation interactive for a waiting player and exposes recovery", ()
   expect(screen.getByRole("status", { name: "Waiting for the first-player choice" })).toBeTruthy();
   expect(screen.getByTestId("fab-pregame-sideboard").hasAttribute("inert")).toBe(false);
   expect((screen.getByRole("button", { name: "Reset" }) as HTMLButtonElement).disabled).toBe(false);
+});
+
+it("hides the deck until equipment is presented, then shows the first player first", () => {
+  const session = exampleSession();
+  const renderStage = (stage: "initial" | "final", equipment: unknown) => {
+    const participant = stage === "final" ? { presented: { equipment } } : {};
+    const next = MatchSessionSchema.parse({
+      ...session,
+      preparation: {
+        ...session.preparation,
+        selectionStage: stage,
+        turnOrder: { stage: "chosen", chooserId: "p1", firstPlayerId: "p2", source: "player" },
+        player: {
+          ...session.preparation.player,
+          ...(stage === "final" ? { presented: { equipment: [] } } : {}),
+        },
+        opponent: { ...session.preparation.opponent, ...participant },
+      },
+    });
+    if (next.phase !== "preparation") throw new Error("Expected preparation");
+    return (
+      <MantineProvider>
+        <FabPresentationCatalogProvider>
+          <FabPreparationPage session={next} />
+        </FabPresentationCatalogProvider>
+      </MantineProvider>
+    );
+  };
+  const { rerender } = render(renderStage("initial", []));
+  expect(screen.getByRole("button", { name: "Lock equipment" })).toBeTruthy();
+  expect(screen.queryByLabelText("Starting deck choices")).toBeNull();
+  expect(screen.queryByLabelText("Opponent’s equipment")).toBeNull();
+  const weapon = { slot: "weapon1", name: "Sword", canonicalId: "a" };
+  rerender(renderStage("final", [weapon]));
+  expect(screen.getByRole("button", { name: "Confirm deck" })).toBeTruthy();
+  expect(
+    screen.getByLabelText("Presented arena cards").firstElementChild?.getAttribute("aria-label"),
+  ).toBe("Opponent’s equipment");
+  expect(screen.getByLabelText("Opponent’s equipment").querySelector("button")?.title).toBe(
+    "Sword",
+  );
+  expect(screen.queryByLabelText("Arena card choices")).toBeNull();
+  const faceDown = { slot: "chest", faceDown: true };
+  rerender(renderStage("final", [weapon, faceDown]));
+  const opponent = screen.getByLabelText("Opponent’s equipment");
+  expect(screen.getByAltText("Face-down chest equipment").getAttribute("src")).toContain(
+    "card-back",
+  );
+  expect(opponent.querySelectorAll("button")).toHaveLength(1);
+  rerender(renderStage("final", [{ ...faceDown, canonicalId: "secret", name: "Secret" }]));
+  expect(screen.getByText("Preparation unavailable")).toBeTruthy();
+  rerender(renderStage("final", [weapon, weapon]));
+  expect(screen.getByText("Preparation unavailable")).toBeTruthy();
 });

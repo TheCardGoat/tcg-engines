@@ -25,6 +25,10 @@ export const peopleGonnaComeHere: ActionCard = {
   rarity: "rare",
   cost: 7,
   inkable: true,
+  externalIds: {
+    lorcast: "crd_18b7f16ad57b4187a747900bb352e64d",
+    tcgPlayer: "722550",
+  },
   text: "Play a location from your hand or discard for free. If a character sang this song, you may move them to that location for free.",
   actionSubtype: "song",
   abilities: [

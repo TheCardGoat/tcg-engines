@@ -36,9 +36,9 @@ export const ursulaDeceiverOfAllEnchanted: CharacterCard = {
   },
   text: [
     {
-      title: "WHAT",
+      title: "WHAT A DEAL",
       description:
-        "A DEAL Whenever this character sings a song, you may play that song again from your discard for free, then put it on the bottom of your deck.",
+        "Whenever this character sings a song, you may play that song again from your discard for free, then put it on the bottom of your deck.",
     },
   ],
   classifications: ["Dreamborn", "Villain", "Sorcerer"],

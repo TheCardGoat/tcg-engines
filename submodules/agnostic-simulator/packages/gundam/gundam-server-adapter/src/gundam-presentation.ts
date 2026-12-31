@@ -107,8 +107,8 @@ export function applyGundamPresentationToView<G extends object>(
  *
  * Visibility uses the same reveal predicate as
  * {@link applyGundamPresentationToView}: the engine's filtered view emits
- * every zone and keeps hidden cards in it with their `instanceId` (definition
- * cleared, faceDown set), so zone membership alone is NOT visibility. Only
+ * every zone and represents hidden cards with anonymous slot IDs. Zone
+ * membership alone is insufficient to determine visibility. Only
  * cards carrying a definition the viewer may see expose their map entries.
  * Setup-slot entries survive only while their token instance is visible:
  * setup tokens live in public zones once placed, and the overlay must not

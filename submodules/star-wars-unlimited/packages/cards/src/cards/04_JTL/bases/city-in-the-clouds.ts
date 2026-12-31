@@ -8,6 +8,7 @@ export const swuCityInTheClouds = {
   id: "8909627038",
   rarity: "common",
   aspects: ["vigilance"],
+  traits: ["cloud city"],
   types: ["base"],
   setId: {
     set: "JTL",

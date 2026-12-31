@@ -38,6 +38,7 @@ export interface FilteredZoneData {
 }
 
 export interface FilteredCardView {
+  /** Opaque zone slot for hidden cards. Only a visible identity can be submitted as a card. */
   instanceId: string;
   /**
    * Card definition, or `null` when the card is face-down/hidden from this

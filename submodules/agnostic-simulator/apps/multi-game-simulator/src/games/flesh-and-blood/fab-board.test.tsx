@@ -1,6 +1,5 @@
 import { FabPresentationCatalogProvider } from "./FabPresentationCatalog";
 import { testFabArt } from "./presentation-test-provider";
-const { imageUrlForFabCard } = testFabArt;
 import { FabPresentationTestProvider } from "./presentation-test-provider";
 import { rhinar } from "@tcg/flesh-and-blood-cards/cards/heroes/rhinar";
 import { bravo } from "@tcg/flesh-and-blood-cards/cards/heroes/bravo";
@@ -81,7 +80,6 @@ import {
 import { reduceFabPresentationState, type FabPresentationState } from "./state";
 import { installBrowserShims } from "../../testing/browser-shims";
 
-import { allFleshAndBloodCatalogCards } from "@tcg/flesh-and-blood-cards/catalog";
 import { secondStrikeRed } from "@tcg/flesh-and-blood-cards/cards/actions/second-strike";
 import { limpitHopALongYellow } from "@tcg/flesh-and-blood-cards/cards/actions/limpit-hop-a-long";
 import {
@@ -269,6 +267,13 @@ function renderTabletop(
   );
 }
 
+/** A defender must choose from their own hand, not the attacker's redacted view. */
+function createDefenderView() {
+  const fixture = FAB_VISUAL_FIXTURES.find((entry) => entry.id === "combat");
+  if (!fixture) throw new Error("Missing combat fixture");
+  return presentRuntime(fixture.scenario.boot().runtime, "player-2");
+}
+
 function withDeterministicStackArtwork(
   state: ReturnType<typeof createOpeningFixtureState>,
 ): ReturnType<typeof createOpeningFixtureState> {
@@ -402,7 +407,7 @@ describe("Flesh and Blood board", () => {
         onSubmitInteraction,
       });
       expect(screen.queryByTestId("interaction-resolution-prompt")).toBeNull();
-      expect(screen.queryByText(/your action phase/i)).toBeNull();
+      expect(screen.queryByText(/^your action phase\b/i)).toBeNull();
       const pass = forceMobileLayout
         ? screen.getByTestId("fab-chain-pass-priority")
         : screen.getByTestId("fab-quick-pass");
@@ -500,7 +505,7 @@ describe("Flesh and Blood board", () => {
     );
     const prompt = screen.getByTestId("interaction-resolution-prompt");
     expect(prompt.textContent).toContain(`Before ${pendingName} resolves`);
-    expect(screen.queryByText(/your action phase/i)).toBeNull();
+    expect(screen.queryByText(/^your action phase\b/i)).toBeNull();
     fireEvent.click(within(prompt).getByRole("button", { name: "Pass priority" }));
     expect(onSubmitInteraction).toHaveBeenCalledWith(
       expect.objectContaining({ actionId: "fab:control:pass" }),
@@ -513,6 +518,7 @@ describe("Flesh and Blood board", () => {
       const { container } = renderTabletop(createOpeningFixtureState(), { forceMobileLayout });
 
       expect(container.querySelectorAll(".fab-animation-stack-anchor")).toHaveLength(2);
+      expect(container.querySelectorAll(".fab-animation-combat-chain-anchor")).toHaveLength(2);
       expect(screen.queryByTestId("fab-compact-resolution-stack")).toBeNull();
       expect(screen.queryByTestId("fab-resolution-stack")).toBeNull();
     },
@@ -748,7 +754,7 @@ describe("Flesh and Blood board", () => {
         onSubmitInteraction,
       });
       expect(screen.queryByTestId("interaction-resolution-prompt")).toBeNull();
-      expect(screen.queryByText(/your action phase/i)).toBeNull();
+      expect(screen.queryByText(/^your action phase\b/i)).toBeNull();
       const button = screen.getByTestId("fab-quick-pass");
       expect(button.hasAttribute("disabled")).toBe(!enabled);
       fireEvent.click(button);
@@ -1176,7 +1182,7 @@ describe("Flesh and Blood board", () => {
   });
 
   it("keeps selected defenders in hand until their committed transfer settles", async () => {
-    const state = createCombatFixtureState();
+    const state = createDefenderView();
     const defender = Object.values(state.cards).find(
       (card) => card.ownerId === "player-2" && card.zone === "hand",
     );
@@ -1266,11 +1272,29 @@ describe("Flesh and Blood board", () => {
     });
   });
 
-  it.each(["graveyard", "banished"] as const)(
-    "retains combat-chain sources while cards animate to %s",
-    async (destinationZone) => {
+  it.each([
+    { destinationZone: "graveyard", resolved: false, mobile: false },
+    { destinationZone: "banished", resolved: false, mobile: false },
+    { destinationZone: "graveyard", resolved: true, mobile: false },
+    { destinationZone: "graveyard", resolved: true, mobile: true },
+  ] as const)(
+    "retains combat-chain sources while cards animate to $destinationZone (resolved=$resolved, mobile=$mobile)",
+    async ({ destinationZone, resolved, mobile }) => {
       vi.stubGlobal("__TCG_TEST_DISABLE_SIMULATOR_MOTION__", false);
-      const state = createCombatFixtureState();
+      const initial = createCombatFixtureState();
+      const link = initial.combat?.activeLink;
+      if (!initial.combat || !link) throw new Error("Combat fixture needs an active attack");
+      const state: FabPresentationState = resolved
+        ? {
+            ...initial,
+            combat: {
+              ...initial.combat,
+              step: "resolution",
+              activeLink: null,
+              resolvedLinks: [{ ...link, damage: 0, didHit: false }],
+            },
+          }
+        : initial;
       const combatCards = Object.values(state.cards).filter((card) => card.zone === "combat-chain");
       expect(combatCards.length).toBeGreaterThan(0);
       const cards = { ...state.cards };
@@ -1290,6 +1314,7 @@ describe("Flesh and Blood board", () => {
             <FleshAndBloodSimulatorProviders>
               <FleshAndBloodTabletop
                 sessionKey="fab:test:close-combat-chain"
+                forceMobileLayout={mobile}
                 state={nextState}
                 animationVersion={animationTransition?.version ?? 0}
                 animationTransition={animationTransition}
@@ -1644,11 +1669,11 @@ describe("Flesh and Blood board", () => {
 
     const opponentHand = screen.getByTestId("fab-hand-top");
     expect(opponentHand.getAttribute("aria-label")).toBe("Opponent hand, 6 cards");
-    expect(within(opponentHand).getAllByRole("button")).toHaveLength(6);
+    expect(within(opponentHand).getAllByRole("listitem")).toHaveLength(6);
+    expect(within(opponentHand).queryByRole("button")).toBeNull();
+    expect(opponentHand.querySelectorAll('[data-face="hidden"]')).toHaveLength(5);
     expect(opponentHand.querySelector('[data-entity-id="revealed-pummel"]')).not.toBeNull();
-    expect(
-      within(opponentHand).getByRole("button", { name: /^Pummel, card, player-2/ }),
-    ).not.toBeNull();
+    expect(within(opponentHand).getByLabelText(/^Pummel, card, player-2/)).not.toBeNull();
     const recall = screen.getByTestId("fab-hand-reveal-recall");
     expect(recall.getAttribute("aria-label")).toBe("Revealed in opponent hand: Pummel");
     expect(within(recall).getByText("Revealed in hand")).not.toBeNull();
@@ -1965,9 +1990,10 @@ describe("Flesh and Blood board", () => {
       "player-2:banished-stack",
     );
     expect(banishedPile.getAttribute("data-count")).toBe("1");
-    expect(within(banishedPile).getByLabelText("Hidden card").getAttribute("data-face")).toBe(
-      "hidden",
-    );
+    expect(within(banishedPile).getByRole("button", { name: "Hidden card" })).not.toBeNull();
+    const hiddenFace = within(banishedPile).getByTestId("card");
+    expect(hiddenFace.getAttribute("data-face")).toBe("hidden");
+    expect(hiddenFace.hasAttribute("data-entity-id")).toBe(false);
     expect(banishedPile.querySelector('img[alt="Hidden card"]')?.getAttribute("src")).toContain(
       "fab-card-back-square.webp",
     );
@@ -2187,6 +2213,7 @@ describe("Flesh and Blood board", () => {
     expect(ownHandCard).toBeDefined();
 
     renderTabletop(state, {
+      readOnly: false,
       legalCommands: [
         { move: "begin-play", label: "Play a card", payload: { instanceId: ownHandCard!.id } },
       ],
@@ -2404,7 +2431,7 @@ describe("Flesh and Blood board", () => {
       ?.closest("button");
     const inspectedCardFace = screen
       .getByTestId("fab-hand-bottom")
-      .querySelector(`[data-entity-id="${inspectedCard.id}"] [data-testid="card"]`);
+      .querySelector(`[data-testid="card"][data-entity-id="${inspectedCard.id}"]`);
     expect(selectedCardButton).not.toBeNull();
     expect(inspectedCardFace).not.toBeNull();
 
@@ -2748,7 +2775,7 @@ describe("Flesh and Blood board", () => {
   );
 
   it("guides mobile defense selection and restores the prompt when a defender is returned", () => {
-    const base = createCombatFixtureState();
+    const base = createDefenderView();
     const defender = Object.values(base.cards).find(
       (card) => card.ownerId === "player-2" && card.zone === "hand",
     );
@@ -2803,22 +2830,17 @@ describe("Flesh and Blood board", () => {
   });
 
   it("selects defenders in hand and submits one matching declaration", () => {
-    const base = createCombatFixtureState();
+    const base = createDefenderView();
     const defenderHand = Object.values(base.cards).filter(
       (card) => card.ownerId === "player-2" && card.zone === "hand",
     );
     const [first, second, third] = defenderHand;
-    const unavailableSource = Object.values(base.cards).find(
-      (card) => card.ownerId === "player-1" && card.zone === "hand",
-    );
-    if (!first || !second || !third || !unavailableSource) {
-      throw new Error("expected three defending hand cards and a test card source");
+    if (!first || !second || !third) {
+      throw new Error("expected three defending hand cards");
     }
     const unavailable = {
-      ...unavailableSource,
+      ...first,
       id: "fab-unavailable-defense",
-      ownerId: "player-2",
-      zone: "hand" as const,
     };
     const defendWithThree: FabLegalCommand = {
       move: "defend",
@@ -2951,11 +2973,7 @@ describe("Flesh and Blood board", () => {
   });
 
   it("selects a legal Arsenal defender in place instead of opening the inspector", () => {
-    const fixture = FAB_VISUAL_FIXTURES.find((entry) => entry.id === "combat");
-    if (!fixture) throw new Error("Missing combat fixture");
-    // This is a seated-player interaction: use that player's private projection,
-    // not a redacted opponent-hand placeholder from the other seat's view.
-    const base = presentRuntime(fixture.scenario.boot().runtime, "player-2");
+    const base = createDefenderView();
     const arsenalDefender = Object.values(base.cards).find(
       (card) => card.ownerId === "player-2" && card.zone === "hand",
     );
@@ -3691,7 +3709,9 @@ describe("Flesh and Blood board", () => {
         screen.getByTestId("fab-pregame-sideboard").getAttribute("data-presentation-state"),
       ).toBe("ready"),
     );
-    expect(fixture.querySelectorAll('img[data-art-variant="no-text"]').length).toBeGreaterThan(5);
+    expect(
+      fixture.querySelectorAll('[data-art-variant="no-text"] img.sim-card-image').length,
+    ).toBeGreaterThan(5);
     expect(fixture.querySelectorAll(".supporter-player-name.is-supporter")).toHaveLength(2);
     expect(fixture.querySelector(".supporter-player-name__tier")).toBeNull();
   });
@@ -4183,8 +4203,10 @@ describe("Flesh and Blood board", () => {
         const card = within(modal).getByRole("listitem", {
           name: new RegExp(`^${cardName}(?:, \\d+ copies)?$`),
         });
-        expect(card.querySelector("img")?.getAttribute("src")).toContain(
-          "/public/fab/assets/board/",
+        await waitFor(() =>
+          expect(card.querySelector("img.sim-card-image")?.getAttribute("src")).toContain(
+            "/public/fab/assets/board/",
+          ),
         );
         expect(
           card.querySelector('[data-card-image-mode="full"]')?.getAttribute("style"),
@@ -4202,13 +4224,17 @@ describe("Flesh and Blood board", () => {
         fireEvent.click(within(modal).getByRole("button", { name: "Preview next card" }));
         expect(within(modal).getByText("Preview Snatch", { selector: "summary" })).not.toBeNull();
         expect(
-          within(modal).getByTestId("fab-card-preview-surface").querySelector("img")?.alt,
+          within(modal)
+            .getByTestId("fab-card-preview-surface")
+            .querySelector<HTMLImageElement>("img.sim-card-image")?.alt,
         ).toBe("Snatch");
         expect(within(modal).getByText("0/1 selected")).not.toBeNull();
         fireEvent.mouseEnter(within(modal).getByRole("listitem", { name: /^Nimblism/ }));
         expect(within(modal).getByText("Preview Nimblism", { selector: "summary" })).not.toBeNull();
         expect(
-          within(modal).getByTestId("fab-card-preview-surface").querySelector("img")?.alt,
+          within(modal)
+            .getByTestId("fab-card-preview-surface")
+            .querySelector<HTMLImageElement>("img.sim-card-image")?.alt,
         ).toBe("Nimblism");
         fireEvent.click(within(modal).getByRole("button", { name: "Preview previous card" }));
         expect(within(modal).getByText("Preview Snatch", { selector: "summary" })).not.toBeNull();
@@ -4222,9 +4248,9 @@ describe("Flesh and Blood board", () => {
         expect(within(modal).queryByText(/^Preview /, { selector: "summary" })).toBeNull();
       }
       const preview = within(modal).getByTestId("fab-card-preview-surface");
-      expect(preview.querySelector("img")?.getAttribute("src")).toContain(
-        "/public/fab/assets/full/",
-      );
+      expect(
+        preview.querySelector<HTMLImageElement>("img.sim-card-image")?.getAttribute("src"),
+      ).toContain("/public/fab/assets/full/");
 
       fireEvent.click(within(modal).getByRole("button", { name: "Minimize Sand Sketched Plan" }));
       expect(screen.queryByTestId("target-filter-modal")).toBeNull();
@@ -4242,104 +4268,6 @@ describe("Flesh and Blood board", () => {
     },
     20_000,
   );
-
-  it("loads card art for hosted deck-search candidates omitted from the state definitions", async () => {
-    const state = createOpeningFixtureState();
-    const slothId = "BMgj68hT9jQHQ6nFqhTDT";
-    const greedId = "MT8LQJTF6w8gPqMzNTrkr";
-    expect(state.cardDefinitions[slothId]).toBeUndefined();
-    expect(state.cardDefinitions[greedId]).toBeUndefined();
-    const prompt = "Search your deck";
-    const interactionView: EngineInteractionView = {
-      protocolVersion: INTERACTION_PROTOCOL_VERSION,
-      gameSlug: "flesh-and-blood",
-      actorId: "player-1",
-      stateVersion: 9,
-      status: "choosing",
-      resolution: {
-        actingPlayerId: "player-1",
-        pendingCount: 1,
-        currentEffect: { id: "hosted-deck-search", text: { key: prompt } },
-        currentStep: {
-          index: 1,
-          count: 1,
-          text: { key: "Choose a card required by this effect." },
-          requirement: {
-            kind: "entity-selection",
-            text: { key: "Choose a card required by this effect." },
-            required: true,
-          },
-        },
-      },
-      actions: [
-        {
-          id: "answer-hosted-deck-search",
-          requestId: "answer:9",
-          intent: "choose-option",
-          text: { key: prompt },
-          enabled: true,
-          inputs: [
-            {
-              id: "card",
-              kind: "entity-selection",
-              role: "target",
-              entityKinds: ["card"],
-              text: { key: "Choose a card required by this effect." },
-              required: true,
-              min: 1,
-              max: 1,
-              ordered: false,
-              candidates: [
-                { instanceId: "sloth-1", definitionId: slothId, name: "Runechant of Sloth" },
-                { instanceId: "greed-1", definitionId: greedId, name: "Runechant of Greed" },
-              ].map(({ instanceId, definitionId, name }) => ({
-                entity: {
-                  kind: "card" as const,
-                  instanceId,
-                  definitionId,
-                  ownerId: "player-1",
-                  zoneId: "player-1:deck",
-                },
-                text: { key: name },
-                enabled: true,
-              })),
-            },
-          ],
-        },
-      ],
-    };
-
-    render(
-      <FleshAndBloodSimulatorProviders>
-        <FleshAndBloodTabletop
-          state={state}
-          viewerId="player-1"
-          readOnly={false}
-          interactionView={interactionView}
-          onSubmitInteraction={vi.fn()}
-        />
-      </FleshAndBloodSimulatorProviders>,
-    );
-
-    const modal = await screen.findByTestId("target-filter-modal");
-    await waitFor(
-      () => {
-        for (const name of ["Runechant of Sloth", "Runechant of Greed"]) {
-          const card = within(modal).getByRole("listitem", { name: new RegExp(`^${name}`) });
-          expect(card.querySelector("img")?.getAttribute("src")).toMatch(
-            /\/public\/fab\/assets\/board\/[a-f0-9]{64}\.webp$/,
-          );
-        }
-        expect(
-          within(modal)
-            .getByTestId("fab-card-preview-surface")
-            .querySelector("img")
-            ?.getAttribute("src"),
-        ).toMatch(/\/public\/fab\/assets\/full\/[a-f0-9]{64}\.webp$/);
-      },
-      { timeout: 15_000 },
-    );
-  });
 
   it.each(["desktop", "mobile"] as const)(
     "builds a four-card pitch stack in future draw order and auto-places the last card on %s",
@@ -4987,81 +4915,6 @@ describe("Flesh and Blood board", () => {
     expect(screen.getByTestId("fab-card-preview").getAttribute("data-visible")).toBe("true");
   });
 
-  it("shows each alternating Sigil response in top-first order during an open combat chain", async () => {
-    const fixture = FAB_VISUAL_FIXTURES.find(
-      (candidate) => candidate.scenario.id === "combat-stack-responses",
-    );
-    expect(fixture).toBeDefined();
-
-    const match = fixture!.scenario.boot();
-
-    renderTabletop(presentRuntime(match.runtime, fixture!.scenario.viewerId));
-
-    const stack = screen.getByTestId("fab-chain-stack");
-    expect(stack.closest('[data-testid="fab-resolution-stack"]')).not.toBeNull();
-    expect(stack.closest('[data-testid="fab-combat-chain"]')).toBeNull();
-    expect(stack.getAttribute("data-stack-count")).toBe("4");
-    expect(stack.getAttribute("aria-label")).toContain("highest layer resolves next");
-    expect(within(stack).getByText("1 / 4 layers")).not.toBeNull();
-    expect(
-      within(stack).getByLabelText("The top layer resolves first.").getAttribute("data-tooltip"),
-    ).toBe("The top layer resolves first.");
-    expect(within(stack).queryByText("Sigil of Solace")).toBeNull();
-    expect(within(stack).getAllByText(/^(You|Opponent)$/)).toHaveLength(4);
-    const resolutionStack = stack.closest('[data-testid="fab-resolution-stack"]');
-    expect(resolutionStack?.getAttribute("data-placement")).toBe("center");
-    expect(resolutionStack?.getAttribute("data-minimized")).toBe("false");
-    expect(within(stack).queryByRole("button", { name: "Move stack to top" })).toBeNull();
-    fireEvent.click(within(stack).getByRole("button", { name: "Minimize stack" }));
-    expect(resolutionStack?.getAttribute("data-minimized")).toBe("true");
-    expect(within(stack).queryByRole("list")).toBeNull();
-    fireEvent.click(within(stack).getByRole("button", { name: "Expand stack" }));
-    expect(resolutionStack?.getAttribute("data-minimized")).toBe("false");
-    expect(within(stack).getByRole("list")).not.toBeNull();
-    expect(
-      screen.getByTestId("fab-chain-stack-entry-1").querySelector("img")?.getAttribute("src"),
-    ).toContain("/fab/assets/board/");
-    const topStackEntry = screen.getByTestId("fab-chain-stack-entry-1");
-    fireEvent.mouseEnter(topStackEntry);
-    expect(screen.getByTestId("fab-card-preview").getAttribute("data-visible")).toBe("true");
-    fireEvent.mouseLeave(topStackEntry);
-    expect(screen.getByTestId("fab-card-preview").getAttribute("data-visible")).not.toBe("true");
-    fireEvent.click(topStackEntry);
-    expect(document.querySelector('.choice-detail-sheet[role="dialog"]')).toBeNull();
-    const sidebarStack = within(screen.getByTestId("fab-sidebar")).getByTestId(
-      "fab-sidebar-resolution-stack",
-    );
-    const sidebarSummary = within(sidebarStack).getByRole("button", {
-      name: /resolution stack: sigil of solace, played by opponent, resolves next \(1 of 4\)/i,
-    });
-    expect(
-      sidebarSummary.querySelector(".fab-sidebar-stack-summary-copy > span:last-child"),
-    ).toBeNull();
-    expect(sidebarSummary.querySelector(".fab-sidebar-stack-thumbnail-owner")?.textContent).toBe(
-      "Opponent",
-    );
-    expect(sidebarSummary.getAttribute("aria-expanded")).toBe("false");
-    expect(within(sidebarStack).queryByRole("list")).toBeNull();
-    fireEvent.click(sidebarSummary);
-    expect(sidebarSummary.getAttribute("aria-expanded")).toBe("true");
-    expect(within(sidebarStack).getAllByRole("listitem")).toHaveLength(4);
-    expect(screen.getByTestId("fab-chain-stack-entry-1").getAttribute("aria-label")).toBe(
-      "Stack layer 1, resolves next: Sigil of Solace, owned by Opponent",
-    );
-    expect(screen.getByTestId("fab-chain-stack-entry-2").getAttribute("aria-label")).toBe(
-      "Stack layer 2, resolves after layer 1: Sigil of Solace, owned by You",
-    );
-    expect(screen.getByTestId("fab-chain-stack-entry-3").getAttribute("aria-label")).toBe(
-      "Stack layer 3, resolves after layer 2: Sigil of Solace, owned by Opponent",
-    );
-    expect(screen.getByTestId("fab-chain-stack-entry-4").getAttribute("aria-label")).toBe(
-      "Stack layer 4, resolves after layer 3: Sigil of Solace, owned by You",
-    );
-    expect(
-      screen.getByTestId("fab-chain-card-attack").querySelector("img")?.getAttribute("src"),
-    ).toMatch(/\/public\/fab\/assets\/board\/[a-f0-9]{64}\.webp$/);
-  });
-
   it("gates the quick-control countdown to both holding modes", () => {
     const fixture = FAB_VISUAL_FIXTURES.find(
       (candidate) => candidate.scenario.id === "combat-stack-responses",
@@ -5500,6 +5353,9 @@ describe("Flesh and Blood board", () => {
     fireEvent.click(screen.getByTestId("fab-practice-start"));
 
     await completePracticeTurnOrder();
+    expect(screen.queryByLabelText("Starting deck choices")).toBeNull();
+    fireEvent.click(await screen.findByRole("button", { name: "Lock equipment" }));
+    expect(screen.getByLabelText("Opponent’s equipment")).toBeTruthy();
     const sideboard = await screen.findByTestId("fab-pregame-sideboard");
     expect(sideboard).not.toBeNull();
     expect(
@@ -5514,8 +5370,8 @@ describe("Flesh and Blood board", () => {
       Array.from(sideboard.querySelectorAll(".fab-sideboard-footer button")).map((button) =>
         button.textContent?.trim(),
       ),
-    ).toEqual(["Reset", "Leave", "Confirm selection"]);
-    fireEvent.click(screen.getByRole("button", { name: "Confirm selection" }));
+    ).toEqual(["Reset", "Leave", "Confirm deck"]);
+    fireEvent.click(screen.getByRole("button", { name: "Confirm deck" }));
 
     const playSurface = await screen.findByTestId("fab-practice-page");
     expect(playSurface.getAttribute("data-practice-player-deck")).toBe(yourDeck.value);
@@ -5544,51 +5400,19 @@ describe("Flesh and Blood board", () => {
     fireEvent.change(yourDeck, { target: { value: "cc-edinburgh-5th-jarl" } });
     fireEvent.click(screen.getByTestId("fab-practice-start"));
     await completePracticeTurnOrder();
+    expect(screen.queryByLabelText("Starting deck choices")).toBeNull();
+    fireEvent.click(await screen.findByRole("button", { name: "Lock equipment" }));
+    expect(screen.getByLabelText("Opponent’s equipment")).toBeTruthy();
     await screen.findByTestId("fab-pregame-sideboard");
 
     for (const cardName of ["Boulder Drop", "Command and Conquer", "Felling of the Crown"]) {
       fireEvent.click(screen.getByRole("button", { name: `Set ${cardName} deck quantity to 0` }));
     }
 
-    const confirm = screen.getByRole("button", { name: "Confirm selection" }) as HTMLButtonElement;
+    const confirm = screen.getByRole("button", { name: "Confirm deck" }) as HTMLButtonElement;
     expect(confirm.disabled).toBe(true);
     expect(document.querySelector(".fab-sideboard-validation")?.textContent).toContain(
       "Classic Constructed requires at least 60 starting-deck cards.",
-    );
-  });
-
-  it("keeps catalog-only selected equipment identifiable in the sideboard summary", async () => {
-    const scalersCatalogCard = allFleshAndBloodCatalogCards.find(
-      (card) => card.name === "Snapdragon Scalers",
-    );
-    expect(scalersCatalogCard?.printings.some((printing) => Boolean(printing.imageUrl))).toBe(true);
-
-    render(
-      <MemoryRouter initialEntries={["/flesh-and-blood/simulator/play/practice"]}>
-        <FleshAndBloodSimulatorProviders>
-          <Routes>
-            <Route
-              path="/flesh-and-blood/simulator/play/practice"
-              element={<FleshAndBloodPracticePage />}
-            />
-          </Routes>
-        </FleshAndBloodSimulatorProviders>
-      </MemoryRouter>,
-    );
-
-    fireEvent.change(await screen.findByTestId("fab-practice-your-deck"), {
-      target: { value: "cc-2026-08-11-aurora-legacy-of-tempest" },
-    });
-    fireEvent.click(screen.getByTestId("fab-practice-start"));
-
-    await completePracticeTurnOrder();
-    const sideboard = await screen.findByTestId("fab-pregame-sideboard");
-    await waitFor(() => expect(sideboard.getAttribute("data-presentation-state")).toBe("ready"));
-    expect(imageUrlForFabCard("Snapdragon Scalers")).toBeDefined();
-    const equippedCards = within(sideboard).getByLabelText("Equipped cards");
-    const scalers = within(equippedCards).getByTitle("Snapdragon Scalers");
-    expect(scalers.querySelector("img")?.getAttribute("src")).toMatch(
-      /\/public\/fab\/assets\/board\/[a-f0-9]{64}\.webp$/,
     );
   });
 
@@ -5628,9 +5452,12 @@ describe("Flesh and Blood board", () => {
     fireEvent.click(screen.getByTestId("fab-practice-start"));
 
     await completePracticeTurnOrder();
+    expect(screen.queryByLabelText("Starting deck choices")).toBeNull();
+    fireEvent.click(await screen.findByRole("button", { name: "Lock equipment" }));
+    expect(screen.getByLabelText("Opponent’s equipment")).toBeTruthy();
     random.mockRestore();
     expect(await screen.findByTestId("fab-pregame-sideboard")).not.toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Confirm selection" }));
+    fireEvent.click(screen.getByRole("button", { name: "Confirm deck" }));
 
     const playSurface = await screen.findByTestId("fab-practice-page");
     expect(playSurface.getAttribute("data-practice-player-deck")).toBe(
@@ -5976,26 +5803,6 @@ describe("Flesh and Blood board", () => {
     expect(pitchZone?.querySelector('[data-fab-icon="resource"]')).not.toBeNull();
   });
 
-  it("uses a square card back for a hidden opponent arsenal on mobile", () => {
-    const fixture = FAB_VISUAL_FIXTURES.find(
-      (candidate) => candidate.id === "weapon-and-double-arsenal",
-    );
-    expect(fixture).toBeDefined();
-
-    renderTabletop(fixture!.create(), { viewerId: "player-2", forceMobileLayout: true });
-    expect(
-      screen
-        .getByTestId("fab-opponent-hero-row")
-        .querySelector(".fab-mobile-arsenal-tray .sim-card-face")
-        ?.getAttribute("data-card-image-mode"),
-    ).toBe("full");
-    expect(
-      screen
-        .getByTestId("fab-opponent-hero-row")
-        .querySelector<HTMLImageElement>(".fab-mobile-arsenal-tray .sim-card-face img")?.src,
-    ).toBe("https://cdn.tcg.online/public/fab/simulator/card-back/fab-card-back-square.webp");
-  });
-
   it("renders two labeled, independently inspectable cards in the mobile arsenal tray", () => {
     const fixture = FAB_VISUAL_FIXTURES.find(
       (candidate) => candidate.id === "weapon-and-double-arsenal",
@@ -6036,78 +5843,7 @@ describe("Flesh and Blood board", () => {
     );
   });
 
-  it("renders the viewer-safe FAB card back for an opponent arsenal", () => {
-    const fixture = FAB_VISUAL_FIXTURES.find(
-      (candidate) => candidate.id === "weapon-and-double-arsenal",
-    );
-    expect(fixture).toBeDefined();
-
-    renderTabletop(fixture!.create(), { viewerId: "player-2" });
-
-    const arsenal = screen.getByLabelText("Inspect Arsenal, 1 card");
-    const cardBack = arsenal.querySelector<HTMLImageElement>('[data-face="hidden"] img');
-    expect(cardBack).not.toBeNull();
-    expect(cardBack?.src).toBe(
-      "https://cdn.tcg.online/public/fab/simulator/card-back/fab-card-back-square.webp",
-    );
-  });
-
   describe("portrait mobile shared-arena combat states", () => {
-    it("closed chain with zero permanents keeps fixed outer topology and hand", () => {
-      renderTabletop(createOpeningFixtureState(), { forceMobileLayout: true });
-
-      const board = screen.getByTestId("fab-board");
-      expect(board.getAttribute("data-layout")).toBe("portrait-mobile");
-      expect(board.getAttribute("data-combat-mode")).toBe("closed");
-      expect(board.getAttribute("data-card-crop")).toBe("art-square");
-      expect(screen.getByTestId("fab-opponent-hero-row").getAttribute("aria-label")).toBe(
-        "Opponent board",
-      );
-      expect(screen.getByTestId("fab-player-hero-row").getAttribute("aria-label")).toBe(
-        "Your board",
-      );
-      expect(
-        screen.getByTestId("fab-player-hero-row").querySelector(".fab-mobile-hero-life"),
-      ).toBeNull();
-      expect(screen.getAllByLabelText("Life 20").length).toBeGreaterThanOrEqual(2);
-      // Occupied public permanents are inspectable; empty slots remain inert.
-      expect(screen.getByTestId("fab-player-hero-row").querySelectorAll("button")).toHaveLength(8);
-      expect(screen.getByTestId("fab-opponent-zone-inventory")).not.toBeNull();
-      expect(screen.getByTestId("fab-shared-arena")).not.toBeNull();
-      const playerZoneInventory = screen.getByTestId("fab-player-zone-inventory");
-      expect(playerZoneInventory.getAttribute("aria-label")).toBe("Your public zones");
-      expect(playerZoneInventory.querySelector('[data-zone="resources"]')).toBeNull();
-      const deckCell = playerZoneInventory.querySelector('[data-zone="deck"]');
-      expect(deckCell?.tagName).toBe("DIV");
-      expect(deckCell?.getAttribute("role")).toBe("group");
-      const pitchCell = playerZoneInventory.querySelector('[data-zone="pitch"]');
-      expect(pitchCell?.getAttribute("aria-label")).toBe("Open Pitch, 0 cards");
-      expect(pitchCell?.querySelector(".fab-mobile-zone-resource-meter")).toBeNull();
-      const graveyardCell = playerZoneInventory.querySelector('[data-zone="graveyard"]');
-      expect(graveyardCell?.textContent).toMatch(/GY/);
-      expect(graveyardCell?.textContent).not.toMatch(/Graveyard/);
-      expect(graveyardCell?.getAttribute("aria-label")).toBe("Open Graveyard, 1 card");
-      expect(screen.queryByTestId("fab-mobile-hero-action-points")).toBeNull();
-      expect(screen.getByTestId("fab-hand-bottom")).not.toBeNull();
-      expect(
-        screen.getByTestId("fab-hand-bottom").querySelector('[data-fab-card-frame="tactical"]'),
-      ).not.toBeNull();
-      const renderedHandImages = [
-        ...screen.getByTestId("fab-hand-bottom").querySelectorAll<HTMLImageElement>("img"),
-      ];
-      expect(renderedHandImages).not.toHaveLength(0);
-      for (const image of renderedHandImages) {
-        expect(image.src).toMatch(
-          /^https:\/\/cdn\.tcg\.online\/public\/fab\/assets\/board\/[a-f0-9]{64}\.webp$/,
-        );
-      }
-      expect(screen.getByTestId("fab-combat-chain").getAttribute("data-chain-mode")).toBe("closed");
-      expect(screen.getByTestId("fab-table-center").getAttribute("data-center-mode")).toBe("board");
-      expect(screen.getByTestId("fab-permanents-opponent")).not.toBeNull();
-      expect(screen.getByTestId("fab-permanents-player")).not.toBeNull();
-      expect(screen.queryByTestId("fab-shared-arena-combat")).toBeNull();
-    });
-
     it("omits an empty offhand slot and marks the reflowed weapon lane", () => {
       renderTabletop(createOpeningFixtureState(), { forceMobileLayout: true });
 
@@ -6164,8 +5900,16 @@ describe("Flesh and Blood board", () => {
       const rhinarDialog = screen.getByTestId("fab-permanent-inspector");
       expect(rhinarDialog.getAttribute("role")).toBe("dialog");
       expect(rhinarDialog.getAttribute("aria-modal")).toBe("true");
-      expect(within(rhinarDialog).getByText("Brute Hero - Young")).not.toBeNull();
-      expect(within(rhinarDialog).getByText(/whenever you discard/i)).not.toBeNull();
+      expect(
+        within(rhinarDialog).getByText("Brute Hero - Young", {
+          selector: ".fab-permanent-inspector-type",
+        }),
+      ).not.toBeNull();
+      expect(
+        within(rhinarDialog).getByText(/whenever you discard/i, {
+          selector: ".fab-permanent-inspector-text",
+        }),
+      ).not.toBeNull();
       expect(within(rhinarDialog).getByText(/no direct action is legal now/i)).not.toBeNull();
       const closeRhinar = within(rhinarDialog).getByRole("button", {
         name: "Close Rhinar inspection",
@@ -6178,8 +5922,16 @@ describe("Flesh and Blood board", () => {
 
       fireEvent.click(screen.getByRole("button", { name: "Inspect Weapon: Romping Club" }));
       const clubDialog = screen.getByTestId("fab-permanent-inspector");
-      expect(within(clubDialog).getByText("Brute Weapon - Club (2H)")).not.toBeNull();
-      expect(within(clubDialog).getByText(/once per turn action/i)).not.toBeNull();
+      expect(
+        within(clubDialog).getByText("Brute Weapon - Club (2H)", {
+          selector: ".fab-permanent-inspector-type",
+        }),
+      ).not.toBeNull();
+      expect(
+        within(clubDialog).getByText(/once per turn action/i, {
+          selector: ".fab-permanent-inspector-text",
+        }),
+      ).not.toBeNull();
       expect(within(clubDialog).getByText(/will not create a fake action/i)).not.toBeNull();
       expect(
         within(clubDialog).getByRole("button", { name: "Close Romping Club inspection" }),

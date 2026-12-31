@@ -1,9 +1,10 @@
 ---
 official_source:
   publisher: "Fantasy Flight Games"
-  url: "https://cdn.starwarsunlimited.com//SWH_Comp_Rules_2_0_abd621bde5.pdf"
+  url: "https://cdn.svc.asmodee.net/production-payload-swu/media/SWH_Comp_Rules_v9_0.pdf"
   relation: "exact_document"
-  copy_version: "2.0"
+  copy_version: "9.0"
+  retrieved_at: "2026-12-16"
 ---
 
 # Additional Rules
@@ -14,40 +15,44 @@ cases.
 ## Citations
 
 - `8.1`: Aspect penalty.
-- `8.2`: "Attacks and defeats".
-- `8.3`: Attribute.
-- `8.4`: "Can" and "can't".
-- `8.5`: Choose.
-- `8.6`: Copy.
-- `8.7`: Empty deck.
-- `8.8`: Enter play.
-- `8.9`: First.
-- `8.10`: "If you do".
-- `8.11`: Ignore.
-- `8.12`: Last known information.
-- `8.13`: Leave play.
-- `8.14`: Look at.
-- `8.15`: Lose / loses.
-- `8.16`: Modifiers.
-- `8.17`: "Must".
-- `8.18`: Name a card.
-- `8.19`: Other / another.
-- `8.20`: Play restrictions.
-- `8.21`: Prevent damage.
-- `8.22`: Printed.
-- `8.23`: Random.
-- `8.24`: Referential abilities.
-- `8.25`: Return.
-- `8.26`: Reveal.
-- `8.27`: Search.
-- `8.28`: Take control.
-- `8.29`: "Then".
-- `8.30`: Unique / unique icon.
-- `8.31`: Up to X.
-- `8.32`: You.
-- `8.33`: "You may".
-- `8.34`: Capture.
-- `8.35`: "For each".
+- `8.2`: Attribute.
+- `8.3`: "Can" and "can't".
+- `8.4`: Choose.
+- `8.5`: Copy.
+- `8.6`: Empty deck.
+- `8.7`: Enter play.
+- `8.8`: First.
+- `8.9`: "If you do".
+- `8.10`: Ignore.
+- `8.11`: Last known information.
+- `8.12`: Leave play.
+- `8.13`: Look at.
+- `8.14`: Lose / loses.
+- `8.15`: Modifiers.
+- `8.16`: "Must".
+- `8.17`: Name a card.
+- `8.18`: Other / another.
+- `8.19`: Play restrictions.
+- `8.20`: Prevent damage.
+- `8.21`: Printed.
+- `8.22`: Random.
+- `8.23`: Referential abilities.
+- `8.24`: Return.
+- `8.25`: Reveal.
+- `8.26`: Search.
+- `8.27`: Take control.
+- `8.28`: "Then".
+- `8.29`: Unique / unique icon.
+- `8.30`: Up to X.
+- `8.31`: You.
+- `8.32`: "You may".
+- `8.33`: Capture.
+- `8.34`: "For each".
+
+- `8.35` covers indirect damage.
+- `8.36` covers movement.
+- `8.37` covers the Force.
+- `8.38` covers disclosure.
 
 ## Implementation Notes
 

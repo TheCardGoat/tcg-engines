@@ -40,6 +40,22 @@ export const swuScorpenekAnnihilatorDroid = {
       imageUrl:
         "https://cdn.starwarsunlimited.com//08010029_EN_Scorpenek_Annihilator_Droid_624b8fa99c.png",
     },
+    {
+      id: "2351813884",
+      artId: "swu-db:2351813884",
+      setCode: "ASH",
+      collectorNumber: "531",
+      rarity: "uncommon",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/531.png",
+    },
+    {
+      id: "6731376291",
+      artId: "swu-db:6731376291",
+      setCode: "ASH",
+      collectorNumber: "293",
+      rarity: "uncommon",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/293.png",
+    },
   ],
   abilities: [
     {

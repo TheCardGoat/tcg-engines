@@ -35,7 +35,15 @@ export const stabbingtonBrotherWithoutAPatch: CharacterCard = {
     lorcast: "crd_bb6b464db7a64c6081cdb443267749e4",
     tcgPlayer: "619474",
   },
-  text: "Rush GET 'EM! Your other characters named Stabbington Brother gain Rush.",
+  text: [
+    {
+      title: "Rush",
+    },
+    {
+      title: "GET 'EM!",
+      description: "Your other characters named Stabbington Brother gain Rush.",
+    },
+  ],
   classifications: ["Storyborn", "Ally"],
   abilities: [
     rush,

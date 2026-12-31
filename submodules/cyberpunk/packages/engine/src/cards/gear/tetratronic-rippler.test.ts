@@ -204,6 +204,13 @@ describe("Tetratronic Rippler", () => {
     );
 
     engine.playCard(welcomeToNightCityRetailFieldOperator, { as: P1 });
+    const pending = engine.getState().G.turnMetadata.pendingChoice;
+    if (!pending || pending.type !== "chooseTrigger") throw new Error("Expected pending triggers");
+    const ripplerTrigger = pending.payload.options.find(
+      (option) => option.cardName === rippler.displayName,
+    );
+    if (!ripplerTrigger) throw new Error("Expected Rippler trigger");
+    engine.executeMove("resolveTrigger", { args: { triggerId: ripplerTrigger.triggerId } }, P1);
     const choice = engine.getState().G.turnMetadata.pendingChoice;
     expect(choice?.type).toBe("scry");
     if (!choice || choice.type !== "scry") throw new Error("Expected scry");

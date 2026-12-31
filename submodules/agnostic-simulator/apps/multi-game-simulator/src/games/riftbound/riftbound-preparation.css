@@ -1,0 +1,1186 @@
+/* Cinematic setup shares one stage over the mounted, inert tabletop. */
+.riftbound-duel-backdrop {
+  --duel-gold: #d6b777;
+  --duel-muted: #b4c4c8;
+  position: fixed;
+  inset: 0;
+  z-index: 210;
+  display: grid;
+  place-items: center;
+  padding: 32px;
+  background: #020b124d;
+  transition: background-color 700ms ease-in-out;
+  color: #f3ecdc;
+}
+.riftbound-duel {
+  box-sizing: border-box;
+  position: relative;
+  isolation: isolate;
+  width: min(880px, 86vw);
+  height: min(650px, calc(100dvh - 96px));
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--duel-gold);
+  border-radius: 14px;
+  background:
+    radial-gradient(ellipse at 8% 70%, #20426060, transparent 50%),
+    radial-gradient(ellipse at 95% 65%, #603c252e, transparent 45%), #07151bf5;
+  box-shadow:
+    0 24px 80px #0009,
+    inset 0 0 0 5px #d6b77708;
+}
+.riftbound-duel::before,
+.riftbound-duel::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  inset: 7px;
+  border: 1px solid #d6b77735;
+  border-radius: 8px;
+  z-index: -1;
+}
+.riftbound-duel::after {
+  inset: 11px;
+  border: 0;
+  border-top: 1px solid #d6b77718;
+  border-bottom: 1px solid #d6b77718;
+}
+.riftbound-duel-header {
+  padding: 18px 30px 10px;
+  flex-shrink: 0;
+}
+.riftbound-duel-meta {
+  display: block;
+  text-align: center;
+  font-size: 10px;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--duel-muted);
+}
+.riftbound-duel-steps {
+  list-style: none;
+  display: flex;
+  padding: 0;
+  margin: 14px auto 18px;
+  max-width: 540px;
+}
+.riftbound-duel-steps li {
+  position: relative;
+  flex: 1;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--duel-muted);
+}
+.riftbound-duel-steps li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  height: 1px;
+  background: #687878;
+  bottom: 6px;
+  left: calc(50% + 7px);
+  width: calc(100% - 14px);
+}
+.riftbound-duel-steps i {
+  font-style: normal;
+  font-size: 9px;
+  display: grid;
+  place-items: center;
+  width: 13px;
+  height: 13px;
+  border: 1px solid #93a3a2;
+  border-radius: 50%;
+}
+.riftbound-duel-steps [aria-current] {
+  color: #f5d893;
+}
+.riftbound-duel-steps [aria-current] i {
+  border-color: #f5d893;
+  background: var(--duel-gold);
+  box-shadow: 0 0 12px #d6b77760;
+}
+.riftbound-duel-steps [data-complete="true"] i {
+  border-color: var(--duel-gold);
+  color: var(--duel-gold);
+}
+.riftbound-duel-steps [data-complete="true"]::after {
+  background: var(--duel-gold);
+}
+.riftbound-duel-players {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 34px;
+}
+.riftbound-duel-player {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.riftbound-duel-player > div:not(.riftbound-duel-field) {
+  min-width: 0;
+}
+.riftbound-duel-player strong {
+  font:
+    600 15px Georgia,
+    serif;
+}
+.riftbound-duel-player > div > span {
+  display: block;
+  font-size: 10px;
+  color: var(--duel-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 180px;
+}
+.riftbound-duel-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: 50% 22%;
+  border: 1px solid var(--duel-gold);
+  padding: 2px;
+}
+.riftbound-duel-field {
+  position: relative;
+  margin-left: auto;
+  min-width: 0;
+  width: 120px;
+  height: 40px;
+  border: 1px solid #d6b77760;
+  border-radius: 4px;
+  overflow: hidden;
+}
+.riftbound-duel-field .riftbound-prepared-face {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.riftbound-duel-field > span {
+  position: absolute;
+  inset: auto 0 0;
+  background: #05121bd9;
+  text-align: center;
+  padding: 2px;
+}
+.riftbound-duel-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 0 28px 24px;
+}
+.riftbound-duel .riftbound-opening-preparation {
+  position: static;
+  inset: auto;
+  padding: 0;
+  background: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  overflow: auto;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+.riftbound-duel .riftbound-series-preparation {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  padding: 10px 0 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  gap: 10px;
+}
+.riftbound-duel .riftbound-series-preparation h1 {
+  font:
+    400 clamp(22px, 2.6vw, 30px)/1.15 Georgia,
+    serif;
+}
+.riftbound-duel .mantine-Text-root[data-size="sm"] {
+  color: var(--duel-muted);
+}
+.riftbound-duel .riftbound-preparation-cards {
+  flex: 1;
+  min-height: 0;
+  align-items: center;
+  gap: 76px;
+}
+.riftbound-duel .riftbound-preparation-seat {
+  max-width: 300px;
+}
+.riftbound-duel .riftbound-preparation-seat > .mantine-Text-root {
+  display: none;
+}
+.riftbound-duel .riftbound-preparation-seat figure {
+  margin: 0;
+}
+.riftbound-duel .riftbound-preparation-seat .riftbound-prepared-face {
+  width: auto;
+  max-width: 100%;
+  max-height: clamp(140px, 29dvh, 260px);
+  margin: auto;
+  filter: drop-shadow(0 8px 16px #0008);
+}
+.riftbound-duel .riftbound-preparation-seat figcaption {
+  margin-top: 8px;
+}
+.riftbound-duel .riftbound-preparation-seat figcaption > .mantine-Text-root {
+  display: none;
+}
+.riftbound-duel .tcg-card-reference {
+  color: #e5d6b6;
+  font-size: 12px;
+}
+.riftbound-duel-versus {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  color: var(--duel-gold);
+  font:
+    italic 28px Georgia,
+    serif;
+  text-shadow: 0 0 24px #dab76a70;
+}
+.riftbound-duel .mantine-Button-root {
+  min-height: 40px;
+  border-radius: 6px;
+}
+.riftbound-duel .mantine-Button-root[data-variant="filled"]:not(:disabled) {
+  color: #fff0cd;
+  background: linear-gradient(#8b6931, #382a18);
+  border: 1px solid var(--duel-gold);
+  box-shadow:
+    inset 0 1px #fce3a75c,
+    0 4px 14px #0005;
+}
+.riftbound-duel .mantine-Button-root[data-variant="default"] {
+  background: #142128;
+  border-color: #9d8a625c;
+  color: #f3ecdc;
+}
+.riftbound-duel button:focus-visible,
+.riftbound-duel summary:focus-visible {
+  outline: 2px solid #ffe1a2;
+  outline-offset: -3px;
+}
+.riftbound-duel .riftbound-series-preparation > .mantine-Button-root {
+  flex-shrink: 0;
+  margin-top: auto;
+  min-width: 220px;
+}
+.riftbound-duel .riftbound-opening-coin {
+  flex: 1;
+  min-height: 90px;
+  max-height: 230px;
+  width: min(350px, 100%);
+}
+.riftbound-duel .riftbound-order-result {
+  min-height: 64px;
+}
+.riftbound-duel .riftbound-order-actions {
+  margin-top: auto;
+  flex-shrink: 0;
+}
+/* Retain editing and preview controls inside the same frame. */
+.riftbound-duel .riftbound-sideboard-backdrop {
+  position: static;
+  padding: 0;
+  background: none;
+  backdrop-filter: none;
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  --sb-gold: var(--duel-gold);
+  --sb-line: #d6b77730;
+}
+.riftbound-duel .riftbound-sideboard {
+  width: 100%;
+  max-height: none;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.riftbound-duel .riftbound-sideboard-heading {
+  padding: 8px 0 12px;
+  gap: 12px;
+}
+.riftbound-duel .riftbound-sideboard-heading h1 {
+  font:
+    400 25px Georgia,
+    serif;
+  margin: 0 0 6px;
+}
+.riftbound-duel .riftbound-sideboard-heading .riftbound-sideboard-eyebrow {
+  display: none;
+}
+.riftbound-duel .riftbound-sideboard-heading p {
+  font-size: 11px;
+}
+.riftbound-duel .riftbound-sideboard-clock {
+  padding: 6px 10px;
+}
+.riftbound-duel .riftbound-sideboard-clock strong {
+  font-size: 20px;
+}
+.riftbound-duel .riftbound-sideboard-clock span {
+  display: none;
+}
+.riftbound-duel .riftbound-sideboard-content {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px 20px;
+  padding: 12px 0;
+  flex: 1;
+}
+.riftbound-duel-deck-stats {
+  grid-column: 1 / -1;
+  color: var(--duel-muted);
+  font-size: 11px;
+}
+.riftbound-duel-deck-stats summary {
+  cursor: pointer;
+  width: fit-content;
+  padding: 4px 0;
+}
+.riftbound-duel .riftbound-sideboard-champion {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.riftbound-duel .riftbound-sideboard-champion > .riftbound-sideboard-eyebrow {
+  font-size: 9px;
+}
+.riftbound-duel .riftbound-sideboard-portrait {
+  width: 32px;
+  flex-shrink: 0;
+}
+.riftbound-duel .riftbound-sideboard-champion > strong {
+  font-size: 12px;
+}
+.riftbound-duel .riftbound-sideboard-champion > .mantine-Button-root {
+  margin-left: auto;
+  font-size: 11px;
+  min-height: 32px;
+  height: 32px;
+}
+.riftbound-duel .riftbound-sideboard-rows {
+  max-height: 220px;
+}
+.riftbound-duel .riftbound-sideboard-pile-heading {
+  padding-bottom: 8px;
+}
+.riftbound-duel .riftbound-sideboard-row {
+  min-height: 42px;
+}
+.riftbound-duel .riftbound-sideboard-empty {
+  margin: 0;
+  padding: 16px;
+}
+.riftbound-duel .riftbound-sideboard-footer {
+  padding: 12px 0 0;
+  background: none;
+  gap: 10px;
+  flex-shrink: 0;
+}
+.riftbound-duel .riftbound-sideboard-validity {
+  font-size: 11px;
+}
+.riftbound-duel .riftbound-sideboard-validity span {
+  font-size: 10px;
+}
+.riftbound-duel .riftbound-sideboard-actions {
+  gap: 8px;
+}
+.riftbound-duel .riftbound-sideboard-actions .mantine-Button-root {
+  font-size: 12px;
+  padding: 0 12px;
+}
+.riftbound-duel .riftbound-sideboard-actions .riftbound-sideboard-confirm:not(:disabled) {
+  background: linear-gradient(#ecd395, #c6a25d);
+  color: #142027;
+}
+@media (max-width: 680px) {
+  .riftbound-duel-backdrop {
+    padding: 12px;
+  }
+  .riftbound-duel {
+    width: 100%;
+    height: calc(100dvh - 40px);
+    max-height: 760px;
+  }
+  .riftbound-duel-header {
+    padding: 16px 18px 8px;
+  }
+  .riftbound-duel-content {
+    padding: 0 18px 18px;
+  }
+  .riftbound-duel-players {
+    gap: 14px;
+  }
+  .riftbound-duel-player {
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .riftbound-duel-player > div > span {
+    max-width: 110px;
+    font-size: 9px;
+  }
+  .riftbound-duel-avatar {
+    width: 30px;
+    height: 30px;
+  }
+  .riftbound-duel-field {
+    width: 100%;
+    margin: 0;
+    height: 32px;
+  }
+  .riftbound-duel .riftbound-preparation-cards {
+    gap: 34px;
+  }
+  .riftbound-duel .riftbound-preparation-seat .riftbound-prepared-face {
+    max-height: 28dvh;
+  }
+  .riftbound-duel .riftbound-series-preparation > .mantine-Text-root {
+    font-size: 12px;
+  }
+  .riftbound-duel .riftbound-sideboard-footer {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .riftbound-duel .riftbound-sideboard-actions {
+    flex-wrap: wrap;
+  }
+  .riftbound-duel .riftbound-sideboard-actions > * {
+    flex: 1;
+  }
+  .riftbound-duel .riftbound-sideboard-pile-heading {
+    gap: 4px;
+  }
+  .riftbound-duel .riftbound-sideboard-pile-heading h2 {
+    font-size: 12px;
+  }
+  .riftbound-duel .riftbound-sideboard-content {
+    gap: 10px;
+  }
+  .riftbound-duel .riftbound-sideboard-preview {
+    width: 32px;
+  }
+  .riftbound-duel .riftbound-sideboard-transfer {
+    padding: 8px 6px;
+    gap: 4px;
+  }
+  .riftbound-duel .riftbound-sideboard-name {
+    font-size: 11px;
+  }
+  .riftbound-duel .riftbound-sideboard-empty {
+    padding: 12px 6px;
+  }
+}
+@media (max-height: 650px) and (min-width: 681px) {
+  .riftbound-duel {
+    height: calc(100dvh - 32px);
+  }
+  .riftbound-duel-header {
+    padding-top: 12px;
+  }
+  .riftbound-duel-meta {
+    display: none;
+  }
+  .riftbound-duel-steps {
+    margin-top: 0;
+    margin-bottom: 10px;
+  }
+  .riftbound-duel .riftbound-preparation-seat .riftbound-prepared-face {
+    max-height: 24dvh;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .riftbound-duel-content > .riftbound-opening-preparation {
+    animation: riftbound-duel-reveal var(--tcg-motion-panel, 200ms) ease-out;
+  }
+  @keyframes riftbound-duel-reveal {
+    from {
+      opacity: 0;
+      transform: translateY(5px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+.riftbound-duel .riftbound-sideboard-backdrop {
+  align-items: stretch;
+}
+.riftbound-duel .riftbound-sideboard {
+  height: 100%;
+  min-height: 0;
+}
+.riftbound-duel .riftbound-sideboard-heading {
+  flex-shrink: 0;
+}
+.riftbound-duel .riftbound-sideboard-content:not(:has(details[open])) {
+  grid-template-rows: auto auto auto minmax(0, 1fr);
+  overflow: hidden;
+}
+.riftbound-duel .riftbound-sideboard-pile {
+  min-height: 0;
+}
+.riftbound-duel .riftbound-sideboard-rows {
+  min-height: 0;
+}
+@media (max-width: 680px) {
+  .riftbound-duel .riftbound-sideboard-actions {
+    flex-direction: column;
+  }
+  .riftbound-duel .riftbound-sideboard-actions > * {
+    flex: none;
+    width: 100%;
+  }
+}
+/* A short progress rail and player anchors keep attention on the reveal. */
+.riftbound-duel-header {
+  padding-top: 18px;
+  padding-bottom: 10px;
+}
+.riftbound-duel-steps {
+  margin: 0 auto 16px;
+  max-width: 440px;
+}
+.riftbound-duel-steps li {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.riftbound-duel-steps li::after {
+  display: none;
+}
+.riftbound-duel-steps i {
+  order: -1;
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  line-height: 1;
+}
+.riftbound-duel-player .riftbound-duel-legend-name {
+  display: none;
+}
+.riftbound-duel-player:nth-child(2) {
+  flex-direction: row-reverse;
+}
+.riftbound-duel-player:nth-child(2) .riftbound-duel-field {
+  margin-left: 0;
+  margin-right: auto;
+}
+.riftbound-duel-reveal-cards {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+}
+.riftbound-duel .riftbound-preparation-seat .riftbound-prepared-face {
+  max-height: clamp(140px, 35dvh, 290px);
+}
+@media (max-width: 680px) {
+  .riftbound-duel-steps {
+    margin-bottom: 12px;
+  }
+  .riftbound-duel-steps li {
+    font-size: 10px;
+    gap: 4px;
+  }
+  .riftbound-duel .riftbound-preparation-seat .riftbound-prepared-face {
+    max-height: 30dvh;
+  }
+  .riftbound-duel-player:nth-child(2) .riftbound-duel-field {
+    margin-right: 0;
+  }
+}
+.riftbound-duel .riftbound-duel-avatar-trigger {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  border-radius: 50%;
+  cursor: zoom-in;
+}
+.riftbound-duel-avatar-trigger .riftbound-duel-avatar {
+  display: block;
+}
+.riftbound-duel-avatar-trigger:hover .riftbound-duel-avatar,
+.riftbound-duel-avatar-trigger[aria-expanded="true"] .riftbound-duel-avatar {
+  border-color: #ffe1a2;
+  box-shadow: 0 0 12px #d6b77745;
+}
+
+.riftbound-duel-steps i svg {
+  width: 14px;
+  height: 14px;
+  display: block;
+}
+.riftbound-duel-avatar-placeholder {
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  border: 1px dashed #d6b77745;
+  border-radius: 50%;
+}
+.riftbound-duel-card-trigger {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: zoom-in;
+}
+.riftbound-duel-card-trigger .riftbound-prepared-face {
+  display: block;
+}
+.riftbound-duel .riftbound-duel-field {
+  padding: 0;
+  cursor: zoom-in;
+  flex-shrink: 0;
+  overflow: visible;
+}
+.riftbound-duel-field .riftbound-prepared-face {
+  border-radius: 4px;
+}
+.riftbound-duel-field > span {
+  font-size: 9px;
+  color: #f5ead4;
+}
+.riftbound-duel .riftbound-duel-order {
+  color: var(--duel-gold);
+  font-size: 10px;
+}
+
+/* Keep preparation controls compact so the card lists use the available height. */
+.riftbound-duel[data-step="3"] .riftbound-duel-header {
+  padding-top: 10px;
+  padding-bottom: 4px;
+}
+.riftbound-duel[data-step="3"] .riftbound-duel-steps {
+  margin-bottom: 8px;
+}
+.riftbound-duel .riftbound-sideboard-heading {
+  padding: 2px 0 6px;
+}
+.riftbound-duel .riftbound-sideboard-heading h1 {
+  font-size: 21px;
+  margin-bottom: 2px;
+}
+.riftbound-duel .riftbound-sideboard-content {
+  padding: 6px 0;
+  gap: 5px 16px;
+}
+.riftbound-duel-deck-stats summary {
+  padding: 1px 0;
+}
+.riftbound-duel .riftbound-sideboard-rows {
+  max-height: none;
+  flex: 1;
+}
+.riftbound-duel .riftbound-sideboard-footer {
+  padding-top: 6px;
+}
+.riftbound-duel .riftbound-sideboard-actions .mantine-Button-root {
+  min-height: 36px;
+  height: 36px;
+}
+@media (max-width: 680px) {
+  .riftbound-duel .riftbound-sideboard-footer {
+    flex-direction: row;
+    align-items: center;
+  }
+  .riftbound-duel .riftbound-sideboard-actions {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  .riftbound-duel .riftbound-sideboard-actions > * {
+    width: auto;
+  }
+}
+
+.riftbound-field-randomizing {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  gap: 24px;
+}
+.riftbound-field-randomizing-seat {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  color: var(--duel-muted);
+  font-size: 12px;
+}
+.riftbound-field-randomizing-seat strong {
+  color: #f3ecdc;
+  font:
+    600 16px Georgia,
+    serif;
+}
+.riftbound-field-randomizing-stack {
+  position: relative;
+  width: clamp(90px, 12vw, 145px);
+  aspect-ratio: 744 / 1039;
+  margin-bottom: 8px;
+}
+/* Three distinct cards exchange places, then the committed selection flips. */
+.riftbound-shuffle-card {
+  position: absolute;
+  inset: 0;
+  transform-origin: center;
+}
+.riftbound-shuffle-inner {
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+}
+.riftbound-shuffle-card :is(.riftbound-shuffle-front, .riftbound-shuffle-back) {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 7px;
+  backface-visibility: hidden;
+  filter: drop-shadow(0 6px 8px #0009);
+}
+.riftbound-shuffle-card.card-0 {
+  animation: shuffle-left 1.8s ease-in-out both;
+}
+.riftbound-shuffle-card.card-1 {
+  animation: shuffle-middle 1.8s ease-in-out both;
+}
+.riftbound-shuffle-card.card-2 {
+  animation: shuffle-right 1.8s ease-in-out both;
+}
+.riftbound-shuffle-card.card-1 .riftbound-shuffle-inner {
+  animation: shuffle-flip 1.8s ease-in-out both;
+}
+.riftbound-shuffle-front {
+  transform: rotateY(180deg);
+}
+@keyframes shuffle-left {
+  0% {
+    transform: translateX(-42%) rotate(-14deg);
+  }
+  30% {
+    transform: translateX(35%) rotate(10deg);
+  }
+  60% {
+    transform: translateX(-45%) rotate(-12deg);
+  }
+  100% {
+    transform: translateX(-60%) rotate(-14deg);
+    opacity: 0;
+  }
+}
+@keyframes shuffle-right {
+  0% {
+    transform: translateX(42%) rotate(14deg);
+  }
+  30% {
+    transform: translateX(-35%) rotate(-10deg);
+  }
+  60% {
+    transform: translateX(45%) rotate(12deg);
+  }
+  100% {
+    transform: translateX(60%) rotate(14deg);
+    opacity: 0;
+  }
+}
+@keyframes shuffle-middle {
+  0%,
+  60% {
+    transform: translateY(0);
+  }
+  30% {
+    transform: translateY(-18%);
+  }
+  100% {
+    transform: scale(1.3);
+  }
+}
+@keyframes shuffle-flip {
+  0%,
+  64% {
+    transform: rotateY(0);
+  }
+  90%,
+  100% {
+    transform: rotateY(180deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .riftbound-shuffle-card,
+  .riftbound-shuffle-card.card-1 .riftbound-shuffle-inner {
+    animation: none;
+  }
+  .riftbound-shuffle-card.card-0 {
+    transform: translateX(-42%) rotate(-14deg);
+  }
+  .riftbound-shuffle-card.card-2 {
+    transform: translateX(42%) rotate(14deg);
+  }
+}
+
+/* Keep the selected fields hidden until the random selection is presented. */
+.riftbound-duel-backdrop:has(.riftbound-duel[data-step="0"]),
+.riftbound-duel-backdrop:has(.riftbound-field-randomizing) {
+  background: #020b12f5;
+}
+
+.riftbound-duel .riftbound-preparation-seat .riftbound-duel-card-trigger {
+  margin-inline: auto;
+}
+
+.riftbound-duel .riftbound-sideboard-pile-heading {
+  padding-bottom: 4px;
+  margin-bottom: 4px;
+}
+.riftbound-duel .riftbound-sideboard-rows {
+  gap: 4px;
+}
+.riftbound-duel .riftbound-sideboard-row {
+  min-height: 36px;
+}
+
+/* Keep each battlefield visually grouped with its Legend. */
+.riftbound-duel-player .riftbound-duel-field,
+.riftbound-duel-player:nth-child(2) .riftbound-duel-field {
+  margin-left: 0;
+  margin-right: 0;
+}
+.riftbound-field-randomizing[data-motion-off] .riftbound-shuffle-card,
+.riftbound-field-randomizing[data-motion-off] .riftbound-shuffle-inner {
+  animation: none;
+}
+.riftbound-field-randomizing[data-motion-off] .card-0 {
+  transform: translateX(-42%) rotate(-14deg);
+}
+.riftbound-field-randomizing[data-motion-off] .card-2 {
+  transform: translateX(42%) rotate(14deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .riftbound-duel-backdrop {
+    transition: none;
+  }
+}
+/* Stable matchup bar: identity above its own battlefield. */
+.riftbound-duel-header {
+  border-bottom: 1px solid #d6b77730;
+}
+.riftbound-duel-steps,
+.riftbound-duel[data-step="3"] .riftbound-duel-steps {
+  margin: 0 auto 10px;
+  max-width: 520px;
+}
+.riftbound-duel-steps li {
+  display: grid;
+  grid-template-columns: 18px auto;
+  justify-content: start;
+  gap: 5px;
+}
+.riftbound-duel-steps li:not(:last-child)::after {
+  display: block;
+  left: 22px;
+  width: calc(100% - 27px);
+  top: 8px;
+  bottom: auto;
+  z-index: 0;
+  opacity: 0.4;
+}
+.riftbound-duel-steps li > span {
+  position: relative;
+  z-index: 1;
+  background: #08161c;
+  padding-right: 8px;
+}
+.riftbound-duel-steps i {
+  width: 16px;
+  height: 16px;
+  font-size: 10px;
+}
+.riftbound-duel-steps [aria-current] i {
+  color: #15212a;
+  box-shadow: none;
+}
+.riftbound-duel-player,
+.riftbound-duel-player:nth-child(2) {
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr);
+  grid-template-rows: 24px 30px;
+  gap: 3px 9px;
+  max-width: 300px;
+}
+.riftbound-duel-player:nth-child(2) {
+  justify-self: end;
+  width: 100%;
+}
+.riftbound-duel-avatar-trigger,
+.riftbound-duel-avatar-placeholder {
+  grid-column: 1;
+  grid-row: 1 / 3;
+  align-self: center;
+}
+.riftbound-duel-player > div:not(.riftbound-duel-field) {
+  grid-column: 2;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.riftbound-duel-player .riftbound-duel-field,
+.riftbound-duel-player:nth-child(2) .riftbound-duel-field {
+  grid-column: 2;
+  grid-row: 2;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: auto;
+  height: 28px;
+  border: 0;
+  background: transparent;
+}
+.riftbound-duel-field .riftbound-prepared-face {
+  width: 40px;
+  height: 28px;
+  object-fit: contain;
+  border-radius: 3px;
+}
+.riftbound-duel-field > span {
+  position: static;
+  background: transparent;
+  text-align: left;
+  font-size: 11px;
+}
+@media (max-width: 520px) {
+  .riftbound-duel-players {
+    gap: 12px;
+  }
+  .riftbound-duel-player > div:not(.riftbound-duel-field) {
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  .riftbound-duel-field > span {
+    font-size: 9px;
+  }
+  .riftbound-duel-steps li {
+    font-size: 9px;
+  }
+}
+.riftbound-duel-player:nth-child(2) {
+  grid-template-columns: minmax(0, 1fr) 38px;
+}
+.riftbound-duel-player:nth-child(2) .riftbound-duel-avatar-trigger,
+.riftbound-duel-player:nth-child(2) .riftbound-duel-avatar-placeholder {
+  grid-column: 2;
+}
+.riftbound-duel-player:nth-child(2) > div:not(.riftbound-duel-field) {
+  grid-column: 1;
+  flex-direction: row-reverse;
+}
+.riftbound-duel-player:nth-child(2) .riftbound-duel-field {
+  grid-column: 1;
+  flex-direction: row-reverse;
+}
+.riftbound-duel-player:nth-child(2) .riftbound-duel-field > span {
+  text-align: right;
+}
+
+/* One short opening: portraits settle, cards shuffle, then move to the header. */
+.riftbound-field-quick .riftbound-shuffle-card,
+.riftbound-field-quick .riftbound-shuffle-card.card-1 .riftbound-shuffle-inner {
+  animation-duration: 1s;
+  animation-delay: 0.4s;
+}
+.riftbound-duel-backdrop:has(.riftbound-field-quick) {
+  background: #020b1266;
+}
+
+/* Public legend identity stays readable beside each player's battlefield. */
+.riftbound-duel-player,
+.riftbound-duel-player:nth-child(2) {
+  grid-template-columns: 64px minmax(0, 1fr);
+  grid-template-rows: 22px minmax(28px, auto) 30px;
+  gap: 3px 12px;
+  max-width: 380px;
+}
+.riftbound-duel-player:nth-child(2) {
+  grid-template-columns: minmax(0, 1fr) 64px;
+}
+.riftbound-duel .riftbound-duel-avatar-trigger,
+.riftbound-duel-avatar-placeholder {
+  grid-row: 1 / 4;
+  border-radius: 5px;
+}
+.riftbound-duel-avatar-trigger .riftbound-duel-avatar,
+.riftbound-duel-avatar-placeholder {
+  width: 64px;
+  height: 89px;
+  border-radius: 5px;
+  object-fit: contain;
+  padding: 0;
+}
+.riftbound-duel-player .riftbound-duel-legend-title {
+  grid-column: 2;
+  grid-row: 2;
+  justify-self: start;
+  text-align: left;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--duel-gold);
+  min-width: 0;
+}
+.riftbound-duel-player:nth-child(2) .riftbound-duel-legend-title {
+  grid-column: 1;
+  justify-self: end;
+  text-align: right;
+}
+.riftbound-duel-player .riftbound-duel-field,
+.riftbound-duel-player:nth-child(2) .riftbound-duel-field {
+  grid-row: 3;
+}
+@media (max-width: 520px) {
+  .riftbound-duel-player {
+    grid-template-columns: 48px minmax(0, 1fr);
+    gap: 3px 7px;
+  }
+  .riftbound-duel-player:nth-child(2) {
+    grid-template-columns: minmax(0, 1fr) 48px;
+  }
+  .riftbound-duel-avatar-trigger .riftbound-duel-avatar,
+  .riftbound-duel-avatar-placeholder {
+    width: 48px;
+    height: 67px;
+  }
+  .riftbound-duel-player .riftbound-duel-legend-title {
+    font-size: 11px;
+  }
+}
+
+@media (orientation: landscape) and (max-width: 1100px) and (max-height: 540px) {
+  .riftbound-duel-backdrop:has(.riftbound-duel[data-step="3"]) {
+    padding: 5px;
+  }
+  .riftbound-duel[data-step="3"] {
+    height: calc(100dvh - 10px);
+    width: min(980px, 100%);
+    max-height: none;
+    & .riftbound-duel-header {
+      padding: 4px 10px;
+    }
+    & .riftbound-duel-steps {
+      margin: 0 auto;
+    }
+    & .riftbound-duel-players {
+      display: none;
+    }
+    & .riftbound-duel-content {
+      padding: 0 9px 5px;
+      min-height: 0;
+    }
+    & .riftbound-sideboard {
+      padding: 0;
+      min-height: 0;
+      gap: 3px;
+    }
+    & .riftbound-sideboard-heading {
+      display: flex;
+      align-items: center;
+      flex-direction: row;
+      justify-content: space-between;
+      padding: 1px 0 3px;
+      gap: 4px;
+    }
+    & .riftbound-sideboard-heading h1 {
+      font-size: 16px;
+      margin: 0;
+    }
+    & .riftbound-sideboard-champion {
+      gap: 4px;
+      flex-wrap: nowrap;
+    }
+    & .riftbound-sideboard-portrait {
+      width: 23px;
+    }
+    & .riftbound-sideboard-content {
+      min-height: 0;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: minmax(0, 1fr);
+      gap: 7px;
+      padding: 0;
+    }
+    & .riftbound-sideboard-pile {
+      min-height: 0;
+      padding: 4px;
+    }
+    & .riftbound-sideboard-pile-heading {
+      padding: 0 2px 3px;
+    }
+    & .riftbound-sideboard-transfer {
+      gap: 5px;
+      padding: 3px 6px;
+    }
+    & .riftbound-sideboard-name {
+      white-space: normal;
+      overflow-wrap: anywhere;
+      line-height: 1.15;
+      font-size: 12px;
+      text-overflow: clip;
+    }
+    & .riftbound-sideboard-row-controls {
+      grid-template-columns: 26px 17px;
+      gap: 3px;
+    }
+    & .riftbound-sideboard-row-stats {
+      display: none;
+    }
+    & .riftbound-sideboard-pile-tools {
+      gap: 2px;
+    }
+    & .riftbound-sideboard-footer {
+      display: flex;
+      flex-flow: row nowrap;
+      justify-content: space-between;
+      align-items: center;
+      min-height: 42px;
+      gap: 4px;
+      padding: 4px 0 0;
+    }
+    & .riftbound-sideboard-validity span {
+      display: none;
+    }
+    & .riftbound-sideboard-clock {
+      margin: 0;
+      padding: 0 4px;
+    }
+    & .riftbound-sideboard-actions {
+      display: flex;
+      flex-flow: row nowrap;
+      gap: 4px;
+      width: auto;
+      align-items: center;
+    }
+    & .riftbound-sideboard-actions .mantine-Button-root {
+      padding: 0 7px;
+      font-size: 12px;
+    }
+  }
+}

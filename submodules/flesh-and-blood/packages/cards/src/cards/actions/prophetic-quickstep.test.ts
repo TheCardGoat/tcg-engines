@@ -5,44 +5,88 @@ import {
   expectFabCard,
   expectFabPlayer,
 } from "@tcg/flesh-and-blood-engine/testing";
+import { mauvrionSkiesBlue } from "./mauvrion-skies.ts";
+import { nimblismBlue } from "./nimblism.ts";
+import { runechant } from "../tokens/runechant.ts";
+import { zapRed } from "./zap.ts";
 import { dash } from "../heroes/dash.ts";
 import { vynnset } from "../heroes/vynnset.ts";
 
 import { propheticQuickstepYellow } from "./prophetic-quickstep.ts";
 
-/**
- * Prophetic Quickstep Yellow (OMN055) — Lightning Runeblade Attack.
- *
- * Printed: Quickstrike - If this has go again, it gets +1{p} and "When
- * this attacks a hero, deal 1 arcane damage to them."
- * The first time this deals damage to a hero, create a Runechant token.
- */
+describe("Prophetic Quickstep (OMN055)", () => {
+  it.each([false, true])(
+    "creates one ponder even after earlier damage by another card (prior=$0)",
+    (prior) => {
+      const game = FabTestEngine.start(
+        {
+          hero: vynnset,
+          hand: prior ? [zapRed, propheticQuickstepYellow] : [propheticQuickstepYellow],
+          actionPoints: 2,
+          resourcePoints: 1,
+          deck: 6,
+        },
+        { hero: dash, hand: [], life: 20, deck: 6 },
+        FAB_MANUAL_HARNESS,
+      );
+      const Vynnset = game.as(vynnset);
+      const Dash = game.as(dash);
+      if (prior) {
+        Vynnset.play(zapRed, { target: Dash.id });
+        game.untilIdle();
+        expectFabPlayer(Vynnset).toHaveTokenCount("ponder", 0);
+      }
+      Vynnset.playAttack(propheticQuickstepYellow);
+      game.closeCombat({ ordering: "listed" });
+      expectFabPlayer(Dash).toHaveLife(prior ? 14 : 17);
+      expectFabPlayer(Vynnset).toHaveTokenCount("ponder", 1);
+      expectFabCard(Vynnset, propheticQuickstepYellow).toBeIn("graveyard");
+    },
+  );
 
-describe("Dashing Flashfoot (OMN055) AAA", () => {
-  it("happy+pin: printed damage green; first-damage Runechant trigger inert", () => {
+  it("Quickstrike deals arcane damage first. Combat damage creates no second token", () => {
     const game = FabTestEngine.start(
       {
         hero: vynnset,
-        hand: [propheticQuickstepYellow],
+        hand: [mauvrionSkiesBlue, propheticQuickstepYellow],
         resourcePoints: 1,
         actionPoints: 1,
         deck: 6,
       },
-      { hero: dash, hand: [], deck: 6 },
+      { hero: dash, hand: [], life: 20, deck: 6 },
       FAB_MANUAL_HARNESS,
     );
     const Vynnset = game.as(vynnset);
     const Dash = game.as(dash);
-
+    Vynnset.play(mauvrionSkiesBlue);
+    game.untilIdle();
     Vynnset.playAttack(propheticQuickstepYellow);
-    Dash.defendWith();
-    game.helpers.resolveUntilIdle();
+    game.advanceUntil({ stopAt: "defend", ordering: "listed" });
+    expectFabPlayer(Dash).toHaveLife(19);
+    expectFabPlayer(Vynnset).toHaveTokenCount("ponder", 1);
+    game.closeCombat({ ordering: "listed" });
+    expectFabPlayer(Dash).toHaveLife(15);
+    expectFabPlayer(Vynnset).toHaveTokenCount("ponder", 1);
+  });
 
-    // Base leg: printed 3 damage lands; the first-damage Runechant
-    // trigger is PINNED inert (0 tokens — same family as the delayed
-    // first-damage latches).
-    expectFabPlayer(Dash).toHaveLife(17); // 20 - 3
-    expectFabPlayer(Vynnset).toHaveTokenCount("runechant", 0);
-    expectFabCard(Vynnset, propheticQuickstepYellow).toBeIn("graveyard");
+  it("an independent Runechant deals damage, then the blocked attack creates no Ponder", () => {
+    const game = FabTestEngine.start(
+      {
+        hero: vynnset,
+        hand: [propheticQuickstepYellow],
+        arena: [runechant],
+        resourcePoints: 1,
+        actionPoints: 1,
+        deck: 6,
+      },
+      { hero: dash, hand: [nimblismBlue, nimblismBlue], life: 20, deck: 6 },
+      FAB_MANUAL_HARNESS,
+    );
+    const Vynnset = game.as(vynnset);
+    Vynnset.playAttack(propheticQuickstepYellow);
+    game.as(dash).defendWith(nimblismBlue, nimblismBlue);
+    game.closeCombat();
+    expectFabPlayer(game.as(dash)).toHaveLife(19);
+    expectFabPlayer(Vynnset).toHaveTokenCount("ponder", 0);
   });
 });

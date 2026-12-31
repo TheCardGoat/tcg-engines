@@ -109,6 +109,14 @@ describe("Modded Kusanagi retail printing", () => {
     });
 
     engine.completeTurn({ as: P1 });
+    const pending = engine.getState().G.turnMetadata.pendingChoice;
+    if (!pending || pending.type !== "chooseTrigger")
+      throw new Error("Expected pending end-of-turn triggers");
+    const returnTrigger = pending.payload.options.find(
+      (option) => option.cardName === kusanagi.displayName,
+    );
+    if (!returnTrigger) throw new Error("Expected Kusanagi trigger");
+    engine.executeMove("resolveTrigger", { args: { triggerId: returnTrigger.triggerId } }, P1);
 
     expect(engine.getCardsInZone("hand", P1).map((card) => card.definitionId)).toEqual(
       expect.arrayContaining([kusanagi.id, welcomeToNightCityRetailDyingNightVSPistol.id]),

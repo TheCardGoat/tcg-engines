@@ -11,6 +11,7 @@ export const swuAldhaniGarrison = {
   id: "2248996839",
   rarity: "common",
   aspects: ["command"],
+  traits: ["aldhani"],
   types: ["base"],
   setId: {
     set: "LAW",

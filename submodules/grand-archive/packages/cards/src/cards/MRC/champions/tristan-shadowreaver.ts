@@ -143,9 +143,7 @@ export const tristanShadowreaver: GrandArchiveCard<GrandArchiveAbilityDefinition
             effects: [
               {
                 kind: "banish",
-                player: {
-                  binding: "target-opponent",
-                },
+                player: "controller",
                 selection: {
                   id: "banished-opponent-cards",
                   kind: "choice",

@@ -22,11 +22,8 @@ export const potionOfStrength = definePitchFamily(fabPitchFamilies["potion-of-st
         },
         duration: "this-turn",
         appliesTo: {
-          next: {
-            typeBox: {
-              subtypes: ["Attack"],
-            },
-          },
+          next: {},
+          events: ["attack"],
         },
       },
     },

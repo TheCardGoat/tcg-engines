@@ -88,7 +88,8 @@ export const felicitousFlock: GrandArchiveCard<GrandArchiveAbilityDefinition, "c
               {
                 kind: "continuous",
                 subjects: {
-                  kind: "source",
+                  kind: "bound",
+                  binding: "summoned-token",
                 },
                 affectedSet: "locked",
                 duration: {

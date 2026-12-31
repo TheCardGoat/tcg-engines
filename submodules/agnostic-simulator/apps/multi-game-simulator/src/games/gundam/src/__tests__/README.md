@@ -28,7 +28,7 @@ when CI runs `pnpm vp test` at the workspace root.
   `../test-setup`'s DOM shims (matchMedia, ResizeObserver, etc.) and
   registers the RTL `cleanup` hook.
 - Prefer `{ userEvent }` named import from `@testing-library/
-user-event` (not the default) — under `verbatimModuleSyntax` +
+  user-event` (not the default) — under `verbatimModuleSyntax` +
   `moduleResolution: nodenext`, the default resolves to the module
   namespace and `.setup()` fails typecheck.
 

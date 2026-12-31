@@ -1,4 +1,5 @@
 import vm from "node:vm";
+import { KNOWN_SET_CODES } from "@tcg/cyberpunk-types";
 import { getCyberpunkArtIdForPrinting } from "@tcg/cyberpunk-cards";
 
 import { load, type CheerioAPI } from "cheerio";
@@ -77,7 +78,10 @@ const CANONICAL_CLASSIFICATIONS = [
   "Extreme",
   "Ganger",
   "Implant",
+  "Kang Tao",
+  "Maine's Crew",
   "Maelstrom",
+  "Medtech",
   "Merc",
   "Militech",
   "Mox",
@@ -107,11 +111,14 @@ const CANONICAL_CLASSIFICATION_MAP = new Map(
   CANONICAL_CLASSIFICATIONS.map((classification) => [classification.toUpperCase(), classification]),
 );
 
+type CatalogFetch = (url: string, init?: RequestInit) => Promise<Response>;
+
 export interface ScrapeCatalogOptions {
   apiBaseUrl?: string;
   siteBaseUrl?: string;
   tenantId?: string;
-  fetchImpl?: typeof fetch;
+  fetchImpl?: CatalogFetch;
+  requireFaqs?: boolean;
 }
 
 export interface ScrapedCatalogSnapshot {
@@ -372,7 +379,10 @@ export function foldAccentMangledSlug(rawCard: RawCardRecord): RawCardRecord {
   return { ...rawCard, slug };
 }
 
-export function normalizeCard(rawCard: RawCardRecord): CardDefinition {
+export function normalizeCard(
+  rawCard: RawCardRecord,
+  historicalPrintings?: ReadonlyMap<string, CardPrinting>,
+): CardDefinition {
   const timingTriggers: TimingTrigger[] = [];
   const keywords: CardKeyword[] = [];
 
@@ -409,10 +419,12 @@ export function normalizeCard(rawCard: RawCardRecord): CardDefinition {
     youtubeUrl: rawCard.youtube_url,
     sourceUrl: rawCard.source_url,
     color: RAW_COLOR_MAP[rawCard.color],
-    classifications: [...rawCard.classifications],
+    classifications: rawCard.classifications.map((tag) => (tag === "Aldecaldo" ? "Aldecado" : tag)),
     set: normalizeSet(rawCard.set),
     printNumber,
-    printings: rawCard.printings.map((printing) => normalizePrinting(printing, setCode)),
+    printings: rawCard.printings.map((printing) =>
+      normalizePrinting(printing, setCode, historicalPrintings),
+    ),
     selectedPrintingId: rawCard.selected_printing_id,
     artist: rawCard.artist,
     imageUrl: cdnImageUrl,
@@ -424,20 +436,7 @@ export function normalizeCard(rawCard: RawCardRecord): CardDefinition {
     keywords,
     abilities: [],
     reminderText: [],
-    ...(rawCard.rulings?.length
-      ? {
-          rulings: rawCard.rulings.map((ruling) => ({
-            id: ruling.id,
-            kind: ruling.kind,
-            question: ruling.question,
-            answer: ruling.answer,
-            languageCode: ruling.language_code,
-            cardPrintingId: ruling.card_printing_id,
-            source: ruling.source,
-            rulingDate: ruling.ruling_date,
-          })),
-        }
-      : {}),
+    ...normalizeRulings(rawCard),
   };
 
   switch (rawCard.card_type) {
@@ -525,12 +524,24 @@ async function fetchAllRawCardsFromApi(
   const tenantId = options.tenantId ?? CYBERPUNK_TENANT_ID;
   const fetchImpl = options.fetchImpl ?? fetch;
   const catalogCards: RawCardRecord[] = [];
+  let expected: number | undefined;
   let offset = 0;
 
   for (;;) {
     const url = `${apiBaseUrl}/cards/cyberpunk?limit=${DEFAULT_PAGE_SIZE}&offset=${offset}`;
     const response = await fetchJson<{ items: unknown[]; total: number }>(url, fetchImpl, tenantId);
 
+    expected ??= response.total;
+    if (
+      !Number.isSafeInteger(expected) ||
+      expected <= 0 ||
+      expected !== response.total ||
+      !Array.isArray(response.items) ||
+      !response.items.length ||
+      offset + response.items.length > expected
+    ) {
+      throw new Error("Incomplete or inconsistent Cyberpunk card page at offset " + offset);
+    }
     for (const [index, item] of response.items.entries()) {
       catalogCards.push(coerceRawCardRecord(item, `cards[${offset + index}]`));
     }
@@ -627,6 +638,19 @@ export async function fetchRawCard(
   return coerceRawCardRecord(data, `card:${slug}`);
 }
 
+/** Report all outstanding appearance reviews in one pass. No signed image URLs. */
+export function unreviewedPrintings(cards: readonly RawCardRecord[]): string[] {
+  return cards
+    .flatMap((card) =>
+      card.printings.flatMap((printing) =>
+        getCyberpunkArtIdForPrinting(printing.id)
+          ? []
+          : [[card.slug, printing.set.code, printing.collector_number, printing.id].join("\t")],
+      ),
+    )
+    .sort();
+}
+
 export async function scrapeCatalog(
   options: ScrapeCatalogOptions = {},
 ): Promise<ScrapedCatalogSnapshot> {
@@ -635,7 +659,8 @@ export async function scrapeCatalog(
   try {
     rawCards = attachCardFaqs(scrapedCards, await fetchCardFaqs(options));
   } catch (error) {
-    if (options.apiBaseUrl || !(error instanceof ApiRequestError)) throw error;
+    if (options.requireFaqs || options.apiBaseUrl || !(error instanceof ApiRequestError))
+      throw error;
     // The official-site card records already carry their detail rulings.
     // Preserve those when the optional Netdeck FAQ feed is unavailable.
     console.warn(
@@ -653,7 +678,16 @@ export async function scrapeCatalog(
   // merged card layer unions cross-set printings onto one canonical entry).
   assertUnique(rawCards, "slug within set", (card) => `${card.set.code}:${card.slug}`);
 
-  const cards = rawCards.map(normalizeCard);
+  const missing = unreviewedPrintings(rawCards);
+  if (missing.length) {
+    throw new Error(
+      "Missing reviewed Cyberpunk artwork metadata for " +
+        missing.length +
+        " printings:\n" +
+        missing.join("\n"),
+    );
+  }
+  const cards = rawCards.map((card) => normalizeCard(card));
 
   assertUnique(cards, "id", (card) => card.id);
   assertUnique(cards, "slug within set", (card) => `${card.set.code}:${card.slug}`);
@@ -706,6 +740,22 @@ export function attachCardFaqs(
   });
 }
 
+function normalizeRulings(raw: RawCardRecord): Pick<CardDefinition, "rulings"> {
+  if (!raw.rulings?.length) return {};
+  return {
+    rulings: raw.rulings.map((ruling) => ({
+      id: ruling.id,
+      kind: ruling.kind,
+      question: ruling.question,
+      answer: ruling.answer,
+      languageCode: ruling.language_code,
+      cardPrintingId: ruling.card_printing_id,
+      source: ruling.source,
+      rulingDate: ruling.ruling_date,
+    })),
+  };
+}
+
 /** Replace only ruling fields in an existing catalog snapshot. */
 export function refreshCatalogFaqsOnly(
   existingSnapshot: ScrapedCatalogSnapshot,
@@ -718,8 +768,7 @@ export function refreshCatalogFaqsOnly(
     if (!raw) throw new Error(`No raw card found for ${card.id}.`);
     const other = { ...card };
     delete other.rulings;
-    const { rulings } = normalizeCard(raw);
-    return { ...other, ...(rulings?.length ? { rulings } : {}) };
+    return { ...other, ...normalizeRulings(raw) };
   });
   return { rawCards, cards };
 }
@@ -893,6 +942,8 @@ function normalizeSet(rawSet: { code: string; name: string }): CardSet {
 
 function normalizeSetCode(code: string): string {
   const trimmed = code.trim();
+  const known = KNOWN_SET_CODES.find((set) => set.toLowerCase() === trimmed.toLowerCase());
+  if (known) return known;
   if (/^PRM\d+$/i.test(trimmed)) {
     return trimmed.toUpperCase();
   }
@@ -945,7 +996,11 @@ function cardIdentityKeys(card: CardDefinition): string[] {
   ];
 }
 
-function normalizePrinting(rawPrinting: RawCardPrinting, setCode: string): CardPrinting {
+function normalizePrinting(
+  rawPrinting: RawCardPrinting,
+  setCode: string,
+  historicalPrintings?: ReadonlyMap<string, CardPrinting>,
+): CardPrinting {
   const collectorNumber =
     setCode === "spoiler"
       ? spoilerCollectorNumberFromSourceImageUrl(rawPrinting.source_image_url)
@@ -957,6 +1012,8 @@ function normalizePrinting(rawPrinting: RawCardPrinting, setCode: string): CardP
 
   const artId = getCyberpunkArtIdForPrinting(rawPrinting.id);
   if (!artId) {
+    const historical = historicalPrintings?.get(rawPrinting.id);
+    if (historical) return historical;
     throw new Error(`Missing reviewed Cyberpunk artwork metadata for printing ${rawPrinting.id}`);
   }
 
@@ -972,7 +1029,7 @@ function normalizePrinting(rawPrinting: RawCardPrinting, setCode: string): CardP
 
 async function fetchJson<TResult>(
   url: string,
-  fetchImpl: typeof fetch,
+  fetchImpl: CatalogFetch,
   tenantId: string,
 ): Promise<TResult> {
   let response: Response;
@@ -1002,7 +1059,7 @@ function formatError(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
-async function fetchText(url: string, fetchImpl: typeof fetch): Promise<string> {
+async function fetchText(url: string, fetchImpl: CatalogFetch): Promise<string> {
   const response = await fetchImpl(url);
 
   if (!response.ok) {
@@ -1431,6 +1488,14 @@ function coerceRawPrintings(value: unknown, context: string): RawCardRecord["pri
       ) as CardRarity | null,
       finish: coercePrintFinish(record.finish, `${context}[${index}].finish`),
       artist: readOptionalNullableString(record.artist, `${context}[${index}].artist`) ?? "Unknown",
+      ...(typeof record.language === "string" && { language: record.language }),
+      ...(typeof record.localized_name === "string" && { localized_name: record.localized_name }),
+      ...(typeof record.official_rules_text === "string" && {
+        official_rules_text: record.official_rules_text,
+      }),
+      ...(typeof record.printed_rules_text === "string" && {
+        printed_rules_text: record.printed_rules_text,
+      }),
     };
   });
 }

@@ -10,6 +10,7 @@ export const swuGreatPitOfCarkoon = {
   id: "7897278827",
   rarity: "special",
   aspects: ["command"],
+  traits: ["tatooine"],
   types: ["base"],
   setId: {
     set: "LAW",

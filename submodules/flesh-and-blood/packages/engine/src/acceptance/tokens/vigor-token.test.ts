@@ -21,7 +21,6 @@ describe("Vigor token (TCC107)", () => {
     expect(Bravo.resourcePoints()).toBe(0);
 
     Dash.endTurn();
-    game.passBoth();
 
     expect(Bravo.zone("arena")).not.toContain(vigor.canonicalId);
     expect(Bravo.resourcePoints()).toBe(1);

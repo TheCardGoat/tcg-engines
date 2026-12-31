@@ -24,24 +24,24 @@ export const stitchCarefreeSurferI18n: Record<Languages, I18nProperties> = {
     ],
   },
   fr: {
-    name: "STITCH",
-    version: "Surfer insouciant",
+    name: "Stitch",
+    version: "Surfeur insouciant",
     text: [
       {
-        title: "OHANA",
+        title: "Ohana",
         description:
-          "Si vous avez au moins 2 autres personnages en jeu lorsque vous jouez ce personnage, vous pouvez piocher 2 cartes.",
+          "Lorsque vous jouez ce personnage, si vous avez au moins 2 autres personnages en jeu, vous pouvez piocher 2 cartes.",
       },
     ],
   },
   it: {
     name: "Stitch",
-    version: "Carefree Surfer",
+    version: "Surfista Spensierato",
     text: [
       {
         title: "Ohana",
         description:
-          "When you play this character, if you have 2 or more other characters in play, you may draw 2 cards.",
+          "Quando giochi questo personaggio, se hai in gioco 2 o più altri personaggi, puoi pescare 2 carte.",
       },
     ],
   },

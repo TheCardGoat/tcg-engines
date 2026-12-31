@@ -207,7 +207,7 @@ describe("client-authority live sync", () => {
   test("describes a page reload instead of the raw server code", () => {
     expect(
       describeLiveMatchServerFeedback({
-        code: "match_operation_failed",
+        code: "rejected_stale",
         message: "This update was based on an older board.",
         authority: "client",
       }),

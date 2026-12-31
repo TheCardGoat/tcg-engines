@@ -156,55 +156,44 @@ export const phantasmagoria: GrandArchiveCard<
               kind: "sequence",
               effects: [
                 {
-                  kind: "attempt",
-                  effect: {
-                    kind: "choose",
-                    selection: {
-                      id: "all-graveyard-cards",
-                      kind: "choice",
-                      declared: "resolution",
-                      chooser: "controller",
-                      count: {
-                        kind: "all",
-                      },
-                      candidates: {
-                        kind: "card",
-                        zones: ["graveyard"],
-                        relationship: "zone-of",
-                        player: "controller",
-                      },
+                  kind: "choose",
+                  selection: {
+                    id: "all-graveyard-cards",
+                    kind: "choice",
+                    declared: "resolution",
+                    chooser: "controller",
+                    count: {
+                      kind: "all",
                     },
-                    effect: {
-                      kind: "move",
-                      subject: {
-                        kind: "bound",
-                        binding: "all-graveyard-cards",
-                      },
-                      from: "graveyard",
-                      destination: {
-                        zone: "main-deck",
-                        placement: {
-                          kind: "bottom",
-                          orderChosenBy: "controller",
-                        },
+                    candidates: {
+                      kind: "card",
+                      zones: ["graveyard"],
+                      relationship: "zone-of",
+                      player: "controller",
+                    },
+                  },
+                  effect: {
+                    kind: "move",
+                    subject: {
+                      kind: "bound",
+                      binding: "all-graveyard-cards",
+                    },
+                    from: "graveyard",
+                    destination: {
+                      zone: "main-deck",
+                      placement: {
+                        kind: "bottom",
+                        orderChosenBy: "controller",
                       },
                     },
                   },
-                  bindSucceededAs: "optional-action-succeeded",
                 },
                 {
-                  kind: "conditional",
-                  condition: {
-                    kind: "effect-succeeded",
-                    binding: "optional-action-succeeded",
-                  },
-                  then: {
-                    kind: "mill",
-                    player: "controller",
-                    amount: {
-                      kind: "variable",
-                      symbol: "X",
-                    },
+                  kind: "mill",
+                  player: "controller",
+                  amount: {
+                    kind: "variable",
+                    symbol: "X",
                   },
                 },
               ],

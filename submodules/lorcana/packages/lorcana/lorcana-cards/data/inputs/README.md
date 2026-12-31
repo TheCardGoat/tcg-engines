@@ -1,55 +1,25 @@
-# Input Files
+# Lorcana input snapshots
 
-This directory contains input data fetched from external APIs. These files are gitignored and must be fetched before running the generate script.
+The four Ravensburger catalogs (English, German, French and Italian) and the Lorcast card list are tracked. Run the following commands from the cards package. A clean checkout can regenerate without network access.
 
-## Data Sources
-
-- **Ravensburger API**: `https://api.lorcana.ravensburger.com/v3/catalog/en`
-  - Primary source for stats, images, variants
-
-- **Lorcast API**: `https://api.lorcast.com/v0/sets`
-  - Source for card text with symbols ({S}, {I}, {D})
-
-## Usage
-
-### Fetch inputs and generate all data files:
-
-```bash
-bun generate:all
+```sh
+bun run generate-cards:all --skip-fetch
+bun run audit:stable-ids
+bun test scripts/{__tests__,parsers,generators} scripts/fetch-inputs.test.ts
 ```
 
-### Or run separately:
+For a live refresh run `bun run fetch` before those checks. To inspect new data separately, run `bun scripts/fetch-inputs.ts --out /path/to/empty/staging`. Compare that directory with the tracked inputs. The downloader rejects missing groups, duplicate IDs, empty sets, wrong Lorcast set responses and lost printing IDs in the destination. Review removals against the publisher before changing the baseline. Do not mix locales from different downloads.
 
-```bash
-# Fetch from APIs
-bun fetch
-
-# Generate data files from inputs
-bun generate
-```
-
-## Workflow
-
-### When card data updates (new set release, etc.):
-
-1. Run `bun generate:all` to fetch APIs and regenerate all files
-2. Runtime card identity comes from generated TypeScript package cards in `src/cards/`
-3. Auxiliary files (`cards.aux.*.json`, `sets.json`) are gitignored
-
-### For developers cloning the repo:
-
-1. Clone repo (gets generated TypeScript package cards in `src/cards/`)
-2. Run `bun generate:all` to fetch inputs and generate auxiliary files
-3. Now have complete data for development
+Use the [publisher feed](https://api.lorcana.ravensburger.com/v3/catalog/en) for identity and printed characteristics. [Lorcast](https://api.lorcast.com/v0/sets) supplements card text and sales metadata. Check gameplay, translation and ID diffs before accepting new files. Run the affected card tests and full cards package tests for bulk changes. Only use project-supplied or licensed images.
 
 ## Output Files (in `src/data/`)
 
 After running the generation pipeline, the following files are produced:
 
-- **`canonical-cards.json`**: Optional ignored intermediate output for generation/debugging.
+- **`canonical-cards.json`**: Generated intermediate output for generation/debugging.
   Runtime builds do not import this file; `@tcg/lorcana-cards/data` derives canonical card
   records from generated TypeScript package cards.
-- **`sets.json`**: Set metadata (gitignored, regenerated)
+- **`sets.json`**: Generated set metadata
 - **`cards.aux.printing-metadata.json`**: Minimal printing metadata without image variants (replaces `printings.json`)
 - **`cards.aux.kv.json`**: Auxiliary key-value lookups:
   - `canonicalIdByShortId`: shortId → canonicalId

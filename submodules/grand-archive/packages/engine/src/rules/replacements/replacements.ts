@@ -1,4 +1,7 @@
-import { grandArchiveEventRecipientBinding } from "../../kernel/observed-events.ts";
+import {
+  grandArchiveDestructionKind,
+  grandArchiveEventRecipientBinding,
+} from "../../kernel/observed-events.ts";
 import type {
   GrandArchiveCharacteristicChange,
   GrandArchiveContinuousEffect,
@@ -22,6 +25,7 @@ import type {
 } from "../../kernel/events.ts";
 import {
   evaluateGrandArchiveAmount,
+  grandArchiveStaticReplacementId,
   evaluateGrandArchiveCondition,
   grandArchiveCounterKey,
   resolveGrandArchivePlayers,
@@ -31,7 +35,10 @@ import {
   type GrandArchiveEvaluationContext,
 } from "../../procedures/effects/evaluation.ts";
 import { grandArchiveDurationStatus, type GrandArchiveDurationStatus } from "../state/durations.ts";
-import { grandArchiveObjectCurrentCharacteristics } from "../state/continuous.ts";
+import {
+  grandArchiveStaticSourcesWithCandidate,
+  grandArchiveObjectCurrentCharacteristics,
+} from "../state/continuous.ts";
 import { executeGrandArchiveEffect } from "../../procedures/effects/effect-executor.ts";
 import type { GrandArchiveObjectId } from "../../game/identity.ts";
 import type { GrandArchiveMatchProgram } from "../../kernel/match-program.ts";
@@ -40,7 +47,10 @@ import type {
   GrandArchiveMatchState,
   GrandArchiveReplacementEffectInstance,
 } from "../../game/model.ts";
-import { observeGrandArchiveProposedEvent } from "../../kernel/observed-events.ts";
+import {
+  observeGrandArchiveCommittedEvent,
+  observeGrandArchiveProposedEvent,
+} from "../../kernel/observed-events.ts";
 import {
   evaluateGrandArchiveActiveKeywordAmount,
   grandArchiveObjectActiveAbilities,
@@ -397,7 +407,10 @@ function trackReplacementLimit(
 }
 
 function modifiedCharacteristicResult(
-  change: Extract<GrandArchiveCharacteristicChange, { readonly kind: "numeric" | "grant-ability" }>,
+  change: Extract<
+    GrandArchiveCharacteristicChange,
+    { readonly kind: "numeric" | "grant-ability" | "remove-abilities" }
+  >,
   event: GrandArchiveProposedEvent,
   evaluation: GrandArchiveEvaluationContext,
 ): GrandArchiveReplacementResult {
@@ -522,12 +535,19 @@ function applyOperation(
       if (
         event.type !== "damage-marked" &&
         event.type !== "damage-removed" &&
-        event.type !== "counter-changed"
+        event.type !== "counter-changed" &&
+        !(
+          event.type === "keyword-action-performed" &&
+          event.action === "glimpse" &&
+          event.glimpseStage === "start"
+        )
       ) {
         throw new GrandArchiveUnsupportedRuleError("amount replacement event type");
       }
       const modifier = evaluateGrandArchiveAmount(operation.amount, evaluation);
       const original = event.type === "counter-changed" ? Math.abs(event.delta) : event.amount;
+      if (original === undefined)
+        throw new GrandArchiveUnsupportedRuleError("missing replacement amount");
       let amount: number;
       switch (operation.operation) {
         case "add":
@@ -549,6 +569,12 @@ function applyOperation(
         amount = Math.max(amount, evaluateGrandArchiveAmount(operation.minimumResult, evaluation));
       }
       amount = Math.max(0, amount);
+      if (event.type === "keyword-action-performed") {
+        // Modify the same Glimpse. Starting another action would offer the same
+        // replacement again and lose the original instruction's continuation.
+        const objectIds = evaluation.state.zones[event.playerId]["main-deck"].slice(0, amount);
+        return { kind: "replaced", events: [{ ...event, amount, objectIds }] };
+      }
       if (event.type === "damage-marked") {
         const prevention: GrandArchiveProposedEvent = {
           type: "damage-prevented",
@@ -651,6 +677,26 @@ function applyOperation(
       }
       throw new GrandArchiveUnsupportedRuleError("entry counters outside field entry");
     }
+    case "add-damage-recipient": {
+      if (event.type !== "damage-marked") {
+        throw new GrandArchiveUnsupportedRuleError("additional recipient outside damage");
+      }
+      return {
+        kind: "resolve-before-commit",
+        followUp: {
+          ...replacementFollowUp(
+            {
+              kind: "choose",
+              selection: operation.selection,
+              effect: { kind: "no-op" },
+            },
+            evaluation,
+          ),
+          additionalDamageRecipientBinding: operation.selection.id,
+        },
+        resumeEvent: true,
+      };
+    }
     case "redirect": {
       if (event.type !== "damage-marked" || operation.recipient.kind === "choice") {
         throw new GrandArchiveUnsupportedRuleError("replacement redirection choice");
@@ -681,7 +727,11 @@ function applyOperation(
       return replaceWithEvents([...beforeCommit, ...events]);
     }
     case "modify-characteristic": {
-      if (operation.change.kind === "numeric" || operation.change.kind === "grant-ability") {
+      if (
+        operation.change.kind === "numeric" ||
+        operation.change.kind === "grant-ability" ||
+        operation.change.kind === "remove-abilities"
+      ) {
         return modifiedCharacteristicResult(operation.change, event, evaluation);
       }
       if (operation.change.kind !== "control") {
@@ -838,6 +888,22 @@ function remainingReplacementCapacity(
   return tracked?.incarnation === object.incarnation ? tracked.remaining : capacity.initial;
 }
 
+function identifyDamagePrevention(
+  applied: GrandArchiveReplacementResult,
+  id: string,
+): GrandArchiveReplacementResult {
+  return applied.kind === "replaced"
+    ? {
+        ...applied,
+        events: mapNonEmpty(applied.events, (candidate) =>
+          candidate.type === "damage-prevented"
+            ? { ...candidate, preventionReplacementId: id }
+            : candidate,
+        ),
+      }
+    : applied;
+}
+
 function applyInstancedReplacement(
   instance: GrandArchiveReplacementEffectInstance,
   event: GrandArchiveProposedEvent,
@@ -854,7 +920,8 @@ function applyInstancedReplacement(
               `shielding capacity with ${instance.effect.operation.kind}`,
             );
           })();
-  const operationResult = applyOperation(operation, event, evaluation);
+  const applied = applyOperation(operation, event, evaluation);
+  const operationResult = identifyDamagePrevention(applied, instance.id);
   const result = applyAfterReplacementEffect(instance.effect, operationResult, event, evaluation);
   const trailingEvents: GrandArchiveProposedEvent[] = [];
   if (remainingCapacity !== undefined && operationResult.kind === "replaced") {
@@ -929,6 +996,47 @@ function replacementMatches(
   )
     return false;
   return !replacement.condition || evaluateGrandArchiveCondition(replacement.condition, evaluation);
+}
+
+/** "The next card you activate ... enters" follows that activation even if
+ * another card resolves first. A negated activation still uses the benefit. */
+function matchesNextActivationEntry(
+  instance: GrandArchiveReplacementEffectInstance,
+  event: GrandArchiveProposedEvent,
+  source: GrandArchiveCardInstance,
+  evaluation: GrandArchiveEvaluationContext,
+): boolean {
+  const { duration, event: pattern } = instance.effect;
+  if (
+    duration.kind !== "for-next-event" ||
+    duration.event !== "card-activated" ||
+    pattern.name !== "object-entered-field" ||
+    pattern.cause?.kind !== "card-activation"
+  )
+    return true;
+  if (event.cause?.kind !== "stack-item" || event.type !== "object-moved") return false;
+  const activation = {
+    name: "card-activated" as const,
+    actor: pattern.cause.controller,
+    subject: pattern.subject,
+  };
+  for (const prior of evaluation.state.eventHistory) {
+    if (
+      prior.stateVersion <= instance.createdAtVersion ||
+      (prior.type !== "stack-item-added" && prior.type !== "stack-item-deferred") ||
+      prior.item.kind !== "card-activation" ||
+      prior.item.isCopy
+    )
+      continue;
+    if (
+      observeGrandArchiveCommittedEvent(prior).some((observed) =>
+        matchesGrandArchiveEventPattern(activation, observed, source, evaluation),
+      )
+    ) {
+      return prior.item.id === event.cause.stackItemId && prior.item.cardId === event.objectId;
+    }
+  }
+  return false;
 }
 
 function staticRestrictionsAreSatisfied(
@@ -1298,17 +1406,9 @@ function intrinsicLinkShieldCandidates(
   state: GrandArchiveMatchState,
   event: GrandArchiveProposedEvent,
 ): readonly GrandArchiveReplacementCandidate[] {
-  if (event.type !== "object-moved" || event.from !== "field" || event.to !== "graveyard") {
-    return [];
-  }
-  const rule = event.cause?.kind === "rule" ? event.cause.rule : "";
-  const sacrifice = rule.includes("sacrifice");
-  const destroy =
-    !sacrifice &&
-    (rule.includes("destroy") ||
-      rule === "lethal-damage-state-check" ||
-      rule === "zero-durability-state-check");
-  if (!sacrifice && !destroy) return [];
+  if (event.type !== "object-moved") return [];
+  const destruction = grandArchiveDestructionKind(event);
+  if (!destruction) return [];
   const linked = state.objects[event.objectId];
   if (!linked) return [];
   return Object.values(state.objects).flatMap(
@@ -1329,8 +1429,7 @@ function intrinsicLinkShieldCandidates(
             if (
               proposed.type !== "object-moved" ||
               proposed.objectId !== linked.id ||
-              proposed.from !== "field" ||
-              proposed.to !== "graveyard"
+              grandArchiveDestructionKind(proposed) !== destruction
             ) {
               return { kind: "unchanged" };
             }
@@ -1342,15 +1441,18 @@ function intrinsicLinkShieldCandidates(
               ...(proposed.actorId ? { actorId: proposed.actorId } : {}),
               cause: {
                 kind: "rule",
-                rule: sacrifice
-                  ? "link-shield-sacrifice-replacement"
-                  : "link-shield-destroy-replacement",
+                rule:
+                  destruction === "sacrifice"
+                    ? "link-shield-sacrifice-replacement"
+                    : "link-shield-destroy-replacement",
               },
             };
             return {
               kind: "replaced",
               events:
-                destroy && linked.damage > 0
+                // Link Shield 1 clears temporary damage for destruction or sacrifice.
+                // Rule 2 preserves sacrifice classification when replacing a sacrifice.
+                linked.temporaryDamage > 0
                   ? [
                       {
                         type: "object-reference-substituted",
@@ -1443,6 +1545,7 @@ function intrinsicUnpreventableDamageCandidate(
     playerId: recipient.controllerId,
     candidateId: recipient.id,
     ...(event.sourceId ? { sourceId: event.sourceId, againstIds: [event.sourceId] } : {}),
+    ...(event.sourceSnapshot ? { sourceSnapshot: event.sourceSnapshot } : {}),
     damageKind: event.combatDamage === true ? "combat" : "non-combat",
     fromZone: recipient.zone,
     usingIds,
@@ -1560,7 +1663,7 @@ export function collectGrandArchiveReplacementCandidates(
   if (intrinsicMovement) candidates.push(intrinsicMovement);
   const intrinsicEntry = intrinsicFieldEntryCandidate(program, state, event);
   if (intrinsicEntry) candidates.push(intrinsicEntry);
-  if (event.type === "damage-marked" && event.combatDamage) {
+  if (event.type === "damage-marked" && event.combatDamage && event.amount > 0) {
     const recipient = state.objects[event.objectId];
     if (recipient && (recipient.counters.bulwark ?? 0) > 0) {
       candidates.push({
@@ -1603,12 +1706,25 @@ export function collectGrandArchiveReplacementCandidates(
         event.sourceId !== instance.consumedBy.sourceId)
     )
       continue;
-    const source = instance.sourceId ? state.objects[instance.sourceId] : undefined;
+    // A copy stops existing when it resolves. Its prevention can still last
+    // through the turn. Match against the last identity without restoring the
+    // source to the game or extending a source-dependent duration.
+    const source = instance.sourceId
+      ? (state.objects[instance.sourceId] ??
+        state.eventHistory.find(
+          (entry) =>
+            entry.type === "object-ceased" &&
+            entry.objectId === instance.sourceId &&
+            entry.from === "effects-stack" &&
+            entry.objectSnapshot?.copy,
+        )?.objectSnapshot)
+      : undefined;
     if (!source) continue;
     const evaluation = replacementInstanceEvaluation(program, state, instance, event);
     if (
       replacementDurationStatus(instance, evaluation) !== "active" ||
-      !replacementMatches(instance.effect, event, source, evaluation)
+      !replacementMatches(instance.effect, event, source, evaluation) ||
+      !matchesNextActivationEntry(instance, event, source, evaluation)
     ) {
       continue;
     }
@@ -1648,7 +1764,13 @@ export function collectGrandArchiveReplacementCandidates(
         ),
     });
   }
-  const staticSources = Object.values(state.objects);
+  // A moving source may acquire its own entry replacement in the destination.
+  const staticSources = [
+    ...grandArchiveStaticSourcesWithCandidate(
+      { program, state },
+      event.type === "object-moved" ? state.objects[event.objectId] : undefined,
+    ),
+  ];
   if (event.type === "object-created" && !state.objects[event.object.id]) {
     staticSources.push(event.object);
   }
@@ -1735,7 +1857,7 @@ export function collectGrandArchiveReplacementCandidates(
             "optional replacement controlled by multiple players",
           );
         }
-        const candidateId = `${source.id}:${source.incarnation}:${ability.id}:${effectIndex}`;
+        const candidateId = grandArchiveStaticReplacementId(source, ability.id, effectIndex);
         const usageKey = replacementLimitUsageKey(effect, candidateId, event, state);
         const groupUsageKey = replacementLimitGroupKey(effect, event, usageKey);
         const alreadyAppliedToGroup =
@@ -1756,7 +1878,10 @@ export function collectGrandArchiveReplacementCandidates(
             trackReplacementLimit(
               applyAfterReplacementEffect(
                 effect,
-                applyOperation(effect.operation, proposed, evaluation),
+                identifyDamagePrevention(
+                  applyOperation(effect.operation, proposed, evaluation),
+                  candidateId,
+                ),
                 proposed,
                 evaluation,
               ),

@@ -1,0 +1,43 @@
+import type { ResourceCard } from "@tcg/gundam-types";
+
+export const rpResource050: ResourceCard = {
+  cardNumber: "RP-050",
+  name: "Resource",
+  type: "resource",
+  traits: [],
+  id: "RP-050",
+  canonicalId: "RP-050",
+  externalIds: { bandai: "gundam:rp-050" },
+  slug: "resource-rp-050",
+  displayName: "Resource",
+  rulesText: "(Rest a Resource when paying a cost.)",
+  set: { code: "EVX07", name: "Other Product Card", packageId: "616701" },
+  printNumber: "RP-050",
+  printings: [
+    {
+      id: "RP-050",
+      artId: "RP-050",
+      setCode: "EVX07",
+      collectorNumber: "RP-050",
+      cardNumber: "RP-050",
+      set: { code: "EVX07", name: "Other Product Card", packageId: "616701" },
+      rarity: "promo",
+      finish: "standard",
+      imageUrl: "",
+      sourceImageUrl: "https://www.gundam-gcg.com/en/images/cards/card/RP-050.webp?261016",
+      productName: "Storage Box ＆ Resource Card Set [EVX07]",
+    },
+  ],
+  selectedPrintingId: "RP-050",
+  imageUrl: "",
+  sourceImageUrl: "https://www.gundam-gcg.com/en/images/cards/card/RP-050.webp?261016",
+  legality: "legal",
+  sourceTitle: "Mobile Suit Gundam 00",
+  level: 0,
+  cost: 0,
+  effect: "(Rest a Resource when paying a cost.)",
+  effects: [],
+  keywordEffects: [],
+  rarity: "promo",
+};
+export const evx07Resource050 = rpResource050;

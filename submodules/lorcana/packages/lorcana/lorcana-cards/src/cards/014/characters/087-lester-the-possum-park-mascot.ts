@@ -29,13 +29,17 @@ export const lesterThePossumParkMascot: CharacterCard = {
   willpower: 3,
   lore: 2,
   inkable: false,
+  externalIds: {
+    lorcast: "crd_9cdd54020c4646dcbfd779a455231fb3",
+    tcgPlayer: "722437",
+  },
   text: [
     {
-      title: "Beat It, Doofus!",
+      title: "BEAT IT, DOOFUS!",
       description: "When this character is challenged and banished, each opponent loses 2 lore.",
     },
     {
-      title: "Maximum Cringe",
+      title: "MAXIMUM CRINGE",
       description:
         "6 {I} — Chosen opposing character gains Reckless until the start of your next turn. (They can't quest and must challenge if able.)",
     },

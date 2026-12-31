@@ -7,7 +7,7 @@ import {
 } from "@tcg/flesh-and-blood-engine/testing";
 import { kayo } from "../heroes/kayo.ts";
 import { dash } from "../heroes/dash.ts";
-import { highRollerRed } from "../actions/high-roller.ts";
+import { scabskinLeathers } from "./scabskin-leathers.ts";
 import { packHuntRed } from "../actions/pack-hunt.ts";
 import { skullCrushers } from "./skull-crushers.ts";
 
@@ -18,7 +18,7 @@ import { skullCrushers } from "./skull-crushers.ts";
  * this turn. Whenever you roll a 1 on a die, destroy Skull Crushers. Battleworn"
  */
 
-// Seeds probed to commit a fixed die face for High Roller's roll (journal rng).
+// Seeds probed to commit a fixed die face for Scabskin Leathers (journal rng).
 const FACE_FIVE_SEED = "skull-crushers-probe-3";
 const FACE_ONE_SEED = "skull-crushers-probe-10";
 const FACE_MID_SEED = "skull-crushers-probe-1";
@@ -29,7 +29,8 @@ describe("Skull Crushers (EVR001) AAA", () => {
       {
         hero: kayo,
         arms: [skullCrushers],
-        hand: [highRollerRed, packHuntRed],
+        legs: [scabskinLeathers],
+        hand: [packHuntRed],
         resourcePoints: 2,
         actionPoints: 2,
         deck: 6,
@@ -39,7 +40,7 @@ describe("Skull Crushers (EVR001) AAA", () => {
     );
     const Kayo = game.as(kayo);
 
-    Kayo.play(highRollerRed);
+    Kayo.must.activate(scabskinLeathers);
     game.untilIdle();
     expect(game.lastDieFace()).toBe(5);
 
@@ -52,7 +53,8 @@ describe("Skull Crushers (EVR001) AAA", () => {
       {
         hero: kayo,
         arms: [skullCrushers],
-        hand: [highRollerRed],
+        legs: [scabskinLeathers],
+        hand: [],
         actionPoints: 1,
         deck: 6,
       },
@@ -61,7 +63,7 @@ describe("Skull Crushers (EVR001) AAA", () => {
     );
     const Kayo = game.as(kayo);
 
-    Kayo.play(highRollerRed);
+    Kayo.must.activate(scabskinLeathers);
     game.untilIdle();
 
     expect(game.lastDieFace()).toBe(1);
@@ -73,7 +75,8 @@ describe("Skull Crushers (EVR001) AAA", () => {
       {
         hero: kayo,
         arms: [skullCrushers],
-        hand: [highRollerRed, packHuntRed],
+        legs: [scabskinLeathers],
+        hand: [packHuntRed],
         resourcePoints: 2,
         actionPoints: 2,
         deck: 6,
@@ -83,7 +86,7 @@ describe("Skull Crushers (EVR001) AAA", () => {
     );
     const Kayo = game.as(kayo);
 
-    Kayo.play(highRollerRed);
+    Kayo.must.activate(scabskinLeathers);
     game.untilIdle();
     expect([2, 3, 4]).toContain(game.lastDieFace());
 

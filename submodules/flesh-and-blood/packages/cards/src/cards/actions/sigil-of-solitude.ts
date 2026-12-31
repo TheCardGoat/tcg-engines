@@ -1,4 +1,4 @@
-import { definePitchFamily } from "../../authoring/pitch-family.ts";
+import { definePitchFamily, pitchMap } from "../../authoring/pitch-family.ts";
 import { fabPitchFamilies } from "../../generated/card-identities/actions/sigil-of-solitude.generated.ts";
 import { ward } from "../shared/keywords.ts";
 
@@ -47,7 +47,8 @@ const abilities = {
 } as const;
 
 export const sigilOfSolitude = definePitchFamily(fabPitchFamilies["sigil-of-solitude"], {
-  keywords: [ward(4)],
+  parameters: pitchMap({ red: 4, yellow: 3, blue: 2 }),
+  keywords: pitchMap({ red: [ward(4)], yellow: [ward(3)], blue: [ward(2)] }),
   abilities: () => abilities,
 });
 

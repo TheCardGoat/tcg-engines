@@ -4,7 +4,7 @@ import { bloodDebt, goAgain } from "../shared/keywords.ts";
 
 export const darkestHour = definePitchFamily(fabPitchFamilies["darkest-hour"], {
   keywords: [bloodDebt, goAgain],
-  parameters: { red: 4, yellow: 3, blue: 1 },
+  parameters: { red: 4, yellow: 3, blue: 2 },
   abilities: (amount) => ({
     alternate: {
       kind: "static",

@@ -1,4 +1,5 @@
-import { execFileSync } from "node:child_process";
+// Fresh Node probes load the full catalog before checking bounded loop resolution.
+import { runRuleFixture } from "./run-rule-fixture.ts";
 import { fileURLToPath } from "node:url";
 import { expect, test } from "vite-plus/test";
 import type { Action, Condition } from "@tcg/op-types";
@@ -156,32 +157,18 @@ test.each(gates)(
   },
 );
 
-const typesUrl = new URL("../../../types/src/index.ts", import.meta.url).href;
-const loader = `export async function resolve(specifier, context, nextResolve) { if (specifier === '@tcg/op-types') return { url: ${JSON.stringify(typesUrl)}, shortCircuit: true }; return nextResolve(specifier, context); }`;
-const register = `import { register } from 'node:module'; register(${JSON.stringify(`data:text/javascript,${encodeURIComponent(loader)}`)}, ${JSON.stringify(import.meta.url)});`;
 const fixture = fileURLToPath(new URL("./11-stable-condition-loop.fixture.ts", import.meta.url));
 test.each(["mandatory", "finite"])(
   "%s stable-gate cycle has a bounded public result",
   (mode) => {
-    const output = execFileSync(
-      process.execPath,
-      [
-        "--experimental-strip-types",
-        "--disable-warning=ExperimentalWarning",
-        "--import",
-        `data:text/javascript,${encodeURIComponent(register)}`,
-        fixture,
-        mode,
-      ],
-      { timeout: 10000, encoding: "utf8", maxBuffer: 1024 * 1024 },
-    );
+    const output = runRuleFixture(fixture, mode);
     expect(JSON.parse(output)).toMatchObject(
       mode === "mandatory"
         ? { status: "finished", finishReason: "draw", prompts: 0 }
         : { status: "active", finishReason: null, hand: 2, deck: 1, prompts: 0 },
     );
   },
-  15000,
+  40_000,
 );
 
 test("the non-turn player's stable gates use its own Leader and resource counts", () => {

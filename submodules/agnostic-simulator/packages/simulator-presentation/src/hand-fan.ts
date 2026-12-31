@@ -52,3 +52,11 @@ export function tabletopFanSlot(
   const step = Math.min(width * pitch, Math.max(0, span - width) / Math.max(1, count - 1));
   return { x: offset * step, drop: swing * swing * drop, angle: swing * rotation };
 }
+
+/** Resting hands meet the viewport edge; inspection reveals the complete card.
+ * Reserve only the visible portion, not a full card plus an empty border strip.
+ */
+export function edgeHandLayout(cardHeight: number, rival = false) {
+  const visible = Math.max(0, cardHeight) * (rival ? 0.5 : 0.7);
+  return { visible, clipped: Math.max(0, cardHeight) - visible, clearance: 8 };
+}

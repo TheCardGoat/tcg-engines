@@ -6,7 +6,7 @@ import { goAgain } from "../shared/keywords.ts";
 export const embraceSin = definePitchFamily(fabPitchFamilies["embrace-sin"], {
   keywords: [goAgain],
   abilities: () => ({
-    power: plusPower(2, { appliesTo: { next: { typeBox: { subtypes: ["Attack"] } } } }),
+    power: plusPower(2, { appliesTo: { next: {}, events: ["attack"] } }),
     // The eligible aura is chosen when the player exercises the permission,
     // not when Embrace Sin resolves. This also permits an eligible aura that
     // enters banished later in the turn.

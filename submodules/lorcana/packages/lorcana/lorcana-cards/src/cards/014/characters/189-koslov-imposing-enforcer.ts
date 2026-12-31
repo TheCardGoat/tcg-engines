@@ -32,6 +32,7 @@ export const koslovImposingEnforcer: CharacterCard = {
   vanilla: true,
   externalIds: {
     lorcast: "crd_d8b66cb988364f29b55e699242ebc517",
+    tcgPlayer: "722539",
   },
   classifications: ["Storyborn", "Ally"],
   i18n: koslovImposingEnforcerI18n,

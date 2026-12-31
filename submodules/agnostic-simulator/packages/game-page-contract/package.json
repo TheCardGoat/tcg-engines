@@ -11,6 +11,7 @@
   "types": "./src/index.d.ts",
   "exports": {
     ".": "./src/index.ts",
+    "./simulator-social": "./src/simulator-social.ts",
     "./ids": "./src/ids.ts",
     "./cards": "./src/cards.ts",
     "./match": "./src/match.ts",
@@ -31,8 +32,8 @@
     "./schemas": "./src/schemas.ts"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit",
-    "check-types": "tsc --noEmit",
+    "typecheck": "bun check --no-script",
+    "check-types": "bun check --no-script",
     "format": "bun x oxfmt --write ./src",
     "lint": "bun x oxlint --fix ./src",
     "test": "vp test run --configLoader runner",

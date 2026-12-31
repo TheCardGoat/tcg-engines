@@ -106,7 +106,7 @@ export const grimPastiche: GrandArchiveCard<GrandArchiveAbilityDefinition, "card
                     kind: "bound",
                     binding: "omen-copy",
                   },
-                  payCosts: false,
+                  waiveReserveCost: true,
                 },
               },
             ],

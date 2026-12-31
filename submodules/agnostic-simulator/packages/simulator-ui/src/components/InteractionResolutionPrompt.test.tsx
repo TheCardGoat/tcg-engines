@@ -16,13 +16,13 @@ import {
   useInteractionDraft,
 } from "../interactions/InteractionDraftContext";
 import {
+  resolveInteractionText,
   interactionBoundsCopy,
   interactionCommitMode,
   interactionTargetPresentation,
 } from "../interactions/interaction-presentation";
 import { InteractionResolutionPrompt } from "./InteractionResolutionPrompt";
 
-(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 vi.stubGlobal(
   "ResizeObserver",
   class {
@@ -71,7 +71,9 @@ describe("InteractionResolutionPrompt", () => {
     const pointer = (type: string, y: number) => {
       const event = new MouseEvent(type, { bubbles: true, clientY: y, button: 0 });
       Object.defineProperties(event, { pointerId: { value: 1 }, isPrimary: { value: true } });
-      act(() => handle.dispatchEvent(event));
+      act(() => {
+        handle.dispatchEvent(event);
+      });
     };
     pointer("pointerdown", 620);
     pointer("pointermove", 300);
@@ -82,11 +84,13 @@ describe("InteractionResolutionPrompt", () => {
     pointer("pointermove", 620);
     expect(prompt.getBoundingClientRect().top).toBe(8);
     expect(prompt.hasAttribute("data-dragging")).toBe(false);
-    act(() =>
-      handle.dispatchEvent(new KeyboardEvent("keydown", { bubbles: true, key: "ArrowDown" })),
-    );
+    act(() => {
+      handle.dispatchEvent(new KeyboardEvent("keydown", { bubbles: true, key: "ArrowDown" }));
+    });
     expect(prompt.getBoundingClientRect().top).toBe(40);
-    act(() => handle.dispatchEvent(new KeyboardEvent("keydown", { bubbles: true, key: "Home" })));
+    act(() => {
+      handle.dispatchEvent(new KeyboardEvent("keydown", { bubbles: true, key: "Home" }));
+    });
     expect(prompt.style.getPropertyValue("--prompt-drag-offset")).toBe("0px");
     expect(submit).not.toHaveBeenCalled();
   });
@@ -111,6 +115,19 @@ describe("InteractionResolutionPrompt", () => {
     expect(markup).toContain(">— When Linked<");
     expect(markup).not.toContain("Resolving:");
     expect(markup).not.toContain("gundam.move.resolveEffect");
+  });
+
+  test("preserves complete literal instructions while humanizing dotted identifiers", () => {
+    const instruction =
+      "Action: Banish a card to return a target to hand. You may set a returned card.";
+    expect(resolveInteractionText({ key: instruction })).toBe(instruction);
+    expect(resolveInteractionText({ key: "Pay 1.5 resources." })).toBe("Pay 1.5 resources.");
+    expect(resolveInteractionText({ key: "Choose a card." })).toBe("Choose a card.");
+    expect(resolveInteractionText({ key: "game.action.chooseTarget" })).toBe("Choose Target");
+    expect(resolveInteractionText({ key: "game.action.choose_target" })).toBe("Choose target");
+    expect(
+      resolveInteractionText({ key: "game.action.chooseTarget", params: { label: instruction } }),
+    ).toBe(instruction);
   });
 
   test("keeps registered exact-one candidates spatial without a confirm action", () => {
@@ -427,25 +444,42 @@ describe("InteractionResolutionPrompt", () => {
     if (!amount) throw new Error("Expected amount input.");
     const confirm = button(container, "Confirm amount");
 
-    expect(amount.value).toBe("3");
-    expect(confirm.disabled).toBe(false);
-    expect(container.querySelector('[aria-label="Choose an amount from 0 to 3."]')).not.toBeNull();
-    expect(container.querySelector('[aria-label="Decrease amount"]')).not.toBeNull();
-    expect(container.querySelector('[aria-label="Increase amount"]')).not.toBeNull();
-    expect(container.textContent).not.toContain("target");
-    expect(container.textContent).not.toContain("Choose none");
-
-    act(() =>
-      container.querySelector<HTMLButtonElement>('[aria-label="Decrease amount"]')!.click(),
-    );
-    expect(amount.value).toBe("2");
+    expect(amount.value).toBe("");
+    expect(confirm.disabled).toBe(true);
+    expect(container.textContent).toContain("Allowed: 0–3");
+    act(() => confirm.click());
+    expect(submit).not.toHaveBeenCalled();
     act(() =>
       container.querySelector<HTMLButtonElement>('[aria-label="Increase amount"]')!.click(),
     );
-    expect(amount.value).toBe("3");
-
+    expect(amount.value).toBe("0");
+    act(() =>
+      container.querySelector<HTMLButtonElement>('[aria-label="Increase amount"]')!.click(),
+    );
+    expect(amount.value).toBe("1");
+    act(() =>
+      container.querySelector<HTMLButtonElement>('[aria-label="Decrease amount"]')!.click(),
+    );
+    expect(amount.value).toBe("0");
+    for (const invalid of ["-1", "0.5", "4"]) {
+      act(() => {
+        Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(
+          amount,
+          invalid,
+        );
+        amount.dispatchEvent(new Event("input", { bubbles: true }));
+      });
+      expect(confirm.disabled).toBe(true);
+      expect(amount.getAttribute("aria-invalid")).toBe("true");
+      act(() => confirm.click());
+      expect(submit).not.toHaveBeenCalled();
+    }
+    act(() => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(amount, "0");
+      amount.dispatchEvent(new Event("input", { bubbles: true }));
+    });
     act(() => confirm.click());
-    expect(submit).toHaveBeenLastCalledWith(expect.objectContaining({ values: { answer: 3 } }));
+    expect(submit).toHaveBeenLastCalledWith(expect.objectContaining({ values: { answer: 0 } }));
 
     act(() => {
       const valueDescriptor = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value");
@@ -551,14 +585,19 @@ describe("InteractionResolutionPrompt", () => {
     expect(container.textContent).toContain("Confirm amount");
     expect(container.textContent).not.toContain("Use effect");
     expect(container.textContent).not.toContain("Decline");
-    expect(amount.value).toBe("3");
-    expect(button(container, "Confirm amount").disabled).toBe(false);
+    expect(amount.value).toBe("");
+    expect(button(container, "Confirm amount").disabled).toBe(true);
 
     act(() => button(container, "Skip effect").click());
     expect(submit).toHaveBeenLastCalledWith(
       expect.objectContaining({ values: { optional: false } }),
     );
 
+    act(() => {
+      const descriptor = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value");
+      descriptor!.set!.call(amount, "3");
+      amount.dispatchEvent(new Event("input", { bubbles: true }));
+    });
     act(() => button(container, "Confirm amount").click());
     expect(submit).toHaveBeenLastCalledWith(
       expect.objectContaining({ values: { optional: true, answer: 3 } }),
@@ -1222,6 +1261,40 @@ describe("InteractionResolutionPrompt", () => {
     expect(markup).toContain(">Skip<");
   });
 
+  test("uses compact presentation titles for resolving choices and keeps full effect text in details", () => {
+    const view = targetView({ min: 1, max: 1 });
+    const effectText =
+      "Draw two cards, then discard a card. You may discard another card to repeat this effect.";
+    const container = renderClient(
+      <InteractionResolutionPrompt
+        view={{
+          ...view,
+          resolution: {
+            ...view.resolution!,
+            currentEffect: {
+              ...view.resolution!.currentEffect,
+              text: { key: effectText },
+            },
+          },
+        }}
+        viewerId="p1"
+        actionPresentation={{ title: "Choose cards", body: "Tap a highlighted card." }}
+      />,
+    );
+
+    expect(container.querySelector('[data-slot="interaction-source"]')?.textContent).toBe(
+      "Choose cards",
+    );
+    expect(container.textContent).not.toContain(effectText);
+
+    openPromptControls(container);
+    act(() => utilityAction("Show details").click());
+    expect(container.textContent).toContain(effectText);
+    expect(container.querySelector('[data-slot="interaction-source"]')?.textContent).toBe(
+      "Choose cards",
+    );
+  });
+
   test("lets a game separate a source heading from repeated instruction copy", () => {
     const view = booleanView();
     const prompt = "Use the optional effect of Fyendal's Spring Tunic?";
@@ -1486,6 +1559,26 @@ describe("InteractionResolutionPrompt", () => {
     );
   });
 
+  test("uses game supplied resolution labels with the same shared ordered controls", () => {
+    const container = renderClient(
+      <InteractionResolutionPrompt
+        view={directDeckOrderView()}
+        viewerId="p1"
+        orderedLabels={{
+          label: "Resolution order",
+          first: "First",
+          last: "Last",
+          confirm: "Resolve order",
+        }}
+      />,
+    );
+    expect(container.querySelector('[aria-label="Resolution order"]')).toBeTruthy();
+    expect(container.textContent).toContain("First");
+    expect(container.textContent).not.toContain("Drawn first");
+    expect(button(container, "Resolve order")).toBeTruthy();
+    expect(container.querySelector('button[aria-label^="Move card-b earlier"]')).toBeTruthy();
+  });
+
   test("notifies the game surface when an ordered card is hovered or keyboard-focused", () => {
     const onPreview = vi.fn();
     const onPreviewEnd = vi.fn();
@@ -1731,7 +1824,7 @@ describe("InteractionResolutionPrompt", () => {
       ],
     };
     const scrollTo = vi.fn();
-    const originalScrollTo = HTMLElement.prototype.scrollTo;
+    const originalScrollTo = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "scrollTo");
     const bounds = vi
       .spyOn(Element.prototype, "getBoundingClientRect")
       .mockImplementation(function (this: Element) {
@@ -1757,10 +1850,7 @@ describe("InteractionResolutionPrompt", () => {
     } finally {
       bounds.mockRestore();
       if (originalScrollTo) {
-        Object.defineProperty(HTMLElement.prototype, "scrollTo", {
-          configurable: true,
-          value: originalScrollTo,
-        });
+        Object.defineProperty(HTMLElement.prototype, "scrollTo", originalScrollTo);
       } else {
         Reflect.deleteProperty(HTMLElement.prototype, "scrollTo");
       }
@@ -1777,7 +1867,7 @@ describe("InteractionResolutionPrompt", () => {
       "scrollWidth",
     );
     const originalScrollLeft = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "scrollLeft");
-    const originalScrollTo = HTMLElement.prototype.scrollTo;
+    const originalScrollTo = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "scrollTo");
     let scrollLeft = 0;
     const scrollTo = vi.fn(function (
       this: HTMLElement,
@@ -1838,10 +1928,7 @@ describe("InteractionResolutionPrompt", () => {
         else Reflect.deleteProperty(HTMLElement.prototype, property);
       }
       if (originalScrollTo) {
-        Object.defineProperty(HTMLElement.prototype, "scrollTo", {
-          configurable: true,
-          value: originalScrollTo,
-        });
+        Object.defineProperty(HTMLElement.prototype, "scrollTo", originalScrollTo);
       } else {
         Reflect.deleteProperty(HTMLElement.prototype, "scrollTo");
       }

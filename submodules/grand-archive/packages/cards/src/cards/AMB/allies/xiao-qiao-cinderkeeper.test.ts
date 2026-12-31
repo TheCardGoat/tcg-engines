@@ -41,7 +41,7 @@ describe("Xiao Qiao, Cinderkeeper — Class Bonus no retaliation", () => {
         else throw new Error(`Unexpected ${wait.kind}`);
       }
       expect(retaliated).toBe(!classBonus);
-      expect(game.state.objects[tortoise.objectId]!.damage).toBe(1);
+      expect(game.markedDamage(tortoise.objectId)).toBe(1);
     });
   }
 });
@@ -71,17 +71,16 @@ describe("Xiao Qiao, Cinderkeeper — banish units she hits", () => {
     game.resolveCombatWithoutRetaliation();
     const first = victims[0]!;
     expect(opponent.cards(woodlandSquirrels, { zone: "field" })).toHaveLength(1);
-    expect(
-      [...opponent.zone("banishment"), ...opponent.zone("graveyard")].some(
-        (ref) => ref.objectId === first.objectId,
-      ),
-    ).toBe(true);
+    expect(opponent.zone("banishment")).toEqual([first]);
+    expect(opponent.zone("graveyard")).toHaveLength(0);
 
     const wait = game.waitState();
     if (wait.kind === "opportunity" && wait.playerId !== player.id)
       game.player(wait.playerId).pass();
     player.declareAttack(woodlandSquirrels, victims[1]!);
     game.resolveCombatWithoutRetaliation();
+    expect(opponent.zone("banishment")).toEqual([first]);
+    expect(opponent.zone("graveyard")).toEqual([victims[1]!]);
     expect(opponent.cards(woodlandSquirrels, { zone: "field" })).toHaveLength(0);
   });
 });

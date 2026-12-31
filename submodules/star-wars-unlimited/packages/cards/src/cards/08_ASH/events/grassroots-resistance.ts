@@ -36,6 +36,22 @@ export const swuGrassrootsResistance = {
       imageUrl:
         "https://cdn.starwarsunlimited.com//08010258_EN_Grassroots_Resistance_cb0a58f29e.png",
     },
+    {
+      id: "6256171602",
+      artId: "swu-db:6256171602",
+      setCode: "ASH",
+      collectorNumber: "760",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/760.png",
+    },
+    {
+      id: "9659398479",
+      artId: "swu-db:9659398479",
+      setCode: "ASH",
+      collectorNumber: "522",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/522.png",
+    },
   ],
   abilities: [
     {

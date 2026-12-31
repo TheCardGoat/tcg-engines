@@ -1,3 +1,4 @@
+import { quotePaymentPitches } from "../../kernel/replacements/collect.ts";
 import type { FabEffect } from "@tcg/flesh-and-blood-types";
 import { nextRandom } from "../../random.ts";
 import type { ProposedEvent } from "../events.ts";
@@ -46,6 +47,36 @@ function proposeLifeChange(
       ? effect.amount
       : resolveLayerAmount(state, layer, effect.amount);
   if (amount === null) return unsupported(effect, "non-constant life amount");
+  // CR 8.3.11. The trigger uses the standard stack, but the committed
+  // loss still has Blood Debt as its cause (replacement matching and logs).
+  if (
+    effect.type === "lose-life" &&
+    layer.kind === "triggered" &&
+    layer.abilityId === "keyword:blood-debt"
+  ) {
+    const playerId = layer.controllerId;
+    const restricted = buildFabRulesView(state)
+      .rules("lose-life")
+      .some(
+        (rule) =>
+          rule.mode === "restrict" &&
+          rule.controllerId === playerId &&
+          rule.filter?.hasKeyword === "blood-debt",
+      );
+    if (restricted) return { supported: true, events: [] };
+    return {
+      supported: true,
+      events: [
+        {
+          ...baseEvent(layer, processId),
+          name: "lose-life",
+          cause: { kind: "rule", rule: "blood-debt", controllerId: playerId },
+          affected: [layer.source],
+          data: { playerId, amount, source: layer.source.instanceId },
+        },
+      ],
+    };
+  }
   const objectEvents: ProposedEvent[] = [];
   let playerIds = heroTargets(state, layer, effect.target, targetPath);
   if (!playerIds) {
@@ -347,32 +378,41 @@ export function proposeDealDamage(
   const { state, layer, processId, effectTargets, effectPath, targetPath } = ctx;
   const targets = damageTargets(state, layer, effect.target, targetPath, effectTargets, effectPath);
   if (!targets) return unsupported(effect, "damage target is unresolved");
+  // One event per recipient. A hero assigned twice pays Arcane Barrier
+  // once for the combined damage (Errata Bulletin 5, Forked Lightning).
+  const assignments = targets.map((target) => ({ target, count: 1 }));
+  for (const [index, selector] of (effect.additionalTargets ?? []).entries()) {
+    const additional = damageTargets(
+      state,
+      layer,
+      selector,
+      `${targetPath}:additional-${index}`,
+      effectTargets,
+      effectPath,
+    );
+    if (!additional) return unsupported(effect, "additional damage target is unresolved");
+    for (const target of additional) {
+      const prior = assignments.find(({ target: entry }) =>
+        "kind" in target
+          ? "kind" in entry && entry.playerId === target.playerId
+          : "instanceId" in entry &&
+            entry.instanceId === target.instanceId &&
+            entry.ref.incarnation === target.ref.incarnation,
+      );
+      if (prior) prior.count += 1;
+      else assignments.push({ target, count: 1 });
+    }
+  }
   // Optional explicit damage source (Danger Digits / Throw Dagger family:
   // "target dagger … deals 1 damage"). On-stack source is keyed as
   // `${targetPath}:source` via collectDeclaredTargets.
   let damageSource = layer.source;
   if (effect.source) {
     if (effect.source.selector === "object") {
-      const sourceTarget =
-        effect.source.selector === "object" &&
-        effect.source.zones?.includes("combat-chain") &&
-        !effect.source.zones.includes("weapon") &&
-        ((effect.source.filter?.typeBox?.subtypes as readonly string[] | undefined)?.includes(
-          "Dagger",
-        ) ||
-          (effect.source.filter?.and ?? []).some((part) =>
-            (part.typeBox?.subtypes as readonly string[] | undefined)?.includes("Dagger"),
-          ))
-          ? {
-              ...effect.source,
-              player: effect.source.player ?? ("controller" as const),
-              zones: ["weapon", "permanent", "combat-chain"] as const,
-            }
-          : effect.source;
       const sources = objectTargets(
         state,
         layer,
-        sourceTarget,
+        effect.source,
         targetPath,
         effectTargets,
         effectPath,
@@ -413,12 +453,10 @@ export function proposeDealDamage(
   // (the memo in state-rules-view keys on the state ref + counters, but hoisting
   // removes reliance on that invariant surviving future edits).
   const damageTargetView = buildFabRulesView(state);
-  for (const target of targets) {
+  for (const { target, count } of assignments) {
     // CR 8.5.3c: a non-living object cannot be dealt damage — the effect fails
-    // for it. Defense-in-depth: non-living permanents are also excluded from
-    // damage targeting by objectTargets zone-matching, but this gate guarantees
-    // 8.5.3c for any non-living object that reaches proposal (e.g. via a
-    // binding target path). Hero targets always have life and always pass.
+    // for it. Recheck after declaration because a target may have changed.
+    // Bound subjects also reach this path without a target declaration.
     if (typeof target !== "string" && "instanceId" in target) {
       const life = damageTargetView.object({
         instanceId: target.instanceId,
@@ -432,7 +470,7 @@ export function proposeDealDamage(
         : "controllerId" in target
           ? target.controllerId
           : target.playerId;
-    const amount = resolveLayerAmount(
+    const perTarget = resolveLayerAmount(
       state,
       {
         ...layer,
@@ -443,10 +481,20 @@ export function proposeDealDamage(
       },
       effect.amount,
     );
-    if (amount === null) return unsupported(effect, "damage amount is unresolved");
+    if (perTarget === null) return unsupported(effect, "damage amount is unresolved");
+    const amount = perTarget * count;
     events.push({
       ...baseEvent(layer, processId),
       name: "deal-damage",
+      ...(assignments.length > 1
+        ? {
+            multiEvent: {
+              occurrenceId:
+                `occurrence-${processId}-${layer.layerId}-${targetPath}-damage` as const,
+              namedEvent: "deal-damage",
+            },
+          }
+        : {}),
       source: damageSource,
       affected: "instanceId" in target ? [target] : [],
       bindings: {
@@ -463,7 +511,13 @@ export function proposeDealDamage(
         ...heroDealtDamageThisWayBindings(target, amount),
         ...iceFusionDamageTargetBindings(target, amount),
       },
-      data: { source: damageSource, target, amount, damageType: effect.damageType },
+      data: {
+        source: damageSource,
+        target,
+        amount,
+        damageType: effect.damageType,
+        ...(effect.sourceHitsIfDealt ? { sourceHitsIfDealt: true } : {}),
+      },
     });
   }
   return {
@@ -646,7 +700,18 @@ export function proposePay(
   const selectedPitchIds = ctx.effectPaymentPitches[ctx.effectPath.join(".")] ?? [];
   const paymentView = buildFabRulesView(state);
   const pitchEvents: ProposedEvent[] = [];
-  let generatedResources = 0;
+  // Only the affordability check includes replaced gains. The transaction
+  // needs the original pitches to collect and order its own replacements.
+  const generatedResources = selectedPitchIds.length
+    ? quotePaymentPitches(
+        state,
+        playerId,
+        [],
+        "resources",
+        paymentView,
+        selectedPitchIds.map((ref) => ref.instanceId),
+      ).selectedValue
+    : 0;
   for (const selectedRef of selectedPitchIds) {
     const instanceId = selectedRef.instanceId;
     const record = state.objects[instanceId];
@@ -679,7 +744,6 @@ export function proposePay(
         resourcesGenerated: generated,
       },
     });
-    generatedResources += generated;
   }
 
   // Life payment ("you may pay {h}") — Vynnset et al. Emits lose-life so

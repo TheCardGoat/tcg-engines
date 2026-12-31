@@ -35,7 +35,16 @@ export const aresGodOfWar: CharacterCard = {
     lorcast: "crd_1b9b2bd814d249f2ab8ae1db9949c045",
     tcgPlayer: "660339",
   },
-  text: "Reckless CALL TO BATTLE Once during your turn, whenever you put a card under one of your characters or locations, you may ready chosen character. If you do, that character can't quest for the rest of this turn.",
+  text: [
+    {
+      title: "Reckless",
+    },
+    {
+      title: "CALL TO BATTLE",
+      description:
+        "Once during your turn, whenever you put a card under one of your characters or locations, you may ready chosen character. If you do, that character can't quest for the rest of this turn.",
+    },
+  ],
   classifications: ["Storyborn", "Deity"],
   abilities: [
     reckless,

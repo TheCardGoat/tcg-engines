@@ -1,12 +1,14 @@
+import type { SceneTextureStatus } from "@tcg/simulator-presentation/three";
 import { selectionVariables } from "@tcg/simulator-presentation/selection";
 import { useFlatBoardLayout } from "./useFlatBoardLayout";
 import { MatchUtilitiesContext } from "./MatchUtilitiesContext";
 import { useDragDrop } from "../GameBoard/DragDropContext";
-import { INITIAL_ANCHORS, anchorCard, anchoredRect, type BoardProjection } from "./viewport";
+import { anchorCard, anchoredRect, type BoardProjection } from "./viewport";
 import {
   lazy,
   Suspense,
   useCallback,
+  useEffect,
   useContext,
   useMemo,
   useRef,
@@ -25,7 +27,7 @@ import {
 import { RivalDropTarget, SellDropArea } from "./DropAreas";
 import dropAreaClasses from "./DropAreas.module.css";
 import { Button, Modal } from "@mantine/core";
-import { useMediaQuery } from "@mantine/hooks";
+import { useSimulatorMotion } from "../../../../simulator/settings/useSimulatorMotion";
 import type { SimulatorRendererProps } from "@tcg/simulator-contract";
 import {
   interactionViewActionHasCandidate,
@@ -76,7 +78,11 @@ import { DebugPanelProvider } from "../DebugPanel";
 import { useCyberpunkBoardRuntime } from "../BoardRuntimeContext";
 import { DropDispatchBridge, SelectionReset } from "../GameBoard/BoardInputController";
 import {
-  HAND_HOVER_LIFT,
+  handHoverLift,
+  actionRect,
+  clockRect,
+  isStackReady,
+  HAND_HOVER_SCALE,
   TABLE_WIDTH,
   boundedPage,
   fieldRowScales,
@@ -103,7 +109,6 @@ import { ReturnToV1 } from "./version";
 import { BoardAlert, BoardAlertStack } from "./BoardAlert";
 import boardAlertStyles from "./BoardAlert.module.css";
 import { RotateGuidance } from "./RotateGuidance";
-import { actionRect, clockRect } from "./layout";
 import actionNormalUrl from "./assets/action-normal-v2.webp";
 import actionHoverUrl from "./assets/action-hover-v2.webp";
 import actionDisabledUrl from "./assets/action-disabled-v2.webp";
@@ -241,7 +246,7 @@ function Board({
   const matchUtilities = useContext(MatchUtilitiesContext);
   const engine = useEngine();
   const animation = useOptionalAnimationRuntime();
-  const { humanSide, prioritySide, activeSide, hasPendingRemoteMove } = engine;
+  const { humanSide, prioritySide, activeSide } = engine;
   const {
     canUndo,
     canUndoToTurnStart,
@@ -279,6 +284,10 @@ function Board({
     gameEnded: engine.matchState.G.gameEnded,
     rivalSeconds: clock[rivalSide].seconds,
   });
+  const [rivalOverlayMinimized, setRivalOverlayMinimized] = useState(false);
+  useEffect(() => {
+    if (!isRivalTimeoutExpired) setRivalOverlayMinimized(false);
+  }, [isRivalTimeoutExpired]);
   const ref = useRef<HTMLDivElement>(null);
   const flatLayout = useFlatBoardLayout(ref);
   const compact = flatLayout.compact;
@@ -289,12 +298,10 @@ function Board({
   const hasHover = useHasHover();
   const touchSurface = compact && !hasHover;
   const mobileInteractionSurface = touchSurface ? "mobile" : "desktop";
-  // Phones render the table under half scale, so the fixed-pixel utility
-  // plates shrink with it (hit targets included) instead of dwarfing the
-  // instruments. The rival column inset tracks the same zoom.
-  const utilitiesZoom = Math.max(0.72, Math.min(1, flatLayout.scale * 1.6));
-  const utilitiesInset = rivalTopInset(flatLayout.scale, utilitiesZoom);
-  const reduced = Boolean(useMediaQuery("(prefers-reduced-motion: reduce)"));
+  // Keep utility touch targets at screen size. Reserve their height in the
+  // scaled rival column instead of shrinking the controls with the table.
+  const utilitiesInset = rivalTopInset(flatLayout.scale);
+  const { reducedMotion: reduced } = useSimulatorMotion();
   const [localPages, setLocalPages] = useState<Pages>(firstPages);
   const [rivalPages, setRivalPages] = useState<Pages>(firstPages);
   const { motion } = useDragDrop();
@@ -307,8 +314,8 @@ function Board({
     );
   }, []);
   const [hovered, setHovered] = useState<string | null>(null);
-  const [textures, setTextures] = useState<ReadonlySet<string>>(new Set());
-  const [projection, setProjection] = useState<BoardProjection>();
+  const [assets, setAssets] = useState<SceneTextureStatus>();
+  const [cameraProjection, setProjection] = useState<BoardProjection>();
   // Legend zone anchors ride the real CSS-positioned racks so flights to or
   // from an unmounted legend slot land where legend cards actually sit.
   const rivalLegendAnchor = useAnimationNode(
@@ -324,8 +331,7 @@ function Board({
       current?.transform === next.transform && current.hudScale === next.hudScale ? current : next,
     );
   }, []);
-  const [artworkFailed, setArtworkFailed] = useState(false);
-  const artworkError = useCallback(() => setArtworkFailed(true), []);
+  const artworkFailed = Boolean(assets?.failed.length);
   const [lostContext, setLostContext] = useState(false);
   const [trashSide, setTrashSide] = useState<Side | null>(null);
   const [resources, setResources] = useState<Side | null>(null);
@@ -334,10 +340,6 @@ function Board({
   // Portal target for the resolving-program display: a screen-aligned plane
   // above the projected field so the card floats flat with elevation.
   const [resolvingCardHost, setResolvingCardHost] = useState<HTMLDivElement | null>(null);
-  const textureReady = useCallback(
-    (url: string) => setTextures((old) => (old.has(url) ? old : new Set([...old, url]))),
-    [],
-  );
   const contextLost = useCallback(() => setLostContext(true), []);
   const handleContextMenu = useCallback((ev: ReactMouseEvent<HTMLDivElement>) => {
     // Skip if right-clicking on an interactive child that handles its own menu
@@ -423,7 +425,10 @@ function Board({
     requestBoardCorrection,
     exitBoardCorrection,
   ]);
-  const anchors = projection?.anchors ?? INITIAL_ANCHORS;
+  // A lost camera stops publishing resize updates. Keep the HTML field,
+  // controls and pointer targets in the same live coordinate system.
+  const projection = lostContext || !cameraProjection ? flatLayout : cameraProjection;
+  const { anchors } = projection;
   // One scale per seat: a row only reacts to its own gear fan, never to the
   // other seat's stacks.
   const [rivalFieldScale, localFieldScale] = fieldRowScales([rival.field, local.field], compact);
@@ -456,12 +461,7 @@ function Board({
     let top = "50%";
     const rivalRow = worldCards.filter((card) => card.rival);
     const localRow = worldCards.filter((card) => !card.rival);
-    if (
-      projection &&
-      rivalRow.length &&
-      localRow.length &&
-      typeof DOMMatrixReadOnly !== "undefined"
-    ) {
+    if (rivalRow.length && localRow.length && typeof DOMMatrixReadOnly !== "undefined") {
       const gapY =
         (Math.max(...rivalRow.map((card) => card.rect[1] + card.rect[3])) +
           Math.min(...localRow.map((card) => card.rect[1]))) /
@@ -508,14 +508,7 @@ function Board({
         </defs>
       </svg>
       <div className={classes.utilitiesSlot}>
-        {/* The zoom wrapper sits inside the slot so the slot's safe-area
-            offsets stay unscaled while the plates themselves shrink. */}
-        <div className={classes.utilitiesStack} style={{ zoom: utilitiesZoom }}>
-          {matchUtilities}
-          <span className={classes.connection} role="status">
-            {hasPendingRemoteMove ? "Sending action…" : ""}
-          </span>
-        </div>
+        <div className={classes.utilitiesStack}>{matchUtilities}</div>
       </div>
       <BoardAlertStack>
         {artworkFailed && (
@@ -560,9 +553,8 @@ function Board({
                   cardAppearances={cardAppearances}
                   hovered={hovered}
                   reduced={reduced}
-                  onReady={textureReady}
+                  onAssets={setAssets}
                   onContextLost={contextLost}
-                  onArtworkError={artworkError}
                   onProjection={updateProjection}
                   surfaceSrc={surfaceSrc}
                 />
@@ -570,12 +562,12 @@ function Board({
             </Suspense>
           </div>
           <div
-            className={classes.projected + (projection ? "" : ` ${classes.projectedFallback}`)}
+            className={classes.projected}
             data-testid="v2-field-layer"
             style={
               {
-                transform: projection?.transform,
-                "--hud-scale": projection?.hudScale ?? 1,
+                transform: projection.transform,
+                "--hud-scale": projection.hudScale,
                 "--edge-x": `${anchors.x}px`,
                 "--edge-top": `${anchors.top}px`,
                 "--edge-bottom": `${anchors.bottom}px`,
@@ -594,9 +586,7 @@ function Board({
                   // The cached artwork may belong to another copy. A mesh
                   // excluded during playback cannot replace this DOM image.
                   !movingIds.has(p.card.cardId) &&
-                  textures.has(p.url) &&
-                  (p.lane !== "field" ||
-                    p.card.attachedGear.every((gear) => textures.has(gear.imageUrl)))
+                  isStackReady(p, assets)
                 }
                 hovered={hovered === p.card.cardId}
                 onInteractionAppearanceChange={reportCardAppearance}
@@ -800,7 +790,14 @@ function Board({
               className={classes.clock}
               style={at(anchoredRect(clockRect(compact), -1, 0, flatLayout.anchors))}
             >
-              <ClockDisplay compact combatSteps overtimeBand />
+              <ClockDisplay
+                compact
+                combatSteps
+                overtimeBand
+                onRivalClockClick={
+                  isRivalTimeoutExpired ? () => setRivalOverlayMinimized(false) : undefined
+                }
+              />
             </div>
             <div className={classes.localPages}>
               <PagesControl zones={local} pages={localPages} setPages={setLocalPages} />
@@ -879,7 +876,7 @@ function Board({
             dataStream
             containerRef={ref}
             directAttackTarget="gigs"
-            layoutTransform={projection?.transform}
+            layoutTransform={projection.transform}
           />
           <div className={classes.actionPulse} key={version} aria-hidden="true" />
           <OpponentDisconnectOverlay
@@ -889,6 +886,8 @@ function Board({
             claimAvailable={Boolean(runtime.onClaimRivalDrop)}
             timeoutExpired={isRivalTimeoutExpired}
             dropEligibility={runtime.dropEligibility}
+            minimized={rivalOverlayMinimized}
+            onMinimizedChange={setRivalOverlayMinimized}
           />
         </div>
       </div>
@@ -995,8 +994,8 @@ export function CardHit({
     motion?.getSnapshot ?? noDrag,
   );
   const ownsVisual = drag?.source.cardId === p.card.cardId;
-  const handLift =
-    hovered && p.lane === "hand" && !p.rival ? (-HAND_HOVER_LIFT / p.rect[3]) * 100 : 0;
+  const inspectHand = hovered && p.lane === "hand" && !p.rival;
+  const handLift = inspectHand ? (-handHoverLift(p.rect) / p.rect[3]) * 100 : 0;
   return (
     <AnimatedEntityNode
       entityId={p.card.cardId}
@@ -1004,7 +1003,7 @@ export function CardHit({
       density="normal"
       // Rack slots never reflow; Motion's layout projection inside the scaled
       // flat overlay mis-measures there and leaves cards tilted/oversized.
-      disableLayoutAnimation={p.lane === "legendArea"}
+      disableLayoutAnimation={p.lane === "legendArea" || p.lane === "hand"}
       className={`${classes.cardHit} ${p.lane === "legendArea" ? classes.legendHit : ""}`}
       data-mesh-ready={ready}
       data-zone-lane={p.lane}
@@ -1018,7 +1017,7 @@ export function CardHit({
       style={{
         ...(p.lane === "legendArea" ? {} : at(p.rect)),
         opacity: ownsVisual ? 0 : undefined,
-        transform: `translateY(${handLift}%) rotate(${p.angle}deg)`,
+        transform: `translateY(${handLift}%) rotate(${inspectHand ? 0 : p.angle}deg) scale(${inspectHand ? HAND_HOVER_SCALE : 1})`,
         // Field rows overlap leftmost-on-top (matching the mesh depth), so a
         // Unit's exposed strip is its right edge and the power badge stays
         // clickable. Hovering lifts any lane above its neighbours.
@@ -1049,6 +1048,7 @@ export function CardHit({
         rotateWhenTapped={p.lane !== "field"}
         gear={p.hidden ? [] : p.card.attachedGear}
         acceptsDrop={p.lane !== "hand"}
+        disablePreview={p.lane === "hand" && !p.rival}
         onInteractionAppearanceChange={onInteractionAppearanceChange}
       />
     </AnimatedEntityNode>
@@ -1105,7 +1105,12 @@ export function SeatStatus({
   // Eddie cards with a receipt already render as their revealed face, so they
   // are not duplicated as a second, face-down copy.
   const saleIds = new Set(sales.map((sale) => sale.cardId));
+  const eddiesById = new Map(zones.eddieCards.map((card) => [card.cardId, card]));
   const eddieMiniCount = Math.max(0, zones.eddieCardCount - zones.eddieCards.length);
+  const hiddenSpentCount = Math.max(
+    0,
+    zones.spentEddies - zones.eddieCards.filter((card) => card.spent).length,
+  );
   return (
     <div
       className={`${classes.status} ${rival ? classes.rivalStatus : classes.localStatus}`}
@@ -1145,6 +1150,7 @@ export function SeatStatus({
         {[...sales].reverse().map((sale) => {
           const eligible = paymentEligible(sale.cardId);
           const picked = paymentPicked(sale.cardId);
+          const spent = eddiesById.get(sale.cardId)?.spent ?? false;
           return (
             <button
               key={sale.cardId}
@@ -1153,11 +1159,12 @@ export function SeatStatus({
               aria-label={
                 eligible
                   ? `${picked ? "Remove" : "Select"} ${sale.cardName} for payment`
-                  : `Sold ${sale.cardName}. Preview card.`
+                  : `Sold ${sale.cardName}. ${spent ? "Spent" : "Ready"} Eddie. Preview card.`
               }
               aria-pressed={eligible ? picked : undefined}
               title={sale.cardName}
               data-sold-card-id={sale.cardId}
+              data-resource-state={spent ? "spent" : "ready"}
               data-payment-source={eligible || undefined}
               data-payment-selected={picked || undefined}
               data-sale-moving={movingIds.has(sale.cardId) ? "true" : undefined}
@@ -1183,6 +1190,7 @@ export function SeatStatus({
                 className={classes.eddieMini}
                 aria-label={`${picked ? "Remove" : "Select"} Eddie for payment`}
                 aria-pressed={picked}
+                data-resource-state={card.spent ? "spent" : "ready"}
                 data-payment-source="true"
                 data-payment-selected={picked || undefined}
                 data-sale-moving={movingIds.has(card.cardId) ? "true" : undefined}
@@ -1194,6 +1202,8 @@ export function SeatStatus({
               <span
                 key={card.cardId}
                 className={classes.eddieMini}
+                data-resource-state={card.spent ? "spent" : "ready"}
+                title={card.spent ? "Spent Eddie" : "Ready Eddie"}
                 data-sale-moving={movingIds.has(card.cardId) ? "true" : undefined}
               >
                 {mini}
@@ -1201,7 +1211,12 @@ export function SeatStatus({
             );
           })}
         {Array.from({ length: eddieMiniCount }, (_, index) => (
-          <span key={`eddie-hidden-${index}`} className={classes.eddieMini}>
+          <span
+            key={`eddie-hidden-${index}`}
+            className={classes.eddieMini}
+            data-resource-state={index < hiddenSpentCount ? "spent" : "ready"}
+            title={index < hiddenSpentCount ? "Spent Eddie" : "Ready Eddie"}
+          >
             <CardImage faceDown side={side} alt="Eddie" />
           </span>
         ))}

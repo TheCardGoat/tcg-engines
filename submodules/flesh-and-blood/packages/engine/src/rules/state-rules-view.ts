@@ -14,8 +14,16 @@ import { countControlledTokens } from "./selectors.ts";
 import { profileFabOperation } from "../performance-observer.ts";
 import { getFabRuntimeDerived } from "../runtime-derived.ts";
 
-import { fabAllDefenders, fabCombatDidHit } from "../game/combat.ts";
+import { defendingEquipmentZone } from "./zones.ts";
+import {
+  fabAttackedHero,
+  fabAllDefenders,
+  fabChainLinkDidHit,
+  fabCombatDidHit,
+} from "../game/combat.ts";
 import type { FabEffect } from "@tcg/flesh-and-blood-types";
+import { someDeclaredHeroDamage } from "./targeted-damage.ts";
+import { effectsForLayer } from "./proposals/shared.ts";
 
 interface CachedFabRulesViews {
   readonly eventCounter: number;
@@ -294,7 +302,7 @@ function buildStateRulesViewUnprofiled(
     if (heroHostedInstanceIds.has(record.instanceId) && !findObjectZone(state, record.instanceId))
       continue;
     const definition = state.cardDefinitions[record.canonicalId];
-    const base =
+    let base =
       record.baseSource.kind === "frozen-copy"
         ? record.baseSource.copyable
         : definition
@@ -302,11 +310,29 @@ function buildStateRulesViewUnprofiled(
           : null;
     if (!base)
       throw new Error(`FAB object ${record.instanceId} has no authoritative base properties`);
+    // CR 1.12.2, 2.2.2a. A declared X lasts only for this incarnation.
+    // Reductions affect the payment, never the object's base cost.
+    if (base.costXMultiplier) {
+      const x = record.declarationFacts?.find(
+        (fact) => fact.kind === "numeric-binding" && fact.binding === "x",
+      );
+      if (x?.kind === "numeric-binding") {
+        base = {
+          ...base,
+          numeric: {
+            ...base.numeric,
+            cost: (base.numeric.cost ?? 0) + base.costXMultiplier * x.value,
+          },
+        };
+      }
+    }
     const zone = underInstanceIds.has(record.instanceId)
       ? ({ playerId: null, zone: "under" } as const)
       : findObjectZone(state, record.instanceId);
     if (!zone)
       throw new Error(`FAB object ${record.instanceId} is not present in exactly one zone`);
+    const equipped =
+      zone.zone === "combatChain" ? defendingEquipmentZone(state, record.instanceId) : undefined;
     objects.push({
       ref: { instanceId: record.instanceId, incarnation: record.incarnation },
       canonicalId: record.canonicalId,
@@ -317,7 +343,10 @@ function buildStateRulesViewUnprofiled(
         zone.playerId === null
           ? -1
           : state.containers.zonesByPlayerId[zone.playerId]![zone.zone].indexOf(record.instanceId),
-      visibility: record.visibility,
+      ...(equipped ? { defendingEquipmentZone: equipped } : {}),
+      visibility: record.markers.some((marker) => marker.kind === "face-down")
+        ? "private"
+        : record.visibility,
       base,
       counters: record.counters,
       markers: record.markers,
@@ -417,14 +446,8 @@ function refKey(ref: FabObjectRef): string {
   return `${ref.instanceId}#${ref.incarnation}`;
 }
 
-/**
- * Damage pending against each hero seat: the open chain link's attack damage
- * minus declared defense for hero-declared targets, plus static amounts of
- * unresolved deal-damage effects on the rules stack (arcane/generic pings —
- * Amulet of Intervention's "lethal damage on the stack"). Dynamic stack
- * amounts are excluded: a non-numeric pending amount must fail closed
- * (activation stays rejected), never wrong-accept.
- */
+/** Largest single pending threat to each hero. Separate damage sources
+ * cannot combine to make a source lethal (CR 1.8.5f). */
 function pendingHeroDamage(
   state: FabRulesSnapshot,
   link: Exclude<FabRulesSnapshot["combat"], null>["activeLink"] | undefined,
@@ -433,7 +456,7 @@ function pendingHeroDamage(
 ): Readonly<Record<string, number>> {
   const pending: Record<string, number> = {};
   const add = (playerId: string, amount: number) => {
-    if (amount > 0) pending[playerId] = (pending[playerId] ?? 0) + amount;
+    if (amount > (pending[playerId] ?? 0)) pending[playerId] = amount;
   };
   const numericOf = (instanceId: string, property: "power" | "defense") =>
     viewObjects.find((object) => object.ref.instanceId === instanceId)?.base.numeric[property] ?? 0;
@@ -441,40 +464,53 @@ function pendingHeroDamage(
     // Open link: pending attack damage minus declared defense, hero targets
     // only (an attack aimed at an ally threatens no hero). Base numerics —
     // the facts build precedes continuous evaluation.
-    if (link.attackTargetRef.kind === "hero") {
+    const attackedHero = fabAttackedHero(link);
+    if (attackedHero) {
       const defense = fabAllDefenders(link).reduce(
         (total, instanceId) => total + numericOf(instanceId, "defense"),
         0,
       );
       add(
-        link.attackTargetRef.playerId,
+        attackedHero.playerId,
         Math.max(0, numericOf(link.activeAttack.sourceObjectId, "power") - defense),
       );
     }
   }
-  // Unresolved stack layers: static hero-targeted deal-damage amounts
-  // (arcane/generic pings, Amulet of Intervention's "lethal damage on the
-  // stack"). Dynamic amounts stay excluded — fail closed, never wrong-accept.
-  for (const layer of state.rulesStack) {
-    const effects: readonly FabEffect[] =
-      layer.kind === "card"
-        ? layer.resolutionPlan.steps.flatMap((step) => step.effects)
-        : layer.kind === "activated" && layer.effect
-          ? [layer.effect]
-          : [];
-    for (const effect of effects) {
-      if (effect.type !== "deal-damage") continue;
-      if (typeof effect.amount !== "number") continue;
-      const target = effect.target;
-      if (!target || (target.selector !== "controller" && target.selector !== "opponent")) {
-        continue;
-      }
-      const seats =
-        target.selector === "controller"
-          ? [layer.controllerId]
-          : state.playerIds.filter((playerId) => playerId !== layer.controllerId);
-      for (const seat of seats) add(seat, effect.amount);
+  // Printed fixed recipients have no target prompt. Walk unconditional
+  // sequence steps only. Do not count unchosen branches or spent faces.
+  function fixedDamage(effect: FabEffect, controllerId: string) {
+    if (effect.type === "sequence") {
+      for (const child of effect.steps) fixedDamage(child, controllerId);
+      return;
     }
+    if (effect.type !== "deal-damage" || typeof effect.amount !== "number") return;
+    if (effect.target.selector === "controller") add(controllerId, effect.amount);
+    if (effect.target.selector === "opponent") {
+      for (const seat of state.playerIds) if (seat !== controllerId) add(seat, effect.amount);
+    }
+  }
+  for (const layer of state.rulesStack) {
+    if (layer.kind === "card") {
+      for (
+        let index = layer.resolutionPlan.cursor;
+        index < layer.resolutionPlan.steps.length;
+        index++
+      ) {
+        for (const effect of layer.resolutionPlan.steps[index]!.effects)
+          fixedDamage(effect, layer.controllerId);
+      }
+    } else {
+      for (const effect of effectsForLayer(layer)) fixedDamage(effect, layer.controllerId);
+    }
+    someDeclaredHeroDamage(
+      state,
+      layer,
+      (amount) => (typeof amount === "number" ? amount : 0),
+      (seat, amount) => {
+        add(seat, amount);
+        return false;
+      },
+    );
   }
   return pending;
 }
@@ -491,6 +527,15 @@ function rulesFacts(
   }
   const link = state.combat?.activeLink;
   const attackRecord = link ? state.objects[link.activeAttack.sourceObjectId] : undefined;
+  const hittingAttacks: Record<string, number> = {};
+  if (link) {
+    for (const attack of [...(state.combat?.closedLinks ?? []), link]) {
+      if (fabCombatDidHit(attack)) {
+        const id = attack.attackingPlayerId;
+        hittingAttacks[id] = (hittingAttacks[id] ?? 0) + 1;
+      }
+    }
+  }
   const previousAttackId = state.combat?.closedLinks?.at(-1)?.activeAttack.sourceObjectId;
   const previousAttackRecord = previousAttackId ? state.objects[previousAttackId] : undefined;
   const attackTargetRecord =
@@ -562,6 +607,10 @@ function rulesFacts(
           "be-dealt-damage": state.players[playerId]?.history.turn.beenDealtDamage ?? false,
           "banish-from-boost":
             state.players[playerId]?.history.turn.banishedFromBoostingThisTurn ?? false,
+          "banish-opposing-card-from-boost":
+            state.players[playerId]?.history.turn.boostBanishesThisTurn?.some(
+              (card) => card.ownerId !== playerId,
+            ) ?? false,
           "evo-banish-from-boost":
             state.players[playerId]?.history.turn.evoBanishedFromBoostingThisTurn ?? false,
           "control-toughness":
@@ -628,6 +677,10 @@ function rulesFacts(
           "attack-or-defend-attack-action":
             state.players[playerId]?.history.turn.attackedOrDefendedWithAttackActionThisTurn ??
             false,
+          "club-hit":
+            state.players[playerId]?.history.turn.hitOutcomes.some(
+              (outcome) => outcome.sourceWasClub,
+            ) ?? false,
           "weapon-hit":
             state.players[playerId]?.history.turn.hitOutcomes.some(
               (outcome) => outcome.sourceWasWeapon,
@@ -720,6 +773,12 @@ function rulesFacts(
       state.playerIds.map((playerId) => [
         playerId,
         state.players[playerId]?.history.turn.yellowCardPutIntoSoulThisTurn ?? false,
+      ]),
+    ),
+    playerActivationsThisTurn: Object.fromEntries(
+      state.playerIds.map((id) => [
+        id,
+        state.players[id]?.history.turn.actionActivationsThisTurn ?? [],
       ]),
     ),
     playerWeaponAttacks: Object.fromEntries(
@@ -840,6 +899,12 @@ function rulesFacts(
         state.players[playerId]?.history.turn.boostsThisTurn ?? 0,
       ]),
     ),
+    playerBoostBanishesThisTurn: Object.fromEntries(
+      state.playerIds.map((playerId) => [
+        playerId,
+        state.players[playerId]?.history.turn.boostBanishesThisTurn ?? [],
+      ]),
+    ),
     playerBanishedFromBoostingThisTurn: Object.fromEntries(
       state.playerIds.map((playerId) => [
         playerId,
@@ -951,6 +1016,7 @@ function rulesFacts(
         state.players[playerId]?.history.turn.hitOutcomes.filter(
           (outcome) =>
             outcome.sourceWasDagger &&
+            state.combat?.open &&
             outcome.combatNumber !== null &&
             outcome.combatNumber === state.players[playerId]?.history.combatChain.combatNumber,
         ).length ?? 0,
@@ -1118,11 +1184,13 @@ function rulesFacts(
     lastClosedAttackDidHitByInstanceId: state.lastClosedCombat?.attackDidHitByInstanceId ?? {},
     lastClosedDefendedAttackPowersByInstanceId:
       state.lastClosedCombat?.defendedAttackPowersByInstanceId ?? {},
+    playerCombatChainAttackHits: hittingAttacks,
     playerCombatChainHits: Object.fromEntries(
       state.playerIds.map((playerId) => [
         playerId,
         state.players[playerId]?.history.turn.hitOutcomes.filter(
           (outcome) =>
+            state.combat?.open &&
             outcome.combatNumber !== null &&
             outcome.combatNumber === state.players[playerId]?.history.combatChain.combatNumber,
         ).length ?? 0,
@@ -1132,6 +1200,7 @@ function rulesFacts(
       state.playerIds.map((playerId) => [
         playerId,
         {
+          ownHeroThisTurn: state.players[playerId]!.history.turn.damageDealtToOwnHeroByType,
           opposingHeroes: {
             turn: state.players[playerId]!.history.turn.damageDealtToOpposingHeroesByType,
             chainLink: state.players[playerId]!.history.chainLink.damageDealtToOpposingHeroesByType,
@@ -1181,6 +1250,9 @@ function rulesFacts(
       },
       {},
     ),
+    playerDamageTakenFromClubs: Object.fromEntries(
+      state.playerIds.map((id) => [id, state.players[id]?.history.turn.damageTakenFromClubs ?? 0]),
+    ),
     playerDamageTakenBySource: Object.fromEntries(
       state.playerIds.map((playerId) => [
         playerId,
@@ -1221,8 +1293,7 @@ function rulesFacts(
             : null,
           attackingPlayerId: link.attackingPlayerId,
           defendingPlayerId: link.defendingPlayerId,
-          heroTargetPlayerId:
-            link.attackTargetRef.kind === "hero" ? link.attackTargetRef.playerId : null,
+          heroTargetPlayerId: fabAttackedHero(link)?.playerId ?? null,
           attackTarget: attackTargetRecord
             ? {
                 instanceId: attackTargetRecord.instanceId,
@@ -1230,9 +1301,8 @@ function rulesFacts(
               }
             : null,
           chainLinkNumber: state.combat?.chainLinkNumber ?? 1,
-          closedLinkHits: (state.combat?.closedLinks ?? []).map((closedLink) =>
-            fabCombatDidHit(closedLink),
-          ),
+          closedLinkHits: (state.combat?.closedLinks ?? []).map(fabChainLinkDidHit),
+          linkDidHit: fabChainLinkDidHit(link),
           resolvedAttacks: (state.combat?.closedLinks ?? []).flatMap((closedLink) =>
             closedLink.resolvedAttackLki
               ? [
@@ -1256,6 +1326,7 @@ function rulesFacts(
           ),
           attackReactionPlayedOrActivated: link.attackReactionPlayedOrActivated ?? false,
           attackReactionCount: link.attackReactionCount ?? 0,
+          defendingHeroPlayedDefenseReaction: link.defendingHeroPlayedDefenseReaction ?? false,
           playedCardOrActivatedAbilityThisReactionStep:
             link.attackingPlayerPlayedOrActivatedInReaction ?? false,
           wagers: link.wagers.map((wager) => ({ controllerId: wager.controllerId })),

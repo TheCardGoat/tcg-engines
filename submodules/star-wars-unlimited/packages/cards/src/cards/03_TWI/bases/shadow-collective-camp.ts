@@ -10,6 +10,7 @@ export const swuShadowCollectiveCamp = {
   id: "6854189262",
   rarity: "rare",
   aspects: ["aggression"],
+  traits: ["zanbar"],
   types: ["base"],
   setId: {
     set: "TWI",

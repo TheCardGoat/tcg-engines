@@ -36,6 +36,10 @@ test("gig dice read smallest die type first on both boards", async () => {
     {
       gigArea: [
         { dieType: "d20", faceValue: 5 },
+        { dieType: "d8", faceValue: 4 },
+        { dieType: "d12", faceValue: 6 },
+        { dieType: "d4", faceValue: 1 },
+        { dieType: "d10", faceValue: 3 },
         { dieType: "d6", faceValue: 2 },
       ],
     },
@@ -61,7 +65,7 @@ test("gig dice read smallest die type first on both boards", async () => {
     await waitFor(() => {
       expect(dieTypesIn("p-gigArea")).toEqual(["d4", "d6", "d10"]);
     });
-    expect(dieTypesIn("opp-gigArea")).toEqual(["d6", "d20"]);
+    expect(dieTypesIn("opp-gigArea")).toEqual(["d4", "d6", "d8", "d10", "d12", "d20"]);
     view.unmount();
   }
 });

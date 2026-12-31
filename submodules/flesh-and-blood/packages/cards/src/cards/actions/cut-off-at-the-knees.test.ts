@@ -1,13 +1,15 @@
 import { describe, expect, it } from "vitest";
 import {
   expectCombat,
+  expectFabCard,
   expectFabPlayer,
   FAB_MANUAL_HARNESS,
   FabTestEngine,
 } from "@tcg/flesh-and-blood-engine/testing";
 import { dash } from "../heroes/dash.ts";
 import { bravo } from "../heroes/bravo.ts";
-import { nimblismBlue } from "./nimblism.ts";
+import { comeToFightRed, comeToFightYellow } from "./come-to-fight.ts";
+import { nimblismBlue, nimblismRed } from "./nimblism.ts";
 import { cutOffAtTheKneesYellow } from "./cut-off-at-the-knees.ts";
 
 /**
@@ -76,4 +78,48 @@ describe("Cut Off at the Knees (SUP173) AAA", () => {
     expect(Dash.zone("deck")).toHaveLength(6);
     expect(Dash.zone("graveyard")).toHaveLength(0);
   });
+
+  it.each([
+    { boost: comeToFightYellow, power: 12, tower: false },
+    { boost: comeToFightRed, power: 13, tower: true },
+  ])(
+    "tower only destroys the top three cards at 13 power ($power dealt)",
+    ({ boost, power, tower }) => {
+      const game = FabTestEngine.start(
+        {
+          hero: bravo,
+          hand: [nimblismRed, nimblismRed, boost, cutOffAtTheKneesYellow],
+          resourcePoints: 1,
+          actionPoints: 1,
+          deck: 6,
+        },
+        {
+          hero: dash,
+          life: 20,
+          deck: 2,
+          deckTop: [nimblismBlue, nimblismRed, comeToFightRed, comeToFightYellow],
+        },
+        FAB_MANUAL_HARNESS,
+      );
+      const Bravo = game.as(bravo);
+      const Dash = game.as(dash);
+      // Resolve the two copies of Nimblism by instance, then Come to Fight.
+      for (const action of [...Bravo.cardsIn("hand", nimblismRed), boost]) {
+        Bravo.must.play(action);
+        game.untilIdle();
+      }
+      Bravo.playAttack(cutOffAtTheKneesYellow);
+      // 3 base, +6 from Nimblism, +2 or +3 from Come to Fight and +1 for exceeding base.
+      expectCombat(game).toHaveAttackPower(power);
+      game.closeCombat();
+      expectFabPlayer(Dash).toHaveLife(20 - power);
+      expect(Dash.zone("deck")).toHaveLength(tower ? 3 : 6);
+      expect(Dash.zone("graveyard")).toHaveLength(tower ? 3 : 0);
+      if (tower) {
+        for (const card of [nimblismRed, comeToFightRed, comeToFightYellow]) {
+          expectFabCard(Dash, card).toBeIn("graveyard");
+        }
+      }
+    },
+  );
 });

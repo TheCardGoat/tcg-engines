@@ -39,6 +39,22 @@ export const swuJustifierRelentless = {
       rarity: "uncommon",
       imageUrl: "https://cdn.starwarsunlimited.com//08010146_EN_Justifier_715a40c09d.png",
     },
+    {
+      id: "7144789924",
+      artId: "swu-db:7144789924",
+      setCode: "ASH",
+      collectorNumber: "648",
+      rarity: "uncommon",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/648.png",
+    },
+    {
+      id: "9337812933",
+      artId: "swu-db:9337812933",
+      setCode: "ASH",
+      collectorNumber: "410",
+      rarity: "uncommon",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/410.png",
+    },
   ],
   abilities: [
     {

@@ -1,12 +1,103 @@
 import type { AnimationPlanV2 } from "@tcg/protocol/animations";
 import { describe, expect, it } from "vitest";
 
-import { compileAnimationPlan } from "./compile-plan";
+import {
+  CARD_MOTION,
+  CARD_TRANSFER_LANDING_PROGRESS,
+  cardMotionMs,
+  cardStaggerMs,
+  compileAnimationPlan,
+  normalMotionScale,
+} from "./compile-plan";
 
 const entity = { kind: "entity", id: "card-1" } as const;
 const zone = { kind: "zone", id: "p1:field", ownerId: "p1" } as const;
 
 describe("compileAnimationPlan", () => {
+  it.each(["off", "fast", "normal", "slow"] as const)(
+    "preserves individual flights, spacing and contact cues at %s speed",
+    (speed) => {
+      const transfer = {
+        type: "entityTransfer",
+        id: "card",
+        entity,
+        from: zone,
+        to: { ...zone, id: "p1:discard" },
+        sourceFace: "public",
+        destinationFace: "public",
+        audioCue: "card.discard",
+        audioOffsetMs: CARD_MOTION.transfer * 0.9,
+      } as const;
+      const plan: AnimationPlanV2 = {
+        id: "move",
+        version: 2,
+        steps: [transfer, { ...transfer, id: "next", startAtMs: CARD_MOTION.transfer }],
+      };
+      const compiled = compileAnimationPlan(plan, speed, false, CARD_MOTION.settle);
+      const flight = cardMotionMs("transfer", speed);
+      expect(flight).toBe(Math.round(392 * normalMotionScale(speed)));
+      expect(compiled.primaryDurationMs).toBe(2 * flight);
+      expect(compiled.reflowDurationMs).toBe(cardMotionMs("settle", speed));
+      expect(compiled.audioCues.map((cue) => cue.startAtMs)).toEqual([
+        Math.round(flight * 0.9),
+        flight + Math.round(flight * 0.9),
+      ]);
+      expect(compileAnimationPlan(plan, speed, true).primaryDurationMs).toBe(0);
+    },
+  );
+
+  it("lands play sounds on contact and honors explicit offsets and quiet motion", () => {
+    const play = {
+      type: "entityTransfer",
+      id: "card",
+      entity,
+      from: zone,
+      to: { ...zone, id: "p1:field" },
+      sourceFace: "public",
+      destinationFace: "public",
+      audioCue: "card.play",
+    } as const;
+    const plan: AnimationPlanV2 = {
+      id: "play",
+      version: 2,
+      steps: [
+        play,
+        { ...play, id: "under", destinationPresentation: "underlay" },
+        { ...play, id: "launch", audioOffsetMs: 0 },
+        { ...play, id: "custom", audioOffsetMs: 120, startAtMs: 100 },
+      ],
+    };
+    const compiled = compileAnimationPlan(plan);
+    expect(compiled.audioCues.map((cue) => cue.startAtMs)).toEqual([325, 392, 0, 154]);
+    expect(compiled.audioCues.map((cue) => cue.maxOutputLeadMs)).toEqual([
+      33,
+      undefined,
+      undefined,
+      undefined,
+    ]);
+    for (const speed of ["fast", "normal", "slow"] as const) {
+      const timeline = compileAnimationPlan(plan, speed);
+      const flight = timeline.steps[0]!.durationMs * CARD_TRANSFER_LANDING_PROGRESS;
+      const cue = timeline.audioCues[0]!;
+      const t = cue.startAtMs / flight;
+      // The sound targets the last 2% of the smoothstep path, before full rest.
+      expect(t * t * (3 - 2 * t)).toBeGreaterThanOrEqual(0.98);
+      expect(t).toBeLessThan(1);
+      expect(flight - cue.startAtMs).toBeLessThanOrEqual(40.5);
+      expect(cue.maxOutputLeadMs).toBeLessThanOrEqual(
+        Math.round(timeline.steps[0]!.durationMs * 0.1),
+      );
+    }
+    const instant = compileAnimationPlan(plan, "off");
+    expect(instant.audioCues.every((cue) => !cue.startAtMs && !cue.maxOutputLeadMs)).toBe(true);
+    expect(
+      compileAnimationPlan(plan, "normal", true).audioCues.map((cue) => cue.startAtMs),
+    ).toEqual([0, 0, 0, 0]);
+    expect(cardStaggerMs(1, "normal")).toBe(70);
+    expect(cardStaggerMs(12, "normal")).toBe(350);
+    expect(cardStaggerMs(12, "off")).toBe(0);
+  });
+
   it("uses one canonical timing table for every semantic step", () => {
     const compiled = compileAnimationPlan({
       id: "all-steps",
@@ -32,6 +123,15 @@ describe("compileAnimationPlan", () => {
           destinationFace: "public",
           fromRotationDeg: 0,
           toRotationDeg: 90,
+        },
+        {
+          id: "flip",
+          type: "entityStateChange",
+          entity,
+          at: entity,
+          change: "face",
+          sourceFace: "hidden",
+          destinationFace: "public",
         },
         { id: "effect", type: "effect", source: entity, targets: [entity], label: "Trigger" },
         { id: "combat", type: "combat", source: entity, target: entity, reason: "declared" },
@@ -64,7 +164,8 @@ describe("compileAnimationPlan", () => {
     ).toEqual({
       transfer: 392,
       emphasize: 560,
-      state: 392,
+      state: 200,
+      flip: 500,
       effect: 560,
       combat: 560,
       value: 560,

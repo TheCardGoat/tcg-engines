@@ -10,7 +10,7 @@ export const mauiDemigodI18n: Record<Languages, I18nProperties> = {
     version: "Halbgott",
   },
   fr: {
-    name: "Maui",
+    name: "MAUI",
     version: "Demi-dieu",
   },
   it: {

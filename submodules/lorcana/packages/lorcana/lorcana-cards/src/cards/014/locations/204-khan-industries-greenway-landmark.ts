@@ -29,12 +29,17 @@ export const khanIndustriesGreenwayLandmark: LocationCard = {
   moveCost: 2,
   lore: 2,
   inkable: true,
+  externalIds: {
+    lorcast: "crd_9a9e350ab5a9492cbe00b13fa7bbdafe",
+    tcgPlayer: "722554",
+  },
   text: [
     {
-      title: "High Security",
+      title: "HIGH SECURITY",
       description: "Characters can't be challenged while here.",
     },
   ],
+  classifications: ["Hyperia City"],
   abilities: [
     {
       id: "RAI-1",
@@ -59,6 +64,5 @@ export const khanIndustriesGreenwayLandmark: LocationCard = {
       },
     },
   ],
-  classifications: ["Hyperia City"],
   i18n: khanIndustriesGreenwayLandmarkI18n,
 };

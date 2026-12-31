@@ -32,6 +32,7 @@ export const fruFruVipGuest: CharacterCard = {
   vanilla: true,
   externalIds: {
     lorcast: "crd_0ad02170c068455bbd5e5ab3f8d47fc3",
+    tcgPlayer: "722351",
   },
   classifications: ["Storyborn", "Ally"],
   i18n: fruFruVipGuestI18n,

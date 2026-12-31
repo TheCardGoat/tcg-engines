@@ -1,16 +1,11 @@
 import { defineConfig } from "vite-plus";
 
 export default defineConfig({
-  staged: {
-    "*": "vp check --fix",
-  },
-  lint: {
-    options: { typeAware: true, typeCheck: true },
-  },
   run: {
     tasks: {
       "ci:check": {
-        command: 'vp fmt "**/*.{ts,json}" --check && vp run check-types && vp run test',
+        command:
+          'bun fmt --no-script "**/*.{ts,json}" --check && vp run check-types && vp run test',
         cache: false,
       },
       "ci:full": {

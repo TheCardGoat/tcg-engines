@@ -61,6 +61,7 @@ export const EDITORIAL_RULES = new Set<string>([
   "8",
   "9",
   "10",
+  "10.1.1",
   "11",
 ]);
 
@@ -91,7 +92,7 @@ export const PHYSICAL_RULES = new Set<string>([
   "7.7.2",
   "9.3.4",
   "4.14.1",
-  "11.6.1.1",
+  "11.9.1.1",
   "3.1",
   "3.2",
   "3.2.1",
@@ -107,17 +108,17 @@ export const PHYSICAL_RULES = new Set<string>([
  * covered; they are excluded from the playable coverage gate.
  */
 export const UNTESTABLE_RULES: Record<string, string> = {
-  "9.23.1": 'No catalog card grants a "while stealing" modifier.',
+  "11.5.1.3": 'No catalog card grants a "while stealing" modifier.',
   "10.20.2": "No catalog activated effect lives in a hidden area such as hand.",
   "10.30":
     "No catalog pair of a game-mechanic replacement that supersedes a mandatory card replacement.",
   "10.33":
     "No catalog effect instructs both players to choose at the same time (Gunpoint Diplomacy is sequential).",
-  "11.5.2.2": 'No catalog card uses "Draw up to X."',
-  "11.7.2.1.2": 'No catalog card uses "trash up to X."',
-  "11.9.1.2": "No catalog effect sells multiple cards at the same time.",
-  "11.12.1.2": "No catalog effect bottom-decks a card the player does not own.",
-  "11.12.2": 'Viktor bottoms remainder in random order, not "in any order."',
+  "11.8.2.2": 'No catalog card uses "Draw up to X."',
+  "11.10.2.1.2": 'No catalog card uses "trash up to X."',
+  "11.12.1.2": "No catalog effect sells multiple cards at the same time.",
+  "11.15.1.2": "No catalog effect bottom-decks a card the player does not own.",
+  "11.15.2": 'Viktor bottoms remainder in random order, not "in any order."',
   "1.12": "No catalog card specifies an alternate win condition.",
   "1.13.1":
     "The standard 12-die Gig pool cannot put 7 Gigs on both sides at once (7+7=14). No catalog pair can make both players win at the same time.",
@@ -125,12 +126,12 @@ export const UNTESTABLE_RULES: Record<string, string> = {
   "1.17.1": "No catalog pair can make both players lose at the same time.",
   "3.11.2.3": "No catalog effect references a Legend's cost value.",
   "3.13.2":
-    "PRM01 Rebecca: Having a Moment is catalogued with no classifications; every other structured card has at least one tag.",
+    "The textless Rebecca, David Martinez and Guts promos have no published classification.",
   "5.7.7": "No catalog effect puts a fourth Legend into the Legends area.",
-  "6.7.1.2": "No catalog effect names a steal actor other than the attacking Unit.",
-  "9.26.4": "No catalog effect instructs a player to end the attack.",
-  "9.26.3": "No catalog interaction makes an attack target illegal without leaving its area.",
-  "10.1.4": "No catalog card uniquely isolates controller-as-resolver wording.",
+  "11.5.1.1.2": "No catalog effect names a steal actor other than the attacking Unit.",
+  "9.21.4": "No catalog effect instructs a player to end the attack.",
+  "9.21.3": "No catalog interaction makes an attack target illegal without leaving its area.",
+  "10.1.6": "No catalog card uniquely isolates controller-as-resolver wording.",
   "10.2.2": "No catalog effect instructs both players to act at the same time.",
   "10.2.5": "No catalog card uniquely isolates post-resolve rule processing as a separate step.",
   "10.4": "Parent taxonomy of the four effect kinds; subtypes are covered separately.",
@@ -149,6 +150,54 @@ export const UNTESTABLE_RULES: Record<string, string> = {
   "10.21": "No catalog activated effect has its source leave before it finishes resolving.",
   "10.22.3": "No catalog bounce of a persistent source while the buffed attack is still open.",
   "10.23": "Parent duration rule; 10.23.1 is covered by Saul's while-attacking bonus.",
+};
+
+/** Focused synthetic tests for rules not represented by the current catalog. */
+export const SYNTHETIC_RULE_PROOFS: Record<string, { file: string; test: string }> = {
+  "3.9.2": {
+    file: "../../src/effects/target-resolver.test.ts",
+    test: "resolves a self reference to its source, even with another copy in play",
+  },
+  "3.9.3": {
+    file: "../../src/effects/target-resolver.test.ts",
+    test: "matches both component names and the full ampersand name",
+  },
+  "11.4.2.3.1": {
+    file: "../../src/moves/resolve-attack.test.ts",
+    test: "uses the opponent's fight power if it has left before the result is applied",
+  },
+  "11.23.3": {
+    file: "../../src/moves/defeated-last-known.test.ts",
+    test: "counts its last equipped Gear after a target choice without treating it as equipped in trash",
+  },
+  "11.16": {
+    file: "../../src/effects/top-deck.test.ts",
+    test: "puts rival Units and their Gear in a randomized batch on their owner's deck",
+  },
+  "11.16.1": {
+    file: "../../src/effects/top-deck.test.ts",
+    test: "puts rival Units and their Gear in a randomized batch on their owner's deck",
+  },
+  "11.16.1.1": {
+    file: "../../src/effects/top-deck.test.ts",
+    test: "puts rival Units and their Gear in a randomized batch on their owner's deck",
+  },
+  "11.16.1.2": {
+    file: "../../src/effects/top-deck.test.ts",
+    test: "puts rival Units and their Gear in a randomized batch on their owner's deck",
+  },
+  "11.16.1.3": {
+    file: "../../src/effects/top-deck.test.ts",
+    test: "puts rival Units and their Gear in a randomized batch on their owner's deck",
+  },
+  "11.16.2": {
+    file: "../../src/effects/top-deck.test.ts",
+    test: "lets each owner choose the top-to-bottom order including attached Gear",
+  },
+  "11.16.3": {
+    file: "../../src/effects/top-deck.test.ts",
+    test: "top-decks a played Program after its effect without moving it to trash",
+  },
 };
 
 /** Playable rules with no published catalog card (or no legal simultaneous-state fixture) to drive them. */

@@ -1,6 +1,6 @@
 import { existsSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { execSync } from "node:child_process";
+import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { dirname } from "node:path";
 import type { Card } from "@tcg/gundam-types";
@@ -46,6 +46,8 @@ export function renderCatalogMetadataLines(card: Card): string[] {
   if (card.slug !== undefined) lines.push(`  slug: ${JSON.stringify(card.slug)},`);
   if (card.displayName !== undefined)
     lines.push(`  displayName: ${JSON.stringify(card.displayName)},`);
+  if (card.alternateNames?.length)
+    lines.push(`  alternateNames: ${JSON.stringify(card.alternateNames)},`);
   if (card.rulesText !== undefined) lines.push(`  rulesText: ${JSON.stringify(card.rulesText)},`);
   if (card.set !== undefined) lines.push(`  set: ${JSON.stringify(card.set)},`);
   if (card.printNumber !== undefined)
@@ -91,7 +93,7 @@ export function updateRootIndex(): void {
 
 export function fmtDir(dir: string): void {
   try {
-    execSync(`vp fmt ${dir}`, { stdio: "inherit", cwd: REPO_ROOT });
+    execFileSync("vp", ["fmt", dir], { stdio: "inherit", cwd: REPO_ROOT });
   } catch {
     // fmt is best-effort; don't fail the pipeline
   }

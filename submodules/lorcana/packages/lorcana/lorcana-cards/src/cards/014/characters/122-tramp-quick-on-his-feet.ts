@@ -31,6 +31,7 @@ export const trampQuickOnHisFeet: CharacterCard = {
   inkable: true,
   externalIds: {
     lorcast: "crd_a4d86695538e420fbf1d735d13e87044",
+    tcgPlayer: "722472",
   },
   text: [
     {

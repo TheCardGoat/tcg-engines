@@ -27,7 +27,7 @@ export const rapunzelSunshineI18n: Record<Languages, I18nProperties> = {
     text: [
       {
         title: "Cheveux magiques",
-        description: "{E} — Choisissez un personnage et retirez-lui jusqu'à 2 jetons Dommage.",
+        description: "{E} — Choisissez un personnage et retirez-lui jusqu'à 2 dommages.",
       },
     ],
   },

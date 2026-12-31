@@ -185,6 +185,24 @@ describe("createSimulatorAnimationStore", () => {
 });
 
 describe("compileAnimationPlan", () => {
+  test("impact audio shares the visual clock and cannot outlive its step", () => {
+    const impactPlan = {
+      ...plan,
+      steps: [
+        {
+          ...plan.steps[0],
+          startAtMs: 100,
+          durationMs: 600,
+          audioCue: "combat.hit" as const,
+          audioOffsetMs: 300,
+        },
+      ],
+    };
+    expect(compileAnimationPlan(impactPlan, "fast").audioCues[0]?.startAtMs).toBe(140);
+    expect(compileAnimationPlan(impactPlan, "slow", true).audioCues[0]?.startAtMs).toBe(0);
+    const late = { ...impactPlan, steps: [{ ...impactPlan.steps[0], audioOffsetMs: 900 }] };
+    expect(compileAnimationPlan(late, "fast").audioCues[0]?.startAtMs).toBe(245);
+  });
   test("scales one timeline for motion, audio, and watchdogs", () => {
     const compiled = compileAnimationPlan(
       {

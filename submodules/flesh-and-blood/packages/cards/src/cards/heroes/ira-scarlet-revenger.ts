@@ -18,11 +18,8 @@ export const iraScarletRevenger = defineCard(
           },
           duration: "this-turn",
           appliesTo: {
-            next: {
-              typeBox: {
-                subtypes: ["Attack"],
-              },
-            },
+            next: {},
+            events: ["attack"],
             ordinal: 2,
           },
         },

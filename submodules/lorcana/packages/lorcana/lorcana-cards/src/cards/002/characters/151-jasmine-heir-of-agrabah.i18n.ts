@@ -6,9 +6,9 @@ export const jasmineHeirOfAgrabahI18n: Record<Languages, I18nProperties> = {
     version: "Heir of Agrabah",
     text: [
       {
-        title: "I'M",
+        title: "I'M A FAST LEARNER",
         description:
-          "A FAST LEARNER When you play this character, remove up to 1 damage from chosen character of yours.",
+          "When you play this character, remove up to 1 damage from chosen character of yours.",
       },
     ],
   },
@@ -30,7 +30,7 @@ export const jasmineHeirOfAgrabahI18n: Record<Languages, I18nProperties> = {
       {
         title: "J'apprends vite",
         description:
-          "Lorsque vous jouez ce personnage, choisissez l'un de vos personnages et retirez-lui 1 jeton Dommage.",
+          "Lorsque vous jouez ce personnage, choisissez l'un de vos personnages et retirez-lui jusqu'à 1 dommage.",
       },
     ],
   },

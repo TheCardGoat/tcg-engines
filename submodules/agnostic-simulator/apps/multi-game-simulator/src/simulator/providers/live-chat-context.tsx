@@ -28,7 +28,9 @@ const wireMessage = z.discriminatedUnion("kind", [
   }),
 ]);
 
-function toUiMessage(value: unknown, viewerId: string): ChatMessage | null {
+type Speakers = ReadonlyMap<string, string>;
+
+function toUiMessage(value: unknown, viewerId: string, speakers?: Speakers): ChatMessage | null {
   const parsed = wireMessage.safeParse(value);
   if (!parsed.success) return null;
   const message = parsed.data;
@@ -41,7 +43,12 @@ function toUiMessage(value: unknown, viewerId: string): ChatMessage | null {
   return {
     id: message.id,
     senderSide,
-    senderLabel: senderSide === "system" ? "System" : senderSide === "player" ? "You" : "Rival",
+    senderLabel:
+      senderSide === "system"
+        ? "System"
+        : senderSide === "player"
+          ? "You"
+          : (message.kind !== "system" && speakers?.get(message.senderPlayerId)) || "Rival",
     text:
       message.kind === "preset"
         ? CHAT_PRESETS[message.presetKey]
@@ -52,9 +59,13 @@ function toUiMessage(value: unknown, viewerId: string): ChatMessage | null {
   };
 }
 
-function toUiMessages(values: readonly unknown[], viewerId: string): ChatMessage[] {
+function toUiMessages(
+  values: readonly unknown[],
+  viewerId: string,
+  speakers?: Speakers,
+): ChatMessage[] {
   return values.flatMap((value) => {
-    const message = toUiMessage(value, viewerId);
+    const message = toUiMessage(value, viewerId, speakers);
     return message ? [message] : [];
   });
 }
@@ -78,6 +89,7 @@ function LiveChatSession({
   gameSlug,
   gameId,
   viewerId,
+  speakers,
   initialMessages = [],
   initialFreeTextEnabled = false,
 }: {
@@ -85,11 +97,12 @@ function LiveChatSession({
   readonly gameSlug: EngineInteractionView["gameSlug"];
   readonly gameId: string;
   readonly viewerId: string;
+  readonly speakers?: Speakers;
   readonly initialMessages?: readonly unknown[];
   readonly initialFreeTextEnabled?: boolean;
 }) {
   const [messages, setMessages] = useState<ChatMessage[]>(() =>
-    toUiMessages(initialMessages, viewerId),
+    toUiMessages(initialMessages, viewerId, speakers),
   );
   const [freeTextEnabled, setFreeTextEnabled] = useState(initialFreeTextEnabled);
   useEffect(() => {
@@ -97,12 +110,12 @@ function LiveChatSession({
     const unsubscribers = [
       handle.on("game_chat_history", (payload) => {
         if (payload.gameId !== gameId) return;
-        setMessages(toUiMessages(payload.messages, viewerId));
+        setMessages(toUiMessages(payload.messages, viewerId, speakers));
         setFreeTextEnabled(payload.freeTextEnabled);
       }),
       handle.on("chat_message", (payload) => {
         if (payload.gameId !== gameId) return;
-        const message = toUiMessage(payload.message, viewerId);
+        const message = toUiMessage(payload.message, viewerId, speakers);
         if (!message) return;
         if (
           payload.message.kind === "system" &&
@@ -120,7 +133,7 @@ function LiveChatSession({
       unsubscribers.forEach((unsubscribe) => unsubscribe());
       handle.release();
     };
-  }, [gameSlug, gameId, viewerId]);
+  }, [gameSlug, gameId, viewerId, speakers]);
   const sendPreset = (presetKey: string) => {
     const handle = acquireRootGatewayHandle(gameSlug);
     const key = CHAT_PRESET_KEYS.find((candidate) => candidate === presetKey);

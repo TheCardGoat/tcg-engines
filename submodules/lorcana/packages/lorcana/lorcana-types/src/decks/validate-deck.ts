@@ -115,9 +115,8 @@ export interface LorcanaFormat {
   /** Set codes whose printings are legal in this format. */
   allowedSets: LorcanaSetCode[];
   /**
-   * Card shortIds banned in this format.
-   * Checked by shortId, so a ban applies to a single canonical card;
-   * use the shortId of the specific card (not a reprint) unless both are banned.
+   * A shortId identifies a banned card. The ban covers every printing
+   * of its canonical identity, including reprints with a different shortId.
    */
   bannedCardIds?: string[];
   /** Minimum number of cards required in the deck (default: 60). */
@@ -163,6 +162,11 @@ const HIRAM_FLAVERSHAM_TOYMAKER = "LsX";
 /** Fortisphere (set4-200) */
 const FORTISPHERE = "PSk";
 
+/** My Adventure Book (set13-106). Core ban effective 2026-11-03.
+ * https://disneylorcana.com/en/news/2026/11/update-to-core-constructed-format-and-format-coconut/
+ */
+const MY_ADVENTURE_BOOK = "ph9";
+
 // ---------------------------------------------------------------------------
 // Format definitions
 // ---------------------------------------------------------------------------
@@ -189,20 +193,21 @@ export const LORCANA_FORMATS: Record<LorcanaFormatId, LorcanaFormat> = {
       "WSP",
       "WUN",
       "013",
+      "014",
     ],
     bannedCardIds: [HIRAM_FLAVERSHAM_TOYMAKER],
   },
 
   /**
    * Rotating constructed format.
-   * Both Hiram Flaversham - Toymaker and Fortisphere are banned.
+   * My Adventure Book is banned. Hiram and Fortisphere have rotated out.
    */
   "core-constructed": {
     id: "core-constructed",
     label: "Core Constructed",
-    description: "Current rotating format. Sets FAB through 013 are legal.",
-    allowedSets: ["FAB", "WIW", "WSP", "WUN", "013"],
-    bannedCardIds: [HIRAM_FLAVERSHAM_TOYMAKER, FORTISPHERE],
+    description: "Sets FAB through 014 and their reprints. My Adventure Book is banned.",
+    allowedSets: ["FAB", "WIW", "WSP", "WUN", "013", "014"],
+    bannedCardIds: [MY_ADVENTURE_BOOK],
     requiredRotationState: "CoreConstructed",
     excludedSets: ["SSK", "AZS", "ARC", "ROJ"],
   },
@@ -399,8 +404,14 @@ function resolveMaxCopies(limit: number | "no-limit" | undefined): number {
   return typeof limit === "number" ? limit : 4;
 }
 
+/** The subset of catalog data needed to apply printed ink exceptions. */
+export type DeckInkCardData = Pick<
+  CardFormatData,
+  "canonicalId" | "inkTypes" | "cardType" | "classifications" | "deckConstructionRules"
+>;
+
 function cardMatchesDeckConstructionFilter(
-  data: CardFormatData,
+  data: DeckInkCardData,
   filter: DeckConstructionRule["filter"],
 ): boolean {
   if (filter.cardType != null && data.cardType !== filter.cardType) {
@@ -413,7 +424,7 @@ function cardMatchesDeckConstructionFilter(
 }
 
 function shouldIgnoreInkTypes(
-  data: CardFormatData,
+  data: DeckInkCardData,
   activeRules: Array<{ sourceCanonicalId: string; rule: DeckConstructionRule }>,
 ): boolean {
   return activeRules.some(({ sourceCanonicalId, rule }) => {
@@ -429,11 +440,12 @@ function shouldIgnoreInkTypes(
 
 export function getEffectiveDeckInkTypes(
   cards: DeckCard[],
-  lookup: (id: string) => CardFormatData | undefined,
+  lookup: (id: string) => DeckInkCardData | undefined,
 ): string[] {
   const cardData = cards
+    .filter((card) => card.quantity > 0)
     .map((card) => lookup(card.cardId))
-    .filter((data): data is CardFormatData => data != null);
+    .filter((data): data is DeckInkCardData => data != null);
   const activeRules = cardData.flatMap((data) =>
     (data.deckConstructionRules ?? []).map((rule) => ({
       sourceCanonicalId: data.canonicalId,
@@ -457,6 +469,28 @@ export function getEffectiveDeckInkTypes(
 // ---------------------------------------------------------------------------
 // Core validation
 // ---------------------------------------------------------------------------
+
+/** Set rotation uses all printings of a canonical card. CR 1.10.1 and
+ * https://disneylorcana.com/en/news/2026/08/rotation/
+ */
+export function passesLorcanaSetRotation(
+  format: LorcanaFormat,
+  sets: readonly string[],
+  rotationStates: readonly string[] = [],
+): boolean {
+  const excluded = format.excludedSets;
+  if (
+    excluded?.length &&
+    sets.length &&
+    sets.every((set) => excluded.some((code) => code === set))
+  ) {
+    return false;
+  }
+  return (
+    format.allowedSets.some((code) => sets.includes(code)) ||
+    (format.requiredRotationState != null && rotationStates.includes(format.requiredRotationState))
+  );
+}
 
 /**
  * Validate a deck against a single format.
@@ -547,16 +581,7 @@ export function validateDeckForFormat(
     if (format.specialAllowedCardIds?.includes(card.cardId)) continue;
     const data = lookup(card.cardId);
     if (!data) continue;
-    const inAllowedSet = data.sets.some((s) => format.allowedSets.includes(s));
-    const matchesRotation =
-      format.requiredRotationState != null &&
-      (data.rotationStates?.includes(format.requiredRotationState) ?? false);
-    const allInExcluded =
-      (format.excludedSets?.length ?? 0) > 0 &&
-      data.sets.length > 0 &&
-      data.sets.every((s) => format.excludedSets!.includes(s));
-    const passes = !allInExcluded && (inAllowedSet || matchesRotation);
-    if (!passes) {
+    if (!passesLorcanaSetRotation(format, data.sets, data.rotationStates)) {
       setFailures.push(`${data.fullName} (sets: ${data.sets.join(", ") || "unknown"})`);
       setFailureDetails.push({
         publicId: card.cardId,
@@ -584,9 +609,15 @@ export function validateDeckForFormat(
   if (format.bannedCardIds && format.bannedCardIds.length > 0) {
     const bannedFailures: string[] = [];
     const bannedFailureDetails: FormatValidationCardDetail[] = [];
+    const bannedCanonicalIds = new Set(
+      format.bannedCardIds.map((id) => lookup(id)?.canonicalId).filter((id) => id !== undefined),
+    );
     for (const card of cards) {
-      if (format.bannedCardIds.includes(card.cardId)) {
-        const data = lookup(card.cardId);
+      const data = lookup(card.cardId);
+      if (
+        format.bannedCardIds.includes(card.cardId) ||
+        (data && bannedCanonicalIds.has(data.canonicalId))
+      ) {
         bannedFailures.push(data ? data.fullName : card.cardId);
         bannedFailureDetails.push({
           publicId: card.cardId,

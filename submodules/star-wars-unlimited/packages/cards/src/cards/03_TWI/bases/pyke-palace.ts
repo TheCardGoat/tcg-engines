@@ -8,6 +8,7 @@ export const swuPykePalace = {
   id: "2293075446",
   rarity: "common",
   aspects: ["cunning"],
+  traits: ["oba diah"],
   types: ["base"],
   setId: {
     set: "TWI",

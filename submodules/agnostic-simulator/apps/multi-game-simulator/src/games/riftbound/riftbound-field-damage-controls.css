@@ -1,0 +1,195 @@
+/* Physical seals share the battlefield's coordinate space. The ornament and the space
+   between the separate buttons stay transparent to card taps, previews and drag gestures. */
+.riftbound-clash {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  --clash-y: 50%;
+  --clash-tally-x: 3%;
+  --clash-action-x: calc(97% - var(--clash-confirm-w));
+  --clash-end: 95%;
+  --clash-tools-x: calc(97% - 72px);
+  --clash-tools-y: -35px;
+  --clash-confirm-w: clamp(130px, 33cqw, 190px);
+  --clash-confirm-h: clamp(33px, 7.3cqw, 44px);
+  --clash-tally-h: clamp(45px, 14cqw, 74px);
+}
+.riftbound-clash-line {
+  position: absolute;
+  display: flex;
+  gap: clamp(20px, 5cqw, 45px);
+  left: calc(var(--clash-tally-x) + var(--clash-tally-h) * 0.22);
+  width: max(0px, calc(var(--clash-end) - var(--clash-tally-x) - var(--clash-tally-h) * 0.22));
+  top: var(--clash-y);
+  height: clamp(8px, 2.7cqw, 17px);
+  transform: translateY(-50%);
+  pointer-events: none;
+  background: url("./assets/clash-line/separator.webp") center / auto 100% no-repeat;
+  filter: drop-shadow(0 1px 1px #091b1ab8);
+}
+.riftbound-clash-line::before,
+.riftbound-clash-line::after {
+  content: "";
+  flex: 1;
+  background: url("./assets/clash-line/rail.webp") center / auto 100% repeat-x;
+}
+.riftbound-landscape-frame[data-clash-active] .riftbound-field-row-divider {
+  opacity: 0;
+}
+.riftbound-field-damage-controls {
+  position: absolute;
+  left: var(--clash-action-x, 0px);
+  top: var(--clash-y, 50%);
+  transform: translateY(-50%);
+  width: var(--clash-confirm-w, 160px);
+  height: var(--clash-confirm-h, 38px);
+  pointer-events: none;
+}
+.riftbound-clash-tools {
+  display: flex;
+  position: absolute;
+  left: calc(var(--clash-tools-x, 0px) - var(--clash-action-x, 0px));
+  top: calc(var(--clash-tools-y, -34px) - var(--clash-y, 0px) + var(--clash-confirm-h, 38px) / 2);
+  gap: 3px;
+  width: max-content;
+  height: clamp(30px, 6cqw, 35px);
+  align-items: stretch;
+  pointer-events: none;
+}
+.riftbound-field-damage-controls button {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  pointer-events: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.riftbound-clash-tools button {
+  width: clamp(32px, 7.5cqw, 41px);
+  color: #f0dfb9;
+  background: url("./assets/clash-line/utility.webp") center / 100% 100% no-repeat;
+}
+.riftbound-clash-tools button[aria-expanded="true"] {
+  color: #abf0df;
+  filter: brightness(1.2);
+}
+.riftbound-clash-tools button:disabled {
+  opacity: 0.56;
+  cursor: default;
+}
+.riftbound-field-damage-controls .riftbound-field-damage-confirm {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 2px 12px 12px 2px;
+  background: url("./assets/clash-line/confirm.webp") center / 100% 100% no-repeat;
+  color: #fff1cb;
+  font:
+    700 clamp(12px, 2.75cqw, 16px)/0.98 Georgia,
+    serif;
+  text-shadow: 0 1px 2px #140e09;
+}
+.riftbound-field-damage-confirm > span {
+  position: absolute;
+  left: 6%;
+  width: 75%;
+  text-wrap: balance;
+  text-align: center;
+}
+.riftbound-field-damage-confirm > svg {
+  position: absolute;
+  top: 50%;
+  left: 90%;
+  transform: translate(-50%, -50%);
+  width: 11%;
+  height: 54%;
+  filter: drop-shadow(0 1px 1px #26160d);
+}
+.riftbound-field-damage-controls button:hover:enabled {
+  filter: brightness(1.23);
+}
+.riftbound-field-damage-controls .riftbound-field-damage-confirm:disabled {
+  filter: saturate(0.25) brightness(0.86);
+  cursor: default;
+}
+.riftbound-field-damage-controls button:focus-visible {
+  outline: 2px solid #b5f6e6;
+  outline-offset: 1px;
+}
+
+.riftbound-field-damage-confirm:disabled > svg {
+  visibility: hidden;
+}
+.riftbound-arena[data-layout="rows"]
+  .riftbound-field-information[data-clash-active]
+  .riftbound-field-name {
+  top: 4px;
+  padding-block: 1px 2px;
+}
+.riftbound-arena[data-layout="rows"]
+  .riftbound-field-information[data-clash-active][data-side="left"]
+  .riftbound-field-name {
+  left: max(12px, var(--clash-rival-pile-inset));
+}
+.riftbound-arena[data-layout="rows"]
+  .riftbound-field-information[data-clash-short]
+  .riftbound-field-name,
+.riftbound-arena[data-layout="rows"]
+  .riftbound-field-information[data-clash-short]
+  .riftbound-field-rules {
+  padding-block: 0;
+  font-size: 11px;
+  line-height: 1.05;
+}
+.riftbound-arena[data-layout="rows"]
+  .riftbound-field-information[data-clash-short]
+  .riftbound-field-name {
+  top: 2px;
+}
+.riftbound-arena[data-layout="rows"]
+  .riftbound-field-information[data-clash-short]
+  .riftbound-field-rules {
+  bottom: 1px;
+  min-height: 0;
+}
+
+.riftbound-arena .riftbound-combat-potential {
+  position: absolute;
+  top: var(--clash-y);
+  left: var(--clash-tally-x);
+  transform: translateY(-50%);
+  width: calc(var(--clash-tally-h) * 0.52);
+  height: var(--clash-tally-h);
+  container-type: size;
+  display: grid;
+  grid-template-rows: 1fr auto 1fr;
+  justify-items: center;
+  align-items: center;
+  box-sizing: border-box;
+  padding: 3px 2px;
+  pointer-events: none;
+  background: url("./assets/clash-line/tally.webp") center / 100% 100% no-repeat;
+  color: #f4d99d;
+  text-shadow: 0 1px 2px #100c08;
+  font:
+    700 17px/1 Georgia,
+    serif;
+  font-variant-numeric: tabular-nums;
+}
+.riftbound-combat-potential b {
+  font-size: clamp(12px, 28cqh, 18px);
+}
+.riftbound-combat-potential svg {
+  display: block;
+  width: clamp(9px, 23cqh, 14px);
+  height: clamp(9px, 23cqh, 14px);
+  stroke: #d4bd89;
+}
+.riftbound-combat-potential b[data-owner="you"] {
+  color: #a5e3d4;
+}

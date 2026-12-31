@@ -16,7 +16,7 @@ import { saltTheWoundYellow } from "./salt-the-wound.ts";
  */
 
 describe("Salt the Wound (IRA004) AAA", () => {
-  it("happy: one hit on the chain makes this 3{p}", () => {
+  it("happy: one hit and Ira's second attack bonus make this 4{p}", () => {
     const game = FabTestEngine.start(
       {
         hero: iraScarletRevenger,
@@ -35,7 +35,7 @@ describe("Salt the Wound (IRA004) AAA", () => {
     game.advanceCombatTo("resolution");
     Ira.playAttack(saltTheWoundYellow);
     game.advanceCombatTo("defend");
-    expectCombat(game).toHaveAttackPower(3);
+    expectCombat(game).toHaveAttackPower(4);
   });
 
   it("boundary: with no hits this stays printed 2{p}", () => {
@@ -75,6 +75,7 @@ describe("Salt the Wound (IRA004) AAA", () => {
     game.helpers.resolveUntilIdle({ optionalBoolean: false });
     Ira.playAttack(saltTheWoundYellow);
     game.advanceCombatTo("defend");
-    expectCombat(game).toHaveAttackPower(2);
+    // Only Ira grants power. The blocked Kodachi did not hit.
+    expectCombat(game).toHaveAttackPower(3);
   });
 });

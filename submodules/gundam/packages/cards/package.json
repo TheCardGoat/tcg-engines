@@ -49,11 +49,10 @@
     "build": "vp pack",
     "dev": "vp pack --watch",
     "test": "vp test",
-    "check": "vp check",
+    "check": "bun fmt --no-script --check && bun lint --no-script",
     "prepublishOnly": "vp run build"
   },
   "dependencies": {
-    "@tcg/card-model": "link:../../../agnostic-simulator/packages/card-model",
     "@tcg/gundam-token-data": "workspace:*",
     "@tcg/gundam-types": "workspace:*"
   },
@@ -61,7 +60,6 @@
     "@tcg/gundam-engine": "workspace:*",
     "@types/node": "^25.5.0",
     "@typescript/native": "catalog:",
-    "bumpp": "^11.0.1",
     "typescript": "catalog:",
     "vite-plus": "catalog:"
   }

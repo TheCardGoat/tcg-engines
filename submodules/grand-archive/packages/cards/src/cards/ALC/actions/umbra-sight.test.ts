@@ -42,6 +42,16 @@ describe("Umbra Sight — hand draw and optional lineage Curse", () => {
       expect(game.state.decision?.kind).toBe("resolve-optional-effect");
       expect(game.state.objects[ownChampion.objectId]!.damage).toBe(0);
       answerDecision(game, "resolve-optional-effect", accept);
+      expect(game.state.objects[ownChampion.objectId]!.damage).toBe(0);
+      expect(game.state.objects[action.objectId]!.zone).toBe(
+        accept ? "inner-lineage" : "graveyard",
+      );
+      expect(game.state.stack).toHaveLength(accept ? 1 : 0);
+      if (accept)
+        expect(game.state.stack.at(-1)).toMatchObject({
+          kind: "triggered-ability",
+          sourceId: action.objectId,
+        });
       passEffectsStack(game);
 
       if (accept) {

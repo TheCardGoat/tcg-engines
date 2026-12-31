@@ -1,0 +1,725 @@
+.riftbound-turn-control {
+  position: absolute;
+  z-index: 12;
+  right: 18px;
+  bottom: 26px;
+  display: grid;
+  justify-items: end;
+  max-width: calc(100% - 36px);
+  gap: 8px;
+  color: #e4dac0;
+  font-size: 12px;
+  text-shadow: 0 1px 4px #000;
+}
+.riftbound-turn-control > small {
+  max-width: min(360px, 100%);
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+.riftbound-turn-action-row > .mantine-Button-root {
+  width: 124px;
+  flex: 0 0 124px;
+}
+.riftbound-turn-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.riftbound-turn-indicator {
+  display: grid;
+  place-items: center;
+  align-self: center;
+  width: 24px;
+  height: 24px;
+  color: #a6bbc0;
+  border: 0;
+  background: transparent;
+  pointer-events: none;
+}
+.riftbound-turn-control[data-decision="opponent"] .riftbound-turn-indicator svg {
+  transform: rotate(180deg);
+}
+.riftbound-turn-control[data-decision="local"] .riftbound-turn-indicator {
+  color: #ffe3a2;
+  filter: drop-shadow(0 0 5px #e4c27d80);
+}
+.riftbound-arena:has(.riftbound-turn-control[data-decision="local"])
+  .riftbound-player-band.is-local::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 12%;
+  right: 12%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #e4c27d, transparent);
+  pointer-events: none;
+}
+.riftbound-turn-control .mantine-Button-root,
+.riftbound-next-game {
+  min-width: 124px;
+  min-height: 44px;
+  border: 1px solid #d4b777;
+  background: linear-gradient(#73582d, #3c2c19);
+  color: #fff0ce;
+  box-shadow: 0 3px 12px #0006;
+}
+.riftbound-card-action-surface {
+  position: absolute;
+  z-index: 30;
+  right: 18px;
+  bottom: 108px;
+  width: min(340px, 32vw);
+  max-height: 48%;
+  overflow-y: auto;
+  padding: 14px;
+  border: 1px solid #d4b77777;
+  border-radius: 14px 3px 14px 3px;
+  background: linear-gradient(140deg, #142b35f7, #08171ff5);
+  color: #f0e6cf;
+  box-shadow: 0 8px 32px #0008;
+  pointer-events: auto;
+}
+.riftbound-card-action-surface[data-prompt="true"] {
+  left: 50%;
+  right: auto;
+  top: 14%;
+  bottom: auto;
+  translate: -50% 0;
+  width: min(720px, 64vw);
+  max-height: 65%;
+}
+.riftbound-card-action-surface[data-board-choice="true"] {
+  left: auto;
+  right: 18px;
+  top: auto;
+  bottom: 108px;
+  translate: none;
+  width: min(340px, calc(100% - 36px));
+  max-height: 40%;
+}
+.riftbound-card-action-surface[data-hand-choice="true"] {
+  left: 18px;
+  right: auto;
+  top: 62px;
+  bottom: auto;
+  translate: none;
+  width: min(340px, calc(100% - 36px));
+  max-height: 40%;
+}
+.riftbound-card-action-surface > header strong {
+  font-family: Georgia, serif;
+  font-size: 19px;
+  font-weight: 400;
+  color: #f2e5c5;
+}
+.riftbound-card-action-surface .choice-chips {
+  display: grid;
+  gap: 8px;
+  overflow: visible;
+  padding: 0;
+}
+.riftbound-card-action-surface .choice-chip,
+.riftbound-game-button {
+  min-height: 44px;
+  width: 100%;
+  padding: 10px 16px;
+  border: 1px solid #bb9b55a6;
+  border-radius: 8px 2px;
+  background: linear-gradient(165deg, #34444b, #172a32);
+  color: #f5e9cb;
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.4;
+  text-align: center;
+  white-space: normal;
+  cursor: pointer;
+  box-shadow:
+    inset 0 1px #fff1,
+    0 3px 10px #0004;
+  transition:
+    border-color var(--tcg-motion-control, 120ms),
+    background var(--tcg-motion-control, 120ms),
+    box-shadow var(--tcg-motion-control, 120ms),
+    transform var(--tcg-motion-control, 120ms);
+}
+.riftbound-card-action-surface .choice-chip:hover,
+.riftbound-game-button:hover:not(:disabled) {
+  border-color: #f1ce7d;
+  background: linear-gradient(165deg, #68542e, #372b19);
+  box-shadow:
+    inset 0 1px #fff2,
+    0 0 14px #dcb25b28;
+  transform: translateY(-1px);
+}
+.riftbound-card-action-surface .choice-chip:focus-visible,
+.riftbound-game-button:focus-visible,
+.riftbound-game-link:focus-visible {
+  outline: 2px solid #a6e7d6;
+  outline-offset: 3px;
+}
+.riftbound-card-action-surface .choice-chip[aria-pressed="true"] {
+  border-color: #f1ce7d;
+  background: #6a522d;
+}
+.riftbound-game-button {
+  background: linear-gradient(#73582d, #3c2c19);
+}
+.riftbound-card-action-surface .mantine-Button-root {
+  border: 1px solid #bda568;
+  color: #f5e9cb;
+  background: linear-gradient(#73582d, #3c2c19);
+}
+.riftbound-game-button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.riftbound-game-link {
+  border: 0;
+  background: transparent;
+  color: #c9b883;
+  padding: 8px;
+  cursor: pointer;
+  font: inherit;
+}
+.riftbound-action-hint,
+.riftbound-action-pending {
+  margin: 0 0 12px;
+  color: #bdccd0;
+  font-size: 13px;
+  line-height: 1.5;
+}
+/* The asking card's printed text reads as context above the pick instruction. */
+.riftbound-choose-effect {
+  margin-bottom: 6px;
+  color: #d8e2d8;
+}
+.riftbound-action-pending::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 10px;
+  border-radius: 50%;
+  background: #ddbd78;
+  animation: riftbound-action-wait 700ms ease-in-out var(--tcg-motion-repeat, infinite) alternate;
+}
+@keyframes riftbound-action-wait {
+  to {
+    opacity: 0.3;
+  }
+}
+.riftbound-target-groups {
+  display: flex;
+  gap: 8px;
+}
+.riftbound-inspected-choice {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+}
+.riftbound-inspected-choice > .choice-chips {
+  width: 100%;
+}
+.riftbound-inspected-art {
+  width: min(150px, 100%);
+}
+.riftbound-ordered-art {
+  position: relative;
+  width: clamp(85px, 11vw, 130px);
+  aspect-ratio: 5 / 7;
+}
+.riftbound-card-action-surface {
+  --board-surface: #0d2029;
+  --board-surface-soft: #18343e;
+  --board-border: #8e805b;
+  --board-text: #efe5cd;
+  --board-muted: #b6c7cb;
+  --game-accent: #dbbd78;
+  --prompt-accent: #dbbd78;
+}
+.riftbound-card-action-surface .riftbound-prompt-card {
+  transition:
+    transform var(--tcg-motion-control, 150ms),
+    filter var(--tcg-motion-control, 150ms);
+}
+.riftbound-card-action-surface .riftbound-prompt-card:hover {
+  transform: translateY(-4px);
+}
+.riftbound-card-action-surface .riftbound-prompt-card[aria-pressed="true"] {
+  filter: drop-shadow(0 0 6px #dfbd74a0);
+}
+.riftbound-rune-preview {
+  padding: 0;
+  width: 180px !important;
+  aspect-ratio: 5 / 7;
+  border: 1px solid #baa46c88;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #091923;
+  box-shadow: 0 12px 36px #0009;
+}
+.riftbound-arena-card-target[data-native-candidate="true"],
+.riftbound-base-scroll-card[data-native-candidate="true"],
+.riftbound-rail-card[data-native-candidate="true"] {
+  outline: 3px solid #9ceee2;
+  box-shadow:
+    0 0 16px #6fdccdaa,
+    0 0 30px #63cfc455;
+  border-radius: 12px;
+  animation: riftbound-candidate-pulse 1.8s ease-in-out var(--tcg-motion-repeat, infinite);
+}
+@keyframes riftbound-candidate-pulse {
+  0%,
+  100% {
+    outline-color: #9ceee2;
+  }
+  50% {
+    outline-color: #f0fffc;
+  }
+}
+.riftbound-arena-card-target[data-native-selected="true"],
+.riftbound-base-scroll-card[data-native-selected="true"] {
+  outline: 3px solid #e0bf75;
+  box-shadow: 0 0 18px #ddba6588;
+}
+.riftbound-card-action-surface > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+  font-size: 14px;
+}
+.riftbound-card-action-surface > header button {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 24px;
+  cursor: pointer;
+}
+.riftbound-card-action-surface .mantine-Button-label {
+  white-space: normal;
+}
+.riftbound-card-action-surface .riftbound-decision-review footer {
+  position: static;
+  padding-top: 12px;
+}
+.riftbound-card-action-surface [aria-label="Your actions"] {
+  gap: 6px;
+}
+[data-native-selected="true"] .riftbound-hand-face,
+.riftbound-rail-card[data-native-selected="true"] {
+  outline: 2px solid #e0bf75;
+  border-radius: 6px;
+  box-shadow: 0 0 18px #ddba6566;
+}
+.riftbound-board-error {
+  position: absolute;
+  z-index: 35;
+  top: 16px;
+  left: 80px;
+  max-width: 440px;
+}
+.riftbound-next-game {
+  position: absolute;
+  z-index: 35;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+/* Available actions use a quiet mint rim; selection keeps the stronger gold cue. */
+.riftbound-flat-hand-card[data-action-state="available"] .riftbound-hand-face,
+.riftbound-rail-card[data-action-state="available"],
+.riftbound-field-thumbnail[data-action-state="available"],
+.riftbound-base-scroll-card[data-action-state="available"] {
+  outline: 2px solid #72e2b7;
+  outline-offset: 1px;
+  border-radius: 6px;
+  box-shadow:
+    0 0 8px #72e2b788,
+    0 0 20px #4bc99e44;
+}
+.riftbound-rune-hit[data-action-state="available"] .riftbound-rune-face::after {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  border: 1px solid #72e2b7;
+  border-radius: 4px;
+  pointer-events: none;
+}
+.riftbound-flat-hand-card[data-action-state="unavailable"] .riftbound-hand-face {
+  filter: saturate(0.55) brightness(0.78) drop-shadow(0 7px 6px #0008);
+}
+.riftbound-flat-hand-card[data-action-state="unavailable"]:is(:hover, :focus-visible)
+  .riftbound-hand-face {
+  filter: drop-shadow(0 10px 12px #000a);
+}
+.riftbound-flat-hand-card[data-action-state="available"],
+.riftbound-arena-card-target[data-action-state="available"] {
+  cursor: grab;
+}
+.riftbound-flat-hand-card[data-action-state="unavailable"] {
+  cursor: pointer;
+}
+.riftbound-flat-hand-card[data-native-selected="true"] .riftbound-hand-face,
+.riftbound-rail-card[data-native-selected="true"] {
+  outline-color: #e0bf75;
+  outline-width: 3px;
+  box-shadow: 0 0 18px #ddba6588;
+}
+.riftbound-flat-hand-card[data-native-candidate="true"]:not([data-native-selected="true"])
+  .riftbound-hand-face {
+  outline: 2px solid #93dbd6;
+}
+@media (prefers-reduced-motion: reduce) {
+  .riftbound-hand-face {
+    transition: none;
+  }
+  .riftbound-action-pending::before {
+    animation: none;
+  }
+  .riftbound-arena-card-target[data-native-candidate="true"],
+  .riftbound-base-scroll-card[data-native-candidate="true"],
+  .riftbound-rail-card[data-native-candidate="true"] {
+    animation: none;
+  }
+  .riftbound-card-action-surface .choice-chip,
+  .riftbound-game-button,
+  .riftbound-card-action-surface .riftbound-prompt-card {
+    transition: none;
+  }
+}
+
+/* Highlight the face without moving the card or changing the fan order. */
+.riftbound-flat-hand-card[data-native-candidate="true"]:not([data-native-selected])
+  .riftbound-hand-face[data-hand-choice="true"] {
+  outline: 3px solid #dfba70;
+  outline-offset: 2px;
+  border-radius: 7px;
+  box-shadow:
+    0 0 0 1px #352713,
+    0 0 14px #dfba7055;
+}
+.riftbound-flat-hand-card[data-native-candidate="true"]:is(:hover, :focus-within)
+  .riftbound-hand-face[data-hand-choice="true"] {
+  outline-color: #fff0bd;
+  box-shadow:
+    0 0 0 1px #72582b,
+    0 0 20px #dfba7088;
+}
+
+.riftbound-offboard-targets {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  padding: 4px;
+}
+.riftbound-offboard-targets > button.riftbound-prompt-card {
+  width: clamp(54px, 13dvh, 118px);
+  margin: 0;
+  min-height: 44px;
+}
+.riftbound-target-index {
+  position: absolute;
+  bottom: -2px;
+  right: -2px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 21px;
+  height: 21px;
+  border-radius: 50%;
+  border: 1px solid currentColor;
+  background: #07151e;
+  color: #ffdf97;
+  font: bold 13px/1 system-ui;
+}
+.riftbound-offboard-targets button[aria-pressed="true"] .riftbound-tray-card-art::after {
+  content: "✓";
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: #001b1888;
+  font: bold 24px/1 system-ui;
+}
+
+/* Keep the decision action aligned with the viewport edge, even when its hint is long. */
+.riftbound-arena .riftbound-turn-controls {
+  align-items: flex-end;
+  right: 16px;
+}
+
+/* Selection takes precedence over the read-only drag surface's inspect cursor. */
+.riftbound-arena [data-native-candidate="true"]:not([aria-disabled="true"]),
+.riftbound-arena [data-native-selected="true"]:not([aria-disabled="true"]),
+.riftbound-arena
+  [data-drag-disabled="true"][data-action-state="available"]:not([aria-disabled="true"]) {
+  cursor: pointer;
+}
+
+.riftbound-hidden-drop-label {
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: #0d2029;
+  color: white;
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.riftbound-card-action-surface[data-hidden-choice] {
+  width: max-content;
+  max-width: min(210px, 90vw);
+  max-height: none;
+  padding: 6px;
+  border-radius: 10px;
+  background: #10252bf7;
+  box-shadow: 0 4px 14px #0008;
+}
+.riftbound-card-action-surface[data-hidden-choice] > header {
+  display: none;
+}
+.riftbound-hidden-options {
+  display: flex;
+  gap: 5px;
+}
+.riftbound-hidden-options button {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 2px;
+  width: 76px;
+  padding: 5px 2px;
+  border: 1px solid #75868770;
+  border-radius: 6px;
+  background: #152d32;
+  color: #faf2de;
+  font: inherit;
+  cursor: pointer;
+}
+.riftbound-hidden-options button:is(:hover, :focus-visible):enabled {
+  outline: 2px solid #e3c77f;
+  outline-offset: -1px;
+  background: #234046;
+}
+.riftbound-hidden-options button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.riftbound-hidden-miniature {
+  height: clamp(32px, 8vh, 60px);
+  aspect-ratio: 744/1039;
+  overflow: hidden;
+  border-radius: 3px;
+}
+.riftbound-hidden-miniature img,
+.riftbound-hidden-ghost img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+.riftbound-hidden-options strong {
+  font-size: 14px;
+  line-height: 1.15;
+}
+.riftbound-hidden-options small {
+  font-size: 11px;
+  line-height: 1.2;
+  color: #d4e4de;
+}
+.riftbound-card-action-surface[data-hidden-choice] p {
+  margin: 5px 2px 0;
+  font-size: 12px;
+}
+.riftbound-arena-zone[data-hidden-destination] {
+  outline: 2px solid #e6c675;
+  outline-offset: -2px;
+  border-radius: 6px;
+}
+.riftbound-hidden-ghost {
+  position: absolute;
+  pointer-events: none;
+  opacity: 0.65;
+  z-index: 3;
+  outline: 1px dashed #ffe7ac;
+  border-radius: 4px;
+}
+
+.riftbound-choice-dismiss {
+  position: absolute;
+  inset: 0;
+  z-index: 29;
+  pointer-events: auto;
+}
+
+.riftbound-hidden-cost {
+  display: inline-flex;
+  min-height: 19px;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+}
+.riftbound-hidden-cost .riftbound-rules-text {
+  font-size: 16px;
+  line-height: 1;
+}
+
+.riftbound-hand-choice-badge {
+  position: absolute;
+  inset: 0 auto auto 50%;
+  transform: translateX(-50%);
+  z-index: 1;
+  padding: 2px 6px;
+  border-radius: 3px;
+  background: #173c37;
+  color: #d7fff0;
+  font-size: 12px;
+  pointer-events: none;
+}
+
+.riftbound-turn-action-row > .riftbound-confirm-before-pass {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  right: 0;
+}
+
+.riftbound-move-popover {
+  position: absolute;
+  z-index: 30;
+  left: 8px;
+  bottom: 8px;
+  width: max-content;
+  max-width: min(280px, calc(100% - 16px));
+  border: 1px solid #c1ad79;
+  border-radius: 8px;
+  background: #122631;
+  color: #f6ebd4;
+  box-shadow: 0 6px 18px #020912a0;
+  pointer-events: auto;
+}
+
+.riftbound-move-pointer {
+  position: absolute;
+  top: -5px;
+  width: 9px;
+  height: 9px;
+  background: #122631;
+  border-top: 1px solid #c1ad79;
+  border-left: 1px solid #c1ad79;
+  transform: translateX(-50%) rotate(45deg);
+  pointer-events: none;
+}
+
+.riftbound-move-pointer[data-above="true"] {
+  top: auto;
+  bottom: -5px;
+  transform: translateX(-50%) rotate(225deg);
+}
+
+.riftbound-move-popover header {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  border-bottom: 1px solid #c1ad794a;
+  padding: 2px 4px 2px 10px;
+}
+
+.riftbound-move-popover strong {
+  margin-right: auto;
+  font:
+    600 15px/1.2 Georgia,
+    serif;
+  overflow-wrap: anywhere;
+}
+
+.riftbound-move-popover ul {
+  max-height: 36dvh;
+  overflow: auto;
+  margin: 0;
+  padding: 3px;
+  list-style: none;
+  overscroll-behavior: contain;
+}
+
+.riftbound-move-popover button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  min-height: 32px;
+  padding: 4px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.riftbound-move-popover .riftbound-move-destination {
+  justify-content: flex-start;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 8px;
+  text-align: left;
+  font: 600 13px/1.25 var(--mantine-font-family, system-ui);
+}
+
+.riftbound-move-destination svg {
+  flex: none;
+  color: #9aecd3;
+}
+
+.riftbound-move-popover button:enabled:hover {
+  background: #25424d;
+}
+
+.riftbound-move-popover button:focus-visible {
+  outline: 2px solid #9aecd3;
+  outline-offset: -2px;
+}
+
+.riftbound-move-popover button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+@media (pointer: coarse) {
+  .riftbound-move-popover button {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
+
+.riftbound-tabletop [data-activation] {
+  outline: 2px solid #80e7e0;
+  outline-offset: -1px;
+  cursor: pointer;
+  &::after {
+    content: "ϟ";
+    position: absolute;
+    inset: auto 0 0 auto;
+    font: bold 16px/18px system-ui;
+    width: 18px;
+    text-align: center;
+    color: #a4fff7;
+    border-radius: 50%;
+    background: #09262d;
+    border: 1px solid currentColor;
+    pointer-events: none;
+  }
+}

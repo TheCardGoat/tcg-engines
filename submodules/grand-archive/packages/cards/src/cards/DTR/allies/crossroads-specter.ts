@@ -26,12 +26,12 @@ export const crossroadsSpecter: GrandArchiveCard<GrandArchiveAbilityDefinition, 
         life: 3,
       },
       rulesText:
-        "On Champion Hit: That opponent banishes a card from their material deck.\n\nOn Death: If there are seven or more regalia cards among all banishments, return Crossroads Specter to the field with a buff counter on it. It becomes ephemeral. ",
+        "On Champion Hit: The hit opponent banishes a card from their material deck.\n\nOn Death: If there are seven or more regalia cards among all banishments, return Crossroads Specter to the field with a buff counter on it. It becomes ephemeral. ",
       abilities: [
         {
           id: "r3i9nmxhnb-a1",
           kind: "triggered",
-          text: "On Champion Hit: That opponent banishes a card from their material deck.",
+          text: "On Champion Hit: The hit opponent banishes a card from their material deck.",
           trigger: {
             kind: "event",
             event: {

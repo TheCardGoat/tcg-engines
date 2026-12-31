@@ -1,7 +1,10 @@
+import * as catalog from "@tcg/gundam-cards";
 import { afterEach, describe, expect, it } from "vitest";
 
+import { cardDefinitionToGameCardData } from "../../components/containers/mappers.ts";
 import { DEV_PLAYER_ONE, DEV_PLAYER_TWO, resetDevRuntimeInstanceCounter } from "../dev-runtime.ts";
 import { FIXTURES, PARAMETERIZED_FIXTURES, type FixtureName } from "./index.ts";
+import { RELEASE_REVIEW_SETS } from "./release-card-review-labs.ts";
 
 function cardsInZone(
   dev: ReturnType<Awaited<ReturnType<(typeof FIXTURES)[FixtureName]>>>,
@@ -25,6 +28,7 @@ afterEach(() => {
 });
 
 describe("Gundam visual fixture card integrity", () => {
+  const productionCards = new Set<unknown>(Object.values(catalog));
   const fixtureNames = (Object.keys(FIXTURES) as FixtureName[]).filter(
     (name) => !PARAMETERIZED_FIXTURES.has(name),
   );
@@ -40,10 +44,25 @@ describe("Gundam visual fixture card integrity", () => {
         definitions.filter((card) => card.cardNumber.startsWith("TEST-")),
         `${fixtureName} registered synthetic card definitions`,
       ).toEqual([]);
-      expect(
-        definitions.filter((card) => !card.imageUrl),
-        `${fixtureName} registered cards without production artwork`,
-      ).toEqual([]);
+      for (const card of definitions) {
+        if (card.imageUrl) continue;
+        // Release review can precede art delivery. Only the exact catalog entry
+        // can request a text face. Never turn its source reference into a CDN URL.
+        expect(fixtureName).toMatch(/^release-review-/);
+        expect(RELEASE_REVIEW_SETS.some((set) => card.cardNumber.startsWith(set + "-"))).toBe(true);
+        expect(productionCards.has(card), card.cardNumber).toBe(true);
+        expect(card.imageUrl).toBe("");
+        expect(card.printings.length).toBeGreaterThan(0);
+        for (const printing of card.printings) {
+          expect(printing.imageUrl).toBe("");
+          expect(printing.sourceImageUrl).toContain(`/card/${card.cardNumber}`);
+        }
+        const face = cardDefinitionToGameCardData(card, card.cardNumber);
+        expect(face.img).toBeUndefined();
+        expect(face.set).toBeUndefined();
+        expect(face.name).toBe(card.name);
+        expect(face.cardNumber).toBe(card.cardNumber);
+      }
     } finally {
       dev.bot?.dispose();
     }

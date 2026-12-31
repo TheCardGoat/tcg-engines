@@ -35,6 +35,22 @@ export const swuFoundlingRescue = {
       rarity: "common",
       imageUrl: "https://cdn.starwarsunlimited.com//08010092_EN_Foundling_Rescue_556f5c6834.png",
     },
+    {
+      id: "8230210095",
+      artId: "swu-db:8230210095",
+      setCode: "ASH",
+      collectorNumber: "356",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/356.png",
+    },
+    {
+      id: "9208486643",
+      artId: "swu-db:9208486643",
+      setCode: "ASH",
+      collectorNumber: "594",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/594.png",
+    },
   ],
   abilities: [
     {

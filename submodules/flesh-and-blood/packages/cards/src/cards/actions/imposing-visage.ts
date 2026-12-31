@@ -4,7 +4,7 @@ import { fabPitchFamilies } from "../../generated/card-identities/actions/imposi
 
 /**
  * Model notes (hand-authored):
- * - Printed cost is X; catalog `cost` is numeric-only so X is the paid amount.
+ * - Printed X+3 costs three resources in addition to the declared X.
  * - Search filter is Aura with cost ≤ X (not a fake "cost-x-or-less" keyword).
  */
 export const imposingVisage = definePitchFamily(fabPitchFamilies["imposing-visage"], {

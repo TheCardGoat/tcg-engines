@@ -25,3 +25,8 @@ import { provePhaseSelfDamage } from "../../../testing/phase-self-damage.ts";
 /** @covers eanbrfnrow-a2 */
 describe("blastShield phase damage", () =>
   provePhaseSelfDamage(blastShield, "recollection", 2, false, true));
+
+import { proveLinkedRestrictionOwner } from "../../../testing/linked-restriction-owner.ts";
+describe("Linked bonus restriction ownership", () => {
+  proveLinkedRestrictionOwner(blastShield, "ally", "power", 0);
+});

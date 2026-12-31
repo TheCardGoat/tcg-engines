@@ -30,7 +30,7 @@ export const mamaOdieVoiceOfWisdomI18n: Record<Languages, I18nProperties> = {
       {
         title: "Écoutez bien votre Mama",
         description:
-          "Chaque fois que ce personnage est envoyé à l'aventure, vous pouvez choisir un personnage et déplacer jusqu'à 2 de ses jetons Dommage sur un personnage adverse de votre choix.",
+          "Chaque fois que ce personnage est envoyé à l'aventure, vous pouvez choisir un personnage et déplacer jusqu'à 2 de ses dommages sur un personnage adverse de votre choix.",
       },
     ],
   },

@@ -4,8 +4,8 @@ import { readTheRipples } from "./read-the-ripples.ts";
 export const readTheRipplesI18n = defineFamilyI18n(readTheRipples, {
   en: {
     name: "Read the Ripples",
-    text: (_parameter, color) =>
-      `At the beginning of your end phase, destroy Read the Ripples then ${color === "red" ? "opt 1" : color === "yellow" ? "opt 1, opt 1, opt 1" : "opt 1, opt 1"}, and draw a card.`,
+    text: (times) =>
+      `At the beginning of your end phase, destroy this then ${Array(times).fill("opt 1").join(", ")}${times === 1 ? "" : ","} and draw a card.`,
     typeText: "Wizard Action - Aura",
   },
 });

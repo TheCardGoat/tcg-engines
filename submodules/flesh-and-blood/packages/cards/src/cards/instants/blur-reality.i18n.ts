@@ -6,7 +6,7 @@ export const blurRealityBlueI18n: FleshAndBloodCardI18n = {
     en: {
       name: "Blur Reality",
       text: "Banish a Lightning aura permanent you control with no holo counters, then return it to the arena with a holo counter.",
-      typeText: "Lightning, Illusionist, Instant",
+      typeText: "Lightning Illusionist Instant",
     },
   },
 };

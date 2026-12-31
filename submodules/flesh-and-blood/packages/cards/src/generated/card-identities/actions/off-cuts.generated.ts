@@ -16,7 +16,6 @@ export const fabPitchFamilies: FabPitchFamilyCatalog = {
         types: ["Action"],
         subtypes: [],
       },
-      traits: ["Frankie Specialization", "Go again"],
       cost: 3,
       defense: 3,
     },

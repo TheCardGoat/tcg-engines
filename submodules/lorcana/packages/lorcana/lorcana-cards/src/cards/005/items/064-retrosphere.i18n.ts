@@ -5,9 +5,9 @@ export const retrosphereI18n: Record<Languages, I18nProperties> = {
     name: "Retrosphere",
     text: [
       {
-        title: "EXTRACT OF AMETHYST 2",
+        title: "EXTRACT OF AMETHYST",
         description:
-          "{I}, Banish this item — Return chosen character, item, or location with cost 3 or less to their player's hand.",
+          "2 {I}, Banish this item — Return chosen character, item, or location with cost 3 or less to their player's hand.",
       },
     ],
   },

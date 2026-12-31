@@ -8,10 +8,8 @@ import {
   SimulatorViewportSidebarToolsProvider,
   SimulatorViewportShell,
   useSimulatorViewportLayout,
+  useSimulatorViewportControls,
 } from "./SimulatorViewportShell";
-
-(globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT =
-  true;
 
 let root: Root | null = null;
 let container: HTMLDivElement | null = null;
@@ -28,6 +26,15 @@ function setViewport(width: number, height = 900, coarse = false) {
       removeEventListener: vi.fn(),
     })),
   });
+}
+
+function MenuHandoffProbe() {
+  const controls = useSimulatorViewportControls();
+  return (
+    <button type="button" data-testid="handoff" onClick={() => controls?.closeSidebar()}>
+      Open game surface
+    </button>
+  );
 }
 
 function LayoutProbe() {
@@ -142,6 +149,29 @@ describe("SimulatorViewportShell", () => {
     ).toBe("true");
   });
 
+  test.each([
+    [844, 390, "mobile"],
+    [1024, 520, "mobile"],
+    [1024, 768, "desktop"],
+    [1280, 500, "desktop"],
+  ] as const)(
+    "uses available space at %s×%s without requiring touch input",
+    (width, height, layout) => {
+      setViewport(width, height);
+      renderShell();
+      expect(container!.querySelector("[data-active-shell]")?.getAttribute("data-layout")).toBe(
+        layout,
+      );
+      if (layout === "mobile") {
+        expect(container!.textContent).not.toContain("Sidebar content");
+        act(() => (container!.querySelector("header button") as HTMLButtonElement).click());
+        expect(container!.querySelector('[role="dialog"]')?.textContent).toContain(
+          "Activity content",
+        );
+      }
+    },
+  );
+
   test("honors an explicit desktop layout override and exposes it to board content", () => {
     setViewport(320);
     renderShell("desktop");
@@ -219,6 +249,42 @@ describe("SimulatorViewportShell", () => {
     expect(document.activeElement).toBe(openButton);
   });
 
+  test.each(["desktop", "mobile"] as const)(
+    "nested %s menu actions can close the shell without resetting the board",
+    (layout) => {
+      setViewport(layout === "mobile" ? 390 : 1280);
+      container = document.createElement("div");
+      document.body.append(container);
+      root = createRoot(container);
+      act(() =>
+        root?.render(
+          <SimulatorViewportShell
+            layoutOverride={layout}
+            defaultSidebarOpen
+            sidebar={<MenuHandoffProbe />}
+            mobilePanel={<MenuHandoffProbe />}
+            mobileTopRail={({ openSidebar }) => (
+              <button type="button" data-testid="open" onClick={openSidebar}>
+                Open menu
+              </button>
+            )}
+            tabletop={<StatefulTabletopProbe />}
+          />,
+        ),
+      );
+      const board = container.querySelector<HTMLButtonElement>(
+        '[data-testid="stateful-tabletop"]',
+      )!;
+      act(() => board.click());
+      if (layout === "mobile")
+        act(() => container!.querySelector<HTMLButtonElement>('[data-testid="open"]')!.click());
+      act(() => container!.querySelector<HTMLButtonElement>('[data-testid="handoff"]')!.click());
+      expect(container.querySelector('[data-testid="handoff"]')).toBeNull();
+      expect(container.querySelector('[data-testid="stateful-tabletop"]')).toBe(board);
+      expect(board.textContent).toBe("Tabletop state 1");
+    },
+  );
+
   test("treats a short coarse-pointer landscape as mobile and accepts game-owned rail portals", () => {
     setViewport(900, 500, true);
     container = document.createElement("div");
@@ -249,4 +315,37 @@ describe("SimulatorViewportShell", () => {
     expect(container!.textContent).toContain("Opponent rail");
     expect(container!.textContent).toContain("Player rail");
   });
+});
+
+test("custom collapsed controls open the panel and restore after collapse", () => {
+  setViewport(1280);
+  container = document.createElement("div");
+  document.body.append(container);
+  root = createRoot(container);
+  act(() =>
+    root!.render(
+      <SimulatorViewportShell
+        layoutOverride="desktop"
+        defaultSidebarOpen={false}
+        tabletop={<div>Board</div>}
+        sidebar={<div>Panel</div>}
+        mobilePanel={<div>Mobile panel</div>}
+        desktopCollapsedControls={({ openSidebar }) => (
+          <button onClick={openSidebar}>Custom panel control</button>
+        )}
+      />,
+    ),
+  );
+  const custom = () =>
+    [...container!.querySelectorAll("button")].find(
+      (button) => button.textContent === "Custom panel control",
+    );
+  expect(custom()).toBeTruthy();
+  expect(container.querySelector('[aria-label="Expand sidebar"]')).toBeNull();
+  act(() => custom()!.click());
+  expect(container.querySelector('[aria-label="Match panel"]')).toBeTruthy();
+  act(() =>
+    container!.querySelector<HTMLButtonElement>('[aria-label="Collapse sidebar"]')!.click(),
+  );
+  expect(custom()).toBeTruthy();
 });

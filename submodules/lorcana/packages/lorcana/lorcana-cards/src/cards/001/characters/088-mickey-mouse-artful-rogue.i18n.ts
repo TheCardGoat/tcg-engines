@@ -31,12 +31,12 @@ export const mickeyMouseArtfulRogueI18n: Record<Languages, I18nProperties> = {
     ],
   },
   fr: {
-    name: "MICKEY",
+    name: "MICKEY MOUSE",
     version: "Bandit rusé",
     text: [
       {
         title:
-          "<Alter> 5 (Vous pouvez payer 5 {I} pour jouer ce personnage sur l'un de vos personnages Mickey",
+          "<Alter> 5 (Vous pouvez payer 5 {I} pour jouer ce personnage sur l'un de vos personnages Mickey Mouse.)",
       },
       {
         title: "MAUVAISE ORIENTATION",

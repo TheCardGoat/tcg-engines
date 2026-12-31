@@ -39,6 +39,22 @@ export const swuWookieeChieftain = {
       rarity: "common",
       imageUrl: "https://cdn.starwarsunlimited.com//08010175_EN_Wookiee_Chieftain_81bc95fae5.png",
     },
+    {
+      id: "4658171911",
+      artId: "swu-db:4658171911",
+      setCode: "ASH",
+      collectorNumber: "439",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/439.png",
+    },
+    {
+      id: "9449122952",
+      artId: "swu-db:9449122952",
+      setCode: "ASH",
+      collectorNumber: "677",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/677.png",
+    },
   ],
   abilities: [
     {

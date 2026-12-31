@@ -37,6 +37,22 @@ export const swuDinosaurTurtle = {
       rarity: "common",
       imageUrl: "https://cdn.starwarsunlimited.com//08010131_EN_Dinosaur_Turtle_1cf1d9c75c.png",
     },
+    {
+      id: "0313153768",
+      artId: "swu-db:0313153768",
+      setCode: "ASH",
+      collectorNumber: "633",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/633.png",
+    },
+    {
+      id: "8755814885",
+      artId: "swu-db:8755814885",
+      setCode: "ASH",
+      collectorNumber: "395",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/395.png",
+    },
   ],
 } satisfies SwuUnitCard;
 

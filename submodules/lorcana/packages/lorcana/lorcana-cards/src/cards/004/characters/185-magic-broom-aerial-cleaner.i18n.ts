@@ -6,9 +6,9 @@ export const magicBroomAerialCleanerI18n: Record<Languages, I18nProperties> = {
     version: "Aerial Cleaner",
     text: [
       {
-        title: "WINGED FOR",
+        title: "WINGED FOR A DAY",
         description:
-          "A DAY During your turn, this character gains Evasive. (They can challenge characters with Evasive.)",
+          "During your turn, this character gains Evasive. (They can challenge characters with Evasive.)",
       },
     ],
   },

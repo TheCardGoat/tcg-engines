@@ -4,11 +4,8 @@
  * Printed: At the beginning of your end phase, destroy Bloodrot Pox, then
  * it deals 2 damage to you unless you pay {r}{r}{r}.
  *
- * Status: ⬜→✅ — trigger, self-destroy, unless-pay escape, and deal-damage
- * proven. Card fix: trigger gains actor:"controller" ("your end phase").
- * Reuses Ponder end-phase + unless-pay + deal-damage primitives.
- * Note: unless-pay resource deduction is not yet in engine; escape path
- * verified via life assertion.
+ * CR 4.4.1: automatic trigger resolution must stop for the controller's
+ * choice and payment. Assert the payment event independently of damage.
  */
 import { describe, expect, it } from "vitest";
 
@@ -134,7 +131,6 @@ describe("Bloodrot Pox token (ARA027)", () => {
     const lifeBefore = Bravo.life();
 
     Bravo.endTurn();
-    game.passBoth();
 
     expect(Bravo.zone("arena")).not.toContain(bloodrotPox.canonicalId);
     expect(Bravo.life()).toBe(lifeBefore - 2);
@@ -150,15 +146,19 @@ describe("Bloodrot Pox token (ARA027)", () => {
     const lifeBefore = Bravo.life();
 
     Bravo.endTurn();
-    game.passBoth();
 
+    expect(Bravo.expectDecision("boolean")).toBeDefined();
+    Bravo.chooseBoolean(true);
     expect(Bravo.zone("arena")).not.toContain(bloodrotPox.canonicalId);
-    // Had 3 resources — unless-pay escape avoids damage (life unchanged).
-    // Note: resource deduction from unless-pay not yet in engine.
+    expect(game.committedEvents().filter((event) => event.name === "pay-resources")).toHaveLength(
+      1,
+    );
     expect(Bravo.life()).toBe(lifeBefore);
+    expect(Bravo.resourcePoints()).toBe(0);
+    expect(game.turn()).toBe(2);
   });
 
-  it("boundary: insufficient resources — damage applies, resources consumed (engine gap)", () => {
+  it("boundary: insufficient resources — damage applies without a partial payment", () => {
     const game = FabTestEngine.start(
       { hero: bravo, arena: [bloodrotPox], life: LIFE, resourcePoints: 2, hand: [], deck: 4 },
       { hero: dash, deck: 4 },
@@ -168,7 +168,6 @@ describe("Bloodrot Pox token (ARA027)", () => {
     const lifeBefore = Bravo.life();
 
     Bravo.endTurn();
-    game.passBoth();
 
     // 2 resources < 3 required — cannot pay, damage applies.
     expect(Bravo.life()).toBe(lifeBefore - 2);

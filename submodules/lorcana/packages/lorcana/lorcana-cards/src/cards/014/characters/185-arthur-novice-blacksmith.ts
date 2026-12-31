@@ -31,6 +31,7 @@ export const arthurNoviceBlacksmith: CharacterCard = {
   inkable: true,
   externalIds: {
     lorcast: "crd_30a89e2abb7c478ca77cf79c66c4ee16",
+    tcgPlayer: "722535",
   },
   text: [
     {

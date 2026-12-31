@@ -48,17 +48,17 @@ export const archimedesResourcefulOwlP2PromoI18n: Record<Languages, I18nProperti
     ],
   },
   it: {
-    name: "Archimedes",
-    version: "Resourceful Owl",
+    name: "Anacleto",
+    version: "Gufo Pieno di Risorse",
     text: [
       {
-        title: "You Don't Need That",
-        description: "When you play this character, you may banish chosen item.",
+        title: "Questo Non ti Serve",
+        description: "Quando giochi questo personaggio, puoi esiliare un oggetto a tua scelta.",
       },
       {
-        title: "Now, That's Not Bad",
+        title: "Ecco, Non è Così Male",
         description:
-          "During your turn, whenever an item is banished, you may draw a card, then choose and discard a card.",
+          "Durante il tuo turno, ogni volta che un oggetto viene esiliato, puoi pescare una carta, poi scegli e scarta una carta.",
       },
     ],
   },

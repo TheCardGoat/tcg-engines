@@ -15,11 +15,8 @@ export const debilitate = definePitchFamily(fabPitchFamilies["debilitate"], {
         },
         duration: "until-end-of-their-next-turn",
         appliesTo: {
-          next: {
-            typeBox: {
-              subtypes: ["Attack"],
-            },
-          },
+          next: { hasStatus: "another" },
+          events: ["attack"],
           ordinal: 1,
         },
       },

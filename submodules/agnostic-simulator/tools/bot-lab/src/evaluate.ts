@@ -60,6 +60,8 @@ export async function evaluateCandidate(input: {
   readonly adapter: BotLabAdapter;
   readonly manifest: BotCandidateManifestV1;
   readonly baselineStrategyId?: string;
+  /** Diagnosis only: allow comparing a candidate against a baseline with a different information policy. Such reports are never promotion inputs. */
+  readonly allowCrossPolicy?: boolean;
 }): Promise<BotEvaluationReportV1> {
   const { adapter, manifest } = input;
   if (manifest.game !== adapter.game)
@@ -75,7 +77,8 @@ export async function evaluateCandidate(input: {
   const baseline = adapter.getStrategyDescriptor(baselineId);
   if (!baseline) throw new Error(`Unknown baseline strategy: ${baselineId}`);
   const candidate = adapter.getCandidateDescriptor(manifest);
-  if (baseline.informationPolicy !== candidate.informationPolicy) {
+  const crossPolicy = baseline.informationPolicy !== candidate.informationPolicy;
+  if (crossPolicy && input.allowCrossPolicy !== true) {
     throw new Error("Promotion comparisons require matching information policies");
   }
 
@@ -132,6 +135,20 @@ export async function evaluateCandidate(input: {
       cellRegressions: cellRegressions(deltas),
     });
     if (gate.verdict !== "inconclusive") break;
+  }
+
+  // A cross-policy comparison cannot gate a promotion: the seats read
+  // different information, so the paired delta measures a matchup, not a
+  // like-for-like replacement. Keep the summary statistics for diagnosis,
+  // but force a non-promotable verdict.
+  if (crossPolicy) {
+    gate = {
+      verdict: "inconclusive",
+      reasons: [
+        `Candidate information policy ${candidate.informationPolicy} differs from baseline ${baseline.informationPolicy}`,
+        "Cross-policy comparison is diagnostic only; this report is not a promotion input",
+      ],
+    };
   }
 
   const terminationCounts = Object.fromEntries(TERMINATIONS.map((reason) => [reason, 0])) as Record<

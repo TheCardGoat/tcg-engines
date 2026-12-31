@@ -6,9 +6,9 @@ export const mikeWazowskiHeroicClimberEnchantedI18n: Record<Languages, I18nPrope
     version: "Heroic Climber",
     text: [
       {
-        title: "FIND",
+        title: "FIND A FRIEND",
         description:
-          "A FRIEND When you play this character and whenever he quests, each player reveals the top card of their deck. If it's a character card, they may put it into their hand. Otherwise, put it on the bottom of their deck.",
+          "When you play this character and whenever he quests, each player reveals the top card of their deck. If it's a character card, they may put it into their hand. Otherwise, put it on the bottom of their deck.",
       },
     ],
   },

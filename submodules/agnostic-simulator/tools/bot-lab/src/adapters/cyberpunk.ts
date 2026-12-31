@@ -7,6 +7,9 @@ import {
   getSafeAutomatedActionStrategyOption,
   isGreedyWeights,
   createGreedyStrategy,
+  createLearnedPolicyStrategy,
+  decodeLearnedPolicy,
+  isLearnedPolicySpec,
   runAutoMatch,
   withDeckProfile,
   type AIStrategy,
@@ -14,6 +17,7 @@ import {
 } from "@tcg/cyberpunk-engine";
 import {
   stableBotHash,
+  type BotCandidateManifestV1,
   type BotEvaluationReportV1,
   type BotMatchRecordV1,
   type BotTerminationReason,
@@ -69,6 +73,39 @@ function requiredEvaluationStrategy(id: string) {
 }
 
 /**
+ * Validate an unregistered candidate's `changes.learnedPolicy` spec and mount
+ * it as the seat's strategy. The policy makes its own decisions exactly as it
+ * did in training, so errors must name the candidate, not a raw decode failure.
+ */
+function learnedCandidateStrategy(id: string, raw: unknown): AIStrategy {
+  if (!isLearnedPolicySpec(raw)) {
+    throw new Error(
+      `Cyberpunk candidate ${id} must provide a valid changes.learnedPolicy spec (weightsBase64, obsSize, hidden, numActions, ordinaryActionTemperature, mulliganTemperature)`,
+    );
+  }
+  try {
+    return createLearnedPolicyStrategy(decodeLearnedPolicy(raw), { name: id });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    throw new Error(`Cyberpunk candidate ${id} has an unusable learnedPolicy spec: ${message}`);
+  }
+}
+
+/**
+ * An unregistered candidate (weighted greedy or learned policy) decides from
+ * the acting player's filtered view. A manifest labelled otherwise would
+ * pass a cross-policy matchup off as a same-policy comparison.
+ */
+function publicInformationPolicy(manifest: BotCandidateManifestV1): "public" {
+  if (manifest.informationPolicy !== "public") {
+    throw new Error(
+      `Cyberpunk candidate ${manifest.candidateId} decides from public information; declare informationPolicy "public"`,
+    );
+  }
+  return "public";
+}
+
+/**
  * Bind the seat's authored plan (fixture id, else core-interaction
  * signature) so both candidate and baseline play that deck's mulligan,
  * Gear hosts, and sell protection.
@@ -96,29 +133,38 @@ function run(input: {
   readonly candidateSeat: "p1" | "p2";
   readonly candidateStrategyId: string;
   readonly candidateWeights?: unknown;
+  readonly candidateLearnedPolicy?: unknown;
   readonly baselineStrategyId: string;
   readonly blockId: string;
   readonly legId: string;
   readonly p1DeckId: string;
   readonly p2DeckId: string;
 }): BotMatchRecordV1 {
+  // A present learnedPolicy always wins over greedyWeights; the two shapes are
+  // distinct candidate families, and mixing them in one manifest is a bug.
   const candidate =
-    input.candidateWeights && typeof input.candidateWeights === "object"
-      ? createGreedyStrategy(
-          input.candidateWeights as Parameters<typeof createGreedyStrategy>[0],
-          input.candidateStrategyId,
-        )
-      : requiredEvaluationStrategy(input.candidateStrategyId);
+    input.candidateLearnedPolicy !== undefined
+      ? learnedCandidateStrategy(input.candidateStrategyId, input.candidateLearnedPolicy)
+      : input.candidateWeights && typeof input.candidateWeights === "object"
+        ? createGreedyStrategy(
+            input.candidateWeights as Parameters<typeof createGreedyStrategy>[0],
+            input.candidateStrategyId,
+          )
+        : requiredEvaluationStrategy(input.candidateStrategyId);
   const baseline = requiredEvaluationStrategy(input.baselineStrategyId);
   const candidateIsP1 = input.candidateSeat === "p1";
   const p1Deck = requiredDeck(input.p1DeckId);
   const p2Deck = requiredDeck(input.p2DeckId);
+  // A learned candidate is NOT deck-profile bound: its weights make their own
+  // mulligan and Gear decisions, exactly as they did in training.
+  const seatStrategy = (deck: GeneratedDeck): AIStrategy =>
+    input.candidateLearnedPolicy === undefined ? strategyForSeat(candidate, deck) : candidate;
   const result = runAutoMatch({
     players: createTestPlayers(),
     decks: [deckListFromGenerated(p1Deck, "p1"), deckListFromGenerated(p2Deck, "p2")],
     strategies: candidateIsP1
-      ? [strategyForSeat(candidate, p1Deck), strategyForSeat(baseline, p2Deck)]
-      : [strategyForSeat(baseline, p1Deck), strategyForSeat(candidate, p2Deck)],
+      ? [seatStrategy(p1Deck), strategyForSeat(baseline, p2Deck)]
+      : [strategyForSeat(baseline, p1Deck), seatStrategy(p2Deck)],
     catalog: createStructuredCatalog(),
     seed: input.seed,
   });
@@ -154,17 +200,34 @@ export const cyberpunkBotLabAdapter: BotLabAdapter = {
   getCurrentDefaultStrategyId: () => getSafeAutomatedActionStrategyOption().id,
   getStrategyDescriptor: descriptor,
   getCandidateDescriptor: (manifest) => {
+    if (manifest.changes.learnedPolicy !== undefined) {
+      // Mount once here so an unusable spec fails at descriptor time, not
+      // mid-match. The registry has no way to deliver weights in production,
+      // so a learned candidate cannot be promoted until that decision exists.
+      learnedCandidateStrategy(manifest.candidateId, manifest.changes.learnedPolicy);
+      return strategyDescriptor({
+        game: "cyberpunk",
+        id: manifest.candidateId,
+        label: `${manifest.candidateId} (trained)`,
+        strategyVersion: CYBERPUNK_AUTOMATION_REVISION,
+        informationPolicy: publicInformationPolicy(manifest),
+        cardProfileVersion: "2",
+        productionEligible: false,
+      });
+    }
     const registered = descriptor(manifest.candidateId);
     if (registered) return registered;
     if (!isGreedyWeights(manifest.changes.greedyWeights)) {
-      throw new Error("An unregistered Cyberpunk candidate must provide valid greedyWeights");
+      throw new Error(
+        "An unregistered Cyberpunk candidate must provide valid greedyWeights or a valid learnedPolicy spec",
+      );
     }
     return strategyDescriptor({
       game: "cyberpunk",
       id: manifest.candidateId,
       label: `${manifest.candidateId} (trained)`,
       strategyVersion: CYBERPUNK_AUTOMATION_REVISION,
-      informationPolicy: manifest.informationPolicy,
+      informationPolicy: publicInformationPolicy(manifest),
       cardProfileVersion: "2",
       productionEligible: true,
     });
@@ -188,6 +251,7 @@ export const cyberpunkBotLabAdapter: BotLabAdapter = {
       candidateSeat: input.scheduledMatch.p1Controller === "candidate" ? "p1" : "p2",
       candidateStrategyId: input.candidateManifest.candidateId,
       candidateWeights: input.candidateManifest.changes.greedyWeights,
+      candidateLearnedPolicy: input.candidateManifest.changes.learnedPolicy,
       baselineStrategyId: input.baselineStrategyId,
       blockId: input.scheduledMatch.blockId,
       legId: input.scheduledMatch.legId,
@@ -200,6 +264,7 @@ export const cyberpunkBotLabAdapter: BotLabAdapter = {
       candidateSeat: record.candidateSeat,
       candidateStrategyId: report.candidate.id,
       candidateWeights: report.manifest.changes.greedyWeights,
+      candidateLearnedPolicy: report.manifest.changes.learnedPolicy,
       baselineStrategyId: report.baseline.id,
       blockId: record.blockId,
       legId: record.legId,

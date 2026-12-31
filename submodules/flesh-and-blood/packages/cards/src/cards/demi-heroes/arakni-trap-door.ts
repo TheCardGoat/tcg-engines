@@ -32,9 +32,9 @@ export const arakniTrapDoor = defineCard(fabCardIdentitiesByCanonicalId.dkzRfmwL
                 steps: [
                   {
                     type: "search",
+                    shuffle: true,
                     zones: ["deck"],
                     filter: {},
-                    mayFail: true,
                     to: { zone: "banished" },
                     faceDown: true,
                     outputBinding: "trap-door-card",

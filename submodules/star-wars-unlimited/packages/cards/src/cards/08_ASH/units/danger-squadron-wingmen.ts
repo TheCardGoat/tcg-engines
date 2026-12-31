@@ -40,6 +40,22 @@ export const swuDangerSquadronWingmen = {
       imageUrl:
         "https://cdn.starwarsunlimited.com//08010157_EN_Danger_Squadron_Wingmen_91013438e1.png",
     },
+    {
+      id: "2035763382",
+      artId: "swu-db:2035763382",
+      setCode: "ASH",
+      collectorNumber: "659",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/659.png",
+    },
+    {
+      id: "6957450221",
+      artId: "swu-db:6957450221",
+      setCode: "ASH",
+      collectorNumber: "421",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/421.png",
+    },
   ],
   abilities: [
     ability.onAttack({

@@ -27,19 +27,21 @@ describe("Gundam NT-1 Full Armor (GD03-007)", () => {
     expectSuccess(p1.passBattleAction());
     expectSuccess(p2.passBattleAction());
 
+    // Q96: the 5 HP attacker now has 3 HP and is also legal.
+    expect(p2.getDamage(attackerId!)).toBe(2);
     expect(p1.getBoardView().pendingChoice).toMatchObject({
       kind: "targetSelection",
-      legalTargetIds: [enemyId],
+      legalTargetIds: [attackerId, enemyId],
     });
     expectSuccess(p1.resolveEffect({ targets: [enemyId] }));
 
     expect(p1.getCardZone(unitId!)).toBe(`trash:${PLAYER_ONE}`);
-    expect(p1.isExhausted(enemyId!)).toBe(true);
+    expect(p2.isExhausted(enemyId!)).toBe(true);
   });
 
   it("does not offer an enemy Unit with more than 3 HP after it is destroyed", () => {
     const sturdyEnemy = createMockUnit({ hp: 4 });
-    const attacker = createMockUnit({ ap: 4, hp: 5 });
+    const attacker = createMockUnit({ ap: 4, hp: 6 });
     const engine = GundamTestEngine.create(
       { play: [{ card: gd03GundamNt1FullArmor007, exhausted: true }] },
       { play: [attacker, sturdyEnemy] },
@@ -55,6 +57,7 @@ describe("Gundam NT-1 Full Armor (GD03-007)", () => {
     expectSuccess(p1.passBattleAction());
     expectSuccess(p2.passBattleAction());
 
+    expect(p2.getDamage(attackerId!)).toBe(2);
     expect(p1.getBoardView().pendingChoice).toBeUndefined();
     expect(p2.isExhausted(sturdyEnemyId!)).toBe(false);
   });

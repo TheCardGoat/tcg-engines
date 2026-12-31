@@ -5,6 +5,7 @@ import { GrandArchiveServerEngine } from "@tcg/grand-archive-server-adapter";
 import { buildInteractionSubmission, type InteractionSubmission } from "@tcg/protocol";
 import { MantineProvider } from "@mantine/core";
 import type { GrandArchiveHarnessFixture } from "./fixtureProjection";
+import { advanceTimers } from "../../testing/advance-timers";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ReactNode } from "react";
@@ -213,8 +214,7 @@ describe("Grand Archive live match", () => {
 
     expect(screen.getByText("The other player left the match.")).not.toBeNull();
     expect(
-      (screen.getByRole("link", { name: "Return to matchmaking" }) as HTMLAnchorElement)
-        .pathname,
+      (screen.getByRole("link", { name: "Return to matchmaking" }) as HTMLAnchorElement).pathname,
     ).toBe("/grand-archive/matchmaking");
     expect(mocks.join).not.toHaveBeenCalled();
   });
@@ -237,7 +237,7 @@ describe("Grand Archive live match", () => {
         </MantineProvider>,
       );
       expect(screen.queryByTestId("action-attention-reminder")).toBeNull();
-      act(() => vi.advanceTimersByTime(60_000));
+      advanceTimers(60_000);
       expect(screen.getByTestId("action-attention-reminder")).toBeTruthy();
 
       act(() => emitGateway("disconnect", undefined));

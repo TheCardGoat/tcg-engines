@@ -1,3 +1,4 @@
+import { grandArchiveViewerRetainsBanishedIdentity } from "../../game/visibility.ts";
 import type {
   GrandArchiveAbilityCost,
   GrandArchiveKeyword,
@@ -11,13 +12,18 @@ import {
   grandArchiveObjectFace,
   grandArchiveObjectPrintedAbilities,
 } from "../../game/card-runtime.ts";
-import { grandArchiveObjectTimestamp } from "./continuous.ts";
+import {
+  grandArchiveContinuousStaticSources,
+  grandArchiveStaticSourcesWithCandidate,
+  grandArchiveObjectTimestamp,
+} from "./continuous.ts";
 import { grandArchiveDurationStatus, type GrandArchiveDurationStatus } from "./durations.ts";
 import {
   evaluateGrandArchiveAmount,
   evaluateGrandArchiveCondition,
   grandArchiveCounterKey,
   grandArchiveDefinitionMatchesCardFilter,
+  grandArchiveMasteryMatchesSourceFilter,
   matchesGrandArchiveCardFilter,
   resolveGrandArchivePlayers,
   resolveGrandArchiveSubjectObjects,
@@ -30,10 +36,15 @@ import type {
   GrandArchivePlayerId,
   GrandArchiveStackItemId,
 } from "../../game/identity.ts";
-import { grandArchiveObjectActiveAbilities } from "../abilities/intrinsic-keywords.ts";
+import {
+  grandArchiveObjectActiveAbilities,
+  type GrandArchiveActiveKeywordInstance,
+} from "../abilities/intrinsic-keywords.ts";
 import type {
+  GrandArchiveCardInstance,
   GrandArchiveMatchState,
   GrandArchiveRuleModificationInstance,
+  GrandArchiveStackItem,
 } from "../../game/model.ts";
 import type { GrandArchiveMatchProgram } from "../../kernel/match-program.ts";
 import { observeGrandArchiveCommittedEvent } from "../../kernel/observed-events.ts";
@@ -50,10 +61,12 @@ export interface GrandArchiveAppliedRule {
   readonly order: number;
 }
 
-export interface GrandArchiveRuleRequest {
+interface GrandArchiveRuleRequestBase {
   readonly action: GrandArchiveRuleAction;
   readonly activationKind: "card" | "ability";
   readonly costComponent?: GrandArchiveRuleModification["costComponent"];
+  /** Zone and identity of the card before announcement, for costs attached to a zone permission. */
+  readonly activationOrigin?: GrandArchiveCardInstance;
   /** Concrete method used for a `pay-cost` action. */
   readonly paymentMethodKind?: "remove-counter" | "rest";
   /** Counter kind affected by an add/remove-counter rule action. */
@@ -61,11 +74,12 @@ export interface GrandArchiveRuleRequest {
   readonly playerId: GrandArchivePlayerId;
   /** Player whose object or stack item is acted upon, when distinct from the actor. */
   readonly subjectPlayerId?: GrandArchivePlayerId;
-  readonly candidateId: GrandArchiveObjectId;
   /** Exact stack layer acted upon by stack-specific actions such as negation. */
   readonly stackItemId?: GrandArchiveStackItemId;
   /** Source responsible for the modified event, such as the object dealing damage. */
   readonly sourceId?: GrandArchiveObjectId;
+  /** Exact source information carried by an event after its source leaves a zone. */
+  readonly sourceSnapshot?: GrandArchiveCardInstance;
   /** Damage classification when the modified action operates on damage prevention. */
   readonly damageKind?: "combat" | "non-combat";
   /**
@@ -77,7 +91,6 @@ export interface GrandArchiveRuleRequest {
   readonly actorObjectId?: GrandArchiveObjectId;
   /** Destination object for transition rules such as champion level-up. */
   readonly destinationId?: GrandArchiveObjectId;
-  readonly fromZone: GrandArchiveZone;
   /** Objects explicitly used to perform this action, such as wielded weapons. */
   readonly usingIds?: readonly GrandArchiveObjectId[];
   /** Objects against which this action is performed, such as attack defenders. */
@@ -90,6 +103,20 @@ export interface GrandArchiveRuleRequest {
   readonly grantedKeyword?: GrandArchiveKeyword;
   readonly evaluation: GrandArchiveEvaluationContext;
 }
+
+export type GrandArchiveRuleRequest = GrandArchiveRuleRequestBase &
+  (
+    | {
+        readonly candidateId: GrandArchiveObjectId;
+        readonly fromZone: GrandArchiveZone;
+        readonly masterySource?: never;
+      }
+    | {
+        readonly candidateId?: never;
+        readonly fromZone?: never;
+        readonly masterySource: NonNullable<GrandArchiveStackItem["masterySource"]>;
+      }
+  );
 
 function stackItemAbilityIdentity(
   event: GrandArchiveCommittedEvent,
@@ -117,9 +144,18 @@ export interface GrandArchivePlayerRuleRequest {
   /** Player-level actions intentionally have no synthetic card candidate. */
   readonly action: Extract<
     GrandArchiveRuleAction,
-    "draw" | "generate" | "glimpse" | "lose-game" | "play" | "recollect" | "recover"
+    | "draw"
+    | "generate"
+    | "gain-status"
+    | "glimpse"
+    | "lose-game"
+    | "play"
+    | "recollect"
+    | "recover"
+    | "adjust-die-result"
   >;
   readonly playerId: GrandArchivePlayerId;
+  readonly status?: string;
   /** Definition affected by a player action that operates on a card outside the game. */
   readonly candidateDefinitionId?: string;
   readonly evaluation: GrandArchiveEvaluationContext;
@@ -165,19 +201,29 @@ function occurrenceCount(
       const fromZone = observed.from ?? candidate?.zone;
       if (!fromZone) continue;
       const abilityIdentity = stackItemAbilityIdentity(event);
+      // Each previous activation must qualify using its own targets. The
+      // targets of a new proposal cannot consume an earlier allowance.
+      const activation = {
+        ...context,
+        candidateId: observed.subjectId,
+        declaredTargetIds: observed.recipientIds ?? [],
+      };
       if (
         ruleAppliesToCandidate(
           instance.effect,
           {
             action: instance.effect.action,
+            ...(instance.effect.costComponent
+              ? { costComponent: instance.effect.costComponent }
+              : {}),
             activationKind: observed.stackItemType === "ability" ? "ability" : "card",
             playerId: observed.actorId,
             candidateId: observed.subjectId,
             fromZone,
             ...(abilityIdentity ? { abilityIdentity } : {}),
-            evaluation: context,
+            evaluation: activation,
           },
-          context,
+          activation,
         )
       ) {
         count += 1;
@@ -195,6 +241,9 @@ function staticRuleOccurrenceIsAvailable(
 ): boolean {
   return (
     !effect.occurrence ||
+    // Cost replacements consume their own selected-use ledger in collectGrandArchiveCostRules.
+    // An unrelated card activation must not exhaust an optional replacement.
+    effect.mode === "replace-cost" ||
     occurrenceCount({ effect, createdAtVersion: -1 }, context, playerId) < effect.occurrence.count
   );
 }
@@ -205,11 +254,12 @@ function ruleAppliesToCandidate(
   evaluation: GrandArchiveEvaluationContext,
   lockedSubjects?: ReadonlySet<GrandArchiveObjectId>,
 ): boolean {
-  const candidate = evaluation.state.objects[request.candidateId];
-  if (!candidate || effect.action !== request.action) return false;
+  const candidate = request.candidateId ? evaluation.state.objects[request.candidateId] : undefined;
+  if ((!candidate && !request.masterySource) || effect.action !== request.action) return false;
   if (
     effect.fromTopOfDeck &&
-    (candidate.zone !== "main-deck" ||
+    (!candidate ||
+      candidate.zone !== "main-deck" ||
       evaluation.state.zones[candidate.ownerId]["main-deck"][0] !== candidate.id)
   )
     return false;
@@ -237,6 +287,7 @@ function ruleAppliesToCandidate(
   }
   if (
     effect.grantedKeyword &&
+    effect.mode !== "grant-keyword" &&
     (!request.grantedKeyword ||
       !grandArchiveKeywordsAreEqual(effect.grantedKeyword, request.grantedKeyword))
   ) {
@@ -264,14 +315,35 @@ function ruleAppliesToCandidate(
       return false;
     }
   }
-  if (effect.fromZone && effect.fromZone !== request.fromZone) return false;
+  // A contribution selects payment sources in this zone. The object being
+  // paid for can be in a different zone, such as the material deck.
+  if (
+    effect.mode !== "payment-contribution" &&
+    effect.fromZone &&
+    effect.fromZone !== request.fromZone
+  )
+    return false;
   if (effect.damageKind && effect.damageKind !== request.damageKind) return false;
+  // Query the damage source's tracked identity without making its former abilities
+  // functional again when collecting rules from the current game state.
+  const sourceEvaluation = request.sourceSnapshot
+    ? {
+        ...evaluation,
+        state: {
+          ...evaluation.state,
+          objects: {
+            ...evaluation.state.objects,
+            [request.sourceSnapshot.id]: request.sourceSnapshot,
+          },
+        },
+      }
+    : evaluation;
   if (effect.sourceFilter) {
-    const source = request.sourceId ? evaluation.state.objects[request.sourceId] : undefined;
+    const source = request.sourceId ? sourceEvaluation.state.objects[request.sourceId] : undefined;
     if (
       !source ||
       !matchesGrandArchiveCardFilter(source, effect.sourceFilter, {
-        ...evaluation,
+        ...sourceEvaluation,
         candidateId: source.id,
       })
     ) {
@@ -296,7 +368,7 @@ function ruleAppliesToCandidate(
   }
   const conditionEvaluations = effect.against
     ? (request.againstIds ?? []).flatMap((againstId) => {
-        const againstEvaluation = { ...evaluation, candidateId: againstId };
+        const againstEvaluation = { ...sourceEvaluation, candidateId: againstId };
         return resolveGrandArchiveSubjectObjects(effect.against!, againstEvaluation).some(
           (object) => object.id === againstId,
         )
@@ -316,12 +388,12 @@ function ruleAppliesToCandidate(
   } else if (
     effect.subject &&
     !(lockedSubjects
-      ? [candidate.id, request.actorObjectId, request.destinationId].some(
+      ? [candidate?.id, request.actorObjectId, request.destinationId].some(
           (objectId) => objectId !== undefined && lockedSubjects.has(objectId),
         )
       : resolveGrandArchiveSubjectObjects(effect.subject, evaluation).some(
           (object) =>
-            object.id === candidate.id ||
+            object.id === candidate?.id ||
             object.id === request.actorObjectId ||
             ((request.action === "retaliate" ||
               request.action === "intercept" ||
@@ -349,10 +421,17 @@ function ruleAppliesToCandidate(
   const filterCandidate = destination ?? candidate;
   return (
     (!effect.filter ||
-      matchesGrandArchiveCardFilter(filterCandidate, effect.filter, {
-        ...evaluation,
-        candidateId: filterCandidate.id,
-      })) &&
+      (filterCandidate
+        ? matchesGrandArchiveCardFilter(filterCandidate, effect.filter, {
+            ...evaluation,
+            candidateId: filterCandidate.id,
+          })
+        : !!request.masterySource &&
+          grandArchiveMasteryMatchesSourceFilter(
+            request.masterySource,
+            effect.filter,
+            evaluation,
+          ))) &&
     (effect.mode === "require" ||
       !effect.condition ||
       conditionEvaluations.some((conditionEvaluation) =>
@@ -385,7 +464,8 @@ function ruleAppliesToPlayerAction(
   request: GrandArchivePlayerRuleRequest,
   evaluation: GrandArchiveEvaluationContext,
 ): boolean {
-  if (effect.action !== request.action) return false;
+  if (effect.action !== request.action || (effect.status && effect.status !== request.status))
+    return false;
   if (
     effect.activationKind ||
     effect.abilityFilter ||
@@ -456,8 +536,8 @@ function collectGrandArchiveRules(
   accepts: (effect: GrandArchiveRuleModification) => boolean,
 ): readonly GrandArchiveAppliedRule[] {
   const { evaluation } = request;
-  const candidate = evaluation.state.objects[request.candidateId];
-  if (!candidate) return [];
+  const candidate = request.candidateId ? evaluation.state.objects[request.candidateId] : undefined;
+  if (!candidate && !request.masterySource) return [];
   const actionBindings = { ...evaluation.bindings, eventActor: [request.playerId] };
   const rules: GrandArchiveAppliedRule[] = [];
   let order = 0;
@@ -466,7 +546,7 @@ function collectGrandArchiveRules(
     const statusEvaluation: GrandArchiveEvaluationContext = {
       ...evaluation,
       controllerId: playerId,
-      candidateId: request.destinationId ?? candidate.id,
+      candidateId: request.destinationId ?? candidate?.id,
       bindings: actionBindings,
     };
     if (
@@ -482,7 +562,9 @@ function collectGrandArchiveRules(
       });
     }
   }
-  for (const source of Object.values(evaluation.state.objects)) {
+  // The candidate can supply self-activation rules outside its functional zone.
+  // Keep original object order when adding it to the shared static-source index.
+  for (const source of grandArchiveStaticSourcesWithCandidate(evaluation, candidate)) {
     const face = grandArchiveObjectFace(evaluation.program, source);
     const abilities = evaluation.skipCrossObjectKeywordDerivation
       ? grandArchiveObjectPrintedAbilities(evaluation.program, source, evaluation.state)
@@ -508,17 +590,18 @@ function collectGrandArchiveRules(
         controllerId: executionObject.controllerId,
         sourceId: executionObject.id,
         abilityBearerId: executionObject.id,
-        candidateId: request.destinationId ?? candidate.id,
+        candidateId: request.destinationId ?? candidate?.id,
         bindings: actionBindings,
       });
       const selfActivationRule =
-        source.id === candidate.id &&
+        source.id === candidate?.id &&
         (ability.functionalZones === undefined ||
           (request.activationKind === "card" &&
             source.zone === "effects-stack" &&
             (request.action === "activate" ||
               request.action === "play" ||
               request.action === "pay-cost") &&
+            request.fromZone !== undefined &&
             ability.functionalZones.includes(request.fromZone)));
       if (
         (!selfActivationRule && !grandArchiveAbilityIsFunctional(face, ability, source)) ||
@@ -532,6 +615,13 @@ function collectGrandArchiveRules(
           effect.kind !== "rule-modification" ||
           !accepts(effect) ||
           !ruleAppliesToCandidate(effect, request, sourceEvaluation) ||
+          // A player-wide discount on a permanent only functions in its
+          // normal zone. Being the candidate does not turn it into a
+          // permission or cost modifier referring to "this card" (Abilities 5–7).
+          (selfActivationRule &&
+            effect.mode === "modify-cost" &&
+            effect.subject?.kind === "player" &&
+            !grandArchiveAbilityIsFunctional(face, ability, source)) ||
           !staticRuleOccurrenceIsAvailable(effect, sourceEvaluation, request.playerId)
         ) {
           continue;
@@ -555,14 +645,16 @@ function collectGrandArchiveRules(
       ...(instance.sourceId
         ? { sourceId: instance.sourceId, abilityBearerId: instance.sourceId }
         : {}),
-      candidateId: request.destinationId ?? candidate.id,
+      candidateId: request.destinationId ?? candidate?.id,
       bindings: { ...instance.bindings, ...actionBindings },
       variables: { ...instance.variables, ...evaluation.variables },
     };
     const lockedSubjects = new Set(
       instance.affectedObjectIds.filter(
         (objectId) =>
-          evaluation.state.objects[objectId]?.incarnation ===
+          (request.activationOrigin?.id === objectId
+            ? request.activationOrigin.incarnation
+            : evaluation.state.objects[objectId]?.incarnation) ===
           instance.affectedObjectIncarnations[objectId],
       ),
     );
@@ -587,19 +679,86 @@ function collectGrandArchiveRules(
   return rules.sort((left, right) => left.timestamp - right.timestamp || left.order - right.order);
 }
 
+/** Selected replacement costs consume their own allowance, not every matching activation. */
+export function grandArchiveCostReplacementUsageKey(
+  rule: GrandArchiveAppliedRule,
+  playerId: GrandArchivePlayerId,
+): string | undefined {
+  const occurrence = rule.effect.occurrence;
+  if (rule.effect.mode !== "replace-cost" || !occurrence) return undefined;
+  return JSON.stringify([
+    "cost-replacement",
+    rule.id,
+    occurrence.window === "this-turn" ? rule.evaluation.state.turn.number : "game",
+    occurrence.actorScope === "same-player" ? playerId : "all-players",
+  ]);
+}
+
 export function collectGrandArchiveCostRules(
   request: GrandArchiveRuleRequest,
 ): readonly GrandArchiveAppliedRule[] {
   const accepts = (effect: GrandArchiveRuleModification) =>
     effect.mode === "modify-cost" || effect.mode === "replace-cost" || effect.mode === "add-cost";
-  const rules = collectGrandArchiveRules(request, accepts);
+  const available = (rule: GrandArchiveAppliedRule): boolean => {
+    const key = grandArchiveCostReplacementUsageKey(rule, request.playerId);
+    return (
+      key === undefined ||
+      (request.evaluation.state.replacementLimitUsages[key] ?? 0) <
+        (rule.effect.occurrence?.count ?? 0)
+    );
+  };
+  const rules = collectGrandArchiveRules(request, accepts).filter(available);
   if (
     request.action !== "materialize" &&
     !(request.action === "activate" && request.activationKind === "card")
   )
     return rules;
-  return [...rules, ...collectGrandArchiveRules({ ...request, action: "play" }, accepts)].sort(
-    (left, right) => left.timestamp - right.timestamp || left.order - right.order,
+  return [
+    ...rules,
+    ...collectGrandArchiveRules({ ...request, action: "play" }, accepts).filter(available),
+  ].sort((left, right) => left.timestamp - right.timestamp || left.order - right.order);
+}
+
+export function ruleGrantsPermissionToPlayer(
+  rule: GrandArchiveAppliedRule,
+  playerId: GrandArchivePlayerId,
+): boolean {
+  if (rule.effect.mode !== "allow") return false;
+  return (
+    rule.effect.actor !== undefined ||
+    rule.effect.subject?.kind === "player" ||
+    rule.evaluation.controllerId === playerId
+  );
+}
+
+/** Public vs Private Information 6.1. A face-down card may be inspected by
+ * the recipient of a play permission. A hidden card's own text cannot reveal it. */
+export function grandArchiveViewerKnowsBanishedCard(
+  program: GrandArchiveMatchProgram,
+  state: GrandArchiveMatchState,
+  viewerId: GrandArchivePlayerId,
+  card: GrandArchiveCardInstance,
+): boolean {
+  if (card.zone !== "banishment") return false;
+  if (
+    card.facing === "face-up" ||
+    grandArchiveViewerRetainsBanishedIdentity(state, viewerId, card.id)
+  )
+    return true;
+  return (["look-at", "play", "activate", "materialize"] as const).some((action) =>
+    collectGrandArchiveActionRules({
+      action,
+      activationKind: action === "look-at" ? "ability" : "card",
+      playerId: viewerId,
+      candidateId: card.id,
+      fromZone: card.zone,
+      evaluation: { program, state, controllerId: viewerId, candidateId: card.id, bindings: {} },
+    }).some(
+      (rule) =>
+        ruleGrantsPermissionToPlayer(rule, viewerId) &&
+        (action === "look-at" ||
+          (rule.effect.subject?.kind === "bound" && rule.effect.fromZone === "banishment")),
+    ),
   );
 }
 
@@ -608,7 +767,13 @@ export function collectGrandArchiveActionRules(
 ): readonly GrandArchiveAppliedRule[] {
   return collectGrandArchiveRules(
     request,
-    (effect) => effect.mode === "allow" || effect.mode === "forbid" || effect.mode === "require",
+    (effect) =>
+      effect.mode === "allow" ||
+      effect.mode === "forbid" ||
+      effect.mode === "require" ||
+      (effect.mode === "grant-keyword" &&
+        request.action === "activate" &&
+        request.activationKind === "card"),
   );
 }
 
@@ -618,6 +783,17 @@ export function grandArchiveActionIsForbidden(request: GrandArchiveRuleRequest):
 }
 
 /** Collects optional ways an active rule permits the payer to satisfy part of a cost. */
+export function collectGrandArchiveCardPaymentRules(
+  request: GrandArchiveRuleRequest,
+): readonly GrandArchiveAppliedRule[] {
+  return collectGrandArchiveRules(
+    request,
+    (effect) =>
+      (effect.mode === "share-reserve" || effect.mode === "payment-contribution") &&
+      effect.action === "pay-cost",
+  );
+}
+
 export function collectGrandArchivePaymentContributionRules(
   request: GrandArchiveRuleRequest,
 ): readonly GrandArchiveAppliedRule[] {
@@ -641,7 +817,7 @@ function collectGrandArchivePlayerRules(
   const { evaluation } = request;
   const rules: GrandArchiveAppliedRule[] = [];
   let order = 0;
-  for (const source of Object.values(evaluation.state.objects)) {
+  for (const source of grandArchiveContinuousStaticSources(evaluation)) {
     const face = grandArchiveObjectFace(evaluation.program, source);
     const abilities = evaluation.skipCrossObjectKeywordDerivation
       ? grandArchiveObjectPrintedAbilities(evaluation.program, source, evaluation.state)
@@ -848,7 +1024,8 @@ function durationIsActive(
   request?: GrandArchiveRuleRequest,
 ): boolean {
   const duration = instance.effect.duration;
-  if (ruleModificationDurationStatus(instance, context) !== "active") return false;
+  if (ruleModificationDurationStatus(instance, context, request?.activationOrigin) !== "active")
+    return false;
   if (duration.kind !== "for-next-event") return true;
 
   const protectedStackItemId = nextEventNegationProtectionStackItemId(instance, context);
@@ -900,6 +1077,34 @@ function durationIsActive(
   }
   for (const event of context.state.eventHistory) {
     if (event.stateVersion <= notBeforeVersion) continue;
+    if (
+      duration.event === "card-played" &&
+      (event.type === "stack-item-added" || event.type === "stack-item-deferred") &&
+      (event.item.kind === "card-activation" ||
+        event.item.kind === "materialization" ||
+        event.item.kind === "bestowment") &&
+      !event.item.isCopy
+    ) {
+      // A card is played by activation, materialization, or bestowment. Copies
+      // do not constitute a new play. Match the original rule's actor, subject,
+      // and card filter before consuming its next-play duration.
+      if (
+        ruleAppliesToCandidate(
+          instance.effect,
+          {
+            action: instance.effect.action,
+            activationKind: "card",
+            playerId: event.item.controllerId,
+            candidateId: event.item.cardId,
+            fromZone: event.item.originZone,
+            evaluation: context,
+          },
+          context,
+        )
+      )
+        return false;
+      continue;
+    }
     for (const observed of observeGrandArchiveCommittedEvent(event)) {
       if (observed.name !== duration.event || !observed.subjectId || !observed.actorId) continue;
       const candidate = context.state.objects[observed.subjectId];
@@ -990,11 +1195,20 @@ function nextEventNegationProtectionStackItemId(
 function ruleModificationDurationStatus(
   instance: GrandArchiveRuleModificationInstance,
   context: GrandArchiveEvaluationContext,
+  activationOrigin?: GrandArchiveCardInstance,
 ): GrandArchiveDurationStatus {
   const duration = instance.effect.duration;
   const subjects =
     duration.kind === "while-subjects-in-zone"
       ? resolveGrandArchiveSubjectObjects(duration.subjects, context)
+          // Announcement puts the last card on the stack before its associated
+          // cost is calculated. Other conditions still use the post-move state.
+          .map((object) => (object.id === activationOrigin?.id ? activationOrigin : object))
+          .filter(
+            (object) =>
+              instance.effect.affectedSet !== "locked" ||
+              instance.affectedObjectIncarnations[object.id] === object.incarnation,
+          )
       : [];
   return grandArchiveDurationStatus(duration, instance, context, {
     conditionMet:
@@ -1007,20 +1221,6 @@ function ruleModificationDurationStatus(
         ? subjects.every((object) => object.zone === duration.zone)
         : subjects.some((object) => object.zone === duration.zone)),
   });
-}
-
-function appliesToPlayer(
-  effect: GrandArchiveRuleModification,
-  playerId: GrandArchivePlayerId,
-  context: GrandArchiveEvaluationContext,
-): boolean {
-  if (effect.actor && !resolveGrandArchivePlayers(effect.actor, context).includes(playerId)) {
-    return false;
-  }
-  if (effect.subject?.kind === "player") {
-    return resolveGrandArchivePlayers(effect.subject.player, context).includes(playerId);
-  }
-  return true;
 }
 
 export function grandArchiveRuleModificationIsActive(
@@ -1043,6 +1243,32 @@ export function grandArchiveRuleModificationIsActive(
   );
 }
 
+/** Static and resolved grants use the same eligibility checks as other action rules. */
+export function grandArchiveGrantedKeywordInstancesForAction(
+  program: GrandArchiveMatchProgram,
+  state: GrandArchiveMatchState,
+  playerId: GrandArchivePlayerId,
+  action: GrandArchiveRuleAction,
+  objectId: GrandArchiveObjectId,
+): readonly GrandArchiveActiveKeywordInstance[] {
+  const object = state.objects[objectId];
+  if (!object) return [];
+  const rules = collectGrandArchiveRules(
+    {
+      action,
+      playerId,
+      activationKind: "card",
+      candidateId: object.id,
+      fromZone: object.zone,
+      evaluation: { program, state, controllerId: playerId, sourceId: object.id, bindings: {} },
+    },
+    (effect) => effect.mode === "grant-keyword" && effect.action === action,
+  );
+  return rules.flatMap(({ id, effect, evaluation }) =>
+    effect.grantedKeyword ? [{ keyword: effect.grantedKeyword, evaluation, originId: id }] : [],
+  );
+}
+
 export function grandArchiveGrantedKeywordsForAction(
   program: GrandArchiveMatchProgram,
   state: GrandArchiveMatchState,
@@ -1050,30 +1276,13 @@ export function grandArchiveGrantedKeywordsForAction(
   action: GrandArchiveRuleAction,
   objectId: GrandArchiveObjectId,
 ): readonly GrandArchiveKeyword[] {
-  const object = state.objects[objectId];
-  if (!object) return [];
-  return state.ruleModifications.flatMap((instance): readonly GrandArchiveKeyword[] => {
-    const effect = instance.effect;
-    if (effect.mode !== "grant-keyword" || effect.action !== action || !effect.grantedKeyword) {
-      return [];
-    }
-    const context: GrandArchiveEvaluationContext = {
-      program,
-      state,
-      controllerId: instance.controllerId,
-      ...(instance.sourceId
-        ? { sourceId: instance.sourceId, abilityBearerId: instance.sourceId }
-        : {}),
-      candidateId: object.id,
-      bindings: instance.bindings,
-      variables: instance.variables,
-    };
-    return grandArchiveRuleModificationIsActive(instance, context, playerId) &&
-      appliesToPlayer(effect, playerId, context) &&
-      (!effect.filter || matchesGrandArchiveCardFilter(object, effect.filter, context))
-      ? [effect.grantedKeyword]
-      : [];
-  });
+  return grandArchiveGrantedKeywordInstancesForAction(
+    program,
+    state,
+    playerId,
+    action,
+    objectId,
+  ).map(({ keyword }) => keyword);
 }
 
 export function collectExpiredGrandArchiveRuleModifications(

@@ -31,7 +31,7 @@ export const goldCoin: ItemCard = {
   },
   text: [
     {
-      title: "GLITTERING ACCESS",
+      title: "SPARKLY ACCESS",
       description:
         "{E}, 1 {I}, Banish this item — Ready chosen character of yours. They can't quest for the rest of this turn.",
     },
@@ -61,8 +61,8 @@ export const goldCoin: ItemCard = {
         ],
       },
       id: "1fl-1",
-      name: "GLITTERING ACCESS",
-      text: "GLITTERING ACCESS {E}, 1 {I}, Banish this item — Ready chosen character of yours. They can't quest for the rest of this turn.",
+      name: "SPARKLY ACCESS",
+      text: "SPARKLY ACCESS {E}, 1 {I}, Banish this item — Ready chosen character of yours. They can't quest for the rest of this turn.",
       type: "activated",
     },
   ],

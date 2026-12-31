@@ -60,21 +60,8 @@ export const gd01MidairModifications121: CommandCard = {
               state: "rested",
               hasKeyword: "Blocker",
             },
+            cantAttackDuration: "thisTurn",
           },
-        },
-        {
-          action: {
-            action: "cantAttack",
-            duration: "thisTurn",
-            target: {
-              owner: "any",
-              cardType: "unit",
-              count: 1,
-              hasKeyword: "Blocker",
-            },
-          },
-          dependsOnPrevious: true,
-          sharesTargetChoiceWithPrevious: true,
         },
       ],
       sourceText:

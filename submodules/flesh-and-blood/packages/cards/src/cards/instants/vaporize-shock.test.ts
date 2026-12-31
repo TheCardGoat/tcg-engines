@@ -1,4 +1,4 @@
-import { describe, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import {
   expectFabCard,
   expectFabPlayer,
@@ -11,6 +11,7 @@ import { briar } from "../heroes/briar.ts";
 import { stingOfSorceryBlue } from "../actions/sting-of-sorcery.ts";
 import { sigilOfProtectionYellow } from "../actions/sigil-of-protection.ts";
 import { nimblismBlue } from "../actions/nimblism.ts";
+import { aetherAshwing } from "../tokens/aether-ashwing.ts";
 import { might } from "../tokens/might.ts";
 import { vaporizeShockYellow } from "./vaporize-shock.ts";
 
@@ -25,6 +26,34 @@ import { vaporizeShockYellow } from "./vaporize-shock.ts";
  */
 
 describe("Vaporize // Shock (ROS011) AAA", () => {
+  it("Shock cannot target the nonliving aura that Vaporize could destroy", () => {
+    const game = FabTestEngine.start(
+      { hero: briar, hand: [vaporizeShockYellow], resourcePoints: 1, deck: 6 },
+      { hero: dash, arena: [might, aetherAshwing], life: 20, deck: 6 },
+      FAB_MANUAL_HARNESS,
+    );
+    const Briar = game.as(briar);
+    const Dash = game.as(dash);
+    game.playInstance(
+      Briar.id,
+      Briar.ref(vaporizeShockYellow).instanceId,
+      {
+        playMethod: { kind: "face", face: "right" },
+      },
+      "explicit",
+    );
+    expect(() => Briar.targetRequired(Dash.ref(might))).toThrow(/not a legal target/i);
+    expectFabPlayer(Briar).toHaveResourceCount(1).toHaveHandCount(1);
+
+    Briar.targetRequired(Dash.ref(aetherAshwing));
+    game.passBoth();
+    expectFabPlayer(Briar).toHaveResourceCount(1).toHaveHandCount(0);
+    expectFabPlayer(Dash)
+      .toHaveLife(20)
+      .toHaveTokenCount("might", 1)
+      .toHaveTokenCount("aether-ashwing", 0);
+  });
+
   it("happy: melded Shock deals 1 arcane then Vaporize destroys a cost-0 aura", () => {
     const game = FabTestEngine.start(
       {

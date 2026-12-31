@@ -24,7 +24,8 @@ export const buzzLightyearJungleRangerIconicI18n: Record<Languages, I18nProperti
     version: "Dschungel-Ranger",
     text: [
       {
-        title: "<Gestaltwandel> 5 {I}",
+        title:
+          "<Gestaltwandel> 5 {I} (Du kannst 5 {I} zahlen, um diesen Charakter auf einen deiner Buzz-Lightyear-Charaktere auszuspielen.)",
       },
       {
         title: "Verantwortung übernehmen",
@@ -43,7 +44,8 @@ export const buzzLightyearJungleRangerIconicI18n: Record<Languages, I18nProperti
     version: "Ranger de la jungle",
     text: [
       {
-        title: "<Alter> 5 {I}",
+        title:
+          "<Alter> 5 {I} (Vous pouvez payer 5 {I} pour jouer ce personnage sur l'un de vos personnages Buzz l'éclair.)",
       },
       {
         title: "Prend les commandes",
@@ -62,7 +64,8 @@ export const buzzLightyearJungleRangerIconicI18n: Record<Languages, I18nProperti
     version: "Ranger della Giungla",
     text: [
       {
-        title: "<Trasformazione> 5 {I}",
+        title:
+          "<Trasformazione> 5 {I} (Puoi pagare 5 {I} per giocare questa carta sopra a uno dei tuoi personaggi chiamato Buzz Lightyear.)",
       },
       {
         title: "Prendere il Comando",

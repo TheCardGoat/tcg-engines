@@ -27,7 +27,8 @@ export const edgeOfTheirSeats = definePitchFamily(fabPitchFamilies["edge-of-thei
           target: { selector: "this-attack" },
           duration: "this-turn",
           appliesTo: {
-            next: { typeBox: { subtypes: ["Attack"] } },
+            next: {},
+            events: ["attack"],
           },
         },
       },

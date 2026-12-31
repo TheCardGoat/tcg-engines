@@ -17,7 +17,6 @@ describe("Toughness token (APS032)", () => {
     const lifeBefore = Bravo.life();
 
     Bravo.endTurn();
-    game.passBoth();
     expect(Bravo.zone("arena")).not.toContain(toughness.canonicalId);
 
     Dash.play(snatchRed);

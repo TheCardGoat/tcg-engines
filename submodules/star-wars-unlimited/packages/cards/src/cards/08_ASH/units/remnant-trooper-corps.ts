@@ -40,6 +40,22 @@ export const swuRemnantTrooperCorps = {
       imageUrl:
         "https://cdn.starwarsunlimited.com//08010244_EN_Remnant_Trooper_Corps_83a3f22b99.png",
     },
+    {
+      id: "0170752456",
+      artId: "swu-db:0170752456",
+      setCode: "ASH",
+      collectorNumber: "746",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/746.png",
+    },
+    {
+      id: "7937618741",
+      artId: "swu-db:7937618741",
+      setCode: "ASH",
+      collectorNumber: "508",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/508.png",
+    },
   ],
   abilities: [
     {

@@ -17,7 +17,7 @@ import { highVoltageBlue } from "./high-voltage.ts";
  * If you have no cards in hand, draw a card.
  */
 
-describe("Kindle (ROS078) AAA", () => {
+describe("High Voltage", () => {
   it("happy: Amp 1 raises the next bolt", () => {
     const game = FabTestEngine.start(
       {

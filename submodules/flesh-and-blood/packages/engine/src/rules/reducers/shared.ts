@@ -37,6 +37,32 @@ export function nextEventId(state: Readonly<FabMatchState>): FabEventId {
   return `event-${state.counters.event + 1}`;
 }
 
+/**
+ * CR 7.0.2a and 7.6.3a. The first attack or attack-layer opens the
+ * chain. Later layers keep its history and the resolved link until
+ * the next Attack Step, including attacks made with a proxy.
+ */
+export function beginFabAttackLayer(state: FabMatchState): void {
+  if (state.combat?.open) {
+    state.combat.step = "layer";
+    state.combat.defenseDeclarationPending = false;
+    return;
+  }
+  for (const player of Object.values(state.players)) {
+    const history = player.history.combatChain;
+    history.combatNumber = (history.combatNumber ?? 0) + 1;
+    history.lastAttackDidHit = false;
+  }
+  state.combat = {
+    open: true,
+    step: "layer",
+    activeLink: null,
+    defenseDeclarationPending: false,
+    chainLinkNumber: 0,
+    closedLinks: [],
+  };
+}
+
 export function internMoveLki(
   state: FabMatchState,
   before: FabObjectSnapshot,

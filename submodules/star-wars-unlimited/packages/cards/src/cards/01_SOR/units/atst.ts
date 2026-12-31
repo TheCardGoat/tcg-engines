@@ -57,6 +57,14 @@ export const swuAtst = {
       rarity: "common",
       imageUrl: "https://cdn.starwarsunlimited.com//0132493en_AT_ST_HYP_Foil_35de11c5e7.png",
     },
+    {
+      id: "7143211209",
+      artId: "swu-db:7143211209",
+      setCode: "SOR",
+      collectorNumber: "493",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/SOR/493.png",
+    },
   ],
   abilities: [
     {

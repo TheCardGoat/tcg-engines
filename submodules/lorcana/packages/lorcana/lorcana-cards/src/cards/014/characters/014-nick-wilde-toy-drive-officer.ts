@@ -1,5 +1,6 @@
 import type { CharacterCard } from "@tcg/lorcana-types";
 import { nickWildeToyDriveOfficerI18n } from "./014-nick-wilde-toy-drive-officer.i18n";
+
 import { support } from "../../../helpers/abilities/support";
 
 export const nickWildeToyDriveOfficer: CharacterCard = {
@@ -30,12 +31,16 @@ export const nickWildeToyDriveOfficer: CharacterCard = {
   willpower: 4,
   lore: 1,
   inkable: false,
+  externalIds: {
+    lorcast: "crd_0050687e0cc045c3b51985a3a54cb945",
+    tcgPlayer: "722364",
+  },
   text: [
     {
       title: "Support",
     },
     {
-      title: "Community Outreach",
+      title: "COMMUNITY OUTREACH",
       description:
         "At the end of your turn, if you played 2 or more characters this turn, draw a card.",
     },

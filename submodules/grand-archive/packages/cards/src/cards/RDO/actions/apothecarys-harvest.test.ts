@@ -7,6 +7,17 @@ import { fraysia } from "../../ALC/tokens/fraysia.ts";
 import { razorvine } from "../../ALC/tokens/razorvine.ts";
 import { springleaf } from "../../ALC/tokens/springleaf.ts";
 import { proveSummonAction } from "../../../testing/summon-action.ts";
+import { proveChampionBonusFastActivation } from "../../../testing/champion-bonus-fast-activation.ts";
+
+/** @covers kJoyEo9Ls1-a2 */
+describe("Apothecary's Harvest Arisanna Bonus timing", () => {
+  proveChampionBonusFastActivation({
+    card: apothecarysHarvest,
+    name: "Arisanna",
+    reserveCost: 3,
+    definitions: [blightroot, manaroot, silvershine, fraysia, razorvine, springleaf],
+  });
+});
 /** @covers kJoyEo9Ls1-a3 */
 describe("apothecarysHarvest", () => {
   proveSummonAction({

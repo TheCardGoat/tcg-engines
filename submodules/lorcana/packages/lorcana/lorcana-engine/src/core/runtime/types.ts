@@ -283,6 +283,7 @@ export type TimeControlConfig =
 // =============================================================================
 
 export type CtxRandom = {
+  /** Server-only. Every draw is derived from this, so it must never reach a viewer. */
   seed: string;
   state: unknown; // server-private in filtered views
   draws: number;
@@ -597,10 +598,13 @@ export type FilteredZoneRuntimeState = {
   };
 };
 
+/**
+ * Each draw is `seedrandom(`${seed}:${draws}`)`. A viewer holding the seed and
+ * the draw count could compute every later shuffle, so views carry only the
+ * count. `seed` and `state` are server-only.
+ */
 export type FilteredCtxRandom = {
-  seed: string;
   draws: number;
-  // state is removed (server-only)
 };
 
 // =============================================================================

@@ -11,7 +11,6 @@ const FIXTURE_ART_PLACEHOLDERS: ReadonlySet<string> = new Set([
   "fixture-multi-trigger-hero",
   "fixture-multi-trigger-hit-attack",
   "viz-blood-debt-6",
-  "viz-combo",
   "viz-dagger",
   "viz-earth-pitch",
   "viz-evo",

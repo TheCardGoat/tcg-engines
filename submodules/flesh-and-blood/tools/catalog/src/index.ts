@@ -39,6 +39,7 @@ import type {
   FleshAndBloodCatalogSourceCard,
   PopulatedFleshAndBloodCatalogSource,
 } from "../../../packages/types/src/catalog-defaults.ts";
+import { applyReleaseEligibility, retailRelease } from "./release-eligibility.ts";
 import { withOfficialReleaseNoteCards } from "./official-release-note-cards.ts";
 
 const FabCubePrintingSchema = z
@@ -184,6 +185,19 @@ function optionalNumber(value: string): number | undefined {
   return parsed;
 }
 
+// CR 2.2.2a and 1.12.2a. A variable printed cost has a numeric value
+// even before declaration, with each undefined X contributing zero.
+function printedCost(value: string) {
+  const text = value.trim();
+  if (!text.includes("X")) return { cost: optionalNumber(text) };
+  const expression = /^(X+)(\d*)$/.exec(text);
+  const fixed = Number(expression?.[2]);
+  if (!expression || !Number.isSafeInteger(fixed)) {
+    throw new FleshAndBloodCatalogError(`Unsupported printed cost ${text}`);
+  }
+  return { cost: fixed, costXMultiplier: expression[1]!.length };
+}
+
 function slugify(value: string): string {
   return value
     .normalize("NFKD")
@@ -193,6 +207,16 @@ function slugify(value: string): string {
     .replace(/^-+|-+$/g, "")
     .slice(0, 80);
 }
+
+// These slugs already identify authored modules and saved decks. Keep them
+// when newer source revisions fix diacritics or a spelling in the display name.
+const PUBLISHED_SLUGS = new Map<string, string>([
+  ["TwgRkcgHd9bW9Fb8JjwdF", "riches-of-tr-pal-dhani-yellow"],
+  ["chGgK8FWnBB7dMj8nTRLR", "ol-blue"],
+  ["dzTtNhGMLKzQj8FpPffbB", "ez-sqeez-bookie-syndicate"],
+  ["kQcrWWddhc7qJJrtdpggp", "twelve-petal-k-ya"],
+  ["qLwNCBR9FCfnnPtPjkWNp", "potion-of-d-j-vu-blue"],
+]);
 
 function cardSlug(name: string, color: string | undefined): string {
   let base = slugify(name);
@@ -212,13 +236,28 @@ function cardSlug(name: string, color: string | undefined): string {
   return base;
 }
 
-function normalizeLegality(raw: z.infer<typeof FabCubeCardSchema>): FleshAndBloodLegality {
+const reviewedNovemberSnapshots = new Set([
+  "cd479c9876a97bed142e4963ce7f84e747f3c976", // develop
+  "3568a0c3d694c78b27672e9692923d29e3fb5f7e", // usurp-the-shadow-throne
+  "f30ed316a87721f16cdbf6c4dda539290d362f2d", // outbreak
+]);
+
+function normalizeLegality(
+  raw: z.infer<typeof FabCubeCardSchema>,
+  context: FleshAndBloodImportContext,
+): FleshAndBloodLegality {
+  // Blitz reset on 2026-01-01. These snapshots still carry the pre-reset
+  // bans and retired heroes/weapons. Keep eligibility (including age), new
+  // suspensions and every unreviewed source version visible to the audit.
+  const legacyBlitzFlags =
+    context.fetchedAt.slice(0, 10) >= "2026-01-01" &&
+    reviewedNovemberSnapshots.has(context.sourceVersion);
   return {
     blitz: {
       legal: raw.blitz_legal,
-      banned: raw.blitz_banned,
+      banned: !legacyBlitzFlags && raw.blitz_banned,
       suspended: raw.blitz_suspended,
-      livingLegend: raw.blitz_living_legend,
+      livingLegend: !legacyBlitzFlags && raw.blitz_living_legend,
       restricted: false,
     },
     cc: {
@@ -253,147 +292,71 @@ function normalizeLegality(raw: z.infer<typeof FabCubeCardSchema>): FleshAndBloo
 }
 
 /**
- * Authored format-legality corrections from official LSS B&R announcements.
- * The FAB Cube ingests announcements late, so the catalog states the official
- * legality here and every source refresh re-applies the overlay; an entry is
- * removed once the source snapshot agrees with it. Keyed by exact English
- * card name and applied to every printing variant of the card. Benched
- * Silver Age heroes are recorded as not legal (a bench is a seasonal
- * exclusion, not a ban).
+ * Published format changes can be missing from the metadata feed. Limit
+ * corrections to the affected English name, pitch and source revisions.
+ * See the catalog guide for the notices and independent cross-checks.
  */
 interface CatalogLegalityOverride {
-  /** Official announcement that states the encoded legality. */
   readonly announcement: string;
-  /** ISO date the legality takes effect. */
   readonly effectiveFrom: string;
-  /** Sparse per-format patch over the source legalities. */
+  readonly effectiveUntil?: string;
+  readonly pitches?: readonly string[];
+  readonly sourceVersions?: ReadonlySet<string>;
   readonly patch: {
     readonly [F in keyof FleshAndBloodLegality]?: Partial<FleshAndBloodFormatLegality>;
   };
 }
 
-const FAB_BNR_2026_09_18 =
-  "https://fabtcg.com/articles/scheduled-banned-and-restricted-announcement-17-09-26/";
+// A bench prevents play in Silver Age without adding a card to the ban list.
+const septemberBench = {
+  announcement:
+    "https://fabtcg.com/articles/scheduled-banned-and-restricted-announcement-17-09-26/",
+  effectiveFrom: "2026-09-18",
+  patch: { silverAge: { legal: false, banned: false } },
+};
+const oneSeason = { ...septemberBench, effectiveUntil: "2027-02-05" };
+
+// These three November snapshots include the December changes but missed
+// the intervening October update. Surface any later feed change for review.
+const octoberUpdate = {
+  announcement:
+    "https://fabtcg.com/articles/scheduled-banned-and-restricted-announcement-26-10-26/",
+  effectiveFrom: "2026-10-26",
+  sourceVersions: reviewedNovemberSnapshots,
+};
 
 const CATALOG_LEGALITY_OVERRIDES: Readonly<Record<string, CatalogLegalityOverride>> = {
-  "Brand with Cinderclaw": {
-    announcement: FAB_BNR_2026_09_18,
-    effectiveFrom: "2026-09-18",
+  Briar: oneSeason,
+  Oldhim: oneSeason,
+  Oscilio: oneSeason,
+  // Chane is serving a second bench. Review the return date with set 22.
+  Chane: septemberBench,
+  "Traverse the Universe": { ...octoberUpdate, patch: { cc: { banned: true } } },
+  "Entwine Lightning": { ...octoberUpdate, patch: { cc: { banned: false } } },
+  "Orb-Weaver Spinneret": {
+    ...octoberUpdate,
+    pitches: ["2", "3"],
     patch: { cc: { banned: false } },
   },
-  "Entwine Lightning": {
-    announcement: FAB_BNR_2026_09_18,
-    effectiveFrom: "2026-09-18",
-    patch: { cc: { banned: true } },
-  },
-  Briar: {
-    announcement: FAB_BNR_2026_09_18,
-    effectiveFrom: "2026-09-18",
-    patch: { silverAge: { legal: false } },
-  },
-  Oldhim: {
-    announcement: FAB_BNR_2026_09_18,
-    effectiveFrom: "2026-09-18",
-    patch: { silverAge: { legal: false } },
-  },
-  Oscilio: {
-    announcement: FAB_BNR_2026_09_18,
-    effectiveFrom: "2026-09-18",
-    patch: { silverAge: { legal: false } },
-  },
-  Chane: {
-    announcement: FAB_BNR_2026_09_18,
-    effectiveFrom: "2026-09-18",
-    patch: { silverAge: { legal: false } },
-  },
-  "Ira, Crimson Haze": {
-    announcement: FAB_BNR_2026_09_18,
-    effectiveFrom: "2026-09-18",
-    patch: { silverAge: { banned: false } },
-  },
-  Kano: {
-    announcement: FAB_BNR_2026_09_18,
-    effectiveFrom: "2026-09-18",
-    patch: { silverAge: { banned: false } },
-  },
-  Kayo: {
-    announcement: FAB_BNR_2026_09_18,
-    effectiveFrom: "2026-09-18",
-    patch: { silverAge: { banned: false } },
-  },
-  "Beckoning Haunt": {
-    announcement: FAB_BNR_2026_09_18,
-    effectiveFrom: "2026-09-18",
-    patch: { silverAge: { banned: false } },
-  },
-  "Deathly Delight": {
-    announcement: FAB_BNR_2026_09_18,
-    effectiveFrom: "2026-09-18",
-    patch: { silverAge: { banned: false } },
-  },
-  Flourish: {
-    announcement: FAB_BNR_2026_09_18,
-    effectiveFrom: "2026-09-18",
-    patch: { silverAge: { banned: false } },
-  },
-  "Sirens of Safe Harbor": {
-    announcement: FAB_BNR_2026_09_18,
-    effectiveFrom: "2026-09-18",
-    patch: { silverAge: { banned: false } },
-  },
-  "Vantom Wraith": {
-    announcement: FAB_BNR_2026_09_18,
-    effectiveFrom: "2026-09-18",
-    patch: { silverAge: { banned: false } },
-  },
-  "Absorb in Aether": {
-    announcement: FAB_BNR_2026_09_18,
-    effectiveFrom: "2026-09-18",
-    patch: { silverAge: { banned: true } },
-  },
-  "Beaten Trackers": {
-    announcement: FAB_BNR_2026_09_18,
-    effectiveFrom: "2026-09-18",
-    patch: { silverAge: { banned: true } },
-  },
-  "Emeritus Scolding": {
-    announcement: FAB_BNR_2026_09_18,
-    effectiveFrom: "2026-09-18",
-    patch: { silverAge: { banned: true } },
-  },
-  "Harmonized Kodachi": {
-    announcement: FAB_BNR_2026_09_18,
-    effectiveFrom: "2026-09-18",
-    patch: { silverAge: { banned: true } },
-  },
-  "Lightning Press": {
-    announcement: FAB_BNR_2026_09_18,
-    effectiveFrom: "2026-09-18",
-    patch: { silverAge: { banned: true } },
-  },
-  Pulping: {
-    announcement: FAB_BNR_2026_09_18,
-    effectiveFrom: "2026-09-18",
-    patch: { silverAge: { banned: true } },
-  },
-  "Sigil of Suffering": {
-    announcement: FAB_BNR_2026_09_18,
-    effectiveFrom: "2026-09-18",
-    patch: { silverAge: { banned: true } },
-  },
-  Snapback: {
-    announcement: FAB_BNR_2026_09_18,
-    effectiveFrom: "2026-09-18",
-    patch: { silverAge: { banned: true } },
-  },
+  "Absorb in Aether": { ...octoberUpdate, patch: { silverAge: { banned: false } } },
 };
 
 function applyCatalogLegalityOverride(
   name: string,
+  pitch: string | undefined,
   legalities: FleshAndBloodLegality,
+  context: FleshAndBloodImportContext,
 ): FleshAndBloodLegality {
   const override = CATALOG_LEGALITY_OVERRIDES[name];
-  if (!override) return legalities;
+  const date = context.fetchedAt.slice(0, 10);
+  if (
+    !override ||
+    date < override.effectiveFrom ||
+    (override.effectiveUntil && date >= override.effectiveUntil) ||
+    (override.sourceVersions && !override.sourceVersions.has(context.sourceVersion)) ||
+    (override.pitches && (!pitch || !override.pitches.includes(pitch)))
+  )
+    return legalities;
   const patched = (
     legality: FleshAndBloodFormatLegality,
     patch: Partial<FleshAndBloodFormatLegality> | undefined,
@@ -618,6 +581,8 @@ function normalizeCard(
   raw: z.infer<typeof FabCubeCardSchema>,
   locale: string,
   assetPrintings: FleshAndBloodAssetPrintings,
+  context: FleshAndBloodImportContext,
+  sets: ReadonlyMap<string, FleshAndBloodSetDefinition>,
 ): FleshAndBloodCatalogSourceCard {
   const metadataOverride = CATALOG_CARD_METADATA_OVERRIDES[raw.unique_id];
   const color = raw.color.trim() || undefined;
@@ -639,13 +604,13 @@ function normalizeCard(
 
   return {
     canonicalId: raw.unique_id,
-    slug: cardSlug(raw.name, color),
+    slug: PUBLISHED_SLUGS.get(raw.unique_id) ?? cardSlug(raw.name, color),
     name: raw.name,
     printings,
     externalIds: { fabCube: raw.unique_id },
     ...(color ? { color } : {}),
     ...(pitch ? { pitch } : {}),
-    cost: optionalNumber(raw.cost),
+    ...printedCost(raw.cost),
     power: optionalNumber(raw.power),
     defense: optionalNumber(raw.defense),
     health: optionalNumber(raw.health),
@@ -664,13 +629,18 @@ function normalizeCard(
     ...(functionalTextPlain ? { functionalTextPlain } : {}),
     typeText: metadataOverride?.typeText ?? raw.type_text,
     playedHorizontally: raw.played_horizontally,
-    legalities: applyCatalogLegalityOverride(raw.name, normalizeLegality(raw)),
+    legalities: applyReleaseEligibility(
+      applyCatalogLegalityOverride(raw.name, pitch, normalizeLegality(raw, context), context),
+      printings,
+      sets,
+      context.fetchedAt.slice(0, 10),
+    ),
     ...(raw.cards_referenced_by ? { cardsReferencedBy: raw.cards_referenced_by } : {}),
   };
 }
 
 function normalizeSet(raw: z.infer<typeof FabCubeSetSchema>): FleshAndBloodSetDefinition {
-  const releaseDate = raw.printings
+  const reported = raw.printings
     .map((printing) => printing.initial_release_date)
     .filter(
       (candidate): candidate is string =>
@@ -679,6 +649,7 @@ function normalizeSet(raw: z.infer<typeof FabCubeSetSchema>): FleshAndBloodSetDe
         !Number.isNaN(Date.parse(candidate)),
     )
     .sort()[0];
+  const releaseDate = retailRelease(raw.id, reported);
   return {
     id: raw.id,
     name: raw.name,
@@ -757,9 +728,19 @@ function sortedDifference(left: ReadonlySet<string>, right: ReadonlySet<string>)
   return [...left].filter((value) => !right.has(value)).sort();
 }
 
-function stableCardData(card: FleshAndBloodCatalogSourceCard): unknown {
+// Hydration appends default fields, changing JSON key order. Preserve array
+// order (notably default printing order) but compare records by value.
+function comparableJson(value: unknown): string {
+  return JSON.stringify(value, (_key, item: unknown) =>
+    item !== null && typeof item === "object" && !Array.isArray(item)
+      ? Object.fromEntries(Object.entries(item).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)))
+      : item,
+  );
+}
+
+function stableCardData(card: FleshAndBloodCatalogSourceCard): string {
   const { externalIds: _externalIds, ...stable } = card;
-  return stable;
+  return comparableJson(stable);
 }
 
 function printingMap(catalog: FleshAndBloodCatalog): Map<string, FleshAndBloodPrinting> {
@@ -768,16 +749,22 @@ function printingMap(catalog: FleshAndBloodCatalog): Map<string, FleshAndBloodPr
   );
 }
 
-function stableIdentity(card: FleshAndBloodCatalogCard): unknown {
-  return {
-    canonicalId: card.canonicalId,
-    printings: card.printings.map((printing) => ({
-      id: printing.id,
-      artId: printing.artId,
-      setCode: printing.setCode,
-      collectorNumber: printing.collectorNumber,
-    })),
-  };
+// A reprint must not require --allow-removals. Compare each existing
+// printing by id, so additions and source order never mask a reassignment.
+function preservesPrintings(
+  previous: FleshAndBloodCatalogCard,
+  next: FleshAndBloodCatalogCard,
+): boolean {
+  const byId = new Map(next.printings.map((printing) => [printing.id, printing]));
+  return previous.printings.every((before) => {
+    const after = byId.get(before.id);
+    return (
+      after !== undefined &&
+      before.artId === after.artId &&
+      before.setCode === after.setCode &&
+      before.collectorNumber === after.collectorNumber
+    );
+  });
 }
 
 export function diffFleshAndBloodCatalogs(
@@ -800,8 +787,7 @@ export function diffFleshAndBloodCatalogs(
       const nextCard = nextCards.get(id);
       return (
         nextCard !== undefined &&
-        JSON.stringify(stableCardData(previousCards.get(id)!)) !==
-          JSON.stringify(stableCardData(nextCard))
+        stableCardData(previousCards.get(id)!) !== stableCardData(nextCard)
       );
     })
     .sort();
@@ -822,7 +808,7 @@ export function diffFleshAndBloodCatalogs(
       .filter(
         (id) =>
           nextSetData.has(id) &&
-          JSON.stringify(previousSetData.get(id)) !== JSON.stringify(nextSetData.get(id)),
+          comparableJson(previousSetData.get(id)) !== comparableJson(nextSetData.get(id)),
       )
       .sort(),
     addedPrintingIds: sortedDifference(nextPrintings, previousPrintings),
@@ -831,17 +817,13 @@ export function diffFleshAndBloodCatalogs(
       .filter(
         (id) =>
           nextPrintingData.has(id) &&
-          JSON.stringify(previousPrintingData.get(id)) !== JSON.stringify(nextPrintingData.get(id)),
+          comparableJson(previousPrintingData.get(id)) !== comparableJson(nextPrintingData.get(id)),
       )
       .sort(),
     changedStableIdentityCardIds: [...previousCards.keys()]
       .filter((id) => {
         const nextCard = nextCards.get(id);
-        return (
-          nextCard !== undefined &&
-          JSON.stringify(stableIdentity(previousCards.get(id)!)) !==
-            JSON.stringify(stableIdentity(nextCard))
-        );
+        return nextCard !== undefined && !preservesPrintings(previousCards.get(id)!, nextCard);
       })
       .sort(),
     changedLegalityCardIds: [...previousCards.keys()]
@@ -849,7 +831,7 @@ export function diffFleshAndBloodCatalogs(
         const nextCard = nextCards.get(id);
         return (
           nextCard !== undefined &&
-          JSON.stringify(previousCards.get(id)!.legalities) !== JSON.stringify(nextCard.legalities)
+          comparableJson(previousCards.get(id)!.legalities) !== comparableJson(nextCard.legalities)
         );
       })
       .sort(),
@@ -891,7 +873,7 @@ export function normalizeFabCubeCatalog(
   const locale = canonicalLocale(context.locale);
   const setById = new Map(result.data.sets.map((set) => [set.id, normalizeSet(set)]));
   const cards = withOfficialReleaseNoteCards(result.data.cards).map((card) =>
-    normalizeCard(card, locale, assetPrintings),
+    normalizeCard(card, locale, assetPrintings, context, setById),
   );
 
   // Ensure every referenced set is present; add any missing set stubs using the set code.
@@ -932,7 +914,7 @@ function canonicalLocale(locale: string): string {
   }
 }
 
-function parseSnapshot(value: unknown): FleshAndBloodRawSnapshot {
+export function parseSnapshot(value: unknown): FleshAndBloodRawSnapshot {
   if (value === null || typeof value !== "object" || Array.isArray(value)) {
     throw new FleshAndBloodCatalogError("Raw snapshot must be an object.");
   }
@@ -1372,21 +1354,17 @@ export function extractFleshAndBloodTranslations(
     locale: catalog.provenance.locale,
     provenance: catalog.provenance,
     catalogSha256: catalog.provenance.sha256,
-    sets: catalog.sets.map(
-      (set): FleshAndBloodSetTranslation => ({
-        setId: set.id,
-        name: set.name,
-      }),
-    ),
-    cards: catalog.cards.map(
-      (card): FleshAndBloodCardTranslation => ({
-        canonicalId: card.canonicalId,
-        name: card.name,
-        ...(card.functionalTextHtml ? { functionalTextHtml: card.functionalTextHtml } : {}),
-        ...(card.functionalTextPlain ? { functionalTextPlain: card.functionalTextPlain } : {}),
-        ...(card.typeText ? { typeText: card.typeText } : {}),
-      }),
-    ),
+    sets: catalog.sets.map((set): FleshAndBloodSetTranslation => ({
+      setId: set.id,
+      name: set.name,
+    })),
+    cards: catalog.cards.map((card): FleshAndBloodCardTranslation => ({
+      canonicalId: card.canonicalId,
+      name: card.name,
+      ...(card.functionalTextHtml ? { functionalTextHtml: card.functionalTextHtml } : {}),
+      ...(card.functionalTextPlain ? { functionalTextPlain: card.functionalTextPlain } : {}),
+      ...(card.typeText ? { typeText: card.typeText } : {}),
+    })),
   };
   verifyFleshAndBloodTranslationCatalog(translations, catalog);
   return translations;

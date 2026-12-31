@@ -35,7 +35,7 @@ export const theWhiteRoseJewelOfTheGarden: CharacterCard = {
   },
   text: [
     {
-      title: "THE BEAUTY OF THE WORLD",
+      title: "A WEALTH OF HAPPINESS",
       description: "When you play this character, gain 1 lore.",
     },
   ],
@@ -47,8 +47,8 @@ export const theWhiteRoseJewelOfTheGarden: CharacterCard = {
         type: "gain-lore",
       },
       id: "1v8-1",
-      name: "THE BEAUTY OF THE WORLD",
-      text: "THE BEAUTY OF THE WORLD When you play this character, gain 1 lore.",
+      name: "A WEALTH OF HAPPINESS",
+      text: "A WEALTH OF HAPPINESS When you play this character, gain 1 lore.",
       trigger: {
         event: "play",
         on: "SELF",

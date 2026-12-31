@@ -58,16 +58,16 @@ export const hundredAcreWoodHunnyCampsiteEpicI18n: Record<Languages, I18nPropert
     ],
   },
   es: {
-    name: "Hundred Acre Wood",
-    version: "Hunny Campsite",
+    name: "Bosque de cien acres",
+    version: "Camping miel",
     text: [
       {
-        title: "Home Away from Home",
-        description: "Characters get +1 {W} while here.",
+        title: "Hogar lejos del hogar",
+        description: "Los personajes obtienen +1 {W} mientras están aquí.",
       },
       {
-        title: "Hunny Quest",
-        description: "Hunny characters get +1 {L} while here.",
+        title: "Búsqueda de miel",
+        description: "Los personajes cariñosos obtienen +1 {L} mientras estén aquí.",
       },
     ],
   },

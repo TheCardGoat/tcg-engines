@@ -38,7 +38,7 @@ export const angelSirenSingerD23: CharacterCard = {
   },
   text: [
     {
-      title: "Underdog",
+      title: "UNDERDOG",
       description:
         "If this is your first turn and you're not the first player, you pay 1 {I} less to play this character.",
     },

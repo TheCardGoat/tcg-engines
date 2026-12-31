@@ -28,6 +28,15 @@ function stringifyLogTemplateValue(value: LorcanaLogTemplateValue): string {
   return String(value);
 }
 
+/** Saved move logs can include keys from a different engine release. */
+export function findLorcanaLogTemplate(
+  key: string,
+  locale: LorcanaLogLocale = "en",
+): string | undefined {
+  const translations: Readonly<Record<string, string>> = LORCANA_LOG_TRANSLATIONS_BY_LOCALE[locale];
+  return Object.hasOwn(translations, key) ? translations[key] : undefined;
+}
+
 export function getLorcanaLogTemplate(
   key: LorcanaLogMessageKey,
   locale: LorcanaLogLocale = "en",

@@ -5,7 +5,7 @@ import { createLorcanaLogProjection } from "../../../types";
 import type { CardPlayedPayload } from "../../../types/index";
 import type { PlayCardExecutionContext } from "./types";
 import { hasTemporaryPlayerRestriction } from "../../effects/temporary-effects";
-import { emitTriggeredLorcanaEvent } from "../../effects/triggered-abilities";
+import { emitTriggeredLorcanaEvent, queueTriggeredEvent } from "../../effects/triggered-abilities";
 import { recordCardPutIntoInkwellThisTurn } from "../../state/turn-metrics";
 import { cardHasName, hasBodyguard, hasMayEnterPlayExertedOption } from "../../../card-utils";
 
@@ -462,14 +462,34 @@ function moveDestinationCards(
         });
       }
       break;
-    case "discard":
+    case "discard": {
+      const fromDeck = new Set(
+        cardsForDestination.filter((cardId) => {
+          const zone = ctx.framework.zones.getCardZone(cardId);
+          return zone === "deck" || zone?.startsWith("deck:");
+        }),
+      );
+      // These moves satisfy "put into discard from your deck" just like mill.
+      // Keep one batch so "1 or more" watchers trigger once for the group.
+      const triggerBatchKey = `scry:${[...fromDeck].join("|")}`;
       for (const cardId of cardsForDestination) {
         ctx.framework.zones.moveCard(cardId, {
           playerId: zonePlayerId,
           zone: "discard",
         });
+        if (fromDeck.has(cardId)) {
+          queueTriggeredEvent(ctx, {
+            event: "discard",
+            playerId: zonePlayerId as PlayerId,
+            subjectCardId: cardId,
+            triggerSourceCardId: cardId,
+            fromZone: "deck",
+            eventSnapshot: { triggerBatchKey, triggerAmount: fromDeck.size },
+          });
+        }
       }
       break;
+    }
     case "inkwell":
       for (const cardId of cardsForDestination) {
         const sourceZoneKey = ctx.framework.zones.getCardZone(cardId);

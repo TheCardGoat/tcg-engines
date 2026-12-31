@@ -61,6 +61,7 @@ export const GRAND_ARCHIVE_EVENT_LOG_POLICIES = {
   "combat-retaliators-ordered": "omit",
   "combat-defender-redirected": "omit",
   "combat-ended": "log",
+  "combat-cleanup-started": "omit",
   "phase-end-requested": "omit",
   "turn-end-requested": "omit",
   "termination-cleared": "omit",
@@ -94,6 +95,8 @@ export const GRAND_ARCHIVE_EVENT_LOG_POLICIES = {
   "stack-item-after-resolution-scheduled": "omit",
   "deferred-stack-item-promoted": "omit",
   "stack-item-retargeted": "omit",
+  "object-link-changed": "omit",
+  "object-link-ended": "omit",
   "stack-item-targets-invalidated": "omit",
   "stack-item-fizzled": "log",
   "stack-item-negated": "log",
@@ -103,6 +106,7 @@ export const GRAND_ARCHIVE_EVENT_LOG_POLICIES = {
   "opportunity-opened": "omit",
   "opportunity-passed": "log",
   "opportunity-closed": "omit",
+  "pregame-decks-shuffled": "omit",
   "pregame-player-advanced": "omit",
   "pregame-starting-cards-entered": "omit",
   "pregame-completed": "omit",
@@ -112,6 +116,7 @@ export const GRAND_ARCHIVE_EVENT_LOG_POLICIES = {
   "phase-skip-added": "log",
   "phase-skip-consumed": "log",
   "materialization-choice-consumed": "omit",
+  "extra-turn-granted": "log",
   "turn-started": "log",
   "turn-cleanup-pending-changed": "omit",
   "attack-declaration-attempted": "omit",
@@ -465,6 +470,8 @@ function projectEvent(
           action: event.type === "phase-skip-added" ? "added" : "consumed",
         }),
       ];
+    case "extra-turn-granted":
+      return [message(event, "grand-archive.turn.granted", { playerId: event.playerId })];
     case "turn-started":
       return [
         message(event, "grand-archive.turn.started", {
@@ -490,7 +497,10 @@ function projectEvent(
         ? [
             message(event, "grand-archive.decision.private", {
               playerId: event.decision.playerId,
-              label: event.decision.kind,
+              label:
+                event.decision.kind === "share-reserve"
+                  ? `reserve payment for ${event.decision.cardName} (${event.decision.remaining} remaining)`
+                  : event.decision.kind,
             }),
           ]
         : [

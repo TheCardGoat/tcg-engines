@@ -720,7 +720,8 @@ function getScryLookedAtCardIds(args: {
     playerId: analysisPlayerId,
   }) as CardInstanceId[];
 
-  return deckCards.slice(0, amount);
+  // Zone arrays run from bottom to top, matching native scry validation.
+  return deckCards.slice(Math.max(0, deckCards.length - amount));
 }
 
 function buildScryDestinations(args: {
@@ -821,7 +822,7 @@ function getCandidateKey(candidate: AutomatedActionCandidate): string {
     case "resolveBag":
       return `resolveBag:${candidate.bagId}:${candidate.choiceIndex ?? ""}:${candidate.namedCard ?? ""}:${candidate.resolveOptional ?? ""}:${candidate.targets?.join(",") ?? ""}:${candidate.destinations?.map((destination) => `${destination.zone}:${destination.cards.join(",")}`).join("|") ?? ""}`;
     case "resolveEffect":
-      return `resolveEffect:${candidate.effectId}:${candidate.choiceIndex ?? ""}:${candidate.namedCard ?? ""}:${candidate.resolveOptional ?? ""}:${candidate.targets?.join(",") ?? ""}:${candidate.destinations?.map((destination) => `${destination.zone}:${destination.cards.join(",")}`).join("|") ?? ""}`;
+      return `resolveEffect:${candidate.effectId}:${candidate.enterPlayExerted ?? ""}:${candidate.choiceIndex ?? ""}:${candidate.namedCard ?? ""}:${candidate.resolveOptional ?? ""}:${candidate.targets?.join(",") ?? ""}:${candidate.destinations?.map((destination) => `${destination.zone}:${destination.cards.join(",")}`).join("|") ?? ""}`;
     case "putCardIntoInkwell":
       return `putCardIntoInkwell:${candidate.cardId}`;
     case "playCard":
@@ -2040,6 +2041,51 @@ function enumerateResolveEffectCandidates(args: {
   }
 
   for (const pendingEffect of pendingEffects) {
+    // Granted plays use the rendered payment context, not the revealed-card
+    // effect's original target analysis. Only this actor's choices reach here.
+    if (
+      pendingEffect.resolutionInput.playCardPayments ||
+      pendingEffect.resolutionInput.playCardPaymentPlan
+    ) {
+      const context = pendingEffect.selectionContext;
+      if (context?.kind === "choice-selection") {
+        for (const option of context.options.filter((option) => option.legal)) {
+          addValidatedCandidate(adapter, diagnostics, actorId, candidates, {
+            family: "resolveEffect",
+            effectId: pendingEffect.id,
+            choiceIndex: option.index,
+          });
+        }
+      } else if (context?.kind === "target-selection") {
+        const { combinations, overflow } = enumerateBoundedCombinations(
+          context.cardCandidateIds,
+          context.minSelections,
+          context.maxSelections,
+          searchCaps.targetCombinationsPerFamily,
+        );
+        if (overflow)
+          diagnostics.push({
+            kind: "overflow-skip",
+            family: "resolveEffect",
+            reason: "Payment target combinations exceeded the automation search cap",
+            cap: searchCaps.targetCombinationsPerFamily,
+            actual: searchCaps.targetCombinationsPerFamily + 1,
+            sourceCardId: pendingEffect.sourceCardId,
+          });
+        for (const targets of combinations) {
+          const entryModes = context.paymentField === "entryMode" ? [false, true] : [undefined];
+          for (const enterPlayExerted of entryModes) {
+            addValidatedCandidate(adapter, diagnostics, actorId, candidates, {
+              family: "resolveEffect",
+              effectId: pendingEffect.id,
+              targets,
+              ...(enterPlayExerted !== undefined ? { enterPlayExerted } : {}),
+            });
+          }
+        }
+      }
+      continue;
+    }
     const extracted = extractPendingEntry(pendingEffect);
     const variants = buildResolutionVariants({
       adapter,

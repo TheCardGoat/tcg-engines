@@ -31,6 +31,7 @@ export const roxanneConcertLover: CharacterCard = {
   inkable: true,
   externalIds: {
     lorcast: "crd_988048279b02486fafbe4902e68ece1b",
+    tcgPlayer: "722474",
   },
   text: [
     {

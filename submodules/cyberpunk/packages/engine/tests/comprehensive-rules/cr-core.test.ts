@@ -89,17 +89,18 @@ describe("CR real-card: overview, costs, card types, areas", () => {
       "5.8.1.2",
       "5.8.1.3",
       "5.8.2",
-      "5.8.2.1",
-      "5.8.2.3",
+      "5.8.2.2",
+      "11.12.1.1",
+      "11.12.2",
       "5.8.3",
-      "5.8.4",
+      "5.8.2.3",
       "8.11",
       "8.11.1",
       "8.11.2",
-      "11.9",
-      "11.9.1",
-      "11.9.1.1",
-      "11.9.2",
+      "11.12",
+      "11.12.1",
+      "11.12.1.1",
+      "11.12.2",
     );
     const engine = CyberpunkTestEngine.createWithFixture({
       hand: [welcomeToNightCityRetailFloorIt, welcomeToNightCityRetailRebootOptics],
@@ -164,15 +165,15 @@ describe("CR real-card: overview, costs, card types, areas", () => {
       "8.10",
       "8.12",
       "8.12.1",
-      "11.10",
-      "11.10.1",
-      "11.11",
-      "11.11.1",
-      "11.11.1.1",
-      "11.11.1.2",
-      "11.11.1.3",
-      "11.11.2",
-      "11.11.2.1",
+      "11.13",
+      "11.13.1",
+      "11.14",
+      "11.14.1",
+      "11.14.1.1",
+      "11.14.1.2",
+      "11.14.1.3",
+      "11.14.2",
+      "11.14.2.1",
     );
     const engine = CyberpunkTestEngine.createWithFixture({
       legendArea: [
@@ -198,7 +199,7 @@ describe("CR real-card: overview, costs, card types, areas", () => {
   });
 
   it("does not charge the retired beta 2 €$ Call a Legend cost", () => {
-    cover("8.12", "11.11.1");
+    cover("8.12", "11.14.1");
     const engine = CyberpunkTestEngine.createWithFixture({
       legendArea: [{ card: welcomeToNightCityRetailVStreetkid, faceDown: true }],
       eddies: 2,
@@ -209,7 +210,7 @@ describe("CR real-card: overview, costs, card types, areas", () => {
   });
 
   it("pays 1 €$ with a ready face-down Legend", () => {
-    cover("3.5", "3.6", "3.7", "5.7.2", "5.7.2.1", "11.8", "11.8.1", "11.16", "11.16.1");
+    cover("3.5", "3.6", "3.7", "5.7.2", "5.7.2.1", "11.11", "11.11.1", "11.20", "11.20.1");
     const engine = CyberpunkTestEngine.createWithFixture({
       legendArea: [{ card: welcomeToNightCityRetailVStreetkid, faceDown: true }],
       eddies: 0,
@@ -273,9 +274,9 @@ describe("CR real-card: overview, costs, card types, areas", () => {
       "11.3.1.1",
       "11.3.1.2",
       "11.3.2",
-      "11.4",
-      "11.4.1",
-      "11.4.2",
+      "11.7",
+      "11.7.1",
+      "11.7.2",
     );
     const engine = CyberpunkTestEngine.createWithFixture(
       { hand: [welcomeToNightCityRetailSwordwiseHuscle], eddies: 3 },
@@ -298,7 +299,7 @@ describe("CR real-card: overview, costs, card types, areas", () => {
   });
 
   it("lets an ADRENALINE Unit attack the turn it is played", () => {
-    cover("11.23", "11.23.1", "11.23.2");
+    cover("11.27", "11.27.1", "11.27.2");
     const engine = CyberpunkTestEngine.createWithFixture(
       { hand: [welcomeToNightCityRetailRidingNomad], eddies: 5 },
       {
@@ -333,9 +334,9 @@ describe("CR real-card: overview, costs, card types, areas", () => {
       "10.1",
       "10.2",
       "10.4.1",
-      "11.20",
-      "11.20.1",
-      "11.20.2",
+      "11.24",
+      "11.24.1",
+      "11.24.2",
     );
     const engine = CyberpunkTestEngine.createWithFixture(
       { hand: [welcomeToNightCityRetailCorporateSurveillance], eddies: 2 },
@@ -371,11 +372,11 @@ describe("CR real-card: overview, costs, card types, areas", () => {
       "4.10.1",
       "4.10.2",
       "4.10.3",
-      "11.6",
-      "11.6.1",
-      "11.6.2",
-      "11.6.4",
-      "11.6.5",
+      "11.9",
+      "11.9.1",
+      "11.9.2",
+      "11.9.4",
+      "11.9.5",
     );
     const engine = CyberpunkTestEngine.createWithFixture({
       hand: [welcomeToNightCityRetailMantisBlades],
@@ -406,8 +407,8 @@ describe("CR real-card: overview, costs, card types, areas", () => {
       "4.5",
       "4.5.1",
       "5.7.5",
-      "11.25",
-      "11.25.1",
+      "11.29",
+      "11.29.1",
       "5.13",
       "5.13.2",
       "5.13.2.2",
@@ -513,7 +514,7 @@ describe("CR real-card: overview, costs, card types, areas", () => {
   });
 
   it("resolves optional CALL 'you may' by declining", () => {
-    cover("2.1", "2.1.1", "2.7", "2.8", "11.18", "11.18.1", "11.18.2", "11.11.1.4");
+    cover("2.1", "2.1.1", "2.7", "2.8", "11.22", "11.22.1", "11.22.2", "11.14.1.4");
     const engine = CyberpunkTestEngine.createWithFixture({
       field: [
         {

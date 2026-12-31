@@ -10,6 +10,7 @@ import {
   splitCardTextToEntries,
   normalizeCardTextEntries,
   cardTextEntriesToCardText,
+  cardTextToPlainString,
 } from "./utils/structured-card-text";
 import type {
   CanonicalCard,
@@ -53,19 +54,20 @@ export function buildEnglishI18nProperties(
     };
   }
 
-  // Prefer keyword-aware parsing, but compare with existing EN text
-  // to avoid regressions from splitCardText quirks (e.g. "READ A BOOK")
   const parsed = splitKeywordAwareCardText(card.rulesText, "en");
   const existing = card.i18n?.en?.text;
-
-  // If existing structured text has same or more entries, preserve it.
-  // The existing text may have been manually corrected or produced by a
-  // previous parser run that handled edge cases differently.
+  // Keep manually edited text. A stale title boundary alone must not survive
+  // a fixed parser, even when it split one title into several entries.
   let text = parsed;
-  if (existing && typeof existing !== "string" && typeof parsed !== "string") {
-    if (existing.length >= parsed.length && !hasMoreEmptySymbols(existing, parsed)) {
-      text = existing;
-    }
+  if (
+    existing &&
+    typeof existing !== "string" &&
+    typeof parsed !== "string" &&
+    existing.length >= parsed.length &&
+    !hasMoreEmptySymbols(existing, parsed) &&
+    cardTextToPlainString(existing) !== cardTextToPlainString(parsed)
+  ) {
+    text = existing;
   }
 
   return {
@@ -176,13 +178,6 @@ function countTrailingKeywordEntries(entries: CardTextEntry[]): number {
 /**
  * Flatten CardText to a plain string for re-parsing.
  */
-function cardTextToPlainString(text: CardText): string {
-  if (typeof text === "string") return text;
-  return text
-    .map((entry) => (entry.description ? `${entry.title} ${entry.description}` : entry.title))
-    .join(" ");
-}
-
 /**
  * Build localized i18n properties using the EN text structure as a template.
  *

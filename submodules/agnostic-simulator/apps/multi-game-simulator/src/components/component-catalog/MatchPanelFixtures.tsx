@@ -23,16 +23,6 @@ import {
 import { LiveFixtureFrame as Frame } from "./LiveFixtureFrame";
 import classes from "./LiveFixtures.module.css";
 
-export const matchPanelComponents = [
-  "AiControlPanel",
-  "ChatPanel",
-  "ConnectionPanel",
-  "DropClaimControl",
-  "EventLogPanel",
-  "MatchHistoryPanel",
-  "PostGameModal",
-  "TabletopStatementsPanel",
-] as const;
 const timestamp = "2026-10-03T12:00:00Z";
 const initialMessages: ChatMessage[] = [
   {

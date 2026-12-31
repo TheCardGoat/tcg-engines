@@ -1,6 +1,6 @@
 # Section 10: Casual Game Variants
 
-**Comprehensive Rules Version 2.0.1** - Rule References 10.1-10.2
+**[Comprehensive Rules 2.3.0](https://files.disneylorcana.com/CRUpdate_EN_Oct-2026.pdf) index** - Rule References 10.1-10.2
 
 ## Overview
 

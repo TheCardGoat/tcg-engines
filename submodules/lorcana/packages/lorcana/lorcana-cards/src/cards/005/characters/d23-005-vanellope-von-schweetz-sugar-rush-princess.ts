@@ -40,7 +40,7 @@ export const vanellopeVonSchweetzSugarRushPrincessD23: CharacterCard = {
       title: "Shift 2",
     },
     {
-      title: "I Hereby Decree",
+      title: "I HEREBY DECREE",
       description:
         "Whenever you play another Princess character, all opposing characters get -1 {S} until the start of your next turn.",
     },

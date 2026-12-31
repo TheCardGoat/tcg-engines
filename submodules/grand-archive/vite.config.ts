@@ -3,7 +3,12 @@ import { defineConfig } from "vite-plus";
 
 export default defineConfig({
   // Keep generation formatting within this independently installed workspace.
-  fmt: {},
+  fmt: {
+    ignorePatterns: [
+      "generated/tcg-knowledge-cards.json",
+      "packages/cards/scripts/card-coverage/coverage.json",
+    ],
+  },
   resolve: {
     alias: {
       "@tcg/grand-archive-types": fileURLToPath(

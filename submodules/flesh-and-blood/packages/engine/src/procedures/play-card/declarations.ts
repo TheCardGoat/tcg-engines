@@ -1,9 +1,18 @@
-import { createFabLoopGuard, isUpToCount, type FabModalAbility } from "@tcg/flesh-and-blood-types";
-import { resolveModalChooseSelection } from "../../abilities.ts";
+import {
+  createFabLoopGuard,
+  isUpToCount,
+  type FabModalAbility,
+  type FabResolutionAbility,
+} from "@tcg/flesh-and-blood-types";
+import { describedResolutionEffects, resolveModalChooseSelection } from "../../abilities.ts";
 import { declaredObjectTargetBounds } from "../../kernel/declared-target-bounds.ts";
 import type { FabMatchState } from "../../state.ts";
 import type { FabProcessId } from "../../rules/events.ts";
-import type { FabDecisionAnswer, FabDecisionContinuation } from "../../rules/process.ts";
+import type {
+  FabDecisionAnswer,
+  FabDecisionContinuation,
+  FabPlayCardProcedure,
+} from "../../rules/process.ts";
 import { type FabEventTransactionOptions } from "../../kernel/process-runner/index.ts";
 import {
   collectDeclaredTargets,
@@ -16,7 +25,7 @@ import { advanced, failure, reversePlay } from "./types.ts";
 import type { FabTargetRef } from "../../rules/targets.ts";
 
 import { advancePlayAssetPayment } from "./payment.ts";
-import { paymentCandidates } from "./helpers.ts";
+import { playPaymentQuote } from "./helpers.ts";
 import {
   createFabEntityTargetDecision,
   createFabExactEntityTargetDecision,
@@ -40,7 +49,7 @@ import {
   declaredMoveToDeckPlayCost,
   declaredNamedDiscardPlayCost,
   declaredOptionalBanishHandPlayCost,
-  declaredRequiredBanishHandPlayCost,
+  declaredChosenBanishPlayCost,
   declaredRemoveCountersPlayCost,
   declaredSoulBanishPlayCost,
   declaredTapPlayCost,
@@ -74,14 +83,58 @@ import {
   soulBanishPlayCostMax,
   starPlayCostDeclared,
   tapPlayCostCount,
-  usesPrintedXResourceCost,
   destroyPlayCostCandidates,
+  eachHeroDestroyPools,
   variableTapCostCandidates,
   zonePlayCostCandidates,
 } from "./effect-costs.ts";
 
 const PAY_OPTION_ID = "pay";
 const DECLINE_OPTION_ID = "decline";
+
+/** The prompt and answer validator must agree after a save or a failed answer. */
+function printedXMaximum(
+  state: FabMatchState,
+  procedure: FabPlayCardProcedure,
+  multiplier: number,
+): number {
+  const { actorId, object, costBindings } = procedure;
+  const base = procedure.variableCostBase ?? procedure.resourceCost;
+  if (
+    base === "free" ||
+    playCostSpecs(object).some(
+      (spec) =>
+        spec.role === "alternative-cost" &&
+        isPlayCostDeclared(costBindings, spec.abilityId) === true,
+    )
+  )
+    return 0;
+  const player = state.players[actorId]!;
+  const resources =
+    player.chiPoints +
+    player.resourcePoints +
+    playPaymentQuote(state, actorId, object.instanceId, procedure.pitchedInstanceIds).total;
+  let max = Math.max(0, Math.floor((resources - base) / multiplier));
+  const destroy = declaredDestroyPlayCost(object, costBindings);
+  if (destroy && destroyPlayCostCount(destroy.cost) === "x")
+    max = Math.min(max, destroyPlayCostCandidates(state, actorId, destroy).length);
+  const tap = declaredTapPlayCost(object, costBindings);
+  if (tap && tapPlayCostCount(tap.cost) === "x")
+    max = Math.min(max, variableTapCostCandidates(state, actorId, playCostFilter(tap.cost)).length);
+  const banish = declaredChosenBanishPlayCost(object, costBindings);
+  if (banish?.count === "x")
+    max = Math.min(
+      max,
+      zonePlayCostCandidates(
+        state,
+        actorId,
+        object.instanceId,
+        banish.from,
+        playCostFilter(banish.cost),
+      ).length,
+    );
+  return max;
+}
 
 export function resumeFabPlayX(
   state: FabMatchState,
@@ -121,15 +174,9 @@ export function resumeFabPlayX(
     };
     return advanceFabPlayDeclarations(state, options);
   }
-  if (usesPrintedXResourceCost(procedure.object) && procedure.chosenX === null) {
-    const player = state.players[procedure.actorId]!;
-    const available =
-      player.chiPoints +
-      player.resourcePoints +
-      paymentCandidates(state, procedure.actorId, procedure.object.instanceId, []).reduce(
-        (total, candidate) => total + candidate.value,
-        0,
-      );
+  const multiplier = procedure.object.base.costXMultiplier;
+  if (multiplier && procedure.chosenX === null) {
+    const available = printedXMaximum(state, procedure, multiplier);
     if (!Number.isInteger(answer.value) || answer.value < 0 || answer.value > available)
       return failure(
         state,
@@ -137,23 +184,27 @@ export function resumeFabPlayX(
         "invalid_play_x",
       );
     const destroyCost = declaredDestroyPlayCost(procedure.object, procedure.costBindings);
-    const tapCost = declaredTapPlayCost(procedure.object, procedure.costBindings);
+    // CR 5.1.2a. The first journal group is the tentative announcement.
+    // Carry X into it before any payment preview can latch a "next card"
+    // effect at the undeclared value of zero. A reversed play drops the group.
+    const group = procedure.eventGroups[0];
+    const announcement = group?.events[0];
     if (
-      (destroyCost &&
-        destroyPlayCostCount(destroyCost.cost) === "x" &&
-        answer.value > destroyPlayCostCandidates(state, procedure.actorId, destroyCost).length) ||
-      (tapCost &&
-        tapPlayCostCount(tapCost.cost) === "x" &&
-        answer.value >
-          variableTapCostCandidates(state, procedure.actorId, playCostFilter(tapCost.cost)).length)
+      !group ||
+      announcement?.name !== "announce-card" ||
+      announcement.data.object.instanceId !== procedure.object.instanceId
     )
-      return failure(
-        state,
-        "The chosen X exceeds the available additional-cost objects.",
-        "invalid_play_x",
-      );
+      return failure(state, "The card announcement is missing.", "stale_play_process");
+    procedure.eventGroups[0] = {
+      ...group,
+      events: [
+        { ...announcement, bindings: { ...announcement.bindings, x: answer.value } },
+        ...group.events.slice(1),
+      ],
+    };
     procedure.chosenX = answer.value;
-    procedure.resourceCost = answer.value;
+    const base = procedure.variableCostBase ?? procedure.resourceCost;
+    procedure.resourceCost = base === "free" ? 0 : Math.max(0, base + multiplier * answer.value);
     procedure.costBindings = {
       ...procedure.costBindings,
       x: answer.value,
@@ -250,10 +301,28 @@ export function resumeFabPlayCostTarget(
     };
     return advanceFabPlayDeclarations(state, options);
   }
+  const destroy = declaredDestroyPlayCost(procedure.object, procedure.costBindings);
+  const pools = destroy && eachHeroDestroyPools(state, procedure.actorId, destroy.cost);
+  if (pools) {
+    const next = pools[procedure.effectCostTargetIds.length];
+    if (
+      !next ||
+      answer.instanceIds.length !== 1 ||
+      !next.candidates.some((entry) => entry.instanceId === answer.instanceIds[0])
+    ) {
+      return failure(
+        state,
+        "Choose one eligible permanent you control.",
+        "invalid_play_cost_targets",
+      );
+    }
+    procedure.effectCostTargetIds.push(...answer.instanceIds);
+    return advanceFabPlayDeclarations(state, options);
+  }
   if (
     procedure.effectCostTargetIds.length > 0 &&
     !declaredSoulBanishPlayCost(procedure.object, procedure.costBindings) &&
-    !declaredRequiredBanishHandPlayCost(procedure.object, procedure.costBindings) &&
+    !declaredChosenBanishPlayCost(procedure.object, procedure.costBindings) &&
     !declaredAnyNumberBanishHandPlayCost(procedure.object, procedure.costBindings) &&
     !declaredRemoveCountersPlayCost(procedure.object, procedure.costBindings)
   )
@@ -269,7 +338,6 @@ export function resumeFabPlayCostTarget(
       "The cost declaration must contain distinct objects.",
       "invalid_play_cost_targets",
     );
-  const destroy = declaredDestroyPlayCost(procedure.object, procedure.costBindings);
   const tapCost = declaredTapPlayCost(procedure.object, procedure.costBindings);
   const move = declaredMoveToDeckPlayCost(procedure.object, procedure.costBindings);
   const discard = declaredNamedDiscardPlayCost(procedure.object, procedure.costBindings);
@@ -282,10 +350,7 @@ export function resumeFabPlayCostTarget(
     procedure.object,
     procedure.costBindings,
   );
-  const requiredHandBanish = declaredRequiredBanishHandPlayCost(
-    procedure.object,
-    procedure.costBindings,
-  );
+  const chosenBanish = declaredChosenBanishPlayCost(procedure.object, procedure.costBindings);
   const removeCounters = declaredRemoveCountersPlayCost(procedure.object, procedure.costBindings);
   const mixed = declaredMixedAlternativePlayCost(procedure.object, procedure.costBindings);
   if (move) {
@@ -364,12 +429,22 @@ export function resumeFabPlayCostTarget(
         "The optional hand-banish additional cost requires exactly one card.",
         "invalid_play_cost_targets",
       );
-  } else if (requiredHandBanish) {
-    const bounds = handBanishPlayCostBounds(requiredHandBanish.cost, requiredHandBanish.optional);
-    if (!bounds || bounds.max === null || answer.instanceIds.length !== bounds.min)
+  } else if (chosenBanish) {
+    const needed = chosenBanish.count === "x" ? procedure.chosenX : chosenBanish.count;
+    const candidates = zonePlayCostCandidates(
+      state,
+      procedure.actorId,
+      procedure.object.instanceId,
+      chosenBanish.from,
+      playCostFilter(chosenBanish.cost),
+    );
+    if (
+      answer.instanceIds.length !== needed ||
+      answer.instanceIds.some((id) => !candidates.some((c) => c.instanceId === id))
+    )
       return failure(
         state,
-        "The hand-banish additional cost requires the printed number of cards.",
+        "Choose the required number of eligible cards to banish.",
         "invalid_play_cost_targets",
       );
   } else if (anyNumberHandBanish) {
@@ -501,7 +576,7 @@ export function advanceFabPlayDeclarations(
   const evaluated = procedure.object;
   const abilities =
     evaluated?.current.abilities.filter(
-      (ability) =>
+      (ability): ability is FabResolutionAbility | FabModalAbility =>
         (ability.kind === "resolution" || ability.kind === "modal") &&
         !("trigger" in ability && ability.trigger),
     ) ?? [];
@@ -555,17 +630,9 @@ export function advanceFabPlayDeclarations(
       return advanced(state);
     }
   }
-  if (usesPrintedXResourceCost(procedure.object) && procedure.chosenX === null) {
-    const player = state.players[procedure.actorId]!;
-    const available =
-      player.chiPoints +
-      player.resourcePoints +
-      paymentCandidates(
-        state,
-        procedure.actorId,
-        procedure.object.instanceId,
-        procedure.pitchedInstanceIds,
-      ).reduce((total, candidate) => total + candidate.value, 0);
+  const multiplier = procedure.object.base.costXMultiplier;
+  if (multiplier && procedure.chosenX === null) {
+    const available = printedXMaximum(state, procedure, multiplier);
     publishFabDecision(
       state,
       createFabNumericDecision(state, {
@@ -595,7 +662,29 @@ export function advanceFabPlayDeclarations(
     );
     return advanced(state);
   }
-  if (destroy && procedure.effectCostTargetIds.length === 0) {
+  const pools = destroy && eachHeroDestroyPools(state, procedure.actorId, destroy.cost);
+  if (pools) {
+    const next = pools[procedure.effectCostTargetIds.length];
+    if (next) {
+      publishFabDecision(
+        state,
+        createFabEntityTargetDecision(state, {
+          actorId: next.actorId,
+          label: "Choose a permanent you control to destroy for " + cardName + ".",
+          requestedCount: 1,
+          upTo: false,
+          candidates: next.candidates.map((candidate) => ({
+            instanceId: candidate.instanceId,
+            target: { kind: "object" as const, ref: candidate.ref },
+            label: candidate.current.names.join(" // ") || candidate.instanceId,
+          })),
+          continuation: { kind: "play-cost-target", processId: process.processId },
+        }),
+      );
+      return advanced(state);
+    }
+    procedure.costBindings = { ...procedure.costBindings, "destroyed-this-way": pools.length };
+  } else if (destroy && procedure.effectCostTargetIds.length === 0) {
     const candidates = destroyPlayCostCandidates(state, procedure.actorId, destroy).map(
       (candidate) => ({
         instanceId: candidate.instanceId,
@@ -760,8 +849,8 @@ export function advanceFabPlayDeclarations(
       if (isPlayCostDeclared(procedure.costBindings, spec.abilityId) !== true) return false;
     }
     return (
-      isRandomBanishHandPlayCost(spec.cost) ||
-      isRequiredBanishGraveyardPlayCost(spec.cost, spec.optional)
+      (isRequiredBanishGraveyardPlayCost(spec.cost, spec.optional) && spec.cost.random === true) ||
+      isRandomBanishHandPlayCost(spec.cost)
     );
   });
   if (requiredRandomBanish) {
@@ -825,19 +914,16 @@ export function advanceFabPlayDeclarations(
     }
   }
 
-  const requiredHandBanish = declaredRequiredBanishHandPlayCost(
-    procedure.object,
-    procedure.costBindings,
-  );
-  if (requiredHandBanish && procedure.effectCostTargetIds.length === 0) {
-    const bounds = handBanishPlayCostBounds(requiredHandBanish.cost, requiredHandBanish.optional);
-    const needed = bounds?.min ?? 1;
+  const chosenBanish = declaredChosenBanishPlayCost(procedure.object, procedure.costBindings);
+  const banishCount = chosenBanish?.count === "x" ? procedure.chosenX : chosenBanish?.count;
+  if (chosenBanish && banishCount && procedure.effectCostTargetIds.length === 0) {
+    const needed = banishCount;
     const candidates = zonePlayCostCandidates(
       state,
       procedure.actorId,
       procedure.object.instanceId,
-      "hand",
-      playCostFilter(requiredHandBanish.cost),
+      chosenBanish.from,
+      playCostFilter(chosenBanish.cost),
     ).map((candidate) => ({
       instanceId: candidate.instanceId,
       target: { kind: "object" as const, ref: candidate.ref },
@@ -846,7 +932,7 @@ export function advanceFabPlayDeclarations(
     if (candidates.length < needed)
       return reversePlay(state, process.processId, procedure.actorId, {
         code: "required_cost_unpayable",
-        message: "The additional hand-banish cost cannot be paid.",
+        message: "The required banish cost cannot be paid.",
       });
     if (candidates.length === needed) {
       procedure.effectCostTargetIds = candidates.map((candidate) => candidate.instanceId);
@@ -855,7 +941,7 @@ export function advanceFabPlayDeclarations(
         state,
         createFabEntityTargetDecision(state, {
           actorId: procedure.actorId,
-          label: `Choose ${needed} card${needed === 1 ? "" : "s"} to banish from hand for ${cardName}.`,
+          label: `Choose ${needed} card${needed === 1 ? "" : "s"} to banish from ${chosenBanish.from} for ${cardName}.`,
           requestedCount: needed,
           upTo: false,
           candidates,
@@ -1153,7 +1239,13 @@ export function advanceFabPlayDeclarations(
     const chooseIsAll = resolvedChoose?.kind === "all";
     const chooseIsAnyNumber = resolvedChoose?.kind === "any-number";
     const chooseIsOneOrMore = resolvedChoose?.kind === "one-or-more";
-    const choose = resolvedChoose?.count ?? null;
+    // CR 1.7.5. Paying for more modes than exist never permits duplicates
+    // unless the modal ability explicitly allows repetition.
+    const choose = resolvedChoose
+      ? modal.modal.allowRepeat
+        ? resolvedChoose.count
+        : Math.min(resolvedChoose.count, modal.modes.length)
+      : null;
     if (choose === null || choose < 0) {
       return failure(state, "The modal choice count is unsupported.", "unsupported_modal_count");
     }
@@ -1216,19 +1308,9 @@ export function advanceFabPlayDeclarations(
     }
   }
 
-  const describedEffects = abilities.flatMap((ability) => {
-    if ("modal" in ability && ability.modal && ability.modes) {
-      const modes = ability.modes;
-      return [
-        ...(ability.effect ? [{ effect: ability.effect, description: ability.text }] : []),
-        ...procedure.declaredModes.flatMap((modeId) => {
-          const mode = modes.find((candidate) => candidate.id === modeId);
-          return mode ? [{ effect: mode.effect, description: mode.text }] : [];
-        }),
-      ];
-    }
-    return ability.effect ? [{ effect: ability.effect, description: ability.text }] : [];
-  });
+  const describedEffects = abilities.flatMap((ability) =>
+    describedResolutionEffects(ability, procedure.declaredModes),
+  );
   const targetRequirement = describedEffects
     .flatMap(({ effect, description }, index) =>
       collectDeclaredTargets(effect, `effect-${index}`).map((requirement) => ({

@@ -250,6 +250,7 @@ export function advanceFabLayerResolution(
       "rules_effect_journal_failed",
     );
   }
+  if (resolved.state.gameEnded) return { accepted: true, state: resolved.state };
   if (hasNextCardResolutionStep && layer.kind === "card") {
     if (hasNextAbilityOnSameFace && process.abilityStepContinuation) {
       return {

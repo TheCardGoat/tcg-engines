@@ -1,5 +1,6 @@
 import { MantineProvider } from "@mantine/core";
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { advanceTimers } from "../../testing/advance-timers";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { ActionAttentionReminder } from "./ActionAttentionReminder";
 
@@ -37,7 +38,7 @@ describe("ActionAttentionReminder", () => {
     const view = show();
     expect(screen.queryByTestId("action-attention-reminder")).toBeNull();
     expect(screen.queryByText("The game is waiting for you.")).toBeNull();
-    act(() => vi.advanceTimersByTime(60_000));
+    advanceTimers(60_000);
     expect(screen.getByText("The game is waiting for you.")).toBeTruthy();
     expect(playSound).toHaveBeenCalledTimes(1);
     view.rerender(
@@ -45,17 +46,17 @@ describe("ActionAttentionReminder", () => {
         <ActionAttentionReminder decision={null} />
       </MantineProvider>,
     );
-    act(() => vi.advanceTimersByTime(60_000));
+    advanceTimers(60_000);
     expect(screen.queryByTestId("action-attention-reminder")).toBeNull();
     expect(playSound).toHaveBeenCalledTimes(1);
   });
 
   it("lets the player dismiss the current decision and re-arms for a new one", () => {
     const view = show();
-    act(() => vi.advanceTimersByTime(60_000));
+    advanceTimers(60_000);
     fireEvent.click(screen.getByRole("button", { name: "Dismiss reminder for this decision" }));
     expect(screen.queryByTestId("action-attention-reminder")).toBeNull();
-    act(() => vi.advanceTimersByTime(61_000));
+    advanceTimers(61_000);
     expect(playSound).toHaveBeenCalledTimes(1);
     view.rerender(
       <MantineProvider>
@@ -63,27 +64,27 @@ describe("ActionAttentionReminder", () => {
       </MantineProvider>,
     );
     expect(screen.queryByTestId("action-attention-reminder")).toBeNull();
-    act(() => vi.advanceTimersByTime(60_000));
+    advanceTimers(60_000);
     expect(screen.getByText("Your decision")).toBeTruthy();
   });
 
   it("repeats the sound every seven seconds while the nudge stays visible", () => {
     show();
-    act(() => vi.advanceTimersByTime(60_000));
+    advanceTimers(60_000);
     expect(playSound).toHaveBeenCalledTimes(1);
-    act(() => vi.advanceTimersByTime(6_999));
+    advanceTimers(6_999);
     expect(playSound).toHaveBeenCalledTimes(1);
-    act(() => vi.advanceTimersByTime(1));
+    advanceTimers(1);
     expect(playSound).toHaveBeenCalledTimes(2);
-    act(() => vi.advanceTimersByTime(7_000));
+    advanceTimers(7_000);
     expect(playSound).toHaveBeenCalledTimes(3);
-    act(() => vi.advanceTimersByTime(21_000));
+    advanceTimers(21_000);
     expect(playSound).toHaveBeenCalledTimes(6);
   });
 
   it("starts a fresh delay after the player makes a move and priority stays with them", () => {
     const view = show("state-1");
-    act(() => vi.advanceTimersByTime(60_000));
+    advanceTimers(60_000);
     expect(screen.getByTestId("action-attention-reminder")).toBeTruthy();
     view.rerender(
       <MantineProvider>
@@ -91,30 +92,30 @@ describe("ActionAttentionReminder", () => {
       </MantineProvider>,
     );
     expect(screen.queryByTestId("action-attention-reminder")).toBeNull();
-    act(() => vi.advanceTimersByTime(59_000));
+    advanceTimers(59_000);
     expect(screen.queryByTestId("action-attention-reminder")).toBeNull();
     expect(playSound).toHaveBeenCalledTimes(1);
-    act(() => vi.advanceTimersByTime(1_000));
+    advanceTimers(1_000);
     expect(screen.getByTestId("action-attention-reminder")).toBeTruthy();
     expect(playSound).toHaveBeenCalledTimes(2);
   });
 
   it("respects the player sound preference", () => {
     show();
-    act(() => vi.advanceTimersByTime(60_000));
+    advanceTimers(60_000);
     fireEvent.click(screen.getByRole("checkbox", { name: "Reminder sound" }));
     playSound.mockClear();
-    act(() => vi.advanceTimersByTime(30_000));
+    advanceTimers(30_000);
     expect(playSound).not.toHaveBeenCalled();
   });
 
   it("restarts the inactivity delay when the player interacts", () => {
     show();
-    act(() => vi.advanceTimersByTime(55_000));
+    advanceTimers(55_000);
     fireEvent.pointerDown(document.body);
-    act(() => vi.advanceTimersByTime(59_000));
+    advanceTimers(59_000);
     expect(screen.queryByText("The game is waiting for you.")).toBeNull();
-    act(() => vi.advanceTimersByTime(1_000));
+    advanceTimers(1_000);
     expect(screen.getByText("The game is waiting for you.")).toBeTruthy();
   });
 
@@ -124,7 +125,7 @@ describe("ActionAttentionReminder", () => {
     const view = show();
     expect(document.title).toBe(originalTitle);
     expect(playSound).not.toHaveBeenCalled();
-    act(() => vi.advanceTimersByTime(60_000));
+    advanceTimers(60_000);
     expect(playSound).toHaveBeenCalledTimes(1);
 
     view.rerender(
@@ -139,18 +140,20 @@ describe("ActionAttentionReminder", () => {
   it("takes the player to the marked action surface", () => {
     const target = document.createElement("div");
     target.dataset.actionAttentionTarget = "";
-    target.scrollIntoView = vi.fn();
-    target.focus = vi.fn();
+    const scrollIntoView = vi.fn();
+    const focus = vi.fn();
+    target.scrollIntoView = scrollIntoView;
+    target.focus = focus;
     document.body.append(target);
     render(
       <MantineProvider>
         <ActionAttentionReminder decision={{ key: "decision-1", label: "Your priority" }} />
       </MantineProvider>,
     );
-    act(() => vi.advanceTimersByTime(60_000));
+    advanceTimers(60_000);
     fireEvent.click(screen.getByRole("button", { name: "Show action" }));
-    expect(target.scrollIntoView).toHaveBeenCalled();
-    expect(target.focus).toHaveBeenCalled();
+    expect(scrollIntoView).toHaveBeenCalled();
+    expect(focus).toHaveBeenCalled();
     target.remove();
   });
 
@@ -164,12 +167,12 @@ describe("ActionAttentionReminder", () => {
         />
       </MantineProvider>,
     );
-    act(() => vi.advanceTimersByTime(60_000));
+    advanceTimers(60_000);
     fireEvent.click(screen.getByRole("button", { name: "I’m thinking" }));
     expect(onThinking).toHaveBeenCalledOnce();
     expect(screen.queryByTestId("action-attention-reminder")).toBeNull();
     const soundsWhenDismissed = playSound.mock.calls.length;
-    act(() => vi.advanceTimersByTime(160_000));
+    advanceTimers(160_000);
     expect(playSound).toHaveBeenCalledTimes(soundsWhenDismissed);
   });
 });

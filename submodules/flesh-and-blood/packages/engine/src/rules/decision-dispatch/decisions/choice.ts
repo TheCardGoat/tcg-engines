@@ -31,6 +31,42 @@ export function handleChoice(ctx: LayerDecisionCtx<"choice">): FabLayerResolutio
             },
           ];
         }
+        if (option.type === "equip" && option.zone) {
+          return [
+            { id: "option-" + index, label: "Equip to " + option.zone.replace("equipment-", "") },
+          ];
+        }
+        if (option.type === "create-token" && option.token) {
+          const recipient =
+            option.controller === "opponent"
+              ? " for opponent"
+              : option.controller === "controller"
+                ? " for yourself"
+                : "";
+          return [
+            {
+              id: "option-" + index,
+              label: "Create " + option.token.replaceAll("-", " ") + recipient,
+            },
+          ];
+        }
+        if (
+          option.type === "choice" &&
+          option.options.every((child) => child.type === "intimidate")
+        ) {
+          return [{ id: "option-" + index, label: "Intimidate a hero" }];
+        }
+        if (
+          option.type === "intimidate" &&
+          (option.target === "controller" || option.target === "opponent")
+        ) {
+          return [
+            {
+              id: "option-" + index,
+              label: option.target === "controller" ? "Intimidate yourself" : "Intimidate opponent",
+            },
+          ];
+        }
         return [{ id: `option-${index}`, label: option.type }];
       }),
       continuation: {

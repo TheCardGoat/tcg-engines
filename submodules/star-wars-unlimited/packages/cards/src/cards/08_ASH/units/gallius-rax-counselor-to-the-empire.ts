@@ -40,6 +40,22 @@ export const swuGalliusRaxCounselorToTheEmpire = {
       rarity: "legendary",
       imageUrl: "https://cdn.starwarsunlimited.com//08010100_EN_Gallius_Rax_472b008c1a.png",
     },
+    {
+      id: "5282698471",
+      artId: "swu-db:5282698471",
+      setCode: "ASH",
+      collectorNumber: "602",
+      rarity: "legendary",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/602.png",
+    },
+    {
+      id: "9775549424",
+      artId: "swu-db:9775549424",
+      setCode: "ASH",
+      collectorNumber: "364",
+      rarity: "legendary",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/364.png",
+    },
   ],
   abilities: [
     ability.constant({

@@ -30,7 +30,7 @@ export const theQueenMirrorSeekerP3PromoI18n: Record<Languages, I18nProperties> 
       {
         title: "Calculatrice et vaniteuse",
         description:
-          "Chaque fois que ce personnage est envoyé à l'aventure, vous pouvez regarder les 3 premières cartes de votre pioche, puis les remettre sur le dessus de votre pioche dans l'ordre de votre choix.",
+          "Chaque fois que ce personnage est envoyé à l'aventure, vous pouvez regarder les 3 cartes du dessus de votre pioche, puis les placer sur le dessus de votre pioche dans l'ordre de votre choix.",
       },
     ],
   },

@@ -11,6 +11,7 @@ export const swuImperialCommandComplex = {
   id: "7297371836",
   rarity: "common",
   aspects: ["command"],
+  traits: ["lothal"],
   types: ["base"],
   setId: {
     set: "LAW",

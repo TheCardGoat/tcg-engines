@@ -5,8 +5,8 @@ export const kanineKrunchiesI18n: Record<Languages, I18nProperties> = {
     name: "Kanine Krunchies",
     text: [
       {
-        title: "YOU CAN BE",
-        description: "A CHAMPION, TOO Your Puppy characters get +1 {W}.",
+        title: "YOU CAN BE A CHAMPION, TOO",
+        description: "Your Puppy characters get +1 {W}.",
       },
     ],
   },

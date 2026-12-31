@@ -106,6 +106,20 @@ export const EFFECT_COVERAGE: readonly EffectCoverageEntry[] = [
   { cardId: "N-sakura", status: "implemented", implementation: ["runSupportEffect.bounce"] },
   { cardId: "C-001", status: "implemented", implementation: ["payChakra", "ChakraInstance"] },
   { cardId: "CP-001", status: "implemented", implementation: ["payChakra", "ChakraInstance"] },
+  { cardId: "C-002", status: "implemented", implementation: ["payChakra", "ChakraInstance"] },
+  { cardId: "C-003", status: "implemented", implementation: ["payChakra", "ChakraInstance"] },
+  { cardId: "C-004", status: "implemented", implementation: ["payChakra", "ChakraInstance"] },
+  { cardId: "C-005", status: "implemented", implementation: ["payChakra", "ChakraInstance"] },
+  {
+    cardId: "CP-001-yankees",
+    status: "implemented",
+    implementation: ["payChakra", "ChakraInstance"],
+  },
+  {
+    cardId: "S-001-illustrated",
+    status: "implemented",
+    implementation: ["SUMMON", "PlayerState.summon"],
+  },
   { cardId: "S-001", status: "implemented", implementation: ["SUMMON", "PlayerState.summon"] },
 ] as const;
 

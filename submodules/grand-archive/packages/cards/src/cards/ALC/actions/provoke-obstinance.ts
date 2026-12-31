@@ -52,23 +52,20 @@ export const provokeObstinance: GrandArchiveCard<GrandArchiveAbilityDefinition, 
             },
           ],
           effect: {
-            kind: "conditional",
-            condition: {
-              kind: "compare",
-              comparison: {
-                left: {
-                  kind: "target-count",
-                  ability: "event-stack-item",
-                },
-                operator: "eq",
-                right: 1,
+            kind: "draw",
+            player: "controller",
+            amount: 1,
+            to: "memory",
+          },
+          interveningCondition: {
+            kind: "compare",
+            comparison: {
+              left: {
+                kind: "target-count",
+                ability: "event-stack-item",
               },
-            },
-            then: {
-              kind: "draw",
-              player: "controller",
-              amount: 1,
-              to: "memory",
+              operator: "eq",
+              right: 1,
             },
           },
         },

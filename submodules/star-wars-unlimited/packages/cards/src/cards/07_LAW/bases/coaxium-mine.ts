@@ -11,6 +11,7 @@ export const swuCoaxiumMine = {
   id: "6862472986",
   rarity: "common",
   aspects: ["vigilance"],
+  traits: ["kessel"],
   types: ["base"],
   setId: {
     set: "LAW",

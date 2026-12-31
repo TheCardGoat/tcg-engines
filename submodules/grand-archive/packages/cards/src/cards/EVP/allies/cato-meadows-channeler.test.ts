@@ -2,7 +2,7 @@ import { GrandArchiveTestEngine } from "@tcg/grand-archive-engine/testing";
 import { describe, expect, it } from "vitest";
 
 import { createClassBonusTestChampion } from "../../../testing/class-bonus-test-champion.ts";
-import { answerDecision, passEffectsStack } from "../../../testing/decisions.ts";
+import { advanceToMain, answerDecision, passEffectsStack } from "../../../testing/decisions.ts";
 import { automatedGardener } from "../../ALC/allies/automated-gardener.ts";
 import { apprenticeAeromancer } from "../../AMB/allies/apprentice-aeromancer.ts";
 import { nascentBlast } from "../../P24/actions/nascent-blast.ts";
@@ -22,6 +22,7 @@ function fixture(classBonus: boolean) {
         hand: [
           catoMeadowsChanneler,
           apprenticeAeromancer,
+          apprenticeAeromancer,
           nascentBlast,
           ...Array.from({ length: 8 }, () => woodlandSquirrels),
         ],
@@ -29,7 +30,7 @@ function fixture(classBonus: boolean) {
         "main-deck": [woodlandSquirrels],
       },
     },
-    playerTwo: { champion },
+    playerTwo: { champion, zones: { "main-deck": [woodlandSquirrels] } },
   });
   return { game, champion };
 }
@@ -87,7 +88,7 @@ describe("Cato, Meadow's Channeler — once-per-turn empower counter", () => {
     });
     passEffectsStack(game);
     expect(game.state.objects[target.objectId]!.counters.buff).toBe(1);
-    player.activate(apprenticeAeromancer, {
+    player.activate(player.cards(apprenticeAeromancer, { zone: "hand" })[0]!, {
       reservePayment: player
         .cards(woodlandSquirrels, { zone: "hand" })
         .slice(0, 2)
@@ -96,5 +97,19 @@ describe("Cato, Meadow's Channeler — once-per-turn empower counter", () => {
     passEffectsStack(game);
     expect(game.state.decision).toBeNull();
     expect(game.state.objects[target.objectId]!.counters.buff).toBe(1);
+    advanceToMain(game, "player-two");
+    advanceToMain(game, player.id);
+    player.activate(player.card(apprenticeAeromancer, { zone: "hand" }), {
+      reservePayment: player
+        .cards(woodlandSquirrels, { zone: "hand" })
+        .slice(0, 2)
+        .map((card) => ({ kind: "card" as const, cardId: card.objectId })),
+    });
+    passEffectsStack(game);
+    answerDecision(game, "announce-triggered-ability", {
+      targets: { "target-1": [target.objectId] },
+    });
+    passEffectsStack(game);
+    expect(game.state.objects[target.objectId]!.counters.buff).toBe(2);
   });
 });

@@ -82,14 +82,14 @@ describe("Wild in the Streets", () => {
 
     const playResult = engine.playCard(welcomeToNightCityRetailWildInTheStreets, { as: P1 });
     expect(engine.getState().G.turnMetadata.pendingChoice?.type).toBe("chooseTarget");
-    const programId = engine.findCardId(wild, "trash", P1);
+    const programId = engine.findCardId(wild, "resolving", P1);
     const targetId = engine.findCardId(welcomeToNightCityRetailCorpoSecurity, "field", P2);
     expect(playResult.animationScript.steps).toContainEqual(
       expect.objectContaining({
         kind: "cardMove",
         cardId: programId,
         fromZone: "hand",
-        toZone: "trash",
+        toZone: "resolving",
         presentation: "resolving-effect",
       }),
     );
@@ -114,7 +114,7 @@ describe("Wild in the Streets", () => {
       (step) => step.kind === "cardMove" && step.cardId === programId,
     );
     expect(programExit).toMatchObject({
-      fromZone: "trash",
+      fromZone: "resolving",
       toZone: "trash",
       presentation: "resolved-effect",
     });

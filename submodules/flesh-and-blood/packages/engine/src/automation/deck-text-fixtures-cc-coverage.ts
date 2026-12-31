@@ -16,24 +16,54 @@ export const CC_COVERAGE_ARAKNI_5L_P3D_7HRU_7H3_CR4X = createFabTournamentTextFi
   author: "cc-coverage-generator",
   tags: ["cc-coverage"],
   arena:
-    "1x Fyendal's Spring Tunic\n1x Ironrot Gauntlet\n1x Ironrot Helm\n1x Ironrot Legs\n1x Talishar, the Lost Prince",
+    "1x Goliath Gauntlet\n1x Nullrune Boots\n1x Nullrune Hood\n1x Nullrune Robe\n1x Talishar, the Lost Prince",
   mainDeck:
-    "3x Art of Desire: Body (red)\n3x Art of Desire: Mind (blue)\n3x Art of Desire: Soul (yellow)\n3x Back Stab (red)\n3x Back Stab (yellow)\n3x Back Stab (blue)\n3x Bite (red)\n3x Bite (yellow)\n3x Bite (blue)\n3x Bonds of Attraction (red)\n3x Bonds of Attraction (yellow)\n3x Bonds of Attraction (blue)\n3x Bonds of Memory (red)\n3x Bonds of Memory (yellow)\n3x Bonds of Memory (blue)\n3x Browbeat (blue)\n3x Coax a Commotion (red)\n3x Conflicting Thoughts (red)\n3x Conflicting Thoughts (yellow)\n3x Cut Through (yellow)",
+    "3x Art of Desire: Body (red)\n3x Art of Desire: Mind (blue)\n3x Art of Desire: Soul (yellow)\n3x Back Stab (red)\n3x Back Stab (yellow)\n3x Back Stab (blue)\n3x Bite (red)\n3x Bite (yellow)\n3x Bite (blue)\n3x Bonds of Attraction (red)\n3x Bonds of Attraction (yellow)\n3x Bonds of Attraction (blue)\n3x Bonds of Memory (red)\n3x Bonds of Memory (yellow)\n3x Bonds of Memory (blue)\n3x Bribe the Guards (blue)\n3x Coax a Commotion (red)\n3x Concoct Agony (yellow)\n3x Conflicting Thoughts (red)\n3x Conflicting Thoughts (yellow)",
 });
 
-export const CC_COVERAGE_ARAKNI_MARIONETTE = createFabTournamentTextFixture({
-  id: "cc-coverage-arakni-marionette",
-  name: "CC coverage — Arakni, Marionette",
-  description: "Validator-built Classic Constructed list for Arakni, Marionette.",
+export const CC_COVERAGE_ARAKNI_HUNTSMAN = createFabTournamentTextFixture({
+  id: "cc-coverage-arakni-huntsman",
+  name: "CC coverage — Arakni, Huntsman",
+  description: "Validator-built Classic Constructed list for Arakni, Huntsman.",
   format: "classic-constructed",
-  hero: "Arakni, Marionette",
+  hero: "Arakni, Huntsman",
   heroClass: "assassin",
   author: "cc-coverage-generator",
   tags: ["cc-coverage"],
   arena:
-    "1x Fyendal's Spring Tunic\n1x Ironrot Gauntlet\n1x Ironrot Helm\n1x Ironrot Legs\n1x Talishar, the Lost Prince",
+    "1x Goliath Gauntlet\n1x Nullrune Boots\n1x Nullrune Hood\n1x Nullrune Robe\n1x Talishar, the Lost Prince",
   mainDeck:
-    "3x Art of Desire: Body (red)\n3x Art of Desire: Mind (blue)\n3x Art of Desire: Soul (yellow)\n3x Back Stab (red)\n3x Back Stab (yellow)\n3x Back Stab (blue)\n3x Bite (red)\n3x Bite (yellow)\n3x Bite (blue)\n3x Bonds of Attraction (red)\n3x Bonds of Attraction (yellow)\n3x Bonds of Attraction (blue)\n3x Bonds of Memory (red)\n3x Bonds of Memory (yellow)\n3x Bonds of Memory (blue)\n3x Browbeat (blue)\n3x Coax a Commotion (red)\n3x Conflicting Thoughts (red)\n3x Conflicting Thoughts (yellow)\n3x Cut Through (yellow)",
+    "3x Art of Desire: Body (red)\n3x Art of Desire: Mind (blue)\n3x Art of Desire: Soul (yellow)\n3x Back Stab (red)\n3x Back Stab (yellow)\n3x Back Stab (blue)\n3x Bite (red)\n3x Bite (yellow)\n3x Bite (blue)\n3x Bonds of Attraction (red)\n3x Bonds of Attraction (yellow)\n3x Bonds of Attraction (blue)\n3x Bonds of Memory (red)\n3x Bonds of Memory (yellow)\n3x Bonds of Memory (blue)\n3x Bribe the Guards (blue)\n3x Coax a Commotion (red)\n3x Concoct Agony (yellow)\n3x Conflicting Thoughts (red)\n3x Conflicting Thoughts (yellow)",
+});
+
+export const CC_COVERAGE_AZALEA_ACE_OF_SPADES = createFabTournamentTextFixture({
+  id: "cc-coverage-azalea-ace-of-spades",
+  name: "CC coverage — Azalea, Ace of Spades",
+  description: "Validator-built Classic Constructed list for Azalea, Ace of Spades.",
+  format: "classic-constructed",
+  hero: "Azalea, Ace of Spades",
+  heroClass: "assassin",
+  author: "cc-coverage-generator",
+  tags: ["cc-coverage"],
+  arena:
+    "1x Crow's Nest\n1x Goliath Gauntlet\n1x Nullrune Boots\n1x Nullrune Hood\n1x Nullrune Robe\n1x Red Liner",
+  mainDeck:
+    "3x Amplifying Arrow (yellow)\n3x Art of Desire: Body (red)\n3x Art of Desire: Mind (blue)\n3x Art of Desire: Soul (yellow)\n3x Back Stab (red)\n3x Back Stab (yellow)\n3x Back Stab (blue)\n3x Bite (red)\n3x Bite (yellow)\n3x Bite (blue)\n3x Bolt'n' Shot (red)\n3x Bolt'n' Shot (yellow)\n3x Bolt'n' Shot (blue)\n3x Bonds of Attraction (red)\n3x Bonds of Attraction (yellow)\n3x Bonds of Attraction (blue)\n3x Bonds of Memory (red)\n3x Bonds of Memory (yellow)\n3x Bonds of Memory (blue)\n3x Coax a Commotion (red)",
+});
+
+export const CC_COVERAGE_BABAZA_BLOODBEAT_HEARTFATHER = createFabTournamentTextFixture({
+  id: "cc-coverage-babaza-bloodbeat-heartfather",
+  name: "CC coverage — Babaza, Bloodbeat Heartfather",
+  description: "Validator-built Classic Constructed list for Babaza, Bloodbeat Heartfather.",
+  format: "classic-constructed",
+  hero: "Babaza, Bloodbeat Heartfather",
+  heroClass: "brute",
+  author: "cc-coverage-generator",
+  tags: ["cc-coverage"],
+  arena:
+    "1x Goliath Gauntlet\n1x Nullrune Boots\n1x Nullrune Hood\n1x Nullrune Robe\n1x Romping Club",
+  mainDeck:
+    "3x Browbeat (blue)\n3x Coax a Commotion (red)\n3x Conflicting Thoughts (red)\n3x Conflicting Thoughts (yellow)\n3x Conflicting Thoughts (blue)\n3x Cutting Retort (red)\n3x Emissary of Moon (red)\n3x Emissary of Tides (red)\n3x Emissary of Wind (red)\n3x Enlightened Strike (red)\n3x Feisty Locals (yellow)\n3x Feisty Locals (blue)\n3x Fervent Forerunner (yellow)\n3x Fervent Forerunner (blue)\n3x Flex (yellow)\n3x Flex (blue)\n3x Frontline Scout (yellow)\n3x Frontline Scout (blue)\n3x Infectious Host (yellow)\n3x Nimby (yellow)",
 });
 
 export const CC_COVERAGE_BETSY_SKIN_IN_THE_GAME = createFabTournamentTextFixture({
@@ -45,7 +75,8 @@ export const CC_COVERAGE_BETSY_SKIN_IN_THE_GAME = createFabTournamentTextFixture
   heroClass: "guardian",
   author: "cc-coverage-generator",
   tags: ["cc-coverage"],
-  arena: "1x Anothos\n1x Crater Fist\n1x Helm of Isen's Peak\n1x Ironrot Legs\n1x Tectonic Plating",
+  arena:
+    "1x Anothos\n1x Goliath Gauntlet\n1x Helm of Isen's Peak\n1x Nullrune Boots\n1x Nullrune Robe",
   mainDeck:
     "3x Browbeat (blue)\n3x Coax a Commotion (red)\n3x Conflicting Thoughts (red)\n3x Conflicting Thoughts (yellow)\n3x Conflicting Thoughts (blue)\n3x Cut a Long Story Short (yellow)\n3x Cut Off at the Knees (yellow)\n3x Cut the Small Talk (yellow)\n3x Cutting Retort (red)\n3x Emissary of Moon (red)\n3x Emissary of Tides (red)\n3x Emissary of Wind (red)\n3x Enlightened Strike (red)\n3x Feisty Locals (yellow)\n3x Feisty Locals (blue)\n3x Fervent Forerunner (yellow)\n3x Fervent Forerunner (blue)\n3x Flex (yellow)\n3x Flex (blue)\n3x Frontline Scout (blue)",
 });
@@ -59,7 +90,8 @@ export const CC_COVERAGE_BRAVO_SHOWSTOPPER = createFabTournamentTextFixture({
   heroClass: "guardian",
   author: "cc-coverage-generator",
   tags: ["cc-coverage"],
-  arena: "1x Anothos\n1x Crater Fist\n1x Helm of Isen's Peak\n1x Ironrot Legs\n1x Tectonic Plating",
+  arena:
+    "1x Anothos\n1x Goliath Gauntlet\n1x Helm of Isen's Peak\n1x Nullrune Boots\n1x Nullrune Robe",
   mainDeck:
     "3x Browbeat (blue)\n3x Coax a Commotion (red)\n3x Conflicting Thoughts (red)\n3x Conflicting Thoughts (yellow)\n3x Conflicting Thoughts (blue)\n3x Cut a Long Story Short (yellow)\n3x Cut Off at the Knees (yellow)\n3x Cut the Small Talk (yellow)\n3x Cutting Retort (red)\n3x Emissary of Moon (red)\n3x Emissary of Tides (red)\n3x Emissary of Wind (red)\n3x Enlightened Strike (red)\n3x Feisty Locals (yellow)\n3x Feisty Locals (blue)\n3x Fervent Forerunner (yellow)\n3x Fervent Forerunner (blue)\n3x Flex (yellow)\n3x Flex (blue)\n3x Frontline Scout (blue)",
 });
@@ -74,24 +106,9 @@ export const CC_COVERAGE_BRUTUS_SUMMA_RUDIS = createFabTournamentTextFixture({
   author: "cc-coverage-generator",
   tags: ["cc-coverage"],
   arena:
-    "1x Fyendal's Spring Tunic\n1x Ironrot Gauntlet\n1x Ironrot Helm\n1x Ironrot Legs\n1x Talishar, the Lost Prince",
+    "1x Goliath Gauntlet\n1x Nullrune Boots\n1x Nullrune Hood\n1x Nullrune Robe\n1x Talishar, the Lost Prince",
   mainDeck:
     "3x Browbeat (blue)\n3x Coax a Commotion (red)\n3x Conflicting Thoughts (red)\n3x Conflicting Thoughts (yellow)\n3x Conflicting Thoughts (blue)\n3x Cutting Retort (red)\n3x Emissary of Moon (red)\n3x Emissary of Tides (red)\n3x Emissary of Wind (red)\n3x Enlightened Strike (red)\n3x Feisty Locals (yellow)\n3x Feisty Locals (blue)\n3x Fervent Forerunner (yellow)\n3x Fervent Forerunner (blue)\n3x Flex (yellow)\n3x Flex (blue)\n3x Frontline Scout (yellow)\n3x Frontline Scout (blue)\n3x Infectious Host (yellow)\n3x Nimby (yellow)",
-});
-
-export const CC_COVERAGE_CINDRA_DRACAI_OF_RETRIBUTION = createFabTournamentTextFixture({
-  id: "cc-coverage-cindra-dracai-of-retribution",
-  name: "CC coverage — Cindra, Dracai of Retribution",
-  description: "Validator-built Classic Constructed list for Cindra, Dracai of Retribution.",
-  format: "classic-constructed",
-  hero: "Cindra, Dracai of Retribution",
-  heroClass: "ninja",
-  author: "cc-coverage-generator",
-  tags: ["cc-coverage"],
-  arena:
-    "1x Breaking Scales\n1x Breeze Rider Boots\n1x Edge of Autumn\n1x Fyendal's Spring Tunic\n1x Mask of Momentum",
-  mainDeck:
-    "3x Art of the Dragon: Blood (red)\n3x Aspect of Tiger: Body (red)\n3x Aspect of Tiger: Mind (blue)\n3x Aspect of Tiger: Soul (yellow)\n3x Back Heel Kick (red)\n3x Back Heel Kick (yellow)\n3x Back Heel Kick (blue)\n3x Be Like Water (red)\n3x Be Like Water (yellow)\n3x Be Like Water (blue)\n3x Become the Bottle (red)\n3x Become the Bottle (yellow)\n3x Become the Bottle (blue)\n3x Become the Cup (red)\n3x Become the Cup (yellow)\n3x Become the Cup (blue)\n3x Biting Breeze (red)\n3x Biting Breeze (yellow)\n3x Biting Breeze (blue)\n3x Brand with Cinderclaw (yellow)",
 });
 
 export const CC_COVERAGE_DR_MORTIMER_BLIGHT_OF_THE_PITS = createFabTournamentTextFixture({
@@ -104,24 +121,23 @@ export const CC_COVERAGE_DR_MORTIMER_BLIGHT_OF_THE_PITS = createFabTournamentTex
   author: "cc-coverage-generator",
   tags: ["cc-coverage"],
   arena:
-    "1x Fyendal's Spring Tunic\n1x Ironrot Gauntlet\n1x Ironrot Helm\n1x Ironrot Legs\n1x Talishar, the Lost Prince",
+    "1x Goliath Gauntlet\n1x Nullrune Boots\n1x Nullrune Hood\n1x Nullrune Robe\n1x Talishar, the Lost Prince",
   mainDeck:
-    "3x Art of Desire: Body (red)\n3x Art of Desire: Mind (blue)\n3x Art of Desire: Soul (yellow)\n3x Back Stab (red)\n3x Back Stab (yellow)\n3x Back Stab (blue)\n3x Bite (red)\n3x Bite (yellow)\n3x Bite (blue)\n3x Bonds of Attraction (red)\n3x Bonds of Attraction (yellow)\n3x Bonds of Attraction (blue)\n3x Bonds of Memory (red)\n3x Bonds of Memory (yellow)\n3x Bonds of Memory (blue)\n3x Browbeat (blue)\n3x Coax a Commotion (red)\n3x Conflicting Thoughts (red)\n3x Conflicting Thoughts (yellow)\n3x Cut Through (yellow)",
+    "3x Art of Desire: Body (red)\n3x Art of Desire: Mind (blue)\n3x Art of Desire: Soul (yellow)\n3x Back Stab (red)\n3x Back Stab (yellow)\n3x Back Stab (blue)\n3x Bite (red)\n3x Bite (yellow)\n3x Bite (blue)\n3x Bonds of Attraction (red)\n3x Bonds of Attraction (yellow)\n3x Bonds of Attraction (blue)\n3x Bonds of Memory (red)\n3x Bonds of Memory (yellow)\n3x Bonds of Memory (blue)\n3x Bribe the Guards (blue)\n3x Coax a Commotion (red)\n3x Concoct Agony (yellow)\n3x Conflicting Thoughts (red)\n3x Conflicting Thoughts (yellow)",
 });
 
-export const CC_COVERAGE_FAI_RISING_REBELLION = createFabTournamentTextFixture({
-  id: "cc-coverage-fai-rising-rebellion",
-  name: "CC coverage — Fai, Rising Rebellion",
-  description: "Validator-built Classic Constructed list for Fai, Rising Rebellion.",
+export const CC_COVERAGE_FANG_DRACAI_OF_BLADES = createFabTournamentTextFixture({
+  id: "cc-coverage-fang-dracai-of-blades",
+  name: "CC coverage — Fang, Dracai of Blades",
+  description: "Validator-built Classic Constructed list for Fang, Dracai of Blades.",
   format: "classic-constructed",
-  hero: "Fai, Rising Rebellion",
-  heroClass: "ninja",
+  hero: "Fang, Dracai of Blades",
+  heroClass: "warrior",
   author: "cc-coverage-generator",
   tags: ["cc-coverage"],
-  arena:
-    "1x Breaking Scales\n1x Breeze Rider Boots\n1x Edge of Autumn\n1x Fyendal's Spring Tunic\n1x Mask of Momentum",
+  arena: "1x Dawnblade\n1x Goliath Gauntlet\n1x Nullrune Boots\n1x Nullrune Hood\n1x Nullrune Robe",
   mainDeck:
-    "3x Art of the Dragon: Blood (red)\n3x Aspect of Tiger: Body (red)\n3x Aspect of Tiger: Mind (blue)\n3x Aspect of Tiger: Soul (yellow)\n3x Back Heel Kick (red)\n3x Back Heel Kick (yellow)\n3x Back Heel Kick (blue)\n3x Be Like Water (red)\n3x Be Like Water (yellow)\n3x Be Like Water (blue)\n3x Become the Bottle (red)\n3x Become the Bottle (yellow)\n3x Become the Bottle (blue)\n3x Become the Cup (red)\n3x Become the Cup (yellow)\n3x Become the Cup (blue)\n3x Biting Breeze (red)\n3x Biting Breeze (yellow)\n3x Biting Breeze (blue)\n3x Brand with Cinderclaw (yellow)",
+    "3x Blaze Headlong (red)\n3x Browbeat (blue)\n3x Burn Away (red)\n3x Coax a Commotion (red)\n3x Conflicting Thoughts (red)\n3x Conflicting Thoughts (yellow)\n3x Conflicting Thoughts (blue)\n3x Cutting Retort (red)\n3x Emissary of Moon (red)\n3x Emissary of Tides (red)\n3x Feisty Locals (yellow)\n3x Feisty Locals (blue)\n3x Fervent Forerunner (yellow)\n3x Fervent Forerunner (blue)\n3x Flex (yellow)\n3x Flex (blue)\n3x Frontline Scout (yellow)\n3x Frontline Scout (blue)\n3x Infectious Host (yellow)\n3x Nimby (yellow)",
 });
 
 export const CC_COVERAGE_HALA_BLADESAINT_OF_THE_VOW = createFabTournamentTextFixture({
@@ -133,10 +149,24 @@ export const CC_COVERAGE_HALA_BLADESAINT_OF_THE_VOW = createFabTournamentTextFix
   heroClass: "warrior",
   author: "cc-coverage-generator",
   tags: ["cc-coverage"],
-  arena:
-    "1x Braveforge Bracers\n1x Courage of Bladehold\n1x Dawnblade\n1x Ironrot Helm\n1x Refraction Bolters",
+  arena: "1x Dawnblade\n1x Goliath Gauntlet\n1x Nullrune Boots\n1x Nullrune Hood\n1x Nullrune Robe",
   mainDeck:
     "3x Browbeat (blue)\n3x Coax a Commotion (red)\n3x Conflicting Thoughts (red)\n3x Conflicting Thoughts (yellow)\n3x Conflicting Thoughts (blue)\n3x Cutting Retort (red)\n3x Emissary of Moon (red)\n3x Emissary of Tides (red)\n3x Emissary of Wind (red)\n3x Enlightened Strike (red)\n3x Feisty Locals (yellow)\n3x Feisty Locals (blue)\n3x Fervent Forerunner (yellow)\n3x Fervent Forerunner (blue)\n3x Flex (yellow)\n3x Flex (blue)\n3x Frontline Scout (yellow)\n3x Frontline Scout (blue)\n3x Infectious Host (yellow)\n3x Nimby (yellow)",
+});
+
+export const CC_COVERAGE_HUXLEY_RACKETEER = createFabTournamentTextFixture({
+  id: "cc-coverage-huxley-racketeer",
+  name: "CC coverage — Huxley, Racketeer",
+  description: "Validator-built Classic Constructed list for Huxley, Racketeer.",
+  format: "classic-constructed",
+  hero: "Huxley, Racketeer",
+  heroClass: "assassin",
+  author: "cc-coverage-generator",
+  tags: ["cc-coverage"],
+  arena:
+    "1x Goliath Gauntlet\n1x Nullrune Boots\n1x Nullrune Hood\n1x Nullrune Robe\n1x Plasma Barrel Shot",
+  mainDeck:
+    "3x Art of Desire: Body (red)\n3x Art of Desire: Mind (blue)\n3x Art of Desire: Soul (yellow)\n3x Back Stab (red)\n3x Back Stab (yellow)\n3x Back Stab (blue)\n3x Backspin Thrust (red)\n3x Bite (red)\n3x Bite (yellow)\n3x Bite (blue)\n3x Blast Rig (red)\n3x Bonds of Attraction (red)\n3x Bonds of Attraction (yellow)\n3x Bonds of Attraction (blue)\n3x Bonds of Memory (red)\n3x Bonds of Memory (yellow)\n3x Bonds of Memory (blue)\n3x Bribe the Guards (blue)\n3x Concoct Agony (yellow)\n3x Conflicting Thoughts (yellow)",
 });
 
 export const CC_COVERAGE_IRA_SCARLET_REVENGER = createFabTournamentTextFixture({
@@ -149,9 +179,24 @@ export const CC_COVERAGE_IRA_SCARLET_REVENGER = createFabTournamentTextFixture({
   author: "cc-coverage-generator",
   tags: ["cc-coverage"],
   arena:
-    "1x Breaking Scales\n1x Breeze Rider Boots\n1x Edge of Autumn\n1x Fyendal's Spring Tunic\n1x Mask of Momentum",
+    "1x Edge of Autumn\n1x Goliath Gauntlet\n1x Nullrune Boots\n1x Nullrune Hood\n1x Nullrune Robe",
   mainDeck:
     "3x Art of the Dragon: Blood (red)\n3x Aspect of Tiger: Body (red)\n3x Aspect of Tiger: Mind (blue)\n3x Aspect of Tiger: Soul (yellow)\n3x Back Heel Kick (red)\n3x Back Heel Kick (yellow)\n3x Back Heel Kick (blue)\n3x Be Like Water (red)\n3x Be Like Water (yellow)\n3x Be Like Water (blue)\n3x Become the Bottle (red)\n3x Become the Bottle (yellow)\n3x Become the Bottle (blue)\n3x Become the Cup (red)\n3x Become the Cup (yellow)\n3x Become the Cup (blue)\n3x Biting Breeze (red)\n3x Biting Breeze (yellow)\n3x Biting Breeze (blue)\n3x Break Tide (yellow)",
+});
+
+export const CC_COVERAGE_JARL_VETREI_I = createFabTournamentTextFixture({
+  id: "cc-coverage-jarl-vetrei-i",
+  name: "CC coverage — Jarl Vetreiði",
+  description: "Validator-built Classic Constructed list for Jarl Vetreiði.",
+  format: "classic-constructed",
+  hero: "Jarl Vetreiði",
+  heroClass: "guardian",
+  author: "cc-coverage-generator",
+  tags: ["cc-coverage"],
+  arena:
+    "1x Anothos\n1x Goliath Gauntlet\n1x Helm of Isen's Peak\n1x Nullrune Boots\n1x Nullrune Robe",
+  mainDeck:
+    "3x Browbeat (blue)\n3x Coax a Commotion (red)\n3x Conflicting Thoughts (red)\n3x Conflicting Thoughts (yellow)\n3x Conflicting Thoughts (blue)\n3x Cut a Long Story Short (yellow)\n3x Cut Off at the Knees (yellow)\n3x Cut the Small Talk (yellow)\n3x Cutting Retort (red)\n3x Elemental Strike (red)\n3x Emissary of Moon (red)\n3x Emissary of Tides (red)\n3x Emissary of Wind (red)\n3x Feisty Locals (yellow)\n3x Feisty Locals (blue)\n3x Fervent Forerunner (yellow)\n3x Fervent Forerunner (blue)\n3x Flex (yellow)\n3x Flex (blue)\n3x Frontline Scout (blue)",
 });
 
 export const CC_COVERAGE_KATSU_THE_WANDERER = createFabTournamentTextFixture({
@@ -164,7 +209,7 @@ export const CC_COVERAGE_KATSU_THE_WANDERER = createFabTournamentTextFixture({
   author: "cc-coverage-generator",
   tags: ["cc-coverage"],
   arena:
-    "1x Breaking Scales\n1x Breeze Rider Boots\n1x Edge of Autumn\n1x Fyendal's Spring Tunic\n1x Mask of Momentum",
+    "1x Edge of Autumn\n1x Goliath Gauntlet\n1x Nullrune Boots\n1x Nullrune Hood\n1x Nullrune Robe",
   mainDeck:
     "3x Art of the Dragon: Blood (red)\n3x Aspect of Tiger: Body (red)\n3x Aspect of Tiger: Mind (blue)\n3x Aspect of Tiger: Soul (yellow)\n3x Back Heel Kick (red)\n3x Back Heel Kick (yellow)\n3x Back Heel Kick (blue)\n3x Be Like Water (red)\n3x Be Like Water (yellow)\n3x Be Like Water (blue)\n3x Become the Bottle (red)\n3x Become the Bottle (yellow)\n3x Become the Bottle (blue)\n3x Become the Cup (red)\n3x Become the Cup (yellow)\n3x Become the Cup (blue)\n3x Biting Breeze (red)\n3x Biting Breeze (yellow)\n3x Biting Breeze (blue)\n3x Break Tide (yellow)",
 });
@@ -179,7 +224,7 @@ export const CC_COVERAGE_KAYO_UNDERHANDED_CHEAT = createFabTournamentTextFixture
   author: "cc-coverage-generator",
   tags: ["cc-coverage"],
   arena:
-    "1x Barkbone Strapping\n1x Ironrot Gauntlet\n1x Romping Club\n1x Scabskin Leathers\n1x Skullhorn",
+    "1x Goliath Gauntlet\n1x Nullrune Boots\n1x Nullrune Hood\n1x Nullrune Robe\n1x Romping Club",
   mainDeck:
     "3x Bask in Your Own Greatness (red)\n3x Bask in Your Own Greatness (yellow)\n3x Bask in Your Own Greatness (blue)\n3x Battered, Beaten, and Broken (yellow)\n3x Browbeat (blue)\n3x Bully Tactics (red)\n3x Chain of Brutality (red)\n3x Clench the Upper Hand (red)\n3x Clench the Upper Hand (yellow)\n3x Clench the Upper Hand (blue)\n3x Coax a Commotion (red)\n3x Conflicting Thoughts (red)\n3x Conflicting Thoughts (yellow)\n3x Conflicting Thoughts (blue)\n3x Cutting Retort (red)\n3x Feisty Locals (yellow)\n3x Feisty Locals (blue)\n3x Fervent Forerunner (yellow)\n3x Fervent Forerunner (blue)\n3x Fix the Match (yellow)",
 });
@@ -194,7 +239,7 @@ export const CC_COVERAGE_LEVIA_SHADOWBORN_ABOMINATION = createFabTournamentTextF
   author: "cc-coverage-generator",
   tags: ["cc-coverage"],
   arena:
-    "1x Barkbone Strapping\n1x Ironrot Gauntlet\n1x Romping Club\n1x Scabskin Leathers\n1x Skullhorn",
+    "1x Goliath Gauntlet\n1x Nullrune Boots\n1x Nullrune Hood\n1x Nullrune Robe\n1x Romping Club",
   mainDeck:
     "3x Breach Flesh (red)\n3x Breach Flesh (yellow)\n3x Breach Flesh (blue)\n3x Browbeat (blue)\n3x Coax a Commotion (red)\n3x Conflicting Thoughts (red)\n3x Conflicting Thoughts (yellow)\n3x Conflicting Thoughts (blue)\n3x Cutting Retort (red)\n3x Dabble in Darkness (red)\n3x Emissary of Moon (red)\n3x Emissary of Tides (red)\n3x Feisty Locals (yellow)\n3x Feisty Locals (blue)\n3x Fervent Forerunner (yellow)\n3x Fervent Forerunner (blue)\n3x Flex (yellow)\n3x Flex (blue)\n3x Frontline Scout (yellow)\n3x Infectious Host (yellow)",
 });
@@ -208,7 +253,8 @@ export const CC_COVERAGE_LYATH_GOLDMANE_VILE_SAVANT = createFabTournamentTextFix
   heroClass: "guardian",
   author: "cc-coverage-generator",
   tags: ["cc-coverage"],
-  arena: "1x Anothos\n1x Crater Fist\n1x Helm of Isen's Peak\n1x Ironrot Legs\n1x Tectonic Plating",
+  arena:
+    "1x Anothos\n1x Goliath Gauntlet\n1x Helm of Isen's Peak\n1x Nullrune Boots\n1x Nullrune Robe",
   mainDeck:
     "3x Bask in Your Own Greatness (red)\n3x Bask in Your Own Greatness (yellow)\n3x Bask in Your Own Greatness (blue)\n3x Battered, Beaten, and Broken (yellow)\n3x Browbeat (blue)\n3x Bully Tactics (red)\n3x Clench the Upper Hand (red)\n3x Clench the Upper Hand (yellow)\n3x Clench the Upper Hand (blue)\n3x Coax a Commotion (red)\n3x Conflicting Thoughts (red)\n3x Conflicting Thoughts (yellow)\n3x Conflicting Thoughts (blue)\n3x Cut a Long Story Short (yellow)\n3x Cut Off at the Knees (yellow)\n3x Cut the Small Talk (yellow)\n3x Cutting Retort (red)\n3x Emissary of Moon (red)\n3x Feisty Locals (blue)\n3x Fervent Forerunner (blue)",
 });
@@ -223,9 +269,24 @@ export const CC_COVERAGE_MAXX_THE_HYPE_NITRO = createFabTournamentTextFixture({
   author: "cc-coverage-generator",
   tags: ["cc-coverage"],
   arena:
-    "1x Achilles Accelerator\n1x Ironrot Gauntlet\n1x Plasma Barrel Shot\n1x Teklo Foundry Heart\n1x Viziertronic Model i",
+    "1x Goliath Gauntlet\n1x Nullrune Boots\n1x Nullrune Hood\n1x Nullrune Robe\n1x Plasma Barrel Shot",
   mainDeck:
     "3x Backspin Thrust (red)\n3x Blast Rig (red)\n3x Browbeat (blue)\n3x Coax a Commotion (red)\n3x Conflicting Thoughts (red)\n3x Conflicting Thoughts (yellow)\n3x Conflicting Thoughts (blue)\n3x Cutting Retort (red)\n3x Data Link (red)\n3x Data Link (yellow)\n3x Data Link (blue)\n3x Emissary of Moon (red)\n3x Expedite (yellow)\n3x Expedite (blue)\n3x Feisty Locals (yellow)\n3x Feisty Locals (blue)\n3x Fervent Forerunner (yellow)\n3x Fervent Forerunner (blue)\n3x Flex (yellow)\n3x Frontline Scout (yellow)",
+});
+
+export const CC_COVERAGE_MIN_GENIUS = createFabTournamentTextFixture({
+  id: "cc-coverage-min-genius",
+  name: "CC coverage — Min, Genius",
+  description: "Validator-built Classic Constructed list for Min, Genius.",
+  format: "classic-constructed",
+  hero: "Min, Genius",
+  heroClass: "mechanologist",
+  author: "cc-coverage-generator",
+  tags: ["cc-coverage"],
+  arena:
+    "1x Goliath Gauntlet\n1x Nullrune Boots\n1x Nullrune Hood\n1x Nullrune Robe\n1x Plasma Barrel Shot",
+  mainDeck:
+    "3x Backspin Thrust (red)\n3x Blast Rig (red)\n3x Browbeat (blue)\n3x Coax a Commotion (red)\n3x Conflicting Thoughts (red)\n3x Conflicting Thoughts (yellow)\n3x Conflicting Thoughts (blue)\n3x Curative Ceremony (red)\n3x Cutting Retort (red)\n3x Data Link (red)\n3x Data Link (yellow)\n3x Data Link (blue)\n3x Expedite (yellow)\n3x Expedite (blue)\n3x Feisty Locals (yellow)\n3x Feisty Locals (blue)\n3x Fervent Forerunner (yellow)\n3x Fervent Forerunner (blue)\n3x Flex (yellow)\n3x Frontline Scout (yellow)",
 });
 
 export const CC_COVERAGE_OLYMPIA_PRIZED_FIGHTER = createFabTournamentTextFixture({
@@ -237,8 +298,7 @@ export const CC_COVERAGE_OLYMPIA_PRIZED_FIGHTER = createFabTournamentTextFixture
   heroClass: "warrior",
   author: "cc-coverage-generator",
   tags: ["cc-coverage"],
-  arena:
-    "1x Braveforge Bracers\n1x Courage of Bladehold\n1x Dawnblade\n1x Ironrot Helm\n1x Refraction Bolters",
+  arena: "1x Dawnblade\n1x Goliath Gauntlet\n1x Nullrune Boots\n1x Nullrune Hood\n1x Nullrune Robe",
   mainDeck:
     "3x Browbeat (blue)\n3x Coax a Commotion (red)\n3x Conflicting Thoughts (red)\n3x Conflicting Thoughts (yellow)\n3x Conflicting Thoughts (blue)\n3x Cutting Retort (red)\n3x Emissary of Moon (red)\n3x Emissary of Tides (red)\n3x Emissary of Wind (red)\n3x Enlightened Strike (red)\n3x Feisty Locals (yellow)\n3x Feisty Locals (blue)\n3x Fervent Forerunner (yellow)\n3x Fervent Forerunner (blue)\n3x Flex (yellow)\n3x Flex (blue)\n3x Frontline Scout (yellow)\n3x Frontline Scout (blue)\n3x Infectious Host (yellow)\n3x Nimby (yellow)",
 });
@@ -253,7 +313,7 @@ export const CC_COVERAGE_OSCILIO_FORKED_CONTINUUM = createFabTournamentTextFixtu
   author: "cc-coverage-generator",
   tags: ["cc-coverage"],
   arena:
-    "1x Aether Conduit\n1x Ironrot Helm\n1x Metacarpus Node\n1x Robe of Rapture\n1x Storm Striders",
+    "1x Aether Conduit\n1x Goliath Gauntlet\n1x Nullrune Boots\n1x Nullrune Hood\n1x Nullrune Robe",
   mainDeck:
     "3x Astravolt Elemental (red)\n3x Beckoning Brilliance (red)\n3x Blast to Oblivion (red)\n3x Blast to Oblivion (yellow)\n3x Blast to Oblivion (blue)\n3x Browbeat (blue)\n3x Coax a Commotion (red)\n3x Conflicting Thoughts (red)\n3x Conflicting Thoughts (yellow)\n3x Conflicting Thoughts (blue)\n3x Current Funnel (blue)\n3x Cutting Retort (red)\n3x Emissary of Moon (red)\n3x Feisty Locals (yellow)\n3x Feisty Locals (blue)\n3x Fervent Forerunner (yellow)\n3x Fervent Forerunner (blue)\n3x Flex (yellow)\n3x Flittering Charge (yellow)\n3x Frontline Scout (yellow)",
 });
@@ -267,7 +327,8 @@ export const CC_COVERAGE_PLEIADES_SUPERSTAR = createFabTournamentTextFixture({
   heroClass: "guardian",
   author: "cc-coverage-generator",
   tags: ["cc-coverage"],
-  arena: "1x Anothos\n1x Crater Fist\n1x Helm of Isen's Peak\n1x Ironrot Legs\n1x Tectonic Plating",
+  arena:
+    "1x Anothos\n1x Goliath Gauntlet\n1x Helm of Isen's Peak\n1x Nullrune Boots\n1x Nullrune Robe",
   mainDeck:
     "3x Browbeat (blue)\n3x Coax a Commotion (red)\n3x Conflicting Thoughts (red)\n3x Conflicting Thoughts (yellow)\n3x Conflicting Thoughts (blue)\n3x Cut a Long Story Short (yellow)\n3x Cut Off at the Knees (yellow)\n3x Cut the Small Talk (yellow)\n3x Cutting Retort (red)\n3x Emissary of Moon (red)\n3x Emissary of Tides (red)\n3x Emissary of Wind (red)\n3x Enlightened Strike (red)\n3x Feisty Locals (yellow)\n3x Feisty Locals (blue)\n3x Fervent Forerunner (yellow)\n3x Fervent Forerunner (blue)\n3x Flex (yellow)\n3x Flex (blue)\n3x Frontline Scout (blue)",
 });
@@ -282,7 +343,7 @@ export const CC_COVERAGE_PUFFIN_HIGHTAIL = createFabTournamentTextFixture({
   author: "cc-coverage-generator",
   tags: ["cc-coverage"],
   arena:
-    "1x Achilles Accelerator\n1x Ironrot Gauntlet\n1x Plasma Barrel Shot\n1x Teklo Foundry Heart\n1x Viziertronic Model i",
+    "1x Goliath Gauntlet\n1x Nullrune Boots\n1x Nullrune Hood\n1x Nullrune Robe\n1x Plasma Barrel Shot",
   mainDeck:
     "3x Backspin Thrust (red)\n3x Blast Rig (red)\n3x Browbeat (blue)\n3x Coax a Commotion (red)\n3x Conflicting Thoughts (red)\n3x Conflicting Thoughts (yellow)\n3x Conflicting Thoughts (blue)\n3x Crash Site Salvage (yellow)\n3x Cutting Retort (red)\n3x Data Link (red)\n3x Data Link (yellow)\n3x Data Link (blue)\n3x Emissary of Moon (red)\n3x Expedite (yellow)\n3x Expedite (blue)\n3x Feisty Locals (yellow)\n3x Feisty Locals (blue)\n3x Fervent Forerunner (yellow)\n3x Fervent Forerunner (blue)\n3x Flex (yellow)",
 });
@@ -297,7 +358,7 @@ export const CC_COVERAGE_RIPTIDE_LURKER_OF_THE_DEEP = createFabTournamentTextFix
   author: "cc-coverage-generator",
   tags: ["cc-coverage"],
   arena:
-    "1x Bull's Eye Bracers\n1x Fyendal's Spring Tunic\n1x Perch Grapplers\n1x Quiver of Abyssal Depths\n1x Red Liner\n1x Skullbone Crosswrap",
+    "1x Goliath Gauntlet\n1x Nullrune Boots\n1x Nullrune Hood\n1x Nullrune Robe\n1x Quiver of Abyssal Depths\n1x Red Liner",
   mainDeck:
     "3x Amplifying Arrow (yellow)\n3x Bolt'n' Shot (red)\n3x Bolt'n' Shot (yellow)\n3x Bolt'n' Shot (blue)\n3x Browbeat (blue)\n3x Coax a Commotion (red)\n3x Conflicting Thoughts (red)\n3x Conflicting Thoughts (yellow)\n3x Conflicting Thoughts (blue)\n3x Cutting Retort (red)\n3x Drill Shot (red)\n3x Drill Shot (yellow)\n3x Drill Shot (blue)\n3x Dry Powder Shot (red)\n3x Emissary of Moon (red)\n3x Falcon Wing (yellow)\n3x Falcon Wing (blue)\n3x Feisty Locals (yellow)\n3x Feisty Locals (blue)\n3x Fervent Forerunner (yellow)",
 });
@@ -312,7 +373,7 @@ export const CC_COVERAGE_RUU_DI_GEM_KEEPER = createFabTournamentTextFixture({
   author: "cc-coverage-generator",
   tags: ["cc-coverage"],
   arena:
-    "1x Fyendal's Spring Tunic\n1x Ironrot Gauntlet\n1x Ironrot Helm\n1x Ironrot Legs\n1x Talishar, the Lost Prince",
+    "1x Goliath Gauntlet\n1x Nullrune Boots\n1x Nullrune Hood\n1x Nullrune Robe\n1x Talishar, the Lost Prince",
   mainDeck:
     "3x Browbeat (blue)\n3x Coax a Commotion (red)\n3x Conflicting Thoughts (red)\n3x Conflicting Thoughts (yellow)\n3x Conflicting Thoughts (blue)\n3x Cutting Retort (red)\n3x Emissary of Moon (red)\n3x Emissary of Tides (red)\n3x Emissary of Wind (red)\n3x Enlightened Strike (red)\n3x Feisty Locals (yellow)\n3x Feisty Locals (blue)\n3x Fervent Forerunner (yellow)\n3x Fervent Forerunner (blue)\n3x Flex (yellow)\n3x Flex (blue)\n3x Frontline Scout (yellow)\n3x Frontline Scout (blue)\n3x Infectious Host (yellow)\n3x Nimby (yellow)",
 });
@@ -326,8 +387,7 @@ export const CC_COVERAGE_SER_BOLTYN_BREAKER_OF_DAWN = createFabTournamentTextFix
   heroClass: "warrior",
   author: "cc-coverage-generator",
   tags: ["cc-coverage"],
-  arena:
-    "1x Braveforge Bracers\n1x Courage of Bladehold\n1x Dawnblade\n1x Ironrot Helm\n1x Refraction Bolters",
+  arena: "1x Dawnblade\n1x Goliath Gauntlet\n1x Nullrune Boots\n1x Nullrune Hood\n1x Nullrune Robe",
   mainDeck:
     "3x Banneret of Resilience (yellow)\n3x Banneret of Salvation (yellow)\n3x Banneret of Vigor (yellow)\n3x Battlefield Beacon (yellow)\n3x Beaming Bravado (red)\n3x Beaming Bravado (yellow)\n3x Beaming Bravado (blue)\n3x Beckoning Light (red)\n3x Bolt of Courage (red)\n3x Bolt of Courage (yellow)\n3x Bolt of Courage (blue)\n3x Bravery of the Blade (red)\n3x Browbeat (blue)\n3x Celestial Cataclysm (yellow)\n3x Coax a Commotion (red)\n3x Conflicting Thoughts (red)\n3x Conflicting Thoughts (blue)\n3x Cutting Retort (red)\n3x Defender of Daybreak (blue)\n3x Duty Bound Blitz (blue)",
 });
@@ -342,7 +402,7 @@ export const CC_COVERAGE_TAIPANIS_DRACAI_OF_JUDGEMENT = createFabTournamentTextF
   author: "cc-coverage-generator",
   tags: ["cc-coverage"],
   arena:
-    "1x Fyendal's Spring Tunic\n1x Ironrot Gauntlet\n1x Ironrot Helm\n1x Ironrot Legs\n1x Talishar, the Lost Prince",
+    "1x Goliath Gauntlet\n1x Nullrune Boots\n1x Nullrune Hood\n1x Nullrune Robe\n1x Talishar, the Lost Prince",
   mainDeck:
     "3x Blaze Headlong (red)\n3x Browbeat (blue)\n3x Burn Away (red)\n3x Coax a Commotion (red)\n3x Conflicting Thoughts (red)\n3x Conflicting Thoughts (yellow)\n3x Conflicting Thoughts (blue)\n3x Cutting Retort (red)\n3x Emissary of Moon (red)\n3x Emissary of Tides (red)\n3x Feisty Locals (yellow)\n3x Feisty Locals (blue)\n3x Fervent Forerunner (yellow)\n3x Fervent Forerunner (blue)\n3x Flex (yellow)\n3x Flex (blue)\n3x Frontline Scout (yellow)\n3x Frontline Scout (blue)\n3x Infectious Host (yellow)\n3x Nimby (yellow)",
 });
@@ -357,7 +417,7 @@ export const CC_COVERAGE_THE_LIBRARIAN_MAGISTER_OF_HISTORY = createFabTournament
   author: "cc-coverage-generator",
   tags: ["cc-coverage"],
   arena:
-    "1x Fyendal's Spring Tunic\n1x Ironrot Gauntlet\n1x Ironrot Helm\n1x Ironrot Legs\n1x Talishar, the Lost Prince",
+    "1x Goliath Gauntlet\n1x Nullrune Boots\n1x Nullrune Hood\n1x Nullrune Robe\n1x Talishar, the Lost Prince",
   mainDeck:
     "3x Browbeat (blue)\n3x Celestial Cataclysm (yellow)\n3x Coax a Commotion (red)\n3x Conflicting Thoughts (red)\n3x Conflicting Thoughts (yellow)\n3x Conflicting Thoughts (blue)\n3x Cutting Retort (red)\n3x Defender of Daybreak (red)\n3x Defender of Daybreak (yellow)\n3x Defender of Daybreak (blue)\n3x Duty Bound Blitz (red)\n3x Duty Bound Blitz (yellow)\n3x Duty Bound Blitz (blue)\n3x Emissary of Moon (red)\n3x Emissary of Tides (red)\n3x Feisty Locals (yellow)\n3x Feisty Locals (blue)\n3x Fervent Forerunner (yellow)\n3x Fervent Forerunner (blue)\n3x Flex (yellow)",
 });
@@ -372,7 +432,7 @@ export const CC_COVERAGE_THERYON_MAGISTER_OF_JUSTICE = createFabTournamentTextFi
   author: "cc-coverage-generator",
   tags: ["cc-coverage"],
   arena:
-    "1x Fyendal's Spring Tunic\n1x Ironrot Gauntlet\n1x Ironrot Helm\n1x Ironrot Legs\n1x Talishar, the Lost Prince",
+    "1x Goliath Gauntlet\n1x Nullrune Boots\n1x Nullrune Hood\n1x Nullrune Robe\n1x Talishar, the Lost Prince",
   mainDeck:
     "3x Browbeat (blue)\n3x Celestial Cataclysm (yellow)\n3x Coax a Commotion (red)\n3x Conflicting Thoughts (red)\n3x Conflicting Thoughts (yellow)\n3x Conflicting Thoughts (blue)\n3x Cutting Retort (red)\n3x Defender of Daybreak (red)\n3x Defender of Daybreak (yellow)\n3x Defender of Daybreak (blue)\n3x Duty Bound Blitz (red)\n3x Duty Bound Blitz (yellow)\n3x Duty Bound Blitz (blue)\n3x Emissary of Moon (red)\n3x Emissary of Tides (red)\n3x Feisty Locals (yellow)\n3x Feisty Locals (blue)\n3x Fervent Forerunner (yellow)\n3x Fervent Forerunner (blue)\n3x Flex (yellow)",
 });
@@ -387,9 +447,9 @@ export const CC_COVERAGE_UZURI_SWITCHBLADE = createFabTournamentTextFixture({
   author: "cc-coverage-generator",
   tags: ["cc-coverage"],
   arena:
-    "1x Fyendal's Spring Tunic\n1x Ironrot Gauntlet\n1x Ironrot Helm\n1x Ironrot Legs\n1x Talishar, the Lost Prince",
+    "1x Goliath Gauntlet\n1x Nullrune Boots\n1x Nullrune Hood\n1x Nullrune Robe\n1x Talishar, the Lost Prince",
   mainDeck:
-    "3x Art of Desire: Body (red)\n3x Art of Desire: Mind (blue)\n3x Art of Desire: Soul (yellow)\n3x Back Stab (red)\n3x Back Stab (yellow)\n3x Back Stab (blue)\n3x Bite (red)\n3x Bite (yellow)\n3x Bite (blue)\n3x Bonds of Attraction (red)\n3x Bonds of Attraction (yellow)\n3x Bonds of Attraction (blue)\n3x Bonds of Memory (red)\n3x Bonds of Memory (yellow)\n3x Bonds of Memory (blue)\n3x Browbeat (blue)\n3x Coax a Commotion (red)\n3x Conflicting Thoughts (red)\n3x Conflicting Thoughts (yellow)\n3x Cut Through (yellow)",
+    "3x Art of Desire: Body (red)\n3x Art of Desire: Mind (blue)\n3x Art of Desire: Soul (yellow)\n3x Back Stab (red)\n3x Back Stab (yellow)\n3x Back Stab (blue)\n3x Bite (red)\n3x Bite (yellow)\n3x Bite (blue)\n3x Bonds of Attraction (red)\n3x Bonds of Attraction (yellow)\n3x Bonds of Attraction (blue)\n3x Bonds of Memory (red)\n3x Bonds of Memory (yellow)\n3x Bonds of Memory (blue)\n3x Bribe the Guards (blue)\n3x Coax a Commotion (red)\n3x Concoct Agony (yellow)\n3x Conflicting Thoughts (red)\n3x Conflicting Thoughts (yellow)",
 });
 
 export const CC_COVERAGE_VALDA_SEISMIC_IMPACT = createFabTournamentTextFixture({
@@ -401,27 +461,62 @@ export const CC_COVERAGE_VALDA_SEISMIC_IMPACT = createFabTournamentTextFixture({
   heroClass: "guardian",
   author: "cc-coverage-generator",
   tags: ["cc-coverage"],
-  arena: "1x Anothos\n1x Crater Fist\n1x Helm of Isen's Peak\n1x Ironrot Legs\n1x Tectonic Plating",
+  arena:
+    "1x Anothos\n1x Goliath Gauntlet\n1x Helm of Isen's Peak\n1x Nullrune Boots\n1x Nullrune Robe",
   mainDeck:
     "3x Browbeat (blue)\n3x Coax a Commotion (red)\n3x Conflicting Thoughts (red)\n3x Conflicting Thoughts (yellow)\n3x Conflicting Thoughts (blue)\n3x Cut a Long Story Short (yellow)\n3x Cut Off at the Knees (yellow)\n3x Cut the Small Talk (yellow)\n3x Cutting Retort (red)\n3x Emissary of Moon (red)\n3x Emissary of Tides (red)\n3x Emissary of Wind (red)\n3x Enlightened Strike (red)\n3x Feisty Locals (yellow)\n3x Feisty Locals (blue)\n3x Fervent Forerunner (yellow)\n3x Fervent Forerunner (blue)\n3x Flex (yellow)\n3x Flex (blue)\n3x Frontline Scout (blue)",
 });
 
+export const CC_COVERAGE_VYLE_CATALYST_OF_COLLAPSE = createFabTournamentTextFixture({
+  id: "cc-coverage-vyle-catalyst-of-collapse",
+  name: "CC coverage — Vyle, Catalyst of Collapse",
+  description: "Validator-built Classic Constructed list for Vyle, Catalyst of Collapse.",
+  format: "classic-constructed",
+  hero: "Vyle, Catalyst of Collapse",
+  heroClass: "ranger",
+  author: "cc-coverage-generator",
+  tags: ["cc-coverage"],
+  arena:
+    "1x Goliath Gauntlet\n1x Nullrune Boots\n1x Nullrune Hood\n1x Nullrune Robe\n1x Quiver of Abyssal Depths\n1x Red Liner",
+  mainDeck:
+    "3x Amplifying Arrow (yellow)\n3x Bolt'n' Shot (red)\n3x Bolt'n' Shot (yellow)\n3x Bolt'n' Shot (blue)\n3x Browbeat (blue)\n3x Coax a Commotion (red)\n3x Conflicting Thoughts (red)\n3x Conflicting Thoughts (yellow)\n3x Conflicting Thoughts (blue)\n3x Curative Ceremony (red)\n3x Cutting Retort (red)\n3x Drill Shot (red)\n3x Drill Shot (yellow)\n3x Drill Shot (blue)\n3x Dry Powder Shot (red)\n3x Falcon Wing (yellow)\n3x Falcon Wing (blue)\n3x Feisty Locals (yellow)\n3x Feisty Locals (blue)\n3x Fervent Forerunner (yellow)",
+});
+
+export const CC_COVERAGE_ZUUL_CLUBCASTE = createFabTournamentTextFixture({
+  id: "cc-coverage-zuul-clubcaste",
+  name: "CC coverage — Zuul, Clubcaste",
+  description: "Validator-built Classic Constructed list for Zuul, Clubcaste.",
+  format: "classic-constructed",
+  hero: "Zuul, Clubcaste",
+  heroClass: "brute",
+  author: "cc-coverage-generator",
+  tags: ["cc-coverage"],
+  arena:
+    "1x Goliath Gauntlet\n1x Nullrune Boots\n1x Nullrune Hood\n1x Nullrune Robe\n1x Romping Club",
+  mainDeck:
+    "3x Browbeat (blue)\n3x Coax a Commotion (red)\n3x Conflicting Thoughts (red)\n3x Conflicting Thoughts (yellow)\n3x Conflicting Thoughts (blue)\n3x Cutting Retort (red)\n3x Emissary of Moon (red)\n3x Emissary of Tides (red)\n3x Emissary of Wind (red)\n3x Enlightened Strike (red)\n3x Feisty Locals (yellow)\n3x Feisty Locals (blue)\n3x Fervent Forerunner (yellow)\n3x Fervent Forerunner (blue)\n3x Flex (yellow)\n3x Flex (blue)\n3x Frontline Scout (yellow)\n3x Frontline Scout (blue)\n3x Infectious Host (yellow)\n3x Nimby (yellow)",
+});
+
 export const FAB_CC_COVERAGE_DECK_FIXTURES = [
   CC_COVERAGE_ARAKNI_5L_P3D_7HRU_7H3_CR4X,
-  CC_COVERAGE_ARAKNI_MARIONETTE,
+  CC_COVERAGE_ARAKNI_HUNTSMAN,
+  CC_COVERAGE_AZALEA_ACE_OF_SPADES,
+  CC_COVERAGE_BABAZA_BLOODBEAT_HEARTFATHER,
   CC_COVERAGE_BETSY_SKIN_IN_THE_GAME,
   CC_COVERAGE_BRAVO_SHOWSTOPPER,
   CC_COVERAGE_BRUTUS_SUMMA_RUDIS,
-  CC_COVERAGE_CINDRA_DRACAI_OF_RETRIBUTION,
   CC_COVERAGE_DR_MORTIMER_BLIGHT_OF_THE_PITS,
-  CC_COVERAGE_FAI_RISING_REBELLION,
+  CC_COVERAGE_FANG_DRACAI_OF_BLADES,
   CC_COVERAGE_HALA_BLADESAINT_OF_THE_VOW,
+  CC_COVERAGE_HUXLEY_RACKETEER,
   CC_COVERAGE_IRA_SCARLET_REVENGER,
+  CC_COVERAGE_JARL_VETREI_I,
   CC_COVERAGE_KATSU_THE_WANDERER,
   CC_COVERAGE_KAYO_UNDERHANDED_CHEAT,
   CC_COVERAGE_LEVIA_SHADOWBORN_ABOMINATION,
   CC_COVERAGE_LYATH_GOLDMANE_VILE_SAVANT,
   CC_COVERAGE_MAXX_THE_HYPE_NITRO,
+  CC_COVERAGE_MIN_GENIUS,
   CC_COVERAGE_OLYMPIA_PRIZED_FIGHTER,
   CC_COVERAGE_OSCILIO_FORKED_CONTINUUM,
   CC_COVERAGE_PLEIADES_SUPERSTAR,
@@ -434,4 +529,6 @@ export const FAB_CC_COVERAGE_DECK_FIXTURES = [
   CC_COVERAGE_THERYON_MAGISTER_OF_JUSTICE,
   CC_COVERAGE_UZURI_SWITCHBLADE,
   CC_COVERAGE_VALDA_SEISMIC_IMPACT,
+  CC_COVERAGE_VYLE_CATALYST_OF_COLLAPSE,
+  CC_COVERAGE_ZUUL_CLUBCASTE,
 ] as const;

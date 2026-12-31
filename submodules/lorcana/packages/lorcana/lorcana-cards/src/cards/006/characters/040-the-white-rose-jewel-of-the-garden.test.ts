@@ -3,7 +3,7 @@ import { LorcanaMultiplayerTestEngine, PLAYER_ONE } from "@tcg/lorcana-engine/te
 import { theWhiteRoseJewelOfTheGarden } from "./040-the-white-rose-jewel-of-the-garden";
 
 describe("The White Rose - Jewel of the Garden", () => {
-  describe("THE BEAUTY OF THE WORLD - When you play this character, gain 1 lore.", () => {
+  describe("A WEALTH OF HAPPINESS - When you play this character, gain 1 lore.", () => {
     it("gains 1 lore when played", () => {
       const testEngine = LorcanaMultiplayerTestEngine.createWithFixture({
         hand: [theWhiteRoseJewelOfTheGarden],

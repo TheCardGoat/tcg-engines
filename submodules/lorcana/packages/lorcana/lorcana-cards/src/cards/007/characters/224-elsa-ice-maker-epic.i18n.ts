@@ -17,46 +17,46 @@ export const elsaIceMakerEpicI18n: Record<Languages, I18nProperties> = {
   },
   de: {
     name: "Elsa",
-    version: "Ice Maker",
+    version: "Eismacherin",
     text: [
       {
         title:
-          "<Shift> 4 (You may pay 4 {I} to play this on top of one of your characters named Elsa.)",
+          "<Gestaltwandel> 4 (Du kannst 4 {I} zahlen, um diesen Charakter auf einen deiner Elsa-Charaktere auszuspielen.)",
       },
       {
-        title: "Winter Wall",
+        title: "Winterliche Mauer",
         description:
-          "Whenever this character quests, you may exert chosen character. If you do and you have a character named Anna in play, the chosen character can't ready at the start of their next turn.",
+          "Jedes Mal, wenn dieser Charakter erkundet, darfst du einen Charakter deiner Wahl erschöpfen. Falls du dies tust und du einen Anna-Charakter im Spiel hast, wird der gewählte Charakter zu Beginn seines nächsten Zuges nicht bereit gemacht.",
       },
     ],
   },
   fr: {
     name: "Elsa",
-    version: "Ice Maker",
+    version: "Faiseuse de glace",
     text: [
       {
         title:
-          "<Shift> 4 (You may pay 4 {I} to play this on top of one of your characters named Elsa.)",
+          "<Alter> 4 (Vous pouvez payer 4 {I} pour jouer ce personnage sur l'un de vos personnages Elsa.)",
       },
       {
-        title: "Winter Wall",
+        title: "Mur glacial",
         description:
-          "Whenever this character quests, you may exert chosen character. If you do and you have a character named Anna in play, the chosen character can't ready at the start of their next turn.",
+          "Chaque fois que ce personnage est envoyé à l'aventure, vous pouvez choisir un personnage et l'épuiser. Si vous le faites et que vous avez un personnage Anna en jeu, le personnage choisi ne se redresse pas au début de son prochain tour.",
       },
     ],
   },
   it: {
     name: "Elsa",
-    version: "Ice Maker",
+    version: "Creaghiaccio",
     text: [
       {
         title:
-          "<Shift> 4 (You may pay 4 {I} to play this on top of one of your characters named Elsa.)",
+          "<Trasformazione> 4 (Puoi pagare 4 {I} per giocare questa carta sopra a uno dei tuoi personaggi chiamato Elsa.)",
       },
       {
-        title: "Winter Wall",
+        title: "Muro Invernale",
         description:
-          "Whenever this character quests, you may exert chosen character. If you do and you have a character named Anna in play, the chosen character can't ready at the start of their next turn.",
+          "Ogni volta che questo personaggio va all'avventura, puoi impegnare un personaggio a tua scelta. Se lo fai e hai in gioco un personaggio chiamato Anna, il personaggio scelto non può prepararsi all'inizio del suo prossimo turno.",
       },
     ],
   },

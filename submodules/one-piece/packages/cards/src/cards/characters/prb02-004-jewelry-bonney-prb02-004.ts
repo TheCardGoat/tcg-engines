@@ -5,7 +5,7 @@ export const prb02JewelryBonneyPrb02004004: CharacterCard = {
   id: "PRB02-004",
   canonicalId: "PRB02-004",
   slug: "jewelry-bonney-prb02-004",
-  name: "Jewelry Bonney -PRB02-004",
+  name: "Jewelry Bonney",
   printings: [
     {
       id: "PRB02-004",

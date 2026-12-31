@@ -66,16 +66,6 @@ export const heirloomOfMateria: GrandArchiveCard<GrandArchiveAbilityDefinition, 
                     },
                   },
                 ],
-                variables: [
-                  {
-                    symbol: "X",
-                    kind: "derived",
-                    amount: {
-                      kind: "binding",
-                      binding: "removed-damage-count",
-                    },
-                  },
-                ],
                 effect: {
                   kind: "bind-value",
                   value: {

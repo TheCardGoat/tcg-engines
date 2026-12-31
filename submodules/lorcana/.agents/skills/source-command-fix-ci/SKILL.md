@@ -5,9 +5,8 @@ description: Compatibility router for the migrated fix-ci source command. Use on
 
 # Fix CI Compatibility Router
 
-Read and follow the repository's canonical
-[`fix-ci` command](../../../../../.agents/commands/fix-ci.md). Read the current
+Use the root command `.agents/commands/fix-ci.md` in the private checkout.
+In the public mirror, follow the [Lorcana command](../../commands/fix-ci.md). Read the current
 `AGENTS.md` chain before acting.
 
-Do not duplicate CI commands or delegation rules here. The root command owns
-the workflow.
+Keep CI commands and delegation rules in the owning command.

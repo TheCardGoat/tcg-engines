@@ -133,73 +133,70 @@ export const stavesXUltra: GrandArchiveCard<GrandArchiveAbilityDefinition, "card
           ],
           functionalZones: ["banishment"],
           effect: {
-            kind: "conditional",
-            condition: {
-              kind: "source-zone",
-              zone: "banishment",
+            kind: "choose",
+            selection: {
+              id: "chosen-counter-object",
+              kind: "choice",
+              declared: "resolution",
+              chooser: "controller",
+              count: {
+                kind: "exactly",
+                amount: 1,
+              },
+              candidates: {
+                kind: "object",
+                zones: ["field"],
+                relationship: "controlled-by",
+                player: "controller",
+                filter: {
+                  kind: "all",
+                  filters: [
+                    {
+                      kind: "type",
+                      oneOf: ["WEAPON"],
+                    },
+                    {
+                      kind: "subtype",
+                      oneOf: ["SWORD"],
+                    },
+                  ],
+                },
+              },
             },
-            then: {
-              kind: "choose",
-              selection: {
-                id: "chosen-counter-object",
-                kind: "choice",
-                declared: "resolution",
-                chooser: "controller",
-                count: {
-                  kind: "exactly",
+            effect: {
+              kind: "sequence",
+              effects: [
+                {
+                  kind: "add-counter",
+                  subject: {
+                    kind: "bound",
+                    binding: "chosen-counter-object",
+                  },
+                  counter: "static",
                   amount: 1,
                 },
-                candidates: {
-                  kind: "object",
-                  zones: ["field"],
-                  relationship: "controlled-by",
-                  player: "controller",
-                  filter: {
-                    kind: "all",
-                    filters: [
-                      {
-                        kind: "type",
-                        oneOf: ["WEAPON"],
+                {
+                  kind: "add-counter",
+                  subject: {
+                    kind: "each",
+                    collection: {
+                      zones: ["field"],
+                      host: {
+                        kind: "bound",
+                        binding: "chosen-counter-object",
                       },
-                      {
-                        kind: "subtype",
-                        oneOf: ["SWORD"],
-                      },
-                    ],
+                      relationship: "linked-to",
+                    },
                   },
+                  counter: "static",
+                  amount: 1,
                 },
-              },
-              effect: {
-                kind: "sequence",
-                effects: [
-                  {
-                    kind: "add-counter",
-                    subject: {
-                      kind: "bound",
-                      binding: "chosen-counter-object",
-                    },
-                    counter: "static",
-                    amount: 1,
-                  },
-                  {
-                    kind: "add-counter",
-                    subject: {
-                      kind: "each",
-                      collection: {
-                        zones: ["field"],
-                        host: {
-                          kind: "bound",
-                          binding: "chosen-counter-object",
-                        },
-                        relationship: "linked-to",
-                      },
-                    },
-                    counter: "static",
-                    amount: 1,
-                  },
-                ],
-              },
+              ],
             },
+          },
+          interveningCondition: {
+            kind: "source-zone",
+            zone: "banishment",
           },
         },
       ],

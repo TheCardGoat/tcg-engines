@@ -8,7 +8,7 @@ export type SupporterPerkConfig = {
   monthlyInkmarks: number;
   cosmeticProgressMultiplier: number;
   eventTicketMultiplier: number;
-  /** Grants temporary access to every alternate card art while subscribed. */
+  /** Legacy art entitlement. Tiers now grant cosmetic points only. */
   allAlternateArts: boolean;
   /** Automatic cloud replay retention measured from game completion. */
   replayRetentionDays: number;
@@ -26,34 +26,34 @@ export const SUPPORTER_PERK_CONFIG = {
     publicTier: "supporter",
     monthlyInkmarks: 50,
     cosmeticProgressMultiplier: 2,
-    eventTicketMultiplier: 2,
+    eventTicketMultiplier: 1,
     allAlternateArts: false,
-    replayRetentionDays: 30,
+    replayRetentionDays: 90,
   },
   tier3: {
     tier: "tier3",
     publicTier: "champion",
     monthlyInkmarks: 100,
     cosmeticProgressMultiplier: 3,
-    eventTicketMultiplier: 3,
+    eventTicketMultiplier: 1,
     allAlternateArts: false,
-    replayRetentionDays: 60,
+    replayRetentionDays: 90,
   },
   tier4: {
     tier: "tier4",
     publicTier: "legend",
     monthlyInkmarks: 150,
     cosmeticProgressMultiplier: 5,
-    eventTicketMultiplier: 5,
-    allAlternateArts: true,
+    eventTicketMultiplier: 1,
+    allAlternateArts: false,
     replayRetentionDays: 90,
   },
 } as const satisfies Record<SupporterPerkTier, SupporterPerkConfig>;
 
-export const FREE_REPLAY_RETENTION_DAYS = 1;
+export const FREE_REPLAY_RETENTION_DAYS = 90;
 
 /** Resolve the immutable retention promise captured when a game completes. */
-export function replayRetentionDaysForTier(tier: SubscriptionTier | string | null | undefined) {
+export function replayRetentionDaysForTier(tier: string | null | undefined) {
   const paidTier = normalizeSupporterPerkTier(tier);
   return paidTier
     ? SUPPORTER_PERK_CONFIG[paidTier].replayRetentionDays
@@ -116,9 +116,8 @@ export type AltArtCalibrationRarityCode = "enchanted";
  * the baseline earn rate). With the default 1 mark/game earn rate this is ~120
  * games gross (≈12 days at the daily-10 cap).
  *
- * The actual per-game rarity→price tables stay in
- * `apps/general-api/src/modules/atelier/pricing-resolver.ts::DEFAULT_PRICING`,
- * which is load-time asserted against this anchor so the two cannot drift.
+ * The backend checks the top rarity's permanent price in `DEFAULT_PRICING`
+ * against this anchor when the pricing module loads.
  */
 export const ALT_ART_CALIBRATION_TARGET = {
   /** Permanent-marks price every game's rarest alt-art maps onto. */

@@ -1,3 +1,4 @@
+import { CARD_PRESENTATION_LAYERS } from "../../components/CardPresentationPlane";
 import type { EntityStateChangeStepV2 } from "@tcg/protocol/animations";
 import type { SimulatorEntity } from "@tcg/simulator-contract";
 import { motion } from "motion/react";
@@ -127,7 +128,12 @@ export function EntityStateChangeLayer() {
     <div
       aria-hidden
       data-animation-state-change-layer=""
-      style={{ position: "fixed", inset: 0, zIndex: 1000, pointerEvents: "none" }}
+      style={{
+        position: "fixed",
+        inset: 0,
+        zIndex: CARD_PRESENTATION_LAYERS.motion,
+        pointerEvents: "none",
+      }}
     >
       {SpatialStateChangeRenderer && spatialChanges.length > 0 ? (
         <SpatialStateChangeRenderer

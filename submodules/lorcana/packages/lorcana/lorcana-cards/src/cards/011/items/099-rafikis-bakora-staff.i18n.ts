@@ -9,8 +9,8 @@ export const rafikisBakoraStaffI18n: Record<Languages, I18nProperties> = {
         description: "{E}, 1 {I} — Draw a card, then choose and discard a card.",
       },
       {
-        title: "BONK! 1",
-        description: "{I}, Banish this item — Deal 1 damage to chosen character.",
+        title: "BONK!",
+        description: "1 {I}, Banish this item — Deal 1 damage to chosen character.",
       },
     ],
   },

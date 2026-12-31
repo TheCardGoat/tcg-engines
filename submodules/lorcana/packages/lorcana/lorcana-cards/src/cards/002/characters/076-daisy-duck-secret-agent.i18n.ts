@@ -18,7 +18,7 @@ export const daisyDuckSecretAgentI18n: Record<Languages, I18nProperties> = {
       {
         title: "Sabotieren",
         description:
-          "Jedes Mal, wenn dieser Charakter erkundet, wählen alle gegnerischen Mitspielenden je 1 Karte aus ihrer Hand und werfen diese ab.",
+          "Jedes Mal, wenn dieser Charakter erkundet, wählen alle gegnerischen Mitspielenden je 1 Karte aus ihrer Hand und werfen sie ab.",
       },
     ],
   },
@@ -29,17 +29,18 @@ export const daisyDuckSecretAgentI18n: Record<Languages, I18nProperties> = {
       {
         title: "Déjouer",
         description:
-          "Lorsque ce personnage est envoyé à l'aventure, chaque adversaire choisit une carte et la défausse.",
+          "Chaque fois que ce personnage est envoyé à l'aventure, chaque adversaire défausse une carte.",
       },
     ],
   },
   it: {
-    name: "Daisy Duck",
-    version: "Secret Agent",
+    name: "Paperina",
+    version: "Agente Segreto",
     text: [
       {
-        title: "Thwart",
-        description: "Whenever this character quests, each opponent chooses and discards a card.",
+        title: "Sventare",
+        description:
+          "Ogni volta che questo personaggio va all'avventura, ogni avversario sceglie e scarta una carta.",
       },
     ],
   },

@@ -174,7 +174,7 @@ function restore(state: FabMatchState): FabMatchState {
 
 describe("CR 9.1 complete physical double-faced card corpus", () => {
   it("loads every reviewed primary and retains only independently printed backs", () => {
-    expect(FAB_DOUBLE_FACED_CARD_SPECS).toHaveLength(48);
+    expect(FAB_DOUBLE_FACED_CARD_SPECS).toHaveLength(51);
     for (const spec of FAB_DOUBLE_FACED_CARD_SPECS) {
       expect(physicalCards.get(spec.frontCanonicalId)?.canonicalId).toBe(spec.frontCanonicalId);
       expect(physicalCards.has(spec.backCanonicalId)).toBe(

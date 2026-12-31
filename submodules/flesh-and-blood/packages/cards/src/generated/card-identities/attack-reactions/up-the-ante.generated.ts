@@ -16,6 +16,8 @@ export const fabPitchFamilies: FabPitchFamilyCatalog = {
         types: ["Attack Reaction"],
         subtypes: [],
       },
+      cost: 0,
+      costXMultiplier: 1,
       defense: 3,
     },
     variants: {

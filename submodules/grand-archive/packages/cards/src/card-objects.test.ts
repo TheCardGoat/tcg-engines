@@ -8,6 +8,7 @@ import {
 } from "./generated/grand-archive-card-registry.ts";
 
 const RULES_COUNTER_NAMES = new Set([
+  "aria",
   "buff",
   "bulwark",
   "damage",
@@ -60,12 +61,31 @@ describe("generated Grand Archive card objects", () => {
     expect(grandArchiveCatalog.cards.some((card) => card.printings.length > 1)).toBe(true);
   });
 
+  it("preserves an explicit printed speed on each action and boon", () => {
+    for (const card of grandArchiveCards) {
+      const faces =
+        card.layout.kind === "single-faced"
+          ? [card.layout.face]
+          : [card.layout.defaultFace, card.layout.flipFace];
+      for (const face of faces) {
+        if (
+          face.typeLine.types.some(
+            (type) => type === "ACTION" || type === "GREATER BOON" || type === "LESSER BOON",
+          )
+        ) {
+          expect(["slow", "fast"], face.name).toContain(face.speed);
+        }
+      }
+    }
+  });
+
   it("preserves every Index-identified Pantheon border tag as a printed restriction", () => {
     const expected = grandArchiveCatalog.cards
       .filter(
         (card) =>
           card.legality?.STANDARD?.limit === 0 &&
           card.legality.DRAFT?.limit === 0 &&
+          card.legality.PANTHEON !== null &&
           card.legality.PANTHEON?.limit !== 0,
       )
       .map((card) => card.canonicalId)
@@ -110,10 +130,10 @@ describe("generated Grand Archive card objects", () => {
           }
         }
     }
-    // Linked prevention text is one executable ability with its restricted follow-up.
-    expect(executable).toBe(4544);
+    // Count the restricted delayed trigger separately from the original prevention.
+    expect(executable).toBe(4545);
     expect(unparsed).toBe(0);
-    expect(executable + unparsed).toBe(4544);
+    expect(executable + unparsed).toBe(4545);
   });
 
   it("uses canonical engine keys for every rules-defined counter", () => {

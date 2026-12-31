@@ -1,3 +1,4 @@
+import { grandArchiveCounterKind } from "@tcg/grand-archive-types";
 import type {
   GrandArchiveActivatedAbility,
   GrandArchiveAbilityDefinition,
@@ -30,12 +31,25 @@ import type {
   GrandArchiveTriggeredAbility,
   GrandArchiveVariableDeclaration,
 } from "@tcg/grand-archive-types";
-import { GRAND_ARCHIVE_CLASSES } from "@tcg/grand-archive-types";
+import { GRAND_ARCHIVE_CLASSES, GRAND_ARCHIVE_ELEMENTS } from "@tcg/grand-archive-types";
 import { scopeModeTargets, scopeResolutionTargets } from "./scope-resolution-targets.ts";
 import { GRAND_ARCHIVE_ABILITY_OVERRIDES } from "./ability-overrides.ts";
+import { compileNegationAbility } from "./compile-negation-abilities.ts";
+import { compileMemoryAbility } from "./compile-memory-abilities.ts";
+import { compileCascadeAbility } from "./compile-cascade-abilities.ts";
+import { compileCounterAbility } from "./compile-counter-abilities.ts";
+import { compileFieldAbility } from "./compile-field-abilities.ts";
+import { compileSharedSacrificeAbility } from "./compile-shared-sacrifices.ts";
+import { compileRestrictionAbility } from "./compile-restriction-abilities.ts";
+import { compileDamageAbility } from "./compile-damage-abilities.ts";
+import { compileScalingAbility } from "./compile-scaling-abilities.ts";
+import { compilePantheonAbility } from "./compile-pantheon-abilities.ts";
+import { compileProgramAbility } from "./compile-program-abilities.ts";
+import { compileDiceAbility } from "./compile-dice-abilities.ts";
+import { compileSongAbility, songReminder } from "./compile-song-abilities.ts";
 
 /** Bump when typed ability-compilation semantics change. */
-export const GRAND_ARCHIVE_ABILITY_COMPILER_VERSION = 1;
+export const GRAND_ARCHIVE_ABILITY_COMPILER_VERSION = 6;
 
 export interface GrandArchiveAbilityCompileContext {
   readonly canonicalId: string;
@@ -93,23 +107,7 @@ const PRINTED_PHASES = {
 } as const satisfies Record<string, GrandArchivePhase>;
 
 function compileCounterKind(name: string): GrandArchiveCounterKind {
-  const normalized = name.toLowerCase();
-  switch (normalized) {
-    case "buff":
-    case "bulwark":
-    case "damage":
-    case "debuff":
-    case "durability":
-    case "enlighten":
-    case "level":
-    case "omen":
-    case "preparation":
-    case "static":
-    case "wither":
-      return normalized;
-    default:
-      return { named: normalized };
-  }
+  return grandArchiveCounterKind(name.toLowerCase());
 }
 
 const STATIC_KEYWORDS = new Map<string, GrandArchiveKeyword>([
@@ -122,7 +120,9 @@ const STATIC_KEYWORDS = new Map<string, GrandArchiveKeyword>([
   ["Divine Relic", { name: "divine-relic" }],
   ["Efficiency", { name: "efficiency" }],
   ["Elysian Aura", { name: "elysian-aura" }],
+  ["Exalted Resonance", { name: "exalted-resonance" }],
   ["Fast Activation", { name: "fast-activation" }],
+  ["Active Memory", { name: "active-memory" }],
   ["Floating Memory", { name: "floating-memory" }],
   ["Gun", { name: "gun" }],
   ["Hindered", { name: "hindered" }],
@@ -193,8 +193,39 @@ function rulesAmount(raw: string): GrandArchiveAmount | null {
   return amount(normalized);
 }
 
+// A face-down boon has no element. The boon being announced is not yet gained.
+function gainedBoonCount(filter: GrandArchiveCardFilter): GrandArchiveAmount {
+  return {
+    kind: "count",
+    collection: {
+      zones: ["pantheon"],
+      player: "controller",
+      filter: { kind: "all", filters: [{ kind: "facing", value: "face-up" }, filter] },
+    },
+  };
+}
+
 function derivedAmount(raw: string, sourceName?: string): GrandArchiveAmount | null {
   const text = raw.trim().replace(/[.]$/u, "");
+  if (/^the killed ally['’]s power stat plus its life stat$/iu.test(text))
+    return {
+      kind: "calculate",
+      operator: "add",
+      operands: [
+        {
+          kind: "property",
+          subject: { kind: "event-recipient" },
+          property: "power",
+          basis: "last-known",
+        },
+        {
+          kind: "property",
+          subject: { kind: "event-recipient" },
+          property: "life",
+          basis: "last-known",
+        },
+      ],
+    };
   const multiplied = /^(two|three|four|five|six|seven|eight|nine|ten|\d+) times (.+)$/iu.exec(text);
   if (multiplied) {
     const factor = amount(multiplied[1]);
@@ -467,7 +498,17 @@ function derivedAmount(raw: string, sourceName?: string): GrandArchiveAmount | n
       text,
     );
   if (zoneAggregateProperty) {
-    const filter = describedCardFilter(`${zoneAggregateProperty[4]} card`);
+    const descriptions = zoneAggregateProperty[4].split(/,\s*(?:and )?| and /iu);
+    const alternatives = descriptions.map((description) =>
+      describedCardFilter(`${description} card`),
+    );
+    const filter: GrandArchiveCardFilter | undefined = alternatives.every(
+      (item): item is GrandArchiveCardFilter => item !== undefined,
+    )
+      ? alternatives.length > 1
+        ? { kind: "any", filters: alternatives }
+        : alternatives[0]
+      : undefined;
     if (filter)
       return {
         kind: "aggregate-property",
@@ -549,11 +590,7 @@ function derivedAmount(raw: string, sourceName?: string): GrandArchiveAmount | n
   const boonsInPantheon = /^the amount of (.+?) boons? in your pantheon$/iu.exec(text);
   if (boonsInPantheon) {
     const filter = describedCardFilter(`${boonsInPantheon[1]} boon card`);
-    if (filter)
-      return {
-        kind: "count",
-        collection: { zones: ["pantheon"], player: "controller", filter },
-      };
+    if (filter) return gainedBoonCount(filter);
   }
   const distinctControlledCosts =
     /^the amount of (.+?) you control with different (?:reserve )?costs$/iu.exec(text);
@@ -771,6 +808,60 @@ function sequence(effects: readonly GrandArchiveEffect[]): GrandArchiveEffect {
   return { kind: "sequence", effects: [first, ...rest] };
 }
 
+/** "If you do" is part of this resolution. "When you do" creates another trigger. */
+function onSuccess(
+  action: GrandArchiveEffect,
+  consequence: GrandArchiveEffect,
+  binding = "prior-effect-succeeded",
+): GrandArchiveEffect {
+  return sequence([
+    { kind: "attempt", effect: action, bindSucceededAs: binding },
+    {
+      kind: "conditional",
+      condition: { kind: "effect-succeeded", binding },
+      then: consequence,
+    },
+  ]);
+}
+
+function banishForPaidActivation(id: string, amount: number): GrandArchiveEffect {
+  const selection = resolutionChoice({
+    id,
+    count: { kind: "exactly", amount },
+    zone: "main-deck",
+    fromTop: true,
+  });
+  const subject: GrandArchiveSubject = { kind: "bound", binding: id };
+  const permission = {
+    kind: "rule-modification",
+    action: "activate",
+    actor: "controller",
+    fromZone: "banishment",
+    subject,
+    affectedSet: "locked",
+    duration: {
+      kind: "while-subjects-in-zone",
+      subjects: subject,
+      zone: "banishment",
+      scope: "per-object",
+    },
+  } as const;
+  return sequence([
+    { kind: "banish", player: "controller", selection, bindResultAs: id },
+    { ...permission, mode: "allow" },
+    {
+      ...permission,
+      mode: "add-cost",
+      cost: {
+        kind: "take-damage",
+        subject: { kind: "champion", player: "controller" },
+        amount: 2,
+        preventable: false,
+      },
+    },
+  ]);
+}
+
 function bindDestroyedObject(
   effect: GrandArchiveEffect,
   binding: string,
@@ -823,6 +914,60 @@ function bindEventSubjectToPriorTarget(
       then: bindEventSubjectToPriorTarget(effect.then, binding),
       ...(effect.else ? { else: bindEventSubjectToPriorTarget(effect.else, binding) } : {}),
     };
+  return effect;
+}
+
+/** Bind an immediate player instruction without rebinding events in newly created abilities. */
+function bindEventPlayerToPriorTarget(
+  effect: GrandArchiveEffect,
+  binding: string,
+): GrandArchiveEffect {
+  const player = { binding };
+  const referencesPriorPlayer = (value: unknown) =>
+    value === "event-actor" || value === "event-recipient-controller";
+  if (effect.kind === "sequence") {
+    const [first, ...rest] = effect.effects;
+    return {
+      ...effect,
+      effects: [
+        bindEventPlayerToPriorTarget(first, binding),
+        ...rest.map((step) => bindEventPlayerToPriorTarget(step, binding)),
+      ],
+    };
+  }
+  if (
+    effect.kind === "banish" ||
+    effect.kind === "discard" ||
+    effect.kind === "look-at" ||
+    effect.kind === "choose"
+  ) {
+    const selection = effect.selection;
+    const scoped = {
+      ...selection,
+      chooser: referencesPriorPlayer(selection.chooser) ? player : selection.chooser,
+      candidates:
+        selection.candidates.kind === "card" &&
+        "player" in selection.candidates &&
+        referencesPriorPlayer(selection.candidates.player)
+          ? { ...selection.candidates, player }
+          : selection.candidates,
+    };
+    if (effect.kind === "choose")
+      return {
+        ...effect,
+        selection: scoped,
+        ...(effect.effect ? { effect: bindEventPlayerToPriorTarget(effect.effect, binding) } : {}),
+      };
+    if (effect.kind === "banish" || effect.kind === "discard")
+      return {
+        ...effect,
+        player: referencesPriorPlayer(effect.player) ? player : effect.player,
+        selection: scoped,
+      };
+    return { ...effect, selection: scoped };
+  }
+  if (effect.kind === "mill" || effect.kind === "draw" || effect.kind === "recover")
+    return { ...effect, player: referencesPriorPlayer(effect.player) ? player : effect.player };
   return effect;
 }
 
@@ -1046,6 +1191,8 @@ function intrinsicKeyword(text: string, sourceName = ""): GrandArchiveKeyword | 
     };
   const lineage = /^(.+) Lineage(?: \(|$)/u.exec(text);
   if (lineage) return { name: "lineage", lineageName: lineage[1] };
+  if (/^Automaton Ally Link(?: \(|$)/u.test(text))
+    return { name: "link", target: "automaton-ally" };
   const link =
     /^(Ally|Unit|Champion|Non-Champion Object|Item or Weapon|Regalia|Polearm Weapon|Sword Weapon|Warrior Weapon) Link(?: \(|$)/u.exec(
       text,
@@ -1081,6 +1228,76 @@ function intrinsicKeyword(text: string, sourceName = ""): GrandArchiveKeyword | 
   if (alternateActivation) {
     const cost = compileCost(alternateActivation[2], sourceName);
     if (!cost) return null;
+    if (
+      /^Ephemerate — \(3\)\. Activate this card this way only if there are three or more haunt counters on your Phantasmagoria\.$/u.test(
+        text,
+      )
+    ) {
+      return {
+        name: "ephemerate",
+        cost,
+        activationCondition: {
+          kind: "mastery-has-counter",
+          mastery: "Phantasmagoria",
+          counter: { named: "haunt" },
+          minimum: 3,
+        },
+      };
+    }
+    if (
+      /^Ephemerate — \(10\)\. This card costs \(1\) less to activate this way for each of up to seven haunt counters on your Phantasmagoria\.$/u.test(
+        text,
+      )
+    ) {
+      return {
+        name: "ephemerate",
+        cost,
+        costModifiers: [
+          {
+            operation: "subtract",
+            amount: {
+              kind: "calculate",
+              operator: "minimum",
+              operands: [
+                7,
+                {
+                  kind: "counter-count",
+                  subject: { kind: "mastery", player: "controller", name: "Phantasmagoria" },
+                  counter: { named: "haunt" },
+                  missing: "zero",
+                },
+              ],
+            },
+          },
+        ],
+      };
+    }
+    if (
+      /^Ephemerate — \(3\)\. As an additional cost to activate this card this way, banish a Specter card from your graveyard\.$/u.test(
+        text,
+      )
+    ) {
+      return {
+        name: "ephemerate",
+        cost: {
+          kind: "all",
+          costs: [
+            cost,
+            {
+              kind: "select-and-move",
+              player: "controller",
+              from: "graveyard",
+              to: "banishment",
+              count: { kind: "exactly", amount: 1 },
+              filter: {
+                kind: "all",
+                filters: [{ kind: "not-source" }, { kind: "subtype", oneOf: ["SPECTER"] }],
+              },
+            },
+          ],
+        },
+      };
+    }
     const ephemeralReduction =
       /As long as you control one or more ephemeral objects, this card costs \((\d+)\) less to activate this way/iu.exec(
         text,
@@ -1188,7 +1405,10 @@ function describedObjectTarget(
   id: string,
   rawDescription: string,
 ): GrandArchiveTargetDeclaration | null {
-  const raw = rawDescription.trim().replace(/^target /iu, "");
+  const raw = rawDescription
+    .trim()
+    .replace(/^another target /iu, "another ")
+    .replace(/^target /iu, "");
   const anyAmount = /^any amount of target (.+)$/iu.exec(raw);
   const quantified =
     /^(up to (one|two|three|four|five)|one|two|three|four|five) target (.+)$/iu.exec(raw);
@@ -1210,7 +1430,7 @@ function describedObjectTarget(
     });
   else if (/\bdomain, item, or weapon\b/iu.test(description))
     filters.push({ kind: "type", oneOf: ["DOMAIN", "ITEM", "WEAPON"] });
-  else if (/\bally, item, or weapon\b/iu.test(description))
+  else if (/\b(?:ally, item, or weapon|item, weapon, or ally)\b/iu.test(description))
     filters.push({ kind: "type", oneOf: ["ALLY", "ITEM", "WEAPON"] });
   else if (/\bitem or weapon\b/iu.test(description))
     filters.push({ kind: "type", oneOf: ["ITEM", "WEAPON"] });
@@ -1228,7 +1448,9 @@ function describedObjectTarget(
         },
       ],
     });
-  else if (/\bunit\b/iu.test(description))
+  else if (/\bphantasia (?:ally|allies)\b/iu.test(description)) {
+    filters.push({ kind: "type", oneOf: ["PHANTASIA"] }, { kind: "type", oneOf: ["ALLY"] });
+  } else if (/\bunit\b/iu.test(description))
     filters.push({ kind: "type", oneOf: ["ALLY", "CHAMPION"] });
   else {
     const type =
@@ -1292,6 +1514,7 @@ function describedObjectTarget(
     filters.push({ kind: "leveled-up-this-turn" });
   if (/^ally you control with stealth$/iu.test(description))
     filters.push({ kind: "has-keyword", keyword: "stealth" });
+  if (/\bwith taunt\b/iu.test(description)) filters.push({ kind: "has-keyword", keyword: "taunt" });
   if (/\bwith fast activation\b/iu.test(description))
     filters.push({ kind: "has-keyword", keyword: "fast-activation" });
   if (/\brested\b/iu.test(description)) filters.push({ kind: "object-state", state: "rested" });
@@ -1309,6 +1532,7 @@ function describedObjectTarget(
     });
   for (const state of [
     "attacking",
+    "defending",
     "awake",
     "distant",
     "ephemeral",
@@ -1360,14 +1584,14 @@ function describedObjectTarget(
       kind: "element",
       oneOf: [element[1].toUpperCase() as import("@tcg/grand-archive-types").GrandArchiveElement],
     });
-  if (/\bnon-advanced element\b/iu.test(description))
+  if (/\b(?:non-advanced|norm and basic) element\b/iu.test(description))
     filters.push({ kind: "element-category", value: "non-advanced" });
   else if (/\bbasic element\b/iu.test(description))
     filters.push({ kind: "element-category", value: "basic" });
   else if (/\badvanced element\b/iu.test(description))
     filters.push({ kind: "element-category", value: "advanced" });
   const subtype =
-    /^target (?:another )?(?:rested |unloaded )?([A-Z][A-Za-z'-]+) (ally|allies|items?|weapons?|units?)\b/u.exec(
+    /^target (?:another )?(?:rested |unloaded )?(?:(?:non-)?token )?([A-Z][A-Za-z'-]+) (ally|allies|items?|weapons?|units?)\b/u.exec(
       `target ${description}`,
     );
   const pairedSubtype =
@@ -1397,18 +1621,20 @@ function describedObjectTarget(
         { kind: "subtype", oneOf: [paired[2].toUpperCase()] },
       ],
     });
-  else if (subtype) {
+  else if (subtype && !hasQualifierFilter(filters, subtype[1])) {
     const unitClass =
       subtype[2] === "unit"
         ? GRAND_ARCHIVE_CLASSES.find((candidate) => candidate === subtype[1].toUpperCase())
         : undefined;
-    filters.push(
-      unitClass
-        ? { kind: "class", oneOf: [unitClass] }
-        : { kind: "subtype", oneOf: [subtype[1].toUpperCase()] },
-    );
+    filters.push(unitClass ? { kind: "class", oneOf: [unitClass] } : qualifierFilter(subtype[1]));
   } else if (standaloneSubtype)
     filters.push({ kind: "subtype", oneOf: [standaloneSubtype[1].toUpperCase()] });
+  if (/^Chessman Pawn (?:ally|allies)\b/u.test(description))
+    filters.push(qualifierFilter("Chessman"), qualifierFilter("Pawn"));
+  const domain = /^(?:target )?(?:(Siegeable) )?(?:(Suited) )?domains?\b/u.exec(description);
+  if (domain?.[1]) filters.push(qualifierFilter(domain[1]));
+  if (domain?.[2]) filters.push(qualifierFilter(domain[2]));
+  const totalReserveLimit = /with total reserve cost (\d+) or less/iu.exec(description);
   const memoryCost = /memory cost (\d+)(?: or (less|more))?/iu.exec(description);
   const reserveCost = /reserve cost (\d+)(?: or (less|more))?/iu.exec(description);
   const printedStat = /(\d+)\s*(POWER|LIFE|level)(?: or (less|more))?/iu.exec(description);
@@ -1509,6 +1735,17 @@ function describedObjectTarget(
           }
         : { kind: "exactly", amount: 1 },
     unique: true,
+    ...(totalReserveLimit
+      ? {
+          aggregateConstraint: {
+            property: "reserve-cost" as const,
+            operation: "sum" as const,
+            operator: "lte" as const,
+            value: Number(totalReserveLimit[1]),
+            basis: "base" as const,
+          },
+        }
+      : {}),
     candidates: {
       kind: "object",
       zones: ["field"],
@@ -1528,6 +1765,7 @@ function describedObjectTarget(
 function playerTarget(
   id: string,
   relationship: "any" | "opponent" = "any",
+  excludingPlayer?: import("@tcg/grand-archive-types").GrandArchiveRelativePlayer,
 ): GrandArchiveTargetDeclaration {
   return {
     id,
@@ -1538,10 +1776,33 @@ function playerTarget(
     unique: true,
     candidates: {
       kind: "player",
+      ...(excludingPlayer ? { excludingPlayer } : {}),
       players:
         relationship === "opponent" ? ["opponent"] : ["controller", "opponent", "another-player"],
     },
   };
+}
+
+/** “Up to” without a target or variable cost is a choice during resolution. */
+function chooseChampionDamage(maximum: number, preventable: boolean): GrandArchiveEffect[] {
+  const selection: GrandArchiveResolutionChoice = {
+    id: "chosen-damage",
+    kind: "choice",
+    declared: "resolution",
+    chooser: "controller",
+    count: { kind: "exactly", amount: 1 },
+    candidates: { kind: "number", minimum: 0, maximum },
+  };
+  return [
+    { kind: "choose-value", selection, trackAs: selection.id },
+    {
+      kind: "deal-damage",
+      source: { kind: "source" },
+      recipient: { kind: "champion", player: "controller" },
+      amount: { kind: "binding", binding: selection.id },
+      ...(preventable ? {} : { preventable: false }),
+    },
+  ];
 }
 
 function resolutionChoice(input: {
@@ -1587,6 +1848,23 @@ function resolutionChoice(input: {
   };
 }
 
+/** A capital at the start of a sentence does not imply a subtype.
+ * "Fostered allies" and "Unique allies" already have their printed filter. */
+function hasQualifierFilter(filters: readonly GrandArchiveCardFilter[], name: string): boolean {
+  return filters.some((filter) =>
+    filter.kind === "object-state" || filter.kind === "activation-state"
+      ? filter.state === name.toLowerCase()
+      : filter.kind === "supertype" && filter.oneOf.some((value) => value === name.toUpperCase()),
+  );
+}
+
+/** Some printed qualifiers omit "element" before the card type, e.g. "Wind allies". */
+function qualifierFilter(name: string): GrandArchiveCardFilter {
+  const upper = name.toUpperCase();
+  const element = GRAND_ARCHIVE_ELEMENTS.find((value) => value === upper);
+  return element ? { kind: "element", oneOf: [element] } : { kind: "subtype", oneOf: [upper] };
+}
+
 function describedCardFilter(raw: string, sourceName?: string): GrandArchiveCardFilter | undefined {
   let description = raw
     .replace(/^(?:a|an) /iu, "")
@@ -1601,6 +1879,9 @@ function describedCardFilter(raw: string, sourceName?: string): GrandArchiveCard
     .replace(/\bweapons\b/giu, "weapon")
     .trim();
   if (description === "card") return undefined;
+  if (/^ally and weapon$/iu.test(description)) return { kind: "type", oneOf: ["ALLY", "WEAPON"] };
+  if (/^object with ally link$/iu.test(description))
+    return { kind: "has-link-keyword", target: "ally" };
   if (/^phantasia ally$/iu.test(description))
     return {
       kind: "all",
@@ -1659,6 +1940,14 @@ function describedCardFilter(raw: string, sourceName?: string): GrandArchiveCard
     };
   }
 
+  const elementOrSubtype = /^([a-z]+ element) (?:and\/or|or) ([A-Z][A-Za-z'-]+)$/u.exec(
+    description,
+  );
+  if (elementOrSubtype) {
+    const element = describedCardFilter(elementOrSubtype[1], sourceName);
+    const subtype = describedCardFilter(elementOrSubtype[2], sourceName);
+    if (element && subtype) return { kind: "any", filters: [element, subtype] };
+  }
   const alternativeTypedObjects =
     /^([A-Z][A-Za-z-]+ (?:ally|item|weapon|domain|phantasia)) or (?:an? )?([A-Z][A-Za-z-]+ (?:ally|item|weapon|domain|phantasia))$/iu.exec(
       description,
@@ -1687,15 +1976,27 @@ function describedCardFilter(raw: string, sourceName?: string): GrandArchiveCard
         }
       : { kind: "name", value: first, match: "exact" };
   }
-  if (description === "unit with stealth" || description === "ally with stealth") {
+  const unitWithKeyword = /^(unit|ally) with (stealth|taunt|intercept or taunt)$/iu.exec(
+    description,
+  );
+  if (unitWithKeyword) {
+    const keyword = unitWithKeyword[2].toLowerCase();
     return {
       kind: "all",
       filters: [
         {
           kind: "type",
-          oneOf: description === "ally with stealth" ? ["ALLY"] : ["ALLY", "CHAMPION"],
+          oneOf: unitWithKeyword[1].toLowerCase() === "ally" ? ["ALLY"] : ["ALLY", "CHAMPION"],
         },
-        { kind: "has-keyword", keyword: "stealth" },
+        keyword === "intercept or taunt"
+          ? {
+              kind: "any",
+              filters: [
+                { kind: "has-keyword", keyword: "intercept" },
+                { kind: "has-keyword", keyword: "taunt" },
+              ],
+            }
+          : { kind: "has-keyword", keyword: keyword === "taunt" ? "taunt" : "stealth" },
       ],
     };
   }
@@ -1777,7 +2078,7 @@ function describedCardFilter(raw: string, sourceName?: string): GrandArchiveCard
       description,
     );
   const excludedElement =
-    /\bnon-(norm|water|fire|wind|arcane|astra|crux|exalted|exia|luxem|neos|tera|umbra) element\b/iu.exec(
+    /\b(?:non-|not )(norm|water|fire|wind|arcane|astra|crux|exalted|exia|luxem|neos|tera|umbra) element\b/iu.exec(
       description,
     );
   if (excludedElement)
@@ -1806,7 +2107,11 @@ function describedCardFilter(raw: string, sourceName?: string): GrandArchiveCard
   const type = /\b(action|ally|attack|champion|domain|item|phantasia|unit|weapon)\b/iu.exec(
     description.replace(/\bnon-(?:champion|attack)\b/giu, ""),
   );
-  if (type)
+  if (/\b(?:item or weapon|weapon or item)\b/iu.test(description))
+    filters.push({ kind: "type", oneOf: ["ITEM", "WEAPON"] });
+  else if (/\bphantasia ally\b/iu.test(description))
+    filters.push({ kind: "type", oneOf: ["PHANTASIA"] }, { kind: "type", oneOf: ["ALLY"] });
+  else if (type)
     filters.push({
       kind: "type",
       oneOf:
@@ -1840,6 +2145,8 @@ function describedCardFilter(raw: string, sourceName?: string): GrandArchiveCard
   for (const state of ["prepared", "imbued", "brewed", "empowered", "starcalled"] as const)
     if (new RegExp(`\\b${state}\\b`, "iu").test(description))
       filters.push({ kind: "activation-state", state });
+  if (/\bwith cleave\b/iu.test(description))
+    filters.push({ kind: "has-keyword", keyword: "cleave" });
   const withCounter = /with (?:one or more |an? )?([a-z-]+) counters?(?: on (?:it|them))?/iu.exec(
     description,
   );
@@ -1864,7 +2171,7 @@ function describedCardFilter(raw: string, sourceName?: string): GrandArchiveCard
   const sourceOrAnother = /^(.+?) or (?:other|another) /iu.exec(raw);
   const includesSource = sourceOrAnother !== null && refersToSource(sourceOrAnother[1], sourceName);
   if (/\b(?:other|another)\b/iu.test(raw) && !includesSource) filters.push({ kind: "not-source" });
-  if (/\bnon-advanced element\b/iu.test(description))
+  if (/\b(?:non-advanced|norm and basic) element\b/iu.test(description))
     filters.push({ kind: "element-category", value: "non-advanced" });
   else if (/\bbasic element\b/iu.test(description))
     filters.push({ kind: "element-category", value: "basic" });
@@ -1936,21 +2243,18 @@ function describedCardFilter(raw: string, sourceName?: string): GrandArchiveCard
       /\b((?:[A-Z][A-Za-z'-]+ )*[A-Z][A-Za-z'-]+)$/u.exec(description);
     if (
       subtype &&
-      !/^tokens?$/iu.test(subtype[1]) &&
+      !/^(?:non-)?tokens?$/iu.test(subtype[1]) &&
       (!type || subtype[1].toLowerCase() !== type[1].toLowerCase())
     )
       for (const name of subtype[1]
         .split(" ")
         .filter((value) => !/^(?:other|another)$/iu.test(value))) {
-        const actionClass =
-          type?.[1].toLowerCase() === "action"
+        if (hasQualifierFilter(filters, name)) continue;
+        const cardClass =
+          type && ["action", "unit"].includes(type[1].toLowerCase())
             ? GRAND_ARCHIVE_CLASSES.find((candidate) => candidate === name.toUpperCase())
             : undefined;
-        filters.push(
-          actionClass
-            ? { kind: "class", oneOf: [actionClass] }
-            : { kind: "subtype", oneOf: [name.toUpperCase()] },
-        );
+        filters.push(cardClass ? { kind: "class", oneOf: [cardClass] } : qualifierFilter(name));
       }
   }
   if (filters.length === 0) return undefined;
@@ -2171,6 +2475,25 @@ function staticSubject(raw: string, sourceName: string): GrandArchiveSubject | n
       },
     };
   }
+  const championAndOthers = /^your champion and other (.+?) you control$/iu.exec(description);
+  if (championAndOthers) {
+    const other = describedCardFilter(championAndOthers[1]);
+    if (!other) return null;
+    return {
+      kind: "each",
+      collection: {
+        zones: ["field"],
+        player: "controller",
+        filter: {
+          kind: "any",
+          filters: [
+            { kind: "type", oneOf: ["CHAMPION"] },
+            { kind: "all", filters: [other, { kind: "not-source" }] },
+          ],
+        },
+      },
+    };
+  }
   const controlledObjects =
     /^(other )?(?:(.+?) )?(allies|champions|domains|items|objects|phantasias|regalia|units|weapons) (you control|your opponents control)$/iu.exec(
       description,
@@ -2182,7 +2505,10 @@ function staticSubject(raw: string, sourceName: string): GrandArchiveSubject | n
       baseType === "objects"
         ? (describedCardFilter(`${descriptor} object`.trim()) ?? { kind: "all", filters: [] })
         : baseType === "units"
-          ? { kind: "type", oneOf: ["ALLY", "CHAMPION"] }
+          ? (describedCardFilter(`${descriptor} unit`.trim()) ?? {
+              kind: "type",
+              oneOf: ["ALLY", "CHAMPION"],
+            })
           : (describedCardFilter(
               `${descriptor} ${
                 baseType === "allies"
@@ -2327,7 +2653,7 @@ function compileSelectionAction(text: string): CompiledInstruction | null {
         ],
         effect: {
           kind: "banish",
-          player: { binding: playerBinding },
+          player: "controller",
           selection,
         },
       };
@@ -2396,6 +2722,65 @@ function compileSelectionAction(text: string): CompiledInstruction | null {
     };
   }
 
+  const singleGraveyard =
+    /^Banish (up to )?(one|two|three|four|five|\d+) cards? from a single graveyard$/iu.exec(text);
+  if (singleGraveyard)
+    return {
+      effect: {
+        kind: "banish",
+        player: "controller",
+        selection: {
+          id: "banished-cards",
+          kind: "choice",
+          declared: "resolution",
+          chooser: "controller",
+          count: {
+            kind: singleGraveyard[1] ? "up-to" : "exactly",
+            amount: amount(singleGraveyard[2]) ?? 0,
+          },
+          candidates: {
+            kind: "card",
+            zones: ["graveyard"],
+            relationship: "zone-of",
+            player: "each-player",
+          },
+          unique: true,
+          singleZoneOwner: true,
+        },
+      },
+    };
+  const mixedElements =
+    /^Banish any amount of (\w+) element (.+?) cards and up to (one|two|three|four|five|\d+) non-\1 element \2 cards from your graveyard$/iu.exec(
+      text,
+    );
+  if (mixedElements) {
+    const filter = describedCardFilter(`${mixedElements[2]} card`);
+    const element = GRAND_ARCHIVE_ELEMENTS.find(
+      (value) => value === mixedElements[1].toUpperCase(),
+    );
+    const maximum = amount(mixedElements[3]);
+    if (!filter || !element || maximum === null) return null;
+    return {
+      effect: {
+        kind: "banish",
+        player: "controller",
+        selection: {
+          ...resolutionChoice({
+            id: "banished-cards",
+            count: { kind: "any-number" },
+            zone: "graveyard",
+            filter,
+          }),
+          aggregateConstraint: {
+            operation: "count",
+            filter: { kind: "not", filter: { kind: "element", oneOf: [element] } },
+            operator: "lte",
+            value: maximum,
+          },
+        },
+      },
+    };
+  }
   const faceDown = / face down$/iu.test(text);
   const normalizedText = text.replace(/ face down$/iu, "");
   const selected =
@@ -2468,12 +2853,107 @@ function compileSelectionAction(text: string): CompiledInstruction | null {
   };
 }
 
+function banishAndMarkSourceAsOmen(): GrandArchiveEffect {
+  return sequence([
+    { kind: "banish-object", subject: { kind: "source" }, bindResultAs: "banished-source-omen" },
+    {
+      kind: "add-counter",
+      subject: { kind: "bound", binding: "banished-source-omen" },
+      counter: "omen",
+      amount: 1,
+    },
+  ]);
+}
+
+function requiresBanishment(condition: GrandArchiveCondition): boolean {
+  return (
+    (condition.kind === "source-zone" && condition.zone === "banishment") ||
+    (condition.kind === "all" && condition.conditions.some(requiresBanishment))
+  );
+}
+
+/** The first qualifying attack gets the modifier at declaration, with no new trigger. */
+function firstChampionAttackNextTurn(
+  amount: GrandArchiveAmount,
+  wielding?: Extract<GrandArchiveDuration, { kind: "first-attack-next-turn" }>["wielding"],
+): GrandArchiveContinuousEffect {
+  const attacker: GrandArchiveSubject = { kind: "champion", player: "controller" };
+  return {
+    ...nextAttackChange(attacker, { kind: "numeric", property: "power", operation: "add", amount }),
+    duration: {
+      kind: "first-attack-next-turn",
+      whose: "controller",
+      attacker,
+      ...(wielding ? { wielding } : {}),
+    },
+  };
+}
+
+/** The prevention amount must survive the end of the current resolution. */
+function nextChampionAttackFromPrevention(unarmed: boolean): GrandArchiveEffect {
+  return {
+    kind: "bind-value",
+    value: { kind: "modified-ability-result-amount", metric: "damage-prevented" },
+    bindAs: "prevented-damage",
+    effect: firstChampionAttackNextTurn(
+      { kind: "binding", binding: "prevented-damage" },
+      unarmed ? "none" : undefined,
+    ),
+  };
+}
+
+// A prevention attempt can consume an instance without preventing any
+// damage (e.g. unpreventable damage). Only a positive result earns a benefit.
+const damageWasPrevented: GrandArchiveCondition = {
+  kind: "compare",
+  comparison: {
+    left: { kind: "modified-ability-result-amount", metric: "damage-prevented" },
+    operator: "gt",
+    right: 0,
+  },
+};
+
+function ifDamagePrevented(then: GrandArchiveEffect): GrandArchiveEffect {
+  return { kind: "conditional", condition: damageWasPrevented, then };
+}
+
 function compileCondition(raw: string, sourceName?: string): GrandArchiveCondition | null {
   const text = raw
     .trim()
     .replace(/^Then,\s*/iu, "")
     .replace(/[ \t]+/gu, " ")
     .replace(/, and only during /iu, " and during ");
+  const opponentAllyAdvantage =
+    /^an opponent controls at least (one|two|three|four|five|six|seven|eight|nine|ten|\d+) more allies than you$/iu.exec(
+      text,
+    );
+  if (opponentAllyAdvantage) {
+    const threshold = amount(opponentAllyAdvantage[1]);
+    if (threshold !== null)
+      return {
+        kind: "player-zone-count",
+        players: "each-opponent",
+        quantifier: "any",
+        zone: "field",
+        filter: { kind: "type", oneOf: ["ALLY"] },
+        operator: "gte",
+        value: {
+          kind: "calculate",
+          operator: "add",
+          operands: [
+            {
+              kind: "count",
+              collection: {
+                zones: ["field"],
+                player: "controller",
+                filter: { kind: "type", oneOf: ["ALLY"] },
+              },
+            },
+            threshold,
+          ],
+        },
+      };
+  }
   const departedSourceCounters =
     /^there were (one|two|three|four|five|six|seven|eight|nine|ten|\d+) or more ([a-z-]+) counters? on (.+)$/iu.exec(
       text,
@@ -2486,7 +2966,8 @@ function compileCondition(raw: string, sourceName?: string): GrandArchiveConditi
         comparison: {
           left: {
             kind: "counter-count",
-            subject: { kind: "event-source" },
+            subject: { kind: "source" },
+            basis: "last-known",
             counter: { named: departedSourceCounters[2].toLowerCase() },
           },
           operator: "gte",
@@ -2633,15 +3114,7 @@ function compileCondition(raw: string, sourceName?: string): GrandArchiveConditi
         },
       };
   }
-  if (/^damage is prevented this way$/iu.test(text))
-    return {
-      kind: "compare",
-      comparison: {
-        left: { kind: "modified-ability-result-amount", metric: "damage-prevented" },
-        operator: "gt",
-        right: 0,
-      },
-    };
+  if (/^damage (?:is|was) prevented this way$/iu.test(text)) return damageWasPrevented;
   if (/^(?:a |an )?[a-z-]+ counters? (?:was|were) removed this way$/iu.test(text))
     return {
       kind: "compare",
@@ -2758,6 +3231,24 @@ function compileCondition(raw: string, sourceName?: string): GrandArchiveConditi
         filter,
       };
   }
+  if (/^that unit is an ally that entered the field this turn$/iu.test(text))
+    return {
+      kind: "all",
+      conditions: [
+        {
+          kind: "subject-matches",
+          subject: { kind: "bound", binding: "target-1" },
+          filter: { kind: "type", oneOf: ["ALLY"] },
+        },
+        {
+          kind: "history",
+          event: "object-entered-field",
+          window: "this-turn",
+          subject: { kind: "bound", binding: "target-1" },
+          minimum: 1,
+        },
+      ],
+    };
   const priorTargetIs = /^that (?:ally|unit|object|champion) is (?:a|an) (.+)$/iu.exec(text);
   if (priorTargetIs) {
     const filter = describedCardFilter(priorTargetIs[1]);
@@ -3035,6 +3526,27 @@ function compileCondition(raw: string, sourceName?: string): GrandArchiveConditi
       state: "attacking",
     };
 
+  if (text === "the attacker is attacking exactly one unit")
+    return {
+      kind: "compare",
+      comparison: {
+        left: {
+          kind: "count",
+          collection: {
+            zones: ["field"],
+            filter: {
+              kind: "all",
+              filters: [
+                { kind: "type", oneOf: ["ALLY", "CHAMPION"] },
+                { kind: "object-state", state: "defending" },
+              ],
+            },
+          },
+        },
+        operator: "eq",
+        right: 1,
+      },
+    };
   const combatRelation = /^(.+?) is (attacking|retaliating against) (?:a|an|the) (.+)$/iu.exec(
     text,
   );
@@ -3047,15 +3559,65 @@ function compileCondition(raw: string, sourceName?: string): GrandArchiveConditi
         : /^your champion$/iu.test(rawSubject)
           ? ({ kind: "champion", player: "controller" } as const)
           : null;
-    const filter = describedCardFilter(combatRelation[3]);
-    if (subject && filter)
-      return {
+    const emptyHand = / controlled by a player with no cards in their hand$/iu;
+    const statThreshold = / with (\d+) (POWER|LIFE|level) or more$/iu.exec(combatRelation[3]);
+    const baseFilter = describedCardFilter(
+      combatRelation[3]
+        .replace(emptyHand, "")
+        .replace(/ with \d+ (?:POWER|LIFE|level) or more$/iu, ""),
+    );
+    const filter: GrandArchiveCardFilter | undefined =
+      baseFilter && statThreshold
+        ? {
+            kind: "all",
+            filters: [
+              baseFilter,
+              {
+                kind: "numeric",
+                comparison: {
+                  left: {
+                    kind: "property",
+                    subject: { kind: "candidate" },
+                    property:
+                      statThreshold[2].toLowerCase() === "power"
+                        ? "power"
+                        : statThreshold[2].toLowerCase() === "life"
+                          ? "life"
+                          : "level",
+                    basis: "current",
+                  },
+                  operator: "gte",
+                  right: Number(statThreshold[1]),
+                },
+              },
+            ],
+          }
+        : baseFilter;
+    if (subject && filter) {
+      const relation: GrandArchiveCondition = {
         kind: "combat-relation",
         relation:
           combatRelation[2].toLowerCase() === "attacking" ? "attacking" : "retaliating-against",
         subject,
         otherFilter: filter,
       };
+      return emptyHand.test(combatRelation[3])
+        ? {
+            kind: "all",
+            conditions: [
+              relation,
+              {
+                kind: "player-zone-count",
+                players: "defending-player",
+                quantifier: "all",
+                zone: "hand",
+                operator: "eq",
+                value: 0,
+              },
+            ],
+          }
+        : relation;
+    }
   }
 
   const sourceCounterState =
@@ -3329,24 +3891,6 @@ function compileCondition(raw: string, sourceName?: string): GrandArchiveConditi
         | "rested"
         | "distant",
     };
-  if (/^that unit is an ally that entered the field this turn$/iu.test(text))
-    return {
-      kind: "all",
-      conditions: [
-        {
-          kind: "subject-matches",
-          subject: { kind: "bound", binding: "target-1" },
-          filter: { kind: "type", oneOf: ["ALLY"] },
-        },
-        {
-          kind: "history",
-          event: "object-entered-field",
-          window: "this-turn",
-          subject: { kind: "bound", binding: "target-1" },
-          minimum: 1,
-        },
-      ],
-    };
   if (text === "you have agility")
     return { kind: "player-state", player: "controller", state: "agility" };
   const controllerStatus = /^you have the (.+?) status$/iu.exec(text);
@@ -3397,7 +3941,7 @@ function compileCondition(raw: string, sourceName?: string): GrandArchiveConditi
       };
     const enteredFromBanishment = /^(.+) entered from a banishment$/u.exec(text);
     if (enteredFromBanishment && refersToSource(enteredFromBanishment[1], sourceName))
-      return { kind: "activation-state", state: "entered-from-banishment" };
+      return { kind: "event-origin", zone: "banishment" };
     const notEphemeral = /^(.+) is not ephemeral$/u.exec(text);
     if (notEphemeral && refersToSource(notEphemeral[1], sourceName))
       return {
@@ -3787,7 +4331,8 @@ function compileCondition(raw: string, sourceName?: string): GrandArchiveConditi
       kind: "history",
       event: "stack-item-negated",
       window: "this-turn",
-      ...(/you controlled/iu.test(text) ? { actor: "controller" as const } : {}),
+      itemTypes: ["card-activation"],
+      ...(/you controlled/iu.test(text) ? { stackItemController: "controller" as const } : {}),
       minimum: 1,
     };
   const championDealtCombatDamage =
@@ -3801,12 +4346,21 @@ function compileCondition(raw: string, sourceName?: string): GrandArchiveConditi
       filter: { kind: "type", oneOf: ["CHAMPION"] },
       combatDamage: true,
       ...(championDealtCombatDamage[1]
-        ? { eventAmountMinimum: Number(championDealtCombatDamage[1]) }
+        ? { totalAmountMinimum: Number(championDealtCombatDamage[1]) }
         : {}),
       minimum: 1,
     };
   if (text === "it's not your materialize phase" || text === "it’s not your materialize phase")
-    return { kind: "not", condition: { kind: "phase", phase: "materialize" } };
+    return {
+      kind: "not",
+      condition: {
+        kind: "all",
+        conditions: [
+          { kind: "phase", phase: "materialize" },
+          { kind: "turn-player", player: "controller" },
+        ],
+      },
+    };
   const haveCards =
     /^you have (\d+|one|two|three|four|five|six|seven|eight|nine|ten) or more (omens|cards in your (hand|memory|graveyard))$/iu.exec(
       text,
@@ -4027,7 +4581,7 @@ function compileCondition(raw: string, sourceName?: string): GrandArchiveConditi
         kind: "history",
         event: "object-died",
         window: "this-turn",
-        actor: "controller",
+        previousController: "controller",
         filter,
         minimum: 1,
       };
@@ -4153,7 +4707,7 @@ function compileCondition(raw: string, sourceName?: string): GrandArchiveConditi
         },
       },
     };
-  if (text === "you've activated a Melody card this turn")
+  if (/^you['’]ve activated a Melody card this turn$/u.test(text))
     return {
       kind: "history",
       event: "card-activated",
@@ -4380,7 +4934,12 @@ function compileCondition(raw: string, sourceName?: string): GrandArchiveConditi
         comparison: {
           left: {
             kind: "count",
-            collection: { zones: ["inner-lineage"], player: "controller", filter },
+            collection: {
+              zones: ["inner-lineage"],
+              host: { kind: "champion", player: "controller" },
+              relationship: "lineage-of",
+              filter,
+            },
           },
           operator: "gte",
           right: value,
@@ -4611,6 +5170,33 @@ function compileEventClause(raw: string, sourceName: string): GrandArchiveEventP
       from: shiftingCurrents[1],
       to: shiftingCurrents[2],
     };
+  if (
+    /^you activate an ability of a Powercell item that targets another ally you control$/iu.test(
+      clause,
+    )
+  )
+    return {
+      name: "ability-activated",
+      actor: "controller",
+      subject: {
+        kind: "event-object",
+        filter: {
+          kind: "all",
+          filters: [
+            { kind: "type", oneOf: ["ITEM"] },
+            { kind: "subtype", oneOf: ["POWERCELL"] },
+          ],
+        },
+      },
+      recipient: {
+        kind: "event-object",
+        controller: "controller",
+        filter: {
+          kind: "all",
+          filters: [{ kind: "type", oneOf: ["ALLY"] }, { kind: "not-source" }],
+        },
+      },
+    };
   if (/^you activate a cardistry ability of an ally$/iu.test(clause))
     return {
       name: "ability-activated",
@@ -4722,12 +5308,12 @@ function compileEventClause(raw: string, sourceName: string): GrandArchiveEventP
 
   const becameLinked = /^(.+?) becomes linked to (?:a|an) (.+)$/iu.exec(clause);
   if (becameLinked && refersToSource(becameLinked[1], sourceName)) {
-    const hostFilter = describedCardFilter(becameLinked[2]);
-    if (hostFilter)
+    const attachment = describedCardFilter(becameLinked[2]);
+    if (attachment)
       return {
         name: "object-linked",
-        subject: { kind: "source" },
-        host: { kind: "event-object", filter: hostFilter },
+        subject: { kind: "event-object", filter: attachment },
+        host: { kind: "source" },
       };
   }
 
@@ -4856,6 +5442,20 @@ function compileEventClause(raw: string, sourceName: string): GrandArchiveEventP
       },
     };
 
+  const damagedAllyDies = /^an ally that (.+?) has dealt damage to this turn dies$/iu.exec(clause);
+  if (damagedAllyDies && refersToSource(damagedAllyDies[1], sourceName))
+    return {
+      name: "object-died",
+      subject: { kind: "event-object", filter: { kind: "type", oneOf: ["ALLY"] } },
+      condition: {
+        kind: "history",
+        event: "damage-dealt",
+        window: "this-turn",
+        source: { kind: "source" },
+        recipient: { kind: "event-subject" },
+        minimum: 1,
+      },
+    };
   const objectEvent =
     /^(another )?(?:(an?|the) )?(.+?) (enters? the field|dies?)( under your control)?$/iu.exec(
       clause,
@@ -4993,7 +5593,7 @@ function compileEventClause(raw: string, sourceName: string): GrandArchiveEventP
   }
 
   const selfBanished =
-    /^this card is banished from your (memory|graveyard)(?: to pay for a (?:memory|reserve) cost)?$/iu.exec(
+    /^this card is banished from your (memory|graveyard)(?: to pay for a (memory|reserve) cost)?$/iu.exec(
       clause,
     );
   if (selfBanished)
@@ -5002,6 +5602,16 @@ function compileEventClause(raw: string, sourceName: string): GrandArchiveEventP
       actor: "controller",
       subject: { kind: "source" },
       from: selfBanished[1].toLowerCase() === "memory" ? "memory" : "graveyard",
+      ...(selfBanished[2]
+        ? {
+            payment: {
+              costKind:
+                selfBanished[2].toLowerCase() === "memory"
+                  ? ("memory" as const)
+                  : ("reserve" as const),
+            },
+          }
+        : {}),
     };
   const passiveCardBanished =
     /^(?:a|an) (.+?) (?:card )?is banished from (your|an opponent['’]s) (memory|graveyard|hand)$/iu.exec(
@@ -5042,7 +5652,11 @@ function compileEventClause(raw: string, sourceName: string): GrandArchiveEventP
             : cardBanished[4].toLowerCase() === "memory"
               ? "memory"
               : "hand",
-      subject: { kind: "event-object", ...(filter ? { filter } : {}) },
+      subject: {
+        kind: "event-object",
+        owner: cardBanished[3].toLowerCase() === "your" ? "controller" : "event-actor",
+        ...(filter ? { filter } : {}),
+      },
     };
   }
 
@@ -5331,6 +5945,63 @@ function compileEventClause(raw: string, sourceName: string): GrandArchiveEventP
   return null;
 }
 
+/** An attack can ignore Taunt only if the grant exists before declaration. */
+function nextAttackChange(
+  attacker: GrandArchiveSubject,
+  change: Extract<
+    import("@tcg/grand-archive-types").GrandArchiveCharacteristicChange,
+    { kind: "grant-keyword" | "grant-ability" | "numeric" }
+  >,
+): GrandArchiveContinuousEffect {
+  return {
+    kind: "continuous",
+    subjects: { kind: "attacks-by", attacker },
+    affectedSet: "dynamic",
+    duration: { kind: "next-attack-this-turn", attacker },
+    layer:
+      change.kind === "numeric"
+        ? { layer: "E", modifies: "stat", sublayer: "modifier" }
+        : { layer: "D", modifies: "ability" },
+    change,
+  };
+}
+
+function nextBeastAttack(binding: string, shenjuBonus: boolean): GrandArchiveEffect {
+  const attacker: GrandArchiveSubject = { kind: "bound", binding };
+  const power = nextAttackChange(attacker, {
+    kind: "numeric",
+    property: "power",
+    operation: "add",
+    amount: 2,
+  });
+  const effects: GrandArchiveEffect[] = [
+    nextAttackChange(attacker, { kind: "grant-keyword", keyword: { name: "unblockable" } }),
+    power,
+  ];
+  if (shenjuBonus) {
+    effects.push({
+      kind: "conditional",
+      condition: {
+        kind: "subject-matches",
+        subject: attacker,
+        filter: { kind: "subtype", oneOf: ["SHENJU"] },
+      },
+      then: sequence([
+        power,
+        {
+          kind: "rule-modification",
+          mode: "forbid",
+          action: "prevent-damage",
+          subject: { kind: "attacks-by", attacker },
+          damageKind: "combat",
+          duration: { kind: "next-attack-this-turn", attacker },
+        },
+      ]),
+    });
+  }
+  return sequence(effects);
+}
+
 export function compileInstruction(
   raw: string,
   sourceName?: string,
@@ -5353,6 +6024,344 @@ export function compileInstruction(
     .replace(/\s+\(As you materialize,[^]*\)$/u, "")
     .replace(/\s+\(This effect lasts indefinitely\.\)$/u, "")
     .replace(/[.]$/u, "");
+
+  const increasedAttack =
+    /^(.+?)['’] next attack this turn gets \+(\d+)\s*POWER\. If \1 has a buff counter on it or is distant, that attack gets \+(\d+)\s*POWER instead$/iu.exec(
+      text,
+    );
+  if (increasedAttack && sourceName && refersToSource(increasedAttack[1], sourceName)) {
+    const source = { kind: "source" } as const;
+    const power = (value: string) =>
+      nextAttackChange(source, {
+        kind: "numeric",
+        property: "power",
+        operation: "add",
+        amount: Number(value),
+      });
+    return {
+      effect: {
+        kind: "conditional",
+        condition: {
+          kind: "any",
+          conditions: [
+            { kind: "object-state", subject: source, state: "distant" },
+            {
+              kind: "compare",
+              comparison: {
+                left: { kind: "counter-count", subject: source, counter: "buff" },
+                operator: "gt",
+                right: 0,
+              },
+            },
+          ],
+        },
+        then: power(increasedAttack[3]),
+        else: power(increasedAttack[2]),
+      },
+    };
+  }
+  const buffThenDamage =
+    /^Put a buff counter on (.+?) and deal (\d+) damage to each champion$/iu.exec(text);
+  if (buffThenDamage && sourceName && refersToSource(buffThenDamage[1], sourceName))
+    return {
+      effect: {
+        kind: "sequence",
+        effects: [
+          { kind: "add-counter", subject: { kind: "source" }, counter: "buff", amount: 1 },
+          {
+            kind: "deal-damage",
+            source: { kind: "source" },
+            amount: Number(buffThenDamage[2]),
+            recipient: {
+              kind: "each",
+              collection: { zones: ["field"], filter: { kind: "type", oneOf: ["CHAMPION"] } },
+            },
+          },
+        ],
+      },
+    };
+  if (/^Take an extra turn after this one$/iu.test(text))
+    return { effect: { kind: "extra-turn", player: "controller" } };
+  const hitOpponentGraveyard =
+    /^Banish up to (X|\d+) cards? from that opponent['’]s graveyard$/iu.exec(text);
+  if (hitOpponentGraveyard) {
+    const maximum = rulesAmount(hitOpponentGraveyard[1]);
+    if (maximum !== null)
+      return {
+        effect: {
+          kind: "banish",
+          player: "controller",
+          selection: resolutionChoice({
+            id: "banished-cards",
+            count: { kind: "up-to", amount: maximum },
+            zone: "graveyard",
+            player: "event-recipient-controller",
+            chooser: "controller",
+          }),
+        },
+      };
+  }
+  const singleGraveyardTargets =
+    /^Banish up to (two|three) target (fire element )?cards (?:in|from) a single graveyard$/iu.exec(
+      text,
+    );
+  const targetLimit = singleGraveyardTargets ? amount(singleGraveyardTargets[1]) : null;
+  if (singleGraveyardTargets && targetLimit !== null) {
+    const cards: GrandArchiveTargetDeclaration = {
+      id: "target-graveyard-cards",
+      kind: "target",
+      declared: "announcement",
+      chooser: "controller",
+      count: { kind: "up-to", amount: targetLimit },
+      unique: true,
+      singleZoneOwner: true,
+      candidates: {
+        kind: "card",
+        zones: ["graveyard"],
+        ...(singleGraveyardTargets[2]
+          ? { filter: { kind: "element" as const, oneOf: ["FIRE" as const] } }
+          : {}),
+      },
+    };
+    return {
+      targets: [cards],
+      effect: { kind: "banish-object", subject: { kind: "bound", binding: cards.id } },
+    };
+  }
+
+  if (
+    /^Reveal the top three cards of your deck and put them into your material deck preserved\. Then deal 6\+X damage to target unit you don['’]t control where X is the amount of preserved cards in your material deck$/iu.test(
+      text,
+    )
+  ) {
+    const preserve = compileInstruction(
+      "Reveal the top three cards of your deck and put them into your material deck preserved",
+      sourceName,
+      pronounContext,
+    );
+    const target = describedObjectTarget("target-1", "target unit you don't control");
+    if (preserve && target)
+      return {
+        targets: [target],
+        effect: sequence([
+          preserve.effect,
+          {
+            kind: "deal-damage",
+            source: { kind: "source" },
+            recipient: { kind: "bound", binding: target.id },
+            amount: {
+              kind: "calculate",
+              operator: "add",
+              operands: [
+                6,
+                {
+                  kind: "count",
+                  collection: {
+                    zones: ["material-deck"],
+                    player: "controller",
+                    filter: { kind: "object-state", state: "preserved" },
+                  },
+                },
+              ],
+            },
+          },
+        ]),
+      };
+  }
+
+  if (/^Deal X damage to target champion, where X is that card['’]s reserve cost$/iu.test(text)) {
+    const target = describedObjectTarget("target-1", "target champion");
+    if (target)
+      return {
+        targets: [target],
+        effect: {
+          kind: "deal-damage",
+          source: { kind: "source" },
+          recipient: { kind: "bound", binding: target.id },
+          amount: {
+            kind: "property",
+            subject: { kind: "event-subject" },
+            property: "reserve-cost",
+            basis: "current",
+          },
+        },
+      };
+  }
+
+  if (
+    /^Glimpse 2\. Then reveal the top two cards of your deck\. When you do, as a Spell, deal X damage to target unit where X is the lowest reserve cost among the revealed cards$/iu.test(
+      text,
+    )
+  ) {
+    const target = describedObjectTarget("target-1", "target unit");
+    if (target)
+      return {
+        effect: sequence([
+          { kind: "keyword-action", action: "glimpse", amount: 2 },
+          {
+            kind: "reflexive",
+            action: {
+              kind: "reveal",
+              player: "controller",
+              selection: {
+                id: "revealed-cards",
+                kind: "choice",
+                declared: "resolution",
+                chooser: "controller",
+                count: { kind: "exactly", amount: 2 },
+                candidates: {
+                  kind: "card",
+                  zones: ["main-deck"],
+                  relationship: "zone-of",
+                  player: "controller",
+                  fromTop: true,
+                },
+              },
+            },
+            targets: [target],
+            consequence: {
+              kind: "perform-as",
+              sourceKind: "spell",
+              effect: {
+                kind: "deal-damage",
+                source: { kind: "source" },
+                recipient: { kind: "bound", binding: target.id },
+                amount: {
+                  kind: "aggregate-property",
+                  operation: "minimum",
+                  collection: { binding: "revealed-cards" },
+                  property: "reserve-cost",
+                  basis: "current",
+                  emptyValue: 0,
+                },
+              },
+            },
+          },
+        ]),
+      };
+  }
+
+  const damageAndMemoryDraw =
+    /^Deal (\d+) damage to each champion and draw a card into your memory$/iu.exec(text);
+  if (damageAndMemoryDraw) {
+    const damage = compileInstruction(
+      `Deal ${damageAndMemoryDraw[1]} damage to each champion`,
+      sourceName,
+      pronounContext,
+    );
+    if (damage)
+      return {
+        effect: sequence([
+          damage.effect,
+          { kind: "draw", player: "controller", amount: 1, to: "memory" },
+        ]),
+      };
+  }
+
+  const removeAllThenDamage =
+    /^Remove all ([a-z-]+) counters from all units on the field\. Then deal X damage to each unit except for your champion, where X is the amount of counters removed this way$/iu.exec(
+      text,
+    );
+  if (removeAllThenDamage) {
+    const damage = compileInstruction(
+      "Deal X damage to each unit except for your champion",
+      sourceName,
+      pronounContext,
+    );
+    if (damage?.effect.kind === "deal-damage")
+      return {
+        effect: sequence([
+          {
+            kind: "remove-counter",
+            subject: {
+              kind: "each",
+              collection: {
+                zones: ["field"],
+                filter: { kind: "type", oneOf: ["ALLY", "CHAMPION"] },
+              },
+            },
+            counter: compileCounterKind(removeAllThenDamage[1]),
+            amount: { kind: "all" },
+            bindResultAs: `removed-${removeAllThenDamage[1]}`,
+          },
+          {
+            ...damage.effect,
+            amount: { kind: "binding", binding: `removed-${removeAllThenDamage[1]}` },
+          },
+        ]),
+      };
+  }
+  const memoryRefresh =
+    /^Banish up to (one|two|three|four|five|\d+) cards at random from your memory\. For each card banished this way, draw a card into your memory\. If that card is advanced element, (.+)$/iu.exec(
+      text,
+    );
+  if (memoryRefresh) {
+    const followup = compileInstruction(memoryRefresh[2], sourceName, pronounContext);
+    if (followup && !followup.targets?.length)
+      return {
+        effect: sequence([
+          {
+            kind: "choose-value",
+            trackAs: "memory-refresh-count",
+            selection: {
+              id: "memory-refresh-count",
+              kind: "choice",
+              declared: "resolution",
+              chooser: "controller",
+              count: { kind: "exactly", amount: 1 },
+              candidates: {
+                kind: "number",
+                minimum: 0,
+                maximum: {
+                  kind: "calculate",
+                  operator: "minimum",
+                  operands: [
+                    amount(memoryRefresh[1]) ?? 0,
+                    { kind: "count", collection: { zones: ["memory"], player: "controller" } },
+                  ],
+                },
+              },
+            },
+          },
+          {
+            kind: "banish",
+            player: "controller",
+            selection: resolutionChoice({
+              id: "refreshed-memory-cards",
+              count: {
+                kind: "exactly",
+                amount: { kind: "binding", binding: "memory-refresh-count" },
+              },
+              zone: "memory",
+              method: "random",
+            }),
+          },
+          {
+            kind: "for-each",
+            collection: { binding: "refreshed-memory-cards" },
+            bindEachAs: "refreshed-memory-card",
+            effect: sequence([
+              {
+                kind: "draw",
+                player: "controller",
+                amount: 1,
+                to: "memory",
+                bindResultAs: "refreshed-drawn-card",
+              },
+              {
+                kind: "conditional",
+                condition: {
+                  kind: "subject-matches",
+                  subject: { kind: "bound", binding: "refreshed-drawn-card" },
+                  filter: { kind: "element-category", value: "advanced" },
+                },
+                then: followup.effect,
+              },
+            ]),
+          },
+        ]),
+      };
+  }
 
   const eventChampionsDamageAndRecover =
     /^Deal (\d+) damage to each champion that (?:opponent|player) controls and you recover (\d+)$/iu.exec(
@@ -5437,6 +6446,7 @@ export function compileInstruction(
                   kind: "counter-count",
                   subject: { kind: "linked-object" },
                   counter: "static",
+                  missing: "zero",
                 },
                 operator: "gte",
                 right: 1,
@@ -5603,7 +6613,7 @@ export function compileInstruction(
             kind: "each",
             collection: {
               zones: ["field"],
-              player: "controller",
+              player: "each-player",
               filter: {
                 kind: "all",
                 filters: [
@@ -5744,6 +6754,42 @@ export function compileInstruction(
   }
 
   if (
+    /^Put a seal counter on up to two target face up non-champion non-regalia cards in a single banishment and turn them face down$/iu.test(
+      text,
+    )
+  ) {
+    const target: GrandArchiveTargetDeclaration = {
+      id: "target-1",
+      kind: "target",
+      declared: "announcement",
+      chooser: "controller",
+      count: { kind: "up-to", amount: 2 },
+      unique: true,
+      singleZoneOwner: true,
+      candidates: {
+        kind: "card",
+        zones: ["banishment"],
+        filter: {
+          kind: "all",
+          filters: [
+            { kind: "facing", value: "face-up" },
+            { kind: "not", filter: { kind: "type", oneOf: ["CHAMPION"] } },
+            { kind: "not", filter: { kind: "supertype", oneOf: ["REGALIA"] } },
+          ],
+        },
+      },
+    };
+    const cards: GrandArchiveSubject = { kind: "bound", binding: target.id };
+    return {
+      targets: [target],
+      effect: sequence([
+        { kind: "add-counter", subject: cards, counter: { named: "seal" }, amount: 1 },
+        { kind: "set-card-facing", subject: cards, facing: "face-down" },
+      ]),
+    };
+  }
+
+  if (
     /^Remove all seal counters from all cards in each banishment\. If a card had a seal counter removed from it this way, turn it face up$/iu.test(
       text,
     )
@@ -5762,7 +6808,7 @@ export function compileInstruction(
           },
           counter: { named: "seal" },
           amount: { kind: "all" },
-          bindResultAs: "unsealed-cards",
+          bindAffectedObjectsAs: "unsealed-cards",
         },
         {
           kind: "set-card-facing",
@@ -6363,62 +7409,7 @@ export function compileInstruction(
       text,
     )
   ) {
-    const selection: GrandArchiveResolutionChoice = {
-      id: "banished-top-cards",
-      kind: "choice",
-      declared: "resolution",
-      chooser: "controller",
-      count: { kind: "exactly", amount: 3 },
-      unique: true,
-      candidates: {
-        kind: "card",
-        zones: ["main-deck"],
-        relationship: "zone-of",
-        player: "controller",
-        fromTop: true,
-      },
-    };
-    const subjects: GrandArchiveSubject = { kind: "bound", binding: selection.id };
-    const duration: GrandArchiveDuration = {
-      kind: "while-subjects-in-zone",
-      subjects,
-      zone: "banishment",
-      scope: "per-object",
-    };
-    return {
-      effect: sequence([
-        {
-          kind: "choose",
-          selection,
-          effect: {
-            kind: "move",
-            subject: subjects,
-            from: "main-deck",
-            destination: { zone: "banishment" },
-          },
-        },
-        {
-          kind: "rule-modification",
-          mode: "allow",
-          action: "activate",
-          subject: subjects,
-          duration,
-        },
-        {
-          kind: "rule-modification",
-          mode: "add-cost",
-          action: "activate",
-          subject: subjects,
-          cost: {
-            kind: "take-damage",
-            subject: { kind: "champion", player: "controller" },
-            amount: 2,
-            preventable: false,
-          },
-          duration,
-        },
-      ]),
-    };
+    return { effect: banishForPaidActivation("banished-top-cards", 3) };
   }
 
   if (
@@ -6471,7 +7462,7 @@ export function compileInstruction(
         costComponent: "starcalling",
         cost: { kind: "pay-reserve", amount: 0 },
         activationResult: {
-          afterResolution: { kind: "keyword-action", action: "glimpse", amount: 5 },
+          onActivation: { kind: "keyword-action", action: "glimpse", amount: 5 },
         },
         duration: { kind: "this-turn" },
       },
@@ -6482,41 +7473,11 @@ export function compileInstruction(
       text,
     )
   ) {
-    const binding = "target-beast";
-    const declaration = describedObjectTarget(binding, "target Beast ally");
+    const declaration = describedObjectTarget("target-beast", "target Beast ally");
     if (declaration)
       return {
         targets: [declaration],
-        effect: {
-          kind: "create-delayed-trigger",
-          trigger: {
-            kind: "event",
-            event: {
-              name: "attack-declared",
-              subject: { kind: "bound-object", binding },
-            },
-          },
-          effect: sequence([
-            {
-              kind: "continuous",
-              subjects: { kind: "current-attack" },
-              affectedSet: "locked",
-              duration: { kind: "this-attack" },
-              layer: { layer: "D", modifies: "ability" },
-              change: { kind: "grant-keyword", keyword: { name: "unblockable" } },
-            },
-            {
-              kind: "continuous",
-              subjects: { kind: "current-attack" },
-              affectedSet: "locked",
-              duration: { kind: "this-attack" },
-              layer: { layer: "E", modifies: "stat", sublayer: "modifier" },
-              change: { kind: "numeric", property: "power", operation: "add", amount: 2 },
-            },
-          ]),
-          limit: 1,
-          expires: { kind: "this-turn" },
-        },
+        effect: nextBeastAttack(declaration.id, false),
       };
   }
 
@@ -6549,7 +7510,9 @@ export function compileInstruction(
           name: "attack-declared",
           subject: { kind: "bound-object", binding },
         },
-        operation: { kind: "set-total", totalTimes: 2 },
+        // Seiryuu's Command, Index ruling 2025-03-02. Both triggers
+        // are additional to the Beast's own On Attack.
+        operation: { kind: "add", additionalTimes: 2 },
         duration: { kind: "this-turn" },
       },
     };
@@ -6849,6 +7812,7 @@ export function compileInstruction(
             layer: { layer: "E", modifies: "stat", sublayer: "modifier" },
             change: {
               kind: "numeric",
+              amountTiming: "resolution",
               property: "power",
               operation: "add",
               amount: {
@@ -6911,7 +7875,13 @@ export function compileInstruction(
             affectedSet: "locked",
             duration: { kind: "this-attack" },
             layer: { layer: "E", modifies: "stat", sublayer: "modifier" },
-            change: { kind: "numeric", property: "power", operation: "add", amount: bonus },
+            change: {
+              kind: "numeric",
+              property: "power",
+              operation: "add",
+              amount: bonus,
+              amountTiming: "resolution",
+            },
           },
           limit: 1,
           expires: { kind: "this-turn" },
@@ -6927,31 +7897,7 @@ export function compileInstruction(
   )
     return {
       effect: sequence([
-        {
-          kind: "create-delayed-trigger",
-          trigger: {
-            kind: "event",
-            event: {
-              name: "attack-declared",
-              subject: {
-                kind: "event-object",
-                controller: "controller",
-                filter: { kind: "type", oneOf: ["CHAMPION"] },
-              },
-            },
-          },
-          effect: {
-            kind: "continuous",
-            subjects: { kind: "current-attack" },
-            affectedSet: "locked",
-            duration: { kind: "this-attack" },
-            layer: { layer: "E", modifies: "stat", sublayer: "modifier" },
-            change: { kind: "numeric", property: "power", operation: "add", amount: 3 },
-          },
-          starts: { kind: "next-turn", whose: "controller" },
-          limit: 1,
-          expires: { kind: "until-end-of-turn", whose: "controller" },
-        },
+        firstChampionAttackNextTurn(3),
         {
           kind: "conditional",
           condition: {
@@ -7147,6 +8093,11 @@ export function compileInstruction(
             kind: "continuous",
             subjects: { kind: "bound", binding: selection.id },
             affectedSet: "locked",
+            condition: {
+              kind: "controls-subject",
+              player: "controller",
+              subject: { kind: "source" },
+            },
             duration: { kind: "while-source-on-field" },
             layer: { layer: "E", modifies: "stat", sublayer: "modifier" },
             change: { kind: "numeric", property: "power", operation: "add", amount: 2 },
@@ -7257,34 +8208,16 @@ export function compileInstruction(
     const binding = "target-player";
     return {
       targets: [playerTarget(binding)],
-      effect: sequence([
-        {
-          kind: "move",
-          subject: {
-            kind: "each",
-            collection: { zones: ["graveyard"], player: { binding } },
-          },
-          from: "graveyard",
-          destination: { zone: "banishment" },
-          facing: "face-down",
-          bindResultAs: "palvor-banished-cards",
+      effect: {
+        kind: "move",
+        subject: {
+          kind: "each",
+          collection: { zones: ["graveyard"], player: { binding } },
         },
-        {
-          kind: "create-delayed-trigger",
-          trigger: {
-            kind: "event",
-            event: { name: "object-left-field", subject: { kind: "source" } },
-          },
-          effect: {
-            kind: "move",
-            subject: { kind: "bound", binding: "palvor-banished-cards" },
-            from: "banishment",
-            destination: { zone: "graveyard" },
-            facing: "face-up",
-          },
-          limit: 1,
-        },
-      ]),
+        from: "graveyard",
+        destination: { zone: "banishment", untilSourceLeavesField: { returnTo: "graveyard" } },
+        facing: "face-down",
+      },
     };
   }
 
@@ -7319,6 +8252,11 @@ export function compileInstruction(
               kind: "matches-tracked-characteristic",
               key: "returned-ally-name",
               characteristic: "card-name",
+            },
+            condition: {
+              kind: "controls-subject",
+              player: "controller",
+              subject: { kind: "source" },
             },
             duration: { kind: "while-source-on-field" },
           },
@@ -7363,6 +8301,7 @@ export function compileInstruction(
                 mode: "allow",
                 action: "activate",
                 subject: { kind: "bound", binding: selection.id },
+                fromZone: "banishment",
                 duration: { kind: "this-turn" },
               },
             ]),
@@ -7566,8 +8505,13 @@ export function compileInstruction(
           condition: { kind: "activation-state", state: "brewed" },
           then: {
             kind: "replacement",
+            consumptionScope: "source-game-event",
             event: {
               name: "damage-dealt",
+              recipient: {
+                kind: "event-object",
+                filter: { kind: "type", oneOf: ["ALLY", "CHAMPION"] },
+              },
               subject: {
                 kind: "event-object",
                 controller: "controller",
@@ -8093,7 +9037,8 @@ export function compileInstruction(
               kind: "count",
               collection: {
                 zones: ["inner-lineage"],
-                player: "controller",
+                host: { kind: "champion", player: "controller" },
+                relationship: "lineage-of",
                 filter: { kind: "subtype", oneOf: ["CURSE"] },
               },
             },
@@ -8168,14 +9113,20 @@ export function compileInstruction(
           mode: "allow",
           action: "activate",
           subject: { kind: "bound", binding: banishedBinding },
-          duration: { kind: "until-end-of-turn", whose: { binding: playerBinding } },
+          actor: { binding: playerBinding },
+          affectedSet: "locked",
+          fromZone: "banishment",
+          duration: { kind: "until-end-of-next-turn", whose: { binding: playerBinding } },
         },
         {
           kind: "rule-modification",
           mode: "allow",
           action: "ignore-element-requirement",
           subject: { kind: "bound", binding: banishedBinding },
-          duration: { kind: "until-end-of-turn", whose: { binding: playerBinding } },
+          actor: { binding: playerBinding },
+          affectedSet: "locked",
+          fromZone: "banishment",
+          duration: { kind: "until-end-of-next-turn", whose: { binding: playerBinding } },
         },
       ]),
     };
@@ -8373,9 +9324,12 @@ export function compileInstruction(
   }
 
   const championDamageAndRecover =
-    /^Deal (\d+) damage to target champion and recover (\d+)$/iu.exec(text);
+    /^Deal (\d+) damage to (target champion(?: you don['’]t control)?) and recover (\d+)$/iu.exec(
+      text,
+    );
   if (championDamageAndRecover) {
-    const recipient = target("target-1", ["CHAMPION"]);
+    const recipient = describedObjectTarget("target-1", championDamageAndRecover[2]);
+    if (!recipient) return null;
     return {
       targets: [recipient],
       effect: sequence([
@@ -8385,7 +9339,7 @@ export function compileInstruction(
           recipient: { kind: "bound", binding: recipient.id },
           amount: Number(championDamageAndRecover[1]),
         },
-        { kind: "recover", player: "controller", amount: Number(championDamageAndRecover[2]) },
+        { kind: "recover", player: "controller", amount: Number(championDamageAndRecover[3]) },
       ]),
     };
   }
@@ -9073,7 +10027,7 @@ export function compileInstruction(
             player: "controller",
             subject: { kind: "source" },
           },
-          duration: { kind: "while-condition" },
+          duration: { kind: "while-source-on-field" },
           layer: { layer: "D", modifies: "ability" },
           change: { kind: "grant-keyword", keyword: { name: "stealth" } },
         },
@@ -9154,19 +10108,7 @@ export function compileInstruction(
   const banishSourceAsOmen = /^Banish (.+?) and put an omen counter on it$/iu.exec(text);
   if (banishSourceAsOmen && refersToSource(banishSourceAsOmen[1], sourceName))
     return {
-      effect: sequence([
-        {
-          kind: "banish-object",
-          subject: { kind: "source" },
-          bindResultAs: "banished-source-omen",
-        },
-        {
-          kind: "add-counter",
-          subject: { kind: "bound", binding: "banished-source-omen" },
-          counter: "omen",
-          amount: 1,
-        },
-      ]),
+      effect: banishAndMarkSourceAsOmen(),
     };
 
   const lowOmensBanishSource =
@@ -9183,10 +10125,7 @@ export function compileInstruction(
           operator: "lte",
           value: 2,
         },
-        then: sequence([
-          { kind: "banish-object", subject: { kind: "source" } },
-          { kind: "add-counter", subject: { kind: "source" }, counter: "omen", amount: 1 },
-        ]),
+        then: banishAndMarkSourceAsOmen(),
       },
     };
 
@@ -9348,7 +10287,13 @@ export function compileInstruction(
       affectedSet: "locked",
       duration: { kind: "this-turn" },
       layer: { layer: "E", modifies: "stat", sublayer: "modifier" },
-      change: { kind: "numeric", property: "power", operation: "add", amount: value },
+      change: {
+        kind: "numeric",
+        property: "power",
+        operation: "add",
+        amount: value,
+        amountTiming: "resolution",
+      },
     });
     return {
       targets: [target(binding, ["ALLY"])],
@@ -9902,7 +10847,7 @@ export function compileInstruction(
           kind: "event",
           event: {
             name: "champion-leveled-up",
-            subject: { kind: "bound-object", binding: "trigger-recipient" },
+            previousObject: { kind: "bound-object", binding: "trigger-recipient" },
           },
         },
         effect: {
@@ -10110,36 +11055,36 @@ export function compileInstruction(
     )
   )
     return {
-      effect: {
-        kind: "optional",
-        player: "controller",
-        allOrNothing: true,
-        effect: sequence([
-          {
+      effect: sequence([
+        {
+          kind: "optional",
+          player: "controller",
+          allOrNothing: true,
+          effect: {
             kind: "swap-zones",
             player: "event-recipient-controller",
             zones: ["hand", "memory"],
           },
-          {
-            kind: "conditional",
-            condition: {
-              kind: "player-zone-count",
-              players: "event-recipient-controller",
-              quantifier: "all",
-              zone: "memory",
-              operator: "gte",
-              value: 4,
-            },
-            then: {
-              kind: "deal-damage",
-              source: { kind: "source" },
-              recipient: { kind: "event-recipient" },
-              amount: 2,
-              preventable: false,
-            },
+        },
+        {
+          kind: "conditional",
+          condition: {
+            kind: "player-zone-count",
+            players: "event-recipient-controller",
+            quantifier: "all",
+            zone: "memory",
+            operator: "gte",
+            value: 4,
           },
-        ]),
-      },
+          then: {
+            kind: "deal-damage",
+            source: { kind: "source" },
+            recipient: { kind: "event-recipient" },
+            amount: 2,
+            preventable: false,
+          },
+        },
+      ]),
     };
 
   if (
@@ -10210,25 +11155,13 @@ export function compileInstruction(
     };
     return {
       effect: sequence([
-        { kind: "look-at", player: "event-recipient-controller", selection: looked },
+        { kind: "look-at", player: "controller", selection: looked },
+        { kind: "discard", player: "controller", selection: discarded },
         {
-          kind: "choose",
-          selection: discarded,
-          effect: sequence([
-            {
-              kind: "move",
-              subject: { kind: "bound", binding: discardedBinding },
-              from: "memory",
-              destination: { zone: "graveyard" },
-              bindResultAs: "discarded-card-count",
-            },
-            {
-              kind: "draw",
-              player: "event-recipient-controller",
-              amount: { kind: "binding", binding: "discarded-card-count" },
-              to: "memory",
-            },
-          ]),
+          kind: "draw",
+          player: "event-recipient-controller",
+          amount: { kind: "modified-ability-result-amount", metric: "cards-moved" },
+          to: "memory",
         },
       ]),
     };
@@ -10264,17 +11197,31 @@ export function compileInstruction(
               subject: { kind: "bound", binding: banished.id },
               from: "memory",
               destination: { zone: "banishment" },
+              bindResultAs: "banished-from-memory",
             },
-            { kind: "keyword-action", action: "glimpse", amount: 3 },
             {
-              kind: "choose",
-              selection: topCards,
-              effect: {
-                kind: "move",
-                subject: { kind: "bound", binding: topCards.id },
-                from: "main-deck",
-                destination: { zone: "memory" },
+              kind: "conditional",
+              condition: {
+                kind: "compare",
+                comparison: {
+                  left: { kind: "binding-count", binding: "banished-from-memory" },
+                  operator: "eq",
+                  right: 2,
+                },
               },
+              then: sequence([
+                { kind: "keyword-action", action: "glimpse", amount: 3 },
+                {
+                  kind: "choose",
+                  selection: topCards,
+                  effect: {
+                    kind: "move",
+                    subject: { kind: "bound", binding: topCards.id },
+                    from: "main-deck",
+                    destination: { zone: "memory" },
+                  },
+                },
+              ]),
             },
           ]),
         },
@@ -10850,19 +11797,20 @@ export function compileInstruction(
               collection: { binding: activatedBinding },
               bindEachAs: "activated-card",
               effect: {
-                kind: "activate-card",
-                subject: { kind: "bound", binding: "activated-card" },
-                payCosts: true,
-                costModifiers: [{ operation: "subtract", amount: 1 }],
+                kind: "optional",
+                player: "controller",
+                allOrNothing: true,
+                effect: {
+                  kind: "activate-card",
+                  subject: { kind: "bound", binding: "activated-card" },
+                  payCosts: true,
+                  costModifiers: [{ operation: "subtract", amount: 1 }],
+                },
               },
             },
             {
               kind: "move",
-              subject: {
-                kind: "binding-remainder",
-                binding: lookedBinding,
-                excluding: activatedBinding,
-              },
+              subject: { kind: "bound", binding: lookedBinding },
               from: "main-deck",
               destination: {
                 zone: "main-deck",
@@ -11325,7 +12273,7 @@ export function compileInstruction(
             },
           },
           operation: { kind: "prevent", amount: { kind: "all" } },
-          afterApply: { kind: "draw", player: "controller", amount: 1 },
+          afterApply: ifDamagePrevented({ kind: "draw", player: "controller", amount: 1 }),
           duration: {
             kind: "for-next-event",
             event: "damage-dealt",
@@ -11535,15 +12483,7 @@ export function compileInstruction(
           kind: "replacement",
           event: { name: "keyword-action-performed", actor: "opponent", action: "glimpse" },
           optionalFor: "controller",
-          operation: {
-            kind: "replace-with",
-            effect: {
-              kind: "keyword-action",
-              action: "glimpse",
-              player: "event-actor",
-              amount: glimpseAmount,
-            },
-          },
+          operation: { kind: "modify-amount", operation: "set", amount: glimpseAmount },
           duration: { kind: "while-source-on-field" },
         },
       };
@@ -11624,6 +12564,36 @@ export function compileInstruction(
       };
   }
 
+  const targetUnitTurnDamagePrevention =
+    /^If target unit would be dealt (non-combat |combat )?damage this turn, prevent (one|two|three|four|five|six|seven|eight|nine|ten|\d+) of that damage$/iu.exec(
+      text,
+    );
+  if (targetUnitTurnDamagePrevention) {
+    const prevented = amount(targetUnitTurnDamagePrevention[2]);
+    if (prevented !== null) {
+      const binding = "target-1";
+      return {
+        targets: [target(binding, ["ALLY", "CHAMPION"])],
+        effect: {
+          kind: "replacement",
+          event: {
+            name: "damage-dealt",
+            recipient: { kind: "bound-object", binding },
+            ...(targetUnitTurnDamagePrevention[1]
+              ? {
+                  combatDamage: targetUnitTurnDamagePrevention[1]
+                    .toLowerCase()
+                    .startsWith("combat"),
+                }
+              : {}),
+          },
+          operation: { kind: "prevent", amount: prevented },
+          duration: { kind: "this-turn" },
+        },
+      };
+    }
+  }
+
   const championTakesTurnDamagePrevention =
     /^If your champion would take (non-combat |combat )?damage this turn, prevent (one|two|three|four|five|six|seven|eight|nine|ten|\d+) of that damage$/iu.exec(
       text,
@@ -11682,15 +12652,7 @@ export function compileInstruction(
         effect: {
           kind: "replacement",
           event: { name: "keyword-action-performed", actor: { binding }, action: "glimpse" },
-          operation: {
-            kind: "replace-with",
-            effect: {
-              kind: "keyword-action",
-              action: "glimpse",
-              player: { binding },
-              amount: glimpseAmount,
-            },
-          },
+          operation: { kind: "modify-amount", operation: "set", amount: glimpseAmount },
           duration: {
             kind: "for-next-event",
             event: "keyword-action-performed",
@@ -12251,7 +13213,8 @@ export function compileInstruction(
             subject: { kind: "event-object", controller: "controller", filter: sourceFilter },
           },
           operation: { kind: "modify-amount", operation: "add", amount: increase },
-          limit: { count: limit, per: "source-instance" },
+          limit: { count: limit, per: "turn" },
+          consumptionScope: "source-game-event",
           duration: { kind: "this-turn" },
         },
       };
@@ -12394,11 +13357,10 @@ export function compileInstruction(
             then: {
               kind: "optional",
               player: "controller",
-              effect: {
-                kind: "reflexive",
-                action: { kind: "banish-object", subject: { kind: "source" } },
-                consequence: consequence.effect,
-              },
+              effect: onSuccess(
+                { kind: "banish-object", subject: { kind: "source" } },
+                consequence.effect,
+              ),
               allOrNothing: true,
             },
           },
@@ -12433,6 +13395,7 @@ export function compileInstruction(
                   kind: "counter-count",
                   subject: { kind: "linked-object" },
                   counter: { named: linkedCounterThreshold[2].toLowerCase() },
+                  missing: "zero",
                 },
                 operator: "gte",
                 right: threshold,
@@ -12661,7 +13624,7 @@ export function compileInstruction(
             effect: {
               kind: "summon-one-of",
               chooser: "controller",
-              controller: { controllerOf: "sacrificed-object" },
+              controller: { controllerOf: "sacrificed-object", inZone: "field" },
               objects: [opponentsSacrificeAndReplace[3], opponentsSacrificeAndReplace[4]],
             },
           },
@@ -12873,7 +13836,7 @@ export function compileInstruction(
           effect: {
             kind: "add-counter",
             subject: { kind: "bound", binding: selection.id },
-            counter: { named: chooseObjectsForCounters[2].toLowerCase() },
+            counter: compileCounterKind(chooseObjectsForCounters[2]),
             amount: counterAmount,
           },
         },
@@ -13054,7 +14017,7 @@ export function compileInstruction(
           },
         ],
         effect: sequence([
-          { kind: "look-at", player: { binding: opponent }, selection: looked },
+          { kind: "look-at", player: "controller", selection: looked },
           {
             kind: "choose",
             selection: banished,
@@ -13081,7 +14044,14 @@ export function compileInstruction(
     return {
       effect: {
         kind: "move",
-        subject: { kind: "tracked", key: "banished-cards" },
+        subject: {
+          kind: "each",
+          collection: {
+            zones: ["banishment"],
+            host: { kind: "source" },
+            relationship: "banished-by",
+          },
+        },
         from: "banishment",
         destination: {
           zone: "main-deck",
@@ -13661,48 +14631,7 @@ export function compileInstruction(
           },
         },
         operation: { kind: "prevent", amount: 5 },
-        afterApply: {
-          kind: "bind-value",
-          value: { kind: "modified-ability-result-amount", metric: "damage-prevented" },
-          bindAs: "prevented-damage",
-          effect: {
-            kind: "create-delayed-trigger",
-            trigger: {
-              kind: "event",
-              event: { name: "turn-begins", actor: "controller" },
-            },
-            limit: 1,
-            effect: {
-              kind: "create-delayed-trigger",
-              trigger: {
-                kind: "event",
-                event: {
-                  name: "attack-declared",
-                  subject: {
-                    kind: "event-object",
-                    controller: "controller",
-                    filter: { kind: "type", oneOf: ["CHAMPION"] },
-                  },
-                },
-              },
-              limit: 1,
-              expires: { kind: "this-turn" },
-              effect: {
-                kind: "continuous",
-                subjects: { kind: "event-subject" },
-                affectedSet: "locked",
-                duration: { kind: "this-attack" },
-                layer: { layer: "E", modifies: "stat", sublayer: "modifier" },
-                change: {
-                  kind: "numeric",
-                  property: "power",
-                  operation: "add",
-                  amount: { kind: "binding", binding: "prevented-damage" },
-                },
-              },
-            },
-          },
-        },
+        afterApply: nextChampionAttackFromPrevention(false),
         duration: {
           kind: "for-next-event",
           event: "damage-dealt",
@@ -13778,12 +14707,12 @@ export function compileInstruction(
           },
           operation: { kind: "prevent" },
           capacity: { amount: 4, scope: "replacement-instance" },
-          afterApply: {
+          afterApply: ifDamagePrevented({
             kind: "deal-damage",
             source: { kind: "source" },
             recipient: { kind: "bound", binding: damageTarget.id },
             amount: 2,
-          },
+          }),
           duration: { kind: "this-turn" },
         },
       };
@@ -13807,12 +14736,12 @@ export function compileInstruction(
         },
         operation: { kind: "prevent" },
         capacity: { amount: 2, scope: "per-object" },
-        afterApply: {
+        afterApply: ifDamagePrevented({
           kind: "add-counter",
           subject: { kind: "mastery", player: "controller", name: "Fractured Memories" },
           counter: { named: "sheen" },
           amount: 2,
-        },
+        }),
         duration: { kind: "this-turn" },
       },
     };
@@ -13831,7 +14760,14 @@ export function compileInstruction(
         return {
           ...(targets.length ? { targets } : {}),
           ...(followUp.variables ? { variables: followUp.variables } : {}),
-          effect: { ...replacement.effect, afterApply: followUp.effect },
+          effect:
+            /^(?:.+?) gains spellshroud until end of turn$/iu.test(followUpText) &&
+            refersToSource(
+              followUpText.replace(/ gains spellshroud until end of turn$/iu, ""),
+              sourceName,
+            )
+              ? sequence([replacement.effect, followUp.effect])
+              : { ...replacement.effect, afterApply: followUp.effect },
         };
     }
   }
@@ -13856,9 +14792,27 @@ export function compileInstruction(
       };
   }
 
-  const countersAndRecovery = /^(Put .+? counters? on .+?) and recover (\d+)$/iu.exec(text);
+  const counterAndKeyword =
+    /^(Put (?:a|an|one|two|three|\d+) [a-z-]+ counters? on (.+?)),? and it gains (.+? until end of turn)$/iu.exec(
+      text,
+    );
+  if (counterAndKeyword && refersToSource(counterAndKeyword[2], sourceName)) {
+    const counters = compileInstruction(counterAndKeyword[1], sourceName);
+    const grant = compileInstruction(
+      `${counterAndKeyword[2]} gains ${counterAndKeyword[3]}`,
+      sourceName,
+    );
+    if (counters?.effect.kind === "add-counter" && grant)
+      return { effect: sequence([counters.effect, grant.effect]) };
+  }
+  const countersAndRecovery = /^(Put .+? counters? on .+?),? and recover (\d+)$/iu.exec(text);
   if (countersAndRecovery) {
-    const counters = compileInstruction(countersAndRecovery[1], sourceName, pronounContext);
+    // Separate the two recipients before parsing a target description.
+    const counters = compileInstruction(
+      countersAndRecovery[1].replace(/, (?=put )/giu, ", then "),
+      sourceName,
+      pronounContext,
+    );
     if (counters)
       return {
         ...counters,
@@ -13867,6 +14821,27 @@ export function compileInstruction(
           { kind: "recover", player: "controller", amount: Number(countersAndRecovery[2]) },
         ]),
       };
+  }
+
+  // A final keyword's local X is read only after the preceding instruction.
+  // Hoisting it into the ability variables would count the old zone contents.
+  const finalKeywordAmount = /^(.+)\. Then (empower|glimpse) X, where X is (.+)$/iu.exec(text);
+  if (finalKeywordAmount) {
+    const prefix = compileInstruction(finalKeywordAmount[1], sourceName, pronounContext);
+    const value = derivedAmount(finalKeywordAmount[3], sourceName);
+    if (prefix && value !== null) {
+      return {
+        ...prefix,
+        effect: sequence([
+          prefix.effect,
+          {
+            kind: "keyword-action",
+            action: finalKeywordAmount[2].toLowerCase() === "empower" ? "empower" : "glimpse",
+            amount: value,
+          },
+        ]),
+      };
+    }
   }
 
   const explicitThenSequence = text.split(/\. Then /u);
@@ -13920,6 +14895,7 @@ export function compileInstruction(
               layer: { layer: "E", modifies: "stat", sublayer: "modifier" },
               change: {
                 kind: "numeric",
+                amountTiming: "resolution",
                 property: "power",
                 operation: "add",
                 amount: {
@@ -13943,12 +14919,45 @@ export function compileInstruction(
     const consequence = compileInstruction(optionalFollowUp[3], sourceName, pronounContext);
     if (action && consequence) {
       const reflexive = optionalFollowUp[2].toLowerCase() === "when";
+      let consequenceEffect = consequence.effect;
+      // These modes depend on actually performing the optional action. A reflexive
+      // trigger instead announces its modes when that new trigger is stacked.
+      if (!reflexive && consequenceEffect.kind === "select-modes") {
+        if (
+          consequenceEffect.random ||
+          consequenceEffect.excludePreviouslyChosen ||
+          consequenceEffect.trackChosenAs ||
+          consequenceEffect.modes.some(
+            (mode) => mode.condition || mode.targets?.length || mode.variables?.length,
+          )
+        )
+          return null;
+        const [first, second, ...rest] = consequenceEffect.modes.map(({ id, text, effect }) => ({
+          id,
+          text,
+          effect,
+        }));
+        consequenceEffect = {
+          kind: "select-modes",
+          declared: "resolution",
+          choose: consequenceEffect.choose,
+          ...(consequenceEffect.allowRepeat ? { allowRepeat: true } : {}),
+          modes: [first, second, ...rest],
+        };
+      }
       const targets = reflexive
         ? [...(action.targets ?? [])]
         : [...(action.targets ?? []), ...(consequence.targets ?? [])];
       if (new Set(targets.map((item) => item.id)).size !== targets.length) return null;
       const variables = [...(action.variables ?? []), ...(consequence.variables ?? [])];
       if (new Set(variables.map((item) => item.symbol)).size !== variables.length) return null;
+      // The Phantasmagoria ruling of 2025-12-04 permits accepting this
+      // whole-zone move with an empty graveyard. No move event is required.
+      const wholeZoneMove =
+        action.effect.kind === "choose" &&
+        action.effect.selection.count.kind === "all" &&
+        action.effect.effect?.kind === "move" &&
+        action.effect.effect.destination.zone === "main-deck";
       return {
         effect: {
           kind: "optional",
@@ -13961,18 +14970,9 @@ export function compileInstruction(
                 consequence: consequence.effect,
                 ...(consequence.targets?.length ? { targets: consequence.targets } : {}),
               }
-            : sequence([
-                {
-                  kind: "attempt",
-                  effect: action.effect,
-                  bindSucceededAs: "optional-action-succeeded",
-                },
-                {
-                  kind: "conditional",
-                  condition: { kind: "effect-succeeded", binding: "optional-action-succeeded" },
-                  then: consequence.effect,
-                },
-              ]),
+            : wholeZoneMove
+              ? sequence([action.effect, consequenceEffect])
+              : onSuccess(action.effect, consequenceEffect, "optional-action-succeeded"),
         },
         ...(targets.length ? { targets } : {}),
         ...(variables.length ? { variables } : {}),
@@ -14084,7 +15084,11 @@ export function compileInstruction(
             kind: "for-each",
             collection: { binding: "banished-allies" },
             bindEachAs: "banished-ally",
-            effect: { kind: "draw", player: { controllerOf: "banished-ally" }, amount: 1 },
+            effect: {
+              kind: "draw",
+              player: { controllerOf: "banished-ally", inZone: "field" },
+              amount: 1,
+            },
           },
         ],
       },
@@ -14472,6 +15476,9 @@ export function compileInstruction(
               : {}),
           },
           ...(condition ? { condition } : {}),
+          ...(/^one or more /iu.test(recipientAndCondition)
+            ? { consumptionScope: "source-game-event" as const }
+            : {}),
           ...(genericDamagePrevention[0].includes("only once")
             ? { limit: { count: 1, per: "turn" as const } }
             : {}),
@@ -14921,31 +15928,33 @@ export function compileInstruction(
   }
 
   const counterPerControlled =
-    /^Put (?:a|an|one) ([a-z-]+) counter on (.+?) for each of up to (one|two|three|four|five) (.+?) you control$/iu.exec(
+    /^Put (?:a|an|one) ([a-z-]+) counter on (.+?) for each (?:of up to (one|two|three|four|five) )?(.+?) you control$/iu.exec(
       text,
     );
-  if (counterPerControlled) {
-    const cap = amount(counterPerControlled[3]);
+  if (counterPerControlled && refersToSource(counterPerControlled[2], sourceName)) {
+    const cap = counterPerControlled[3] ? amount(counterPerControlled[3]) : null;
     const filter = describedCardFilter(counterPerControlled[4].replace(/s$/u, ""));
-    const subject = refersToSource(counterPerControlled[2], sourceName)
-      ? ({ kind: "source" } as const)
-      : null;
-    if (cap !== null && filter && subject)
+    if (filter) {
+      const count: GrandArchiveAmount = {
+        kind: "count",
+        collection: { zones: ["field"], player: "controller", filter },
+      };
       return {
         effect: {
           kind: "add-counter",
-          subject,
-          counter: { named: counterPerControlled[1] },
-          amount: {
-            kind: "calculate",
-            operator: "minimum",
-            operands: [
-              { kind: "count", collection: { zones: ["field"], player: "controller", filter } },
-              cap,
-            ],
-          },
+          subject: { kind: "source" },
+          counter: compileCounterKind(counterPerControlled[1]),
+          amount:
+            cap === null
+              ? count
+              : {
+                  kind: "calculate",
+                  operator: "minimum",
+                  operands: [count, cap],
+                },
         },
       };
+    }
   }
   const counterPerZoneCards =
     /^Put (?:a|an|one) ([a-z-]+) counter on (.+?) for each card in your (hand|memory|graveyard|banishment)$/iu.exec(
@@ -15122,7 +16131,7 @@ export function compileInstruction(
           chooser: "controller",
           count: { kind: "exactly", amount: 1 },
           unique: true,
-          candidates: { kind: "stack-item", itemTypes: ["ability"] },
+          candidates: { kind: "stack-item", itemTypes: ["ability"], abilityKinds: ["triggered"] },
         },
       ],
       effect: {
@@ -15134,16 +16143,26 @@ export function compileInstruction(
     };
   }
 
-  if (/^Negate all on enter triggers from (?:target|that) ally$/iu.test(text)) {
+  const negateEnter =
+    /^Negate all on enter triggers from (target|up to one target|that) ally$/iu.exec(text);
+  if (negateEnter) {
     const binding = "target-1";
+    const subject = target(binding, ["ALLY"]);
+    const description = negateEnter[1].toLowerCase();
     return {
-      ...(/^Negate all on enter triggers from target ally$/iu.test(text)
-        ? { targets: [target(binding, ["ALLY"])] }
+      ...(description !== "that"
+        ? {
+            targets: [
+              description === "target"
+                ? subject
+                : { ...subject, count: { kind: "up-to", amount: 1 } },
+            ],
+          }
         : {}),
       effect: {
         kind: "negate-triggered-abilities",
         source: { kind: "bound", binding },
-        triggerEvent: "object-entered-field",
+        triggerName: "on-enter",
       },
     };
   }
@@ -15372,7 +16391,7 @@ export function compileInstruction(
   }
 
   const groupTurnModifier =
-    /^(.+? you control) get ([+-]\d+)\s*(POWER|LIFE) until end of turn$/iu.exec(text);
+    /^([^.]+? you control) get ([+-]\d+)\s*(POWER|LIFE) until end of turn$/iu.exec(text);
   if (groupTurnModifier && !/\btarget\b/iu.test(groupTurnModifier[1])) {
     const subjects = staticSubject(groupTurnModifier[1], sourceName ?? "");
     const modifier = Number(groupTurnModifier[2]);
@@ -15395,10 +16414,10 @@ export function compileInstruction(
   }
 
   const multiTargetModifier =
-    /^(Up to (?:one|two|three|four|five)|Any amount of) target (.+?) gets? ((?:[+-]\d+\s*(?:POWER|LIFE|level)(?: and )?)+) until end of turn$/iu.exec(
+    /^(Up to (?:one|two|three|four|five)|Any amount of) target (.+?)(?: loses? (.+?) and)? gets? ((?:[+-]\d+\s*(?:POWER|LIFE|level)(?: and )?)+) until end of turn$/iu.exec(
       text,
     );
-  if (multiTargetModifier) {
+  if (multiTargetModifier && !/(?:'s|’s).*\battack/iu.test(multiTargetModifier[2])) {
     const binding = "target-1";
     const anyAmount = multiTargetModifier[1].toLowerCase() === "any amount of";
     const quantified = anyAmount
@@ -15409,8 +16428,9 @@ export function compileInstruction(
       baseDeclaration && anyAmount
         ? { ...baseDeclaration, count: { kind: "any-number" as const } }
         : baseDeclaration;
-    const statMatches = [...multiTargetModifier[3].matchAll(/([+-]\d+)\s*(POWER|LIFE|level)/giu)];
-    if (declaration && statMatches.length) {
+    const removed = multiTargetModifier[3] ? removedKeywords(multiTargetModifier[3]) : [];
+    const statMatches = [...multiTargetModifier[4].matchAll(/([+-]\d+)\s*(POWER|LIFE|level)/giu)];
+    if (declaration && statMatches.length && removed) {
       const effects: GrandArchiveEffect[] = statMatches.map((match) => {
         const modifier = Number(match[1]);
         return {
@@ -15432,6 +16452,16 @@ export function compileInstruction(
           },
         };
       });
+      for (const keyword of removed) {
+        effects.unshift({
+          kind: "continuous",
+          subjects: { kind: "bound", binding },
+          affectedSet: "locked",
+          duration: { kind: "this-turn" },
+          layer: { layer: "D", modifies: "ability" },
+          change: { kind: "remove-keyword", keyword },
+        });
+      }
       return { targets: [declaration], effect: sequence(effects) };
     }
   }
@@ -15744,6 +16774,29 @@ export function compileInstruction(
       };
   }
 
+  const activatedCardEntryCounter =
+    /^Until end of turn, (.+?) cards you activate this turn enter the field with an additional ([a-z-]+) counter on them$/iu.exec(
+      text,
+    );
+  if (activatedCardEntryCounter) {
+    const filter = describedCardFilter(`${activatedCardEntryCounter[1]} card`);
+    if (filter)
+      return {
+        effect: {
+          kind: "replacement",
+          event: {
+            name: "object-entered-field",
+            subject: { kind: "event-object", controller: "controller", filter },
+            cause: { kind: "card-activation", controller: "controller" },
+          },
+          operation: {
+            kind: "add-object-counters",
+            counters: [{ counter: compileCounterKind(activatedCardEntryCounter[2]), amount: 1 }],
+          },
+          duration: { kind: "this-turn" },
+        },
+      };
+  }
   const nextActivatedCardEntryCounter =
     /^The next (.+?) card you activate this turn enters the field with (an?|one|two|three|four|five|six|seven|eight|nine|ten|\d+) additional ([a-z-]+) counters? on it$/iu.exec(
       text,
@@ -15764,14 +16817,14 @@ export function compileInstruction(
             kind: "add-object-counters",
             counters: [
               {
-                counter: { named: nextActivatedCardEntryCounter[3].toLowerCase() },
+                counter: compileCounterKind(nextActivatedCardEntryCounter[3]),
                 amount: counterAmount,
               },
             ],
           },
           duration: {
             kind: "for-next-event",
-            event: "object-entered-field",
+            event: "card-activated",
             expires: { kind: "this-turn" },
           },
         },
@@ -15814,14 +16867,14 @@ export function compileInstruction(
               kind: "add-object-counters",
               counters: [
                 {
-                  counter: { named: nextActivatedCardCostAndEntryCounter[4].toLowerCase() },
+                  counter: compileCounterKind(nextActivatedCardCostAndEntryCounter[4]),
                   amount: counterAmount,
                 },
               ],
             },
             duration: {
               kind: "for-next-event",
-              event: "object-entered-field",
+              event: "card-activated",
               expires: { kind: "this-turn" },
             },
           },
@@ -15957,7 +17010,11 @@ export function compileInstruction(
       },
     };
 
-  if (/^The next time your champion would take damage this turn, double that damage$/iu.test(text))
+  if (
+    /^The next time your champion would take damage this turn, (?:double that damage|they take double that damage instead)$/iu.test(
+      text,
+    )
+  )
     return {
       effect: {
         kind: "replacement",
@@ -15989,7 +17046,7 @@ export function compileInstruction(
             kind: "calculate",
             operator: "multiply",
             operands: [
-              { kind: "binding", binding: "removed-counters" },
+              { kind: "modified-ability-result-amount", metric: "counters-removed" },
               removeThenScaledDamage[4].toLowerCase() === "ten"
                 ? 10
                 : Number(removeThenScaledDamage[4]),
@@ -16014,7 +17071,7 @@ export function compileInstruction(
               kind: "each",
               collection: {
                 zones: ["field"],
-                player: "opponent",
+                player: "each-opponent",
                 filter: { kind: "type", oneOf: ["CHAMPION"] },
               },
             },
@@ -16040,7 +17097,8 @@ export function compileInstruction(
         kind: "rule-modification",
         mode: "forbid",
         action: "activate",
-        subject: { kind: "player", player: "each-player" },
+        activationKind: "card",
+        subject: { kind: "player", player: "each-opponent" },
         filter: {
           kind: "parity",
           property: "reserve-cost",
@@ -16058,22 +17116,18 @@ export function compileInstruction(
     const first = compileInstruction(destroyThen[1], sourceName, pronounContext);
     const followup = compileInstruction(destroyThen[2], sourceName, pronounContext);
     const boundDestroy = first ? bindDestroyedObject(first.effect, "destroyed-this-way") : null;
-    if (first && followup && boundDestroy)
+    if (first && followup && boundDestroy && first.targets?.length === 1)
       return {
         ...(first.targets ? { targets: first.targets } : {}),
         ...(first.variables || followup.variables
           ? { variables: [...(first.variables ?? []), ...(followup.variables ?? [])] }
           : {}),
         effect: {
-          kind: "sequence",
-          effects: [
-            boundDestroy,
-            {
-              kind: "conditional",
-              condition: { kind: "effect-succeeded", binding: "destroyed-this-way" },
-              then: followup.effect,
-            },
-          ],
+          kind: "reflexive",
+          action: boundDestroy,
+          requiredResult: { kind: "destroyed", binding: first.targets[0].id },
+          ...(followup.targets ? { targets: followup.targets } : {}),
+          consequence: followup.effect,
         },
       };
   }
@@ -16111,6 +17165,43 @@ export function compileInstruction(
       };
   }
 
+  // The random banishment has to finish before its price is available.
+  const scavengeAfterBanish =
+    /^Scavenge (\d+)\+X for (?:a|an) (.+?) card, where X is (the reserve cost of the banished card)$/iu.exec(
+      text,
+    );
+  if (scavengeAfterBanish) {
+    const price = derivedAmount(scavengeAfterBanish[3], sourceName);
+    const filter = describedCardFilter(scavengeAfterBanish[2] + " card");
+    if (price && filter)
+      return {
+        effect: {
+          kind: "keyword-action",
+          action: "scavenge",
+          amount: {
+            kind: "calculate",
+            operator: "add",
+            operands: [Number(scavengeAfterBanish[1]), price],
+          },
+          filter,
+        },
+      };
+  }
+
+  // Count qualifying revealed cards at this instruction, after the reveal.
+  const recoverForRevealed =
+    /^Recover X where X is the amount of (.+?) cards revealed this way$/iu.exec(text);
+  if (recoverForRevealed) {
+    const filter = describedCardFilter(`${recoverForRevealed[1]} card`);
+    if (filter)
+      return {
+        effect: {
+          kind: "recover",
+          player: "controller",
+          amount: { kind: "count", collection: { binding: "referenced-cards", filter } },
+        },
+      };
+  }
   const derivedVariable = /^([^]*?)(?:,? where X is )([^]*)$/u.exec(text);
   if (derivedVariable) {
     const value = derivedAmount(derivedVariable[2], sourceName);
@@ -16250,13 +17341,7 @@ export function compileInstruction(
           kind: "move",
           subject: { kind: "bound", binding },
           from: "banishment",
-          destination: { zone: "field" },
-        },
-        {
-          kind: "set-object-state",
-          subject: { kind: "bound", binding },
-          state: "rested",
-          value: true,
+          destination: { zone: "field", entersWithStates: ["rested"] },
         },
       ]),
     };
@@ -16385,6 +17470,11 @@ export function compileInstruction(
           action: "prevent-damage",
           subject: { kind: "player", player: "each-player" },
           sourceFilter,
+          condition: {
+            kind: "player-relation",
+            player: { controllerOf: "eventSource" },
+            relation: "controller",
+          },
           duration: { kind: "this-turn" },
         },
       };
@@ -16430,7 +17520,7 @@ export function compileInstruction(
     }
   }
 
-  if (text === "Until end of turn, target opponent can't recover") {
+  if (/^Until end of turn, target opponent can['’]t recover$/u.test(text)) {
     const binding = "target-player";
     return {
       targets: [playerTarget(binding, "opponent")],
@@ -16773,11 +17863,11 @@ export function compileInstruction(
   }
 
   const modal =
-    /^Choose (one or both|one|two)( that (?:hasn't|hasn’t) been chosen)?(?:\. If (.+?), choose (?:up to )?two instead)?\s*[—-]\s*\n((?:•[^]*)+)$/iu.exec(
+    /^Choose (one or both|one|two)( that (?:hasn't|hasn’t) been chosen)?(?:\. If (.+?), choose (up to )?two instead)?\s*[—-]\s*\n((?:•[^]*)+)$/iu.exec(
       text,
     );
   if (modal && sourceName) {
-    const bulletTexts = modal[4]
+    const bulletTexts = modal[5]
       .split(/\n•\s*/u)
       .map((item) => item.replace(/^•\s*/u, "").trim())
       .filter(Boolean);
@@ -16818,10 +17908,17 @@ export function compileInstruction(
       if (modal[3]) {
         const condition = compileCondition(modal[3], sourceName);
         if (!condition) return null;
-        choose = {
-          kind: "exactly",
-          amount: { kind: "conditional", condition, then: 2, else: 1 },
-        };
+        choose = modal[4]
+          ? {
+              kind: "conditional",
+              condition,
+              then: { kind: "up-to", amount: 2 },
+              else: { kind: "exactly", amount: 1 },
+            }
+          : {
+              kind: "exactly",
+              amount: { kind: "conditional", condition, then: 2, else: 1 },
+            };
       }
       return {
         effect: {
@@ -16832,6 +17929,33 @@ export function compileInstruction(
         },
       };
     }
+  }
+
+  if (
+    /^Deal 1\+X damage to target unit, where X is the amount of sheen counters on it$/iu.test(text)
+  ) {
+    const target = describedObjectTarget("target-1", "target unit");
+    if (target)
+      return {
+        targets: [target],
+        effect: {
+          kind: "deal-damage",
+          source: { kind: "source" },
+          recipient: { kind: "bound", binding: target.id },
+          amount: {
+            kind: "calculate",
+            operator: "add",
+            operands: [
+              1,
+              {
+                kind: "counter-count",
+                subject: { kind: "bound", binding: target.id },
+                counter: { named: "sheen" },
+              },
+            ],
+          },
+        },
+      };
   }
 
   const asSpell = /^As a Spell, ([^]*)$/iu.exec(text);
@@ -16887,28 +18011,49 @@ export function compileInstruction(
     const attempted = compileInstruction(succeededThen[1], sourceName, pronounContext);
     const continuation = compileInstruction(succeededThen[3], sourceName, pronounContext);
     if (attempted && continuation) {
-      const targets = [...(attempted.targets ?? []), ...(continuation.targets ?? [])];
+      // Only "If you do" shares the original announcement. "When you do"
+      // creates a new trigger after the action, with its own legal targets.
+      const reflexive = succeededThen[2].toLowerCase() === "when";
+      const targets = [
+        ...(attempted.targets ?? []),
+        ...(reflexive ? [] : (continuation.targets ?? [])),
+      ];
       if (new Set(targets.map((item) => item.id)).size !== targets.length) return null;
+      const redirectBinding = redirectedAllyChoice(attempted.effect);
+      if (
+        redirectBinding &&
+        attempted.effect.kind === "choose" &&
+        attempted.effect.effect &&
+        succeededThen[2].toLowerCase() === "if"
+      ) {
+        return {
+          effect: {
+            ...attempted.effect,
+            effect: sequence([
+              {
+                kind: "attempt",
+                effect: attempted.effect.effect,
+                bindSucceededAs: "prior-effect-succeeded",
+              },
+              {
+                kind: "conditional",
+                condition: { kind: "effect-succeeded", binding: "prior-effect-succeeded" },
+                then: bindEventSubjectToPriorTarget(continuation.effect, redirectBinding),
+              },
+            ]),
+          },
+        };
+      }
       return {
         ...(targets.length ? { targets } : {}),
-        effect:
-          succeededThen[2].toLowerCase() === "when"
-            ? { kind: "reflexive", action: attempted.effect, consequence: continuation.effect }
-            : {
-                kind: "sequence",
-                effects: [
-                  {
-                    kind: "attempt",
-                    effect: attempted.effect,
-                    bindSucceededAs: "prior-effect-succeeded",
-                  },
-                  {
-                    kind: "conditional",
-                    condition: { kind: "effect-succeeded", binding: "prior-effect-succeeded" },
-                    then: continuation.effect,
-                  },
-                ],
-              },
+        effect: reflexive
+          ? {
+              kind: "reflexive",
+              action: attempted.effect,
+              consequence: continuation.effect,
+              ...(continuation.targets?.length ? { targets: continuation.targets } : {}),
+            }
+          : onSuccess(attempted.effect, continuation.effect),
       };
     }
   }
@@ -16932,9 +18077,15 @@ export function compileInstruction(
           kind: "conditional",
           condition,
           then:
-            base.targets?.some((target) => target.id === "target-1") && !replacement.targets?.length
-              ? bindEventSubjectToPriorTarget(replacement.effect)
-              : replacement.effect,
+            base.targets?.length === 1 &&
+            base.targets[0]!.candidates.kind === "player" &&
+            !replacement.targets?.length &&
+            /^(?:that player|that opponent|they)\b/iu.test(replacementText)
+              ? bindEventPlayerToPriorTarget(replacement.effect, base.targets[0]!.id)
+              : base.targets?.some((target) => target.id === "target-1") &&
+                  !replacement.targets?.length
+                ? bindEventSubjectToPriorTarget(replacement.effect)
+                : replacement.effect,
           else: base.effect,
         },
       };
@@ -17075,7 +18226,9 @@ export function compileInstruction(
       if (new Set(targets.map((item) => item.id)).size !== targets.length) return null;
       const priorBinding =
         !bonus.targets?.length &&
-        /^That (?:ally|unit|weapon|item|object|champion)\b/iu.test(classBonusContinuation[2])
+        /^(?:That (?:ally|unit|weapon|item|object|champion)\b|Put .+ counters? on it$)/iu.test(
+          classBonusContinuation[2],
+        )
           ? base.targets?.length === 1
             ? base.targets[0]!.id
             : redirectedAllyChoice(base.effect)
@@ -17171,6 +18324,37 @@ export function compileInstruction(
         },
       };
   }
+  const boostedGrant =
+    /^Until end of turn, ((?:up to (?:one|two|three|four|five) )?target .+?) gets? ([+-]\d+)\s*(POWER|LIFE) and gains? [“"]([^”"]+)[”"]$/iu.exec(
+      text,
+    );
+  if (boostedGrant) {
+    const justGrant = compileInstruction(
+      `${boostedGrant[1]} gain "${boostedGrant[4]}" until end of turn`,
+      sourceName,
+      pronounContext,
+    );
+    if (!justGrant?.targets?.length || justGrant.effect.kind !== "continuous") return null;
+    return {
+      ...justGrant,
+      effect: sequence([
+        {
+          kind: "continuous",
+          subjects: justGrant.effect.subjects,
+          affectedSet: "locked",
+          duration: { kind: "this-turn" },
+          layer: { layer: "E", modifies: "stat", sublayer: "modifier" },
+          change: {
+            kind: "numeric",
+            property: boostedGrant[3].toUpperCase() === "POWER" ? "power" : "life",
+            operation: "add",
+            amount: Number(boostedGrant[2]),
+          },
+        },
+        justGrant.effect,
+      ]),
+    };
+  }
   const prefixedGrantedAbility = /^Until end of turn, (.+?) gains? [“"]([^”"]+)[”"]$/iu.exec(text);
   if (prefixedGrantedAbility)
     return compileInstruction(
@@ -17252,7 +18436,7 @@ export function compileInstruction(
     const continuation = compileInstruction(
       chooseObjectThen[2].replace(/\bit\b/giu, `that ${referent}`),
       sourceName,
-      pronounContext,
+      "target",
     );
     if (
       described &&
@@ -17578,6 +18762,17 @@ export function compileInstruction(
       return {
         effect: sequence(
           compiled.map((item, index) => {
+            const prior = compiled[index - 1]?.effect;
+            if (
+              prior?.kind === "summon" &&
+              prior.bindResultAs &&
+              /^It gains /iu.test(earlySentences[index] ?? "") &&
+              item.effect.kind === "continuous" &&
+              item.effect.change.kind === "grant-keyword" &&
+              item.effect.subjects.kind === "source"
+            ) {
+              return { ...item.effect, subjects: { kind: "bound", binding: prior.bindResultAs } };
+            }
             const priorTargets = compiled.slice(0, index).flatMap((prior) => prior.targets ?? []);
             const priorReveals = compiled
               .slice(0, index)
@@ -17595,7 +18790,7 @@ export function compileInstruction(
             }
             return priorTargets.length === 1 &&
               !item.targets?.length &&
-              /^That (?:ally|unit|weapon|item|object|champion)\b/iu.test(
+              /^(?:(?:That|If that) (?:ally|unit|weapon|item|object|champion)\b|Put .+? counters? on it$)/iu.test(
                 earlySentences[index] ?? "",
               )
               ? bindEventSubjectToPriorTarget(item.effect, priorTargets[0]!.id)
@@ -17626,6 +18821,27 @@ export function compileInstruction(
       };
     }
     return null;
+  }
+
+  // Keep the pronoun tied to the named source before splitting the sequence.
+  const transformThenWakeSource = /^Transform (.+), then wake it up$/iu.exec(text);
+  if (transformThenWakeSource && refersToSource(transformThenWakeSource[1], sourceName))
+    return {
+      effect: sequence([
+        { kind: "transform", subject: { kind: "source" } },
+        { kind: "wake", subject: { kind: "source" } },
+      ]),
+    };
+
+  // "That many" refers to a result inside the conditional. Without the
+  // condition neither the move nor the linked draw takes place.
+  const conditionalMoveAndDraw =
+    /^If ([^,]+), (.+, then draw that many cards?(?: into your memory)?)$/iu.exec(text);
+  if (conditionalMoveAndDraw) {
+    const condition = compileCondition(conditionalMoveAndDraw[1], sourceName);
+    const linked = compileInstruction(conditionalMoveAndDraw[2], sourceName, pronounContext);
+    if (condition && linked)
+      return { ...linked, effect: { kind: "conditional", condition, then: linked.effect } };
   }
 
   const earlyCommaSequence = text.split(/, then /iu);
@@ -18144,14 +19360,22 @@ export function compileInstruction(
     };
 
   const retargetAttackToChosenControlled =
-    /^Change the target of an attack(?: that targets (your champion))? to (?:a|an) (.+?) you control$/iu.exec(
+    /^Change the target of an attack(?: that targets (.+?))? to (?:a|an) (.+?) you control$/iu.exec(
       text,
     );
-  if (retargetAttackToChosenControlled) {
+  if (
+    retargetAttackToChosenControlled &&
+    (!retargetAttackToChosenControlled[1] ||
+      retargetAttackToChosenControlled[1] === "your champion" ||
+      refersToSource(retargetAttackToChosenControlled[1], sourceName))
+  ) {
     const filter = describedCardFilter(retargetAttackToChosenControlled[2]);
     if (filter) {
       const selection = resolutionChoice({
-        id: "target-1",
+        id:
+          retargetAttackToChosenControlled[1] === "your champion"
+            ? "target-1"
+            : "chosen-redirect-ally",
         count: { kind: "exactly", amount: 1 },
         zone: "field",
         relationship: "controlled-by",
@@ -18174,7 +19398,10 @@ export function compileInstruction(
               condition: {
                 kind: "current-attack-target-matches",
                 controller: "controller",
-                filter: { kind: "type", oneOf: ["CHAMPION"] },
+                filter:
+                  retargetAttackToChosenControlled[1] === "your champion"
+                    ? { kind: "type", oneOf: ["CHAMPION"] }
+                    : { kind: "not", filter: { kind: "not-source" } },
               },
               then: retarget,
             }
@@ -18395,9 +19622,9 @@ export function compileInstruction(
       count: { kind: "all" },
       zone: "graveyard",
       player: "each-player",
-      chooser: "each-player",
+      chooser: "controller",
     });
-    return { effect: { kind: "banish", player: "each-player", selection } };
+    return { effect: { kind: "banish", player: "controller", selection } };
   }
   const eachPlayerBanishesAll =
     /^Each player banishes all (.+?) cards from their (graveyard|memory|hand|banishment)$/iu.exec(
@@ -18508,6 +19735,9 @@ export function compileInstruction(
           negateUnlessPaid[2].toLowerCase() === "card activation"
             ? ["card-activation"]
             : ["ability"],
+        ...(negateUnlessPaid[2].toLowerCase() === "upkeep trigger"
+          ? { abilityKinds: ["triggered"] as const, abilityLabel: "Upkeep" }
+          : {}),
       },
     };
     return {
@@ -18542,22 +19772,28 @@ export function compileInstruction(
           candidates: {
             kind: "stack-item",
             itemTypes: ["card-activation"],
-            activationFrom: [
-              negateFromZone[1].toLowerCase() === "material deck"
-                ? "material-deck"
-                : negateFromZone[1].toLowerCase() === "graveyard"
-                  ? "graveyard"
-                  : negateFromZone[1].toLowerCase() === "memory"
-                    ? "memory"
-                    : "banishment",
-            ],
           },
         },
       ],
       effect: {
-        kind: "negate",
-        subject: { kind: "bound", binding },
-        bindResultAs: "negated-stack-item",
+        kind: "conditional",
+        condition: {
+          kind: "bound-activation-origin",
+          binding,
+          zone:
+            negateFromZone[1].toLowerCase() === "material deck"
+              ? "material-deck"
+              : negateFromZone[1].toLowerCase() === "graveyard"
+                ? "graveyard"
+                : negateFromZone[1].toLowerCase() === "memory"
+                  ? "memory"
+                  : "banishment",
+        },
+        then: {
+          kind: "negate",
+          subject: { kind: "bound", binding },
+          bindResultAs: "negated-stack-item",
+        },
       },
     };
   }
@@ -18654,6 +19890,9 @@ export function compileInstruction(
               negateStackItem[3].toLowerCase() === "card activation"
                 ? ["card-activation"]
                 : ["ability"],
+            ...(negateStackItem[3].toLowerCase() === "upkeep trigger"
+              ? { abilityKinds: ["triggered"] as const, abilityLabel: "Upkeep" }
+              : {}),
             ...(negateStackItem[2] ? { sourceFilter: { kind: "type", oneOf: ["ALLY"] } } : {}),
           },
         },
@@ -18700,11 +19939,8 @@ export function compileInstruction(
   if (/^Negate all card activations you (?:don't|don’t) control$/iu.test(text))
     return {
       effect: {
-        kind: "negate",
-        subject: {
-          kind: "each",
-          collection: { zones: ["effects-stack"], player: "opponent" },
-        },
+        kind: "negate-matching-stack-items",
+        candidates: { kind: "stack-item", itemTypes: ["card-activation"], controller: "opponent" },
       },
     };
 
@@ -18745,19 +19981,6 @@ export function compileInstruction(
       };
     }
   }
-  const recoverForRevealed =
-    /^Recover X where X is the amount of (.+?) cards revealed this way$/iu.exec(text);
-  if (recoverForRevealed) {
-    const filter = describedCardFilter(`${recoverForRevealed[1]} card`);
-    if (filter)
-      return {
-        effect: {
-          kind: "recover",
-          player: "controller",
-          amount: { kind: "count", collection: { binding: "referenced-cards", filter } },
-        },
-      };
-  }
   const chooseReferencedToZoneAndRestBottom =
     /^Put (?:a|an|one) (.+?) card from among them into your (hand|memory|graveyard) and the rest on the bottom of your deck in any order$/iu.exec(
       text,
@@ -18775,11 +19998,11 @@ export function compileInstruction(
         candidates: { kind: "card", binding: "referenced-cards", filter },
       };
       return {
-        effect: {
-          kind: "choose",
-          selection,
-          effect: sequence([
-            {
+        effect: sequence([
+          {
+            kind: "choose",
+            selection,
+            effect: {
               kind: "move",
               subject: { kind: "bound", binding: selection.id },
               destination: {
@@ -18789,20 +20012,21 @@ export function compileInstruction(
                   | "graveyard",
               },
             },
-            {
-              kind: "move",
-              subject: {
-                kind: "binding-remainder",
-                binding: "referenced-cards",
-                excluding: selection.id,
-              },
-              destination: {
-                zone: "main-deck",
-                placement: { kind: "bottom", orderChosenBy: "controller" },
-              },
+          },
+          // All revealed cards are the remainder if none qualified.
+          {
+            kind: "move",
+            subject: {
+              kind: "binding-remainder",
+              binding: "referenced-cards",
+              excluding: selection.id,
             },
-          ]),
-        },
+            destination: {
+              zone: "main-deck",
+              placement: { kind: "bottom", orderChosenBy: "controller" },
+            },
+          },
+        ]),
       };
     }
   }
@@ -19028,19 +20252,14 @@ export function compileInstruction(
       effect: {
         kind: "choose",
         selection,
-        effect: sequence([
-          { kind: "move", subject, destination: { zone: "field" } },
-          ...(putReferencedCardOntoField[2]
-            ? [
-                {
-                  kind: "set-object-state" as const,
-                  subject,
-                  state: "distant" as const,
-                  value: true,
-                },
-              ]
-            : []),
-        ]),
+        effect: {
+          kind: "move",
+          subject,
+          destination: {
+            zone: "field",
+            ...(putReferencedCardOntoField[2] ? { entersWithStates: ["distant"] } : {}),
+          },
+        },
       },
     };
   }
@@ -19235,27 +20454,12 @@ export function compileInstruction(
           candidates: { kind: "card", zones: ["graveyard"] },
         },
       ],
-      effect: sequence([
-        {
-          kind: "banish-object",
-          subject: { kind: "bound", binding },
-          bindResultAs: "banished-object",
-        },
-        {
-          kind: "create-delayed-trigger",
-          trigger: {
-            kind: "event",
-            event: { name: "object-left-field", subject: { kind: "source" } },
-          },
-          limit: 1,
-          effect: {
-            kind: "move",
-            subject: { kind: "tracked", key: "banished-object" },
-            from: "banishment",
-            destination: { zone: "graveyard" },
-          },
-        },
-      ]),
+      effect: {
+        kind: "move",
+        subject: { kind: "bound", binding },
+        from: "graveyard",
+        destination: { zone: "banishment", untilSourceLeavesField: { returnTo: "graveyard" } },
+      },
     };
   }
 
@@ -19393,7 +20597,28 @@ export function compileInstruction(
       },
     };
 
-  const sacrifice = /^Sacrifice (?!each\b)(.+)$/iu.exec(text);
+  const sacrificeDrawAndAttack =
+    /^Sacrifice (.+?), draw a card into your memory, and your champion['’]s next attack this turn gets \+(\d+)\s*POWER$/iu.exec(
+      text,
+    );
+  if (sacrificeDrawAndAttack && refersToSource(sacrificeDrawAndAttack[1], sourceName)) {
+    return {
+      effect: sequence([
+        { kind: "sacrifice", subject: { kind: "source" } },
+        { kind: "draw", player: "controller", amount: 1, to: "memory" },
+        nextAttackChange(
+          { kind: "champion", player: "controller" },
+          {
+            kind: "numeric",
+            property: "power",
+            operation: "add",
+            amount: Number(sacrificeDrawAndAttack[2]),
+          },
+        ),
+      ]),
+    };
+  }
+  const sacrifice = /^Sacrifice (?!each\b)([^:]+)$/iu.exec(text);
   if (sacrifice) {
     const subject = sacrifice[1];
     if (refersToSource(subject, sourceName) || subject === "this object" || subject === "this card")
@@ -19509,15 +20734,12 @@ export function compileInstruction(
   if (text === "Return the banished object to the field under its owner's control rested") {
     const subject: GrandArchiveSubject = { kind: "tracked", key: "banished-object" };
     return {
-      effect: sequence([
-        {
-          kind: "move",
-          subject,
-          from: "banishment",
-          destination: { zone: "field" },
-        },
-        { kind: "rest", subject },
-      ]),
+      effect: {
+        kind: "move",
+        subject,
+        from: "banishment",
+        destination: { zone: "field", entersWithStates: ["rested"] },
+      },
     };
   }
 
@@ -19730,8 +20952,12 @@ export function compileInstruction(
   const conditional = /^(?:If|When) ([^,]+), ([^]*)$/iu.exec(text);
   if (conditional) {
     const condition = compileCondition(conditional[1], sourceName);
+    const priorSubject = /^that (ally|unit|object|champion) /iu.exec(conditional[1]);
+    const instruction = priorSubject
+      ? conditional[2].replace(/^it gains /iu, `That ${priorSubject[1]} gains `)
+      : conditional[2];
     const then =
-      compileInstruction(conditional[2], sourceName, pronounContext) ??
+      compileInstruction(instruction, sourceName, pronounContext) ??
       (/^your champion\b/iu.test(conditional[1])
         ? compileInstruction(
             conditional[2].replace(/\bthem\b/giu, "your champion"),
@@ -19804,7 +21030,7 @@ export function compileInstruction(
       return {
         effect: {
           kind: "draw",
-          player: { controllerOf: "destroyed-object" },
+          player: { controllerOf: "target-1", inZone: "field" },
           amount: count,
           ...(text.toLowerCase().endsWith("memory") ? { to: "memory" as const } : {}),
         },
@@ -19856,7 +21082,7 @@ export function compileInstruction(
   if (destroyedControllerCounter) {
     const filter = describedCardFilter(destroyedControllerCounter[2]);
     if (filter) {
-      const player = { controllerOf: "destroyed-object" } as const;
+      const player = { controllerOf: "target-1", inZone: "field" } as const;
       const selection: GrandArchiveResolutionChoice = {
         id: "destroyed-controller-object",
         kind: "choice",
@@ -19979,6 +21205,51 @@ export function compileInstruction(
       };
     }
   }
+  const chosenCounter =
+    /^Put (?:a|an|one) ([a-z-]+) counter on (?:a|an) (.+?)( you control)?( and each object linked to it| and it gets \+(\d+)\s*(POWER|LIFE) until end of turn)?$/iu.exec(
+      text,
+    );
+  if (chosenCounter) {
+    const filter = describedCardFilter(chosenCounter[2]);
+    if (filter) {
+      const selection = resolutionChoice({
+        id: "chosen-counter-object",
+        count: { kind: "exactly", amount: 1 },
+        zone: "field",
+        filter,
+        player: chosenCounter[3] ? "controller" : "each-player",
+        ...(chosenCounter[3] ? { relationship: "controlled-by" as const } : {}),
+      });
+      const subject: GrandArchiveSubject = { kind: "bound", binding: selection.id };
+      const counter = compileCounterKind(chosenCounter[1]);
+      const effects: GrandArchiveEffect[] = [{ kind: "add-counter", subject, counter, amount: 1 }];
+      if (chosenCounter[4]?.includes("linked"))
+        effects.push({
+          kind: "add-counter",
+          subject: {
+            kind: "each",
+            collection: { zones: ["field"], host: subject, relationship: "linked-to" },
+          },
+          counter,
+          amount: 1,
+        });
+      else if (chosenCounter[5])
+        effects.push({
+          kind: "continuous",
+          subjects: subject,
+          affectedSet: "locked",
+          duration: { kind: "this-turn" },
+          layer: { layer: "E", modifies: "stat", sublayer: "modifier" },
+          change: {
+            kind: "numeric",
+            property: chosenCounter[6].toUpperCase() === "POWER" ? "power" : "life",
+            operation: "add",
+            amount: Number(chosenCounter[5]),
+          },
+        });
+      return { effect: { kind: "choose", selection, effect: sequence(effects) } };
+    }
+  }
   const putCounter = /^Put (?:a|an|one) ([a-z-]+) counter on (your champion|.+)$/iu.exec(text);
   if (putCounter) {
     const known = [
@@ -20001,6 +21272,10 @@ export function compileInstruction(
         >)
       : { named: putCounter[1] };
     const counterSubject = putCounter[2];
+    if (/^linked (?:ally|object|unit|weapon|champion)$/iu.test(counterSubject))
+      return {
+        effect: { kind: "add-counter", subject: { kind: "linked-object" }, counter, amount: 1 },
+      };
     const eachMovedCard = /^each card (banished|discarded|revealed) this way$/iu.exec(
       counterSubject,
     );
@@ -20025,16 +21300,21 @@ export function compileInstruction(
       return {
         effect: {
           kind: "add-counter",
-          subject: { kind: "bound", binding: "target-1" },
+          subject:
+            pronounContext === "event-subject"
+              ? { kind: "event-subject" }
+              : { kind: "bound", binding: "target-1" },
           counter,
           amount: 1,
         },
       };
-    const eachWithCounter = /^each (.+?) with (?:a|an) ([a-z-]+) counter on it$/iu.exec(
-      counterSubject,
-    );
+    const eachWithCounter =
+      /^each (.+?) with (?:a|an|one or more) ([a-z-]+) counters? on it$/iu.exec(counterSubject);
     if (eachWithCounter) {
-      const filter = describedCardFilter(counterSubject.slice(5));
+      const filter: GrandArchiveCardFilter | undefined =
+        eachWithCounter[1].toLowerCase() === "object"
+          ? { kind: "has-counter", counter: compileCounterKind(eachWithCounter[2]) }
+          : describedCardFilter(counterSubject.slice(5));
       if (filter)
         return {
           effect: {
@@ -20135,17 +21415,26 @@ export function compileInstruction(
         },
       };
     const binding = "target-1";
-    const declaration = describedObjectTarget(binding, counterSubject.replace(/^target /u, ""));
+    const linkedSuffix = / and each object linked to it$/iu;
+    const includesLinked = linkedSuffix.test(counterSubject);
+    const declaration = describedObjectTarget(
+      binding,
+      counterSubject.replace(linkedSuffix, "").replace(/^target /u, ""),
+    );
     if (!declaration) return null;
-    return {
-      targets: [declaration],
-      effect: {
+    const subject: GrandArchiveSubject = { kind: "bound", binding };
+    const effects: GrandArchiveEffect[] = [{ kind: "add-counter", subject, counter, amount: 1 }];
+    if (includesLinked)
+      effects.push({
         kind: "add-counter",
-        subject: { kind: "bound", binding },
+        subject: {
+          kind: "each",
+          collection: { zones: ["field"], host: subject, relationship: "linked-to" },
+        },
         counter,
         amount: 1,
-      },
-    };
+      });
+    return { targets: [declaration], effect: sequence(effects) };
   }
   const putMultipleCounters =
     /^Put (two|three|four|five|six|seven|eight|nine|ten|\d+) ([a-z-]+) counters? on (your champion|.+)$/iu.exec(
@@ -20190,7 +21479,9 @@ export function compileInstruction(
         counter: { named: transferDepartedCountersToMastery[1].toLowerCase() },
         amount: {
           kind: "counter-count",
-          subject: { kind: "event-source" },
+          subject: { kind: "source" },
+          basis: "last-known",
+          missing: "zero",
           counter: { named: transferDepartedCountersToMastery[1].toLowerCase() },
         },
       },
@@ -20287,6 +21578,22 @@ export function compileInstruction(
     const count = rulesAmount(putCounters[1]);
     if (count === null) return null;
     const counterSubject = putCounters[3];
+    const eachControlled = /^each (.+?) you control$/iu.exec(counterSubject);
+    if (eachControlled) {
+      const filter = describedCardFilter(eachControlled[1], sourceName);
+      if (!filter) return null;
+      return {
+        effect: {
+          kind: "add-counter",
+          subject: {
+            kind: "each",
+            collection: { zones: ["field"], player: "controller", filter },
+          },
+          counter: compileCounterKind(putCounters[2]),
+          amount: count,
+        },
+      };
+    }
     if (/^that activation$/iu.test(counterSubject))
       return {
         effect: {
@@ -20463,6 +21770,25 @@ export function compileInstruction(
       rawCount === "all" ? { kind: "all" } : amount(rawCount.replace(/^up to /u, ""));
     if (value === null) return null;
     const subjectText = removeCounters[3];
+    if (
+      rawCount.startsWith("up to ") &&
+      (subjectText === "your champion" || refersToSource(subjectText, sourceName))
+    )
+      return {
+        effect: {
+          kind: "remove-counters-from-collection",
+          collection: {
+            zones: ["field"],
+            ...(subjectText === "your champion"
+              ? ({ player: "controller", filter: { kind: "type", oneOf: ["CHAMPION"] } } as const)
+              : ({ filter: { kind: "not", filter: { kind: "not-source" } } } as const)),
+          },
+          counter: compileCounterKind(removeCounters[2]),
+          count: { kind: "up-to", amount: value },
+          chooser: "controller",
+          bindResultAs: "removed-counters",
+        },
+      };
     const effectFor = (subject: GrandArchiveSubject): GrandArchiveEffect => ({
       kind: "remove-counter",
       subject,
@@ -20484,6 +21810,27 @@ export function compileInstruction(
         }),
       };
     if (refersToSource(subjectText, sourceName)) return { effect: effectFor({ kind: "source" }) };
+    if (subjectText === "a weapon you control" && value === 1) {
+      const selection = resolutionChoice({
+        id: "counter-weapon",
+        count: { kind: "exactly", amount: 1 },
+        zone: "field",
+        filter: {
+          kind: "all",
+          filters: [
+            { kind: "type", oneOf: ["WEAPON"] },
+            { kind: "has-counter", counter: compileCounterKind(removeCounters[2]) },
+          ],
+        },
+      });
+      return {
+        effect: {
+          kind: "choose",
+          selection,
+          effect: effectFor({ kind: "bound", binding: selection.id }),
+        },
+      };
+    }
     const binding = "target-1";
     const declaration = describedObjectTarget(binding, subjectText.replace(/^each of /iu, ""));
     if (!declaration) return null;
@@ -20659,7 +22006,8 @@ export function compileInstruction(
     return {
       effect: {
         kind: "summon",
-        object: summon[1],
+        // The Index repeats the Drone subtype in Aegis of Dawn's token name.
+        object: summon[1] === "Automaton Drone Drone" ? "Automaton Drone" : summon[1],
         controller: "controller",
         bindResultAs: "summoned-token",
         ...(summon[2] ? { entersWithStates: ["rested" as const] } : {}),
@@ -20755,7 +22103,9 @@ export function compileInstruction(
     };
   }
 
-  const keywordAction = /^(?:You )?(Glimpse|Empower|Scavenge) ([0-9XYZLV+ -]+)$/iu.exec(text);
+  const keywordAction = /^(?:You )?(Glimpse|Empower|Scavenge) ([0-9XYZLV+ -]+?)(?: again)?$/iu.exec(
+    text,
+  );
   if (keywordAction) {
     const rawValue = keywordAction[2].toUpperCase();
     const value = rulesAmount(rawValue);
@@ -20968,14 +22318,21 @@ export function compileInstruction(
     };
   }
 
-  if (/^Look at that opponent['’]s memory and discard a card from it$/iu.test(text)) {
+  const inspectAndDiscard =
+    /^Look at (that|target) opponent['’]s memory and discard a card from it$/iu.exec(text);
+  if (inspectAndDiscard) {
+    const opponent =
+      inspectAndDiscard[1].toLowerCase() === "target"
+        ? playerTarget("target-opponent", "opponent")
+        : undefined;
     const selection = resolutionChoice({
       id: "discarded-card",
       count: { kind: "exactly", amount: 1 },
       zone: "memory",
-      player: "event-recipient-controller",
+      player: opponent ? { binding: opponent.id } : "event-recipient-controller",
     });
     return {
+      ...(opponent ? { targets: [opponent] } : {}),
       effect: sequence([
         {
           kind: "look-at",
@@ -21010,6 +22367,16 @@ export function compileInstruction(
     const value = rulesAmount(recover[1].toUpperCase());
     if (value !== null) return { effect: { kind: "recover", player: "controller", amount: value } };
   }
+  const targetRecover = /^Target player recovers (\d+)$/iu.exec(text);
+  if (targetRecover)
+    return {
+      targets: [playerTarget("target-player")],
+      effect: {
+        kind: "recover",
+        player: { binding: "target-player" },
+        amount: Number(targetRecover[1]),
+      },
+    };
   const groupRecover = /^(Each player|Each opponent) recovers ([0-9XYZLV+ -]+)$/iu.exec(text);
   if (groupRecover) {
     const value = rulesAmount(groupRecover[2]);
@@ -21158,7 +22525,9 @@ export function compileInstruction(
     };
   }
   const controlledGroupBecomesState =
-    /^(?:All )?(.+?)s? you control becomes? (distant|ephemeral|fostered|rested)$/iu.exec(text);
+    /^(?:(?:All|Each) )?(.+?)s? you control becomes? (distant|ephemeral|fostered|rested)$/iu.exec(
+      text,
+    );
   if (controlledGroupBecomesState) {
     const singular = controlledGroupBecomesState[1].replace(/ies$/iu, "y").replace(/s$/iu, "");
     const filter = describedCardFilter(singular);
@@ -21543,6 +22912,8 @@ export function compileInstruction(
         kind: "rule-modification",
         mode: "allow",
         action: "activate",
+        fromZone: "banishment",
+        affectedSet: "locked",
         subject: { kind: "bound", binding },
         duration: { kind: "this-turn" },
       },
@@ -21602,6 +22973,29 @@ export function compileInstruction(
         subject: { kind: "source" },
       },
     };
+
+  if (
+    /^Banish target non-champion object if one of its types matches one of the types among cards in your banishment$/iu.test(
+      text,
+    )
+  ) {
+    const target = describedObjectTarget("target-1", "target non-champion object");
+    if (!target) throw new Error("Missing non-champion object target");
+    const subject = { kind: "bound", binding: target.id } as const;
+    return {
+      targets: [target],
+      effect: {
+        kind: "conditional",
+        condition: {
+          kind: "shares-characteristic",
+          left: subject,
+          right: { kind: "each", collection: { zones: ["banishment"], player: "controller" } },
+          characteristic: "type",
+        },
+        then: { kind: "banish-object", subject },
+      },
+    };
+  }
 
   const banishTargetObject = /^Banish ((?:another )?target .+)$/iu.exec(text);
   if (banishTargetObject) {
@@ -21743,9 +23137,9 @@ export function compileInstruction(
         change: {
           kind: "numeric",
           property:
-            targetModifier[3] === "POWER"
+            targetModifier[3].toUpperCase() === "POWER"
               ? "power"
-              : targetModifier[3] === "LIFE"
+              : targetModifier[3].toUpperCase() === "LIFE"
                 ? "life"
                 : "level",
           operation: modifier < 0 ? "subtract" : "add",
@@ -21845,7 +23239,7 @@ export function compileInstruction(
   }
 
   const targetAttackModifier =
-    /^Target (unit|ally|champion)(?:'s|’s) (next )?attacks?(?: this turn)? gets? ([+-]\d+)\s*(POWER|LIFE) until end of turn$/iu.exec(
+    /^(?:Up to one target|Target) (unit|ally|champion)(?:'s|’s) (next )?attacks?(?: this turn)? gets? ([+-]\d+)\s*(POWER|LIFE) until end of turn$/iu.exec(
       text,
     );
   const temporaryScaledGroupStat =
@@ -21866,6 +23260,7 @@ export function compileInstruction(
           layer: { layer: "E", modifies: "stat", sublayer: "modifier" },
           change: {
             kind: "numeric",
+            amountTiming: "resolution",
             property:
               temporaryScaledGroupStat[4].toUpperCase() === "POWER"
                 ? "power"
@@ -21904,6 +23299,7 @@ export function compileInstruction(
         layer: { layer: "E", modifies: "stat", sublayer: "modifier" },
         change: {
           kind: "numeric",
+          amountTiming: "resolution",
           property: thisAttackPerMovedCard[3].toUpperCase() === "POWER" ? "power" : "life",
           operation: thisAttackPerMovedCard[1] === "-" ? "subtract" : "add",
           amount:
@@ -22229,82 +23625,26 @@ export function compileInstruction(
     const keywords = grantedKeywords(championNextAttackKeyword[1]);
     if (keywords)
       return {
-        effect: {
-          kind: "create-delayed-trigger",
-          trigger: {
-            kind: "event",
-            event: {
-              name: "attack-declared",
-              subject: {
-                kind: "event-object",
-                controller: "controller",
-                filter: { kind: "type", oneOf: ["CHAMPION"] },
-              },
-            },
-          },
-          limit: 1,
-          expires: { kind: "this-turn" },
-          effect: sequence(
-            keywords.map((keyword) => ({
-              kind: "continuous" as const,
-              subjects: { kind: "current-attack" as const },
-              affectedSet: "locked" as const,
-              duration: { kind: "this-attack" as const },
-              layer: { layer: "D" as const, modifies: "ability" as const },
-              change: { kind: "grant-keyword" as const, keyword },
-            })),
+        effect: sequence(
+          keywords.map((keyword) =>
+            nextAttackChange(
+              { kind: "champion", player: "controller" },
+              { kind: "grant-keyword", keyword },
+            ),
           ),
-        },
+        ),
       };
   }
   const championFutureAttackModifier =
-    /^Your champion['’]s first attack using (?:a|an) (.+?) during your next turn gets ([+-]\d+)\s*(POWER|LIFE)$/iu.exec(
+    /^Your champion['’]s first attack (?:using|wielding) (?:a|an) (\w+) weapon during your next turn gets \+(\d+)\s*POWER$/iu.exec(
       text,
     );
-  if (championFutureAttackModifier) {
-    const usingFilter = describedCardFilter(championFutureAttackModifier[1]);
-    const modifier = Number(championFutureAttackModifier[2]);
-    if (usingFilter)
-      return {
-        effect: {
-          kind: "create-delayed-trigger",
-          trigger: { kind: "event", event: { name: "turn-begins", actor: "controller" } },
-          limit: 1,
-          effect: {
-            kind: "create-delayed-trigger",
-            trigger: {
-              kind: "event",
-              event: {
-                name: "attack-declared",
-                actor: "controller",
-                subject: {
-                  kind: "event-object",
-                  controller: "controller",
-                  filter: { kind: "type", oneOf: ["CHAMPION"] },
-                },
-                using: { kind: "event-object", filter: usingFilter },
-              },
-            },
-            limit: 1,
-            expires: { kind: "this-turn" },
-            effect: {
-              kind: "continuous",
-              subjects: { kind: "current-attack" },
-              affectedSet: "locked",
-              duration: { kind: "this-attack" },
-              layer: { layer: "E", modifies: "stat", sublayer: "modifier" },
-              change: {
-                kind: "numeric",
-                property:
-                  championFutureAttackModifier[3].toUpperCase() === "POWER" ? "power" : "life",
-                operation: modifier < 0 ? "subtract" : "add",
-                amount: Math.abs(modifier),
-              },
-            },
-          },
-        },
-      };
-  }
+  if (championFutureAttackModifier)
+    return {
+      effect: firstChampionAttackNextTurn(Number(championFutureAttackModifier[2]), {
+        subtype: championFutureAttackModifier[1].toUpperCase(),
+      }),
+    };
   const controllerNextUnitAttackModifier =
     /^The next attack you declare with a unit this turn gets ([+-]\d+)\s*(POWER|LIFE)$/iu.exec(
       text,
@@ -22355,56 +23695,21 @@ export function compileInstruction(
     refersToSource(sourceNextAttackModifier[1], sourceName)
   ) {
     const modifier = Number(sourceNextAttackModifier[2]);
+    const attacker: GrandArchiveSubject = { kind: "source" };
     const effects: GrandArchiveEffect[] = [
-      {
-        kind: "continuous",
-        subjects: { kind: "current-attack" },
-        affectedSet: "locked",
-        duration: { kind: "this-attack" },
-        layer: { layer: "E", modifies: "stat", sublayer: "modifier" },
-        change: {
-          kind: "numeric",
-          property: "power",
-          operation: modifier < 0 ? "subtract" : "add",
-          amount: Math.abs(modifier),
-        },
-      },
+      nextAttackChange(attacker, {
+        kind: "numeric",
+        property: "power",
+        operation: modifier < 0 ? "subtract" : "add",
+        amount: Math.abs(modifier),
+      }),
     ];
     if (sourceNextAttackModifier[3]) {
       const granted = compileGrantedAbility(sourceNextAttackModifier[3], sourceName);
       if (!granted) return null;
-      effects.push({
-        kind: "continuous",
-        subjects: { kind: "current-attack" },
-        affectedSet: "locked",
-        duration: { kind: "this-attack" },
-        layer: { layer: "D", modifies: "ability" },
-        change: { kind: "grant-ability", ability: granted },
-      });
-      const grantedTrigger = granted.kind === "triggered" ? granted.trigger : undefined;
-      const grantedEvent =
-        grantedTrigger?.kind === "event" && "name" in grantedTrigger.event
-          ? grantedTrigger.event
-          : undefined;
-      if (
-        grantedEvent?.name === "attack-declared" &&
-        granted.kind === "triggered" &&
-        granted.effect
-      )
-        effects.push(granted.effect);
+      effects.push(nextAttackChange(attacker, { kind: "grant-ability", ability: granted }));
     }
-    return {
-      effect: {
-        kind: "create-delayed-trigger",
-        trigger: {
-          kind: "event",
-          event: { name: "attack-declared", subject: { kind: "source" } },
-        },
-        limit: 1,
-        expires: { kind: "this-turn" },
-        effect: sequence(effects),
-      },
-    };
+    return { effect: sequence(effects) };
   }
   const targetNextAttackModifier =
     /^Target (.+?)(?:'s|’s) next attack this turn gets ([+-](?:\d+|X|LV))\s*(POWER|LIFE)(?: until end of turn)?$/iu.exec(
@@ -22416,51 +23721,25 @@ export function compileInstruction(
     const stat = targetAttackModifier?.[4] ?? targetNextAttackModifier?.[3];
     if (!objectType || !rawModifier || !stat) return null;
     const binding = "target-1";
-    const declaration = describedObjectTarget(binding, `target ${objectType}`);
+    const targetPrefix = /^Up to one target /iu.test(text) ? "up to one target" : "target";
+    const declaration = describedObjectTarget(binding, `${targetPrefix} ${objectType}`);
     const modifier = rulesAmount(rawModifier.slice(1));
-    if (declaration && modifier !== null && !targetAttackModifier?.[2] && !targetNextAttackModifier)
+    if (declaration && modifier !== null) {
+      const attacker: GrandArchiveSubject = { kind: "bound", binding };
+      const attack = nextAttackChange(attacker, {
+        kind: "numeric",
+        property: stat.toUpperCase() === "POWER" ? "power" : "life",
+        operation: rawModifier.startsWith("-") ? "subtract" : "add",
+        amount: modifier,
+      });
       return {
         targets: [declaration],
-        effect: {
-          kind: "continuous",
-          subjects: { kind: "attacks-by", attacker: { kind: "bound", binding } },
-          affectedSet: "dynamic",
-          duration: { kind: "this-turn" },
-          layer: { layer: "E", modifies: "stat", sublayer: "modifier" },
-          change: {
-            kind: "numeric",
-            property: stat.toUpperCase() === "POWER" ? "power" : "life",
-            operation: rawModifier.startsWith("-") ? "subtract" : "add",
-            amount: modifier,
-          },
-        },
+        effect:
+          targetNextAttackModifier || targetAttackModifier?.[2]
+            ? attack
+            : { ...attack, duration: { kind: "this-turn" } },
       };
-    if (declaration && modifier !== null)
-      return {
-        targets: [declaration],
-        effect: {
-          kind: "create-delayed-trigger",
-          trigger: {
-            kind: "event",
-            event: { name: "attack-declared", subject: { kind: "bound-object", binding } },
-          },
-          ...(targetAttackModifier?.[2] || targetNextAttackModifier ? { limit: 1 } : {}),
-          expires: { kind: "this-turn" },
-          effect: {
-            kind: "continuous",
-            subjects: { kind: "current-attack" },
-            affectedSet: "locked",
-            duration: { kind: "this-attack" },
-            layer: { layer: "E", modifies: "stat", sublayer: "modifier" },
-            change: {
-              kind: "numeric",
-              property: stat.toUpperCase() === "POWER" ? "power" : "life",
-              operation: rawModifier.startsWith("-") ? "subtract" : "add",
-              amount: modifier,
-            },
-          },
-        },
-      };
+    }
   }
   const priorTargetNextAttackModifier =
     /^(?:Their|That (?:ally|unit|champion)['’]s) next attack this turn gets ([+-](?:\d+|X|LV))\s*(POWER|LIFE)$/iu.exec(
@@ -22471,32 +23750,18 @@ export function compileInstruction(
     const modifier = rulesAmount(rawModifier.slice(1));
     if (modifier !== null)
       return {
-        effect: {
-          kind: "create-delayed-trigger",
-          trigger: {
-            kind: "event",
-            event: {
-              name: "attack-declared",
-              subject: { kind: "bound-object", binding: "target-1" },
-            },
+        effect: nextAttackChange(
+          {
+            kind: "bound",
+            binding: pronounContext === "event-subject" ? "original-attacker" : "target-1",
           },
-          limit: 1,
-          expires: { kind: "this-turn" },
-          effect: {
-            kind: "continuous",
-            subjects: { kind: "current-attack" },
-            affectedSet: "locked",
-            duration: { kind: "this-attack" },
-            layer: { layer: "E", modifies: "stat", sublayer: "modifier" },
-            change: {
-              kind: "numeric",
-              property:
-                priorTargetNextAttackModifier[2].toUpperCase() === "POWER" ? "power" : "life",
-              operation: rawModifier.startsWith("-") ? "subtract" : "add",
-              amount: modifier,
-            },
+          {
+            kind: "numeric",
+            property: priorTargetNextAttackModifier[2].toUpperCase() === "POWER" ? "power" : "life",
+            operation: rawModifier.startsWith("-") ? "subtract" : "add",
+            amount: modifier,
           },
-        },
+        ),
       };
   }
   const targetScaledModifier =
@@ -22509,9 +23774,27 @@ export function compileInstruction(
       binding,
       `${targetScaledModifier[1].toLowerCase() === "up to one target" ? "up to one target " : ""}${targetScaledModifier[2]}`,
     );
-    const count = perDescriptorAmount(targetScaledModifier[5], sourceName ?? "");
+    // “Other” excludes the recipient of the modifier, not the action on the stack.
+    const other = /^other (.+)$/iu.exec(targetScaledModifier[5]);
+    const count = perDescriptorAmount(other?.[1] ?? targetScaledModifier[5], sourceName ?? "");
+    const scale: GrandArchiveAmount | null =
+      other && typeof count === "object" && count?.kind === "count"
+        ? {
+            ...count,
+            collection: {
+              ...count.collection,
+              filter: {
+                kind: "all",
+                filters: [
+                  ...(count.collection.filter ? [count.collection.filter] : []),
+                  { kind: "not-subject", subject: { kind: "bound", binding } },
+                ],
+              },
+            },
+          }
+        : count;
     const modifier = Number(targetScaledModifier[3]);
-    if (declaration && count)
+    if (declaration && scale)
       return {
         targets: [declaration],
         effect: {
@@ -22522,6 +23805,7 @@ export function compileInstruction(
           layer: { layer: "E", modifies: "stat", sublayer: "modifier" },
           change: {
             kind: "numeric",
+            amountTiming: "resolution",
             property:
               targetScaledModifier[4].toUpperCase() === "POWER"
                 ? "power"
@@ -22531,11 +23815,11 @@ export function compileInstruction(
             operation: modifier < 0 ? "subtract" : "add",
             amount:
               Math.abs(modifier) === 1
-                ? count
+                ? scale
                 : {
                     kind: "calculate",
                     operator: "multiply",
-                    operands: [count, Math.abs(modifier)],
+                    operands: [scale, Math.abs(modifier)],
                   },
           },
         },
@@ -22765,7 +24049,10 @@ export function compileInstruction(
           const modifier = Number(rawModifier);
           return {
             kind: "continuous" as const,
-            subjects: { kind: "bound" as const, binding: "target-1" },
+            subjects:
+              pronounContext === "event-subject"
+                ? { kind: "event-subject" as const }
+                : { kind: "bound" as const, binding: "target-1" },
             affectedSet: "locked" as const,
             duration: { kind: "this-turn" as const },
             layer: {
@@ -23007,6 +24294,22 @@ export function compileInstruction(
         subject: { kind: "champion", player: "controller" },
       },
     };
+
+  const wakeEachControlled = /^Wake up each (.+?) you control$/iu.exec(text);
+  if (wakeEachControlled) {
+    const filter = describedCardFilter(wakeEachControlled[1]);
+    if (filter) {
+      return {
+        effect: {
+          kind: "wake",
+          subject: {
+            kind: "each",
+            collection: { zones: ["field"], player: "controller", filter },
+          },
+        },
+      };
+    }
+  }
 
   const wakeChosenControlled = /^Wake up (another )?(.+?) you control$/iu.exec(text);
   if (wakeChosenControlled) {
@@ -23424,8 +24727,11 @@ export function compileInstruction(
       },
     };
 
+  // Paradise errata for Camil. A move to memory always uses the owner's zone.
   const formerlyLinkedObjectsToMemory =
-    /^Put the (items|objects|weapons) that were linked to (.+?) into your memory$/iu.exec(text);
+    /^Put the (items|objects|weapons) that were linked to (.+?) into (?:your|their owner's) memory$/iu.exec(
+      text,
+    );
   if (
     formerlyLinkedObjectsToMemory &&
     refersToSource(formerlyLinkedObjectsToMemory[2], sourceName)
@@ -23442,9 +24748,8 @@ export function compileInstruction(
         subject: {
           kind: "each",
           collection: {
-            zones: ["field"],
             host: { kind: "event-subject" },
-            relationship: "linked-to",
+            relationship: "previously-linked-to",
             ...(type ? { filter: { kind: "type", oneOf: [type] } } : {}),
           },
         },
@@ -23458,11 +24763,16 @@ export function compileInstruction(
   if (formerCountersToChampion && refersToSource(formerCountersToChampion[2], sourceName))
     return {
       effect: {
-        kind: "move-counter",
-        from: { kind: "event-subject" },
-        to: { kind: "champion", player: "controller" },
-        counter: { named: formerCountersToChampion[1].toLowerCase() },
-        amount: { kind: "all" },
+        kind: "add-counter",
+        subject: { kind: "champion", player: "controller" },
+        counter: compileCounterKind(formerCountersToChampion[1]),
+        amount: {
+          kind: "counter-count",
+          subject: { kind: "source" },
+          counter: compileCounterKind(formerCountersToChampion[1]),
+          basis: "last-known",
+          missing: "zero",
+        },
       },
     };
   const formerCountersToTarget =
@@ -23477,11 +24787,16 @@ export function compileInstruction(
       return {
         targets: [declaration],
         effect: {
-          kind: "move-counter",
-          from: { kind: "event-source" },
-          to: { kind: "bound", binding },
-          counter: { named: formerCountersToTarget[1].toLowerCase() },
-          amount: { kind: "all" },
+          kind: "add-counter",
+          subject: { kind: "bound", binding },
+          counter: compileCounterKind(formerCountersToTarget[1]),
+          amount: {
+            kind: "counter-count",
+            subject: { kind: "source" },
+            counter: compileCounterKind(formerCountersToTarget[1]),
+            basis: "last-known",
+            missing: "zero",
+          },
         },
       };
   }
@@ -23502,11 +24817,16 @@ export function compileInstruction(
           kind: "choose",
           selection,
           effect: {
-            kind: "move-counter",
-            from: { kind: "event-source" },
-            to: { kind: "bound", binding: selection.id },
-            counter: { named: formerCountersToChosen[1].toLowerCase() },
-            amount: { kind: "all" },
+            kind: "add-counter",
+            subject: { kind: "bound", binding: selection.id },
+            counter: compileCounterKind(formerCountersToChosen[1]),
+            amount: {
+              kind: "counter-count",
+              subject: { kind: "source" },
+              counter: compileCounterKind(formerCountersToChosen[1]),
+              basis: "last-known",
+              missing: "zero",
+            },
           },
         },
       };
@@ -23560,6 +24880,17 @@ export function compileInstruction(
         subject: { kind: "source" },
         state: "ephemeral",
         value: true,
+      },
+    };
+  // Sadi's activated effect returns the field object, not a card that has
+  // already left the field while the ability was waiting to resolve.
+  if (sourceName === "Sadi, Blood Harvester" && /^Return Sadi to its owner['’]s hand$/iu.test(text))
+    return {
+      effect: {
+        kind: "move",
+        subject: { kind: "source" },
+        from: "field",
+        destination: { zone: "hand" },
       },
     };
   const returnSource = sourceName
@@ -23759,6 +25090,7 @@ export function compileInstruction(
         kind: "type",
         oneOf: chooseObjectState[1].toLowerCase() === "ally" ? ["ALLY"] : ["ALLY", "CHAMPION"],
       },
+      player: "each-player",
       relationship: "controlled-by",
     });
     return {
@@ -23783,7 +25115,7 @@ export function compileInstruction(
     if (count !== null) return { effect: { kind: "mill", player: "event-actor", amount: count } };
   }
   const eventActorMoveCards =
-    /^(?:That player|That opponent|They) (discards?|banishes?) (a|one|two|three|four|five|\d+) cards?( at random)?(?: from their (hand|memory|graveyard|material deck))?$/iu.exec(
+    /^(?:That player|That opponent|The hit opponent|They) (discards?|banish(?:es)?) (a|one|two|three|four|five|\d+) cards?( at random)?(?: from their (hand|memory|graveyard|material deck))?$/iu.exec(
       text,
     );
   if (eventActorMoveCards) {
@@ -23954,6 +25286,40 @@ export function compileInstruction(
     };
   }
 
+  const influenceDamage =
+    /^Deal (\d+) damage to each champion controlled by players with influence more than (\w+)$/iu.exec(
+      text,
+    );
+  if (influenceDamage) {
+    const threshold = amount(influenceDamage[2]);
+    if (threshold === null) return null;
+    const binding = "influence-threshold-player";
+    return {
+      effect: {
+        kind: "for-each-player",
+        players: "each-player",
+        bindEachAs: binding,
+        effect: {
+          kind: "conditional",
+          condition: {
+            kind: "player-property-compare",
+            players: { binding },
+            quantifier: "all",
+            property: "influence",
+            operator: "gt",
+            value: threshold,
+          },
+          then: {
+            kind: "deal-damage",
+            source: { kind: "source" },
+            recipient: { kind: "champion", player: { binding } },
+            amount: Number(influenceDamage[1]),
+          },
+        },
+      },
+    };
+  }
+
   const groupDamage =
     /^Deal ([0-9XYZLVD+ -]+) (unpreventable )?damage to (?:all|each) (.+?)(?:, where X is (.+))?$/iu.exec(
       text,
@@ -23972,6 +25338,8 @@ export function compileInstruction(
     description = description.replace(/^other /iu, "");
     const opponentOnly = / you (?:don't|don’t) control$/iu.test(description);
     description = description.replace(/ you (?:don't|don’t) control$/iu, "");
+    const targetOpponent = / target opponent controls$/iu.test(description);
+    description = description.replace(/ target opponent controls$/iu, "");
     const defendingPlayer = / the defending player controls$/iu.test(description);
     description = description.replace(/ the defending player controls$/iu, "");
     const sameControllerAsTarget = / controlled by the same player as that (?:ally|unit)$/iu.test(
@@ -23981,9 +25349,10 @@ export function compileInstruction(
       / controlled by the same player as that (?:ally|unit)$/iu,
       "",
     );
-    const filter = describedCardFilter(description.replace(/s$/u, ""));
+    const filter = describedCardFilter(description);
     if (value !== null && filter)
       return {
+        ...(targetOpponent ? { targets: [playerTarget("target-opponent", "opponent")] } : {}),
         effect: {
           kind: "deal-damage",
           source: { kind: "source" },
@@ -23992,6 +25361,7 @@ export function compileInstruction(
             collection: {
               zones: ["field"],
               ...(opponentOnly ? { player: "each-opponent" as const } : {}),
+              ...(targetOpponent ? { player: { binding: "target-opponent" } as const } : {}),
               ...(defendingPlayer ? { player: "defending-player" as const } : {}),
               ...(sameControllerAsTarget ? { player: { controllerOf: "target-1" } as const } : {}),
               filter: excludeChampion
@@ -25278,6 +26648,34 @@ function costIncludesBanishSelfFromGraveyard(
   );
 }
 
+/** An unspecified variable in an activation cost is chosen at announcement.
+ * Explicit/derived declarations from the instruction keep their printed meaning. */
+function activationCostVariables(
+  cost: GrandArchiveAbilityCost,
+  existing: readonly GrandArchiveVariableDeclaration[] = [],
+): readonly GrandArchiveVariableDeclaration[] {
+  const symbols = new Set<"X" | "Y" | "Z">();
+  const visit = (value: unknown): void => {
+    if (!value || typeof value !== "object") return;
+    if (
+      "kind" in value &&
+      value.kind === "variable" &&
+      "symbol" in value &&
+      (value.symbol === "X" || value.symbol === "Y" || value.symbol === "Z")
+    ) {
+      symbols.add(value.symbol);
+    }
+    for (const child of Object.values(value)) visit(child);
+  };
+  visit(cost);
+  return [
+    ...existing,
+    ...[...symbols]
+      .filter((symbol) => !existing.some((declaration) => declaration.symbol === symbol))
+      .map((symbol) => ({ symbol, kind: "chosen" as const, minimum: 0 })),
+  ];
+}
+
 function compileCost(raw: string, sourceName: string): GrandArchiveAbilityCost | null {
   const parts = raw.split(/,\s*/u).map((part) => part.trim().replace(/^pay\s+/iu, ""));
   const costs: GrandArchiveAbilityCost[] = [];
@@ -25289,6 +26687,32 @@ function compileCost(raw: string, sourceName: string): GrandArchiveAbilityCost |
       costs.push({
         kind: "pay-reserve",
         amount: reserveAmount,
+      });
+      continue;
+    }
+    const damage = /^deal (\d+) unpreventable damage to your champion$/iu.exec(part);
+    if (damage) {
+      costs.push({
+        kind: "take-damage",
+        subject: { kind: "champion", player: "controller" },
+        amount: Number(damage[1]),
+        preventable: false,
+      });
+      continue;
+    }
+    if (/^rest a Sword weapon you control$/iu.test(part)) {
+      costs.push({
+        kind: "select-and-rest",
+        player: "controller",
+        count: { kind: "exactly", amount: 1 },
+        filter: {
+          kind: "all",
+          filters: [
+            { kind: "type", oneOf: ["WEAPON"] },
+            { kind: "subtype", oneOf: ["SWORD"] },
+          ],
+        },
+        bindResultAs: "rested-sword",
       });
       continue;
     }
@@ -25330,6 +26754,13 @@ function compileCost(raw: string, sourceName: string): GrandArchiveAbilityCost |
         count: { kind: "exactly", amount: count },
         filter: describedCardFilter(`${revealCost[2]} card`),
       });
+      continue;
+    }
+    const sacrificeSourceAndObject = /^Sacrifice (.+?) and (an? .+)$/iu.exec(part);
+    if (sacrificeSourceAndObject && refersToSource(sacrificeSourceAndObject[1], sourceName)) {
+      const other = compileCost(`Sacrifice ${sacrificeSourceAndObject[2]}`, sourceName);
+      if (!other) return null;
+      costs.push({ kind: "sacrifice", subject: { kind: "source" } }, other);
       continue;
     }
     const pairedSacrifice = /^Sacrifice (an? .+?) and (an? .+)$/iu.exec(part);
@@ -25418,7 +26849,7 @@ function compileCost(raw: string, sourceName: string): GrandArchiveAbilityCost |
             counterSubject === "your champion"
               ? { kind: "champion", player: "controller" }
               : { kind: "source" },
-          counter: { named: removeCounter[2] },
+          counter: compileCounterKind(removeCounter[2]),
           amount: count,
         });
         continue;
@@ -25726,7 +27157,14 @@ function compileCascade(
     .entries()) {
     const mode = /^(.+?)[—-]\s*([^]*)$/u.exec(printedMode);
     if (!mode) return null;
-    const counts = [...mode[1].matchAll(/\d+/gu)].map((match) => Number(match[0]));
+    const range = /^(\d+) to (\d+)$/u.exec(mode[1].trim());
+    if (range && (Number(range[2]) < Number(range[1]) || Number(range[2]) > 1000)) return null;
+    const counts = range
+      ? Array.from(
+          { length: Number(range[2]) - Number(range[1]) + 1 },
+          (_, offset) => Number(range[1]) + offset,
+        )
+      : [...mode[1].matchAll(/\d+/gu)].map((match) => Number(match[0]));
     if (!counts.length || counts.some((count) => !Number.isSafeInteger(count) || count < 1))
       return null;
     const peeled = peelRestrictions(mode[2]);
@@ -25777,6 +27215,19 @@ function compileParagraph(
   printedText: string,
 ): GrandArchiveAbilityDefinition {
   const id = `${canonicalId}-a${paragraphIndex + 1}` as const;
+  // The Index uses a single newline between a restricted price and an
+  // unrestricted resolution on Aphotic Ruin and Resonating Fugue. Preserve
+  // that printed block but evaluate the two instructions independently.
+  const priceLine = /^(\[[^\]]+ Bonus\] (?:Efficiency|This card costs [^.]+\.))\s*\n([^]+)$/u.exec(
+    printedText,
+  );
+  if (priceLine) {
+    const componentIndex = 9999 + paragraphIndex * 2;
+    const cost = compileParagraph(canonicalId, sourceName, componentIndex, priceLine[1]);
+    const instruction = compileParagraph(canonicalId, sourceName, componentIndex + 1, priceLine[2]);
+    if (cost.kind === "static" && instruction.kind === "card-resolution")
+      return { id, kind: "composite", text: printedText, abilities: [cost, instruction] };
+  }
   const { body: unnormalizedBody, restrictions } = peelRestrictions(printedText);
   // The catalog contains a handful of harmless double spaces. Grammar matching
   // is whitespace-insensitive while `text` remains the exact official wording.
@@ -25785,6 +27236,293 @@ function compileParagraph(
     .replace(/[ \t]+/gu, " ")
     .replace(/([+-])\s+(?=\d|X|LV)/gu, "$1")
     .replace(/\s+\*\([^]*\)$/u, "");
+
+  if (
+    body ===
+    "Prevent all damage that would be dealt to other objects. Whenever damage is prevented this way, you empower X, where X is the amount of damage prevented this way."
+  ) {
+    const shieldId = `${canonicalId}-a${10000 + paragraphIndex * 2}` as const;
+    return {
+      kind: "composite",
+      id,
+      text: printedText,
+      abilities: [
+        {
+          kind: "static",
+          staticKind: "effects",
+          id: shieldId,
+          text: "Prevent all damage that would be dealt to other objects.",
+          effects: [
+            {
+              kind: "replacement",
+              event: {
+                name: "damage-dealt",
+                recipient: { kind: "event-object", filter: { kind: "not-source" } },
+              },
+              operation: { kind: "prevent" },
+              duration: { kind: "while-source-in-functional-zone" },
+            },
+          ],
+        },
+        {
+          kind: "triggered",
+          id: `${canonicalId}-a${10001 + paragraphIndex * 2}`,
+          text: "Whenever damage is prevented this way, you empower X, where X is the amount of damage prevented this way.",
+          trigger: {
+            kind: "event",
+            event: {
+              name: "damage-prevented",
+              preventedByStatic: { abilityId: shieldId, index: 0 },
+            },
+          },
+          effect: { kind: "keyword-action", action: "empower", amount: { kind: "event-amount" } },
+        },
+      ],
+    };
+  }
+  if (
+    /^Choose one—\n• Suppress target ally\. \(To suppress [^\n]+\)\n• Empower \d+\. \(The next Spell card [^\n]+\)$/u.test(
+      body,
+    )
+  ) {
+    const modal = compileInstruction(
+      body.replace(/ \((?:To suppress|The next Spell card)[^\n]+\)/gu, ""),
+      sourceName,
+    );
+    if (modal?.effect.kind === "select-modes")
+      return { id, text: printedText, kind: "card-resolution", effect: modal.effect };
+  }
+  const negation = compileNegationAbility(id, printedText, body, restrictions);
+  if (negation) return negation;
+  const memoryAbility = compileMemoryAbility(id, printedText, body, restrictions);
+  if (memoryAbility) return memoryAbility;
+  const cascadeAbility = compileCascadeAbility(id, printedText, body, restrictions);
+  if (cascadeAbility) return cascadeAbility;
+  const counterAbility = compileCounterAbility(id, printedText, body, restrictions);
+  if (counterAbility) return counterAbility;
+  const fieldAbility = compileFieldAbility(id, printedText, body, restrictions);
+  if (fieldAbility) return fieldAbility;
+  const recollectionCascade =
+    /^At the beginning of each opponent's recollection phase, if their champion hasn't leveled up this turn, (cascade—\n[^]+)$/iu.exec(
+      body,
+    );
+  if (recollectionCascade) {
+    const cascade = compileCascade(recollectionCascade[1], "trigger", sourceName);
+    if (cascade)
+      return {
+        id,
+        text: printedText,
+        ...(restrictions.length ? { restrictions } : {}),
+        kind: "triggered",
+        trigger: {
+          kind: "event",
+          event: { name: "phase-begins", phase: "recollection", actor: "opponent" },
+        },
+        interveningCondition: {
+          kind: "not",
+          condition: {
+            kind: "history",
+            window: "this-turn",
+            event: "champion-leveled-up",
+            actor: "event-actor",
+            minimum: 1,
+          },
+        },
+        cascade,
+      };
+  }
+  const sharedSacrifice = compileSharedSacrificeAbility(id, printedText, body, restrictions);
+  if (sharedSacrifice) return sharedSacrifice;
+  const restriction = compileRestrictionAbility(id, printedText, body, restrictions);
+  if (restriction) return restriction;
+  const damageAbility = compileDamageAbility(id, printedText, body, restrictions);
+  if (damageAbility) return damageAbility;
+  const scaling = compileScalingAbility(id, printedText, body, restrictions);
+  if (scaling) return scaling;
+  const song = compileSongAbility(
+    id,
+    sourceName,
+    printedText,
+    body,
+    restrictions,
+    compileInstruction,
+  );
+  if (song) return song;
+  if (
+    body ===
+    "If this card is the only Spirit card in your starting material deck, you may reveal it and begin the game with a norm element Trial phantasia card from your deck on the field."
+  ) {
+    return {
+      id,
+      text: printedText,
+      kind: "game-setup",
+      rule: {
+        kind: "pre-shuffle",
+        condition: "only-spirit-in-starting-material-deck",
+        from: "main-deck",
+        revealSource: true,
+        filter: {
+          kind: "all",
+          filters: [
+            { kind: "type", oneOf: ["PHANTASIA"] },
+            { kind: "element", oneOf: ["NORM"] },
+            { kind: "subtype", oneOf: ["TRIAL"] },
+          ],
+        },
+      },
+    };
+  }
+  if (body === "Spirit Dissonance" || body.startsWith("Spirit Dissonance (")) {
+    const idChoice = "spirit-dissonance-card";
+    return {
+      id,
+      text: printedText,
+      kind: "triggered",
+      keyword: { name: "spirit-dissonance" },
+      limit: { per: "game", count: 1 },
+      trigger: {
+        kind: "event",
+        event: { name: "phase-begins", phase: "main", occurrence: { window: "game", count: 1 } },
+      },
+      effect: {
+        kind: "choose",
+        selection: {
+          id: idChoice,
+          kind: "choice",
+          chooser: "each-player",
+          declared: "resolution",
+          count: { kind: "exactly", amount: 1 },
+          candidates: {
+            kind: "card",
+            zones: ["hand", "memory"],
+            relationship: "zone-of",
+            player: "each-player",
+          },
+        },
+        effect: {
+          kind: "move",
+          subject: { kind: "bound", binding: idChoice },
+          destination: { zone: "main-deck", placement: { kind: "bottom" } },
+        },
+      },
+    };
+  }
+  if (/^Your opponents may help pay for this card['’]s reserve cost\.$/u.test(body)) {
+    return {
+      id,
+      kind: "static",
+      staticKind: "effects",
+      text: printedText,
+      ...(restrictions.length ? { restrictions } : {}),
+      effects: [
+        {
+          kind: "rule-modification",
+          mode: "share-reserve",
+          action: "pay-cost",
+          subject: { kind: "source" },
+          activationKind: "card",
+          costKind: "reserve",
+          duration: { kind: "while-source-in-functional-zone" },
+        },
+      ],
+    };
+  }
+  if (body === "Any amount of target players each sacrifices an ally.") {
+    const chosen = { binding: "target-players" } as const;
+    return {
+      id,
+      kind: "card-resolution",
+      text: printedText,
+      ...(restrictions.length ? { restrictions } : {}),
+      targets: [
+        {
+          id: chosen.binding,
+          kind: "target",
+          declared: "announcement",
+          chooser: "controller",
+          count: { kind: "any-number" },
+          unique: true,
+          candidates: { kind: "player", players: "each-player" },
+        },
+      ],
+      effect: {
+        kind: "choose",
+        selection: {
+          id: "sacrificed-object",
+          kind: "choice",
+          declared: "resolution",
+          chooser: chosen,
+          count: { kind: "exactly", amount: 1 },
+          candidates: {
+            kind: "object",
+            zones: ["field"],
+            relationship: "controlled-by",
+            player: chosen,
+            filter: { kind: "type", oneOf: ["ALLY"] },
+          },
+        },
+        effect: { kind: "sacrifice", subject: { kind: "bound", binding: "sacrificed-object" } },
+      },
+    };
+  }
+  const program = compileProgramAbility(id, printedText, body, restrictions);
+  if (program) return program;
+  const dice = compileDiceAbility(id, printedText, body, restrictions);
+  if (dice) return dice;
+  const pantheon = compilePantheonAbility(id, printedText, body, restrictions);
+  if (pantheon) return pantheon;
+
+  if (
+    /^Banish a card with floating memory from your graveyard: Negate each card activation you don't control unless its controller pays \(2\)\.$/u.test(
+      body,
+    )
+  ) {
+    return {
+      id,
+      kind: "activated",
+      text: printedText,
+      activation: "ability",
+      functionalZones: ["intent"],
+      ...(restrictions.length ? { restrictions } : {}),
+      cost: {
+        kind: "select-and-move",
+        player: "controller",
+        from: "graveyard",
+        to: "banishment",
+        count: { kind: "exactly", amount: 1 },
+        filter: { kind: "has-keyword", keyword: "floating-memory" },
+      },
+      effect: {
+        kind: "choose",
+        selection: {
+          id: "opposing-activations",
+          kind: "choice",
+          declared: "resolution",
+          chooser: "controller",
+          count: { kind: "all" },
+          candidates: {
+            kind: "stack-item",
+            itemTypes: ["card-activation"],
+            controller: "opponent",
+          },
+        },
+        effect: {
+          kind: "for-each",
+          collection: { kind: "stack-items", binding: "opposing-activations" },
+          bindEachAs: "opposing-activation",
+          effect: {
+            kind: "unless-paid",
+            player: { controllerOf: "opposing-activation" },
+            cost: { kind: "pay-reserve", amount: 2 },
+            otherwise: {
+              kind: "negate",
+              subject: { kind: "bound", binding: "opposing-activation" },
+            },
+          },
+        },
+      },
+    };
+  }
 
   const onAttack = (
     effect: GrandArchiveEffect,
@@ -25987,44 +27725,6 @@ function compileParagraph(
     });
 
   if (
-    /^The next time damage would be dealt to your champion this turn, prevent all but 1 of that damage\.\s+\[Ciel Bonus\] When 3 or more damage is prevented this way, you may banish a card from your graveyard and put an omen counter on it\.$/u.test(
-      body,
-    )
-  ) {
-    const prevention = compileInstruction(
-      "The next time damage would be dealt to your champion this turn, prevent all but 1 of that damage",
-      sourceName,
-    );
-    const followUp = compileInstruction(
-      "You may banish a card from your graveyard and put an omen counter on it",
-      sourceName,
-    );
-    if (!prevention || prevention.effect.kind !== "replacement" || !followUp)
-      throw new Error("Return to the Depths prevention grammar did not compile");
-    return cardResolution({
-      ...prevention.effect,
-      afterApply: {
-        kind: "conditional",
-        condition: {
-          kind: "all",
-          conditions: [
-            { kind: "champion-lineage-is", name: "Ciel" },
-            {
-              kind: "compare",
-              comparison: {
-                left: { kind: "modified-ability-result-amount", metric: "damage-prevented" },
-                operator: "gte",
-                right: 3,
-              },
-            },
-          ],
-        },
-        then: { kind: "create-reflexive-trigger", effect: followUp.effect },
-      },
-    });
-  }
-
-  if (
     body ===
     'Token weapons you control have "Sacrifice this object: Target weapon gets +X POWER until end of turn where X is this object\'s power."'
   ) {
@@ -26166,7 +27866,7 @@ function compileParagraph(
   }
 
   const counterCostAlternative =
-    /^You may (remove (?:one|two|three|four|five|six|seven|eight|nine|ten|\d+) [a-z-]+ counters? from your champion) rather than pay this card['’]s (reserve|memory) cost\.?$/iu.exec(
+    /^You may (remove (?:a|an|one|two|three|four|five|six|seven|eight|nine|ten|\d+) [a-z-]+ counters? from your champion) rather than pay this card['’]s (reserve|memory) cost\.?$/iu.exec(
       body,
     );
   if (counterCostAlternative) {
@@ -26193,12 +27893,12 @@ function compileParagraph(
   }
 
   const aggregateGraveyardReserveAlternative =
-    /^You may banish (one|two|three|four|five|six|seven|eight|nine|ten|\d+) or more (.+?) ally cards with total reserve cost (\d+) from your graveyard rather than pay this card['’]s reserve cost\.?$/iu.exec(
+    /^You may banish (one|two|three|four|five|six|seven|eight|nine|ten|\d+) or more (.+?) cards with total reserve cost (\d+) from your graveyard rather than pay this card['’]s reserve cost\.?$/iu.exec(
       body,
     );
   if (aggregateGraveyardReserveAlternative) {
     const minimum = amount(aggregateGraveyardReserveAlternative[1]);
-    const filter = describedCardFilter(`${aggregateGraveyardReserveAlternative[2]} ally card`);
+    const filter = describedCardFilter(`${aggregateGraveyardReserveAlternative[2]} card`);
     if (minimum !== null && filter)
       return {
         id,
@@ -26268,11 +27968,11 @@ function compileParagraph(
       };
   }
 
-  const namedGraveyardReserveAlternative =
-    /^You may banish a card named (.+?) from your graveyard rather than pay this card['’]s reserve cost\.?$/iu.exec(
+  const namedBanishReserveAlternative =
+    /^You may banish a card named (.+?) from your (graveyard|material deck) rather than pay this card['’]s reserve cost\.?$/iu.exec(
       body,
     );
-  if (namedGraveyardReserveAlternative) {
+  if (namedBanishReserveAlternative) {
     return {
       id,
       kind: "static",
@@ -26289,10 +27989,13 @@ function compileParagraph(
           cost: {
             kind: "select-and-move",
             player: "controller",
-            from: "graveyard",
+            from:
+              namedBanishReserveAlternative[2]?.toLowerCase() === "material deck"
+                ? "material-deck"
+                : "graveyard",
             to: "banishment",
             count: { kind: "exactly", amount: 1 },
-            filter: { kind: "name", value: namedGraveyardReserveAlternative[1] },
+            filter: { kind: "name", value: namedBanishReserveAlternative[1] },
           },
           duration: { kind: "while-source-in-functional-zone" },
         },
@@ -26904,7 +28607,12 @@ function compileParagraph(
         affectedSet: "locked",
         duration: { kind: "this-turn" },
         layer: { layer: "E", modifies: "stat", sublayer: "modifier" },
-        change: { kind: "numeric", property: "life", operation: "add", amount: x },
+        change: {
+          kind: "numeric",
+          property: "life",
+          operation: "add",
+          amount: { kind: "variable", symbol: "X" },
+        },
       },
       {
         variables: [{ symbol: "X", kind: "derived", amount: x }],
@@ -27246,7 +28954,7 @@ function compileParagraph(
       id: "random-memory-cards",
       kind: "choice",
       declared: "resolution",
-      chooser: { binding: target.id },
+      chooser: "controller",
       method: "random",
       count: { kind: "exactly", amount: x },
       unique: true,
@@ -27261,7 +28969,7 @@ function compileParagraph(
       { kind: "sacrifice", subject: { kind: "source" } },
       {
         kind: "banish",
-        player: { binding: target.id },
+        player: "controller",
         selection: cards,
       },
       {
@@ -27318,13 +29026,14 @@ function compileParagraph(
     )
   ) {
     const target = describedObjectTarget("target-champion", "target champion");
-    const x: GrandArchiveAmount = {
+    const ages: GrandArchiveAmount = {
       kind: "counter-count",
       subject: { kind: "source" },
       counter: { named: "age" },
       basis: "last-known",
       missing: "zero",
     };
+    const x: GrandArchiveAmount = { kind: "variable", symbol: "X" };
     if (target)
       return activatedAbility(
         { kind: "sacrifice", subject: { kind: "source" } },
@@ -27360,7 +29069,7 @@ function compileParagraph(
             },
           },
         ]),
-        { targets: [target], variables: [{ symbol: "X", kind: "derived", amount: x }] },
+        { targets: [target], variables: [{ symbol: "X", kind: "derived", amount: ages }] },
       );
   }
 
@@ -27370,11 +29079,13 @@ function compileParagraph(
     )
   ) {
     const target = describedObjectTarget("target-champion", "target champion");
-    const x: GrandArchiveAmount = {
+    const music: GrandArchiveAmount = {
       kind: "counter-count",
       subject: { kind: "source" },
       counter: { named: "music" },
+      basis: "last-known",
     };
+    const x: GrandArchiveAmount = { kind: "variable", symbol: "X" };
     if (target)
       return activatedAbility(
         { kind: "rest", subject: { kind: "source" } },
@@ -27403,7 +29114,7 @@ function compileParagraph(
             effect: { kind: "banish-object", subject: { kind: "source" } },
           },
         ]),
-        { targets: [target], variables: [{ symbol: "X", kind: "derived", amount: x }] },
+        { targets: [target], variables: [{ symbol: "X", kind: "derived", amount: music }] },
       );
   }
 
@@ -27492,25 +29203,21 @@ function compileParagraph(
       body,
     )
   ) {
-    const x: GrandArchiveAmount = { kind: "variable", symbol: "X" };
     return cardResolution(
       sequence([
-        {
-          kind: "deal-damage",
-          source: { kind: "source" },
-          recipient: { kind: "champion", player: "controller" },
-          amount: x,
-          preventable: false,
-        },
+        ...chooseChampionDamage(7, false),
         {
           kind: "keyword-action",
           action: "scavenge",
           player: "controller",
-          amount: { kind: "calculate", operator: "add", operands: [2, x] },
+          amount: {
+            kind: "calculate",
+            operator: "add",
+            operands: [2, { kind: "modified-ability-result-amount", metric: "damage-dealt" }],
+          },
           filter: { kind: "element", oneOf: ["EXIA"] },
         },
       ]),
-      { variables: [{ symbol: "X", kind: "chosen", minimum: 0, maximum: 7 }] },
     );
   }
 
@@ -27805,15 +29512,9 @@ function compileParagraph(
       body,
     )
   ) {
-    const x: GrandArchiveAmount = { kind: "variable", symbol: "X" };
     return cardResolution(
       sequence([
-        {
-          kind: "deal-damage",
-          source: { kind: "source" },
-          recipient: { kind: "champion", player: "controller" },
-          amount: x,
-        },
+        ...chooseChampionDamage(7, true),
         {
           kind: "destroy",
           subject: {
@@ -27843,7 +29544,6 @@ function compileParagraph(
           },
         },
       ]),
-      { variables: [{ symbol: "X", kind: "chosen", minimum: 0, maximum: 7 }] },
     );
   }
 
@@ -28014,7 +29714,13 @@ function compileParagraph(
             affectedSet: "locked",
             duration: { kind: "this-turn" },
             layer: { layer: "E", modifies: "stat", sublayer: "modifier" },
-            change: { kind: "numeric", property: "power", operation: "subtract", amount },
+            change: {
+              kind: "numeric",
+              property: "power",
+              operation: "subtract",
+              amount,
+              amountTiming: "resolution",
+            },
           },
           {
             kind: "continuous",
@@ -28022,7 +29728,13 @@ function compileParagraph(
             affectedSet: "locked",
             duration: { kind: "this-turn" },
             layer: { layer: "E", modifies: "stat", sublayer: "modifier" },
-            change: { kind: "numeric", property: "life", operation: "subtract", amount },
+            change: {
+              kind: "numeric",
+              property: "life",
+              operation: "subtract",
+              amount,
+              amountTiming: "resolution",
+            },
           },
         ]),
         { targets: [target] },
@@ -28038,31 +29750,23 @@ function compileParagraph(
     const x: GrandArchiveAmount = { kind: "binding", binding: "moved-sheen-count" };
     if (target)
       return cardResolution(
-        {
-          kind: "bind-value",
-          value: {
-            kind: "counter-count",
-            subject: { kind: "bound", binding: target.id },
+        sequence([
+          {
+            kind: "move-counter",
+            from: { kind: "bound", binding: target.id },
+            to: { kind: "mastery", player: "controller", name: "Fractured Memories" },
             counter: { named: "sheen" },
+            amount: { kind: "all" },
+            bindResultAs: "moved-sheen-count",
           },
-          bindAs: "moved-sheen-count",
-          effect: sequence([
-            {
-              kind: "move-counter",
-              from: { kind: "bound", binding: target.id },
-              to: { kind: "mastery", player: "controller", name: "Fractured Memories" },
-              counter: { named: "sheen" },
-              amount: x,
-            },
-            {
-              kind: "deal-damage",
-              source: { kind: "source" },
-              recipient: { kind: "bound", binding: target.id },
-              amount: { kind: "calculate", operator: "add", operands: [1, x] },
-            },
-          ]),
-        },
-        { targets: [target], variables: [{ symbol: "X", kind: "derived", amount: x }] },
+          {
+            kind: "deal-damage",
+            source: { kind: "source" },
+            recipient: { kind: "bound", binding: target.id },
+            amount: { kind: "calculate", operator: "add", operands: [1, x] },
+          },
+        ]),
+        { targets: [target] },
       );
   }
 
@@ -28216,20 +29920,23 @@ function compileParagraph(
     )
   )
     return cardResolution({
-      kind: "pay",
+      kind: "optional",
       player: "controller",
-      cost: {
-        kind: "remove-counter",
-        subject: { kind: "mastery", player: "controller", name: "Fractured Memories" },
-        counter: { named: "sheen" },
-        amount: 2,
-      },
-      then: {
-        kind: "add-counter",
-        subject: { kind: "champion", player: "controller" },
-        counter: { named: "preparation" },
-        amount: 2,
-      },
+      allOrNothing: true,
+      effect: sequence([
+        {
+          kind: "remove-counter",
+          subject: { kind: "mastery", player: "controller", name: "Fractured Memories" },
+          counter: { named: "sheen" },
+          amount: 2,
+        },
+        {
+          kind: "add-counter",
+          subject: { kind: "champion", player: "controller" },
+          counter: { named: "preparation" },
+          amount: 2,
+        },
+      ]),
     });
 
   if (
@@ -28300,13 +30007,7 @@ function compileParagraph(
             kind: "move",
             subject: { kind: "bound", binding: target.id },
             from: "banishment",
-            destination: { zone: "field" },
-          },
-          {
-            kind: "set-object-state",
-            subject: { kind: "bound", binding: target.id },
-            state: "rested",
-            value: true,
+            destination: { zone: "field", entersWithStates: ["rested"] },
           },
           {
             kind: "conditional",
@@ -28369,6 +30070,7 @@ function compileParagraph(
       id,
       kind: "static",
       staticKind: "effects",
+      label: { name: "Deluge 12" },
       text: printedText,
       ...(restrictions.length ? { restrictions } : {}),
       effects: [
@@ -28506,14 +30208,18 @@ function compileParagraph(
       },
       relationship: "controlled-by",
     });
-    return cardResolution({
-      kind: "choose",
-      selection: bullet,
-      effect: sequence([
+    // "Then" continues even when the private search finds no Bullet.
+    // Only the Gun counter instruction controls the subsequent lineage move.
+    return cardResolution(
+      sequence([
         {
-          kind: "materialize-card",
-          subject: { kind: "bound", binding: bullet.id },
-          payCosts: true,
+          kind: "choose",
+          selection: bullet,
+          effect: {
+            kind: "materialize-card",
+            subject: { kind: "bound", binding: bullet.id },
+            payCosts: true,
+          },
         },
         {
           kind: "optional",
@@ -28542,7 +30248,7 @@ function compileParagraph(
           },
         },
       ]),
-    });
+    );
   }
 
   if (
@@ -28564,25 +30270,28 @@ function compileParagraph(
         kind: "optional",
         player: "controller",
         allOrNothing: true,
-        effect: sequence([
-          { kind: "draw", player: "controller", amount: 1, to: "memory" },
-          {
-            kind: "move",
-            subject: { kind: "source" },
-            destination: {
-              zone: "inner-lineage",
-              host: { kind: "champion", player: "controller" },
-              placement: { kind: "bottom" },
+        effect: {
+          kind: "reflexive",
+          action: sequence([
+            { kind: "draw", player: "controller", amount: 1, to: "memory" },
+            {
+              kind: "move",
+              subject: { kind: "source" },
+              destination: {
+                zone: "inner-lineage",
+                host: { kind: "champion", player: "controller" },
+                placement: { kind: "bottom" },
+              },
             },
-          },
-          {
+          ]),
+          consequence: {
             kind: "deal-damage",
             source: { kind: "source" },
             recipient: { kind: "champion", player: "controller" },
             amount: { kind: "calculate", operator: "multiply", operands: [2, x] },
             preventable: false,
           },
-        ]),
+        },
       },
       { variables: [{ symbol: "X", kind: "derived", amount: x }] },
     );
@@ -28892,20 +30601,23 @@ function compileParagraph(
             amount: 2,
           },
           {
-            kind: "pay",
+            kind: "optional",
             player: "controller",
-            cost: {
-              kind: "remove-counter",
-              subject: { kind: "mastery", player: "controller", name: "Fractured Memories" },
-              counter: { named: "sheen" },
-              amount: 2,
-            },
-            then: {
-              kind: "deal-damage",
-              source: { kind: "source" },
-              recipient: { kind: "bound", binding: target.id },
-              amount: 2,
-            },
+            allOrNothing: true,
+            effect: sequence([
+              {
+                kind: "remove-counter",
+                subject: { kind: "mastery", player: "controller", name: "Fractured Memories" },
+                counter: { named: "sheen" },
+                amount: 2,
+              },
+              {
+                kind: "deal-damage",
+                source: { kind: "source" },
+                recipient: { kind: "bound", binding: target.id },
+                amount: 2,
+              },
+            ]),
           },
         ]),
         { targets: [target] },
@@ -29197,6 +30909,7 @@ function compileParagraph(
       id: "siegeable-domain",
       count: { kind: "exactly", amount: 1 },
       zone: "field",
+      player: "each-player",
       filter: {
         kind: "all",
         filters: [
@@ -29842,6 +31555,7 @@ function compileParagraph(
         subject: { kind: "bound", binding: target.id },
         property: "reserve-cost",
         basis: "base",
+        missing: "zero",
       };
       return activatedAbility(
         {
@@ -30143,7 +31857,7 @@ function compileParagraph(
           otherwise: {
             kind: "negate-triggered-abilities",
             source: { kind: "bound", binding: target.id },
-            triggerEvent: "object-entered-field",
+            triggerName: "on-enter",
           },
         },
         { targets: [target] },
@@ -30385,7 +32099,12 @@ function compileParagraph(
             kind: "choose",
             selection: handCard,
             effect: sequence([
-              { kind: "banish", player: "controller", selection: handCard },
+              {
+                kind: "banish-object",
+                subject: { kind: "bound", binding: handCard.id },
+                from: "hand",
+                bindResultAs: handCard.id,
+              },
               {
                 kind: "add-counter",
                 subject: { kind: "bound", binding: handCard.id },
@@ -30498,14 +32217,7 @@ function compileParagraph(
       body,
     )
   ) {
-    const x: GrandArchiveAmount = {
-      kind: "count",
-      collection: {
-        zones: ["pantheon"],
-        player: "controller",
-        filter: { kind: "element", oneOf: ["WIND"] },
-      },
-    };
+    const x = gainedBoonCount({ kind: "element", oneOf: ["WIND"] });
     const y: GrandArchiveAmount = {
       kind: "count",
       collection: {
@@ -30784,7 +32496,13 @@ function compileParagraph(
         zones: ["field"],
         relationship: "controlled-by",
         player: { binding: "participating-player" },
-        filter: { kind: "type", oneOf: ["ALLY"] },
+        filter: {
+          kind: "all",
+          filters: [
+            { kind: "type", oneOf: ["ALLY"] },
+            { kind: "not", filter: { kind: "object-state", state: "rested" } },
+          ],
+        },
       },
     };
     return cardResolution({
@@ -30912,7 +32630,7 @@ function compileParagraph(
             kind: "choose",
             selection: cards,
             effect: sequence([
-              { kind: "banish", player: "controller", selection: cards },
+              { kind: "banish-object", subject: { kind: "bound", binding: cards.id } },
               { kind: "wake", subject: { kind: "bound", binding: "lost-being-token" } },
               {
                 kind: "add-counter",
@@ -31236,7 +32954,7 @@ function compileParagraph(
             effect: {
               kind: "activate-card",
               subject: { kind: "bound", binding: "called-spell" },
-              payCosts: false,
+              waiveReserveCost: true,
             },
           },
         },
@@ -31687,29 +33405,7 @@ function compileParagraph(
             affectedSet: "locked",
             duration: { kind: "permanent" },
             layer: { layer: "B", modifies: "type" },
-            change: { kind: "set-types", types: ["PHANTASIA"] },
-          },
-          {
-            kind: "continuous",
-            subjects: { kind: "bound", binding: target.id },
-            affectedSet: "locked",
-            duration: { kind: "permanent" },
-            layer: { layer: "B", modifies: "type" },
-            change: {
-              kind: "add-characteristic",
-              characteristic: { kind: "subtype", value: "CLERIC" },
-            },
-          },
-          {
-            kind: "continuous",
-            subjects: { kind: "bound", binding: target.id },
-            affectedSet: "locked",
-            duration: { kind: "permanent" },
-            layer: { layer: "B", modifies: "type" },
-            change: {
-              kind: "add-characteristic",
-              characteristic: { kind: "subtype", value: "FRACTAL" },
-            },
+            change: { kind: "set-types", types: ["PHANTASIA"], subtypes: ["CLERIC", "FRACTAL"] },
           },
           {
             kind: "continuous",
@@ -31803,6 +33499,7 @@ function compileParagraph(
     return {
       id,
       kind: "triggered",
+      label: { name: "Upkeep" },
       text: printedText,
       trigger: {
         kind: "event",
@@ -31827,23 +33524,6 @@ function compileParagraph(
     };
   }
 
-  if (/^Efficiency\s+Put four wither counters on target non-champion object\./u.test(body)) {
-    const target = describedObjectTarget("target-object", "target non-champion object");
-    if (target)
-      return {
-        ...cardResolution(
-          {
-            kind: "add-counter",
-            subject: { kind: "bound", binding: target.id },
-            counter: { named: "wither" },
-            amount: 4,
-          },
-          { targets: [target] },
-        ),
-        keyword: { name: "efficiency" },
-      };
-  }
-
   const currentsTransition =
     /^You may change the direction of your Shifting Currents to a different direction of your choice\. When you change it from facing (South to North|West to South) this way, (deal 3 damage to target champion|draw a card)\.$/u.exec(
       body,
@@ -31852,33 +33532,35 @@ function compileParagraph(
     const dealsDamage = currentsTransition[2].startsWith("deal");
     const target = dealsDamage ? describedObjectTarget("target-champion", "target champion") : null;
     if (!dealsDamage || target)
-      return cardResolution(
-        {
-          kind: "optional",
-          player: "controller",
-          allOrNothing: true,
-          effect: sequence([
-            {
-              kind: "choose-direction",
-              player: "controller",
-              state: "shifting-currents",
-              directions: ["north", "east", "south", "west"],
-              differentFromCurrent: true,
+      return cardResolution({
+        kind: "optional",
+        player: "controller",
+        allOrNothing: true,
+        effect: sequence([
+          {
+            kind: "choose-direction",
+            player: "controller",
+            state: "shifting-currents",
+            directions: ["north", "east", "south", "west"],
+            differentFromCurrent: true,
+          },
+          {
+            kind: "conditional",
+            condition: {
+              kind: "history",
+              event: "player-state-changed",
+              window: "this-resolution",
+              actor: "controller",
+              directionTransition:
+                currentsTransition[1] === "South to North"
+                  ? { from: "south", to: "north" }
+                  : { from: "west", to: "south" },
+              minimum: 1,
             },
-            {
-              kind: "conditional",
-              condition: {
-                kind: "history",
-                event: "player-state-changed",
-                window: "this-resolution",
-                actor: "controller",
-                directionTransition:
-                  currentsTransition[1] === "South to North"
-                    ? { from: "south", to: "north" }
-                    : { from: "west", to: "south" },
-                minimum: 1,
-              },
-              then: dealsDamage
+            then: {
+              kind: "create-reflexive-trigger",
+              ...(target ? { targets: [target] } : {}),
+              effect: dealsDamage
                 ? {
                     kind: "deal-damage",
                     source: { kind: "source" },
@@ -31887,10 +33569,9 @@ function compileParagraph(
                   }
                 : { kind: "draw", player: "controller", amount: 1 },
             },
-          ]),
-        },
-        target ? { targets: [target] } : undefined,
-      );
+          },
+        ]),
+      });
   }
 
   if (
@@ -31907,26 +33588,24 @@ function compileParagraph(
             kind: "move",
             subject: { kind: "bound", binding: target.id },
             from: "banishment",
-            destination: { zone: "field" },
-          },
-          {
-            kind: "set-object-state",
-            subject: { kind: "bound", binding: target.id },
-            state: "rested",
-            value: true,
-          },
-          {
-            kind: "conditional",
-            condition: {
-              kind: "subject-matches",
-              subject: { kind: "bound", binding: target.id },
-              filter: { kind: "type", oneOf: ["PHANTASIA"] },
-            },
-            then: {
-              kind: "add-counter",
-              subject: { kind: "bound", binding: target.id },
-              counter: "buff",
-              amount: 1,
+            destination: {
+              zone: "field",
+              entersWithStates: ["rested"],
+              entersWithCounters: [
+                {
+                  counter: "buff",
+                  amount: {
+                    kind: "conditional",
+                    condition: {
+                      kind: "subject-matches",
+                      subject: { kind: "candidate" },
+                      filter: { kind: "type", oneOf: ["PHANTASIA"] },
+                    },
+                    then: 1,
+                    else: 0,
+                  },
+                },
+              ],
             },
           },
         ]),
@@ -31958,7 +33637,7 @@ function compileParagraph(
         {
           kind: "replacement",
           event: {
-            name: "object-would-die",
+            name: "object-died",
             subject: {
               kind: "event-object",
               controller: { binding: player.id },
@@ -32015,8 +33694,72 @@ function compileParagraph(
     );
   }
 
+  if (
+    /^You may sacrifice a Specter ally to activate this card from your material deck\.$/u.test(body)
+  )
+    return {
+      id,
+      kind: "static",
+      staticKind: "effects",
+      text: printedText,
+      functionalZones: ["material-deck"],
+      ...(restrictions.length ? { restrictions } : {}),
+      effects: [
+        {
+          kind: "rule-modification",
+          mode: "allow",
+          action: "activate",
+          subject: { kind: "source" },
+          fromZone: "material-deck",
+          cost: {
+            kind: "select-and-sacrifice",
+            player: "controller",
+            count: { kind: "exactly", amount: 1 },
+            filter: {
+              kind: "all",
+              filters: [
+                { kind: "type", oneOf: ["ALLY"] },
+                { kind: "subtype", oneOf: ["SPECTER"] },
+              ],
+            },
+          },
+          duration: { kind: "while-source-in-functional-zone" },
+        },
+      ],
+    };
+
+  if (
+    /^You may remove a preparation counter from your champion to activate this card from your material deck\.$/u.test(
+      body,
+    )
+  )
+    return {
+      id,
+      kind: "static",
+      staticKind: "effects",
+      text: printedText,
+      functionalZones: ["material-deck"],
+      ...(restrictions.length ? { restrictions } : {}),
+      effects: [
+        {
+          kind: "rule-modification",
+          mode: "allow",
+          action: "activate",
+          subject: { kind: "source" },
+          fromZone: "material-deck",
+          cost: {
+            kind: "remove-counter",
+            subject: { kind: "champion", player: "controller" },
+            counter: "preparation",
+            amount: 1,
+          },
+          duration: { kind: "while-source-in-functional-zone" },
+        },
+      ],
+    };
+
   const graveyardMaterialActivation =
-    /^You may banish (one|two|three|four|five|six|\d+) (.+?) cards from your graveyard to activate this card from your material deck without paying its costs\.$/u.exec(
+    /^You may banish (one|two|three|four|five|six|\d+) (.+?) cards from your graveyard to activate this card from your material deck( without paying its costs)?\.$/u.exec(
       body,
     );
   if (graveyardMaterialActivation) {
@@ -32028,6 +33771,7 @@ function compileParagraph(
         kind: "static",
         staticKind: "effects",
         text: printedText,
+        functionalZones: ["material-deck"],
         ...(restrictions.length ? { restrictions } : {}),
         effects: [
           {
@@ -32046,15 +33790,19 @@ function compileParagraph(
             },
             duration: { kind: "while-source-in-functional-zone" },
           },
-          {
-            kind: "rule-modification",
-            mode: "replace-cost",
-            action: "activate",
-            subject: { kind: "source" },
-            fromZone: "material-deck",
-            cost: { kind: "pay-reserve", amount: 0 },
-            duration: { kind: "while-source-in-functional-zone" },
-          },
+          ...(graveyardMaterialActivation[3]
+            ? [
+                {
+                  kind: "rule-modification" as const,
+                  mode: "replace-cost" as const,
+                  action: "activate" as const,
+                  subject: { kind: "source" as const },
+                  fromZone: "material-deck" as const,
+                  cost: { kind: "pay-reserve" as const, amount: 0 },
+                  duration: { kind: "while-source-in-functional-zone" as const },
+                },
+              ]
+            : []),
         ],
       };
   }
@@ -32158,9 +33906,14 @@ function compileParagraph(
       collection: {
         zones: ["graveyard"],
         player: "controller",
-        filter: { kind: "type", oneOf: ["ALLY"] },
+        filter: {
+          kind: "all",
+          filters: [
+            { kind: "type", oneOf: ["ALLY"] },
+            { kind: "supertype", oneOf: ["UNIQUE"] },
+          ],
+        },
       },
-      distinctBy: "name",
     };
     return {
       id,
@@ -32765,6 +34518,13 @@ function compileParagraph(
       paymentOwner: "each-opponent",
       paymentSourceFilter: { kind: "has-keyword", keyword: "floating-memory" },
       contributionBasis: "per-paid-object",
+      condition: {
+        kind: "all",
+        conditions: [
+          { kind: "phase", phase: "materialize" },
+          { kind: "turn-player", player: "controller" },
+        ],
+      },
       duration: { kind: "until-end-of-next-phase", phase: "materialize", whose: "controller" },
     });
 
@@ -32831,6 +34591,7 @@ function compileParagraph(
           kind: "all",
           filters: [
             { kind: "type", oneOf: ["ALLY"] },
+            { kind: "not", filter: { kind: "object-state", state: "rested" } },
             { kind: "subtype", oneOf: ["HORSE"] },
           ],
         },
@@ -32890,8 +34651,18 @@ function compileParagraph(
           players: { binding: players.id },
           bindEachAs: "affected-player",
           effect: sequence([
-            { kind: "banish", player: { binding: "affected-player" }, selection: cards },
-            { kind: "draw", player: { binding: "affected-player" }, amount: 2, to: "memory" },
+            {
+              kind: "banish",
+              player: { binding: "affected-player" },
+              selection: cards,
+              bindResultAs: "actually-banished-memory-cards",
+            },
+            {
+              kind: "draw",
+              player: { binding: "affected-player" },
+              amount: { kind: "count", collection: { binding: "actually-banished-memory-cards" } },
+              to: "memory",
+            },
           ]),
         },
         { kind: "banish-object", subject: { kind: "source" } },
@@ -32953,7 +34724,7 @@ function compileParagraph(
   }
 
   if (
-    /^You may ignore this card's elemental requirements as you activate it\. If you do, it costs 2 more to activate\.$/u.test(
+    /^You may ignore this card['’]s elemental requirements as you activate it\. If you do, it costs 2 more to activate\.$/u.test(
       body,
     )
   )
@@ -33002,6 +34773,7 @@ function compileParagraph(
     return {
       id,
       kind: "triggered",
+      label: { name: "Deluge 3" },
       text: printedText,
       trigger: {
         kind: "event",
@@ -33251,6 +35023,7 @@ function compileParagraph(
       id,
       kind: "static",
       staticKind: "effects",
+      functionalZones: ["material-deck"],
       text: printedText,
       ...(restrictions.length ? { restrictions } : {}),
       effects: [
@@ -33429,7 +35202,7 @@ function compileParagraph(
           effect: {
             kind: "activate-card",
             subject: { kind: "bound", binding: "omen-copy" },
-            payCosts: false,
+            waiveReserveCost: true,
           },
         },
       ]),
@@ -33453,37 +35226,50 @@ function compileParagraph(
           bindResultAs: "scavenged-domain",
         },
         {
-          kind: "track-characteristic",
-          subject: { kind: "bound", binding: "scavenged-domain" },
-          characteristic: "card-name",
-          trackAs: "scavenged-domain-name",
-        },
-        {
-          kind: "create-delayed-trigger",
-          trigger: {
-            kind: "event",
-            event: {
-              name: "object-entered-field",
-              subject: {
-                kind: "event-object",
-                controller: "controller",
-                filter: {
-                  kind: "all",
-                  filters: [
-                    { kind: "type", oneOf: ["DOMAIN"] },
-                    {
-                      kind: "matches-tracked-characteristic",
-                      key: "scavenged-domain-name",
-                      characteristic: "card-name",
-                    },
-                  ],
-                },
-              },
+          kind: "conditional",
+          condition: {
+            kind: "compare",
+            comparison: {
+              left: { kind: "binding-count", binding: "scavenged-domain" },
+              operator: "gt",
+              right: 0,
             },
           },
-          limit: 1,
-          expires: { kind: "this-turn" },
-          effect: { kind: "draw", player: "controller", amount: 1, to: "memory" },
+          then: sequence([
+            {
+              kind: "track-characteristic",
+              subject: { kind: "bound", binding: "scavenged-domain" },
+              characteristic: "card-name",
+              trackAs: "scavenged-domain-name",
+            },
+            {
+              kind: "create-delayed-trigger",
+              trigger: {
+                kind: "event",
+                event: {
+                  name: "object-entered-field",
+                  subject: {
+                    kind: "event-object",
+                    controller: "controller",
+                    filter: {
+                      kind: "all",
+                      filters: [
+                        { kind: "type", oneOf: ["DOMAIN"] },
+                        {
+                          kind: "matches-tracked-characteristic",
+                          key: "scavenged-domain-name",
+                          characteristic: "card-name",
+                        },
+                      ],
+                    },
+                  },
+                },
+              },
+              limit: 1,
+              expires: { kind: "this-turn" },
+              effect: { kind: "draw", player: "controller", amount: 1, to: "memory" },
+            },
+          ]),
         },
       ]),
     );
@@ -33922,7 +35708,6 @@ function compileParagraph(
               id: "delay-damage",
               text: "Remove all damage counters from target champion you don’t control. Return those counters onto that champion at the beginning of your next turn.",
               targets: [champion],
-              variables: [{ symbol: "X", kind: "derived", amount: x }],
               effect: {
                 kind: "bind-value",
                 value: {
@@ -33978,7 +35763,8 @@ function compileParagraph(
       "Your champion becomes all class types of target opponent's champion in addition to their other types. Then look at that opponent's material deck. You may materialize a regalia card from among them, ignoring its elemental requirements.",
     )
   ) {
-    const opponent = playerTarget("target-opponent", "opponent");
+    const opponent = describedObjectTarget("target-opponent", "champion an opponent controls");
+    if (!opponent) throw new Error("Expected opponent champion target declaration");
     const looked: GrandArchiveResolutionChoice = {
       id: "looked-material-deck",
       kind: "choice",
@@ -33989,7 +35775,7 @@ function compileParagraph(
         kind: "card",
         zones: ["material-deck"],
         relationship: "zone-of",
-        player: { binding: opponent.id },
+        player: { controllerOf: opponent.id },
       },
     };
     const regalia: GrandArchiveResolutionChoice = {
@@ -34015,7 +35801,8 @@ function compileParagraph(
           layer: { layer: "B", modifies: "type" },
           change: {
             kind: "copy-characteristic",
-            from: { kind: "champion", player: { binding: opponent.id } },
+            mode: "add",
+            from: { kind: "bound", binding: opponent.id },
             characteristic: "class",
           },
         },
@@ -34225,11 +36012,7 @@ function compileParagraph(
         {
           id: "banish-graveyard",
           text: "Choose up to two cards from a single graveyard and banish them.",
-          effect: {
-            kind: "choose",
-            selection: graveyardCards,
-            effect: { kind: "banish", player: "controller", selection: graveyardCards },
-          },
+          effect: { kind: "banish", player: "controller", selection: graveyardCards },
         },
       ],
     });
@@ -34387,7 +36170,7 @@ function compileParagraph(
             effect: {
               kind: "activate-card",
               subject: { kind: "bound", binding: "copied-action" },
-              payCosts: false,
+              waiveReserveCost: true,
             },
           },
         ]),
@@ -34563,12 +36346,11 @@ function compileParagraph(
       kind: "static",
       staticKind: "effects",
       text: "Inherited Effect: This object is the chosen class in addition to its other classes.",
-      executionSource: "lineage-host",
       functionalZones: ["inner-lineage"],
       effects: [
         {
           kind: "continuous",
-          subjects: { kind: "ability-bearer" },
+          subjects: { kind: "champion", player: "controller" },
           affectedSet: "dynamic",
           duration: { kind: "while-source-in-functional-zone" },
           layer: { layer: "B", modifies: "type" },
@@ -34585,6 +36367,7 @@ function compileParagraph(
       sequence([
         {
           kind: "move",
+          bindResultAs: "gate-in-lineage",
           subject: { kind: "source" },
           destination: {
             zone: "inner-lineage",
@@ -34592,10 +36375,10 @@ function compileParagraph(
             placement: { kind: "bottom" },
           },
         },
-        { kind: "choose", selection: chosenClass },
+        { kind: "choose-value", selection: chosenClass, trackAs: chosenClass.id },
         {
           kind: "continuous",
-          subjects: { kind: "source" },
+          subjects: { kind: "bound", binding: "gate-in-lineage" },
           affectedSet: "locked",
           duration: { kind: "permanent" },
           layer: { layer: "D", modifies: "ability" },
@@ -34666,15 +36449,14 @@ function compileParagraph(
               effect: {
                 kind: "perform-as",
                 sourceKind: "spell",
-                effect: {
-                  kind: "reflexive",
-                  action: { kind: "destroy", subject: { kind: "bound", binding: destroyed.id } },
-                  consequence: {
+                effect: onSuccess(
+                  { kind: "destroy", subject: { kind: "bound", binding: destroyed.id } },
+                  {
                     kind: "summon",
-                    controller: { controllerOf: destroyed.id },
+                    controller: { controllerOf: destroyed.id, inZone: "field" },
                     object: "Core Fractal",
                   },
-                },
+                ),
               },
             },
           ],
@@ -34683,7 +36465,8 @@ function compileParagraph(
   }
 
   if (
-    /^REST: If you control an Elysian object, cascade—\s+• 1— Prevent the next 2 damage that would be dealt to target unit this turn\.\s+• 2 and 3— Put a buff counter on target ally\.(?:\s+\(This ability changes each cascade\.\))?$/u.test(
+    // Blightheart Penitent, .asphodel/paradise errata: check at activation.
+    /^REST: (?:If you control an Elysian object, cascade|Activate this ability only if you control an Elysian object\. Cascade)—\s+• 1— Prevent the next 2 damage that would be dealt to target unit this turn\.\s+• 2 and 3— Put a buff counter on target ally\.(?:\s+\(This ability changes each cascade\.\))?$/u.test(
       body,
     )
   ) {
@@ -34696,12 +36479,17 @@ function compileParagraph(
         text: printedText,
         activation: "ability",
         cost: { kind: "rest", subject: { kind: "source" } },
-        condition: {
-          kind: "controls",
-          player: "controller",
-          filter: { kind: "subtype", oneOf: ["ELYSIAN"] },
-        },
-        ...(restrictions.length ? { restrictions } : {}),
+        restrictions: [
+          ...restrictions,
+          {
+            kind: "static",
+            condition: {
+              kind: "controls",
+              player: "controller",
+              filter: { kind: "subtype", oneOf: ["ELYSIAN"] },
+            },
+          },
+        ],
         cascade: {
           kind: "cascade",
           advanceOn: "activation",
@@ -34763,6 +36551,7 @@ function compileParagraph(
             { kind: "not", filter: { kind: "subtype", oneOf: ["COMMAND"] } },
           ],
         },
+        actor: "controller",
         costComponent: "rest-attacker",
         costOperation: "set",
         amount: 0,
@@ -34844,7 +36633,7 @@ function compileParagraph(
         filter: { kind: "type", oneOf: ["ALLY"] },
       },
     };
-    const opponent = playerTarget("defending-opponent", "opponent");
+    const opponent = playerTarget("defending-opponent", "opponent", "turn-player");
     return cardResolution(
       {
         kind: "rule-modification",
@@ -35302,6 +37091,55 @@ function compileParagraph(
     };
   }
 
+  // Damage Prevention 11. A new paragraph creates a separate trigger
+  // for damage prevented by this particular replacement.
+  const preventionTrigger =
+    /^(When|Whenever) (?:(\d+) or more )?damage is prevented this way, (.+)\.$/iu.exec(body);
+  if (preventionTrigger) {
+    const [, frequency, threshold, consequence] = preventionTrigger;
+    const followUp = compileInstruction(
+      consequence!.replace(/^./u, (c) => c.toUpperCase()),
+      sourceName,
+    );
+    if (!followUp || followUp.variables?.length)
+      throw new Error("Unsupported delayed prevention consequence");
+    const prevention = "preceding-prevention";
+    return {
+      id,
+      kind: "ability-modifier",
+      text: printedText,
+      modifies: { kind: "preceding-non-modifier-ability" },
+      ...(restrictions.length ? { restrictions } : {}),
+      operation: {
+        kind: "append-effect",
+        bindModifiedReplacementAs: prevention,
+        effect: {
+          kind: "create-delayed-trigger",
+          trigger: {
+            kind: "event",
+            event: {
+              name: "damage-prevented",
+              preventedByBinding: prevention,
+              ...(threshold
+                ? {
+                    amountComparison: {
+                      left: { kind: "event-amount" as const },
+                      operator: "gte" as const,
+                      right: Number(threshold),
+                    },
+                  }
+                : {}),
+            },
+          },
+          ...(followUp.targets ? { targets: followUp.targets } : {}),
+          ...(frequency === "When" ? { limit: 1 } : {}),
+          expires: { kind: "this-turn" },
+          effect: followUp.effect,
+        },
+      },
+    };
+  }
+
   if (
     /^The first time damage is prevented from being dealt to a unit this way, that unit gains stealth until end of turn unless an opponent pays \(2\)\.$/u.test(
       body,
@@ -35315,12 +37153,14 @@ function compileParagraph(
       ...(restrictions.length ? { restrictions } : {}),
       operation: {
         kind: "append-effect",
+        bindModifiedReplacementAs: "queen-prevention",
         effect: {
           kind: "create-delayed-trigger",
           trigger: {
             kind: "event",
             event: {
               name: "damage-prevented",
+              preventedByBinding: "queen-prevention",
               recipient: {
                 kind: "event-object",
                 filter: { kind: "type", oneOf: ["ALLY", "CHAMPION"] },
@@ -35331,7 +37171,7 @@ function compileParagraph(
           expires: { kind: "this-turn" },
           effect: {
             kind: "unless-paid",
-            player: "opponent",
+            player: "any-opponent-in-turn-order",
             cost: { kind: "pay-reserve", amount: 2 },
             otherwise: {
               kind: "continuous",
@@ -35518,63 +37358,7 @@ function compileParagraph(
     )
   ) {
     const ally = describedObjectTarget("target-beast", "target Beast ally");
-    if (ally)
-      return cardResolution(
-        {
-          kind: "create-delayed-trigger",
-          trigger: {
-            kind: "event",
-            event: { name: "attack-declared", subject: { kind: "bound-object", binding: ally.id } },
-          },
-          limit: 1,
-          expires: { kind: "this-turn" },
-          effect: sequence([
-            {
-              kind: "continuous",
-              subjects: { kind: "current-attack" },
-              affectedSet: "locked",
-              duration: { kind: "this-attack" },
-              layer: { layer: "D", modifies: "ability" },
-              change: { kind: "grant-keyword", keyword: { name: "unblockable" } },
-            },
-            {
-              kind: "continuous",
-              subjects: { kind: "current-attack" },
-              affectedSet: "locked",
-              duration: { kind: "this-attack" },
-              layer: { layer: "E", modifies: "stat", sublayer: "modifier" },
-              change: { kind: "numeric", property: "power", operation: "add", amount: 2 },
-            },
-            {
-              kind: "conditional",
-              condition: {
-                kind: "subject-matches",
-                subject: { kind: "bound", binding: ally.id },
-                filter: { kind: "subtype", oneOf: ["SHENJU"] },
-              },
-              then: sequence([
-                {
-                  kind: "continuous",
-                  subjects: { kind: "current-attack" },
-                  affectedSet: "locked",
-                  duration: { kind: "this-attack" },
-                  layer: { layer: "E", modifies: "stat", sublayer: "modifier" },
-                  change: { kind: "numeric", property: "power", operation: "add", amount: 2 },
-                },
-                {
-                  kind: "rule-modification",
-                  mode: "forbid",
-                  action: "prevent-damage",
-                  subject: { kind: "current-attack" },
-                  damageKind: "combat",
-                  duration: { kind: "this-attack" },
-                },
-              ]),
-            },
-          ]),
-        },
-        { targets: [ally] },
-      );
+    if (ally) return cardResolution(nextBeastAttack(ally.id, true), { targets: [ally] });
   }
 
   if (
@@ -35686,10 +37470,9 @@ function compileParagraph(
         ]),
       };
       return cardResolution(
-        {
-          kind: "reflexive",
-          action: { kind: "rest", subject: { kind: "bound", binding: potion.id } },
-          consequence: {
+        onSuccess(
+          { kind: "rest", subject: { kind: "bound", binding: potion.id } },
+          {
             kind: "continuous",
             subjects: { kind: "bound", binding: potion.id },
             affectedSet: "locked",
@@ -35697,7 +37480,7 @@ function compileParagraph(
             layer: { layer: "D", modifies: "ability" },
             change: { kind: "grant-ability", ability: onSacrifice },
           },
-        },
+        ),
         { targets: [potion] },
       );
     }
@@ -35718,10 +37501,9 @@ function compileParagraph(
         basis: "base",
       };
       return cardResolution(
-        {
-          kind: "reflexive",
-          action: { kind: "rest", subject },
-          consequence: sequence([
+        onSuccess(
+          { kind: "rest", subject },
+          sequence([
             {
               kind: "continuous",
               subjects: subject,
@@ -35763,7 +37545,7 @@ function compileParagraph(
               },
             },
           ]),
-        },
+        ),
         { targets: [potion] },
       );
     }
@@ -35794,19 +37576,52 @@ function compileParagraph(
                 kind: "all",
                 filters: [
                   { kind: "type", oneOf: ["ALLY"] },
-                  { kind: "subtype", oneOf: ["PHANTASIA"] },
+                  { kind: "type", oneOf: ["PHANTASIA"] },
                 ],
               },
             },
           },
           using: { kind: "source" },
-          actionResult: {
-            kind: "add-counter",
-            subject: { kind: "source" },
-            counter: "durability",
-            amount: 1,
-          },
           duration: { kind: "while-source-in-functional-zone" },
+        },
+        {
+          kind: "continuous",
+          subjects: { kind: "source" },
+          affectedSet: "dynamic",
+          duration: { kind: "while-source-in-functional-zone" },
+          layer: { layer: "D", modifies: "ability" },
+          change: {
+            kind: "grant-ability",
+            ability: {
+              id: `${grantedAbilityId("Shadow's Claw Phantasia wield trigger")}-a1`,
+              kind: "triggered",
+              text: "Whenever a Phantasia ally you control wields Shadow's Claw, put a durability counter on Shadow's Claw.",
+              trigger: {
+                kind: "event",
+                event: {
+                  name: "attack-declared",
+                  actor: "controller",
+                  subject: {
+                    kind: "event-object",
+                    filter: {
+                      kind: "all",
+                      filters: [
+                        { kind: "type", oneOf: ["ALLY"] },
+                        { kind: "type", oneOf: ["PHANTASIA"] },
+                      ],
+                    },
+                  },
+                  using: { kind: "source" },
+                },
+              },
+              effect: {
+                kind: "add-counter",
+                subject: { kind: "source" },
+                counter: "durability",
+                amount: 1,
+              },
+            },
+          },
         },
       ],
     };
@@ -35816,57 +37631,23 @@ function compileParagraph(
       body,
     )
   ) {
-    const x: GrandArchiveAmount = { kind: "binding", binding: "prevented-damage" };
-    return cardResolution(
-      {
-        kind: "replacement",
-        event: {
-          name: "damage-dealt",
-          recipient: {
-            kind: "event-object",
-            controller: "controller",
-            filter: { kind: "type", oneOf: ["CHAMPION"] },
-          },
-          combatDamage: true,
-          amountComparison: { left: { kind: "event-amount" }, operator: "lte", right: 4 },
+    return cardResolution({
+      kind: "replacement",
+      event: {
+        name: "damage-dealt",
+        recipient: {
+          kind: "event-object",
+          controller: "controller",
+          filter: { kind: "type", oneOf: ["CHAMPION"] },
         },
-        limit: { count: 1, per: "object" },
-        operation: { kind: "prevent" },
-        afterApply: {
-          kind: "bind-value",
-          value: { kind: "modified-ability-result-amount", metric: "damage-prevented" },
-          bindAs: "prevented-damage",
-          effect: {
-            kind: "create-delayed-trigger",
-            trigger: {
-              kind: "event",
-              event: {
-                name: "attack-declared",
-                subject: {
-                  kind: "event-object",
-                  controller: "controller",
-                  filter: { kind: "type", oneOf: ["CHAMPION"] },
-                },
-                usingAbsent: { kind: "any" },
-              },
-            },
-            starts: { kind: "next-turn", whose: "controller" },
-            expires: { kind: "until-end-of-next-turn", whose: "controller" },
-            limit: 1,
-            effect: {
-              kind: "continuous",
-              subjects: { kind: "current-attack" },
-              affectedSet: "locked",
-              duration: { kind: "this-attack" },
-              layer: { layer: "E", modifies: "stat", sublayer: "modifier" },
-              change: { kind: "numeric", property: "power", operation: "add", amount: x },
-            },
-          },
-        },
-        duration: { kind: "this-turn" },
+        combatDamage: true,
+        amountComparison: { left: { kind: "event-amount" }, operator: "lte", right: 4 },
       },
-      { variables: [{ symbol: "X", kind: "derived", amount: x }] },
-    );
+      limit: { count: 1, per: "object" },
+      operation: { kind: "prevent" },
+      afterApply: nextChampionAttackFromPrevention(true),
+      duration: { kind: "this-turn" },
+    });
   }
 
   if (
@@ -36049,7 +37830,7 @@ function compileParagraph(
         kind: "all",
         filters: [
           { kind: "type", oneOf: ["ALLY"] },
-          { kind: "subtype", oneOf: ["PHANTASIA"] },
+          { kind: "type", oneOf: ["PHANTASIA"] },
         ],
       },
     });
@@ -36106,7 +37887,7 @@ function compileParagraph(
                 "effects-stack",
                 "intent",
               ],
-              player: "controller",
+              owner: "controller",
               filter: { kind: "type", oneOf: ["ATTACK"] },
             },
           },
@@ -36527,12 +38308,7 @@ function compileParagraph(
         ],
       },
     });
-    const x: GrandArchiveAmount = {
-      kind: "property",
-      subject: { kind: "bound", binding: card.id },
-      property: "reserve-cost",
-      basis: "base",
-    };
+
     return {
       id,
       kind: "activated",
@@ -36541,30 +38317,21 @@ function compileParagraph(
       executionSource: "lineage-host",
       cost: { kind: "rest", subject: { kind: "ability-bearer" } },
       condition: { kind: "turn-player", player: "opponent" },
-      variables: [{ symbol: "X", kind: "derived", amount: x }],
       ...(restrictions.length ? { restrictions } : {}),
-      effect: {
-        kind: "choose",
-        selection: card,
-        effect: sequence([
-          {
-            kind: "pay-cost",
-            player: "controller",
-            cost: {
-              kind: "remove-counter",
-              subject: { kind: "ability-bearer" },
-              counter: { named: "glimmer" },
-              amount: x,
-            },
+      effect: sequence([
+        // Finding a characteristic-defined card in private memory may fail to find.
+        { kind: "search", player: "controller", zone: "memory", selection: card },
+        {
+          kind: "activate-card",
+          subject: { kind: "bound", binding: card.id },
+          reservePaymentMethod: {
+            kind: "remove-counter",
+            subject: { kind: "ability-bearer" },
+            counter: { named: "glimmer" },
           },
-          {
-            kind: "activate-card",
-            subject: { kind: "bound", binding: card.id },
-            payCosts: false,
-            speed: "fast",
-          },
-        ]),
-      },
+          speed: "fast",
+        },
+      ]),
     };
   }
 
@@ -36672,15 +38439,12 @@ function compileParagraph(
             counter: { named: "quest" },
             amount: x,
           },
-          else: sequence([
-            {
-              kind: "move",
-              subject: { kind: "source" },
-              from: "banishment",
-              destination: { zone: "field" },
-            },
-            { kind: "set-object-state", subject: { kind: "source" }, state: "rested", value: true },
-          ]),
+          else: {
+            kind: "move",
+            subject: { kind: "source" },
+            from: "banishment",
+            destination: { zone: "field", entersWithStates: ["rested"] },
+          },
         },
       ]),
       {
@@ -36829,13 +38593,7 @@ function compileParagraph(
           kind: "move",
           subject: { kind: "bound", binding: omens.id },
           from: "banishment",
-          destination: { zone: "field" },
-        },
-        {
-          kind: "set-object-state",
-          subject: { kind: "bound", binding: omens.id },
-          state: "rested",
-          value: true,
+          destination: { zone: "field", entersWithStates: ["rested"] },
         },
         {
           kind: "for-each",
@@ -37021,11 +38779,14 @@ function compileParagraph(
       ],
     };
 
-  if (
-    /^If it[’']s not your turn, you may remove a preparation counter from your champion to activate this card from your memory without paying its reserve cost\.$/u.test(
+  const preparationMemoryActivation =
+    /^If it[’']s not your turn, you may remove (a|one|two|three|four|five|six|\d+) preparation counters? from your champion to activate this card from your memory without paying its reserve cost\.$/u.exec(
       body,
-    )
-  )
+    );
+  const preparationMemoryCost = preparationMemoryActivation
+    ? amount(preparationMemoryActivation[1])
+    : null;
+  if (preparationMemoryCost !== null)
     return {
       id,
       kind: "static",
@@ -37054,7 +38815,7 @@ function compileParagraph(
             kind: "remove-counter",
             subject: { kind: "champion", player: "controller" },
             counter: "preparation",
-            amount: 1,
+            amount: preparationMemoryCost,
           },
           condition: { kind: "not", condition: { kind: "turn-player", player: "controller" } },
           duration: { kind: "while-source-in-functional-zone" },
@@ -37300,6 +39061,74 @@ function compileParagraph(
     };
 
   if (
+    /^You may sacrifice a Memorite object while paying for this card's memory cost to pay for 1 of that cost\.$/u.test(
+      body,
+    )
+  )
+    return {
+      id,
+      kind: "static",
+      staticKind: "effects",
+      text: printedText,
+      ...(restrictions.length ? { restrictions } : {}),
+      effects: [
+        {
+          kind: "rule-modification",
+          mode: "payment-contribution",
+          action: "pay-cost",
+          subject: { kind: "source" },
+          costKind: "memory",
+          cost: {
+            kind: "select-and-sacrifice",
+            player: "controller",
+            count: { kind: "exactly", amount: 1 },
+            filter: { kind: "subtype", oneOf: ["MEMORITE"] },
+          },
+          amount: 1,
+          contributionBasis: "total",
+          duration: { kind: "while-source-in-functional-zone" },
+        },
+      ],
+    };
+
+  // The December 11 update specifies the material deck even though the
+  // revised Index text omits the zone. It no longer permits a second sword.
+  if (
+    /^While paying for this card's memory cost, you may banish a card named Clarent, Sword of Peace and pay for 1 of that cost\.$/u.test(
+      body,
+    )
+  ) {
+    return {
+      id,
+      kind: "static",
+      staticKind: "effects",
+      text: printedText,
+      functionalZones: ["material-deck"],
+      ...(restrictions.length ? { restrictions } : {}),
+      effects: [
+        {
+          kind: "rule-modification",
+          mode: "payment-contribution",
+          action: "pay-cost",
+          subject: { kind: "source" },
+          costKind: "memory",
+          cost: {
+            kind: "select-and-move",
+            player: "controller",
+            from: "material-deck",
+            to: "banishment",
+            count: { kind: "exactly", amount: 1 },
+            filter: { kind: "name", value: "Clarent, Sword of Peace" },
+          },
+          amount: 1,
+          contributionBasis: "total",
+          duration: { kind: "while-source-in-functional-zone" },
+        },
+      ],
+    };
+  }
+
+  if (
     /^While paying for this card's memory cost, you may banish a card named Clarent, Sword of Peace and up to one other Sword Regalia card from your material deck\. Each card banished this way pays for 1 of that cost\.$/u.test(
       body,
     )
@@ -37390,7 +39219,7 @@ function compileParagraph(
   }
 
   if (
-    /^Until end of turn, players can't declare attacks with allies unless they pay \(X\) for each attack declaration, where X is the highest POWER among fire element allies you control\.$/u.test(
+    /^Until end of turn, players can't declare attacks with allies unless they pay \(X\) for each attack declaration, where X is the highest power among fire element allies you control\.$/iu.test(
       body,
     )
   ) {
@@ -37517,9 +39346,7 @@ function compileParagraph(
           action: "activate",
           subject,
           fromZone: "banishment",
-          activationResult: {
-            afterResolution: { kind: "wake", subject: { kind: "champion", player: "controller" } },
-          },
+          affectedSet: "locked",
           duration: { kind: "this-turn" },
         },
         {
@@ -37528,8 +39355,12 @@ function compileParagraph(
           action: "activate",
           subject,
           fromZone: "banishment",
+          affectedSet: "locked",
           costKind: "reserve",
           cost: { kind: "pay-reserve", amount: 0 },
+          activationResult: {
+            onActivation: { kind: "wake", subject: { kind: "champion", player: "controller" } },
+          },
           duration: { kind: "this-turn" },
         },
       ]),
@@ -37712,7 +39543,7 @@ function compileParagraph(
       effect: sequence([
         {
           kind: "banish",
-          player: "event-recipient-controller",
+          player: "controller",
           selection: topCard,
           faceDown: true,
           bindResultAs: banished,
@@ -38518,25 +40349,31 @@ function compileParagraph(
         player: "controller",
         allOrNothing: true,
         effect: sequence([
-          { kind: "sacrifice", subject: { kind: "source" } },
           {
-            kind: "create-delayed-trigger",
-            trigger: {
-              kind: "event",
+            kind: "attempt",
+            effect: { kind: "sacrifice", subject: { kind: "source" } },
+            bindSucceededAs: "sacrificed",
+          },
+          {
+            kind: "conditional",
+            condition: { kind: "effect-succeeded", binding: "sacrificed" },
+            then: {
+              kind: "replacement",
               event: {
                 name: "object-entered-field",
                 subject: { kind: "bound-object", binding: domain },
                 cause: { kind: "card-activation", controller: "controller" },
               },
-            },
-            limit: 1,
-            effect: {
-              kind: "continuous",
-              subjects: { kind: "event-subject" },
-              affectedSet: "locked",
-              duration: { kind: "permanent" },
-              layer: { layer: "D", modifies: "ability" },
-              change: { kind: "remove-abilities", filter: { label: "Upkeep" } },
+              operation: {
+                kind: "modify-characteristic",
+                change: { kind: "remove-abilities", filter: { label: "Upkeep" } },
+              },
+              duration: {
+                kind: "while-subjects-in-zone",
+                subjects: { kind: "bound", binding: domain },
+                zone: "effects-stack",
+                scope: "all",
+              },
             },
           },
         ]),
@@ -38619,7 +40456,7 @@ function compileParagraph(
       chooser: "controller",
       count: { kind: "exactly", amount: 1 },
       unique: true,
-      candidates: { kind: "card", binding: batch },
+      candidates: { kind: "object", binding: batch },
     };
     return {
       id,
@@ -39214,10 +41051,10 @@ function compileParagraph(
       targets: [target],
       ...(restrictions.length ? { restrictions } : {}),
       effect: sequence([
-        { kind: "look-at", player: { binding: opponent }, selection: looked },
+        { kind: "look-at", player: "controller", selection: looked },
         {
           kind: "banish",
-          player: { binding: opponent },
+          player: "controller",
           selection: banished,
           bindResultAs: banished.id,
         },
@@ -39227,12 +41064,9 @@ function compileParagraph(
           action: "activate",
           subject: { kind: "bound", binding: banished.id },
           fromZone: "banishment",
-          condition: {
-            kind: "player-relation",
-            player: { binding: opponent },
-            relation: "controller",
-          },
-          duration: { kind: "until-end-of-turn", whose: { binding: opponent } },
+          actor: { binding: opponent },
+          affectedSet: "locked",
+          duration: { kind: "until-end-of-next-turn", whose: { binding: opponent } },
         },
       ]),
     };
@@ -39251,7 +41085,7 @@ function compileParagraph(
         kind: "event",
         event: {
           name: "object-entered-field",
-          occurrence: { count: 1, window: "this-turn", actorScope: "same-player" },
+          occurrence: { count: 1, window: "this-turn" },
           subject: {
             kind: "event-object",
             controller: "controller",
@@ -39299,7 +41133,12 @@ function compileParagraph(
         event: {
           anyOf: [
             { name: "phase-begins", phase: "recollection" },
-            { name: "card-activated", actor: "controller", activationState: "starcalled" },
+            {
+              name: "card-activated",
+              actor: "controller",
+              activationState: "starcalled",
+              isCopy: false,
+            },
           ],
         },
       },
@@ -39327,10 +41166,9 @@ function compileParagraph(
               right: 10,
             },
           },
-          then: {
-            kind: "reflexive",
-            action: { kind: "sacrifice", subject: { kind: "source" } },
-            consequence: sequence([
+          then: onSuccess(
+            { kind: "sacrifice", subject: { kind: "source" } },
+            sequence([
               {
                 kind: "continuous",
                 subjects: opposingUnits,
@@ -39347,7 +41185,7 @@ function compileParagraph(
                 preventable: false,
               },
             ]),
-          },
+          ),
         },
       ]),
     };
@@ -39807,12 +41645,12 @@ function compileParagraph(
               { kind: "prevent", amount: 1 },
             ],
           },
-          afterApply: {
+          afterApply: ifDamagePrevented({
             kind: "add-counter",
             subject: { kind: "champion", player: "controller" },
             counter: "preparation",
             amount: 1,
-          },
+          }),
           duration: { kind: "while-source-in-functional-zone" },
         },
       ],
@@ -40038,27 +41876,7 @@ function compileParagraph(
             using: { kind: "source" },
             combatDamage: true,
           },
-          operation: {
-            kind: "replace-with",
-            effect: {
-              kind: "choose",
-              selection: additionalUnit,
-              effect: sequence([
-                {
-                  kind: "deal-damage",
-                  source: { kind: "event-source" },
-                  recipient: { kind: "event-recipient" },
-                  amount: { kind: "event-amount" },
-                },
-                {
-                  kind: "deal-damage",
-                  source: { kind: "event-source" },
-                  recipient: { kind: "bound", binding: additionalUnit.id },
-                  amount: { kind: "event-amount" },
-                },
-              ]),
-            },
-          },
+          operation: { kind: "add-damage-recipient", selection: additionalUnit },
           duration: { kind: "while-source-in-functional-zone" },
         },
       ],
@@ -40180,7 +41998,7 @@ function compileParagraph(
       sequence([
         {
           kind: "banish",
-          player: { binding: opponent },
+          player: "controller",
           selection: banished,
           faceDown: true,
           bindResultAs: banished.id,
@@ -40250,32 +42068,38 @@ function compileParagraph(
       count: { kind: "exactly", amount: 1 },
       zone: "hand",
     });
-    return onEnter({
-      kind: "reflexive",
-      action: {
-        kind: "choose",
-        selection: returnedOmen,
-        effect: {
-          kind: "move",
-          subject: { kind: "bound", binding: returnedOmen.id },
-          from: "banishment",
-          destination: { zone: "hand" },
-        },
-      },
-      consequence: {
-        kind: "choose",
-        selection: newOmen,
-        effect: sequence([
-          { kind: "banish", player: "controller", selection: newOmen, bindResultAs: newOmen.id },
-          {
-            kind: "add-counter",
-            subject: { kind: "bound", binding: newOmen.id },
-            counter: "omen",
-            amount: 1,
+    return onEnter(
+      onSuccess(
+        {
+          kind: "choose",
+          selection: returnedOmen,
+          effect: {
+            kind: "move",
+            subject: { kind: "bound", binding: returnedOmen.id },
+            from: "banishment",
+            destination: { zone: "hand" },
           },
-        ]),
-      },
-    });
+        },
+        {
+          kind: "choose",
+          selection: newOmen,
+          effect: sequence([
+            {
+              kind: "banish-object",
+              subject: { kind: "bound", binding: newOmen.id },
+              from: "hand",
+              bindResultAs: newOmen.id,
+            },
+            {
+              kind: "add-counter",
+              subject: { kind: "bound", binding: newOmen.id },
+              counter: "omen",
+              amount: 1,
+            },
+          ]),
+        },
+      ),
+    );
   }
 
   if (
@@ -40298,7 +42122,7 @@ function compileParagraph(
         filter: {
           kind: "all",
           filters: [
-            { kind: "type", oneOf: ["ACTION"] },
+            { kind: "type", oneOf: ["ATTACK"] },
             { kind: "subtype", oneOf: ["SWORD"] },
           ],
         },
@@ -40312,17 +42136,17 @@ function compileParagraph(
         { kind: "banish", player: "controller", selection: banished, bindResultAs: banished.id },
         { kind: "draw", player: "controller", amount: 1, to: "memory" },
         {
-          kind: "create-delayed-trigger",
-          trigger: { kind: "event", event: { name: "turn-begins" } },
-          limit: 1,
-          effect: {
-            kind: "rule-modification",
-            mode: "allow",
-            action: "activate",
-            subject: { kind: "bound", binding: banished.id },
-            fromZone: "banishment",
-            duration: { kind: "while-source-on-field" },
+          kind: "rule-modification",
+          mode: "allow",
+          action: "activate",
+          subject: { kind: "bound", binding: banished.id },
+          fromZone: "banishment",
+          condition: {
+            kind: "controls-subject",
+            player: "controller",
+            subject: { kind: "source" },
           },
+          duration: { kind: "while-source-on-field", starts: "next-turn" },
         },
       ]),
     });
@@ -40373,19 +42197,14 @@ function compileParagraph(
         effect: {
           kind: "conditional",
           condition: { kind: "activation-state", state: "imbued" },
-          then: {
-            kind: "reflexive",
-            action: {
-              kind: "destroy",
-              subject: { kind: "bound", binding: target.id },
-              bindResultAs: "destroyed-object",
-            },
-            consequence: {
+          then: sequence([
+            { kind: "destroy", subject: { kind: "bound", binding: target.id } },
+            {
               kind: "summon",
               object: "Spirit Shard",
-              controller: { controllerOf: "destroyed-object" },
+              controller: { controllerOf: target.id, inZone: "field" },
             },
-          },
+          ]),
         },
       },
       { targets: [target] },
@@ -40409,19 +42228,19 @@ function compileParagraph(
       basis: "current",
       emptyValue: 0,
     };
-    const atLeast = (value: number): GrandArchiveCondition => ({
+    const equalsTotal = (value: number): GrandArchiveCondition => ({
       kind: "compare",
-      comparison: { left: totalReserveCost, operator: "gte", right: value },
+      comparison: { left: totalReserveCost, operator: "eq", right: value },
     });
     const x: GrandArchiveAmount = {
       kind: "conditional",
-      condition: atLeast(21),
+      condition: equalsTotal(21),
       then: 4,
       else: {
         kind: "conditional",
-        condition: atLeast(10),
+        condition: equalsTotal(10),
         then: 2,
-        else: { kind: "conditional", condition: atLeast(6), then: 1, else: 0 },
+        else: { kind: "conditional", condition: equalsTotal(6), then: 1, else: 0 },
       },
     };
     const generatedCount = "generated-bolt-count";
@@ -40474,7 +42293,7 @@ function compileParagraph(
         kind: "optional",
         player: "controller",
         allOrNothing: true,
-        effect: sequence([
+        effect: onSuccess(
           {
             kind: "level-up",
             subject: { kind: "champion", player: "controller" },
@@ -40487,7 +42306,7 @@ function compileParagraph(
             amount: { kind: "calculate", operator: "add", operands: [6, x] },
             preventable: false,
           },
-        ]),
+        ),
       },
       { variables: [{ symbol: "X", kind: "derived", amount: x }] },
     );
@@ -40777,14 +42596,23 @@ function compileParagraph(
           kind: "choose",
           selection: activated,
           effect: {
-            kind: "activate-card",
-            subject: { kind: "bound", binding: activated.id },
-            payCosts: false,
+            kind: "conditional",
+            condition: { kind: "collection-exists", collection: { binding: activated.id } },
+            then: {
+              kind: "optional",
+              player: "controller",
+              allOrNothing: true,
+              effect: {
+                kind: "activate-card",
+                subject: { kind: "bound", binding: activated.id },
+                payCosts: false,
+              },
+            },
           },
         },
         {
           kind: "move",
-          subject: { kind: "binding-remainder", binding: looked.id, excluding: activated.id },
+          subject: { kind: "bound", binding: looked.id },
           from: "main-deck",
           destination: {
             zone: "main-deck",
@@ -40842,9 +42670,15 @@ function compileParagraph(
           subject: { kind: "bound", binding: banished.id },
           fromZone: "banishment",
           condition: {
-            kind: "subject-matches",
-            subject: { kind: "bound", binding: banished.id },
-            filter: { kind: "subtype", oneOf: ["SPELL"] },
+            kind: "all",
+            conditions: [
+              {
+                kind: "subject-matches",
+                subject: { kind: "bound", binding: banished.id },
+                filter: { kind: "subtype", oneOf: ["SPELL"] },
+              },
+              { kind: "controls-subject", player: "controller", subject: { kind: "source" } },
+            ],
           },
           duration: { kind: "while-source-on-field" },
         },
@@ -40868,7 +42702,7 @@ function compileParagraph(
         kind: "card",
         zones: ["main-deck"],
         relationship: "zone-of",
-        player: "each-opponent",
+        player: { binding: "viewed-opponent" },
         fromTop: true,
       },
     };
@@ -40883,7 +42717,12 @@ function compileParagraph(
     };
     return onEnter(
       sequence([
-        { kind: "look-at", player: "controller", selection: looked },
+        {
+          kind: "for-each-player",
+          players: "each-opponent",
+          bindEachAs: "viewed-opponent",
+          effect: { kind: "look-at", player: "controller", selection: looked },
+        },
         {
           kind: "optional",
           player: "controller",
@@ -40901,7 +42740,7 @@ function compileParagraph(
               { kind: "draw", player: { binding: opponent.id }, amount: 1 },
               {
                 kind: "mill",
-                player: { eachExcept: { binding: opponent.id } },
+                player: { among: "each-opponent", eachExcept: { binding: opponent.id } },
                 amount: 1,
               },
             ]),
@@ -40970,7 +42809,7 @@ function compileParagraph(
       kind: "choice",
       declared: "resolution",
       chooser: "controller",
-      count: { kind: "exactly", amount: 1 },
+      count: { kind: "up-to", amount: 1 },
       unique: true,
       candidates: { kind: "card", binding: looked.id },
     };
@@ -40978,13 +42817,12 @@ function compileParagraph(
       sequence([
         { kind: "look-at", player: "controller", selection: looked },
         {
-          kind: "optional",
-          player: "controller",
-          allOrNothing: true,
+          kind: "choose",
+          selection: activated,
           effect: {
-            kind: "choose",
-            selection: activated,
-            effect: sequence([
+            kind: "conditional",
+            condition: { kind: "collection-exists", collection: { binding: activated.id } },
+            then: sequence([
               {
                 kind: "track-characteristic",
                 subject: { kind: "bound", binding: activated.id },
@@ -40992,22 +42830,40 @@ function compileParagraph(
                 trackAs: "activated-card-name",
               },
               {
-                kind: "activate-card",
-                subject: { kind: "bound", binding: activated.id },
-                payCosts: false,
-                ignoreElementRequirements: true,
+                kind: "attempt",
+                bindSucceededAs: "facet-card-activated",
+                effect: {
+                  kind: "optional",
+                  player: "controller",
+                  allOrNothing: true,
+                  effect: {
+                    kind: "activate-card",
+                    subject: { kind: "bound", binding: activated.id },
+                    payCosts: false,
+                    ignoreElementRequirements: true,
+                  },
+                },
               },
               {
-                kind: "rule-modification",
-                mode: "forbid",
-                action: "play",
-                subject: { kind: "player", player: "each-opponent" },
-                filter: {
-                  kind: "matches-tracked-characteristic",
-                  key: "activated-card-name",
-                  characteristic: "card-name",
+                kind: "conditional",
+                condition: { kind: "effect-succeeded", binding: "facet-card-activated" },
+                then: {
+                  kind: "rule-modification",
+                  mode: "forbid",
+                  action: "play",
+                  subject: { kind: "player", player: "each-opponent" },
+                  filter: {
+                    kind: "matches-tracked-characteristic",
+                    key: "activated-card-name",
+                    characteristic: "card-name",
+                  },
+                  condition: {
+                    kind: "controls-subject",
+                    player: "controller",
+                    subject: { kind: "source" },
+                  },
+                  duration: { kind: "while-source-on-field" },
                 },
-                duration: { kind: "while-source-on-field" },
               },
             ]),
           },
@@ -41212,14 +43068,23 @@ function compileParagraph(
           kind: "choose",
           selection: activated,
           effect: {
-            kind: "activate-card",
-            subject: { kind: "bound", binding: activated.id },
-            costModifiers: [{ operation: "subtract", amount: 3 }],
+            kind: "conditional",
+            condition: { kind: "collection-exists", collection: { binding: activated.id } },
+            then: {
+              kind: "optional",
+              player: "controller",
+              allOrNothing: true,
+              effect: {
+                kind: "activate-card",
+                subject: { kind: "bound", binding: activated.id },
+                costModifiers: [{ operation: "subtract", amount: 3 }],
+              },
+            },
           },
         },
         {
           kind: "move",
-          subject: { kind: "binding-remainder", binding: revealed.id, excluding: activated.id },
+          subject: { kind: "bound", binding: revealed.id },
           from: "main-deck",
           destination: {
             zone: "main-deck",
@@ -41228,6 +43093,60 @@ function compileParagraph(
         },
       ]),
     );
+  }
+
+  if (
+    /^Whenever you activate a fast speed action card or a card with fast activation, you may put a buff counter on linked ally if it has two or less buff counters on it\.$/iu.test(
+      body,
+    )
+  ) {
+    const ally: GrandArchiveSubject = { kind: "linked-object" };
+    return {
+      id,
+      kind: "triggered",
+      text: printedText,
+      ...(restrictions.length ? { restrictions } : {}),
+      trigger: {
+        kind: "event",
+        event: {
+          name: "card-activated",
+          actor: "controller",
+          subject: {
+            kind: "event-object",
+            filter: {
+              kind: "any",
+              filters: [
+                {
+                  kind: "all",
+                  filters: [
+                    { kind: "type", oneOf: ["ACTION"] },
+                    { kind: "speed", oneOf: ["fast"] },
+                  ],
+                },
+                { kind: "has-keyword", keyword: "fast-activation" },
+              ],
+            },
+          },
+        },
+      },
+      effect: {
+        kind: "conditional",
+        condition: {
+          kind: "compare",
+          comparison: {
+            left: { kind: "counter-count", subject: ally, counter: "buff" },
+            operator: "lte",
+            right: 2,
+          },
+        },
+        then: {
+          kind: "optional",
+          player: "controller",
+          allOrNothing: true,
+          effect: { kind: "add-counter", subject: ally, counter: "buff", amount: 1 },
+        },
+      },
+    };
   }
 
   if (
@@ -41245,7 +43164,6 @@ function compileParagraph(
       candidates: {
         kind: "stack-item",
         itemTypes: ["ability", "card-activation"],
-        abilityKinds: ["activated", "triggered"],
         targeting: { subject: { kind: "linked-object" } },
       },
     };
@@ -41254,7 +43172,7 @@ function compileParagraph(
       selection: stackItems,
       effect: {
         kind: "for-each",
-        collection: { binding: stackItems.id },
+        collection: { kind: "stack-items", binding: stackItems.id },
         bindEachAs: "targeting-stack-item",
         effect: {
           kind: "unless-paid",
@@ -41354,9 +43272,10 @@ function compileParagraph(
         },
       },
     };
+    // This cost is paid in a new activation, after the entry trigger's bindings expire.
     const x: GrandArchiveAmount = {
       kind: "property",
-      subject: { kind: "bound", binding: target.id },
+      subject: { kind: "candidate" },
       property: "reserve-cost",
       basis: "base",
     };
@@ -41379,7 +43298,6 @@ function compileParagraph(
       },
       {
         targets: [target],
-        variables: [{ symbol: "X", kind: "derived", amount: x }],
       },
     );
   }
@@ -41424,6 +43342,7 @@ function compileParagraph(
         player: "controller",
         alternative: {
           kind: "select-modes",
+          declared: "resolution",
           choose: { kind: "exactly", amount: 1 },
           modes: [
             {
@@ -41667,6 +43586,7 @@ function compileParagraph(
           layer: { layer: "E", modifies: "stat", sublayer: "modifier" },
           change: {
             kind: "numeric",
+            amountTiming: "resolution",
             property: "power",
             operation: "add",
             amount: {
@@ -41921,19 +43841,6 @@ function compileParagraph(
       body,
     )
   ) {
-    const banished = resolutionChoice({
-      id: "banished-cards",
-      count: { kind: "exactly", amount: 2 },
-      zone: "main-deck",
-      fromTop: true,
-    });
-    const subjects: GrandArchiveSubject = { kind: "bound", binding: banished.id };
-    const duration: GrandArchiveDuration = {
-      kind: "while-subjects-in-zone",
-      subjects,
-      zone: "banishment",
-      scope: "per-object",
-    };
     return onAttack({
       kind: "conditional",
       condition: {
@@ -41944,31 +43851,7 @@ function compileParagraph(
         operator: "lte",
         value: 4,
       },
-      then: sequence([
-        { kind: "banish", player: "controller", selection: banished, bindResultAs: banished.id },
-        {
-          kind: "rule-modification",
-          mode: "allow",
-          action: "activate",
-          subject: subjects,
-          fromZone: "banishment",
-          duration,
-        },
-        {
-          kind: "rule-modification",
-          mode: "add-cost",
-          action: "activate",
-          subject: subjects,
-          fromZone: "banishment",
-          cost: {
-            kind: "take-damage",
-            subject: { kind: "champion", player: "controller" },
-            amount: 2,
-            preventable: false,
-          },
-          duration,
-        },
-      ]),
+      then: banishForPaidActivation("banished-cards", 2),
     });
   }
 
@@ -42128,7 +44011,11 @@ function compileParagraph(
         },
         {
           kind: "select-modes",
-          choose: { kind: "exactly", amount: { kind: "binding", binding: "discarded-card-count" } },
+          declared: "resolution",
+          choose: {
+            kind: "exactly",
+            amount: { kind: "binding-count", binding: "discarded-card-count" },
+          },
           modes: [
             {
               id: "change-target",
@@ -42375,7 +44262,6 @@ function compileParagraph(
         event: {
           name: "attack-hit",
           subject: { kind: "source" },
-          recipient: { kind: "event-object", filter: { kind: "type", oneOf: ["CHAMPION"] } },
         },
       },
       ...(restrictions.length ? { restrictions } : {}),
@@ -42390,16 +44276,24 @@ function compileParagraph(
           value: 5,
         },
         then: {
-          kind: "optional",
-          player: "controller",
-          allOrNothing: true,
-          effect: {
-            kind: "move",
-            subject: { kind: "source" },
-            destination: {
-              zone: "inner-lineage",
-              host: { kind: "event-recipient" },
-              placement: { kind: "bottom" },
+          kind: "conditional",
+          condition: {
+            kind: "subject-matches",
+            subject: { kind: "event-recipient" },
+            filter: { kind: "type", oneOf: ["CHAMPION"] },
+          },
+          then: {
+            kind: "optional",
+            player: "controller",
+            allOrNothing: true,
+            effect: {
+              kind: "move",
+              subject: { kind: "source" },
+              destination: {
+                zone: "inner-lineage",
+                host: { kind: "event-recipient" },
+                placement: { kind: "bottom" },
+              },
             },
           },
         },
@@ -42526,58 +44420,69 @@ function compileParagraph(
       method: "random",
     });
     const target = describedObjectTarget("target-champion", "target champion");
-    const x: GrandArchiveAmount = {
-      kind: "calculate",
-      operator: "add",
-      operands: [
-        {
-          kind: "property",
-          subject: { kind: "source" },
-          property: "reserve-cost",
-          basis: "last-known",
-          missing: "zero",
-        },
-        {
-          kind: "aggregate-property",
-          operation: "sum",
-          collection: { binding: randomCard.id },
-          property: "reserve-cost",
-          basis: "base",
-          emptyValue: 0,
-        },
-      ],
-    };
+    const banishedSource = "banished-source";
+    const printedCost = (binding: string): GrandArchiveAmount => ({
+      kind: "aggregate-property",
+      operation: "sum",
+      collection: { binding },
+      property: "reserve-cost",
+      basis: "base",
+      emptyValue: 0,
+    });
     if (target)
       return {
         id,
         kind: "triggered",
         text: printedText,
         trigger: { kind: "event", event: { name: "object-died", subject: { kind: "source" } } },
-        targets: [target],
-        variables: [{ symbol: "X", kind: "derived", amount: x }],
         ...(restrictions.length ? { restrictions } : {}),
-        effect: {
-          kind: "reflexive",
-          action: sequence([
-            { kind: "banish-object", subject: { kind: "source" } },
-            {
-              kind: "banish",
-              player: "controller",
-              selection: randomCard,
-              bindResultAs: randomCard.id,
+        effect: sequence([
+          {
+            kind: "banish-object",
+            subject: { kind: "source" },
+            from: "graveyard",
+            bindResultAs: banishedSource,
+          },
+          {
+            kind: "banish",
+            player: "controller",
+            selection: randomCard,
+            bindResultAs: randomCard.id,
+          },
+          {
+            kind: "conditional",
+            condition: {
+              kind: "all",
+              conditions: [banishedSource, randomCard.id].map((binding) => ({
+                kind: "collection-exists",
+                collection: { binding, zones: ["banishment"] },
+              })),
             },
-          ]),
-          consequence: {
-            kind: "perform-as",
-            sourceKind: "spell",
-            effect: {
-              kind: "deal-damage",
-              source: { kind: "source" },
-              recipient: { kind: "bound", binding: target.id },
-              amount: x,
+            then: {
+              kind: "bind-value",
+              bindAs: "banished-reserve-total",
+              value: {
+                kind: "calculate",
+                operator: "add",
+                operands: [printedCost(banishedSource), printedCost(randomCard.id)],
+              },
+              effect: {
+                kind: "create-reflexive-trigger",
+                targets: [target],
+                effect: {
+                  kind: "perform-as",
+                  sourceKind: "spell",
+                  effect: {
+                    kind: "deal-damage",
+                    source: { kind: "source" },
+                    recipient: { kind: "bound", binding: target.id },
+                    amount: { kind: "binding", binding: "banished-reserve-total" },
+                  },
+                },
+              },
             },
           },
-        },
+        ]),
       };
   }
 
@@ -42734,6 +44639,7 @@ function compileParagraph(
               name: "champion-leveled-up",
               actor: "controller",
               previousObject: { kind: "source" },
+              sameBaseLevel: true,
             },
           },
           effect: { kind: "draw", player: "controller", amount: 2 },
@@ -43436,11 +45342,9 @@ function compileParagraph(
           subject: { kind: "player", player: "controller" },
           filter: { kind: "type", oneOf: ["ATTACK"] },
           condition: {
-            kind: "history",
-            event: "champion-leveled-up",
-            window: "this-turn",
+            kind: "subject-matches",
             subject: { kind: "ability-bearer" },
-            minimum: 1,
+            filter: { kind: "leveled-up-this-turn" },
           },
           costKind: "reserve",
           costOperation: "subtract",
@@ -43666,6 +45570,7 @@ function compileParagraph(
         kind: "static",
         staticKind: "effects",
         text: printedText,
+        ...(requiresBanishment(condition) ? { functionalZones: ["banishment"] as const } : {}),
         ...(restrictions.length ? { restrictions } : {}),
         effects: [
           {
@@ -43713,6 +45618,19 @@ function compileParagraph(
       },
       ...(restrictions.length ? { restrictions } : {}),
     };
+  if (
+    /^A deck with this card in it unlocks the Song deck\.(?: \(It['’]s an unordered private deck consisting of a maximum of four different Song cards\.\))?$/iu.test(
+      body,
+    )
+  ) {
+    return {
+      id,
+      kind: "game-setup",
+      text: printedText,
+      rule: { kind: "unlock-deck", zone: "song-deck" },
+    };
+  }
+
   const deckLimitIncrease =
     /^A deck with this card in it can have up to (one|two|three|four|five|\d+) more cards in its (main|material) deck\.$/iu.exec(
       body,
@@ -43790,7 +45708,7 @@ function compileParagraph(
             event: "attack-hit",
             window: "this-turn",
             source: { kind: "source" },
-            subject: { kind: "event-subject" },
+            recipient: { kind: "event-subject" },
           },
           operation: {
             kind: "replace-with",
@@ -43816,18 +45734,7 @@ function compileParagraph(
         {
           kind: "replacement",
           event: { name: "keyword-action-performed", action: "glimpse", actor: "controller" },
-          operation: {
-            kind: "replace-with",
-            effect: {
-              kind: "keyword-action",
-              action: "glimpse",
-              amount: {
-                kind: "calculate",
-                operator: "add",
-                operands: [{ kind: "event-amount" }, 1],
-              },
-            },
-          },
+          operation: { kind: "modify-amount", operation: "add", amount: 1 },
           duration: { kind: "while-source-in-functional-zone" },
         },
       ],
@@ -44416,7 +46323,9 @@ function compileParagraph(
             kind: "rule-modification",
             mode: "payment-contribution",
             action: "pay-cost",
-            subject: { kind: "player", player: "controller" },
+            subject: /^this card/iu.test(paymentContribution[1])
+              ? { kind: "source" }
+              : { kind: "player", player: "controller" },
             ...(qualifyingFilter ? { filter: qualifyingFilter } : {}),
             costKind: paymentContribution[3].toLowerCase() === "reserve" ? "reserve" : "memory",
             cost,
@@ -44518,7 +46427,7 @@ function compileParagraph(
         {
           kind: "rule-modification",
           mode: "allow",
-          action: "attack",
+          action: "use-weapon-for-attack",
           subject: {
             kind: "each",
             collection: {
@@ -44730,6 +46639,7 @@ function compileParagraph(
       kind: "static",
       staticKind: "effects",
       text: printedText,
+      ...(restrictions.length ? { restrictions } : {}),
       effects: [
         {
           kind: "continuous",
@@ -44741,10 +46651,10 @@ function compileParagraph(
               zones: ["field"],
               player: "controller",
               filter: {
-                kind: "any",
+                kind: "all",
                 filters: [
-                  { kind: "subtype", oneOf: ["ANIMAL"] },
-                  { kind: "subtype", oneOf: ["BEAST"] },
+                  { kind: "type", oneOf: ["ALLY"] },
+                  { kind: "subtype", oneOf: ["ANIMAL", "BEAST"] },
                 ],
               },
             },
@@ -44844,15 +46754,26 @@ function compileParagraph(
       };
   }
 
+  // An ongoing source stat clause can put its scaling phrase first. Normalize
+  // only that complete static sentence; timed instructions and triggers keep
+  // their resolution-time repetition semantics.
+  const prefixedSourceStats =
+    /^For (?:each|every) (.+?), (.+? gets \+\d+\s*(?:POWER|LIFE|level)(?: and \+\d+\s*(?:POWER|LIFE|level))?)\.$/iu.exec(
+      body,
+    );
+  const countedStatText = prefixedSourceStats
+    ? `${prefixedSourceStats[2]} for every ${prefixedSourceStats[1]}.`
+    : body;
   const countedSourceStats =
     /^(.+?) gets \+(\d+)\s*(POWER|LIFE|level)(?: and \+(\d+)\s*(POWER|LIFE|level))? for (?:each|every) (.+)\.$/iu.exec(
-      body,
+      countedStatText,
     );
   if (
     countedSourceStats &&
     refersToSource(countedSourceStats[1], sourceName) &&
     // Independently scaled second stats belong to the exact dual-stat grammar below.
-    !/ and \+\d+\s*(?:POWER|LIFE|level) for each /iu.test(countedSourceStats[6])
+    !/ and \+\d+\s*(?:POWER|LIFE|level) for each /iu.test(countedSourceStats[6]) &&
+    !/^of up to /iu.test(countedSourceStats[6])
   ) {
     const count = perDescriptorAmount(countedSourceStats[6], sourceName);
     if (count) {
@@ -45106,7 +47027,12 @@ function compileParagraph(
             kind: "continuous",
             subjects: {
               kind: "each",
-              collection: { zones: ["inner-lineage"], player: "controller", filter },
+              collection: {
+                zones: ["inner-lineage"],
+                host: { kind: "champion", player: "controller" },
+                relationship: "lineage-of",
+                filter,
+              },
             },
             affectedSet: "dynamic",
             duration: { kind: "while-source-in-functional-zone" },
@@ -45182,7 +47108,7 @@ function compileParagraph(
             action: "prevent-damage",
             against: {
               kind: "each",
-              collection: { zones: ["field", "effects-stack"], player: "controller", filter },
+              collection: { player: "controller", filter },
             },
             duration: { kind: "while-source-in-functional-zone" },
           },
@@ -45206,7 +47132,7 @@ function compileParagraph(
           action: "prevent-damage",
           against: {
             kind: "each",
-            collection: { zones: ["field", "effects-stack"], player: "controller" },
+            collection: { player: "controller" },
           },
           damageKind:
             unpreventableDamageKind[1].toLowerCase() === "combat" ? "combat" : "non-combat",
@@ -45442,40 +47368,40 @@ function compileParagraph(
     /^As long as you control a Pawn unit, this card costs 2 less to activate\. The same is true for Rook, Knight, Bishop, Queen, and King units\.$/iu.test(
       body,
     )
-  )
+  ) {
+    const discount = (subtype: string): GrandArchiveRuleModification => ({
+      kind: "rule-modification",
+      mode: "modify-cost",
+      action: "activate",
+      subject: { kind: "source" },
+      condition: {
+        kind: "collection-exists",
+        collection: {
+          zones: ["field"],
+          player: "controller",
+          filter: {
+            kind: "all",
+            filters: [
+              { kind: "type", oneOf: ["ALLY", "CHAMPION"] },
+              { kind: "subtype", oneOf: [subtype] },
+            ],
+          },
+        },
+      },
+      costKind: "reserve",
+      costOperation: "subtract",
+      amount: 2,
+      duration: { kind: "while-source-in-functional-zone" },
+    });
     return {
       id,
       kind: "static",
       staticKind: "effects",
       text: printedText,
       ...(restrictions.length ? { restrictions } : {}),
-      effects: [
-        {
-          kind: "rule-modification",
-          mode: "modify-cost",
-          action: "activate",
-          subject: { kind: "source" },
-          condition: {
-            kind: "collection-exists",
-            collection: {
-              zones: ["field"],
-              player: "controller",
-              filter: {
-                kind: "any",
-                filters: ["PAWN", "ROOK", "KNIGHT", "BISHOP", "QUEEN", "KING"].map((value) => ({
-                  kind: "subtype" as const,
-                  oneOf: [value],
-                })),
-              },
-            },
-          },
-          costKind: "reserve",
-          costOperation: "subtract",
-          amount: 2,
-          duration: { kind: "while-source-in-functional-zone" },
-        },
-      ],
+      effects: [discount("PAWN"), ...["ROOK", "KNIGHT", "BISHOP", "QUEEN", "KING"].map(discount)],
     };
+  }
 
   if (
     /^As long as you control one or more Chessman Pawn allies, prevent all damage that would be dealt to (.+)\.$/iu.test(
@@ -45965,7 +47891,14 @@ function compileParagraph(
     /^The first Chessman Command card you activate during each of your turns enters the intent with \+2 POWER\.$/iu.test(
       staticText,
     )
-  )
+  ) {
+    const command: GrandArchiveCardFilter = {
+      kind: "all",
+      filters: [
+        { kind: "subtype", oneOf: ["CHESSMAN"] },
+        { kind: "subtype", oneOf: ["COMMAND"] },
+      ],
+    };
     return {
       id,
       kind: "static",
@@ -45977,21 +47910,31 @@ function compileParagraph(
           kind: "replacement",
           event: {
             name: "card-moved",
-            actor: "controller",
             to: "intent",
             cause: { kind: "card-activation", controller: "controller" },
             subject: {
               kind: "event-object",
               controller: "controller",
-              filter: {
-                kind: "all",
-                filters: [
-                  { kind: "subtype", oneOf: ["CHESSMAN"] },
-                  { kind: "subtype", oneOf: ["COMMAND"] },
-                ],
-              },
+              filter: command,
             },
-            occurrence: { count: 1, window: "this-turn", actorScope: "same-player" },
+          },
+          // A negated first activation still uses the first Command of the turn.
+          condition: {
+            kind: "all",
+            conditions: [
+              { kind: "turn-player", player: "controller" },
+              {
+                kind: "not",
+                condition: {
+                  kind: "history",
+                  event: "card-activated",
+                  actor: "controller",
+                  filter: command,
+                  window: "this-turn",
+                  minimum: 2,
+                },
+              },
+            ],
           },
           operation: {
             kind: "modify-characteristic",
@@ -46001,6 +47944,7 @@ function compileParagraph(
         },
       ],
     };
+  }
 
   if (
     /^As long as there['’]s a card banished by Fervent Lancer, it gets \+2\s*POWER and must attack a champion each turn if able\.$/iu.test(
@@ -47321,13 +49265,7 @@ function compileParagraph(
             ? { executionSource: "linked-object" as const }
             : {}),
           // A condition explicitly requiring banishment must be evaluated there.
-          ...((condition.kind === "source-zone" && condition.zone === "banishment") ||
-          (condition.kind === "all" &&
-            condition.conditions.some(
-              (entry) => entry.kind === "source-zone" && entry.zone === "banishment",
-            ))
-            ? { functionalZones: ["banishment"] as const }
-            : {}),
+          ...(requiresBanishment(condition) ? { functionalZones: ["banishment"] as const } : {}),
           ...(restrictions.length ? { restrictions } : {}),
           effects: [first, ...rest],
         };
@@ -47631,7 +49569,9 @@ function compileParagraph(
         ...(restrictions.length ? { restrictions } : {}),
         ...(/in your material deck/iu.test(phaseInstructionText)
           ? { functionalZones: ["material-deck"] as const }
-          : {}),
+          : /if this card is in your banishment/iu.test(phaseInstructionText)
+            ? { functionalZones: ["banishment"] as const }
+            : {}),
         effect: instruction.effect,
       };
     }
@@ -47700,7 +49640,7 @@ function compileParagraph(
       ...(restrictions.length ? { restrictions } : {}),
       effect: {
         kind: "unless-paid",
-        player: "event-recipient-controller",
+        player: "event-subject-controller",
         cost: { kind: "pay-reserve", amount: 1 },
         otherwise: { kind: "rest", subject: { kind: "event-subject" } },
       },
@@ -47745,7 +49685,7 @@ function compileParagraph(
             then: {
               kind: "summon",
               object: "Flowerbud",
-              controller: { controllerOf: binding },
+              controller: "event-subject-controller",
             },
           },
         ]),
@@ -47939,14 +49879,41 @@ function compileParagraph(
 
   const wheneverTrigger = /^Whenever ([^,]+), ([^]*)$/u.exec(body);
   if (wheneverTrigger) {
-    const event = compileEventClause(wheneverTrigger[1], sourceName);
+    const observed = compileEventClause(wheneverTrigger[1], sourceName);
+    // A later attack has its own event subject. Keep the entering ally under
+    // a separate binding, including its incarnation, for this delayed trigger.
+    const event =
+      observed?.subject?.kind === "event-object" &&
+      /that (?:ally|unit|champion)['’]s next attack this turn/iu.test(wheneverTrigger[2])
+        ? { ...observed, subject: { ...observed.subject, bindAs: "original-attacker" } }
+        : observed;
+    // Quantity in the triggering event groups its observations, not the effect's
+    // later conditions (e.g. having one or more counters when an object enters).
+    const groupedEvent =
+      /^one or more /iu.test(wheneverTrigger[1]) ||
+      (event?.name === "damage-dealt" &&
+        /damage(?: is dealt)? to one or more /iu.test(wheneverTrigger[1]));
+    const cardinality = groupedEvent ? { cardinality: "one-or-more" as const } : {};
     const selfActivationZones =
-      wheneverTrigger[1].toLowerCase() === "you activate this card"
-        ? { functionalZones: ["effects-stack"] as const }
-        : {};
-    const triggerLimit = /\. Trigger this ability only (once|twice)( per turn)?\.?$/u.exec(
-      wheneverTrigger[2],
-    );
+      event &&
+      "name" in event &&
+      event.name === "card-banished" &&
+      event.subject?.kind === "source" &&
+      event.from
+        ? { functionalZones: [event.from] }
+        : event &&
+            "name" in event &&
+            event.name === "card-moved" &&
+            event.subject?.kind === "source" &&
+            event.to === "inner-lineage"
+          ? { functionalZones: ["inner-lineage"] as const }
+          : wheneverTrigger[1].toLowerCase() === "you activate this card"
+            ? { functionalZones: ["effects-stack"] as const }
+            : {};
+    const triggerLimit =
+      /\. Trigger this ability only (once|twice)( per turn)?\.?(?: \(To scavenge [^]*\))?$/u.exec(
+        wheneverTrigger[2],
+      );
     const triggeredText = triggerLimit
       ? wheneverTrigger[2].slice(0, triggerLimit.index)
       : wheneverTrigger[2];
@@ -47957,7 +49924,7 @@ function compileParagraph(
         kind: "triggered",
         text: printedText,
         ...selfActivationZones,
-        trigger: { kind: "event", event },
+        trigger: { kind: "event", ...cardinality, event },
         ...(triggerLimit
           ? {
               limit: {
@@ -48002,12 +49969,12 @@ function compileParagraph(
         ...(returnsFromGraveyard || banishesSourceFromGraveyard
           ? { functionalZones: ["graveyard"] as const }
           : selfActivationZones),
-        trigger: { kind: "event", event },
+        trigger: { kind: "event", ...cardinality, event },
         ...(triggerLimit
           ? {
               limit: {
                 count: triggerLimit[1] === "once" ? 1 : 2,
-                per: "source-instance" as const,
+                per: triggerLimit[2] ? ("turn" as const) : ("source-instance" as const),
               },
             }
           : {}),
@@ -48617,6 +50584,42 @@ function compileParagraph(
       };
   }
 
+  if (
+    body ===
+    "You may sacrifice two Fractal phantasias rather than pay the memory cost of champion cards you materialize."
+  ) {
+    return {
+      id,
+      kind: "static",
+      staticKind: "effects",
+      text: printedText,
+      effects: [
+        {
+          kind: "rule-modification",
+          mode: "replace-cost",
+          action: "pay-cost",
+          actor: "controller",
+          filter: { kind: "type", oneOf: ["CHAMPION"] },
+          costComponent: "materialization",
+          costKind: "memory",
+          cost: {
+            kind: "select-and-sacrifice",
+            player: "controller",
+            count: { kind: "exactly", amount: 2 },
+            filter: {
+              kind: "all",
+              filters: [
+                { kind: "type", oneOf: ["PHANTASIA"] },
+                { kind: "subtype", oneOf: ["FRACTAL"] },
+              ],
+            },
+          },
+          duration: { kind: "while-source-in-functional-zone" },
+        },
+      ],
+    };
+  }
+
   const alternateSacrificePayment =
     /^You may sacrifice (a|an|one|two|three|four|five|\d+) (.+?) rather than pay this card['’]s (reserve|memory) cost\.$/iu.exec(
       body,
@@ -49117,7 +51120,7 @@ function compileParagraph(
   }
 
   const groupEntryCounters =
-    /^(.+?) (?:cards you activate )?enter the field with (?:an?|one|two|three|four|five|\d+) additional ([a-z-]+) counters? on (?:it|them)\.$/iu.exec(
+    /^([^.:]+?) (?:cards you activate )?enter the field with (?:an?|one|two|three|four|five|\d+) additional ([a-z-]+) counters? on (?:it|them)\.$/iu.exec(
       body,
     );
   if (groupEntryCounters) {
@@ -49500,12 +51503,13 @@ function compileParagraph(
       kind: "static",
       staticKind: "effects",
       text: printedText,
+      ...(restrictions.length ? { restrictions } : {}),
       effects: [
         {
           kind: "rule-modification",
           mode: "forbid",
           action: "recover",
-          subject: { kind: "player", player: "opponent" },
+          subject: { kind: "player", player: "each-opponent" },
           duration: { kind: "while-source-in-functional-zone" },
         },
       ],
@@ -49538,7 +51542,9 @@ function compileParagraph(
   }
 
   const targetedCostModifier =
-    /^This card costs (\d+) (less|more) to activate if it targets (?:a|an) (.+)\.$/iu.exec(body);
+    /^This card costs (\d+) (less|more) to activate if (?:it|its activation) targets (?:a|an) (.+)\.$/iu.exec(
+      body,
+    );
   if (targetedCostModifier) {
     const filter = describedCardFilter(targetedCostModifier[3]);
     if (filter)
@@ -49610,7 +51616,9 @@ function compileParagraph(
       ],
     };
 
-  if (/^Pay only using floating memory for this card['’]s memory cost\.$/iu.test(body))
+  const memoryMethod =
+    /^Pay only using (floating|active) memory for this card['’]s memory cost\.$/iu.exec(body);
+  if (memoryMethod)
     return {
       id,
       kind: "static",
@@ -49624,7 +51632,11 @@ function compileParagraph(
           action: "pay-cost",
           subject: { kind: "source" },
           costKind: "memory",
-          paymentSourceFilter: { kind: "has-keyword", keyword: "floating-memory" },
+          paymentSourceFilter: {
+            kind: "has-keyword",
+            keyword:
+              memoryMethod[1]?.toLowerCase() === "active" ? "active-memory" : "floating-memory",
+          },
           duration: { kind: "while-source-in-functional-zone" },
         },
       ],
@@ -49853,10 +51865,14 @@ function compileParagraph(
           subject: { kind: "player", player: "each-player" },
           amount: 3,
           condition: {
-            kind: "player-turn-count",
-            player: "event-actor",
-            operator: "gte",
-            value: 2,
+            kind: "not",
+            condition: {
+              kind: "all",
+              conditions: [
+                { kind: "turn-player", player: "event-actor" },
+                { kind: "player-turn-count", player: "event-actor", operator: "eq", value: 1 },
+              ],
+            },
           },
           duration: { kind: "while-source-in-functional-zone" },
         },
@@ -50099,7 +52115,7 @@ function compileParagraph(
         kind: "ability-activation-count",
         ability: "this",
         scope: "source-instance",
-        window: "this-turn",
+        window: "game",
         operator: "eq",
         value: 0,
       },
@@ -50207,7 +52223,7 @@ function compileParagraph(
         kind: "ability-activation-count",
         ability: "this",
         scope: "source-instance",
-        window: "this-turn",
+        window: "game",
         operator: "eq",
         value: 0,
       },
@@ -50245,7 +52261,9 @@ function compileParagraph(
                 },
               ],
             }
-          : {}),
+          : activationCostVariables(cost).length
+            ? { variables: activationCostVariables(cost) }
+            : {}),
         ...(activatedCondition ? { condition: activatedCondition } : {}),
         ...(restrictions.length ? { restrictions } : {}),
         cascade,
@@ -50291,8 +52309,8 @@ function compileParagraph(
                 },
               ],
             }
-          : instruction.variables
-            ? { variables: instruction.variables }
+          : activationCostVariables(cost, instruction.variables).length
+            ? { variables: activationCostVariables(cost, instruction.variables) }
             : {}),
         ...(activatedCondition ? { condition: activatedCondition } : {}),
         ...(restrictions.length ? { restrictions } : {}),
@@ -50858,12 +52876,16 @@ function compileParagraph(
   }
 
   const opposingActivationCost =
-    /^(During your turn, )?(.+?) cards your opponents activate cost \(?(\d+)\)? more to activate\.$/iu.exec(
+    /^(?:(During your turn), |As long as (.+?), )?(?:(.+?) )?cards your opponents activate cost \(?(\d+)\)? more to activate\.$/iu.exec(
       body,
     );
   if (opposingActivationCost) {
-    const filter = describedCardFilter(`${opposingActivationCost[2]} card`);
-    if (filter)
+    const [, duringTurn, conditionText, description, amountText] = opposingActivationCost;
+    const conditionParts = conditionText?.split(/ and (?=it['’]s your turn$)/iu) ?? [];
+    const conditions = conditionParts.map((part) => compileCondition(part, sourceName));
+    if (duringTurn) conditions.push({ kind: "turn-player", player: "controller" });
+    const filter = description ? describedCardFilter(`${description} card`) : undefined;
+    if ((!description || filter) && conditions.every((condition) => condition !== null))
       return {
         id,
         kind: "static",
@@ -50875,14 +52897,12 @@ function compileParagraph(
             kind: "rule-modification",
             mode: "modify-cost",
             action: "activate",
-            subject: { kind: "player", player: "opponent" },
-            filter,
-            ...(opposingActivationCost[1]
-              ? { condition: { kind: "turn-player" as const, player: "controller" as const } }
-              : {}),
+            subject: { kind: "player", player: "each-opponent" },
+            ...(filter ? { filter } : {}),
+            ...(conditions.length ? { condition: { kind: "all" as const, conditions } } : {}),
             costKind: "reserve",
             costOperation: "add",
-            amount: Number(opposingActivationCost[3]),
+            amount: Number(amountText),
             duration: { kind: "while-source-in-functional-zone" },
           },
         ],
@@ -51295,6 +53315,44 @@ function compileParagraph(
   return { id, kind: "unparsed", text: printedText, unparsedSegments: [printedText] };
 }
 
+// Triggered Abilities 2.1 and 3.1–3.2. An intervening "if" must hold both
+// before announcement and at resolution. "On Enter: If ..." is different.
+function withInterveningCondition(
+  ability: GrandArchiveAbilityDefinition,
+): GrandArchiveAbilityDefinition {
+  if (
+    ability.kind !== "triggered" ||
+    ability.interveningCondition ||
+    !ability.effect ||
+    !/^(?:\[[^\]]+\] )*(?:[\w ]+ — )?(?:Whenever|When|At the (?:beginning|end) of) [^.:]+, if /iu.test(
+      ability.text,
+    )
+  )
+    return ability;
+  const first = ability.effect.kind === "sequence" ? ability.effect.effects[0] : ability.effect;
+  const conditional = first.kind === "attempt" ? first.effect : first;
+  if (conditional.kind !== "conditional" || conditional.else) return ability;
+  const condition = conditional.condition;
+  let consequence = conditional.then;
+  if (
+    condition.kind === "compare" &&
+    typeof condition.comparison.left === "object" &&
+    condition.comparison.left.kind === "counter-count" &&
+    condition.comparison.left.subject.kind === "source" &&
+    consequence.kind === "add-counter" &&
+    consequence.subject.kind === "event-subject" &&
+    /counters? on it, put .+? counter on it\./iu.test(ability.text)
+  ) {
+    consequence = { ...consequence, subject: { kind: "source" } };
+  }
+  const action = first.kind === "attempt" ? { ...first, effect: consequence } : consequence;
+  const effect =
+    ability.effect.kind === "sequence"
+      ? sequence([action, ...ability.effect.effects.slice(1)])
+      : action;
+  return { ...ability, interveningCondition: condition, effect };
+}
+
 export function compileGrandArchiveAbilities(
   context: GrandArchiveAbilityCompileContext,
 ): GrandArchiveAbilityCompileReport {
@@ -51302,16 +53360,11 @@ export function compileGrandArchiveAbilities(
     .split(/\n\s*\n/u)
     .map((paragraph) => paragraph.trim())
     .filter(Boolean);
-  // This restricted follow-up belongs to the preceding prevention effect, even across a paragraph break.
+  // The Song reminder and its On Premiere instruction form one ability.
   const linkedBlocks: string[] = [];
   for (const block of blocks) {
     const previous = linkedBlocks.at(-1);
-    if (
-      previous ===
-        "The next time damage would be dealt to your champion this turn, prevent all but 1 of that damage." &&
-      block ===
-        "[Ciel Bonus] When 3 or more damage is prevented this way, you may banish a card from your graveyard and put an omen counter on it."
-    ) {
+    if (previous && songReminder(previous) && block.startsWith("On Premiere: ")) {
       linkedBlocks[linkedBlocks.length - 1] = `${previous}\n\n${block}`;
     } else linkedBlocks.push(block);
   }
@@ -51351,7 +53404,9 @@ export function compileGrandArchiveAbilities(
       );
     }
   }
-  const resolvedAbilities = scopeResolutionTargets(override?.abilities ?? abilities);
+  const resolvedAbilities = scopeResolutionTargets(
+    (override?.abilities ?? abilities).map(withInterveningCondition),
+  );
   const counterPaymentBindings = resolvedAbilities.flatMap((ability) =>
     ability.kind === "static" && ability.staticKind === "effects"
       ? ability.effects.flatMap((effect) =>
@@ -51364,7 +53419,55 @@ export function compileGrandArchiveAbilities(
         )
       : [],
   );
+  const prepareX = resolvedAbilities.some(
+    (ability) =>
+      ability.kind === "static" &&
+      ability.staticKind === "intrinsic" &&
+      ability.keyword.name === "prepare" &&
+      typeof ability.keyword.value === "object" &&
+      ability.keyword.value.kind === "variable" &&
+      ability.keyword.value.symbol === "X",
+  );
+  let priorPlayerTarget: string | undefined;
   const compiledAbilities = resolvedAbilities.map((ability) => {
+    // Prepare X is optional. Its X is declared only when paying that cost.
+    if (
+      prepareX &&
+      ability.kind === "static" &&
+      ability.staticKind === "effects" &&
+      !ability.variables?.length &&
+      ability.effects.length === 1
+    ) {
+      const [effect] = ability.effects;
+      if (
+        effect.kind === "continuous" &&
+        effect.subjects.kind === "source" &&
+        !effect.condition &&
+        effect.change.kind === "numeric" &&
+        typeof effect.change.amount === "object" &&
+        effect.change.amount.kind === "variable" &&
+        effect.change.amount.symbol === "X"
+      ) {
+        return {
+          ...ability,
+          effects: [
+            { ...effect, condition: { kind: "activation-state", state: "prepared" } },
+          ] as const,
+        };
+      }
+    }
+    // Separate paragraphs on a resolving action refer to the same announced player.
+    // Triggered abilities instead keep the controller of their hit recipient.
+    if (ability.kind === "card-resolution") {
+      const players =
+        ability.targets?.filter((target) => target.candidates.kind === "player") ?? [];
+      if (players.length) priorPlayerTarget = players.length === 1 ? players[0]?.id : undefined;
+      else if (priorPlayerTarget && /\bthat (?:player|opponent)\b/iu.test(ability.text))
+        return {
+          ...ability,
+          effect: bindEventPlayerToPriorTarget(ability.effect, priorPlayerTarget),
+        };
+    }
     if (
       ability.kind === "card-resolution" &&
       /where X is the amount of counters removed\.?$/u.test(ability.text) &&
@@ -51389,6 +53492,13 @@ export function compileGrandArchiveAbilities(
       costRequiresDiscardSelf(ability.cost)
     ) {
       return { ...ability, functionalZones: ["hand"] as const };
+    }
+    if (
+      ability.kind === "triggered" &&
+      !ability.functionalZones &&
+      /^Whenever .+, return this card from your graveyard to the field\./iu.test(ability.text)
+    ) {
+      return { ...ability, functionalZones: ["graveyard"] as const };
     }
     if (
       ability.kind === "triggered" &&

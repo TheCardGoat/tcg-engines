@@ -1,4 +1,4 @@
-import { describe, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import {
   FAB_MANUAL_HARNESS,
   FabTestEngine,
@@ -31,16 +31,44 @@ describe("Flick Knives (OUT139) AAA", () => {
     Arakni.playAttack(snatchRed);
     game.toReaction("attacker");
     Arakni.activate(flickKnives);
-    const wait = game.waitState();
-    if (wait.kind === "decision" && wait.decision.kind === "entity-target") {
-      Arakni.target(Dash);
-    }
-    game.helpers.resolveUntilIdle({ entityTargets: "minimum" });
+    Arakni.targetRequired(Dash);
+    Arakni.targetRequired(zephyrNeedle);
+    game.helpers.resolveUntilIdle();
     game.closeCombat();
 
     expectFabPlayer(Dash).toHaveLife(15);
     expectFabCard(Arakni, flickKnives).toBeIn("arms");
     expectFabCard(Arakni, zephyrNeedle).toBeIn("graveyard");
+  });
+
+  it("the chosen hero takes the damage and hit even if that hero is the attacker", () => {
+    const game = FabTestEngine.start(
+      {
+        hero: arakni,
+        life: 19,
+        arms: [flickKnives],
+        weapon1: [zephyrNeedle],
+        hand: [snatchRed],
+        actionPoints: 1,
+        deck: 6,
+      },
+      { hero: dash, life: 20, marked: true, deck: 6 },
+      FAB_MANUAL_HARNESS,
+    );
+    const Arakni = game.as(arakni);
+    const Dash = game.as(dash);
+    Arakni.playAttack(snatchRed);
+    game.toReaction("attacker");
+    Arakni.activate(flickKnives);
+    Arakni.targetRequired(Arakni);
+    Arakni.targetRequired(zephyrNeedle);
+    game.passBoth();
+    expectFabPlayer(Arakni).toHaveLife(18);
+    expectFabPlayer(Dash).toHaveLife(20);
+    expectFabPlayer(Dash).toBeMarked();
+    expectFabCard(Arakni, zephyrNeedle).toBeIn("graveyard");
+    const hits = game.committedEvents().flatMap((e) => (e.name === "hit" ? [e.data.target] : []));
+    expect(hits).toEqual([{ kind: "hero", playerId: Arakni.id }]);
   });
 
   it("boundary: without an off-chain dagger the AR is illegal", () => {

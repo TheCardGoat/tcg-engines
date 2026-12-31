@@ -9,6 +9,7 @@ export const legacyPrintingIdAliases: Readonly<Record<string, string>> = {
   "OP03-032_OP04": "OP03-032",
   "OP03-050_OP04": "OP03-050",
   "OP03-116_VrV0c8h": "OP03-116",
+  "OP04-016_P1": "OP04-016",
   "OP05-001_aimdTZC": "OP05-001",
   "OP05-002_nKgWASn": "OP05-002",
   "OP05-006_whMIxAV": "OP05-006",

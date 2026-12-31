@@ -9,12 +9,13 @@ export const evoSentryBaseLegs = definePitchFamily(fabPitchFamilies["evo-sentry-
   abilities: () => ({
     ifHaveBaseLegsEquippedTransformIntoThenEquip: {
       kind: "resolution",
+      // Printed base legs; transform the equipped base (CR 8.5.36), not self.
       condition: {
         type: "equipped-count",
         filter: {
           typeBox: {
             types: ["Equipment"],
-            subtypes: ["Legs"],
+            subtypes: ["Base", "Legs"],
           },
         },
         comparison: {
@@ -28,7 +29,17 @@ export const evoSentryBaseLegs = definePitchFamily(fabPitchFamilies["evo-sentry-
           {
             type: "transform",
             target: {
-              selector: "self",
+              selector: "object",
+              declared: "at-resolution",
+              player: "controller",
+              zones: ["equipment-legs"],
+              filter: {
+                typeBox: {
+                  types: ["Equipment"],
+                  subtypes: ["Base", "Legs"],
+                },
+              },
+              count: 1,
             },
             into: "this",
           },

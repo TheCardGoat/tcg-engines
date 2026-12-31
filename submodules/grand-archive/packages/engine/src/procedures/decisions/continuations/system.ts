@@ -1,5 +1,6 @@
 import {
   grandArchiveOpportunityIsSuppressed,
+  grandArchiveTurnOpportunityHolder,
   openGrandArchiveOpportunity,
 } from "../../game-flow/opportunity.ts";
 import type { GrandArchiveDecisionResolver } from "../types.ts";
@@ -40,6 +41,7 @@ export const resolveGrandArchivePreserveDestinationDecision: GrandArchiveDecisio
   }
   const state = match.getState();
   const card = state.objects[decision.cardId];
+  const holder = grandArchiveTurnOpportunityHolder(state);
   if (!card || card.zone !== "effects-stack") {
     return match.failure("illegal-command", "Preserve source card is no longer resolving");
   }
@@ -66,12 +68,12 @@ export const resolveGrandArchivePreserveDestinationDecision: GrandArchiveDecisio
           : "preserve-declined-for-banishment",
       },
     },
-    ...(grandArchiveOpportunityIsSuppressed(state)
+    ...(!holder || grandArchiveOpportunityIsSuppressed(state)
       ? []
       : [
           {
             type: "opportunity-opened" as const,
-            window: openGrandArchiveOpportunity(state, state.turn.playerId, "stack-item-resolved"),
+            window: openGrandArchiveOpportunity(state, holder, "stack-item-resolved"),
             cause: {
               kind: "stack-item" as const,
               stackItemId: decision.stackItemId,

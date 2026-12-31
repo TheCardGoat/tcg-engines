@@ -1,4 +1,7 @@
-import type { GrandArchiveExecutableAbility } from "@tcg/grand-archive-types";
+import type {
+  GrandArchiveAbilityMultiplierEffect,
+  GrandArchiveExecutableAbility,
+} from "@tcg/grand-archive-types";
 import {
   flattenGrandArchiveAbilities,
   grandArchiveAbilityExecutionObject,
@@ -33,11 +36,20 @@ export function grandArchiveAdditionalAbilityInstances(
   ability: Exclude<GrandArchiveExecutableAbility, { readonly kind: "composite" }>,
 ): number {
   if (!("label" in ability) || !ability.label) return 0;
+  const label = ability.label.name;
   let additional = 0;
   for (const source of Object.values(state.objects)) {
     const face = grandArchiveObjectFace(program, source);
     for (const modifierAbility of flattenGrandArchiveAbilities(face.abilities)) {
       if (modifierAbility.kind !== "static" || modifierAbility.staticKind !== "effects") continue;
+      // Unrelated statics may themselves derive power from the same objects.
+      // Only a functional multiplier for this label can affect the count.
+      const multipliers = modifierAbility.effects.filter(
+        (effect): effect is GrandArchiveAbilityMultiplierEffect =>
+          effect.kind === "ability-multiplier" && labelMatches(label, effect.abilityFilter.label),
+      );
+      if (!multipliers.length || !grandArchiveAbilityIsFunctional(face, modifierAbility, source))
+        continue;
       const executionObject = grandArchiveAbilityExecutionObject(state, source, modifierAbility);
       if (!executionObject) continue;
       const evaluation = withGrandArchiveDerivedVariables(modifierAbility.variables, {
@@ -49,7 +61,6 @@ export function grandArchiveAdditionalAbilityInstances(
         bindings: {},
       });
       if (
-        !grandArchiveAbilityIsFunctional(face, modifierAbility, source) ||
         modifierAbility.restrictions?.some(
           (restriction) =>
             restriction.kind === "static" &&
@@ -60,10 +71,8 @@ export function grandArchiveAdditionalAbilityInstances(
       ) {
         continue;
       }
-      for (const effect of modifierAbility.effects) {
+      for (const effect of multipliers) {
         if (
-          effect.kind !== "ability-multiplier" ||
-          !labelMatches(ability.label.name, effect.abilityFilter.label) ||
           !resolveGrandArchiveSubjectObjects(effect.subjects, evaluation).some(
             (candidate) => candidate.id === object.id,
           )

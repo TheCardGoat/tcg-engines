@@ -9,6 +9,7 @@ export const swuPetranakiArena = {
   id: "9652861741",
   rarity: "rare",
   aspects: ["cunning"],
+  traits: ["geonosis"],
   types: ["base"],
   setId: {
     set: "TWI",

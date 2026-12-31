@@ -66,6 +66,7 @@ it("discovers paid abilities and their options only with a valid claimed drop pa
     kind: "ability",
     abilityIndex: 0,
     abilityLabel: "Ability 1",
+    inkCost: 6,
   });
   expect(
     player.getAvailableMoves({ inkDrops: 2 }).some((move) => move.moveId === "activateAbility"),

@@ -4,12 +4,13 @@
   top: var(--resolution-card-top, 35%);
   width: var(--resolution-card-width, clamp(145px, 12vw, 210px));
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: center;
   gap: 3px;
   transform: translate(-50%, -50%);
   translate: 0 -18px;
   pointer-events: none;
-  animation: enter 200ms ease-out;
+  animation: enter var(--tcg-motion-panel, 200ms) ease-out;
 }
 .elevated[data-resolution-side="left"] {
   left: var(--resolution-card-left-rail, var(--resolution-card-left, 17%));
@@ -18,6 +19,7 @@
   left: var(--resolution-card-right-rail, var(--resolution-card-left, 83%));
 }
 .elevated .entity {
+  min-width: 0;
   width: 100%;
   aspect-ratio: 5 / 7;
   pointer-events: none;
@@ -29,7 +31,7 @@
   height: 100%;
 }
 .exiting {
-  animation: exit 220ms ease-in forwards;
+  animation: exit var(--tcg-motion-panel, 220ms) ease-in forwards;
 }
 .elevated[data-active="false"] {
   opacity: 0;
@@ -50,11 +52,11 @@
 @keyframes exit {
   from {
     opacity: 1;
-    translate: 0 -18px;
+    scale: 1;
   }
   to {
     opacity: 0;
-    translate: 0 -30px;
+    scale: 0.98;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -62,4 +64,159 @@
   .exiting {
     animation: none;
   }
+}
+
+.card {
+  position: relative;
+}
+.artwork {
+  width: 100%;
+  height: 100%;
+}
+.inspect {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  padding: 0;
+  border-radius: 8px;
+  background: transparent;
+  cursor: zoom-in;
+  pointer-events: auto;
+}
+.inspect:focus-visible {
+  outline: 3px solid #94e9f2;
+  outline-offset: 4px;
+}
+
+.artwork > * {
+  width: 100%;
+  height: 100%;
+}
+
+/* A breathing halo suggests suspension without moving the card or aiming anchor. */
+.elevated .card::before {
+  content: "";
+  position: absolute;
+  inset: 8%;
+  border-radius: 20%;
+  box-shadow: 0 0 34px 16px rgb(255 221 149 / 22%);
+  opacity: 0.45;
+  pointer-events: none;
+  animation: suspended-glow 6s ease-in-out var(--tcg-motion-repeat, infinite);
+}
+.elevated[data-resolution-moving="true"] .card::before {
+  animation-play-state: paused;
+}
+@keyframes suspended-glow {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.8;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .elevated .card::before {
+    animation: none;
+  }
+}
+
+.elevated.stacked[data-stack-depth] {
+  left: calc(var(--resolution-card-right-rail) - var(--stack-depth) * var(--stack-step-x));
+  top: calc(var(--resolution-card-top) - var(--stack-depth) * var(--stack-step-y));
+  z-index: calc(10 - var(--stack-depth));
+  transition:
+    left var(--tcg-motion-panel, 210ms) cubic-bezier(0.2, 0.75, 0.25, 1),
+    top var(--tcg-motion-panel, 210ms) cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+
+.stacked[data-stack-preview="true"] {
+  z-index: 12;
+}
+
+.stackName {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.stackOwner {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--stack-accent);
+  font:
+    600 clamp(8px, 0.7vw, 10px) / 1 system-ui,
+    sans-serif;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.stackOwner::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  background: currentColor;
+  rotate: 45deg;
+  box-shadow: 0 0 6px currentColor;
+}
+
+.inspectStrip {
+  composes: inspect;
+}
+
+.stacked .entity > .inspectStrip {
+  inset: auto 0 calc(100% - 3px);
+  height: var(--stack-title-height);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .elevated.stacked[data-stack-depth] {
+    transition: none;
+  }
+}
+
+.stackLink {
+  position: absolute;
+  left: -6px;
+  top: 50%;
+  width: 1px;
+  height: 1px;
+}
+
+/* Ownership is a small clip on the printed frame, not another card header. */
+.stacked .entity > .stackTitle {
+  position: absolute;
+  inset: -9px 7px auto auto;
+  width: auto;
+  height: 21px;
+  display: flex;
+  padding: 3px 8px;
+  border: 1px solid #b58e53;
+  border-radius: 5px;
+  background: linear-gradient(#fff1cd, #dfc58e);
+  box-shadow:
+    0 2px 3px #0006,
+    inset 0 1px #fff8;
+  text-shadow: none;
+  box-sizing: border-box;
+  pointer-events: none;
+}
+.stackName {
+  display: none;
+}
+.stackOwner {
+  color: #332b20;
+}
+.stackOwner::before {
+  background: var(--stack-accent);
+  box-shadow: 0 0 0 1px #655339;
+}
+.stacked .entity > .inspectStrip {
+  inset: 0 0 auto;
+  height: var(--stack-step-y);
 }

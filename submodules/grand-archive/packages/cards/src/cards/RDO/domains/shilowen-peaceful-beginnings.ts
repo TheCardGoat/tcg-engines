@@ -73,8 +73,7 @@ export const shilowenPeacefulBeginnings: GrandArchiveCard<GrandArchiveAbilityDef
                   then: {
                     kind: "add-counter",
                     subject: {
-                      kind: "bound",
-                      binding: "target-1",
+                      kind: "event-subject",
                     },
                     counter: "bulwark",
                     amount: 1,

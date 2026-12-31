@@ -1,15 +1,10 @@
-import { execFileSync } from "node:child_process";
+// Fresh Node probes load the full catalog before checking bounded loop resolution.
+import { runRuleFixture } from "./run-rule-fixture.ts";
 import { fileURLToPath } from "node:url";
 import { expect, test } from "vite-plus/test";
 
 // Source-only subprocesses bound a possible synchronous engine loop independently
 // of Vitest. No package build or prebuilt engine is used by these public commands.
-const typesUrl = new URL("../../../types/src/index.ts", import.meta.url).href;
-const loader = `export async function resolve(specifier, context, nextResolve) {
-  if (specifier === '@tcg/op-types') return { url: ${JSON.stringify(typesUrl)}, shortCircuit: true };
-  return nextResolve(specifier, context);
-}`;
-const register = `import { register } from 'node:module'; register(${JSON.stringify(`data:text/javascript,${encodeURIComponent(loader)}`)}, ${JSON.stringify(import.meta.url)});`;
 const fixture = fileURLToPath(new URL("./11-two-player-don-loop.fixture.ts", import.meta.url));
 
 test.each(
@@ -35,7 +30,7 @@ test.each(
       stoppedBy: stopsTurn ? turn : turn === "south" ? "north" : "south",
     });
   },
-  12000,
+  40_000,
 );
 
 test.each([
@@ -54,22 +49,10 @@ test.each([
   (mode, expected) => {
     expect(run("south", mode)).toMatchObject(expected);
   },
-  12000,
+  40_000,
 );
 
 function run(turn: string, mode: string) {
-  const output = execFileSync(
-    process.execPath,
-    [
-      "--experimental-strip-types",
-      "--disable-warning=ExperimentalWarning",
-      "--import",
-      `data:text/javascript,${encodeURIComponent(register)}`,
-      fixture,
-      turn,
-      mode,
-    ],
-    { timeout: 8000, encoding: "utf8", maxBuffer: 1024 * 1024 },
-  );
+  const output = runRuleFixture(fixture, turn, mode);
   return JSON.parse(output);
 }

@@ -380,6 +380,7 @@ export function drainResolutionQueue(state: MatchState) {
           item.controller,
           item.targetSeat,
           item.remaining,
+          item.initial,
         );
         break;
     }

@@ -1,4 +1,4 @@
-import type { CardInstanceId, PlayerId } from "#core";
+import { asPlayerIdOptional, type CardInstanceId, type PlayerId } from "#core";
 import { createLorcanaLogProjection, type CardPlayedPayload } from "../../../types";
 import type { DealDamageEffect } from "@tcg/lorcana-types";
 import type { DynamicAmountEventSnapshot } from "../../../types/domain-events";
@@ -19,6 +19,7 @@ import { getKeywordsBeforeBanish } from "../../shared/banish-snapshot";
 import { runGameStateCheck } from "../../state/game-state-check";
 import {
   emitTriggeredLorcanaEvent,
+  recordEvent,
   snapshotTriggeredCandidatesForCard,
   snapshotBoardTriggerCandidates,
 } from "../../effects/triggered-abilities";
@@ -81,7 +82,7 @@ function applyDamage(
   resolvedInput: ResolvedDealDamageEffectInput,
   options: ApplyDamageOptions,
 ): boolean {
-  let changed = false;
+  let performed = false;
 
   for (const targetId of resolvedInput.targets) {
     const resolvedAmount = resolvedInput.amountByTarget?.[targetId];
@@ -130,7 +131,21 @@ function applyDamage(
           "rules",
         ),
       );
-      effectLogger.debug(`Target ${targetId} took no damage after reduction`);
+      // CR 1.9.5 and 8.8.2. A positive hit reduced to zero still
+      // satisfies "deals damage". Do not publish a damage counter change,
+      // mark the target damaged, or trigger "takes damage".
+      if (options.emitDealDamage) {
+        performed = true;
+        recordEvent(ctx, {
+          event: "deal-damage",
+          subjectCardId: targetId,
+          triggerSourceCardId: cardPlayed.cardId,
+          sourceCardType: cardPlayed.cardType,
+          playerId: asPlayerIdOptional(ctx.framework.zones.getCardOwner(targetId)),
+          eventSnapshot: { triggerAmount: 0, damageDealt: 0 },
+        });
+      }
+      effectLogger.debug("Target " + targetId + " took no damage after reduction");
       continue;
     }
 
@@ -141,14 +156,14 @@ function applyDamage(
       damage: nextDamage,
     });
     recordDamagedCharacterThisTurn(ctx, targetId);
-    changed = true;
+    performed = true;
 
     const triggeredEvents: Parameters<typeof emitTriggeredLorcanaEvent>[3] = [
       {
         event: "damage",
         subjectCardId: targetId,
         triggerSourceCardId: cardPlayed.cardId,
-        playerId: ctx.framework.zones.getCardOwner(targetId) as PlayerId | undefined,
+        playerId: asPlayerIdOptional(ctx.framework.zones.getCardOwner(targetId)),
         eventSnapshot: {
           triggerAmount: appliedDamage,
           damageDealt: options.emitDealDamage ? appliedDamage : undefined,
@@ -162,7 +177,7 @@ function applyDamage(
         subjectCardId: targetId,
         triggerSourceCardId: cardPlayed.cardId,
         sourceCardType: cardPlayed.cardType,
-        playerId: ctx.framework.zones.getCardOwner(targetId) as PlayerId | undefined,
+        playerId: asPlayerIdOptional(ctx.framework.zones.getCardOwner(targetId)),
         eventSnapshot: {
           triggerAmount: appliedDamage,
           damageDealt: appliedDamage,
@@ -201,7 +216,11 @@ function applyDamage(
       (cardType === "character" || cardType === "location")
     ) {
       const subjectAtLocationId = meta.atLocationId as CardInstanceId | undefined;
-      const ownerId = ctx.framework.zones.getCardOwner(targetId) as PlayerId | undefined;
+      const cardsUnderIdsBeforeBanish = Array.isArray(meta.cardsUnder)
+        ? meta.cardsUnder.filter((cardId): cardId is CardInstanceId => typeof cardId === "string")
+        : [];
+      const cardsUnderCountBeforeBanish = cardsUnderIdsBeforeBanish.length;
+      const ownerId = asPlayerIdOptional(ctx.framework.zones.getCardOwner(targetId));
       const keywordsBeforeBanish = getKeywordsBeforeBanish(ctx, targetId, cardPlayed.playerId);
 
       if (!ownerId) {
@@ -227,6 +246,7 @@ function applyDamage(
           sourceId: cardPlayed.cardId,
           snapshot: {
             damageDealt: appliedDamage,
+            cardsUnderCountBeforeBanish,
             keywordsBeforeBanish,
             subjectAtLocationId,
           },
@@ -239,6 +259,8 @@ function applyDamage(
           triggerSourceCardId: targetId,
           triggerCandidates,
           eventSnapshot: {
+            cardsUnderCountBeforeBanish,
+            cardsUnderIdsBeforeBanish,
             keywordsBeforeBanish,
             subjectAtLocationId,
             charactersAtSourceLocationBeforeBanish: charsAtLocation,
@@ -249,7 +271,7 @@ function applyDamage(
     }
   }
 
-  return changed;
+  return performed;
 }
 
 export function resolveDealDamageEffect(

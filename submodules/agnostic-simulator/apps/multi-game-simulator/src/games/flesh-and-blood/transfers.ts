@@ -1,14 +1,11 @@
-import type {
-  AnimationPlanV2,
-  AnimationRef,
-  AnimationStepV2,
-  AnimationZoneRef,
-  EntityTransferStepV2,
+import {
+  CARD_MOTION,
+  type AnimationPlanV2,
+  type AnimationRef,
+  type AnimationZoneRef,
+  type EntityTransferStepV2,
 } from "@tcg/protocol/animations";
 import type { FabPresentationCard, FabPresentationState } from "./state";
-
-export const FAB_TRANSFER_DURATION_MS = 440;
-const STAGGER_MS = 45;
 
 type TransferCard = FabPresentationCard;
 
@@ -23,8 +20,7 @@ export function fabBoardTransfers(
   locationHints: AnimationPlanV2 | null = null,
 ): AnimationPlanV2 | null {
   const steps: EntityTransferStepV2[] = [];
-  const semanticSteps: AnimationStepV2[] =
-    locationHints?.steps.filter((step) => step.type === "phaseChange").slice(-1) ?? [];
+  const announcement = locationHints?.steps.findLast((step) => step.type === "phaseChange");
   const departures: FabPresentationCard[] = [];
   const arrivals: FabPresentationCard[] = [];
   const physical = (card: FabPresentationCard) =>
@@ -48,14 +44,14 @@ export function fabBoardTransfers(
       to: endpoint(destination, source.id !== destination.id),
       sourceFace: face(source, viewerId),
       destinationFace: face(destination, viewerId),
-      durationMs: FAB_TRANSFER_DURATION_MS,
+      durationMs: CARD_MOTION.transfer,
       // Resolution and chain cleanup are a single visual exchange. The
       // resolving layer and every affected chain card leave together, while
       // unrelated multi-card moves retain a small readability stagger.
       startAtMs:
         source.zone === "stack" || source.zone === "combat-chain"
           ? 0
-          : Math.min(steps.length * STAGGER_MS, 180),
+          : Math.min(steps.length * CARD_MOTION.stagger, CARD_MOTION.staggerCap),
       audioCue: destination.zone === "hand" && source.zone === "deck" ? "card.draw" : "card.move",
     });
   };
@@ -128,13 +124,18 @@ export function fabBoardTransfers(
     removed.forEach((card, index) => add(card, added[index]!));
   }
 
-  return steps.length || semanticSteps.length
-    ? {
-        id: `${transitionId}:transfers`,
-        version: 2,
-        steps: [...steps, ...semanticSteps],
-      }
-    : null;
+  if (!steps.length && !announcement) return null;
+  // Hidden-zone hints can collapse a whole draw into one record. Schedule
+  // its announcement after the last visible flight, including the stagger.
+  const end = steps.reduce(
+    (latest, step) => Math.max(latest, (step.startAtMs ?? 0) + CARD_MOTION.transfer),
+    0,
+  );
+  return {
+    id: `${transitionId}:transfers`,
+    version: 2,
+    steps: announcement ? [...steps, { ...announcement, startAtMs: end }] : steps,
+  };
 }
 
 function anonymous(card: TransferCard): boolean {

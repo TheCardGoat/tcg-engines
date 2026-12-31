@@ -1,3 +1,4 @@
+import { unmetGrandArchiveAttackRequirements } from "./required-attacks.ts";
 import { isGrandArchiveTargetCandidate } from "../activation/activation.ts";
 import {
   grandArchiveAbilityIsFunctional,
@@ -9,7 +10,10 @@ import {
   grandArchiveObjectCurrentCharacteristics,
 } from "../../rules/state/continuous.ts";
 import type { GrandArchiveCommand } from "../../commands/commands.ts";
-import { payGrandArchiveContextualCosts } from "../activation/costs.ts";
+import {
+  type GrandArchiveContextualCost,
+  payGrandArchiveContextualCosts,
+} from "../activation/costs.ts";
 import type { GrandArchiveProposedEvent } from "../../kernel/events.ts";
 import {
   evaluateGrandArchiveAmount,
@@ -143,7 +147,7 @@ function attackHasUnblockable(
     const types = grandArchiveObjectCurrentCharacteristics(program, state, object).types;
     return (
       types.some((type) => type === "ALLY" || type === "CHAMPION" || type === "ATTACK") &&
-      objectHasKeyword(program, state, object, "unblockable")
+      objectHasKeyword(program, state, object, "unblockable", participants[0]?.id)
     );
   });
 }
@@ -177,9 +181,11 @@ function legalSingleAttackTarget(
       object.zone === "field" &&
       object.controllerId === target.controllerId &&
       !object.states.has("rested") &&
-      isUnit(program, state, object) &&
+      isAttackable(program, state, object) &&
       objectHasKeyword(program, state, object, "taunt") &&
-      (!objectHasKeyword(program, state, object, "stealth") || trueSight),
+      (!isUnit(program, state, object) ||
+        !objectHasKeyword(program, state, object, "stealth") ||
+        trueSight),
   );
   return (
     attackableTaunts.length === 0 ||
@@ -434,7 +440,11 @@ function attackerCanDeclareAttack(
     return power > 0 || (power === 0 && weapons.length > 0 && combinedAttackPower > 0);
   }
   if (types.includes("CHAMPION")) {
-    return options.effectGranted || (power ?? 0) > 0 || weapons.length > 0;
+    // Attack 1.c: a champion can attack on its own positive power or
+    // use a weapon when the resulting attack would be positive.
+    return (
+      options.effectGranted || (power ?? 0) > 0 || (weapons.length > 0 && combinedAttackPower > 0)
+    );
   }
   return false;
 }
@@ -786,19 +796,23 @@ export function grandArchiveResolvedAttackCandidates(
   };
 }
 
-export function proposeGrandArchiveAttackDeclaration(
+interface AttackDeclarationOptions {
+  readonly resolvedAttack?: true;
+  readonly delegationResolved?: true;
+  /** Explicit card text is resolving an attack declaration from the Effects Stack. */
+  readonly effectGranted?: true;
+  readonly effectStackItemId?: import("../../game/identity.ts").GrandArchiveStackItemId;
+}
+
+type AttackParticipants = Pick<DeclareAttackCommand, "attackerId" | "weaponIds" | "attackCardId">;
+
+function prepareAttackParticipants(
   program: GrandArchiveMatchProgram,
   state: GrandArchiveMatchState,
   playerId: GrandArchivePlayerId,
-  command: DeclareAttackCommand,
-  options: {
-    readonly resolvedAttack?: true;
-    readonly delegationResolved?: true;
-    /** Explicit card text is resolving an attack declaration from the Effects Stack. */
-    readonly effectGranted?: true;
-    readonly effectStackItemId?: import("../../game/identity.ts").GrandArchiveStackItemId;
-  } = {},
-): readonly GrandArchiveProposedEvent[] {
+  command: AttackParticipants,
+  options: AttackDeclarationOptions,
+) {
   const effectGranted = options.effectGranted === true;
   if (
     (!options.resolvedAttack && !effectGranted && state.opportunity?.holderId !== playerId) ||
@@ -839,6 +853,11 @@ export function proposeGrandArchiveAttackDeclaration(
   const weaponIds = command.weaponIds ?? [];
   if (new Set(weaponIds).size !== weaponIds.length) {
     throw new Error("A weapon cannot be selected more than once");
+  }
+  // Card Types – Attack 4. The weapon is optional and separate from any
+  // ammunition loaded into it. Command attacks have their own restriction.
+  if (intent && weaponIds.length > 1) {
+    throw new Error("An Attack card can be used with at most one weapon");
   }
   if (commandKeywords.length > 0 && weaponIds.length > 0) {
     throw new Error("A Command attack cannot wield a champion weapon");
@@ -952,7 +971,131 @@ export function proposeGrandArchiveAttackDeclaration(
     options.delegationResolved || hasCleave
       ? undefined
       : attackTargetDelegation(program, state, attacker);
+  const delegatePlayerCandidates = delegation
+    ? resolveGrandArchivePlayers(delegation.effect.delegate.players, delegation.evaluation)
+    : undefined;
   if (delegation) {
+    const chooserIds = resolveGrandArchivePlayers(
+      delegation.effect.delegate.chooser,
+      delegation.evaluation,
+    );
+    if (chooserIds.length !== 1 || chooserIds[0] !== playerId)
+      throw new GrandArchiveUnsupportedRuleError(
+        "attack delegation requires the attack controller to choose an opponent",
+      );
+  }
+  return {
+    attacker,
+    weapons,
+    weaponIds,
+    weaponParticipations,
+    loadedCards,
+    intent,
+    intents,
+    participants,
+    attackRuleEvaluation,
+    actionRules,
+    ignoresTauntAgainst,
+    delegation,
+    hasCleave,
+    additionalTargetLimit,
+    ...(delegatePlayerCandidates ? { delegatePlayerCandidates } : {}),
+  };
+}
+
+/** Validate participants before assigning defenders. The preview and command
+ * enumerator must include the same loaded, hosted and granted abilities as play. */
+export function grandArchiveAttackDeclarationChoices(
+  program: GrandArchiveMatchProgram,
+  state: GrandArchiveMatchState,
+  playerId: GrandArchivePlayerId,
+  command: AttackParticipants,
+  options: Pick<AttackDeclarationOptions, "resolvedAttack" | "effectGranted"> & {
+    readonly targetCandidates?: readonly GrandArchiveObjectId[];
+  } = {},
+) {
+  const { attacker, participants, hasCleave, additionalTargetLimit, delegatePlayerCandidates } =
+    prepareAttackParticipants(program, state, playerId, command, options);
+  // Taunt is about selection order. A set of defenders is not necessarily
+  // legal in object-creation order. Keep the existing order within each group.
+  const first: GrandArchiveObjectId[] = [];
+  const others: GrandArchiveObjectId[] = [];
+  for (const id of options.targetCandidates ?? []) {
+    const target = state.objects[id];
+    if (!target || !legalSingleAttackTarget(program, state, attacker, target, participants, false))
+      continue;
+    if (!target.states.has("rested") && objectHasKeyword(program, state, target, "taunt"))
+      first.push(id);
+    else others.push(id);
+  }
+  return {
+    hasCleave,
+    additionalTargetLimit,
+    ...(delegatePlayerCandidates ? { delegatePlayerCandidates } : {}),
+    ...(options.targetCandidates ? { orderedTargets: [...first, ...others] } : {}),
+  };
+}
+
+export function proposeGrandArchiveAttackDeclaration(
+  program: GrandArchiveMatchProgram,
+  state: GrandArchiveMatchState,
+  playerId: GrandArchivePlayerId,
+  command: DeclareAttackCommand,
+  options: AttackDeclarationOptions = {},
+): readonly GrandArchiveProposedEvent[] {
+  const plan = planGrandArchiveAttackDeclaration(program, state, playerId, command, options);
+  if (plan.kind === "delegated") return plan.events;
+  return plan.complete();
+}
+
+type GrandArchiveAttackPlan =
+  | { readonly kind: "delegated"; readonly events: readonly GrandArchiveProposedEvent[] }
+  | {
+      readonly kind: "attack";
+      readonly costs: readonly GrandArchiveContextualCost[];
+      readonly complete: () => readonly GrandArchiveProposedEvent[];
+    };
+
+/** The declaration remains unpaid until all targets have been selected.
+ * Inspecting the price must not consume resources or advance random state. */
+export function planGrandArchiveAttackDeclaration(
+  program: GrandArchiveMatchProgram,
+  state: GrandArchiveMatchState,
+  playerId: GrandArchivePlayerId,
+  command: DeclareAttackCommand,
+  options: AttackDeclarationOptions = {},
+): GrandArchiveAttackPlan {
+  const effectGranted = options.effectGranted === true;
+  const {
+    attacker,
+    weapons,
+    weaponIds,
+    weaponParticipations,
+    loadedCards,
+    intent,
+    intents,
+    participants,
+    attackRuleEvaluation,
+    actionRules,
+    ignoresTauntAgainst,
+    delegation,
+    hasCleave,
+    additionalTargetLimit,
+    delegatePlayerCandidates,
+  } = prepareAttackParticipants(program, state, playerId, command, options);
+  if (!delegation && command.delegatePlayerId !== undefined) {
+    throw new Error("This attack does not delegate defender selection");
+  }
+  if (delegation) {
+    if (
+      command.reservePayment !== undefined ||
+      command.costSelections !== undefined ||
+      command.costPaymentOrders !== undefined ||
+      command.costOptionIndex !== undefined ||
+      command.payOptionalCost !== undefined
+    ) {
+      throw new Error("Choose attack payment after the opponent selects a defender");
+    }
     if (new Set(command.targetIds).size !== command.targetIds.length) {
       throw new Error("An object cannot be selected as an attack target more than once");
     }
@@ -960,19 +1103,7 @@ export function proposeGrandArchiveAttackDeclaration(
     if (command.targetIds.length > additionalTargetLimit) {
       throw new Error("Multistrike declares too many additional targets");
     }
-    const chooserIds = resolveGrandArchivePlayers(
-      delegation.effect.delegate.chooser,
-      delegation.evaluation,
-    );
-    if (chooserIds.length !== 1 || chooserIds[0] !== playerId) {
-      throw new GrandArchiveUnsupportedRuleError(
-        "attack delegation requires the attack controller to choose an opponent",
-      );
-    }
-    const eligibleOpponentIds = resolveGrandArchivePlayers(
-      delegation.effect.delegate.players,
-      delegation.evaluation,
-    );
+    const eligibleOpponentIds = delegatePlayerCandidates ?? [];
     const delegatedPlayerId = command.delegatePlayerId;
     if (!delegatedPlayerId || !eligibleOpponentIds.includes(delegatedPlayerId)) {
       throw new Error("Delegated attack requires an eligible opposing player");
@@ -994,53 +1125,62 @@ export function proposeGrandArchiveAttackDeclaration(
       candidates: delegation.effect.defenderCandidates,
     };
     const candidateIds = Object.values(state.objects)
-      .filter(
-        (candidate) =>
-          !command.targetIds.includes(candidate.id) &&
-          isGrandArchiveTargetCandidate(candidate.id, declaration, evaluation) &&
-          legalSingleAttackTarget(
+      .filter((candidate) => {
+        if (
+          command.targetIds.includes(candidate.id) ||
+          !isGrandArchiveTargetCandidate(candidate.id, declaration, evaluation)
+        )
+          return false;
+        // The delegate selects the first defender. Check that the *whole*
+        // declaration is legal in that order, including required defenders
+        // and any Multistrike targets. Payment is the attacker's next choice.
+        try {
+          planGrandArchiveAttackDeclaration(
             program,
             state,
-            attacker,
-            candidate,
-            participants,
-            !ignoresTauntAgainst([candidate.id]),
-            new Set(command.targetIds),
-          ),
-      )
+            playerId,
+            {
+              move: "declare-attack",
+              attackerId: attacker.id,
+              weaponIds,
+              ...(intent ? { attackCardId: intent.id } : {}),
+              targetIds: [candidate.id, ...command.targetIds],
+            },
+            { ...options, delegationResolved: true },
+          );
+          return true;
+        } catch (error) {
+          if (error instanceof Error && error.constructor === Error) return false;
+          throw error;
+        }
+      })
       .map((candidate) => candidate.id);
     if (candidateIds.length === 0) {
       throw new Error("The chosen opponent controls no valid target defender");
     }
-    return [
-      {
-        type: "decision-created",
-        decision: {
-          id: grandArchiveDecisionId(`decision-${state.nextDecisionOrdinal}`),
-          kind: "choose-delegated-defender",
-          playerId: delegatedPlayerId,
-          attackingPlayerId: playerId,
-          attackerId: attacker.id,
-          candidateIds,
-          additionalTargetIds: command.targetIds,
-          ...(command.attackCardId ? { attackCardId: command.attackCardId } : {}),
-          weaponIds,
-          ...(command.reservePayment ? { reservePayment: command.reservePayment } : {}),
-          ...(command.costSelections ? { costSelections: command.costSelections } : {}),
-          ...(command.costPaymentOrders ? { costPaymentOrders: command.costPaymentOrders } : {}),
-          ...(command.costOptionIndex !== undefined
-            ? { costOptionIndex: command.costOptionIndex }
-            : {}),
-          ...(command.payOptionalCost !== undefined
-            ? { payOptionalCost: command.payOptionalCost }
-            : {}),
-          resolvedAttack: options.resolvedAttack === true,
-          stateVersion: state.stateVersion,
+    return {
+      kind: "delegated",
+      events: [
+        {
+          type: "decision-created",
+          decision: {
+            id: grandArchiveDecisionId(`decision-${state.nextDecisionOrdinal}`),
+            kind: "choose-delegated-defender",
+            playerId: delegatedPlayerId,
+            attackingPlayerId: playerId,
+            attackerId: attacker.id,
+            candidateIds,
+            additionalTargetIds: command.targetIds,
+            ...(command.attackCardId ? { attackCardId: command.attackCardId } : {}),
+            weaponIds,
+            resolvedAttack: options.resolvedAttack === true,
+            stateVersion: state.stateVersion,
+          },
+          actorId: playerId,
+          cause: { kind: "command", move: "declare-attack" },
         },
-        actorId: playerId,
-        cause: { kind: "command", move: "declare-attack" },
-      },
-    ];
+      ],
+    };
   }
   if (new Set(command.targetIds).size !== command.targetIds.length) {
     throw new Error("An object cannot be selected as an attack target more than once");
@@ -1095,6 +1235,27 @@ export function proposeGrandArchiveAttackDeclaration(
     targets.push(target);
   }
   const againstIds = targets.map((target) => target.id);
+  // An attacker instructed to attack a particular defender must do so if
+  // possible. This is separate from checking attempts before leaving Main.
+  const requiredTargets = unmetGrandArchiveAttackRequirements(program, state, attacker.id, playerId)
+    .flat()
+    .filter((id) => {
+      const target = state.objects[id];
+      return (
+        target &&
+        legalSingleAttackTarget(
+          program,
+          state,
+          attacker,
+          target,
+          participants,
+          !ignoresTauntAgainst([id]),
+        ) &&
+        !actionRules("attack", [id]).some((rule) => rule.effect.mode === "forbid")
+      );
+    });
+  if (requiredTargets.length && !againstIds.some((id) => requiredTargets.includes(id)))
+    throw new Error("This attacker must attack a required defender if able");
   const finalAttackRules = actionRules("attack", againstIds);
   if (finalAttackRules.some((rule) => rule.effect.mode === "forbid")) {
     throw new Error("A rule forbids the selected object or player from declaring an attack");
@@ -1136,118 +1297,139 @@ export function proposeGrandArchiveAttackDeclaration(
     ),
   );
   if (!attackRuleEvaluation) throw new Error("Attack rule evaluation requires an attacker");
-  const attackPayment = payGrandArchiveContextualCosts(
-    [...attackCostRules, ...declareTargetCostRules, ...weaponCostRules].map((rule) => {
+  // Declaring an Attack 2.4–2.5. Weapon costs precede restrictions on
+  // attacking a defender. A card reserved for a tax is not yet in memory
+  // when paying a weapon's additional reveal cost.
+  const contextualCosts = [...weaponCostRules, ...attackCostRules, ...declareTargetCostRules].map(
+    (rule) => {
       if (!rule.effect.cost) {
         throw new GrandArchiveUnsupportedRuleError(
           `${rule.effect.action} cost rule without a structured cost`,
         );
       }
       return { cost: rule.effect.cost, evaluation: rule.evaluation, payerId: playerId };
-    }),
-    command,
+    },
   );
-  const combat: GrandArchiveCombatState = {
-    attackerId: attacker.id,
-    attackingPlayerId: playerId,
-    defendingPlayerIds: [...new Set(targets.map((target) => target.controllerId))],
-    targetIds: targets.map((target) => target.id),
-    ...(hasCleave ? { cleavePlayerId: command.cleavePlayerId } : {}),
-    retaliatorIds: [],
-    retaliationOrderConfirmed: false,
-    weaponIds,
-    intentIds: intents.map((candidate) => candidate.id),
-    step: "retaliation",
-  };
-  const declarationCause = options.effectStackItemId
-    ? ({ kind: "stack-item", stackItemId: options.effectStackItemId } as const)
-    : ({ kind: "command", move: "declare-attack" } as const);
-  const declarationEvents: readonly GrandArchiveProposedEvent[] = [
-    {
-      type: "attack-declaration-attempted",
+  return { kind: "attack", costs: contextualCosts, complete };
+
+  function complete(): readonly GrandArchiveProposedEvent[] {
+    const attackPayment = payGrandArchiveContextualCosts(contextualCosts, command);
+    const combat: GrandArchiveCombatState = {
       attackerId: attacker.id,
-      targetIds: againstIds,
-      declared: true,
-      actorId: playerId,
-      cause: declarationCause,
-    },
-    ...attackPayment.events,
-    ...weaponActionResultEvents(
-      weaponParticipations.flatMap((participation) => participation.useWeaponRules),
-    ),
-    ...loadedCards.map((loadedCard): GrandArchiveProposedEvent => ({
-      type: "object-moved",
-      objectId: loadedCard.id,
-      from: "loaded",
-      to: "intent",
-      hostId: attacker.id,
-      actorId: playerId,
-      cause: { kind: "rule", rule: "loaded-card-enters-attack-intent" },
-    })),
-    ...(options.resolvedAttack || effectGranted
-      ? []
-      : [
-          {
-            type: "object-state-changed" as const,
-            objectId: attacker.id,
-            state: "rested" as const,
-            value: true,
-            actorId: playerId,
-            cause: declarationCause,
-          },
-        ]),
-    ...weapons.map((weapon): GrandArchiveProposedEvent => ({
-      type: "object-state-changed",
-      objectId: weapon.id,
-      state: "wielded",
-      value: true,
-      actorId: playerId,
-      cause: declarationCause,
-    })),
-    {
-      type: "object-state-changed",
-      objectId: attacker.id,
-      state: "attacking",
-      value: true,
-      actorId: playerId,
-      cause: declarationCause,
-    },
-    ...targets.map((target): GrandArchiveProposedEvent => ({
-      type: "object-state-changed",
-      objectId: target.id,
-      state: "defending",
-      value: true,
-      actorId: playerId,
-      cause: declarationCause,
-    })),
-    {
-      type: "combat-started",
-      combat,
-      actorId: playerId,
-      cause: declarationCause,
-    },
-    ...(effectGranted || grandArchiveOpportunityIsSuppressed(state)
-      ? []
-      : [
-          {
-            type: "opportunity-opened" as const,
-            window: openGrandArchiveOpportunity(state, state.turn.playerId, "phase-begin"),
-            cause: { kind: "rule" as const, rule: "retaliation-step-opportunity" },
-          },
-        ]),
-  ];
-  if ((state.players[playerId]?.phaseSkips.combat ?? 0) > 0) {
-    return [
+      attackingPlayerId: playerId,
+      defendingPlayerIds: [...new Set(targets.map((target) => target.controllerId))],
+      targetIds: targets.map((target) => target.id),
+      ...(hasCleave ? { cleavePlayerId: command.cleavePlayerId } : {}),
+      retaliatorIds: [],
+      retaliationOrderConfirmed: false,
+      weaponIds,
+      intentIds: intents.map((candidate) => candidate.id),
+      step: "retaliation",
+    };
+    const declarationCause = options.effectStackItemId
+      ? ({ kind: "stack-item", stackItemId: options.effectStackItemId } as const)
+      : ({ kind: "command", move: "declare-attack" } as const);
+    const declarationEvents: readonly GrandArchiveProposedEvent[] = [
       {
-        type: "phase-skip-consumed",
-        playerId,
-        phase: "combat",
+        type: "attack-declaration-attempted",
+        attackerId: attacker.id,
+        targetIds: againstIds,
+        declared: true,
         actorId: playerId,
-        cause: { kind: "rule", rule: "consume-combat-phase-skip" },
+        cause: declarationCause,
       },
+      ...attackPayment.events,
+      ...weaponActionResultEvents(
+        weaponParticipations.flatMap((participation) => participation.useWeaponRules),
+      ),
+      ...loadedCards.map(
+        (loadedCard): GrandArchiveProposedEvent => ({
+          type: "object-moved",
+          objectId: loadedCard.id,
+          from: "loaded",
+          to: "intent",
+          hostId: attacker.id,
+          actorId: playerId,
+          cause: { kind: "rule", rule: "loaded-card-enters-attack-intent" },
+        }),
+      ),
+      ...(options.resolvedAttack || effectGranted
+        ? []
+        : [
+            {
+              type: "object-state-changed" as const,
+              objectId: attacker.id,
+              state: "rested" as const,
+              value: true,
+              actorId: playerId,
+              cause: declarationCause,
+            },
+          ]),
+      ...weapons.map(
+        (weapon): GrandArchiveProposedEvent => ({
+          type: "object-state-changed",
+          objectId: weapon.id,
+          state: "wielded",
+          value: true,
+          actorId: playerId,
+          cause: declarationCause,
+        }),
+      ),
+      {
+        type: "object-state-changed",
+        objectId: attacker.id,
+        state: "attacking",
+        value: true,
+        actorId: playerId,
+        cause: declarationCause,
+      },
+      ...targets.map(
+        (target): GrandArchiveProposedEvent => ({
+          type: "object-state-changed",
+          objectId: target.id,
+          state: "defending",
+          value: true,
+          actorId: playerId,
+          cause: declarationCause,
+        }),
+      ),
+      {
+        type: "combat-started",
+        combat,
+        ...(weapons.length
+          ? {
+              wieldedSubtypes: weapons.flatMap(
+                (weapon) =>
+                  grandArchiveObjectCurrentCharacteristics(program, state, weapon).subtypes,
+              ),
+            }
+          : {}),
+        actorId: playerId,
+        cause: declarationCause,
+      },
+      ...(effectGranted || grandArchiveOpportunityIsSuppressed(state)
+        ? []
+        : [
+            {
+              type: "opportunity-opened" as const,
+              window: openGrandArchiveOpportunity(state, state.turn.playerId, "phase-begin"),
+              cause: { kind: "rule" as const, rule: "retaliation-step-opportunity" },
+            },
+          ]),
     ];
+    if ((state.players[playerId]?.phaseSkips.combat ?? 0) > 0) {
+      return [
+        {
+          type: "phase-skip-consumed",
+          playerId,
+          phase: "combat",
+          actorId: playerId,
+          cause: { kind: "rule", rule: "consume-combat-phase-skip" },
+        },
+      ];
+    }
+    return declarationEvents;
   }
-  return declarationEvents;
 }
 
 export function grandArchiveRetaliationCandidates(
@@ -1379,7 +1561,9 @@ export function proposeGrandArchiveAttackRedirection(
     combat.targetIds.filter((objectId) => objectId !== previousDefenderId),
   );
   if (
-    !combat.defendingPlayerIds.includes(newDefender.controllerId) ||
+    // Intercept protects your champion. A general redirect can bring a new
+    // opponent into a multiplayer combat (for example, Beckon Attention).
+    (options.asIntercept && !combat.defendingPlayerIds.includes(newDefender.controllerId)) ||
     !legalSingleAttackTarget(
       program,
       state,
@@ -1593,14 +1777,16 @@ export function proposeGrandArchiveCombatDamage(
     ...damageEvents
       .filter((pending) => pending.amount > 0)
       .map((pending) => proposedDamageEvent(pending, pending.amount)),
-    ...spentWeaponIds.map((objectId): GrandArchiveProposedEvent => ({
-      type: "counter-changed",
-      objectId,
-      counter: "durability",
-      delta: -1,
-      actorId: combat.attackingPlayerId,
-      cause: { kind: "rule", rule: "wielded-weapon-durability" },
-    })),
+    ...spentWeaponIds.map(
+      (objectId): GrandArchiveProposedEvent => ({
+        type: "counter-changed",
+        objectId,
+        counter: "durability",
+        delta: -1,
+        actorId: combat.attackingPlayerId,
+        cause: { kind: "rule", rule: "wielded-weapon-durability" },
+      }),
+    ),
     {
       type: "combat-step-changed",
       step: "end",
@@ -1625,19 +1811,25 @@ function proposedDamageEvent(
   };
 }
 
-export function proposeGrandArchiveCombatCleanup(
+/** End-step turn-based actions occur before players can respond to damage/death triggers. */
+export function proposeGrandArchiveEndCombatStepCleanup(
   state: GrandArchiveMatchState,
-  options: { readonly suppressOpportunity?: true } = {},
 ): readonly GrandArchiveProposedEvent[] {
   const combat = state.combat;
   if (!combat || combat.step !== "end") throw new Error("Combat is not ready for cleanup");
+  if (combat.cleanupStarted) return [];
   const roleIds = new Set([
     combat.attackerId,
     ...combat.targetIds,
     ...combat.retaliatorIds,
     ...combat.weaponIds,
   ]);
-  const events: GrandArchiveProposedEvent[] = [];
+  const events: GrandArchiveProposedEvent[] = [
+    {
+      type: "combat-cleanup-started",
+      cause: { kind: "rule", rule: "end-of-combat-turn-based-cleanup" },
+    },
+  ];
   for (const objectId of roleIds) {
     const object = state.objects[objectId];
     if (!object) continue;
@@ -1676,6 +1868,36 @@ export function proposeGrandArchiveCombatCleanup(
       });
     }
   }
+  return events;
+}
+
+/** A phase change may end combat before its normal end step. */
+export function grandArchiveForcedCombatCleanupEvents(
+  state: GrandArchiveMatchState,
+  options: { readonly suppressOpportunity?: true } = {},
+): readonly GrandArchiveProposedEvent[] {
+  if (!state.combat) return [];
+  if (state.combat.step === "end") return proposeGrandArchiveCombatCleanup(state, options);
+  const cleanupState: GrandArchiveMatchState = {
+    ...state,
+    combat: { ...state.combat, step: "end" },
+  };
+  return [
+    {
+      type: "combat-step-changed",
+      step: "end",
+      cause: { kind: "rule", rule: "forced-combat-enters-end-step" },
+    },
+    ...proposeGrandArchiveCombatCleanup(cleanupState, options),
+  ];
+}
+
+/** Leave Combat after its end-step effects and response opportunities have finished. */
+export function proposeGrandArchiveCombatCleanup(
+  state: GrandArchiveMatchState,
+  options: { readonly suppressOpportunity?: true } = {},
+): readonly GrandArchiveProposedEvent[] {
+  const events: GrandArchiveProposedEvent[] = [...proposeGrandArchiveEndCombatStepCleanup(state)];
   events.push({
     type: "combat-ended",
     cause: { kind: "rule", rule: "combat-cleanup-complete" },

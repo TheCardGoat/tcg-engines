@@ -233,6 +233,7 @@ export function proposeEffectDispatch(
       return proposeNegate(ctx, effect);
     case "opt":
       return proposeOpt(ctx, effect);
+    case "cut":
     case "reorder-deck":
       return (
         proposeCardMovementEffect(ctx, effect) ??
@@ -304,6 +305,11 @@ export function proposeEffectDispatch(
       return {
         supported: false,
         reason: "reclash is valid only as a typed clash-outcome replacement continuation",
+      };
+    case "remove-from-game":
+      return {
+        supported: false,
+        reason: "remove-from-game is valid only as a self-replacement for a graveyard move",
       };
     case "swap-clash-reveals":
       return {

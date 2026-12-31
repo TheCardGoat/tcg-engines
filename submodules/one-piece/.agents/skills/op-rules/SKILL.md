@@ -20,6 +20,12 @@ Use the glossary first, then load only the indexed sections needed for the rule,
 
 When the two parsed copies disagree, verify against the PDF-derived source in `references/rule_comprehensive.pdf` before changing behavior.
 
+Card corrections can precede a card-list or rules revision. Check the
+[official notices](https://en.onepiece-cardgame.com/rules/) and the
+[import corrections](../../../tools/op-card-parser/README.md). In particular,
+[OP18-005](https://en.onepiece-cardgame.com/news/notice_op18.html) counts
+the controller's named cards on the field, including itself, on that player's turn.
+
 ## Output Modes
 
 ### Player or Rules Answer

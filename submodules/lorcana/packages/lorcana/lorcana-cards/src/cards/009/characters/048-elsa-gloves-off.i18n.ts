@@ -18,8 +18,8 @@ export const elsaGlovesOffI18n: Record<Languages, I18nProperties> = {
   },
   it: {
     name: "Elsa",
-    version: "Gloves Off",
-    text: "<Challenger> +3 (While challenging, this character gets +3 {S}.)",
+    version: "Senza Freni",
+    text: "<Sfidante> +3",
   },
   es: {
     name: "Elsa",

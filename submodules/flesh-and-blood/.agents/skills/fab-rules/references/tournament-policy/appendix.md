@@ -3,14 +3,14 @@ official_source:
   publisher: "Legend Story Studios"
   url: "https://rules.fabtcg.com/en/trp/appendix/"
   relation: "exact_document"
-  retrieved_at: "2026-09-26"
+  retrieved_at: "2026-12-20"
 ---
 
 # Appendix
 
 ## A.1 Organized Play Programs
 
-| Tier | Tournament Name | Rules EnforcementLevel |
+| Tier | Tournament Name | Rules Enforcement Level |
 | --- | --- | --- |
 | 4 | World Championship | Professional |
 | 4 | Pro Tour | Professional |
@@ -38,7 +38,7 @@ Single-day tournaments should use the following structure. The rounds are calcul
 
 **
 
-| Players | SwissRounds | Play-off |
+| Players | Swiss Rounds | Play-off |
 | --- | --- | --- |
 | Up to 8 | 3 | None |
 | 9 -- 16 | 5/4* | Top 4/8* |
@@ -56,7 +56,7 @@ Team-format single-day tournaments should use the following structure.
 
 **
 
-| Teams | SwissRounds |
+| Teams | Swiss Rounds |
 | --- | --- |
 | Up to 16 | 6 |
 | 17 -- 32 | 7 |
@@ -70,7 +70,7 @@ Multi-day premier tournaments should follow the following structures. The top $N
 
 **
 
-| Players | Day 1 SwissRounds | Day 2 Cut | Day 2 SwissRounds |
+| Players | Day 1 Swiss Rounds | Day 2 Cut | Day 2 Swiss Rounds |
 | --- | --- | --- | --- |
 | Up to 224 | 7 | Top 48 or X-2 | 4 |
 | 225 -- 440 | 7 | Top 64 or X-2 | 5 |
@@ -84,7 +84,7 @@ Multi-day premier tournaments should follow the following structures. The top $N
 **
 **
 
-| Players | Day 1 SwissRounds | Day 2 Cut | Day 2 SwissRounds |
+| Players | Day 1 Swiss Rounds | Day 2 Cut | Day 2 Swiss Rounds |
 | --- | --- | --- | --- |
 | Up to 224 | 8 | Top 48 or X-2 | 3 |
 | 225 -- 440 | 8 | Top 64 or X-2 | 6 |
@@ -179,7 +179,7 @@ The following card-pool registration requirements are stated for each REL and fo
 
 **
 
-| Rules EnforcementLevel | Format | Deck RegistrationRequired |
+| Rules Enforcement Level | Format | Deck Registration Required |
 | --- | --- | --- |
 | Professional | Constructed | Yes |
 | Professional | Limited | Yes |
@@ -243,7 +243,7 @@ The following table outlines the rules for booster-based formats (sealed deck an
 
 ****
 
-| Set Name | Sealed# of Packs | StartingDeck Size | LimitedCards | Extra Cards |
+| Set Name | Sealed # of Packs | Starting Deck Size | Limited Cards | Extra Cards |
 | --- | --- | --- | --- | --- |
 | Welcome to Rathe | 6 packs | 30+ cards | 15 cards |  |
 | Arcane Rising |  |  |  |  |

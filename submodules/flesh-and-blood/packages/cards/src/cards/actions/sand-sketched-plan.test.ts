@@ -35,6 +35,18 @@ describe("Sand Sketched Plan (WTR009) AAA", () => {
       optionalBoolean: false,
     });
 
+    const sequence = game.committedEvents().flatMap((e) => {
+      if (
+        e.name === "search" ||
+        e.name === "shuffle-zone" ||
+        e.name === "discard" ||
+        e.name === "reveal"
+      )
+        return [e.name];
+      if (e.name === "move-zone" && e.data.reason === "search") return [e.data.to];
+      return [];
+    });
+    expect(sequence).toEqual(["search", "hand", "discard", "shuffle-zone"]);
     expectFabCard(Rhinar, sandSketchedPlanBlue).toBeIn("graveyard");
     expectFabCard(Rhinar, brutalAssaultRed).toBeIn("graveyard");
   });

@@ -15,41 +15,41 @@ export const flotsamJetsamEntanglingEelsI18n: Record<Languages, I18nProperties> 
     ],
   },
   de: {
-    name: "Flotsam & Jetsam",
-    version: "Entangling Eels",
+    name: "Abschaum & Meerschaum",
+    version: "Verwickelte Muränen",
     text: [
       {
         title:
-          "<Shift: Discard 2 cards> (You may discard 2 cards to play this on top of one of your characters named Flotsam or Jetsam.)",
+          "<Gestaltwandel: Wirf 2 Karten ab> (Du kannst 2 Karten abwerfen, um diesen Charakter auf einen deiner Abschaum-Charaktere oder einen deiner Meerschaum-Charaktere auszuspielen.)",
       },
       {
-        title: "(This character counts as being named both Flotsam and Jetsam.)",
+        title: "(Der Name dieses Charakters gilt sowohl als Abschaum wie auch als Meerschaum)",
       },
     ],
   },
   fr: {
     name: "Flotsam & Jetsam",
-    version: "Entangling Eels",
+    version: "Anguilles piégeuses",
     text: [
       {
         title:
-          "<Shift: Discard 2 cards> (You may discard 2 cards to play this on top of one of your characters named Flotsam or Jetsam.)",
+          "<Alter: Défaussez 2 cartes> (Vous pouvez défausser 2 cartes pour jouer ce personnage sur l'un de vos personnages Flotsam ou Jetsam.)",
       },
       {
-        title: "(This character counts as being named both Flotsam and Jetsam.)",
+        title: "(Ce personnage est considéré comme portant à la fois les noms Flotsam et Jetsam.)",
       },
     ],
   },
   it: {
-    name: "Flotsam & Jetsam",
-    version: "Entangling Eels",
+    name: "Flotsam e Jetsam",
+    version: "Murene Aggroviglianti",
     text: [
       {
         title:
-          "<Shift: Discard 2 cards> (You may discard 2 cards to play this on top of one of your characters named Flotsam or Jetsam.)",
+          "<Trasformazione: Scarta 2 carte> (Puoi scartare 2 carte per giocare questa carta sopra a uno dei tuoi personaggi chiamato Flotsam o Jetsam.)",
       },
       {
-        title: "(This character counts as being named both Flotsam and Jetsam.)",
+        title: "(Questo personaggio conta come se si chiamasse sia Flotsam che Jetsam)",
       },
     ],
   },

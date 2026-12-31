@@ -1,6 +1,8 @@
 import type { CSSProperties, ImgHTMLAttributes, Ref } from "react";
 export { STANDARD_CARD_IMAGE_ASPECT_RATIO } from "@tcg/simulator-contract";
 
+import { cardArtworkRequest } from "../lib/card-artwork-request";
+
 import { cx } from "../class-names";
 
 export interface CardImageProps extends Omit<
@@ -30,13 +32,16 @@ export function CardImage({
   onImageError,
   onMouseEnter,
   onMouseLeave,
+  crossOrigin,
   ...rest
 }: CardImageProps) {
+  const request = cardArtworkRequest(src);
   return (
     <img
       {...rest}
       ref={imageRef}
-      src={src}
+      crossOrigin={crossOrigin ?? request.crossOrigin}
+      src={request.src}
       alt={alt}
       loading={loading}
       className={cx("sim-card-image block h-full w-full select-none object-contain", className)}

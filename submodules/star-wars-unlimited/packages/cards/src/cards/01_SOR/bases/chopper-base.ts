@@ -8,6 +8,7 @@ export const swuChopperBase = {
   id: "6093792814",
   rarity: "common",
   aspects: ["cunning"],
+  traits: ["atollon"],
   types: ["base"],
   setId: {
     set: "SOR",
@@ -34,14 +35,6 @@ export const swuChopperBase = {
       artId: "312",
       setCode: "SOR",
       collectorNumber: "30",
-      rarity: "common",
-      imageUrl: "https://cdn.starwarsunlimited.com/SWH_01_030_Chopper_Base_Base_6ae28db083.png",
-    },
-    {
-      id: "JTL_029",
-      artId: "312",
-      setCode: "JTL",
-      collectorNumber: "29",
       rarity: "common",
       imageUrl: "https://cdn.starwarsunlimited.com/SWH_01_030_Chopper_Base_Base_6ae28db083.png",
     },

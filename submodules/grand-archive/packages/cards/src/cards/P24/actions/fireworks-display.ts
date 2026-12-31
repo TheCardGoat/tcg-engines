@@ -73,7 +73,7 @@ export const fireworksDisplay: GrandArchiveCard<GrandArchiveAbilityDefinition, "
               {
                 kind: "replacement",
                 event: {
-                  name: "object-would-die",
+                  name: "object-died",
                   subject: {
                     kind: "event-object",
                     controller: {

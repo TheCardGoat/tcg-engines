@@ -4,6 +4,21 @@ This inventory tracks executable behavior tests by canonical gameplay card.
 Alternate art and reprint definitions share a canonical behavior test; catalog
 signature tests remain responsible for detecting variant drift.
 
+## December 2026 publisher update
+
+- Added 219 card numbers. New interaction proofs cover 202 ability cards, including
+  [P-160](../packages/engine/src/cards/P/characters/160.test.ts) from English Asia.
+  The other 17 use the vanilla invariant. The individual inventories below
+  remain the evidence for each number. A verified row does not certify every
+  clause on an older card.
+- Compare both [English](https://en.onepiece-cardgame.com/cardlist/) and
+  [regional promo](https://asia-en.onepiece-cardgame.com/cardlist/?search=true&series=556901)
+  sources. A change in the regional list exposed a missed Wisdom search before
+  a discard. The importer now tests that punctuation with both attribute and
+  type filters.
+- See [the refresh commands](../tools/op-card-parser/README.md) for the
+  tournament lists, dated block rules, catalog replay and proof checks.
+
 ## October 7, 2026 semantic audit checkpoint
 
 Completion remains unproven. The existing coverage and Grade A gates pass, but

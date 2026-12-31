@@ -39,6 +39,22 @@ export const swuTatooineSandBeast = {
       rarity: "common",
       imageUrl: "https://cdn.starwarsunlimited.com//08010225_EN_Tatooine_Sand_Beast_2903070dc7.png",
     },
+    {
+      id: "7137711604",
+      artId: "swu-db:7137711604",
+      setCode: "ASH",
+      collectorNumber: "727",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/727.png",
+    },
+    {
+      id: "9805687591",
+      artId: "swu-db:9805687591",
+      setCode: "ASH",
+      collectorNumber: "489",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/489.png",
+    },
   ],
   abilities: [
     {

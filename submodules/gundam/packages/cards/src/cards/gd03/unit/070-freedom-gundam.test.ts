@@ -81,4 +81,30 @@ describe("Freedom Gundam (GD03-070)", () => {
     expect(p1.getDamage(baseId)).toBe(4);
     expect(p1.getBoardView().pendingCombat).toBeUndefined();
   });
+
+  it("does not prevent Breach effect damage to Shields", () => {
+    const attacker = createMockUnit({
+      ap: 4,
+      hp: 5,
+      keywordEffects: [{ keyword: "Breach", value: 1 }],
+    });
+    const victim = createMockUnit({ hp: 1, ap: 1 });
+    const game = GundamTestEngine.create(
+      { play: [attacker] },
+      {
+        play: [
+          { card: gd03FreedomGundam070, exhausted: true },
+          { card: victim, exhausted: true },
+        ],
+        shieldArea: [createMockUnit(), createMockUnit()],
+      },
+    );
+    const p = game.asPlayer(PLAYER_ONE),
+      op = game.asPlayer(PLAYER_TWO);
+    expectSuccess(p.enterBattle(attacker, op.getCardsInZone("battleArea")[1]!));
+    expectSuccess(op.passBlock());
+    expectSuccess(op.passBattleAction());
+    expectSuccess(p.passBattleAction());
+    expect(op.shieldCount()).toBe(1);
+  });
 });

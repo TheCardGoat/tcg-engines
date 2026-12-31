@@ -11,6 +11,7 @@ export const swuPartisanHideout = {
   id: "1156889063",
   rarity: "common",
   aspects: ["cunning"],
+  traits: ["segra milo"],
   types: ["base"],
   setId: {
     set: "LAW",

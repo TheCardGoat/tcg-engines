@@ -154,7 +154,8 @@ export const shatterTheBrittle: GrandArchiveCard<GrandArchiveAbilityDefinition, 
                 then: {
                   kind: "draw",
                   player: {
-                    controllerOf: "destroyed-object",
+                    controllerOf: "target-1",
+                    inZone: "field",
                   },
                   amount: 1,
                   to: "memory",

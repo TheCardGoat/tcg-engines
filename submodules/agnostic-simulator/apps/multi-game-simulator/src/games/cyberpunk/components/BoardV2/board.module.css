@@ -1,4 +1,6 @@
 .root {
+  user-select: none;
+  -webkit-user-select: none;
   --v2-cyan: #45d9ee;
   --v2-red: #ff5365;
   --v2-yellow: #ffe24e;
@@ -13,8 +15,7 @@
 }
 /* The match-utilities cluster floats over the board's free top-right corner;
    the shell injects its buttons, this side only positions and reports. The
-   zoom wrapper carries the column layout so the Board can shrink the plates
-   on small tables without scaling the slot's edge offsets. */
+   stack keeps the plates at screen size while the table scales below it. */
 .utilitiesSlot {
   position: absolute;
   /* Above the rotate-guidance scrim (160): the V1 escape hatch and match
@@ -29,19 +30,14 @@
   align-items: flex-end;
   gap: 5px;
 }
-.connection {
-  display: none;
-  padding: 5px 10px;
-  border: 1px solid #50616a;
-  background: #10171cf0;
-  color: var(--v2-yellow);
-  font:
-    600 13px/1 "Cyberpunk Blender Pro",
-    sans-serif;
-  letter-spacing: 0.08em;
-}
-.connection:not(:empty) {
-  display: inline-block;
+/* Keep the minimized connection/timeout notice out of the utility cluster.
+   Its expanded view still covers the table and keeps its existing controls. */
+.root .table > button:global([data-mobile-field-overlay]) {
+  left: 50%;
+  right: auto;
+  top: 10px;
+  translate: -50% 0;
+  min-height: 44px;
 }
 /* Board surface trigger; lives in the Match drawer footer since the header
    strip went away. Fills the footer row next to "Return to V1". */
@@ -142,7 +138,7 @@
 .cardHit {
   position: absolute;
   transform-origin: center;
-  transition: transform 0.12s ease-out;
+  transition: transform var(--tcg-motion-control, 0.12s) ease-out;
 }
 .cardHit[data-zone-lane="field"][data-spent="true"]:not([data-mesh-ready="true"])
   > :global([data-testid="card"])
@@ -391,7 +387,7 @@
   pointer-events: none;
   inset: 0;
   z-index: 2;
-  animation: stateChange 0.65s ease-out;
+  animation: stateChange var(--tcg-motion-feedback, 0.65s) ease-out;
 }
 @keyframes stateChange {
   from {
@@ -791,8 +787,8 @@
    back so the click targets read at a glance. */
 .root .table .gigs :global([data-testid="gig-die"]) {
   transition:
-    transform 280ms ease,
-    opacity 280ms ease;
+    transform var(--tcg-motion-reposition, 280ms) ease,
+    opacity var(--tcg-motion-reposition, 280ms) ease;
 }
 .root .table .gigs :global([data-testid="gig-row"][data-selection-active="true"]) {
   z-index: 14;
@@ -822,7 +818,7 @@
   :global([data-testid="gig-row"][data-selection-active="true"])
   :global([data-testid="gig-die"][data-interactive="true"]) {
   color: #f5e642;
-  animation: v2-die-highlight 1.4s ease-in-out infinite;
+  animation: v2-die-highlight 1.4s ease-in-out var(--tcg-motion-repeat, infinite);
 }
 .root
   .table
@@ -1305,7 +1301,7 @@
   transform: none;
 }
 .cardHit {
-  transition: transform 0.15s ease-out;
+  transition: transform var(--tcg-motion-control, 0.15s) ease-out;
 }
 .localPages {
   right: 30%;
@@ -1813,7 +1809,7 @@
 /* The hand sleeves own passive borders; DOM outlines must not show through other cards.
    --rim-radius sits here so it inherits to the interaction rim drawn on the face target. */
 .root .cardHit[data-zone-lane="hand"] {
-  transition: transform 0.38s ease-out;
+  transition: transform var(--tcg-motion-reposition, 0.38s) ease-out;
   --rim-radius: 11px;
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1840,13 +1836,6 @@
   width: 1600px;
   height: 900px;
   container-type: inline-size;
-}
-/* Without the camera projection (WebGL unavailable) the authored layer would
-   stay pinned left while the flat hand/instrument layer self-centers; share
-   the same axis so field rows keep their vertical bands but sit on the
-   window midline. */
-.root .projected.projectedFallback {
-  left: max(0px, calc(50% - 800px));
 }
 .flatLegends {
   position: absolute;
@@ -1986,7 +1975,7 @@
   left: 8%;
   top: 17%;
   width: 84%;
-  height: 10%;
+  height: 12%;
 }
 .root
   .table
@@ -1995,9 +1984,9 @@
   > :global([data-testid="clock-combat-steps"]),
 .root .table .clock :global([data-testid="phase-clock"]) > :global([data-testid="clock-chips"]) {
   left: 8%;
-  top: 28%;
+  top: 31%;
   width: 84%;
-  height: 11%;
+  height: 14%;
 }
 .root .table .clock :global([data-testid="phase-clock"]) > div:last-child {
   left: 7%;
@@ -2047,7 +2036,7 @@
   order: -1;
 }
 .root .table .clock :global(.clock-readout) strong {
-  font-size: calc(1.7cqw * var(--hud-scale, 1));
+  font-size: calc(1.45cqw * var(--hud-scale, 1));
   letter-spacing: 0.025em;
   color: inherit;
   flex-shrink: 0;
@@ -2071,7 +2060,25 @@
 }
 .root .table .clock :global(.clock-readout[data-urgency="critical"]) {
   color: #f18c80;
-  animation: seat-clock-pulse 0.8s ease-in-out infinite;
+  animation: seat-clock-pulse 0.8s ease-in-out var(--tcg-motion-repeat, infinite);
+}
+
+.root .table .clock :global(.clock-readout[data-timeout-action="true"]) {
+  animation: none;
+  opacity: 1;
+  outline: 1px solid rgb(245 230 66 / 45%);
+  outline-offset: 2px;
+  border-radius: 2px;
+  background: rgb(245 230 66 / 5%);
+  transition:
+    background var(--tcg-motion-control, 0.15s),
+    outline-color var(--tcg-motion-control, 0.15s);
+}
+
+.root .table .clock :global(.clock-readout[data-timeout-action="true"]:hover),
+.root .table .clock :global(.clock-readout[data-timeout-action="true"]:focus-visible) {
+  outline-color: #f5e642;
+  background: rgb(245 230 66 / 12%);
 }
 
 @keyframes seat-clock-pulse {
@@ -2285,6 +2292,8 @@
   :global([data-interaction-appearance])
   > :global([data-sim-animation-face-target])::after {
   content: "";
+  /* Gear targets do not inherit V1's positioned ::after action rim. */
+  position: absolute;
   inset: -2px;
   border: 2px solid var(--interaction-rim, transparent);
   border-radius: var(--rim-radius, 4px);
@@ -2363,7 +2372,7 @@
     inset 0 0 22px rgb(245 230 66 / 20%),
     0 0 20px rgb(255 61 138 / 30%);
   text-shadow: 0 1px 3px #000;
-  animation: attack-rival-cue-pulse 1.3s ease-in-out infinite;
+  animation: attack-rival-cue-pulse 1.3s ease-in-out var(--tcg-motion-repeat, infinite);
 }
 .root
   .gigs
@@ -2540,7 +2549,6 @@
   overflow-y: hidden;
   scrollbar-width: thin;
   scrollbar-color: #8b9da877 transparent;
-  border-bottom: 1px solid #8b9da866;
 }
 /* The local strip reads right-to-left, so its rail mirrors too: the row's
    first child stays the card nearest the counters on both seats. */
@@ -2599,9 +2607,16 @@
 .root .flatOverlay .status .eddieMini[data-payment-source="true"]:focus-visible {
   filter: brightness(1.22);
 }
+.root .flatOverlay .status .saleCard[data-resource-state="spent"],
+.root .flatOverlay .status .eddieMini[data-resource-state="spent"],
 .root .flatOverlay .status .saleCard[data-payment-selected="true"],
 .root .flatOverlay .status .eddieMini[data-payment-selected="true"] {
   transform: rotate(90deg);
+  /* Reserve the landscape width, keeping adjacent card art clear. */
+  margin-inline: 0.5cqw;
+}
+.root .flatOverlay .status .saleCard[data-payment-selected="true"],
+.root .flatOverlay .status .eddieMini[data-payment-selected="true"] {
   border-color: #f5e642;
   box-shadow:
     0 0 10px rgb(245 230 66 / 75%),
@@ -2756,6 +2771,10 @@
 
 /* The flat HUD keeps idle reserve dice compact. During a choice each legal
    die gets its own larger control, separated from the adjacent controls. */
+.root .flatOverlay :is(.rivalFixer, .localFixer):has([data-picking="true"]) {
+  /* Lift the whole rail: its enlarged choices extend into the hand's area. */
+  z-index: 80;
+}
 .root
   .flatOverlay
   :is(.rivalFixer, .localFixer)
@@ -2789,7 +2808,7 @@
   border: 1px solid #f5e642;
   border-radius: 8px;
   box-shadow: inset 0 0 12px rgb(245 230 66 / 18%);
-  animation: v2-die-highlight 1.4s ease-in-out infinite;
+  animation: v2-die-highlight 1.4s ease-in-out var(--tcg-motion-repeat, infinite);
 }
 .root
   .flatOverlay

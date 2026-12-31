@@ -1,20 +1,20 @@
 # Gundam Catalog Fidelity and Behavioral Coverage Audit
 
-Generated: 2026-07-29T18:57:52.353Z
+Generated: 2026-12-20T20:35:38.164Z
 
 ## Printing parity
 
-- Official unique printings: 1777
-- Runtime unique printings: 1777
+- Official unique printings: 2219
+- Runtime unique printings: 2233
 - Missing official printings: 0
-- Extra runtime printings: 0
-- Canonical cards: 1055 (1120 authored definitions; 63 duplicate-owner groups).
+- Extra runtime printings: 14
+- Canonical cards: 1300 (1367 authored definitions; 65 duplicate-owner groups).
 
 ## Effect fidelity
 
 - Total fidelity exceptions: 0
-- Structure matches parser: 736
-- No behavior required: 319
+- Structure matches parser: 899
+- No behavior required: 401
 - Printed-text mismatches: 0
 - Parser-unparsed: 0
 - Parser fallbacks: 0
@@ -23,22 +23,22 @@ Generated: 2026-07-29T18:57:52.353Z
 ## Behavioral coverage
 
 - Behavioral review queue: 0
-- Behavioral proof present: 736
+- Behavioral proof present: 899
 - Partial behavioral coverage: 0
 - Behavioral test missing: 0
 - Missing test files: 0
-- Runtime fallback/unparsed cards: 22
+- Runtime fallback, empty action, or unparsed cards: 0
 - Meaningful runtime fallback/unparsed cards: 0
 - Untested meaningful runtime fallback cards: 0
-- No behavior required: 319
+- No behavior required: 401
 - Verified harness blockers: 4
 
 ## Verified harness blockers
 
-- EB01-040 Gundam Epyon: GundamTestEngine fixture creation currently seeds two players; this card requires two or more enemy players for its executable branch.
-- EB01-044 Justice Gundam (EX): GundamTestEngine fixture creation currently seeds two players; this card requires two or more enemy players for its executable branch.
-- EB01-055 Dom Gross Beil: GundamTestEngine fixture creation currently seeds two players; this card requires two or more enemy players for its executable branch.
-- EB01-058 Extreme Gundam: GundamTestEngine fixture creation currently seeds two players; this card requires two or more enemy players for its executable branch.
+- EB01-040 Gundam Epyon: The standard two-player test verifies that the condition stays inactive. Activation requires at least two opponents and is outside this format.
+- EB01-044 Justice Gundam (EX): The standard two-player test verifies that the condition stays inactive. Activation requires at least two opponents and is outside this format.
+- EB01-055 Dom Gross Beil: The standard two-player test verifies that the condition stays inactive. Activation requires at least two opponents and is outside this format.
+- EB01-058 Extreme Gundam: The standard two-player test verifies that the condition stays inactive. Activation requires at least two opponents and is outside this format.
 
 ## Fidelity mismatches
 
@@ -50,4 +50,4 @@ Generated: 2026-07-29T18:57:52.353Z
 | Card | Risk | Fidelity | Coverage | Source | Test |
 | ---- | ---: | -------- | -------- | ------ | ---- |
 
-The JSON companion contains full, untruncated printed, parsed, and runtime clauses for every canonical card. A fixture is only marked `behavioral_test_present` when it is in the strict harness inventory and still contains a public `GundamTestEngine` action; ordinary test-file presence is reported as partial coverage.
+The JSON report lists every canonical card. It includes the printed, parsed and runtime clauses for fidelity exceptions. Behavior requires a public action in each test plus a per-card review record or declaration. The keyword and setup checks run separately.

@@ -85,6 +85,7 @@ export const dongZhouFalseLiege: GrandArchiveCard<GrandArchiveAbilityDefinition,
                   },
                   then: {
                     kind: "select-modes",
+                    declared: "resolution",
                     choose: {
                       kind: "exactly",
                       amount: 2,

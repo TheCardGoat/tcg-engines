@@ -35,6 +35,7 @@ export interface MotionGalleryConfig {
   rulesUrl: string;
   rulesLabel: string;
   fixtures: readonly GalleryFixture[];
+  renderFace?: (card: GalleryCard) => ReactNode;
   cards: (fixture: GalleryFixture) => GalleryCard[];
   zones: { label: string; x: number; y: number }[];
   selected?: (fixture: GalleryFixture, step: number, id: string) => boolean;
@@ -199,11 +200,13 @@ export function MotionGallery({ config }: { config: MotionGalleryConfig }) {
               }}
               selected={config.selected?.(fixture, stepIndex, card.id)}
               interactive={config.selected?.(fixture, stepIndex, card.id)}
-              imageUrl={card.imageUrl}
+              imageUrl={config.renderFace ? undefined : card.imageUrl}
               aria-label={card.name}
               role="img"
               fallback={
-                !card.imageUrl ? (
+                config.renderFace ? (
+                  config.renderFace(card)
+                ) : !card.imageUrl ? (
                   <div className="sample-card">
                     <span>TYPE STUDY</span>
                     <b>{card.name.split(" · ")[0]}</b>

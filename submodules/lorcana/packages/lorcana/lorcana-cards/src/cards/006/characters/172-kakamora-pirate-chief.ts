@@ -35,7 +35,7 @@ export const kakamoraPirateChief: CharacterCard = {
   },
   text: [
     {
-      title: "COCONUT LEADER",
+      title: "HEAD COCONUT",
       description:
         "Whenever this character quests, you may draw a card. Then, choose and discard a card to deal 1 damage to chosen character or location. If a Pirate character card was discarded, deal 3 damage to that character or location instead.",
     },
@@ -44,8 +44,8 @@ export const kakamoraPirateChief: CharacterCard = {
   abilities: [
     {
       id: "2pj-1",
-      name: "COCONUT LEADER",
-      text: "COCONUT LEADER Whenever this character quests, you may draw a card. Then, choose and discard a card to deal 1 damage to chosen character or location. If a Pirate character card was discarded, deal 3 damage to that character or location instead.",
+      name: "HEAD COCONUT",
+      text: "HEAD COCONUT Whenever this character quests, you may draw a card. Then, choose and discard a card to deal 1 damage to chosen character or location. If a Pirate character card was discarded, deal 3 damage to that character or location instead.",
       trigger: {
         event: "quest",
         on: "SELF",

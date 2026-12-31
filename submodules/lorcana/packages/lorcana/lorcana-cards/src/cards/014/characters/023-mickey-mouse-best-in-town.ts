@@ -30,6 +30,7 @@ export const mickeyMouseBestInTown: CharacterCard = {
   inkable: true,
   externalIds: {
     lorcast: "crd_1ddaca55bb4f46acae8b17edfea186ac",
+    tcgPlayer: "722373",
   },
   text: [
     {

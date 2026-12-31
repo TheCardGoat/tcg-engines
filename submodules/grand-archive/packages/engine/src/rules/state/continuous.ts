@@ -1,6 +1,7 @@
 import { continuousEffectSourceContext } from "./continuous-source.ts";
 import type {
   GrandArchiveCardCharacteristic,
+  GrandArchiveCardFilter,
   GrandArchiveCharacteristicChange,
   GrandArchiveClass,
   GrandArchiveContinuousEffect,
@@ -28,11 +29,15 @@ import {
   grandArchiveObjectFace,
   grandArchiveObjectHasConcealedCharacteristics,
   grandArchiveObjectPrintedAbilities,
+  grandArchivePrintedStaticEffects,
 } from "../../game/card-runtime.ts";
 import {
   evaluateGrandArchiveAmount,
   evaluateGrandArchiveCondition,
+  grandArchiveObjectCounterCount,
+  resolveGrandArchiveChampions,
   resolveGrandArchivePlayers,
+  resolveGrandArchiveCollection,
   resolveGrandArchiveSubjectObjects,
   GrandArchiveUnsupportedRuleError,
   withGrandArchiveDerivedVariables,
@@ -107,7 +112,7 @@ function characteristicChangeSetsValue(change: CharacteristicChange): boolean {
   return (
     change.kind === "set-elements" ||
     change.kind === "set-types" ||
-    change.kind === "copy-characteristic"
+    (change.kind === "copy-characteristic" && change.mode !== "add")
   );
 }
 
@@ -140,11 +145,17 @@ function baseNumericProperty(
     case "durability":
       return face.stats[property];
     case "reserve-cost":
-    case "memory-cost": {
-      const costKind = property === "reserve-cost" ? "reserve" : "memory";
-      return face.cost.kind === costKind && typeof face.cost.amount === "number"
-        ? face.cost.amount
-        : undefined;
+    case "memory-cost":
+    case "aria-cost": {
+      const costKind =
+        property === "reserve-cost" ? "reserve" : property === "memory-cost" ? "memory" : "aria";
+      if (face.cost.kind !== costKind) return undefined;
+      if (typeof face.cost.amount === "number") return face.cost.amount;
+      // Cost 9. The declared value applies on the Effects Stack only.
+      // An object can acquire a different base value via a Layer A effect.
+      return object.zone === "effects-stack"
+        ? (object.activationVariables[face.cost.amount.symbol] ?? 0)
+        : 0;
     }
     default:
       return assertNever(property);
@@ -207,7 +218,12 @@ function observeNumericModifier(
   // provisional base value of zero before the setter itself is evaluated.
   const observedValue =
     change.kind === "numeric" && change.operation === "set" && value === undefined ? 0 : value;
-  const evaluation = withNumericOverride(modifier.evaluation, object, property, observedValue);
+  const evaluation = withNumericOverride(
+    { ...modifier.evaluation, candidateId: object.id },
+    object,
+    property,
+    observedValue,
+  );
   if (!numericModifierCurrentlyApplies(modifier, object, evaluation)) {
     return { applies: false, amount: 0 };
   }
@@ -264,7 +280,25 @@ function numericModifierDependsOn(
   return before.applies !== after.applies || (before.applies && before.amount !== after.amount);
 }
 
+const objectTimestampsByState = new WeakMap<object, WeakMap<GrandArchiveCardInstance, number>>();
+
 export function grandArchiveObjectTimestamp(
+  object: GrandArchiveCardInstance,
+  context: GrandArchiveEvaluationContext,
+): number {
+  let timestamps = objectTimestampsByState.get(context.state);
+  if (!timestamps) {
+    timestamps = new WeakMap();
+    objectTimestampsByState.set(context.state, timestamps);
+  }
+  const cached = timestamps.get(object);
+  if (cached !== undefined) return cached;
+  const timestamp = readGrandArchiveObjectTimestamp(object, context);
+  timestamps.set(object, timestamp);
+  return timestamp;
+}
+
+function readGrandArchiveObjectTimestamp(
   object: GrandArchiveCardInstance,
   context: GrandArchiveEvaluationContext,
 ) {
@@ -328,6 +362,47 @@ function continuousDurationStatus(
   });
 }
 
+function hasRequiredCounters(
+  object: GrandArchiveCardInstance,
+  filter: GrandArchiveCardFilter,
+): boolean {
+  if (filter.kind === "has-counter")
+    return grandArchiveObjectCounterCount(object, filter.counter) > 0;
+  return (
+    filter.kind !== "all" || filter.filters.every((child) => hasRequiredCounters(object, child))
+  );
+}
+
+/**
+ * Reject impossible recipients before computing X or a level restriction. Those
+ * computations can themselves ask for this object's power or granted abilities.
+ * Only test facts that cannot be changed by the current derivation. Historical,
+ * bound and linked collections can use an earlier or synthetic object instead.
+ */
+export function grandArchiveStaticEffectMayAffectObject(
+  effect: GrandArchiveContinuousEffect,
+  executionObject: GrandArchiveCardInstance,
+  object: GrandArchiveCardInstance,
+  state: GrandArchiveEvaluationContext["state"],
+): boolean {
+  const { subjects } = effect;
+  if (subjects.kind === "source" || subjects.kind === "ability-bearer") {
+    return object.id === executionObject.id;
+  }
+  if (subjects.kind !== "each") return true;
+  const { collection } = subjects;
+  if (collection.history || collection.binding || collection.relationship || collection.host)
+    return true;
+  const current = state.objects[object.id];
+  return Boolean(
+    current &&
+    (!collection.zones || collection.zones.includes(current.zone)) &&
+    (!collection.excludingSource || executionObject.id !== current.id) &&
+    (collection.player !== "controller" || executionObject.controllerId === current.controllerId) &&
+    (!collection.filter || hasRequiredCounters(current, collection.filter)),
+  );
+}
+
 export function grandArchiveContinuousEffectAffectsObject(
   effect: GrandArchiveContinuousEffect,
   affectedObjectIds: readonly string[],
@@ -340,6 +415,14 @@ export function grandArchiveContinuousEffectAffectsObject(
       affectedObjectIds.includes(object.id) &&
       affectedObjectIncarnations[object.id] === object.incarnation
     );
+  }
+  if (effect.subjects.kind === "each") {
+    return resolveGrandArchiveCollection(effect.subjects.collection, context, object.id).length > 0;
+  }
+  if (effect.subjects.kind === "champion") {
+    // A class boon is itself a characteristic modifier. Resolving all
+    // champions here recursively evaluates that boon on every other permanent.
+    return resolveGrandArchiveChampions(effect.subjects.player, context, object.id).length > 0;
   }
   return resolveGrandArchiveSubjectObjects(effect.subjects, context).some(
     (candidate) => candidate.id === object.id,
@@ -369,6 +452,7 @@ function continuousStaticAbilities(
         ...(context.derivingProperties ? { derivingProperties: context.derivingProperties } : {}),
       })
     : printedAbilities;
+  if (currentAbilities === printedAbilities) return printedAbilities;
   // Removing an ability in Layer D stops its later stat effects, but must not
   // erase type/base-characteristic changes already applied in earlier layers.
   const earlierLayerAbilities = printedAbilities.flatMap((ability) => {
@@ -393,19 +477,9 @@ const printedStaticSourcesByState = new WeakMap<
   WeakMap<object, readonly GrandArchiveCardInstance[]>
 >();
 
-function continuousStaticSources(
-  context: GrandArchiveEvaluationContext,
+export function grandArchiveContinuousStaticSources(
+  context: Pick<GrandArchiveEvaluationContext, "program" | "state">,
 ): readonly GrandArchiveCardInstance[] {
-  // Granted/copied abilities can make any source relevant, and their applicability
-  // depends on the current layer context. Retain the full derivation in that case.
-  if (
-    context.state.continuousEffects.some(
-      (instance) =>
-        isObjectContinuousEffect(instance.effect) &&
-        isStaticAbilityLayerChange(instance.effect.change),
-    )
-  )
-    return Object.values(context.state.objects);
   let programs = printedStaticSourcesByState.get(context.state);
   if (!programs) {
     programs = new WeakMap();
@@ -413,17 +487,90 @@ function continuousStaticSources(
   }
   const existing = programs.get(context.program);
   if (existing) return existing;
-  const sources = Object.values(context.state.objects).filter((source) => {
-    const face = grandArchiveObjectFace(context.program, source);
-    return grandArchiveObjectPrintedAbilities(context.program, source, context.state).some(
-      (ability) =>
-        ability.kind === "static" &&
-        ability.staticKind === "effects" &&
-        grandArchiveAbilityIsFunctional(face, ability, source),
-    );
-  });
+  const additionalSources = new Set<string>();
+  for (const instance of context.state.continuousEffects) {
+    if (
+      !isObjectContinuousEffect(instance.effect) ||
+      !isStaticAbilityLayerChange(instance.effect.change) ||
+      instance.effect.change.kind === "remove-abilities"
+    )
+      continue;
+    // Keep a context-independent superset. Applicability is still derived below;
+    // a locked grant or copy can only add abilities to its recorded recipients.
+    const change = instance.effect.change;
+    const canGrantFurtherStaticSources =
+      change.kind !== "grant-ability" ||
+      flattenGrandArchiveAbilities([change.ability]).some(
+        (ability) =>
+          ability.kind === "static" &&
+          ability.staticKind === "effects" &&
+          ability.effects.some(
+            (effect) =>
+              effect.kind === "continuous" &&
+              isStaticAbilityLayerChange(effect.change) &&
+              effect.change.kind !== "remove-abilities",
+          ),
+      );
+    if (instance.effect.affectedSet !== "locked" || canGrantFurtherStaticSources) {
+      const sources = Object.values(context.state.objects);
+      programs.set(context.program, sources);
+      return sources;
+    }
+    for (const id of instance.affectedObjectIds) additionalSources.add(id);
+  }
+  const printed = grandArchivePrintedStaticEffects(context.program, context.state);
+  const printedSources = new Set(printed.map(({ source }) => source));
+  const sources = additionalSources.size
+    ? Object.values(context.state.objects).filter(
+        (source) => additionalSources.has(source.id) || printedSources.has(source),
+      )
+    : [...printedSources];
+  // Printed static grants can create rule sources on otherwise blank objects.
+  // Keep a conservative superset without recursively deriving their applicability.
+  if (
+    sources.some((source) =>
+      grandArchiveObjectPrintedAbilities(context.program, source, context.state).some(
+        (ability) =>
+          ability.kind === "static" &&
+          ability.staticKind === "effects" &&
+          ability.effects.some(
+            (effect) =>
+              effect.kind === "continuous" &&
+              isStaticAbilityLayerChange(effect.change) &&
+              effect.change.kind !== "remove-abilities",
+          ),
+      ),
+    )
+  ) {
+    const allSources = Object.values(context.state.objects);
+    programs.set(context.program, allSources);
+    return allSources;
+  }
   programs.set(context.program, sources);
   return sources;
+}
+
+// Include an entering card or a self-activation candidate even when its
+// printed abilities do not function in its current zone. Preserve source order
+// for simultaneous effects, without scanning every object for a lone card.
+export function grandArchiveStaticSourcesWithCandidate(
+  context: Pick<GrandArchiveEvaluationContext, "program" | "state">,
+  candidate: GrandArchiveCardInstance | undefined,
+): readonly GrandArchiveCardInstance[] {
+  const sources = grandArchiveContinuousStaticSources(context);
+  if (!candidate || sources.includes(candidate)) return sources;
+  if (!sources.length) return [candidate];
+  const included = new Set([...sources, candidate]);
+  return Object.values(context.state.objects).filter((source) => included.has(source));
+}
+
+function continuousStaticSources(
+  context: GrandArchiveEvaluationContext,
+): readonly GrandArchiveCardInstance[] {
+  // A locked ability grant can only introduce static effects on its recorded
+  // recipients. The shared source index retains those plus printed sources;
+  // dynamic grants conservatively retain every object.
+  return grandArchiveContinuousStaticSources(context);
 }
 
 function collectNumericModifiers(
@@ -492,6 +639,8 @@ function collectNumericModifiers(
       if (ability.kind !== "static" || ability.staticKind !== "effects") continue;
       // Restrictions may derive other properties. Only evaluate them when this
       // ability can contribute to the property and scope currently being read.
+      const executionObject = grandArchiveAbilityExecutionObject(context.state, source, ability);
+      if (!executionObject) continue;
       if (
         !ability.effects.some(
           (effect) =>
@@ -499,13 +648,12 @@ function collectNumericModifiers(
             effect.change.kind === "numeric" &&
             effect.change.property === property &&
             (effect.subjects.kind === "current-attack" || effect.subjects.kind === "attacks-by") ===
-              (scope === "attack"),
+              (scope === "attack") &&
+            grandArchiveStaticEffectMayAffectObject(effect, executionObject, object, context.state),
         )
       )
         continue;
       if (!grandArchiveAbilityIsFunctional(face, ability, source)) continue;
-      const executionObject = grandArchiveAbilityExecutionObject(context.state, source, ability);
-      if (!executionObject) continue;
       const evaluation = withGrandArchiveDerivedVariables(ability.variables, {
         ...context,
         controllerId: executionObject.controllerId,
@@ -517,7 +665,16 @@ function collectNumericModifiers(
       const restrictionEvaluation =
         executionObject.id === source.id
           ? evaluation
-          : { ...evaluation, sourceId: source.id, abilityBearerId: source.id };
+          : {
+              ...evaluation,
+              // A link changes the affected object, not the controller whose
+              // printed Champion/Class/Level restrictions enable the effect.
+              ...(ability.executionSource === "linked-object"
+                ? { controllerId: source.controllerId }
+                : {}),
+              sourceId: source.id,
+              abilityBearerId: source.id,
+            };
       if (
         !staticRestrictionsAreSatisfied(ability, restrictionEvaluation) ||
         (ability.condition && !evaluateGrandArchiveCondition(ability.condition, evaluation))
@@ -605,6 +762,14 @@ function collectControlModifiers(
     const face = grandArchiveObjectFace(context.program, source);
     for (const ability of continuousStaticAbilities(source, context)) {
       if (ability.kind !== "static" || ability.staticKind !== "effects") continue;
+      // Computing a stat variable can itself derive types for every object.
+      // Only a control change can contribute to this layer.
+      if (
+        !ability.effects.some(
+          (effect) => effect.kind === "continuous" && effect.change.kind === "control",
+        )
+      )
+        continue;
       if (!grandArchiveAbilityIsFunctional(face, ability, source)) continue;
       const executionObject = grandArchiveAbilityExecutionObject(context.state, source, ability);
       if (!executionObject) continue;
@@ -644,6 +809,8 @@ function collectControlModifiers(
     }
   }
   for (const instance of context.state.continuousEffects) {
+    if (!isObjectContinuousEffect(instance.effect) || instance.effect.change.kind !== "control")
+      continue;
     const evaluation: GrandArchiveEvaluationContext = {
       ...context,
       controllerId: instance.controllerId,
@@ -653,8 +820,6 @@ function collectControlModifiers(
     };
     if (
       !grandArchiveContinuousEffectIsActive(instance, evaluation) ||
-      !isObjectContinuousEffect(instance.effect) ||
-      instance.effect.change.kind !== "control" ||
       (instance.effect.condition &&
         !evaluateGrandArchiveCondition(instance.effect.condition, evaluation)) ||
       !grandArchiveContinuousEffectAffectsObject(
@@ -704,6 +869,16 @@ function isCharacteristicChange(
   );
 }
 
+function copiesStaticAbilities(change: GrandArchiveCharacteristicChange): boolean {
+  // Copies restricted to activated or triggered abilities cannot introduce
+  // a static source. The activated-to-triggered transformation cannot either.
+  return (
+    change.kind === "copy-abilities-from-collection" ||
+    (change.kind === "copy-abilities" &&
+      (!change.abilityKinds || change.abilityKinds.includes("static")))
+  );
+}
+
 function isStaticAbilityLayerChange(change: GrandArchiveCharacteristicChange): boolean {
   if (change.kind === "grant-ability") {
     const abilities =
@@ -715,12 +890,7 @@ function isStaticAbilityLayerChange(change: GrandArchiveCharacteristicChange): b
       (ability) => ability.kind === "static" && ability.staticKind === "effects",
     );
   }
-  return (
-    change.kind === "remove-abilities" ||
-    change.kind === "copy-abilities" ||
-    change.kind === "copy-abilities-from-collection" ||
-    change.kind === "transform-abilities"
-  );
+  return change.kind === "remove-abilities" || copiesStaticAbilities(change);
 }
 
 function staticRestrictionsAreSatisfied(
@@ -737,6 +907,51 @@ function staticRestrictionsAreSatisfied(
   );
 }
 
+// A printed Layer D grant can produce later static modifiers without
+// creating a resolved effect instance. Cache only the potential recipients'
+// zones. Resolving copy/transform effects here would re-enter their own
+// characteristic filters while evaluating a numeric property.
+const staticGrantZones = new WeakMap<readonly GrandArchiveCardInstance[], ReadonlySet<string>>();
+function mayReceivePrintedStaticGrant(
+  object: GrandArchiveCardInstance,
+  context: GrandArchiveEvaluationContext,
+): boolean {
+  const sources = continuousStaticSources(context);
+  let zones = staticGrantZones.get(sources);
+  if (!zones) {
+    const found = new Set<string>();
+    for (const origin of sources) {
+      const face = grandArchiveObjectFace(context.program, origin);
+      for (const ability of grandArchiveObjectPrintedAbilities(
+        context.program,
+        origin,
+        context.state,
+      )) {
+        if (
+          ability.kind !== "static" ||
+          ability.staticKind !== "effects" ||
+          !grandArchiveAbilityIsFunctional(face, ability, origin)
+        )
+          continue;
+        for (const effect of ability.effects) {
+          if (
+            effect.kind !== "continuous" ||
+            effect.change.kind !== "grant-ability" ||
+            !isStaticAbilityLayerChange(effect.change)
+          )
+            continue;
+          const targetZones =
+            effect.subjects.kind === "each" ? effect.subjects.collection.zones : undefined;
+          for (const zone of targetZones ?? ["*"]) found.add(zone);
+        }
+      }
+    }
+    staticGrantZones.set(sources, found);
+    zones = found;
+  }
+  return zones.has("*") || zones.has(object.zone);
+}
+
 function objectHasAbilityLayerModifier(
   object: GrandArchiveCardInstance,
   context: GrandArchiveEvaluationContext,
@@ -750,7 +965,13 @@ function objectHasAbilityLayerModifier(
   ) {
     return false;
   }
+  if (mayReceivePrintedStaticGrant(object, context)) return true;
   return context.state.continuousEffects.some((instance) => {
+    if (
+      !isObjectContinuousEffect(instance.effect) ||
+      !isStaticAbilityLayerChange(instance.effect.change)
+    )
+      return false;
     const evaluation: GrandArchiveEvaluationContext = {
       ...context,
       controllerId: instance.controllerId,
@@ -760,8 +981,6 @@ function objectHasAbilityLayerModifier(
     };
     return (
       grandArchiveContinuousEffectIsActive(instance, evaluation) &&
-      isObjectContinuousEffect(instance.effect) &&
-      isStaticAbilityLayerChange(instance.effect.change) &&
       (!instance.effect.condition ||
         evaluateGrandArchiveCondition(instance.effect.condition, evaluation)) &&
       grandArchiveContinuousEffectAffectsObject(
@@ -775,12 +994,63 @@ function objectHasAbilityLayerModifier(
   });
 }
 
+function abilityMayModifyCharacteristics(
+  ability: import("@tcg/grand-archive-types").GrandArchiveExecutableAbility,
+): boolean {
+  if (ability.kind === "composite") return ability.abilities.some(abilityMayModifyCharacteristics);
+  return (
+    ability.kind === "static" &&
+    ability.staticKind === "effects" &&
+    ability.effects.some(
+      (effect) =>
+        effect.kind === "continuous" &&
+        (isCharacteristicChange(effect.change) ||
+          abilityChangeMayModifyCharacteristics(effect.change)),
+    )
+  );
+}
+
+function abilityChangeMayModifyCharacteristics(change: GrandArchiveCharacteristicChange): boolean {
+  if (change.kind === "grant-ability") return abilityMayModifyCharacteristics(change.ability);
+  return copiesStaticAbilities(change);
+}
+
+// The static source list is unique to an immutable state and match program.
+// Index candidates only. Their restrictions and dependencies remain contextual.
+const characteristicSourcesByStaticSources = new WeakMap<
+  readonly GrandArchiveCardInstance[],
+  readonly GrandArchiveCardInstance[]
+>();
+
+function characteristicSources(
+  context: GrandArchiveEvaluationContext,
+): readonly GrandArchiveCardInstance[] {
+  const sources = continuousStaticSources(context);
+  const cached = characteristicSourcesByStaticSources.get(sources);
+  if (cached) return cached;
+  const candidates = sources.filter((source) => {
+    const printed = grandArchiveObjectPrintedAbilities(context.program, source, context.state);
+    return (
+      printed.some(abilityMayModifyCharacteristics) ||
+      context.state.continuousEffects.some(
+        (instance) =>
+          isObjectContinuousEffect(instance.effect) &&
+          abilityChangeMayModifyCharacteristics(instance.effect.change) &&
+          (instance.effect.affectedSet !== "locked" ||
+            instance.affectedObjectIds.includes(source.id)),
+      )
+    );
+  });
+  characteristicSourcesByStaticSources.set(sources, candidates);
+  return candidates;
+}
+
 function collectCharacteristicModifiers(
   object: GrandArchiveCardInstance,
   context: GrandArchiveEvaluationContext,
 ): readonly CharacteristicModifier[] {
   const modifiers: CharacteristicModifier[] = [];
-  for (const source of continuousStaticSources(context)) {
+  for (const source of characteristicSources(context)) {
     const face = grandArchiveObjectFace(context.program, source);
     // Earlier characteristic layers still use printed static effects even if Layer D removes
     // their abilities. Granted/copied abilities are added so their static effects can apply on
@@ -812,7 +1082,16 @@ function collectCharacteristicModifiers(
       const restrictionEvaluation =
         executionObject.id === source.id
           ? evaluation
-          : { ...evaluation, sourceId: source.id, abilityBearerId: source.id };
+          : {
+              ...evaluation,
+              // A link changes the affected object, not the controller whose
+              // printed Champion/Class/Level restrictions enable the effect.
+              ...(ability.executionSource === "linked-object"
+                ? { controllerId: source.controllerId }
+                : {}),
+              sourceId: source.id,
+              abilityBearerId: source.id,
+            };
       if (
         !grandArchiveAbilityIsFunctional(face, ability, source) ||
         !staticRestrictionsAreSatisfied(ability, restrictionEvaluation) ||
@@ -954,7 +1233,13 @@ function applyTrackedCharacteristic(
         return applyCardCharacteristic(derived, "add", { kind: "subtype", value });
       case "type": {
         const type = GRAND_ARCHIVE_CARD_TYPES.find((candidate) => candidate === value);
-        if (!type || type === "UNIQUE" || type === "REGALIA" || type === "TOKEN") {
+        if (
+          !type ||
+          type === "UNIQUE" ||
+          type === "REGALIA" ||
+          type === "UNLOCKABLE" ||
+          type === "TOKEN"
+        ) {
           throw new GrandArchiveUnsupportedRuleError(`tracked type ${value}`);
         }
         return applyCardCharacteristic(derived, "add", { kind: "type", value: type });
@@ -1006,7 +1291,17 @@ function applyCharacteristicModifier(
     case "set-elements":
       return { ...current, elements: [...change.elements] };
     case "set-types":
-      return { ...current, supertypes: [], types: [...change.types] };
+      return {
+        ...current,
+        supertypes: [],
+        types: [...change.types],
+        ...(change.subtypes
+          ? {
+              subtypes: [...change.subtypes],
+              classes: GRAND_ARCHIVE_CLASSES.filter((name) => change.subtypes?.includes(name)),
+            }
+          : {}),
+      };
     case "copy-characteristic": {
       const sources = resolveGrandArchiveSubjectObjects(change.from, modifier.evaluation);
       if (sources.length !== 1) {
@@ -1018,13 +1313,19 @@ function applyCharacteristicModifier(
         ...modifier.evaluation,
         derivingProperties,
       });
+      const values = <T>(existing: readonly T[], copied: readonly T[]): readonly T[] =>
+        change.mode === "add" ? [...new Set([...existing, ...copied])] : [...copied];
       return change.characteristic === "class"
-        ? { ...current, classes: [...copied.classes] }
+        ? { ...current, classes: values(current.classes, copied.classes) }
         : change.characteristic === "element"
-          ? { ...current, elements: [...copied.elements] }
+          ? { ...current, elements: values(current.elements, copied.elements) }
           : change.characteristic === "subtype"
-            ? { ...current, subtypes: [...copied.subtypes] }
-            : { ...current, supertypes: [...copied.supertypes], types: [...copied.types] };
+            ? { ...current, subtypes: values(current.subtypes, copied.subtypes) }
+            : {
+                ...current,
+                supertypes: values(current.supertypes, copied.supertypes),
+                types: values(current.types, copied.types),
+              };
     }
     default:
       return assertNever(change);
@@ -1189,11 +1490,10 @@ function deriveGrandArchiveNumericPropertyBeforeSwap(
   object: GrandArchiveCardInstance,
   property: GrandArchiveNumericProperty,
   context: GrandArchiveEvaluationContext,
+  modifiers = collectNumericModifiers(object, property, context),
 ): number | undefined {
   let value = baseNumericProperty(object, property, context);
-  const pending = collectNumericModifiers(object, property, context).filter(
-    (modifier) => !numericModifierIsSwap(modifier),
-  );
+  const pending = modifiers.filter((modifier) => !numericModifierIsSwap(modifier));
   while (pending.length > 0) {
     const applicable = pending
       .map((modifier, index) => ({
@@ -1233,7 +1533,7 @@ function deriveGrandArchiveNumericPropertyBeforeSwap(
       value += activationModifier.amount;
     }
   }
-  if (property === "reserve-cost" || property === "memory-cost") {
+  if (property === "reserve-cost" || property === "memory-cost" || property === "aria-cost") {
     value = Math.max(0, value);
   }
   return value;
@@ -1247,12 +1547,16 @@ function deriveGrandArchivePowerAndLife(
   derivingProperties.add(`${object.id}:power`);
   derivingProperties.add(`${object.id}:life`);
   const evaluation = { ...context, derivingProperties };
-  let power = deriveGrandArchiveNumericPropertyBeforeSwap(object, "power", evaluation);
-  let life = deriveGrandArchiveNumericPropertyBeforeSwap(object, "life", evaluation);
-  const swaps = [
-    ...collectNumericModifiers(object, "power", evaluation),
-    ...collectNumericModifiers(object, "life", evaluation),
-  ]
+  const powerModifiers = collectNumericModifiers(object, "power", evaluation);
+  const lifeModifiers = collectNumericModifiers(object, "life", evaluation);
+  let power = deriveGrandArchiveNumericPropertyBeforeSwap(
+    object,
+    "power",
+    evaluation,
+    powerModifiers,
+  );
+  let life = deriveGrandArchiveNumericPropertyBeforeSwap(object, "life", evaluation, lifeModifiers);
+  const swaps = [...powerModifiers, ...lifeModifiers]
     .filter(numericModifierIsSwap)
     .filter(
       (modifier, index, modifiers) =>
@@ -1270,6 +1574,27 @@ function deriveGrandArchivePowerAndLife(
     [power, life] = [life, power];
   }
   return { power, life };
+}
+
+/** Read a cost before modifiers, including effects that set its base value. */
+export function grandArchiveBaseCost(
+  object: GrandArchiveCardInstance,
+  property: "reserve-cost" | "memory-cost" | "aria-cost",
+  context: GrandArchiveEvaluationContext,
+): number | undefined {
+  const key = `${object.id}:${property}`;
+  const printed = baseNumericProperty(object, property, context);
+  if (object.zone !== "field" || context.derivingProperties?.has(key)) return printed;
+  const evaluation = {
+    ...context,
+    derivingProperties: new Set(context.derivingProperties ?? []).add(key),
+  };
+  const setters = collectNumericModifiers(object, property, evaluation).filter(
+    (modifier) => modifier.applicationLayer === "A",
+  );
+  return setters.length === 0
+    ? printed
+    : deriveGrandArchiveNumericPropertyBeforeSwap(object, property, evaluation, setters);
 }
 
 export function deriveGrandArchiveNumericProperty(

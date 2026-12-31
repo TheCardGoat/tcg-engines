@@ -19,11 +19,9 @@ Before doing any substantive work, run `./.agents/skills/cyberpunk-tcg-rules` (o
 ## Step 1 — Load context
 
 1. Run the `cyberpunk-tcg-rules` skill and keep the full glossary in context.
-2. Read the relevant reference files for every mechanic the card uses:
-   - `references/turn-structure.md` — setup, phases, overtime
-   - `references/combat-and-gigs.md` — Gigs, Street Cred, attacking, blocking
-   - `references/cards-and-keywords.md` — card types, keywords, triggers
-3. Then read:
+2. Use the chapter map in the rules index to read the relevant parts of the numbered comprehensive rules. Use chapters 4 and 11 for Gear and keyword rules, 6 for Gigs, 7–9 for setup and combat, and 10 for effects. Check the [official preview](https://cyberpunktcg.com/blog/set-2-mechanics) for Chrome and Breach until they appear in the numbered rules. Keep unapproved preview records out of the playable pool.
+3. For a new release, run the scraper and check the whole artwork review list. In tools/parser, use `pnpm run prepare:cards --out <new-directory> <slug> ...` to stage supported legal definitions. Review the English sibling, registry and parsed effects. Preserve prior IDs, the free appearance and any existing translations. A new stage must never replace a hand-authored file.
+4. Then read:
    - `packages/cards/src/cards/{CARD_TYPE}/{SLUG}.ts` — abilities, keywords, costs, power (one canonical file per card slug)
    - `packages/cards/src/cards/{CARD_TYPE}/{SLUG}.i18n.ts` — display text (name/displayName/rulesText/flavorText); generated from the catalog — card literals must NOT carry display text (the layout audit rejects it)
    - `packages/engine/src/cards/{CARD_TYPE}/{SLUG}.test.ts` — scaffold to fill in
@@ -68,6 +66,11 @@ Places to check:
 - `packages/engine/src/ability-executor.ts` — generic event-trigger pipeline (handles `firstTimeEachTurn` limits, binding resolution, optional effects, conditional effects); hooked into `play-card.ts` after the `cardPlayed` event
 
 ### Known engine patterns and gaps
+
+- Under CR 11.12.2.2, only the Main Phase sale consumes the sale for the turn. Test both orders with an effect sale and preserve hidden identities from the deck.
+- Use the shared Gig selector for counts. A min Gig has value 1 (CR 6.3.1). For a conditional replacement draw, use mutually exclusive conditions and cover both sides of the threshold. Register new “instead” text in the replacement inventory.
+- Gear uses the default attachment under CR 4.10.1 even without reminder text. A textless promo can still grant power or pay a cost.
+- Pin Legends in turn-choice fixtures that assume no available Call. New catalog fillers can add a legal Call and change the observed choice.
 
 - **Event-typed triggers** (`cardPlayed`, `gigStolen`, etc.) are processed by `ability-executor.ts`. The `processEventTriggers(...)` call must exist in the relevant move handler — it is currently hooked into `play-card.ts`, `call-legend.ts`, `attack-unit.ts`, `attack-rival.ts`, and `resolve-attack.ts`. If a new event type needs triggering from a different move, add the call there.
 - **`flip` triggers require `legendFlipped` processing**: `call-legend.ts` calls `processEventTriggers` for both `legendFlipped` (fires `flip` triggers) and `legendCalled` (fires `call` triggers) events, in that order. If a legend has a `flip` trigger, the `legendFlipped` event processing is what activates it — not `legendCalled`.

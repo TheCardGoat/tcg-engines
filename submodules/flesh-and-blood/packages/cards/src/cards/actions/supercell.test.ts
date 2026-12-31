@@ -21,8 +21,7 @@ import { supercellBlue } from "./supercell.ts";
  * you may shuffle a Construct Nitro Mechanoid from your banished zone into
  * your deck.
  *
- * Catalog omits numeric `cost`; `{ type: "x" }` binds the play-time
- * `play({ xValue })` payment (usesPrintedXResourceCost).
+ * Printed X and each effect use the same declaration from `play({ xValue })`.
  */
 
 describe("Supercell (MST227) AAA", () => {

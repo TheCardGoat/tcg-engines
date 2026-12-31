@@ -29,9 +29,13 @@ export const tianaRestauranteur: CharacterCard = {
   willpower: 4,
   lore: 1,
   inkable: true,
+  externalIds: {
+    lorcast: "crd_599976d87511406587d951816b6f5b8a",
+    tcgPlayer: "722526",
+  },
   text: [
     {
-      title: "Handpicked",
+      title: "HANDPICKED",
       description:
         "When you play this character, you may draw a card, then choose and discard a card.",
     },

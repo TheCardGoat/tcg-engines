@@ -78,6 +78,7 @@ export const swuBobaFettAnyMethodsNecessary = {
         ],
       },
     ),
+    ability.deployOrPilot(6),
   ],
 } satisfies SwuLeaderCard;
 

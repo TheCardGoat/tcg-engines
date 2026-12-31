@@ -8,6 +8,7 @@ import { greedyStrategy } from "../../src/automation/strategies/greedy.ts";
 import {
   CyberpunkTestEngine,
   P1,
+  P2,
   createMockGear,
   createMockUnit,
 } from "../../src/testing/index.ts";
@@ -22,8 +23,15 @@ describe("Greedy bot gear sequencing", () => {
         ],
         eddies: 7,
       },
-      { gigArea: [4, 3, 3] },
+      {
+        gigArea: [
+          { dieType: "d4", faceValue: 4 },
+          { dieType: "d6", faceValue: 3 },
+          { dieType: "d8", faceValue: 3 },
+        ],
+      },
     );
+    expect(engine.getGigCount(P2)).toBe(3);
     const host = engine.getCard(welcomeToNightCityRetailYorinobuArasakaSteelDragon, "field", P1);
     const gear = engine.getCard(welcomeToNightCityRetailZetatechFaceplate, "hand", P1);
     expect(

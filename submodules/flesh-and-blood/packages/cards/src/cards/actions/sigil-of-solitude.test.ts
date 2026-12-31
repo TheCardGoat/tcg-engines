@@ -9,7 +9,11 @@ import { dash } from "../heroes/dash.ts";
 import { passingMirageBlue } from "./passing-mirage.ts";
 import { prism } from "../heroes/prism.ts";
 import { snatchRed } from "./snatch.ts";
-import { sigilOfSolitudeRed } from "./sigil-of-solitude.ts";
+import {
+  sigilOfSolitudeRed,
+  sigilOfSolitudeYellow,
+  sigilOfSolitudeBlue,
+} from "./sigil-of-solitude.ts";
 
 /**
  * Sigil of Solitude (MST143) — Illusionist Action Aura, cost 0, defense 2.
@@ -19,6 +23,24 @@ import { sigilOfSolitudeRed } from "./sigil-of-solitude.ts";
  */
 
 describe("Sigil of Solitude (MST143) AAA", () => {
+  it.each([
+    { card: sigilOfSolitudeRed, ward: 4 },
+    { card: sigilOfSolitudeYellow, ward: 3 },
+    { card: sigilOfSolitudeBlue, ward: 2 },
+  ])("$card.slug prevents exactly $ward damage from a 4 power attack", ({ card, ward }) => {
+    const game = FabTestEngine.start(
+      { hero: dash, hand: [snatchRed], actionPoints: 1, deck: 6 },
+      { hero: prism, arena: [card], life: 20, hand: [], deck: 6 },
+      FAB_MANUAL_HARNESS,
+    );
+    const Prism = game.as(prism);
+    game.as(dash).playAttack(snatchRed);
+    game.closeCombat({ optionals: "decline" });
+    game.untilIdle({ optionals: "decline" });
+    expectFabPlayer(Prism).toHaveLife(16 + ward);
+    expectFabCard(Prism, card).toBeIn("graveyard");
+  });
+
   it("happy: Ward 4 prevents a 4{p} Snatch and destroys this", () => {
     const game = FabTestEngine.start(
       { hero: prism, hand: [sigilOfSolitudeRed], actionPoints: 1, deck: 6 },

@@ -29,9 +29,13 @@ export const tadashiHamadaMakingWaves: CharacterCard = {
   willpower: 3,
   lore: 3,
   inkable: true,
+  externalIds: {
+    lorcast: "crd_3c2583bd0ee840a3b7c14f3f21458f51",
+    tcgPlayer: "722462",
+  },
   text: [
     {
-      title: "Urgent Delivery",
+      title: "URGENT DELIVERY",
       description:
         "When this character is banished, get 2 ink drops. (Each ink drop may be removed to pay 1 {I}.)",
     },

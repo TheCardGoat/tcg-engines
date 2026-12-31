@@ -31,6 +31,7 @@ export const fredBigStomper: CharacterCard = {
   inkable: true,
   externalIds: {
     lorcast: "crd_d69a4875b0a24e369a3635c67904cab8",
+    tcgPlayer: "722441",
   },
   text: [
     {

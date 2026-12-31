@@ -9,6 +9,7 @@ export const swuTarkintown = {
   id: "1393827469",
   rarity: "rare",
   aspects: ["aggression"],
+  traits: ["lothal"],
   types: ["base"],
   setId: {
     set: "SOR",

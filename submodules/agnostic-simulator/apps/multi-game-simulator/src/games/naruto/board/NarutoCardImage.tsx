@@ -1,58 +1,61 @@
-import { useEffect, useState, type ImgHTMLAttributes } from "react";
+import { getCardById } from "@tcg-engines/naruto-cards";
+import type { SimulatorEntity } from "@tcg/simulator-contract";
+import { CardFace, type SimulatorEntityVisualProps } from "@tcg/simulator-ui";
 
-export interface NarutoCardImageProps extends Omit<ImgHTMLAttributes<HTMLImageElement>, "src"> {
-  readonly src: string | undefined;
-  readonly fallbackLabel?: string;
+import { printedCardDetails } from "../projection/entities";
+import { cardImageUrl, CARD_BACK_URL } from "../projection/labels.ts";
+import styles from "./cards.module.css";
+
+export function NarutoCardFace({
+  entity,
+  density,
+  className,
+  faceProps,
+  embedded,
+}: SimulatorEntityVisualProps & { embedded?: boolean }) {
+  return (
+    <div data-naruto-card="" className={[styles.cardVisual, className].filter(Boolean).join(" ")}>
+      <CardFace
+        entity={entity}
+        as="div"
+        embedded={embedded}
+        density={density}
+        fill
+        fullImageChrome="edge-to-edge"
+        {...faceProps}
+      />
+    </div>
+  );
 }
 
-/**
- * Keeps a broken art URL from turning a card into an unexplained browser icon.
- * The caller still owns the accessible card name, so the fallback exposes only
- * a generic visual identity and never reveals concealed card information.
- */
 export function NarutoCardImage({
-  src,
-  alt = "",
+  cardId,
+  title,
   className,
-  fallbackLabel = "Preview card",
-  onError,
-  ...imageProps
-}: NarutoCardImageProps) {
-  const [failed, setFailed] = useState(src === undefined);
-  const isCardBack = fallbackLabel === "Card back";
-
-  useEffect(() => setFailed(src === undefined), [src]);
-
-  if (failed) {
-    return (
-      <span
-        aria-label={alt || fallbackLabel}
-        className={className}
-        data-card-image-fallback="true"
-        data-card-image-kind={isCardBack ? "back" : "identity"}
-        role="img"
-        style={{
-          alignItems: "center",
-          display: "grid",
-          justifyItems: "center",
-          padding: "0.35rem",
-        }}
-      >
-        {isCardBack ? null : fallbackLabel}
-      </span>
-    );
-  }
-
-  return (
-    <img
-      {...imageProps}
-      alt={alt}
-      className={className}
-      src={src}
-      onError={(event) => {
-        onError?.(event);
-        setFailed(true);
-      }}
-    />
-  );
+}: {
+  /** Only a card visible to this viewer has an id here. */
+  cardId?: string;
+  title?: string;
+  className?: string;
+}) {
+  const card = cardId ? getCardById(cardId) : undefined;
+  const entity: SimulatorEntity = {
+    id: cardId ?? "hidden",
+    face: cardId ? "public" : "hidden",
+    title: cardId ? (title ?? card?.nameEn ?? cardId) : "Hidden card",
+    subtitle: card?.cardType.replaceAll("_", " ") ?? "",
+    kind: "card",
+    ownerId: "",
+    states: [],
+    stats: [
+      { label: "Power", value: card?.power },
+      { label: "Health", value: card?.health },
+      { label: "Damage", value: card?.damage },
+    ].flatMap(({ label, value }) => (value == null ? [] : [{ label, value: String(value) }])),
+    traits: [...(card?.traits ?? [])],
+    backImageUrl: CARD_BACK_URL,
+    imageUrl: cardId ? cardImageUrl(cardId) : undefined,
+    details: printedCardDetails(card),
+  };
+  return <NarutoCardFace embedded entity={entity} density="compact" className={className} />;
 }

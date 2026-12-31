@@ -31,6 +31,7 @@ export const abbyParkIntenseFan: CharacterCard = {
   inkable: true,
   externalIds: {
     lorcast: "crd_d0929d36ab014cb598cc0282dbd077d7",
+    tcgPlayer: "722454",
   },
   text: [
     {

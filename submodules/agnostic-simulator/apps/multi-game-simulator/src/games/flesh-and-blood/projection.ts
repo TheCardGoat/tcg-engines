@@ -82,12 +82,8 @@ import type {
   FabPresentationZone,
 } from "./state";
 import { fabEndReasonForViewer } from "./end-reason";
-import { EMPTY_FAB_CARD_ART, type FabCardArtResolver } from "./cardArt";
+import { FAB_CARD_BACK_URL, EMPTY_FAB_CARD_ART, type FabCardArtResolver } from "./cardArt";
 import { projectFabPresentationEffect } from "./activeEffects";
-
-/** Viewer-safe standard card back used for hidden FAB cards, including opponent hands. */
-export const FAB_CARD_BACK_URL =
-  "https://cdn.tcg.online/public/fab/simulator/card-back/fab-card-back.webp";
 
 /** Square board-back treatment used only where the layout reserves a square tile. */
 export const FAB_SQUARE_CARD_BACK_URL =

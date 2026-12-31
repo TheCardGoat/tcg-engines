@@ -52,6 +52,7 @@ export {
 
 export {
   registerGameAdapter,
+  registerGameAdapterProfile,
   getGameAdapter,
   getBotTurnScheduling,
   hasGameAdapter,
@@ -59,6 +60,9 @@ export {
   requireServerGameAdapter,
   __resetGameAdapterRegistryForTests,
 } from "./registry.js";
+
+export type { RuntimeExecutionProfile } from "./execution-profile.js";
+export { parseRuntimeExecutionProfile, sameRuntimeExecutionProfile } from "./execution-profile.js";
 
 export type {
   MatchAccessPolicy,

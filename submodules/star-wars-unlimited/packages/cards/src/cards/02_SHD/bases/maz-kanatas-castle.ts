@@ -8,6 +8,7 @@ export const swuMazKanatasCastle = {
   id: "4006047777",
   rarity: "common",
   aspects: ["command"],
+  traits: ["takodana"],
   types: ["base"],
   setId: {
     set: "SHD",

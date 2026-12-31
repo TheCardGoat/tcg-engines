@@ -24,6 +24,7 @@ import {
 } from "../GameBoard/cardActionHotkeys";
 import { useAttackSelection } from "../GameBoard/useAttackSelection";
 import { useMoveSelection } from "../GameBoard/MoveSelectionContext";
+import { cyberpunkPrintedDetails } from "../GameBoard/CyberpunkCardFace";
 import { useCardPreview } from "../CardPreview/CardPreviewContext";
 import { usePaymentSelection } from "../PaymentSelection/PaymentSelectionContext";
 import { useSimulatorSettings } from "../../../../simulator/settings";
@@ -369,7 +370,7 @@ export function CyberpunkCardContextController({
 
   const previewEntity = useCallback(
     (entity: SimulatorEntity) => {
-      if (entity.face !== "public" || !entity.imageUrl) return;
+      if (entity.face !== "public") return;
       showCardPreview({
         imageUrl: entity.imageUrl,
         face: "public",
@@ -377,28 +378,19 @@ export function CyberpunkCardContextController({
         attachments: entity.details?.relationships?.flatMap((relationship) =>
           relationship.entityIds.flatMap((id) => {
             const attached = entityById.get(id);
-            return attached?.face === "public" && attached.imageUrl
-              ? [{ imageUrl: attached.imageUrl, name: attached.title, face: "public" as const }]
+            return attached?.face === "public"
+              ? [
+                  {
+                    imageUrl: attached.imageUrl,
+                    name: attached.title,
+                    face: "public" as const,
+                    details: cyberpunkPrintedDetails(attached),
+                  },
+                ]
               : [];
           }),
         ),
-        details: {
-          name: entity.title,
-          cardType: entity.subtitle,
-          cost: statValue(entity, "Cost"),
-          effectiveCost: statValue(entity, "Cost"),
-          power: statValue(entity, "Power"),
-          effectivePower: statValue(entity, "Power"),
-          classifications: entity.traits,
-          rules: entity.details?.rules.flatMap((rule) => {
-            const text = rule.kind === "keyword" ? (rule.text ?? rule.label) : rule.text;
-            return text === undefined ? [] : [text];
-          }),
-          activeEffects: entity.activeEffects?.map((effect) => ({
-            label: effect.label,
-            detail: effect.detail,
-          })),
-        },
+        details: cyberpunkPrintedDetails(entity),
       });
     },
     [entityById, showCardPreview],
@@ -425,13 +417,6 @@ export function CyberpunkCardContextController({
       {children}
     </CardContextMenuController>
   );
-}
-
-function statValue(entity: SimulatorEntity, label: string): number | null {
-  const value = entity.stats.find((stat) => stat.label === label)?.value;
-  if (value === undefined) return null;
-  const parsed = Number(value);
-  return Number.isFinite(parsed) ? parsed : null;
 }
 
 function structuralMovesFor(

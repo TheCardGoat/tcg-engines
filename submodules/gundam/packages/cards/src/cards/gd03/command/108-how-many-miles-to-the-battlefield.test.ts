@@ -31,6 +31,11 @@ describe("How Many Miles to the Battlefield? (GD03-108)", () => {
 
     const tokenId = p1.getCardsInZone("battleArea").find((id) => !before.has(id));
     expect(tokenId).toBeDefined();
+    // Inferred from the gameplay fields, without an explicit printedCardNumber.
+    expect(p1.getVisibleDefinition(tokenId!)).toMatchObject({
+      cardNumber: "T-013",
+      traits: ["cyclops team"],
+    });
     expect(p1.getVisibleCard(tokenId!)).toMatchObject({
       effectiveAp: 2,
       effectiveHp: 1,

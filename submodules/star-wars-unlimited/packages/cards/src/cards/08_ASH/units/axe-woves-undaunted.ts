@@ -40,6 +40,22 @@ export const swuAxeWovesUndaunted = {
       rarity: "uncommon",
       imageUrl: "https://cdn.starwarsunlimited.com//08010169_EN_Axe_Woves_608ddd7ff9.png",
     },
+    {
+      id: "4087572001",
+      artId: "swu-db:4087572001",
+      setCode: "ASH",
+      collectorNumber: "433",
+      rarity: "uncommon",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/433.png",
+    },
+    {
+      id: "8581980259",
+      artId: "swu-db:8581980259",
+      setCode: "ASH",
+      collectorNumber: "671",
+      rarity: "uncommon",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/671.png",
+    },
   ],
   abilities: [
     ability.triggered(

@@ -6,8 +6,8 @@ export const shereKhanInfamousTigerI18n: Record<Languages, I18nProperties> = {
     version: "Infamous Tiger",
     text: [
       {
-        title: "WHAT",
-        description: "A PITY When you play this character, discard your hand.",
+        title: "WHAT A PITY",
+        description: "When you play this character, discard your hand.",
       },
     ],
   },

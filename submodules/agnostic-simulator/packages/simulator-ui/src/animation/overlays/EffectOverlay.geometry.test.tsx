@@ -52,12 +52,12 @@ test.each(["field", "legends", "eddies", "hand", "custom"])(
     motionGlobal.__TCG_TEST_DISABLE_SIMULATOR_MOTION__ = false;
     vi.stubGlobal("requestAnimationFrame", () => 1);
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
-    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(
-      function (this: HTMLElement) {
-        const left = this.dataset.testZone === "trash" ? 800 : 100;
-        return new DOMRect(left, 200, 80, 120);
-      },
-    );
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (
+      this: HTMLElement,
+    ) {
+      const left = this.dataset.testZone === "trash" ? 800 : 100;
+      return new DOMRect(left, 200, 80, 120);
+    });
     const Animation = createSimulatorAnimationScope<{ zone: string }>();
     function Board() {
       const actions = Animation.useActions();
@@ -133,10 +133,12 @@ test.each(["field", "legends", "eddies", "hand", "custom"])(
         await act(async () => host.querySelector("button")!.click());
         await act(async () => vi.advanceTimersByTime(300));
         expect(host.textContent).toContain(`${expectedZone}: Target`);
-        expect(
-          document.querySelector<HTMLElement>('[data-animation-overlay="source-card-effect"]')
-            ?.style.aspectRatio,
-        ).toBe("0.714 / 1");
+        const aspectRatio = document.querySelector<HTMLElement>(
+          '[data-animation-overlay="source-card-effect"]',
+        )?.style.aspectRatio;
+        // CSSOM may serialize the implicit denominator as either "" or "/ 1".
+        const [width, height = 1] = (aspectRatio ?? "").split("/").map(Number);
+        expect(width! / height).toBe(0.714);
         const path = document.querySelector("[data-animation-effect-arrow] path");
         if (origin === "custom") {
           const custom = document.querySelector("[data-custom-effect]");

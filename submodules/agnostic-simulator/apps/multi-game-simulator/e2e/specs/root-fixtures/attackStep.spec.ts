@@ -10,9 +10,7 @@ import { expectEqual } from "@cyberpunk/testing/fixture-behaviors/cyberpunk-fixt
 import { createPlaywrightCyberpunkSimulatorPom } from "@e2e/poms/CyberpunkPlaywrightHarnessClient";
 
 test("Main phase - attackers ready", async ({ page }) => {
-  await page.goto("/cyberpunk/simulator/tests/attackStep?ai=off&auto-advance-attack=off");
-
-  const pom = await createPlaywrightCyberpunkSimulatorPom(page);
+  const pom = await createPlaywrightCyberpunkSimulatorPom(page, { scenarioId: "attackStep" });
 
   expectEqual("attackStep phase", await pom.getPhase(), "main");
   expectEqual("attackStep active player", await pom.getActivePlayerId(), CYBERPUNK_P1);

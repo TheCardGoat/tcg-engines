@@ -257,14 +257,14 @@ describe("CR official-FAQ rulings: resolving effects onto spent Units", () => {
     engine.activateAbility(welcomeToNightCityRetailPadreManOfTheCross, 1, { as: P1 });
     engine.resolveEffectTargetIds([source, target], { as: P1 });
 
-    // The copy fails (the value would not change) but the activation cost
-    // stays paid and the rest of the action resolves.
+    // Setting a Gig to its current value is legal under CR 6.5; it does not
+    // change the die, and the activation cost remains paid.
     expect(engine.getGigDice(P2).find((die) => die.id === target)?.faceValue).toBe(3);
     expect(
       engine.getCard(welcomeToNightCityRetailPadreManOfTheCross, "legendArea", P1).meta.spent,
     ).toBe(true);
     expect(engine.getEvents("actionLog")).toContainEqual(
-      expect.objectContaining({ messageKey: "trigger.copyGigValueFailed" }),
+      expect.objectContaining({ messageKey: "trigger.copyGigValue" }),
     );
   });
 });

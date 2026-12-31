@@ -22,6 +22,21 @@ describe("collectScheduledSimulatorAudioCues", () => {
     ]);
   });
 
+  test("compensates output latency only within the automatic landing window", () => {
+    const landing = { ...scheduledStep("landing", "card.play", 325), maxOutputLeadMs: 33 };
+    const steps = [
+      landing,
+      { ...landing, stepId: "late-mount", startAtMs: 5 },
+      scheduledStep("authored", "card.play", 325),
+      scheduledStep("draw", "card.draw", 120),
+    ];
+    const delays = (latencyMs: number) =>
+      collectScheduledSimulatorAudioCues(steps, new Set(), latencyMs).map((cue) => cue.delayMs);
+    expect(delays(0)).toEqual([325, 5, 325, 120]);
+    expect(delays(22)).toEqual([303, 0, 325, 120]);
+    expect(delays(200)).toEqual([292, 0, 325, 120]);
+  });
+
   test("dedupes repeated scheduled steps", () => {
     const seen = new Set<string>();
     const steps = [scheduledStep("draw", "card.draw", 150)];

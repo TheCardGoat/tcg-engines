@@ -234,7 +234,7 @@ Notation: `{p}` = power, `{d}` = defence, `{r}` = resource, `{h}` = hero life.
 - Name (effect): The player determines a name to be used by another effect.
 - Become: See Identity, Control & Timing.
 - Mark: Make a hero marked.
-- Wager: Give a prize to one player if an attack hits, or another if it doesn't.
+- Wager (8.5.46) triggers at the start of damage. A hit awards the wager to the effect controller. A miss awards it to the other player.
 - Clash: Reveal and compare the power of each clashing player's deck.
 - Amp: Increase arcane damage the next time you would deal it this turn.
 - Transcend: Flip the card and put it into the owner's hand.
@@ -313,6 +313,19 @@ Notation: `{p}` = power, `{d}` = defence, `{r}` = resource, `{h}` = hero life.
 - High Tide (attack actions): Conditional on two or more blue cards being in the pitch zone.
 - Quickstrike (lightning runeblade attack actions): Conditional on the source having go again.
 - Starfall (lightning wizard attack actions): Conditional on an instant card being put into the controller's graveyard.
+
+## Added since July 2026
+
+See [current changes](comprehensive-changes.md) and the official text for exceptions.
+
+- Bind (8.3.44) links two permanents. Clear an unbound permanent that needs its link.
+- Decay (8.3.45) adds a negative life counter at the start of the controller's end phase.
+- Incarnate (8.3.46) excludes a card from the starting pool. Replace its death with removal.
+- Resist (8.3.47) can destroy the source to prevent damage from a hero of the specified supertype.
+- Unique (8.3.48) requires clearing conflicts of name or moniker under one controller.
+- Usurp (8.3.49) uses an available Runechant as an additional cost for a two-point power increase.
+- Cut (8.5.59) rotates the deck without changing the order within either group.
+- Traverse (8.5.60) changes which face is active.
 
 ## Tokens (index by kind)
 

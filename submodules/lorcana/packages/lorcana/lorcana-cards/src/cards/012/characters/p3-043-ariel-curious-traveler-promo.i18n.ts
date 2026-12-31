@@ -13,35 +13,35 @@ export const arielCuriousTravelerP3PromoI18n: Record<Languages, I18nProperties> 
     ],
   },
   de: {
-    name: "Ariel",
-    version: "Curious Traveler",
+    name: "Arielle",
+    version: "Neugierige Reisende",
     text: [
       {
-        title: "Familiar Ground",
+        title: "Vertrauter Boden",
         description:
-          "Whenever this character quests, if you played another character this turn, chosen opposing character can't challenge and must quest during their next turn if able.",
+          "Jedes Mal, wenn dieser Charakter erkundet, falls du in diesem Zug mindestens einen anderen Charakter ausgespielt hast, wähle einen gegnerischen Charakter. Er kann in seinem nächsten Zug nicht herausfordern und muss erkunden, wenn möglich.",
       },
     ],
   },
   fr: {
     name: "Ariel",
-    version: "Curious Traveler",
+    version: "Voyageuse curieuse",
     text: [
       {
-        title: "Familiar Ground",
+        title: "Terrain connu",
         description:
-          "Whenever this character quests, if you played another character this turn, chosen opposing character can't challenge and must quest during their next turn if able.",
+          "Chaque fois que ce personnage est envoyé à l'aventure, si vous avez joué un autre personnage ce tour-ci, choisissez un personnage adverse qui ne peut pas défier et doit être envoyé à l'aventure durant son prochain tour, si possible.",
       },
     ],
   },
   it: {
     name: "Ariel",
-    version: "Curious Traveler",
+    version: "Viaggiatrice Curiosa",
     text: [
       {
-        title: "Familiar Ground",
+        title: "Terreno Familiare",
         description:
-          "Whenever this character quests, if you played another character this turn, chosen opposing character can't challenge and must quest during their next turn if able.",
+          "Ogni volta che questo personaggio va all'avventura, se hai giocato un altro personaggio in questo turno, un personaggio avversario a tua scelta non può sfidare e deve andare all'avventura durante il suo prossimo turno, se possibile.",
       },
     ],
   },

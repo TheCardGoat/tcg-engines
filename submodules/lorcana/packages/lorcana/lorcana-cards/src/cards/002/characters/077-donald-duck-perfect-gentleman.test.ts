@@ -212,7 +212,9 @@ describe("Donald Duck - Perfect Gentleman", () => {
         expect(resolveEffectLog).toMatchObject({
           moveType: "resolveEffect",
           public: expect.arrayContaining([
-            expect.objectContaining({ key: "lorcana.effect.resolve.optionalSelection.accepted" }),
+            expect.objectContaining({
+              key: "lorcana.effect.resolve.optionalSelection.accepted.named",
+            }),
             expect.objectContaining({
               key: "lorcana.outcome.cardsDrawn",
               values: expect.objectContaining({ amount: 1 }),

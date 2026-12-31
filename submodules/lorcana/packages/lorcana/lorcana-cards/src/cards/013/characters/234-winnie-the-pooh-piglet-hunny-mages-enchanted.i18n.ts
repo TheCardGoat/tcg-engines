@@ -35,7 +35,8 @@ export const winnieThePoohPigletHunnyMagesEnchantedI18n: Record<Languages, I18nP
     version: "Mages mellifiques",
     text: [
       {
-        title: "<Alter> 3 {I}",
+        title:
+          "<Alter> 3 {I} (Vous pouvez payer 3 {I} pour jouer ce personnage sur l'un de vos personnages nommé Winnie l'Ourson ou Porcinet.)",
       },
       {
         title: "Mélange magique",

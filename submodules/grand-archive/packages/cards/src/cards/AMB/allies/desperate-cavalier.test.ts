@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { GrandArchiveTestEngine } from "@tcg/grand-archive-engine/testing";
-
 import { createClassBonusTestChampion } from "../../../testing/class-bonus-test-champion.ts";
 import { passEffectsStack } from "../../../testing/decisions.ts";
 import { woodlandSquirrels } from "../../DOA/allies/woodland-squirrels.ts";
@@ -47,11 +46,12 @@ describe("Desperate Cavalier — Class Bonus low-influence exile activations", (
         }
         game.resolveCombatWithoutRetaliation();
         if (shouldBanish) {
-          const banished = player.cards(woodlandSquirrels, { zone: "banishment" })[0]!;
-          player.execute({ move: "activate-card", cardId: banished.objectId });
-          expect(game.state.objects[ownChampion.objectId]!.damage).toBe(2);
-          passEffectsStack(game);
-          expect(player.cards(woodlandSquirrels, { zone: "field" }).length).toBeGreaterThan(0);
+          for (const [index, banished] of deck.slice(0, 2).entries()) {
+            player.execute({ move: "activate-card", cardId: banished.objectId });
+            expect(game.state.objects[ownChampion.objectId]!.damage).toBe(2 * (index + 1));
+            passEffectsStack(game);
+            expect(game.state.objects[banished.objectId]!.zone).toBe("field");
+          }
         } else {
           const before = game.state;
           expect(() =>

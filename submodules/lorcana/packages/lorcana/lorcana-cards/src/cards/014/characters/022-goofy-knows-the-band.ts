@@ -29,9 +29,13 @@ export const goofyKnowsTheBand: CharacterCard = {
   willpower: 2,
   lore: 2,
   inkable: true,
+  externalIds: {
+    lorcast: "crd_af6882574fb94a2dacb7771e30895f61",
+    tcgPlayer: "722372",
+  },
   text: [
     {
-      title: "VIP Access",
+      title: "VIP ACCESS",
       description:
         "When you play this character, if you have a character with Singer in play, draw a card.",
     },

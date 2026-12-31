@@ -5,10 +5,26 @@ import type {
   RiftboundSetDefinition,
   RiftboundTranslationCatalog,
 } from "@tcg/riftbound-types";
+import { riftboundCardFaceUrl } from "./card-face-url.ts";
 import { riftboundCatalog } from "./generated/riftbound-catalog.ts";
 import { riftboundTranslations } from "./generated/riftbound-translations.ts";
+import ptBR from "./locales/pt-BR.json" with { type: "json" };
 
 export { riftboundCatalog, riftboundTranslations };
+export {
+  riftboundCardFaceAsset,
+  riftboundCardFaceFilename,
+  riftboundCardFaceSource,
+  riftboundCardFaceUrl,
+} from "./card-face-url.ts";
+export { getRiftboundCardName } from "./card-names.ts";
+
+/** Authored Brazilian Portuguese translations, separate from Riot's source catalog. */
+export const riftboundPortugueseTranslations: RiftboundTranslationCatalog = {
+  ...ptBR,
+  schemaVersion: 1,
+  game: "riftbound",
+};
 
 export const riftboundCardTranslationsByCanonicalId = new Map(
   (riftboundTranslations?.cards ?? []).map(
@@ -16,7 +32,14 @@ export const riftboundCardTranslationsByCanonicalId = new Map(
   ),
 );
 
-export const allRiftboundCards: readonly RiftboundCardDefinition[] = riftboundCatalog?.cards ?? [];
+export const allRiftboundCards: readonly RiftboundCardDefinition[] =
+  riftboundCatalog?.cards.map((card) => ({
+    ...card,
+    printings: card.printings.map((printing) => ({
+      ...printing,
+      imageUrl: riftboundCardFaceUrl(printing.imageUrl),
+    })),
+  })) ?? [];
 export const allRiftboundSets: readonly RiftboundSetDefinition[] = riftboundCatalog?.sets ?? [];
 
 export const riftboundCardsByCanonicalId: ReadonlyMap<string, RiftboundCardDefinition> = new Map(
@@ -135,21 +158,38 @@ export function assertProductionEligibleRiftboundCatalog(
 ): asserts catalog is PopulatedRiftboundCatalog {
   if (
     !catalog.provenance ||
-    catalog.provenance.source !== "riot-content-api" ||
     !catalog.provenance.productionEligible ||
-    !catalog.provenance.sourceVersion ||
     !/^[a-f0-9]{64}$/.test(catalog.provenance.sha256)
   ) {
     throw new Error(
-      "Riftbound production catalog is unavailable: authenticated Riot API provenance is required.",
+      "Riftbound production catalog is unavailable: official Card Gallery or versioned authenticated Riot API provenance is required.",
     );
   }
-  const sourceUrl = new URL(catalog.provenance.sourceUrl);
-  if (
-    sourceUrl.protocol !== "https:" ||
-    !/^[a-z]+\.api\.riotgames\.com$/.test(sourceUrl.hostname)
-  ) {
-    throw new Error("Riftbound production catalog source is not an approved Riot API URL.");
+  let approved = false;
+  try {
+    const sourceUrl = new URL(catalog.provenance.sourceUrl);
+    if (
+      sourceUrl.protocol === "https:" &&
+      !sourceUrl.username &&
+      !sourceUrl.password &&
+      !sourceUrl.port
+    ) {
+      approved =
+        catalog.provenance.source === "riot-card-gallery"
+          ? sourceUrl.hostname === "playriftbound.com" &&
+            /^\/[a-z]{2}-[a-z]{2}\/card-gallery\/$/.test(sourceUrl.pathname) &&
+            !sourceUrl.search &&
+            !sourceUrl.hash
+          : catalog.provenance.source === "riot-content-api" &&
+            Boolean(catalog.provenance.sourceVersion) &&
+            /^[a-z]+\.api\.riotgames\.com$/.test(sourceUrl.hostname) &&
+            sourceUrl.pathname === "/riftbound/content/v1/contents";
+    }
+  } catch {
+    // Malformed URLs cannot establish official provenance.
+  }
+  if (!approved) {
+    throw new Error("Riftbound production catalog source is not an approved official URL.");
   }
 }
 
@@ -159,3 +199,9 @@ export type {
   RiftboundSetDefinition,
   RiftboundTranslationCatalog,
 } from "@tcg/riftbound-types";
+
+export {
+  getRiftboundCardTranslation,
+  normalizeRiftboundLocale,
+  resolveRiftboundCardText,
+} from "./localization.ts";

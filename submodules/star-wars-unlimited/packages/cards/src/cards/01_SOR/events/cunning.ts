@@ -53,6 +53,14 @@ export const swuCunning = {
       rarity: "legendary",
       imageUrl: "https://cdn.starwarsunlimited.com//0132465en_Cunning_HYP_Foil_c0f46103b6.png",
     },
+    {
+      id: "9230236363",
+      artId: "swu-db:9230236363",
+      setCode: "SOR",
+      collectorNumber: "465",
+      rarity: "legendary",
+      imageUrl: "https://cdn.swu-db.com/images/cards/SOR/465.png",
+    },
   ],
   abilities: [
     {

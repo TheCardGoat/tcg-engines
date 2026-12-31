@@ -26,6 +26,7 @@ export function captureDefeatedCardSnapshot(
     faceDown: card.meta.faceDown,
     hasLag: card.meta.hasLag,
     playedThisTurn: card.meta.playedThisTurn,
+    hasStolenGigThisTurn: card.meta.hasStolenGigThisTurn,
     cost: definition.cost ?? 0,
     effectivePower: getEffectivePower(state, cardId as string),
     attachedGearIds: [...card.meta.attachedGearIds],

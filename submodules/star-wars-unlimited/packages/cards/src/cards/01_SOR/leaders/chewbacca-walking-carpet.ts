@@ -45,6 +45,22 @@ export const swuChewbaccaWalkingCarpet = {
       rarity: "common",
       imageUrl: "https://cdn.starwarsunlimited.com/SWH_01_003_Chewbacca_Leader_962112464e.png",
     },
+    {
+      id: "5548637636",
+      artId: "swu-db:5548637636",
+      setCode: "SOR",
+      collectorNumber: "271",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/SOR/271.png",
+    },
+    {
+      id: "6417741342",
+      artId: "swu-db:6417741342",
+      setCode: "SOR",
+      collectorNumber: "255",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/SOR/255.png",
+    },
   ],
   abilities: [
     {

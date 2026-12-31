@@ -55,7 +55,7 @@ describe("Madam Mim - Tiny Adversary", () => {
     });
   });
 
-  describe("ZIM ZABBERIM ZIM — Your other characters gain Challenger +1", () => {
+  describe("ZIM ZABBERIM BIM — Your other characters gain Challenger +1", () => {
     it("other characters gain Challenger +1 when Madam Mim is in play", () => {
       const testEngine = LorcanaMultiplayerTestEngine.createWithFixture({
         play: [madamMimTinyAdversary, otherCharacter],

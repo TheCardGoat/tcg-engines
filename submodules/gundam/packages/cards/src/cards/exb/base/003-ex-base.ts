@@ -1,4 +1,4 @@
-import type { CardEffect, BaseCard } from "@tcg/gundam-types";
+import type { BaseCard } from "@tcg/gundam-types";
 
 export const exbExBase003: BaseCard = {
   cardNumber: "EXB-003",
@@ -35,21 +35,7 @@ export const exbExBase003: BaseCard = {
   cost: 0,
   hp: 3,
   effect: "(At the start of the game, place 1 active EX Base as your shield area's base.)",
-  effects: [
-    {
-      type: "constant",
-      activation: {},
-      directives: [
-        {
-          action: {
-            action: "unparsedText",
-            text: "(At the start of the game, place 1 active EX Base as your shield area's base.)",
-          },
-        },
-      ],
-      sourceText: "(At the start of the game, place 1 active EX Base as your shield area's base.)",
-    },
-  ] as CardEffect[],
+  effects: [],
   keywordEffects: [],
   rarity: "common",
 };

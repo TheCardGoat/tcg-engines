@@ -66,64 +66,67 @@ export const umbraSight: GrandArchiveCard<GrandArchiveAbilityDefinition, "card">
             player: "controller",
             allOrNothing: true,
             effect: {
-              kind: "sequence",
-              effects: [
-                {
-                  kind: "draw",
-                  player: "controller",
-                  amount: 1,
-                  to: "memory",
-                },
-                {
-                  kind: "move",
-                  subject: {
-                    kind: "source",
-                  },
-                  destination: {
-                    zone: "inner-lineage",
-                    host: {
-                      kind: "champion",
-                      player: "controller",
-                    },
-                    placement: {
-                      kind: "bottom",
-                    },
-                  },
-                },
-                {
-                  kind: "deal-damage",
-                  source: {
-                    kind: "source",
-                  },
-                  recipient: {
-                    kind: "champion",
+              kind: "reflexive",
+              action: {
+                kind: "sequence",
+                effects: [
+                  {
+                    kind: "draw",
                     player: "controller",
+                    amount: 1,
+                    to: "memory",
                   },
-                  amount: {
-                    kind: "calculate",
-                    operator: "multiply",
-                    operands: [
-                      2,
-                      {
-                        kind: "count",
-                        collection: {
-                          zones: ["inner-lineage"],
-                          host: {
-                            kind: "champion",
-                            player: "controller",
-                          },
-                          relationship: "lineage-of",
-                          filter: {
-                            kind: "subtype",
-                            oneOf: ["CURSE"],
-                          },
+                  {
+                    kind: "move",
+                    subject: {
+                      kind: "source",
+                    },
+                    destination: {
+                      zone: "inner-lineage",
+                      host: {
+                        kind: "champion",
+                        player: "controller",
+                      },
+                      placement: {
+                        kind: "bottom",
+                      },
+                    },
+                  },
+                ],
+              },
+              consequence: {
+                kind: "deal-damage",
+                source: {
+                  kind: "source",
+                },
+                recipient: {
+                  kind: "champion",
+                  player: "controller",
+                },
+                amount: {
+                  kind: "calculate",
+                  operator: "multiply",
+                  operands: [
+                    2,
+                    {
+                      kind: "count",
+                      collection: {
+                        zones: ["inner-lineage"],
+                        host: {
+                          kind: "champion",
+                          player: "controller",
+                        },
+                        relationship: "lineage-of",
+                        filter: {
+                          kind: "subtype",
+                          oneOf: ["CURSE"],
                         },
                       },
-                    ],
-                  },
-                  preventable: false,
+                    },
+                  ],
                 },
-              ],
+                preventable: false,
+              },
             },
           },
         },

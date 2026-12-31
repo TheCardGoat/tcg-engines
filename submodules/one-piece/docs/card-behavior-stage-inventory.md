@@ -49,22 +49,23 @@ reconciles catalog entries.
 | OP16-021 | Moby Dick | verified | Private unfiltered look/add and ordered remainder; activation trashes Stage before rested DON assignment; payable decline |
 | OP16-078 | Marineford | verified | Navy search and ordered remainder; activation returns DON and rests Stage before draw/discard; repeat rejected and decline preserved |
 | OP17-057 | Fullalead | verified | Opponent-attack Stage rest and hand-trash payment boosts Rocks Character; payable decline keeps Stage active and hand intact |
+| OP18-075 | Thousand Sunny | verified | [onPlay, activateMain](../packages/engine/src/cards/OP18/stages/075.test.ts) — draws before adding rested DON!! and can pay two to ready a 7000-power Straw Hat |
+| OP18-076 | Shark Submerge 3 | verified | [onPlay, onOpponentAttack](../packages/engine/src/cards/OP18/stages/076.test.ts) — draws before adding a rested DON!! from the DON!! deck |
+| OP18-077 | White Hobby Horse 1 | verified | [onPlay, activateMain](../packages/engine/src/cards/OP18/stages/077.test.ts) — draws and adds rested DON!!, then lets a newly played Straw Hat attack Characters only |
+| OP18-078 | Mini-Merry | verified | [onPlay, activateMain](../packages/engine/src/cards/OP18/stages/078.test.ts) — draws and adds one rested DON!!, then distributes one each to at most four recipients |
+| OP18-097 | Abyss Pentagram | verified | [onPlay, permanent](../packages/engine/src/cards/OP18/stages/097.test.ts) — draws the top card, trashes the next two, then discounts both printed traits on successive plays |
 | P-142 | Merry Go | verified | Optional Stage payment for battle and effect K.O.; base-power versus DON power, high-base and wrong-trait exclusions, retained Stage after decline |
 | ST01-017 | Thousand Sunny | verified | Stage-rest activation; inclusive Straw Hat Crew Leader-or-Character candidates; exclusion, power, and duration boundaries |
 | ST04-017 | Onigashima Island | verified | Optional Stage rest and Animal Kingdom Pirates Leader gate for rested DON addition; decline |
 | ST06-017 | Navy HQ | verified | Separate On Play and Activate Main cost-minus-one targets; Navy Leader gate after rest, decline and expiry |
 | ST07-017 | Queen Mama Chanter | verified | Stage-rest and Life payment before exact-cost-three Character-to-Life choice; face-up result, zero target and decline |
-| ST14-017 | Thousand Sunny (Pirate Foil) | verified | On Play Leader power and permanent trait-based cost modifier with canonical default duration |
+| ST14-017 | Thousand Sunny | verified | On Play Leader power and permanent trait-based cost modifier with canonical default duration |
 | ST31-005 | Thousand Sunny | verified | Top-five exact Straw Hat Character/Event search and saved bottom order; optional Stage-rest cost and rested DON to Luffy Leader/Character |
 
 ## Progress
 
-- Canonical stages: 49.
-- Verified rows: 49.
-- Structured pending rows: 0.
-- Printed but unstructured rows: 0.
-- Canonical vanilla rows: 0.
-
-Counts reflect current row labels, not a new semantic audit. See the October 7,
-2026 audit checkpoint in `card-behavior-inventory.md` for confirmed corrections
-and remaining limits.
+- Canonical stages: 54.
+- Verified: 54.
+- Structured pending: 0.
+- Printed but unstructured: 0.
+- Canonical vanilla awaiting the parameterized invariant: 0.

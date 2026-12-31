@@ -1,3 +1,4 @@
+import { CyberpunkCardFace, cyberpunkCardEntity } from "../GameBoard/CyberpunkCardFace";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   IconAlertTriangle,
@@ -21,7 +22,7 @@ import {
 import { getCardBySlug } from "@tcg/cyberpunk-cards";
 import { PostGameModal } from "@tcg/simulator-ui";
 import { Menu, Tooltip, ActionIcon } from "@mantine/core";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router";
 import { MatchSessionSchema, sessionGameId, type PostGameRating } from "@tcg/game-page-contract";
 import { useSimulatorAudio } from "../../../../simulator/audio";
 import {
@@ -1911,11 +1912,14 @@ function ParticipantCard({
       <div className={classes.legendPortraits} aria-label={`${getPlayerName(player)} Legends`}>
         {legends.map((legend) => (
           <div className={classes.legendPortrait} key={legend.id}>
-            {legend.imageUrl ? (
-              <img src={legend.imageUrl} alt={legend.name} />
-            ) : (
-              <span>{legend.name}</span>
-            )}
+            <CyberpunkCardFace
+              entity={cyberpunkCardEntity({
+                name: legend.name,
+                imageUrl: legend.imageUrl,
+                cardType: "Legend",
+              })}
+              imageLoading="lazy"
+            />
           </div>
         ))}
         {Array.from({ length: Math.max(0, 3 - legends.length) }, (_, index) => (

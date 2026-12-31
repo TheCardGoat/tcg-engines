@@ -28,9 +28,13 @@ export const clarabelleOutForAStroll: CharacterCard = {
   willpower: 7,
   lore: 2,
   inkable: true,
+  externalIds: {
+    lorcast: "crd_fa0fca293793461f859d8d583f4b7538",
+    tcgPlayer: "722510",
+  },
   text: [
     {
-      title: "Improve the View",
+      title: "IMPROVE THE VIEW",
       description:
         "When you play this character, you may banish chosen item. If you do, its player puts the top card of their deck into their inkwell facedown and exerted.",
     },

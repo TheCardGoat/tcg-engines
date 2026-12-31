@@ -78,18 +78,31 @@ export const etherealysPromise: GrandArchiveCard<GrandArchiveAbilityDefinition, 
                   kind: "optional",
                   player: "controller",
                   effect: {
-                    kind: "reflexive",
-                    action: {
-                      kind: "banish-object",
-                      subject: {
-                        kind: "source",
+                    kind: "sequence",
+                    effects: [
+                      {
+                        kind: "attempt",
+                        effect: {
+                          kind: "banish-object",
+                          subject: {
+                            kind: "source",
+                          },
+                        },
+                        bindSucceededAs: "prior-effect-succeeded",
                       },
-                    },
-                    consequence: {
-                      kind: "draw",
-                      player: "controller",
-                      amount: 1,
-                    },
+                      {
+                        kind: "conditional",
+                        condition: {
+                          kind: "effect-succeeded",
+                          binding: "prior-effect-succeeded",
+                        },
+                        then: {
+                          kind: "draw",
+                          player: "controller",
+                          amount: 1,
+                        },
+                      },
+                    ],
                   },
                   allOrNothing: true,
                 },

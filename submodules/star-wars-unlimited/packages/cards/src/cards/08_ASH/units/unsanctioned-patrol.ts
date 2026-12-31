@@ -39,6 +39,22 @@ export const swuUnsanctionedPatrol = {
       rarity: "common",
       imageUrl: "https://cdn.starwarsunlimited.com//08010222_EN_Unsanctioned_Patrol_59d386f98b.png",
     },
+    {
+      id: "2452787656",
+      artId: "swu-db:2452787656",
+      setCode: "ASH",
+      collectorNumber: "724",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/724.png",
+    },
+    {
+      id: "3326461435",
+      artId: "swu-db:3326461435",
+      setCode: "ASH",
+      collectorNumber: "486",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/486.png",
+    },
   ],
   abilities: [
     {

@@ -14,34 +14,34 @@ export const cruellaDeVilJudgmentalTravelerI18n: Record<Languages, I18nPropertie
   },
   de: {
     name: "Cruella De Vil",
-    version: "Judgmental Traveler",
+    version: "Urteilende Reisende",
     text: [
       {
-        title: "You're Out of Fashion",
+        title: "Du bist nicht mehr im Trend",
         description:
-          "Whenever this character quests, if you played another character this turn, you may banish chosen damaged character.",
+          "Jedes Mal, wenn dieser Charakter erkundet, falls du in diesem Zug mindestens einen anderen Charakter ausgespielt hast, darfst du einen beschädigten Charakter deiner Wahl verbannen.",
       },
     ],
   },
   fr: {
-    name: "Cruella De Vil",
-    version: "Judgmental Traveler",
+    name: "Cruella d'Enfer",
+    version: "Voyageuse critique",
     text: [
       {
-        title: "You're Out of Fashion",
+        title: "Vous n'êtes plus à la mode",
         description:
-          "Whenever this character quests, if you played another character this turn, you may banish chosen damaged character.",
+          "Chaque fois que ce personnage est envoyé à l'aventure, si vous avez joué un autre personnage ce tour-ci, vous pouvez choisir un personnage ayant au moins un dommage et le bannir.",
       },
     ],
   },
   it: {
-    name: "Cruella De Vil",
-    version: "Judgmental Traveler",
+    name: "Crudelia De Mon",
+    version: "Viaggiatrice Ipercritica",
     text: [
       {
-        title: "You're Out of Fashion",
+        title: "Sei Fuori Moda",
         description:
-          "Whenever this character quests, if you played another character this turn, you may banish chosen damaged character.",
+          "Ogni volta che questo personaggio va all'avventura, se hai giocato un altro personaggio in questo turno, puoi esiliare un personaggio danneggiato a tua scelta.",
       },
     ],
   },

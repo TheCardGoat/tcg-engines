@@ -2,7 +2,7 @@
 import { DndContext } from "@dnd-kit/core";
 import { createSimulatorAnimationScope } from "@tcg/simulator-ui";
 import { cleanup, fireEvent, render, waitFor } from "@testing-library/react";
-import { afterEach, expect, test } from "vite-plus/test";
+import { afterEach, expect, test, vi } from "vite-plus/test";
 import { FieldZone } from "./FieldZone";
 
 const Animation = createSimulatorAnimationScope<Record<string, never>>();
@@ -13,11 +13,16 @@ const previousMotion = motionGlobal.__TCG_TEST_DISABLE_SIMULATOR_MOTION__;
 
 afterEach(() => {
   cleanup();
+  vi.restoreAllMocks();
   motionGlobal.__TCG_TEST_DISABLE_SIMULATOR_MOTION__ = previousMotion;
 });
 
 test("a silent ability shows its text-free pulse on an empty field", async () => {
   motionGlobal.__TCG_TEST_DISABLE_SIMULATOR_MOTION__ = false;
+  // jsdom has no layout; give the real zone anchor measurable browser geometry.
+  vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue(
+    new DOMRect(20, 40, 300, 120),
+  );
   function Board() {
     const actions = Animation.useActions();
     return (

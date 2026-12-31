@@ -173,7 +173,7 @@ describe("mightybone-knuckles (SUP080)", () => {
 
 // ---------------------------------------------------------------------------
 // SUP018 Hold Firm — Revered Arms d1 bladeBreak.
-//   Action - {r}{r}, destroy this: Create 3 Toughness tokens. Activate this
+//   Action - {r}{r}{r}, destroy this: Create 3 Toughness tokens. Activate this
 //   only if you have less {h} than each other hero. Go again
 // ---------------------------------------------------------------------------
 
@@ -185,7 +185,7 @@ describe("hold-firm (SUP018)", () => {
         life: 10,
         arms: [holdFirm],
         hand: [],
-        resourcePoints: 2,
+        resourcePoints: 3,
         actionPoints: 1,
         deck: 6,
       },
@@ -203,23 +203,29 @@ describe("hold-firm (SUP018)", () => {
     expect(Bravo.resourcePoints()).toBe(0);
   });
 
-  it("boundary: activate illegal when NOT behind on life (bravo ahead)", () => {
+  it.each([
+    { life: 40, resources: 3, reason: "ahead on life" },
+    { life: 30, resources: 3, reason: "tied on life" },
+    { life: 10, resources: 2, reason: "below the printed cost" },
+  ])("rejects activation when $reason", ({ life, resources }) => {
     const game = FabTestEngine.start(
       {
         hero: bravo,
-        life: 40,
+        life,
         arms: [holdFirm],
         hand: [],
-        resourcePoints: 2,
+        resourcePoints: resources,
         actionPoints: 1,
         deck: 6,
       },
-      { hero: dash, life: 30, deck: 6 }, // bravo 40 > dash 30 → lt gate fails
+      { hero: dash, life: 30, deck: 6 },
       { autoPassPriority: false },
     );
     const Bravo = game.as(bravo);
 
-    expect(() => Bravo.activate(holdFirm)).toThrow();
+    Bravo.expectActivationRejected(holdFirm);
+    expect(Bravo.resourcePoints()).toBe(resources);
+    expect(Bravo.actionPoints()).toBe(1);
     expect(Bravo.zone("arms")).toContain(holdFirm.canonicalId);
     expect(Bravo.zone("arena").filter((id) => id === "token:toughness")).toHaveLength(0);
   });

@@ -96,29 +96,20 @@ Useful selectors:
 - Friendly Legend: `[data-zone="p-legendArea"][data-card-id="<target legend id>"]`
 - Source Gear: `[data-zone="p-hand"][data-card-type="gear"]`
 
-### Eddies Helper: `p-eddies`
+### Sell a card on the mobile ledger
 
-Surface: the player Eddies helper chip in the bottom-left helper cluster.
+`MobileBoard.tsx` uses the friendly half of the ledger as a drop target.
+`useSellDroppable` checks the current engine candidates before enabling it.
 
-Component path:
-`apps/multi-game-simulator/src/games/cyberpunk/components/GameBoard/MobileBoard.tsx`
+In `openingMain`, drag Mox Inciters over the ledger. The sell cue must
+stay hidden. Release the card and verify the hand and Eddies are unchanged.
+Then drag Floor It to the same location. Check for `Drop to sell` and
+`+1 Eddie`. Release it and check that the hand falls from three cards to
+two and Eddies increase from `7/7` to `8/8`.
 
-Expected QA checks:
-
-- Drag a legal sellable card from hand.
-- The Eddies chip should enlarge and show `Drop to sell`, `+1 Eddie`, and
-  `data-drop-ready="sellCard"`.
-- Drop the card on the Eddies chip.
-- Expected dispatch/effect: `sellCard`; card leaves hand and becomes an Eddie.
-- Drag a hand card that cannot legally be sold.
-- Expected visual: no enlarged sell target and no `data-drop-ready`.
-- Drop an illegal card on Eddies.
-- Expected effect: no state change.
-
-Useful selectors:
-
-- Eddies target: `[data-drop-zone="p-eddies"]`
-- Sell-ready state: `[data-drop-zone="p-eddies"][data-drop-ready="sellCard"]`
+The target uses `[data-drop-zone="p-eddies"][data-drop-surface="friendly-gigs-legends"]`.
+It has `data-active="true"` for a legal card and `data-over="true"` when
+the pointer reaches the target.
 
 ### Rival Field Card: `opp-field` Card Target
 

@@ -74,20 +74,20 @@ export const woodyHelpingAFriendP3PromoI18n: Record<Languages, I18nProperties> =
     ],
   },
   es: {
-    name: "Woody",
-    version: "Helping a Friend",
+    name: "Leñoso",
+    version: "Ayudando a un amigo",
     text: [
       {
-        title: "HANG ON!",
+        title: "¡AFÉRRATE!",
         description:
-          "When you play this character, choose one of the following. If you have another Toy character in play, choose both instead:",
+          "Cuando interpretes a este personaje, elige uno de los siguientes. Si tienes otro personaje de juguete en juego, elige ambos:",
       },
       {
         title:
-          "• You may return a character card with cost 2 or less from your discard to your hand.",
+          "• Puedes devolver a tu mano una carta de personaje con coste 2 o menos de tu descarte.",
       },
       {
-        title: "• You may play a character with cost 2 or less for free.",
+        title: "• Puedes interpretar un personaje con coste 2 o menos de forma gratuita.",
       },
     ],
   },

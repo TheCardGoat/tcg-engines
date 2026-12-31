@@ -1,8 +1,17 @@
 import { describe, expect, it } from "vitest";
 import { getAllCards } from "@tcg/op-cards";
+import { onePieceApiAdapter } from "./api-adapter";
 import { onePieceServerAdapter } from "./adapter";
 
 describe("One Piece metadata projection", () => {
+  it("resolves an alternate by printing ID and preserves the base image", () => {
+    expect(onePieceApiAdapter.getCardById("OP13-119_p1")?.imageUrl).toBe(
+      "https://cdn.tcg.online/public/one-piece/cards/OP13/OP13-119_p1.webp",
+    );
+    expect(onePieceApiAdapter.getCardById("OP13-119")?.imageUrl).toBe(
+      "https://cdn.tcg.online/public/one-piece/cards/OP13/OP13-119.webp",
+    );
+  });
   it("uses leader identity for mastery while retaining specialist color boards", () => {
     expect(onePieceServerAdapter.metadata!.facets).toEqual([
       expect.objectContaining({

@@ -4,7 +4,8 @@ import { flash } from "./flash.ts";
 export const flashI18n = defineFamilyI18n(flash, {
   en: {
     name: "Flash",
-    text: "The next action card you play this turn with cost 0 or greater gets go again.\nGo again",
+    text: (minimumCost) =>
+      `The next action card you play this turn with cost ${minimumCost} or greater gets go again.\nGo again`,
     typeText: "Lightning Action",
   },
 });

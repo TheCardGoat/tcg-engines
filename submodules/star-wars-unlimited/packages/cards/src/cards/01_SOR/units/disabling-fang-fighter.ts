@@ -44,15 +44,6 @@ export const swuDisablingFangFighter = {
         "https://cdn.starwarsunlimited.com/SWH_01_162_Disabling_Fang_Fighter_4cb5da9da3.png",
     },
     {
-      id: "SHD_166",
-      artId: "361",
-      setCode: "SHD",
-      collectorNumber: "166",
-      rarity: "common",
-      imageUrl:
-        "https://cdn.starwarsunlimited.com/SWH_01_162_Disabling_Fang_Fighter_4cb5da9da3.png",
-    },
-    {
       id: "4160648296",
       artId: "361",
       setCode: "SOR",

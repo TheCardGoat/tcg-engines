@@ -109,7 +109,29 @@ export function recomputeActiveEffects(state: MatchState): void {
                 (entry) =>
                   entry.cardId === sourceCard.instanceId && entry.abilityIndex === abilityIndex,
               );
-              if (fired) continue;
+              const previouslyPlayed =
+                !G.turnMetadata.legacyFirstTimeLimitsUntilNextTurn &&
+                G.turnMetadata.firstTimeEventsThisTurn.some(({ event, card }) => {
+                  if (
+                    event.type !== "cardPlayed" ||
+                    event.playerId !== sourceCard.controllerId ||
+                    !card
+                  )
+                    return false;
+                  const historicalState: MatchState = {
+                    ...state,
+                    G: { ...G, cardIndex: { ...G.cardIndex, [card.instanceId]: card } },
+                  };
+                  return resolveTarget(rawEffect.appliesTo, {
+                    state: historicalState,
+                    sourceCardId: card.instanceId,
+                    sourcePlayerId: event.playerId,
+                    abilityIndex: -1,
+                    contextTargets: {},
+                    boundTargets: {},
+                  }).includes(card.instanceId);
+                });
+              if (fired || previouslyPlayed) continue;
             }
             const costEffect = rawEffect as import("@tcg/cyberpunk-types").GrantCostModifierEffect;
             scratchStatic.push({
@@ -407,13 +429,6 @@ export function markDefeatAtEndOfTurnIfAttacked(state: MatchState, cardId: CardI
   }
 }
 
-export function getCardsMarkedForEndTurnDefeat(state: MatchState): CardInstanceId[] {
-  const ids = state.G.activeEffects
-    .filter((effect) => effect.kind === "defeatAtEndOfTurnIfAttacked" && effect.triggered)
-    .map((effect) => effect.targetCardId);
-  return [...new Set(ids)];
-}
-
 export function getStreetCredForPlayer(state: MatchState, playerId: PlayerId): number {
   const player = state.G.players[playerId as string];
   if (!player) return 0;
@@ -555,6 +570,9 @@ function imperativePowerEffectApplies(
         (attack.attackerId as string) === cardId || (attack.defenderId as string) === cardId;
       if (!isParticipant) return false;
       if (condition.kind && attack.kind !== condition.kind) return false;
+      if (condition.kind === "fight" && attack.step !== "fight" && attack.step !== "fightResult")
+        return false;
+      if (condition.kind === "direct" && attack.step !== "steal") return false;
     }
   }
   return true;

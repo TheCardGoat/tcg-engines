@@ -39,6 +39,22 @@ export const swuQiraMasterOfTerasKasi = {
       rarity: "uncommon",
       imageUrl: "https://cdn.starwarsunlimited.com//08010226_EN_Qi_ra_9df2287f73.png",
     },
+    {
+      id: "4249459843",
+      artId: "swu-db:4249459843",
+      setCode: "ASH",
+      collectorNumber: "728",
+      rarity: "uncommon",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/728.png",
+    },
+    {
+      id: "7692830744",
+      artId: "swu-db:7692830744",
+      setCode: "ASH",
+      collectorNumber: "490",
+      rarity: "uncommon",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/490.png",
+    },
   ],
   abilities: [
     {

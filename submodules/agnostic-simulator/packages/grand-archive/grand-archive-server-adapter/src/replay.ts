@@ -19,16 +19,23 @@ export interface GrandArchiveReplayCommandV1 {
   readonly actorId: string;
   readonly expectedStateVersion: number;
   readonly resultingStateVersion: number;
-  readonly command: GrandArchiveCommand | {
-    readonly move: "undo" | "undoToTurnStart";
-    readonly checkpointStateVersion: number;
-    readonly checkpointSnapshot: GrandArchiveMatchSnapshotV1;
-  };
+  readonly command:
+    | GrandArchiveCommand
+    | {
+        readonly move: "undo" | "undoToTurnStart";
+        readonly checkpointStateVersion: number;
+        readonly checkpointSnapshot: GrandArchiveMatchSnapshotV1;
+      };
   readonly eventTypes: readonly string[];
   readonly correlationId?: string;
 }
 
-function isUndoCommand(command: GrandArchiveReplayCommandV1["command"]): command is Extract<GrandArchiveReplayCommandV1["command"], { move: "undo" | "undoToTurnStart" }> {
+function isUndoCommand(
+  command: GrandArchiveReplayCommandV1["command"],
+): command is Extract<
+  GrandArchiveReplayCommandV1["command"],
+  { move: "undo" | "undoToTurnStart" }
+> {
   return command.move === "undo" || command.move === "undoToTurnStart";
 }
 
@@ -45,12 +52,30 @@ export function grandArchiveUndoSnapshot(
     nextStackOrdinal: Math.max(current.nextStackOrdinal, checkpoint.nextStackOrdinal),
     nextDecisionOrdinal: Math.max(current.nextDecisionOrdinal, checkpoint.nextDecisionOrdinal),
     nextEventOrdinal: Math.max(current.nextEventOrdinal, checkpoint.nextEventOrdinal),
-    nextContinuousOrdinal: Math.max(current.nextContinuousOrdinal, checkpoint.nextContinuousOrdinal),
-    nextReplacementOrdinal: Math.max(current.nextReplacementOrdinal, checkpoint.nextReplacementOrdinal),
-    nextRuleModificationOrdinal: Math.max(current.nextRuleModificationOrdinal, checkpoint.nextRuleModificationOrdinal),
-    nextPendingTriggerOrdinal: Math.max(current.nextPendingTriggerOrdinal, checkpoint.nextPendingTriggerOrdinal),
-    nextGeneratedTriggerOrdinal: Math.max(current.nextGeneratedTriggerOrdinal, checkpoint.nextGeneratedTriggerOrdinal),
-    nextDelayedTriggerOrdinal: Math.max(current.nextDelayedTriggerOrdinal, checkpoint.nextDelayedTriggerOrdinal),
+    nextContinuousOrdinal: Math.max(
+      current.nextContinuousOrdinal,
+      checkpoint.nextContinuousOrdinal,
+    ),
+    nextReplacementOrdinal: Math.max(
+      current.nextReplacementOrdinal,
+      checkpoint.nextReplacementOrdinal,
+    ),
+    nextRuleModificationOrdinal: Math.max(
+      current.nextRuleModificationOrdinal,
+      checkpoint.nextRuleModificationOrdinal,
+    ),
+    nextPendingTriggerOrdinal: Math.max(
+      current.nextPendingTriggerOrdinal,
+      checkpoint.nextPendingTriggerOrdinal,
+    ),
+    nextGeneratedTriggerOrdinal: Math.max(
+      current.nextGeneratedTriggerOrdinal,
+      checkpoint.nextGeneratedTriggerOrdinal,
+    ),
+    nextDelayedTriggerOrdinal: Math.max(
+      current.nextDelayedTriggerOrdinal,
+      checkpoint.nextDelayedTriggerOrdinal,
+    ),
   };
 }
 
@@ -183,13 +208,13 @@ export function parseGrandArchiveReplayJournal(
       typeof command.actorId !== "string" ||
       !command.command ||
       (!isUndoCommand(command.command) && !isGrandArchiveMoveName(command.command.move)) ||
-      (isUndoCommand(command.command) && (
-        !Number.isSafeInteger(command.command.checkpointStateVersion) ||
-        command.command.checkpointStateVersion < initialSnapshot.stateVersion ||
-        command.command.checkpointStateVersion >= command.expectedStateVersion ||
-        command.command.checkpointSnapshot?.stateVersion !== command.command.checkpointStateVersion ||
-        command.eventTypes.length !== 0
-      )) ||
+      (isUndoCommand(command.command) &&
+        (!Number.isSafeInteger(command.command.checkpointStateVersion) ||
+          command.command.checkpointStateVersion < initialSnapshot.stateVersion ||
+          command.command.checkpointStateVersion >= command.expectedStateVersion ||
+          command.command.checkpointSnapshot?.stateVersion !==
+            command.command.checkpointStateVersion ||
+          command.eventTypes.length !== 0)) ||
       !Array.isArray(command.eventTypes) ||
       command.eventTypes.some((eventType: unknown) => typeof eventType !== "string") ||
       (command.correlationId !== undefined &&
@@ -217,7 +242,8 @@ function replayEntries(
   label: string,
 ): GrandArchiveMatchRuntime {
   let runtime = new GrandArchiveMatchRuntime(
-    program, restoreGrandArchiveMatchSnapshot(program, initialSnapshot),
+    program,
+    restoreGrandArchiveMatchSnapshot(program, initialSnapshot),
   );
   const snapshots = new Map<number, GrandArchiveMatchSnapshotV1>([
     [initialSnapshot.stateVersion, initialSnapshot],
@@ -228,15 +254,24 @@ function replayEntries(
     }
     if (isUndoCommand(entry.command)) {
       const checkpoint = snapshots.get(entry.command.checkpointStateVersion);
-      if (!checkpoint || fingerprintGrandArchiveValue(checkpoint) !==
-        fingerprintGrandArchiveValue(entry.command.checkpointSnapshot) ||
-        entry.eventTypes.length !== 0 || entry.resultingStateVersion !== entry.expectedStateVersion + 1) {
+      if (
+        !checkpoint ||
+        fingerprintGrandArchiveValue(checkpoint) !==
+          fingerprintGrandArchiveValue(entry.command.checkpointSnapshot) ||
+        entry.eventTypes.length !== 0 ||
+        entry.resultingStateVersion !== entry.expectedStateVersion + 1
+      ) {
         throw new Error(`${label} undo checkpoint diverged at command ${entry.sequence}`);
       }
       const restored = grandArchiveUndoSnapshot(
-        serializeGrandArchiveMatchSnapshot(runtime.state), checkpoint, entry.resultingStateVersion,
+        serializeGrandArchiveMatchSnapshot(runtime.state),
+        checkpoint,
+        entry.resultingStateVersion,
       );
-      runtime = new GrandArchiveMatchRuntime(program, restoreGrandArchiveMatchSnapshot(program, restored));
+      runtime = new GrandArchiveMatchRuntime(
+        program,
+        restoreGrandArchiveMatchSnapshot(program, restored),
+      );
     } else {
       const transition = runtime.execute(entry.command, {
         playerId: grandArchivePlayerId(entry.actorId),
@@ -245,8 +280,10 @@ function replayEntries(
       if (!transition.ok || transition.state.stateVersion !== entry.resultingStateVersion) {
         throw new Error(`${label} rejected or diverged at command ${entry.sequence}`);
       }
-      if (fingerprintGrandArchiveValue(transition.events.map((event) => event.type)) !==
-        fingerprintGrandArchiveValue(entry.eventTypes)) {
+      if (
+        fingerprintGrandArchiveValue(transition.events.map((event) => event.type)) !==
+        fingerprintGrandArchiveValue(entry.eventTypes)
+      ) {
         throw new Error(`${label} event stream diverged at command ${entry.sequence}`);
       }
     }
@@ -264,7 +301,12 @@ export function restoreGrandArchiveReplayJournal(
   readonly runtime: GrandArchiveMatchRuntime;
 } {
   const journal = parseGrandArchiveReplayJournal(value, program);
-  const runtime = replayEntries(program, journal.initialSnapshot, journal.commands, "Grand Archive journal");
+  const runtime = replayEntries(
+    program,
+    journal.initialSnapshot,
+    journal.commands,
+    "Grand Archive journal",
+  );
   return { journal, runtime };
 }
 
@@ -296,7 +338,12 @@ export function replayGrandArchiveReplay(
   if (replay.programFingerprint !== program.fingerprint) {
     throw new Error("Grand Archive replay program fingerprint does not match the catalog");
   }
-  const runtime = replayEntries(program, replay.initialSnapshot, replay.commands, "Grand Archive replay");
+  const runtime = replayEntries(
+    program,
+    replay.initialSnapshot,
+    replay.commands,
+    "Grand Archive replay",
+  );
   const snapshot = serializeGrandArchiveMatchSnapshot(runtime.state);
   if (fingerprintGrandArchiveValue(snapshot) !== replay.finalSnapshotFingerprint) {
     throw new Error("Grand Archive replay final snapshot fingerprint diverged");
@@ -327,8 +374,12 @@ export function inspectGrandArchiveReplay(
   ) {
     throw new Error("Replay command index is outside the accepted command stream");
   }
-  const runtime = replayEntries(program, replay.initialSnapshot,
-    replay.commands.slice(0, throughCommand), "Replay inspection");
+  const runtime = replayEntries(
+    program,
+    replay.initialSnapshot,
+    replay.commands.slice(0, throughCommand),
+    "Replay inspection",
+  );
   const playerId = grandArchivePlayerId(viewerId);
   return {
     schemaVersion: 1,

@@ -38,6 +38,22 @@ export const swuCovertBelievers = {
       rarity: "common",
       imageUrl: "https://cdn.starwarsunlimited.com//08010080_EN_Covert_Believers_603c48e29b.png",
     },
+    {
+      id: "0156083624",
+      artId: "swu-db:0156083624",
+      setCode: "ASH",
+      collectorNumber: "344",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/344.png",
+    },
+    {
+      id: "9782175549",
+      artId: "swu-db:9782175549",
+      setCode: "ASH",
+      collectorNumber: "582",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/582.png",
+    },
   ],
   abilities: [
     {

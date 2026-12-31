@@ -301,6 +301,8 @@ export interface SetActiveAction {
 
 export interface ReturnToHandAction {
   action: "returnToHand";
+  /** Use only the cards selected by the preceding instruction. */
+  previousActionTargets?: boolean;
   target: Target;
   /** Select each group before moving any selected card. */
   targetGroups?: Target[];
@@ -433,6 +435,7 @@ export interface SetPowerAction {
 /** Permanent text that fixes a card's base power at a printed value. */
 export interface SetBasePowerAction {
   action: "setBasePower";
+  condition?: Condition;
   target: Target;
   value: number;
   /** Defaults to thisTurn for triggered uses of the action. */
@@ -662,6 +665,8 @@ export interface RevealTopDeckCardAction {
 
 export interface ActivateEffectAction {
   action: "activateEffect";
+  /** Use only the cards selected by the preceding instruction. */
+  previousActionTargets?: boolean;
   effectTrigger: EffectTrigger;
   target?: Target;
   condition?: Condition;

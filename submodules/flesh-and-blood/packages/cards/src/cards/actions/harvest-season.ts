@@ -1,11 +1,12 @@
 import { goAgain } from "../shared/keywords.ts";
-import { definePitchFamily } from "../../authoring/pitch-family.ts";
+import { definePitchFamily, pitchMap } from "../../authoring/pitch-family.ts";
 import { fabPitchFamilies } from "../../generated/card-identities/actions/harvest-season.generated.ts";
 
 export const harvestSeason = definePitchFamily(fabPitchFamilies["harvest-season"], {
+  parameters: pitchMap({ red: 3, yellow: 2, blue: 1 }),
   keywords: [goAgain],
 
-  abilities: () => ({
+  abilities: (lifeGain) => ({
     triggeredActionPhaseStartSequenceDestroyGainLife: {
       kind: "static",
       staticKind: "triggered",
@@ -35,7 +36,7 @@ export const harvestSeason = definePitchFamily(fabPitchFamilies["harvest-season"
             },
             {
               type: "gain-life",
-              amount: 3,
+              amount: lifeGain,
               target: {
                 selector: "controller",
               },

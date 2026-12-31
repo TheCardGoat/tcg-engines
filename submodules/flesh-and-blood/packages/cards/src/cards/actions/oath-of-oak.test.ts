@@ -7,7 +7,7 @@ import {
 } from "@tcg/flesh-and-blood-engine/testing";
 import { dash } from "../heroes/dash.ts";
 import { briar } from "../shared/test-recipients.ts";
-import { oathOfOakRed } from "./oath-of-oak.ts";
+import { oathOfOakRed, oathOfOakYellow, oathOfOakBlue } from "./oath-of-oak.ts";
 
 /**
  * Oath of Oak (Red) (PEN219) — Earth Action, cost 0.
@@ -15,19 +15,23 @@ import { oathOfOakRed } from "./oath-of-oak.ts";
  */
 
 describe("Oath of Oak family AAA", () => {
-  it("happy: creates 3 Embodiment of Earth tokens", () => {
+  it.each([
+    { card: oathOfOakRed, expected: 3 },
+    { card: oathOfOakYellow, expected: 2 },
+    { card: oathOfOakBlue, expected: 1 },
+  ])("$card.slug creates the printed number of Embodiments of Earth", ({ card, expected }) => {
     const game = FabTestEngine.start(
-      { hero: briar, hand: [oathOfOakRed], actionPoints: 1, deck: 6 },
+      { hero: briar, hand: [card], actionPoints: 1, deck: 6 },
       { hero: dash, hand: [], deck: 6 },
       FAB_MANUAL_HARNESS,
     );
     const Briar = game.as(briar);
 
-    Briar.play(oathOfOakRed);
+    Briar.play(card);
     game.helpers.resolveUntilIdle();
 
-    expectFabPlayer(Briar).toHaveTokenCount("embodiment-of-earth", 3);
-    expectFabCard(Briar, oathOfOakRed).toBeIn("graveyard");
+    expectFabPlayer(Briar).toHaveTokenCount("embodiment-of-earth", expected);
+    expectFabCard(Briar, card).toBeIn("graveyard");
   });
 
   it("boundary: the opponent receives none", () => {

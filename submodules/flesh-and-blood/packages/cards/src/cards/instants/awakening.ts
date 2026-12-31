@@ -56,6 +56,7 @@ export const awakening = definePitchFamily(fabPitchFamilies["awakening"], {
         steps: [
           {
             type: "search",
+            reveal: true,
             zones: ["deck"],
             filter: {
               name: "Guardian Attack Action Card With Cost Less Than Or Equal To The Number Of Seismic Surge Tokens You Control",

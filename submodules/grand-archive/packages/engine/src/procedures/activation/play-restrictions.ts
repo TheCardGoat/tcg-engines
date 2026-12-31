@@ -5,6 +5,8 @@ import type {
   GrandArchiveCardResolution,
   GrandArchiveExecutableAbility,
 } from "@tcg/grand-archive-types";
+import { scopeGrandArchiveTargets } from "@tcg/grand-archive-types";
+import { grandArchiveAdditionalAbilityInstances } from "../../rules/abilities/ability-multipliers.ts";
 import { flattenGrandArchiveAbilities } from "../../game/card-runtime.ts";
 import {
   evaluateGrandArchiveCondition,
@@ -107,12 +109,16 @@ function applyAbilityModifier(
   const operation = modifier.operation;
   switch (operation.kind) {
     case "append-effect":
+      if (operation.bindModifiedReplacementAs && resolution.effect.kind !== "replacement")
+        throw new GrandArchiveUnsupportedRuleError("binding a modifier's non-replacement effect");
       return {
         ...resolution,
         effect: {
           kind: "sequence",
           effects: [
-            resolution.effect,
+            operation.bindModifiedReplacementAs && resolution.effect.kind === "replacement"
+              ? { ...resolution.effect, bindResultAs: operation.bindModifiedReplacementAs }
+              : resolution.effect,
             applyGrandArchiveInlineRestrictions(modifier, operation.effect),
           ],
         },
@@ -201,6 +207,15 @@ function nonEmpty<T>(values: readonly T[]): readonly [T, ...T[]] | undefined {
   return first === undefined ? undefined : [first, ...values.slice(1)];
 }
 
+export function grandArchiveCardParagraphEffect(resolution: GrandArchiveCardResolution) {
+  return applyGrandArchiveInlineRestrictions(
+    resolution,
+    resolution.condition
+      ? { kind: "conditional", condition: resolution.condition, then: resolution.effect }
+      : resolution.effect,
+  );
+}
+
 function combineCardResolutions(
   resolutions: readonly GrandArchiveCardResolution[],
 ): GrandArchiveCardResolution | undefined {
@@ -217,18 +232,7 @@ function combineCardResolutions(
   const additionalCost = combinedAdditionalCost(resolutions);
   const targets = resolutions.flatMap((resolution) => resolution.targets ?? []);
   const variables = resolutions.flatMap((resolution) => resolution.variables ?? []);
-  const effects = resolutions.map((resolution) =>
-    applyGrandArchiveInlineRestrictions(
-      resolution,
-      resolution.condition
-        ? {
-            kind: "conditional" as const,
-            condition: resolution.condition,
-            then: resolution.effect,
-          }
-        : resolution.effect,
-    ),
-  );
+  const effects = resolutions.map(grandArchiveCardParagraphEffect);
   const firstEffect = effects[0];
   if (!firstEffect) return undefined;
   return {
@@ -247,6 +251,46 @@ function combineCardResolutions(
   };
 }
 
+/**
+ * Activation 1.1–1.5. The card is considered to be on the stack when
+ * declaring targets. Only the multiplier's subject query needs this projection.
+ * A gained paragraph keeps its original ability ID and its own target bindings.
+ */
+function cardParagraphs(
+  face: GrandArchiveCardFace<GrandArchiveExecutableAbility>,
+  evaluation: GrandArchiveEvaluationContext,
+) {
+  const { state, program, sourceId, controllerId } = evaluation;
+  const source = sourceId && state.objects[sourceId];
+  const abilities = activeAbilities(face, evaluation);
+  const expanded = abilities.flatMap((ability) => {
+    if (
+      !source ||
+      source.zone === "effects-stack" ||
+      source.zone === "field" ||
+      source.zone === "intent" ||
+      ability.kind !== "card-resolution" ||
+      !ability.label
+    ) {
+      return [ability];
+    }
+    const candidate = { ...source, zone: "effects-stack" as const, controllerId };
+    const projected = { ...state, objects: { ...state.objects, [source.id]: candidate } };
+    const count = grandArchiveAdditionalAbilityInstances(program, projected, candidate, ability);
+    return [ability, ...Array.from({ length: count }, () => ability)];
+  });
+  const resolutions = expanded.filter((ability) => ability.kind === "card-resolution");
+  if (resolutions.length < 2) return expanded;
+  const scoped = scopeGrandArchiveTargets(resolutions);
+  let index = 0;
+  return expanded.map((ability) => {
+    if (ability.kind !== "card-resolution") return ability;
+    const paragraph = scoped[index++];
+    if (!paragraph) throw new GrandArchiveUnsupportedRuleError("unscoped gained target reference");
+    return paragraph;
+  });
+}
+
 export function captureGrandArchiveCardResolutionAbilities(
   face: GrandArchiveCardFace<GrandArchiveExecutableAbility>,
   evaluation: GrandArchiveEvaluationContext,
@@ -254,7 +298,7 @@ export function captureGrandArchiveCardResolutionAbilities(
   readonly ability: GrandArchiveCardResolution;
   readonly enabled: boolean;
 }[] {
-  return activeAbilities(face, evaluation).flatMap((ability) =>
+  return cardParagraphs(face, evaluation).flatMap((ability) =>
     ability.kind === "card-resolution"
       ? [{ ability, enabled: staticRestrictionsSatisfied(ability, evaluation) }]
       : [],
@@ -262,12 +306,12 @@ export function captureGrandArchiveCardResolutionAbilities(
 }
 
 /**
- * Composes the paragraphs that remain enabled as resolution begins. Costs,
- * modes, variables, and targets were fixed at announcement, but restriction
+ * Keeps the paragraphs that remain enabled as resolution begins. Costs,
+ * modes, chosen variables, and targets were fixed at announcement, but restriction
  * abilities can enable or disable their corresponding effects before the card
  * resolves (Comprehensive Rules, Elysian Aura 3.1).
  */
-export function composeGrandArchivePendingCardResolution(
+export function grandArchivePendingCardParagraphs(
   face: GrandArchiveCardFace<GrandArchiveExecutableAbility>,
   evaluation: GrandArchiveEvaluationContext,
   announcement: readonly {
@@ -275,7 +319,7 @@ export function composeGrandArchivePendingCardResolution(
     readonly enabled: boolean;
   }[],
   options: { readonly reevaluateStaticRestrictions?: boolean } = {},
-): GrandArchiveCardResolution | undefined {
+): readonly GrandArchiveCardResolution[] {
   const announcedById = new Map<
     string,
     { ability: GrandArchiveCardResolution; enabled: boolean }[]
@@ -287,7 +331,8 @@ export function composeGrandArchivePendingCardResolution(
   }
   const resolutions: GrandArchiveCardResolution[] = [];
   const resolutionTimeAdditions: GrandArchiveCardResolution[] = [];
-  for (const ability of activeAbilities(face, evaluation)) {
+  const abilities = cardParagraphs(face, evaluation);
+  for (const ability of abilities) {
     if (ability.kind !== "card-resolution") continue;
     const announced = announcedById.get(ability.id)?.shift();
     if (announced) {
@@ -310,7 +355,9 @@ export function composeGrandArchivePendingCardResolution(
       (ability) =>
         ability.additionalCost !== undefined ||
         ability.activationRules !== undefined ||
-        ability.targets !== undefined ||
+        ability.targets?.some(
+          (target) => target.count.kind !== "up-to" && target.count.kind !== "any-number",
+        ) ||
         ability.variables !== undefined ||
         ability.modes !== undefined,
     )
@@ -319,9 +366,7 @@ export function composeGrandArchivePendingCardResolution(
       "pending card-resolution additions requiring announcement",
     );
   }
-  return combineCardResolutions(
-    foldAbilityModifiers(activeAbilities(face, evaluation), evaluation, resolutions),
-  );
+  return foldAbilityModifiers(abilities, evaluation, resolutions);
 }
 
 /**

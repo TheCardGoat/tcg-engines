@@ -9,7 +9,7 @@ export const bagheeraGuardianJaguarI18n: Record<Languages, I18nProperties> = {
         title: "Bodyguard",
       },
       {
-        title: "YOU MUST BE BRAVE",
+        title: "YOU'VE GOT TO BE BRAVE",
         description:
           "When this character is banished during an opponent's turn, deal 2 damage to each opposing character.",
       },
@@ -67,7 +67,7 @@ export const bagheeraGuardianJaguarI18n: Record<Languages, I18nProperties> = {
         title: "Guardaespaldas",
       },
       {
-        title: "DEBES SER VALIENTE",
+        title: "TIENES QUE SER VALIENTE",
         description:
           "Cuando este personaje es desterrado durante el turno de un oponente, inflige 2 daños a cada personaje contrario.",
       },

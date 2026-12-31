@@ -14,34 +14,34 @@ export const mrIncredibleTakingOutTheTrashD23I18n: Record<Languages, I18nPropert
   },
   de: {
     name: "Mr. Incredible",
-    version: "Taking Out the Trash",
+    version: "Bringt den Müll raus",
     text: [
       {
         title: "Ka-Pow!",
         description:
-          "When you play this character, you may deal 2 damage to chosen opposing Robot or Villain character.",
+          "Wenn du diesen Charakter ausspielst, darfst du einem gegnerischen Roboter oder Schurken deiner Wahl 2 Schaden zufügen.",
       },
     ],
   },
   fr: {
-    name: "Mr. Incredible",
-    version: "Taking Out the Trash",
+    name: "M. Indestructible",
+    version: "Élimine les déchets",
     text: [
       {
-        title: "Ka-Pow!",
+        title: "Bam!",
         description:
-          "When you play this character, you may deal 2 damage to chosen opposing Robot or Villain character.",
+          "Lorsque vous jouez ce personnage, vous pouvez choisir un personnage Robot ou Méchant adverse et lui infliger 2 dommages.",
       },
     ],
   },
   it: {
-    name: "Mr. Incredible",
-    version: "Taking Out the Trash",
+    name: "Mr. Incredibile",
+    version: "Che Fa Pulizia",
     text: [
       {
         title: "Ka-Pow!",
         description:
-          "When you play this character, you may deal 2 damage to chosen opposing Robot or Villain character.",
+          "Quando giochi questo personaggio, puoi infliggere 2 danni a un personaggio avversario Robot o Cattivo a tua scelta.",
       },
     ],
   },

@@ -8,7 +8,7 @@ import {
   type HTMLAttributes,
 } from "react";
 import type { SimulatorEntity } from "@tcg/simulator-contract";
-import { CardFace } from "./CardFace";
+import { GameCardFace } from "../animation/components/SimulatorEntityVisual";
 import { projectSimulatorEntityForFace } from "./entity-visibility";
 import classes from "./CardDetailSheet.module.css";
 
@@ -105,7 +105,7 @@ export function CardDetailSheet({
       >
         <div className="max-h-[calc(85vh-24px)] overflow-y-auto p-4 md:max-h-[calc(80vh-24px)] md:p-6">
           <div className="mx-auto max-w-[280px]">
-            <CardFace entity={entity} density="full" />
+            <GameCardFace entity={entity} density="full" />
           </div>
           <div className="mt-4 grid gap-3">
             {entity.face !== "hidden" && entity.states.length > 0 && (
@@ -153,9 +153,9 @@ export function CardDetailSheet({
                   Traits
                 </h4>
                 <div className="mt-1 flex flex-wrap gap-1">
-                  {entity.traits.map((trait) => (
+                  {entity.traits.map((trait, index) => (
                     <span
-                      key={trait}
+                      key={`${trait}:${index}`}
                       className="inline-flex min-h-6 items-center rounded-full border border-[var(--pill-border)] bg-[var(--pill-bg)] px-2 py-1 text-[11px] font-extrabold leading-none text-[var(--pill-text)]"
                     >
                       {trait}

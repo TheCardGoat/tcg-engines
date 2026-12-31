@@ -38,6 +38,22 @@ export const swuMarkMyWords = {
       rarity: "common",
       imageUrl: "https://cdn.starwarsunlimited.com//08010181_EN_Mark_My_Words_a360175e4c.png",
     },
+    {
+      id: "2187500785",
+      artId: "swu-db:2187500785",
+      setCode: "ASH",
+      collectorNumber: "683",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/683.png",
+    },
+    {
+      id: "4526414090",
+      artId: "swu-db:4526414090",
+      setCode: "ASH",
+      collectorNumber: "445",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/445.png",
+    },
   ],
   abilities: [
     {

@@ -15,12 +15,7 @@
   padding: 0 1rem 2rem;
   color: var(--hub-text);
   background: var(--hub-bg);
-  font-family:
-    system-ui,
-    -apple-system,
-    BlinkMacSystemFont,
-    "Segoe UI",
-    sans-serif;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   color-scheme: dark;
 }
 

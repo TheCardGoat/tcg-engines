@@ -38,6 +38,22 @@ export const swuNowhereToHide = {
       rarity: "uncommon",
       imageUrl: "https://cdn.starwarsunlimited.com//08010198_EN_Nowhere_to_Hide_d5a86d673f.png",
     },
+    {
+      id: "7268418979",
+      artId: "swu-db:7268418979",
+      setCode: "ASH",
+      collectorNumber: "462",
+      rarity: "uncommon",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/462.png",
+    },
+    {
+      id: "7276956022",
+      artId: "swu-db:7276956022",
+      setCode: "ASH",
+      collectorNumber: "700",
+      rarity: "uncommon",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/700.png",
+    },
   ],
   abilities: [
     {

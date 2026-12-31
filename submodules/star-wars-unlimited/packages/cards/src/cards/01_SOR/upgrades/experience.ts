@@ -28,6 +28,14 @@ export const swuExperience = {
       rarity: "common",
       imageUrl: "https://cdn.starwarsunlimited.com/SWH_01_Card_T01_Experience_Token_abf3cfb768.png",
     },
+    {
+      id: "6126432361",
+      artId: "swu-db:6126432361",
+      setCode: "SOR",
+      collectorNumber: "T03",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/SOR/T03.png",
+    },
   ],
 } satisfies SwuUpgradeCard;
 

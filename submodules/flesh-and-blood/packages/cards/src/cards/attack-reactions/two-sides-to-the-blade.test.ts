@@ -84,6 +84,7 @@ describe("Two Sides to the Blade (HNT051) AAA", () => {
     const game = FabTestEngine.start(
       {
         hero: arakniMarionette,
+        weapon1: [nerveScalpel],
         hand: [snatchRed, twoSidesToTheBladeRed],
         resourcePoints: 1,
         actionPoints: 1,

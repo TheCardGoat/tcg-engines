@@ -39,6 +39,22 @@ export const swuPathfinderSergeant = {
       rarity: "common",
       imageUrl: "https://cdn.starwarsunlimited.com//08010106_EN_Pathfinder_Sergeant_a3ea1867ea.png",
     },
+    {
+      id: "2321340085",
+      artId: "swu-db:2321340085",
+      setCode: "ASH",
+      collectorNumber: "370",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/370.png",
+    },
+    {
+      id: "9745312192",
+      artId: "swu-db:9745312192",
+      setCode: "ASH",
+      collectorNumber: "608",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/608.png",
+    },
   ],
   abilities: [
     {

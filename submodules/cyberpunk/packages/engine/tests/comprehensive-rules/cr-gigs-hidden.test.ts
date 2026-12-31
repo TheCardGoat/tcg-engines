@@ -25,7 +25,7 @@ beforeAll(() => {
 
 describe("CR real-card: gig adjust/swap, spend-icon, hidden areas", () => {
   it("adjusts a Gig only onto a printed face, distinguishing exact from up-to zero", () => {
-    cover("6.3", "6.3.2", "6.3.3", "6.4", "6.4.1", "6.4.4", "6.4.5", "6.1.4");
+    cover("6.3", "6.3.2", "6.3.3", "6.4", "6.4.1", "6.5.1", "6.4.3", "6.1.4");
     const engine = CyberpunkTestEngine.createWithFixture({
       hand: [welcomeToNightCityRetailIndustrialAssembly],
       eddies: 1,
@@ -97,7 +97,7 @@ describe("CR real-card: gig adjust/swap, spend-icon, hidden areas", () => {
   });
 
   it("grants extra power from a value-pair when a Spend-icon ability pays 1 €$", () => {
-    cover("6.5", "6.5.1", "11.16.1.1");
+    cover("6.6", "6.6.1", "11.20.1.1");
     const engine = CyberpunkTestEngine.createWithFixture({
       field: [{ card: welcomeToNightCityRetailFieldOperator, spent: false, hasLag: false }],
       legendArea: [
@@ -128,7 +128,7 @@ describe("CR real-card: gig adjust/swap, spend-icon, hidden areas", () => {
   });
 
   it("swaps Gigs without stealing and without changing face values", () => {
-    cover("6.6", "6.6.1", "6.6.2", "6.7");
+    cover("6.7", "6.7.1", "6.7.2", "6.8");
     const engine = CyberpunkTestEngine.createWithFixture(
       {
         hand: [welcomeToNightCityRetailMaxtacAv],
@@ -167,15 +167,15 @@ describe("CR real-card: gig adjust/swap, spend-icon, hidden areas", () => {
       "10.4.2",
       "10.19",
       "10.19.2",
-      "11.15",
-      "11.15.1",
-      "11.15.2",
-      "11.15.3",
-      "11.7",
-      "11.7.1",
-      "11.7.2",
-      "11.7.2.1",
-      "11.7.2.1.1",
+      "11.19",
+      "11.19.1",
+      "11.19.2",
+      "11.19.3",
+      "11.10",
+      "11.10.1",
+      "11.10.2",
+      "11.10.2.1",
+      "11.10.2.1.1",
     );
     const spend = CyberpunkTestEngine.createWithFixture(
       {
@@ -320,7 +320,7 @@ describe("CR real-card: gig adjust/swap, spend-icon, hidden areas", () => {
   });
 
   it("lets a search of a hidden deck fail to find without revealing", () => {
-    cover("5.3.2.3", "5.3.2.4", "5.3.2.4.1", "5.3.2.5", "5.3.2.6", "11.13.4", "11.13.4.1");
+    cover("5.3.2.3", "5.3.2.4", "5.3.2.4.1", "5.3.2.5", "5.3.2.6", "11.17.4", "11.17.4.1");
     const engine = CyberpunkTestEngine.createWithFixture(
       {
         legendArea: [

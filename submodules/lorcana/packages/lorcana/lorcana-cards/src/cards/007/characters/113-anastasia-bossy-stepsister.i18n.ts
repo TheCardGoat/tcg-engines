@@ -6,9 +6,9 @@ export const anastasiaBossyStepsisterI18n: Record<Languages, I18nProperties> = {
     version: "Bossy Stepsister",
     text: [
       {
-        title: "OH,",
+        title: "OH, I HATE THIS!",
         description:
-          "I HATE THIS! Whenever this character is challenged, the challenging player chooses and discards a card.",
+          "Whenever this character is challenged, the challenging player chooses and discards a card.",
       },
     ],
   },

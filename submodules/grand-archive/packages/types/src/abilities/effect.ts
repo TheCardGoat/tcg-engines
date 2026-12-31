@@ -40,11 +40,27 @@ export type GrandArchiveMovePlacement =
 
 export type GrandArchiveMoveDestination =
   | {
-      readonly zone: Exclude<GrandArchiveZone, "loaded" | "inner-lineage" | "intent" | "field">;
+      readonly zone: Exclude<
+        GrandArchiveZone,
+        "loaded" | "inner-lineage" | "intent" | "field" | "banishment"
+      >;
+      readonly placement?: GrandArchiveMovePlacement;
+    }
+  | {
+      readonly zone: "banishment";
+      readonly compiled?: true;
+      /** Return this card via a state-based action when the linked source leaves play. */
+      readonly untilSourceLeavesField?: { readonly returnTo: "graveyard" | "memory" };
       readonly placement?: GrandArchiveMovePlacement;
     }
   | {
       readonly zone: "field";
+      /** Apply as part of the zone change, before entry abilities observe the object. */
+      readonly entersWithStates?: readonly GrandArchiveObjectState[];
+      readonly entersWithCounters?: readonly {
+        readonly counter: GrandArchiveCounterKind;
+        readonly amount: GrandArchiveAmount;
+      }[];
       /** If present, the object enters linked to this host. */
       readonly linkTo?: GrandArchiveSubject;
       /** Controller assigned as the object enters; omit to use the normal owner/controller rule. */
@@ -65,6 +81,8 @@ export type GrandArchiveCharacteristicChange =
       readonly property: GrandArchiveNumericProperty;
       readonly operation: "set" | "add" | "subtract";
       readonly amount?: GrandArchiveAmount;
+      /** Capture the value when the instruction resolves. Otherwise evaluate it in its layer. */
+      readonly amountTiming?: "resolution";
       readonly withProperty?: never;
     }
   | ({
@@ -92,6 +110,8 @@ export type GrandArchiveCharacteristicChange =
   | {
       readonly kind: "set-types";
       readonly types: readonly import("../card.ts").GrandArchiveRulesType[];
+      /** When specified, replace all subtypes, including classes, with this list. */
+      readonly subtypes?: readonly string[];
     }
   | {
       readonly kind: "grant-ability";
@@ -114,6 +134,7 @@ export type GrandArchiveCharacteristicChange =
         readonly label?: string;
         readonly abilityId?: string;
         readonly abilityKinds?: readonly ("activated" | "triggered" | "static")[];
+        readonly triggerName?: "on-enter" | "on-hit" | "on-attack";
       };
     }
   | {
@@ -128,6 +149,8 @@ export type GrandArchiveCharacteristicChange =
     }
   | {
       readonly kind: "copy-characteristic";
+      /** Add copied values without removing the recipient's existing characteristics. */
+      readonly mode?: "add";
       readonly from: GrandArchiveSubject;
       readonly characteristic: "class" | "element" | "subtype" | "type";
     }
@@ -184,6 +207,7 @@ export type GrandArchiveRuleAction =
   | "declare-target"
   | "draw"
   | "generate"
+  | "gain-status"
   | "grant-keyword"
   | "glimpse"
   | "imbue"
@@ -191,6 +215,7 @@ export type GrandArchiveRuleAction =
   | "level-up"
   | "look-at"
   | "lose-game"
+  | "adjust-die-result"
   | "ignore-element-requirement"
   | "materialize"
   | "move"
@@ -222,6 +247,7 @@ export interface GrandArchiveRuleModification extends GrandArchiveEffectBase {
     | "modify-limit"
     | "grant-keyword"
     | "payment-contribution"
+    | "share-reserve"
     | "use-property";
   readonly action: GrandArchiveRuleAction;
   readonly subject?: GrandArchiveSubject;
@@ -238,6 +264,8 @@ export interface GrandArchiveRuleModification extends GrandArchiveEffectBase {
   /** Specific elemental requirement ignored by this rule, when not all requirements are ignored. */
   readonly elementRequirement?: import("../index.ts").GrandArchiveElement;
   readonly fromZone?: GrandArchiveZone;
+  /** A move prohibition that explicitly allows entry onto the stack as a materialization. */
+  readonly exceptMaterialization?: true;
   /** Restrict this permission to the first card of its owner's main deck. */
   readonly fromTopOfDeck?: true;
   readonly paymentSourceFilter?: GrandArchiveCardFilter;
@@ -257,6 +285,8 @@ export interface GrandArchiveRuleModification extends GrandArchiveEffectBase {
   };
   /** Minimum number of required actions in a recurring window (“must attack each turn if able”). */
   readonly requiredCount?: { readonly minimum: GrandArchiveAmount; readonly per: "turn" };
+  /** The normalized player-state name for a gain-status prohibition. */
+  readonly status?: string;
   readonly activationKind?: "card" | "ability";
   /** Restrict an ability activation by the activated ability's own printed identity. */
   readonly abilityFilter?: {
@@ -285,6 +315,8 @@ export interface GrandArchiveRuleModification extends GrandArchiveEffectBase {
   /** Consequences tied specifically to choosing this alternate activation or payment rule. */
   readonly activationResult?: {
     readonly entryState?: { readonly state: GrandArchiveObjectState; readonly value: boolean };
+    /** "When you do" follows use of this permission or price, before the activated card resolves. */
+    readonly onActivation?: GrandArchiveEffect;
     readonly afterResolution?: GrandArchiveEffect;
   };
   /** Consequence committed only when the modified rule action is successfully performed. */
@@ -315,6 +347,11 @@ export type GrandArchiveReplacementOperation =
       ];
     }
   | { readonly kind: "perform-before-commit"; readonly effect: GrandArchiveEffect }
+  | {
+      /** Also apply the pending damage to another recipient, retaining its combat identity. */
+      readonly kind: "add-damage-recipient";
+      readonly selection: GrandArchiveResolutionChoice;
+    }
   | {
       readonly kind: "redirect";
       readonly recipient: GrandArchiveSubject | GrandArchiveResolutionChoice;
@@ -386,6 +423,12 @@ export interface GrandArchiveAttackTargetDelegationEffect extends GrandArchiveEf
 
 export type GrandArchiveAtomicEffect = GrandArchiveEffectBase &
   (
+    | {
+        /** Establish a Link between two objects already on the field. */
+        readonly kind: "link";
+        readonly subject: GrandArchiveSubject;
+        readonly host: GrandArchiveSubject;
+      }
     | { readonly kind: "no-op" }
     | {
         readonly kind: "draw";
@@ -448,7 +491,17 @@ export type GrandArchiveAtomicEffect = GrandArchiveEffectBase &
         readonly subject: GrandArchiveSubject;
         readonly counter: GrandArchiveCounterKind;
         readonly amount: GrandArchiveAmount;
-        readonly counterScope?: "temporary";
+        readonly counterScope?: undefined;
+        /** Objects on which this counter changed, distinct from the number removed. */
+        readonly bindAffectedObjectsAs?: string;
+      }
+    | {
+        /** Temporary damage is not a counter; only its explicit removal uses this scope. */
+        readonly kind: "remove-counter";
+        readonly subject: GrandArchiveSubject;
+        readonly counter: "damage";
+        readonly amount: { readonly kind: "all" };
+        readonly counterScope: "temporary";
       }
     | {
         readonly kind: "move-counter";
@@ -474,7 +527,7 @@ export type GrandArchiveAtomicEffect = GrandArchiveEffectBase &
       }
     | {
         readonly kind: "reveal" | "look-at";
-        readonly player: GrandArchiveRelativePlayer;
+        readonly player: GrandArchivePlayerSet;
         readonly selection: GrandArchiveResolutionChoice;
       }
     | {
@@ -514,8 +567,18 @@ export type GrandArchiveAtomicEffect = GrandArchiveEffectBase &
         readonly kind: "activate-card";
         readonly subject: GrandArchiveSubject;
         readonly activator?: GrandArchivePlayerSet;
+        /** Casella Sings. Activate a fresh copy and turn the registered Song face up on success. */
+        readonly asSongCopy?: true;
         /** Defaults to true because activation normally includes paying all declared costs. */
         readonly payCosts?: boolean;
+        /** Remove only the base reserve cost, after modifiers; additional costs still apply. */
+        readonly waiveReserveCost?: true;
+        /** Mandatory replacement for reserve payments during this activation. */
+        readonly reservePaymentMethod?: {
+          readonly kind: "remove-counter";
+          readonly subject: GrandArchiveSubject;
+          readonly counter: GrandArchiveCounterKind;
+        };
         readonly ignoreElementRequirements?: boolean;
         readonly speed?: "fast" | "slow";
         readonly costModifiers?: readonly {
@@ -632,6 +695,8 @@ export type GrandArchiveAtomicEffect = GrandArchiveEffectBase &
         readonly exceptName?: string;
         readonly mayChooseNewTargets?: true;
         readonly mayChooseNewModes?: true;
+        /** Re-select the single target of each copied activation from legal choices. */
+        readonly randomizeTarget?: true;
       }
     | {
         readonly kind: "become-copy";
@@ -661,6 +726,8 @@ export type GrandArchiveAtomicEffect = GrandArchiveEffectBase &
         readonly kind: "negate-triggered-abilities";
         readonly source: GrandArchiveSubject;
         readonly triggerEvent?: GrandArchiveObservableEventName;
+        /** A named ability such as On Enter only observes its own source. */
+        readonly triggerName?: "on-enter" | "on-hit" | "on-attack";
       }
     | {
         readonly kind: "trigger-abilities";
@@ -737,6 +804,7 @@ export type GrandArchiveAtomicEffect = GrandArchiveEffectBase &
     | { readonly kind: "lose-game" | "win-game"; readonly player: GrandArchiveRelativePlayer }
     | { readonly kind: "draw-game" }
     | { readonly kind: "end-phase"; readonly phase: import("./primitives.ts").GrandArchivePhase }
+    | { readonly kind: "extra-turn"; readonly player: GrandArchiveRelativePlayer }
     | { readonly kind: "end-turn" }
     | {
         readonly kind: "skip-next-phase";
@@ -755,6 +823,15 @@ export type GrandArchiveEffect =
   | GrandArchiveTriggerMultiplierEffect
   | GrandArchiveAbilityMultiplierEffect
   | GrandArchiveAttackTargetDelegationEffect
+  /** Choose one counter type actually present at resolution. The amount
+   * can reference the available count through the stated binding. */
+  | {
+      readonly kind: "remove-chosen-counters";
+      readonly subject: GrandArchiveSubject;
+      readonly exclude: readonly GrandArchiveCounterKind[];
+      readonly countAs: string;
+      readonly amount: GrandArchiveAmount;
+    }
   | {
       readonly kind: "sequence";
       readonly effects: readonly [GrandArchiveEffect, ...GrandArchiveEffect[]];
@@ -767,12 +844,16 @@ export type GrandArchiveEffect =
   /** Queue a reflexive trigger after a separately completed action, such as damage prevention. */
   | {
       readonly kind: "create-reflexive-trigger";
+      /** Targets are declared when the newly created trigger enters the Effects Stack. */
+      readonly targets?: readonly import("./selection.ts").GrandArchiveTargetDeclaration[];
       readonly effect: GrandArchiveEffect;
     }
   /** “When you do” creates a reflexive trigger after the action succeeds. */
   | {
       readonly kind: "reflexive";
       readonly action: GrandArchiveEffect;
+      /** Require the named result, rather than any event performed by a replacement. */
+      readonly requiredResult?: { readonly kind: "destroyed"; readonly binding: string };
       /** Targets are declared when the reflexive trigger is put on the Effects Stack. */
       readonly targets?: readonly import("./selection.ts").GrandArchiveTargetDeclaration[];
       /** One trigger is created for every object successfully affected by the action. */
@@ -860,6 +941,8 @@ export type GrandArchiveEffect =
   | {
       readonly kind: "create-delayed-trigger";
       readonly trigger: import("./trigger.ts").GrandArchiveTrigger;
+      /** Declare these targets when the delayed ability is put on the stack. */
+      readonly targets?: readonly import("./selection.ts").GrandArchiveTargetDeclaration[];
       readonly effect: GrandArchiveEffect;
       readonly limit?: number;
       readonly starts?: { readonly kind: "next-turn"; readonly whose: GrandArchiveRelativePlayer };
@@ -886,19 +969,48 @@ export type GrandArchiveEffect =
       readonly kind: "random";
       readonly choices: readonly [GrandArchiveEffect, GrandArchiveEffect, ...GrandArchiveEffect[]];
     }
-  | {
+  | ({
       readonly kind: "select-modes";
       readonly choose: GrandArchiveSelectionCount;
       readonly allowRepeat?: boolean;
-      readonly random?: boolean;
-      readonly excludePreviouslyChosen?: true;
-      readonly trackChosenAs?: string;
-      readonly modes: readonly [
-        GrandArchiveModeEffect,
-        GrandArchiveModeEffect,
-        ...GrandArchiveModeEffect[],
-      ];
-    };
+    } & (
+      | {
+          readonly declared?: "announcement";
+          readonly random?: boolean;
+          readonly excludePreviouslyChosen?: true;
+          /** Start a new cycle only when every printed mode has been chosen. */
+          readonly resetAfterAllChosen?: true;
+          readonly trackChosenAs?: string;
+          readonly modes: readonly [
+            GrandArchiveModeEffect,
+            GrandArchiveModeEffect,
+            ...GrandArchiveModeEffect[],
+          ];
+        }
+      | {
+          /** Printed sequencing defers these options until preceding effects resolve. */
+          readonly declared: "resolution";
+          readonly random?: never;
+          readonly excludePreviouslyChosen?: never;
+          readonly resetAfterAllChosen?: never;
+          readonly trackChosenAs?: never;
+          readonly modes: readonly [
+            GrandArchiveResolutionModeEffect,
+            GrandArchiveResolutionModeEffect,
+            ...GrandArchiveResolutionModeEffect[],
+          ];
+        }
+    ));
+
+/** Resolution options use nested choices; they do not introduce announcement declarations. */
+export interface GrandArchiveResolutionModeEffect {
+  readonly id: string;
+  readonly text: string;
+  readonly effect: GrandArchiveEffect;
+  readonly condition?: never;
+  readonly targets?: never;
+  readonly variables?: never;
+}
 
 export interface GrandArchiveModeEffect {
   readonly id: string;

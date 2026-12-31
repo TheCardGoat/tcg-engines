@@ -27,7 +27,7 @@ import { nimblismBlue } from "../../../cards/src/cards/actions/nimblism.ts";
 import type { FabAttackFlowPlayOptions } from "./play-options.ts";
 import type { FabCardRef, FabPlayerHandle, FabTestEngine } from "./test-engine.ts";
 import type { FabZoneKind } from "../state.ts";
-import { fabPrimaryDefenders } from "../game/combat.ts";
+import { fabAllDefenders } from "../game/combat.ts";
 
 function pitchFor(card: { cost?: number | string }): (typeof nimblismBlue)[] {
   const cost = Number(card.cost ?? 0);
@@ -227,7 +227,7 @@ export function playDefenseReaction(
   defender.play(card, pitch?.length ? { pitch } : {});
   for (let safety = 0; safety < 32; safety += 1) {
     const activeLink = game.combat()?.activeLink;
-    if (activeLink && fabPrimaryDefenders(activeLink).some((id) => id === instanceId)) return;
+    if (activeLink && fabAllDefenders(activeLink).some((id) => id === instanceId)) return;
     const decision = game.getState().decision;
     if (decision) {
       throw new Error(

@@ -27,6 +27,7 @@ export const aboveTheCrowd: ActionCard = {
   inkable: true,
   externalIds: {
     lorcast: "crd_ad5100c1182246a1a864abd42423f715",
+    tcgPlayer: "722445",
   },
   text: "Put chosen opposing character with 3 {S} or less on the bottom of their player's deck.",
   actionSubtype: "song",

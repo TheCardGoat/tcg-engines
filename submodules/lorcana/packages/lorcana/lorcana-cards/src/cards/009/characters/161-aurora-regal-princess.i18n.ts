@@ -10,7 +10,7 @@ export const auroraRegalPrincessI18n: Record<Languages, I18nProperties> = {
     version: "Vornehme Prinzessin",
   },
   fr: {
-    name: "AURORE",
+    name: "Aurore",
     version: "Princesse Royale",
   },
   it: {

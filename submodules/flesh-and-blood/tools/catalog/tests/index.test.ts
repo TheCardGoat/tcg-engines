@@ -1,3 +1,4 @@
+import { pendingReleases } from "../src/release-eligibility.ts";
 import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 
@@ -8,6 +9,7 @@ import {
 } from "@tcg/flesh-and-blood-types/catalog";
 import { hydrateFleshAndBloodCatalogSourceParts } from "../../../packages/types/src/catalog-defaults.ts";
 
+import { checkedCachedSnapshot } from "../src/refresh-snapshot.ts";
 import {
   assertNoCatalogRemovals,
   auditFleshAndBloodCatalog,
@@ -151,7 +153,190 @@ function assetPrintings(
   });
 }
 
+describe("Tournament release and rarity checks", () => {
+  function normalize(
+    date: string,
+    variants: [string, string, string][],
+    options: { cc_banned?: boolean; ll_restricted?: boolean } = {},
+  ) {
+    const cards = [
+      {
+        ...rawCard,
+        ...options,
+        printings: variants.map(([set_id, id, rarity], i) => ({
+          ...rawCard.printings[0],
+          unique_id: "edition-" + i,
+          set_id,
+          id,
+          rarity,
+        })),
+      },
+    ];
+    const sets = [...new Set(variants.map(([id]) => id))].map((id) =>
+      id === "WTR"
+        ? rawSet
+        : {
+            unique_id: "set-" + id,
+            id,
+            name: id,
+            printings: [{ initial_release_date: id === "ABC" ? "2027-07-12T00:00:00.000Z" : null }],
+          },
+    );
+    const data = normalizeFabCubeCatalog(
+      { cards, sets },
+      { ...rawSnapshot, fetchedAt: date + "T00:00:00.000Z" },
+    );
+    return { flags: data.cards[0].legalities, sets: data.sets, data };
+  }
+
+  it.each([
+    ["OBK", "2027-02-12"],
+    ["SLV", "2027-02-05"],
+    ["SFC", "2027-02-05"],
+    ["AMG", "2027-02-05"],
+    ["MPB", "2027-04-02"],
+    ["ABC", "2027-07-12"],
+  ])("holds %s until the first release while keeping bans and copy limits", (set, date) => {
+    const row: [string, string, string] = [set, set + "001", "R"];
+    const { flags, sets } = normalize("2026-12-20", [row], {
+      cc_banned: true,
+      ll_restricted: true,
+    });
+    expect(sets[0].releaseDate).toBe(date + "T00:00:00.000Z");
+    expect(Object.values(flags).every((f) => !f.legal)).toBe(true);
+    expect(flags.cc.banned).toBe(true);
+    expect(flags.ll.restricted).toBe(true);
+    const released = normalize(date, [row], { cc_banned: true, ll_restricted: true }).flags;
+    expect(released.cc.legal).toBe(true);
+    expect(released.cc.banned).toBe(true);
+    expect(released.ll.restricted).toBe(true);
+    expect(released.silverAge.legal).toBe(true);
+  });
+
+  it.each([
+    ["SBA", "2026-06-05"],
+    ["SBL", "2026-06-05"],
+    ["SBZ", "2026-06-05"],
+    ["SGB", "2026-06-05"],
+    ["SLY", "2026-06-05"],
+    ["SPW", "2026-10-30"],
+  ])("fills the missing %s retail date", (code, date) => {
+    expect(normalize("2026-12-20", [[code, code + "001", "R"]]).sets[0].releaseDate).toBe(
+      date + "T00:00:00.000Z",
+    );
+  });
+
+  it.each([
+    ["MPW", "2026-07-08", "2026-08-07"],
+    ["AMA", "2026-09-25", "2026-09-18"],
+    ["AZS", "2026-05-29", "2026-05-29"],
+    ["MPW", "2026-08-14", "2026-08-14"],
+  ])("corrects only the reviewed %s date %s", (code, reported, expected) => {
+    const date = reported + "T00:00:00.000Z";
+    const data = normalizeFabCubeCatalog(
+      {
+        cards: [
+          { ...rawCard, printings: [{ ...rawCard.printings[0], set_id: code, id: code + "001" }] },
+        ],
+        sets: [{ ...rawSet, id: code, printings: [{ initial_release_date: date }] }],
+      },
+      { ...rawSnapshot, fetchedAt: "2026-12-20T00:00:00.000Z" },
+    );
+    expect(data.sets[0].releaseDate).toBe(expected + "T00:00:00.000Z");
+  });
+
+  it("blocks a stale preview flag and lists the actual first release for a review", () => {
+    const { data } = normalize("2026-12-20", [
+      ["OBK", "OBK006", "V"],
+      ["AMG", "AMG001", "M"],
+    ]);
+    expect(pendingReleases(data)).toEqual({
+      snapshotDay: "2026-12-20",
+      checked: 1,
+      undated: [],
+      pending: [{ slug: "romping-club", scope: "debut", day: "2027-02-05" }],
+    });
+    data.cards[0].legalities.blitz.legal = true;
+    expect(() => pendingReleases(data)).toThrow(/Unreleased/);
+  });
+
+  it("reports a later change of rarity and an undated legacy product separately", () => {
+    const { data } = normalize("2026-12-20", [
+      ["LGS", "LGS999", "P"],
+      ["OBK", "OBK001", "R"],
+    ]);
+    expect(pendingReleases(data)).toMatchObject({
+      undated: ["LGS"],
+      pending: [{ scope: "silverAge", day: "2027-02-12" }],
+    });
+    data.cards[0].legalities.silverAge.legal = true;
+    expect(() => pendingReleases(data)).toThrow(/Silver Age/);
+  });
+
+  it("uses the first eligible product and does not treat an announced promo as a release", () => {
+    const promo: [string, string, string] = ["JDG", "JDG093", "P"];
+    const main: [string, string, string] = ["OBK", "OBK089", "B"];
+    const starter: [string, string, string] = ["SFC", "SFC001", "R"];
+    expect(normalize("2027-02-04", [main, promo, starter]).flags.blitz.legal).toBe(false);
+    expect(normalize("2027-02-05", [starter, main, promo]).flags.blitz.legal).toBe(true);
+    expect(normalize("2027-02-05", [main, ["WTR", "WTR003", "C"]]).flags.cc.legal).toBe(true);
+    expect(normalize("2027-02-05", [main, ["FAB", "FAB525", "P"]]).flags.cc.legal).toBe(false);
+    expect(normalize("2027-02-12", [main, ["FAB", "FAB525", "P"]]).flags.cc.legal).toBe(true);
+  });
+
+  it("waits for the first qualifying rarity without removing an existing printing from other formats", () => {
+    const printings: [string, string, string][] = [
+      ["WTR", "WTR003", "S"],
+      ["OBK", "OBK089", "R"],
+    ];
+    const before = normalize("2027-02-11", printings).flags;
+    expect(before.cc.legal).toBe(true);
+    expect(before.silverAge.legal).toBe(false);
+    expect(normalize("2027-02-12", printings).flags.silverAge.legal).toBe(true);
+  });
+
+  it.each([
+    ["T", true],
+    ["B", true],
+    ["C", true],
+    ["R", true],
+    ["S", false],
+    ["M", false],
+    ["P", false],
+  ] as const)("applies the Silver Age rarity rule to %s", (rarity, allowed) => {
+    const { flags } = normalize("2026-12-20", [["WTR", "WTR003", rarity]]);
+    expect(flags.silverAge.legal).toBe(allowed);
+    expect(flags.blitz.legal).toBe(true);
+  });
+});
+
 describe("Flesh and Blood catalog parser", () => {
+  it.each([
+    ["X", 1, 0],
+    ["XX", 2, 0],
+    ["XXX", 3, 0],
+    ["X1", 1, 1],
+    ["X3", 1, 3],
+  ] as const)("preserves the printed cost %s in the source identity", (cost, multiplier, fixed) => {
+    const catalog = normalizeFabCubeCatalog(
+      { ...rawSnapshotPayload, cards: [{ ...rawCard, cost }] },
+      rawSnapshot,
+    );
+    const parts = splitFleshAndBloodCatalog(catalog);
+    expect(parts.cardData.cards[0]).toMatchObject({ cost: fixed, costXMultiplier: multiplier });
+    const joined = hydrateFleshAndBloodCatalogSourceParts(parts.cardData, parts.printingData);
+    expect(joined.cards[0]).toMatchObject({ cost: fixed, costXMultiplier: multiplier });
+  });
+
+  it("reports unsupported X notation instead of discarding a printed cost", () => {
+    expect(() =>
+      normalizeFabCubeCatalog(
+        { ...rawSnapshotPayload, cards: [{ ...rawCard, cost: "XX?" }] },
+        rawSnapshot,
+      ),
+    ).toThrow(/printed cost/);
+  });
+
   it("normalizes a The FAB Cube payload into a catalog", () => {
     const catalog = normalizeFabCubeCatalog(
       rawSnapshot.payload,
@@ -214,7 +399,71 @@ describe("Flesh and Blood catalog parser", () => {
     expect(standard?.id).not.toBe(rainbow?.id);
   });
 
-  it("applies authored B&R legality overrides over disagreeing source legalities", () => {
+  it("removes pre-reset Blitz bans and retirements only from reviewed 2026 snapshots", () => {
+    const blitz = (
+      fetchedAt: string,
+      sourceVersion = "f30ed316a87721f16cdbf6c4dda539290d362f2d",
+      eligible = true,
+    ) =>
+      normalizeFabCubeCatalog(
+        {
+          cards: [
+            { ...rawCard, blitz_legal: eligible, blitz_banned: true, blitz_living_legend: true },
+          ],
+          sets: [rawSet],
+        },
+        { ...rawSnapshot, sourceVersion, fetchedAt },
+      ).cards[0]?.legalities.blitz;
+    const before = { banned: true, livingLegend: true, legal: true };
+    expect(blitz("2025-12-31T23:59:59Z")).toMatchObject(before);
+    expect(blitz("2026-01-01T00:00:00Z")).toMatchObject({
+      banned: false,
+      livingLegend: false,
+      legal: true,
+    });
+    expect(blitz("2026-09-10T00:00:00Z", undefined, false)?.legal).toBe(false);
+    expect(blitz("2026-12-01T00:00:00Z", "a".repeat(40))).toMatchObject(before);
+  });
+
+  it("limits the missed October 26 changes to the verified Cube snapshots and pitches", () => {
+    const normalize = (
+      name: string,
+      pitch: string,
+      sourceVersion = "f30ed316a87721f16cdbf6c4dda539290d362f2d",
+      fetchedAt = "2026-11-30T05:00:55.000Z",
+    ) => {
+      const row = {
+        ...rawCard,
+        name,
+        pitch,
+        cc_banned: name !== "Traverse the Universe",
+        silver_age_banned: true,
+      };
+      return normalizeFabCubeCatalog(
+        { cards: [row], sets: [rawSet] },
+        { ...rawSnapshot, sourceVersion, fetchedAt },
+      ).cards.find((card) => card.name === name)?.legalities;
+    };
+    expect(normalize("Traverse the Universe", "")?.cc.banned).toBe(true);
+    for (const pitch of ["1", "2", "3"]) {
+      expect(normalize("Entwine Lightning", pitch)?.cc.banned).toBe(false);
+      expect(normalize("Orb-Weaver Spinneret", pitch)?.cc.banned).toBe(pitch === "1");
+      expect(normalize("Absorb in Aether", pitch)?.silverAge.banned).toBe(false);
+      expect(normalize("Absorb in Aether", pitch)?.cc.banned).toBe(true);
+    }
+    expect(normalize("Traverse the Universe", "", "a".repeat(40))?.cc.banned).toBe(false);
+    expect(normalize("Entwine Lightning", "1", undefined, "2026-10-25T00:00:00Z")?.cc.banned).toBe(
+      true,
+    );
+    expect(normalize("Chane", "", "a".repeat(40), "2027-02-05T00:00:00Z")?.silverAge.legal).toBe(
+      false,
+    );
+    expect(normalize("Briar", "", "a".repeat(40), "2027-02-05T00:00:00Z")?.silverAge.legal).toBe(
+      true,
+    );
+  });
+
+  it("distinguishes seasonal benching from a ban and respects updated source legalities", () => {
     const overrideCard = (
       uniqueId: string,
       name: string,
@@ -254,11 +503,11 @@ describe("Flesh and Blood catalog parser", () => {
     );
 
     const entwine = catalog.cards.find((card) => card.name === "Entwine Lightning");
-    expect(entwine?.legalities.cc.banned).toBe(true);
+    expect(entwine?.legalities.cc.banned).toBe(false);
     expect(entwine?.legalities.blitz.banned).toBe(false);
 
     const brand = catalog.cards.find((card) => card.name === "Brand with Cinderclaw");
-    expect(brand?.legalities.cc.banned).toBe(false);
+    expect(brand?.legalities.cc.banned).toBe(true);
     expect(brand?.legalities.cc.legal).toBe(true);
 
     const briar = catalog.cards.find((card) => card.name === "Briar");
@@ -770,6 +1019,51 @@ describe("Flesh and Blood catalog parser", () => {
 
     expect(catalog.cards[0]?.types).toEqual(["Token", "Disease"]);
     expect(catalog.cards[0]?.legalities).not.toHaveProperty("upf");
+  });
+
+  it("diffs regenerated source against hydrated data without key-order noise", () => {
+    const current = catalogFromSnapshot(rawSnapshot);
+    const sparse = splitFleshAndBloodCatalog(current);
+    const previous = hydrateFleshAndBloodCatalogSourceParts(
+      JSON.parse(JSON.stringify(sparse.cardData)),
+      JSON.parse(JSON.stringify(sparse.printingData)),
+    );
+    const report = diffFleshAndBloodCatalogs(previous, current);
+    expect(report.changedCardIds).toEqual([]);
+    expect(report.changedPrintingIds).toEqual([]);
+    expect(report.changedStableIdentityCardIds).toEqual([]);
+    expect(report.changedLegalityCardIds).toEqual([]);
+  });
+
+  it("allows additions and printing reordering, but rejects displaced or modified identities", () => {
+    const base = catalogFromSnapshot(rawSnapshot);
+    const card = base.cards[0]!;
+    const printing = card.printings[0]!;
+    const reprint = { ...printing, id: "another-printing" };
+    const next = { ...base, cards: [{ ...card, printings: [reprint, ...card.printings] }] };
+    const added = diffFleshAndBloodCatalogs(base, next);
+    expect(added.addedPrintingIds).toEqual([reprint.id]);
+    expect(added.changedStableIdentityCardIds).toEqual([]);
+    expect(() => assertNoCatalogRemovals(added)).not.toThrow();
+    for (const field of ["artId", "collectorNumber", "setCode"]) {
+      const changed = {
+        ...next,
+        cards: [{ ...card, printings: [{ ...printing, [field]: "changed" }, reprint] }],
+      };
+      const moved = diffFleshAndBloodCatalogs(next, changed);
+      expect(moved.changedStableIdentityCardIds).toEqual([card.canonicalId]);
+      expect(() => assertNoCatalogRemovals(moved)).toThrow("stable identity change");
+    }
+  });
+
+  it("requires the pinned commit, source, locale and payload digest for offline refresh", () => {
+    const cached = { ...rawSnapshot, language: "english" };
+    const check = (v: unknown) => checkedCachedSnapshot(v, "test-ref", "a".repeat(40), "english");
+    expect(check(cached)).toEqual(cached);
+    for (const key of ["sourceRef", "sourceUrl", "sourceVersion", "locale", "language"]) {
+      expect(() => check({ ...cached, [key]: "b".repeat(40) })).toThrow();
+    }
+    expect(() => check({ ...cached, payload: {} })).toThrow("SHA-256");
   });
 
   it("reports and rejects stable identity removals", () => {

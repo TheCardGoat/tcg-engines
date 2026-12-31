@@ -23,11 +23,11 @@ export const megaraPullingTheStringsI18n: Record<Languages, I18nProperties> = {
     ],
   },
   fr: {
-    name: "MÉGARA",
+    name: "Mégara",
     version: "Tireuse de ficelles",
     text: [
       {
-        title: "SUPER-MÂLE",
+        title: "Super-mâle",
         description:
           "Lorsque vous jouez ce personnage, choisissez un personnage qui gagne +2 {S} pour le reste de ce tour.",
       },
@@ -35,11 +35,12 @@ export const megaraPullingTheStringsI18n: Record<Languages, I18nProperties> = {
   },
   it: {
     name: "Megara",
-    version: "Pulling the Strings",
+    version: "Manipolatrice",
     text: [
       {
-        title: "Wonder Boy",
-        description: "When you play this character, chosen character gets +2 {S} this turn.",
+        title: "Megafusto",
+        description:
+          "Quando giochi questo personaggio, un personaggio a tua scelta riceve +2 {S} per questo turno.",
       },
     ],
   },

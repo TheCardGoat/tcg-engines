@@ -38,30 +38,27 @@ export const alchemicalScripture: GrandArchiveCard<GrandArchiveAbilityDefinition
             },
           },
           effect: {
-            kind: "conditional",
-            condition: {
-              kind: "compare",
-              comparison: {
-                left: {
-                  kind: "count",
-                  collection: {
-                    zones: ["field"],
-                    player: "controller",
-                    filter: {
-                      kind: "token",
-                      value: true,
-                    },
+            kind: "draw",
+            player: "controller",
+            amount: 1,
+            to: "memory",
+          },
+          interveningCondition: {
+            kind: "compare",
+            comparison: {
+              left: {
+                kind: "count",
+                collection: {
+                  zones: ["field"],
+                  player: "controller",
+                  filter: {
+                    kind: "token",
+                    value: true,
                   },
                 },
-                operator: "gte",
-                right: 4,
               },
-            },
-            then: {
-              kind: "draw",
-              player: "controller",
-              amount: 1,
-              to: "memory",
+              operator: "gte",
+              right: 4,
             },
           },
         },

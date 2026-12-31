@@ -72,38 +72,27 @@ export const sylphsEnvelopment: GrandArchiveCard<GrandArchiveAbilityDefinition, 
                 from: "banishment",
                 destination: {
                   zone: "field",
-                },
-              },
-              {
-                kind: "set-object-state",
-                subject: {
-                  kind: "bound",
-                  binding: "target-ally",
-                },
-                state: "rested",
-                value: true,
-              },
-              {
-                kind: "conditional",
-                condition: {
-                  kind: "subject-matches",
-                  subject: {
-                    kind: "bound",
-                    binding: "target-ally",
-                  },
-                  filter: {
-                    kind: "type",
-                    oneOf: ["PHANTASIA"],
-                  },
-                },
-                then: {
-                  kind: "add-counter",
-                  subject: {
-                    kind: "bound",
-                    binding: "target-ally",
-                  },
-                  counter: "buff",
-                  amount: 1,
+                  entersWithStates: ["rested"],
+                  entersWithCounters: [
+                    {
+                      counter: "buff",
+                      amount: {
+                        kind: "conditional",
+                        condition: {
+                          kind: "subject-matches",
+                          subject: {
+                            kind: "candidate",
+                          },
+                          filter: {
+                            kind: "type",
+                            oneOf: ["PHANTASIA"],
+                          },
+                        },
+                        then: 1,
+                        else: 0,
+                      },
+                    },
+                  ],
                 },
               },
             ],

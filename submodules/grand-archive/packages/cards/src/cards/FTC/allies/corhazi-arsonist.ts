@@ -88,7 +88,7 @@ export const corhaziArsonist: GrandArchiveCard<GrandArchiveAbilityDefinition, "c
                 source: {
                   kind: "source",
                 },
-                subject: {
+                recipient: {
                   kind: "event-subject",
                 },
               },

@@ -1,4 +1,6 @@
 import { useEffect, type ReactNode } from "react";
+import { SimulatorEntityVisualProvider } from "@tcg/simulator-ui";
+import { GundamSimulatorEntityVisual } from "./src/animation/gundamAnimationVisual";
 import { Router } from "./Router";
 
 export interface GundamSimulatorAppProps {
@@ -19,7 +21,11 @@ export function GundamSimulatorProviders({ children }: GundamSimulatorProvidersP
     };
   }, []);
 
-  return <div className="gundam-simulator-root">{children}</div>;
+  return (
+    <SimulatorEntityVisualProvider renderer={GundamSimulatorEntityVisual}>
+      <div className="gundam-simulator-root">{children}</div>
+    </SimulatorEntityVisualProvider>
+  );
 }
 
 export function GundamSimulatorApp({ basename }: GundamSimulatorAppProps) {

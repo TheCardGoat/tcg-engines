@@ -7,6 +7,7 @@ import {
 } from "@tcg/flesh-and-blood-engine/testing";
 import { dash } from "../heroes/dash.ts";
 import { bravo } from "../heroes/bravo.ts";
+import { tomeOfFyendalYellow } from "../actions/tome-of-fyendal.ts";
 import { snatchRed } from "../actions/snatch.ts";
 import { escalateBloodshedRed } from "./escalate-bloodshed.ts";
 
@@ -53,6 +54,28 @@ describe("Escalate Bloodshed (SEA253) AAA", () => {
 
     expectFabPlayer(Bravo).toHaveLife(19);
     expectFabPlayer(Dash).toHaveLife(16);
+  });
+
+  it("charges a separate life for each card from a single draw-two effect", () => {
+    const game = FabTestEngine.start(
+      {
+        hero: bravo,
+        hand: [escalateBloodshedRed, tomeOfFyendalYellow],
+        life: 20,
+        resourcePoints: 1,
+        deck: 6,
+      },
+      { hero: dash, life: 20, deck: 6 },
+      FAB_MANUAL_HARNESS,
+    );
+    const Bravo = game.as(bravo);
+    Bravo.play(escalateBloodshedRed);
+    game.untilIdle();
+    Bravo.play(tomeOfFyendalYellow);
+    game.untilIdle({ ordering: "listed" });
+
+    expectFabPlayer(Bravo).toHaveLife(18).toHaveHandCount(2);
+    expectFabPlayer(game.as(dash)).toHaveLife(20);
   });
 
   it("timing: with no weapon attack this turn the end-phase destroy resolves", () => {

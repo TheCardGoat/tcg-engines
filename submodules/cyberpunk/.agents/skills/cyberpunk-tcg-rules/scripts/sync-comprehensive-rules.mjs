@@ -16,10 +16,17 @@ function normalize(value) {
 
 function renderMirror({ game, updated_at: updatedAt, items }) {
   const lines = [
+    "---",
+    "official_source:",
+    '  publisher: "Weird Co."',
+    '  url: "https://cyberpunktcg.com/comprehensive-rules"',
+    '  relation: "current_index"',
+    `  retrieved_at: "${updatedAt.slice(0, 10)}"`,
+    "---",
+    "",
     `# ${game.name} Comprehensive Rules`,
     "",
-    "> Official source: [Cyberpunk TCG Comprehensive Rules](https://cyberpunktcg.com/comprehensive-rules)",
-    `> Downloaded from the official rules reader API on ${updatedAt}.`,
+    `> Official reader API version: ${updatedAt}.`,
     "",
     "This local mirror preserves the official rule numbers and Markdown content. Refresh it with `scripts/sync-comprehensive-rules.mjs`; use the index to load only the sections relevant to a question.",
   ];
@@ -47,6 +54,13 @@ function renderTerms(mirror) {
   const end = mirror.indexOf("\n## CREDITS", start);
   if (start < 0 || end < 0) throw new Error("Could not locate the TERMS chapter.");
   return [
+    "---",
+    "official_source:",
+    '  publisher: "Weird Co."',
+    '  url: "https://cyberpunktcg.com/comprehensive-rules"',
+    '  relation: "current_index"',
+    "---",
+    "",
     "# Cyberpunk TCG Terms and Keywords",
     "",
     "> Extracted from the local official comprehensive-rules mirror. Cite the numbered rule in the source for implementation or player-facing rulings.",

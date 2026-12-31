@@ -1,6 +1,7 @@
 import type { ActionCard } from "@tcg/lorcana-types";
-import { singTogether } from "../../../helpers/abilities";
 import { rememberMeI18n } from "./029-remember-me.i18n";
+
+import { singTogether } from "../../../helpers/abilities";
 
 export const rememberMe: ActionCard = {
   id: "v5B",
@@ -28,6 +29,7 @@ export const rememberMe: ActionCard = {
   inkable: true,
   externalIds: {
     lorcast: "crd_fdadb83a1b0b49f8b0931d6837fb27b7",
+    tcgPlayer: "722379",
   },
   text: [
     {

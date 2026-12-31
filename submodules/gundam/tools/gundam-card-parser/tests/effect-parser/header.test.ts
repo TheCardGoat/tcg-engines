@@ -179,7 +179,11 @@ describe("header – once per turn", () => {
       type: "triggered",
       activation: {
         timing: ["onDestroyByBattle", "onShieldAreaCardDestroyByBattle"],
-        conditions: [{ type: "isTurn", whose: "friendly" }, { type: "eventCardIsSelf" }],
+        conditions: [
+          { type: "isTurn", whose: "friendly" },
+          { type: "eventCardIsSelf" },
+          { type: "eventDamageType", damageType: "battle" },
+        ],
         restrictions: [{ type: "oncePerTurn" }],
       },
     });

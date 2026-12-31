@@ -144,8 +144,6 @@ real costs and rested entry, unchanged state on rejection, exact retry results, 
 activation recovery, increasing sequences, malformed traffic, connection/queue/frame/
 output/result bounds and exact final replay fingerprint equality.
 
-See `VERIFICATION.md` for the commands and observed results for this implementation.
-
 ## Desktop launcher
 
 `GODOT_PROJECT_PATH=/path/to/godot-sim GODOT_BIN=/path/to/Godot bun run src/desktop.ts` starts the local host and Godot together.

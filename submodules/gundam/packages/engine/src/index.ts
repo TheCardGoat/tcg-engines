@@ -37,7 +37,12 @@ export {
 } from "./runtime/time-control.ts";
 
 // ── TargetDSL & Effect Resolution ─────────────────────────────────────────────
-export { evaluateTargetFilter, evaluateCondition, countMatching } from "./runtime/target-dsl.ts";
+export {
+  evaluateTargetFilter,
+  evaluateCondition,
+  countMatching,
+  printedLinkIncludesName,
+} from "./runtime/target-dsl.ts";
 export type { TargetResolutionContext } from "./runtime/target-dsl.ts";
 export {
   resolveEffect,
@@ -79,7 +84,7 @@ export type {
   BotDecisionSink,
   TakeAutomatedActionWithFallbackResult,
 } from "./automation/types.ts";
-export { takeAutomatedActionWithFallback } from "./automation/planner.ts";
+export { takeAutomatedActionWithFallback, rankGundamBotCandidates } from "./automation/planner.ts";
 export type {
   PlayMatchAction,
   PlayMatchOptions,

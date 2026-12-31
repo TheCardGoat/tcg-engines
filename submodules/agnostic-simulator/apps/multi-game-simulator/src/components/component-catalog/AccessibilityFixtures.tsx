@@ -1,3 +1,4 @@
+import { sharedFixtures } from "./fixture-registry";
 import { useId, useState } from "react";
 import type { SimulatorEntity } from "@tcg/simulator-contract";
 import {
@@ -9,10 +10,6 @@ import {
 import { LiveFixtureFrame as Frame } from "./LiveFixtureFrame";
 import classes from "./LiveFixtures.module.css";
 
-export const accessibilityFixtureComponents = [
-  "AccessibilityAnnouncer",
-  "KeyboardNavigator",
-] as const;
 export default function AccessibilityFixtures({
   entities,
 }: {
@@ -37,7 +34,7 @@ export default function AccessibilityFixtures({
   return (
     <Frame
       title="Keyboard navigation and live announcements"
-      components={accessibilityFixtureComponents}
+      components={sharedFixtures["Accessibility"]}
     >
       <p>Focus the card board. Use arrows, Home, and End to move; use Enter or Space to inspect.</p>
       <div className={classes.controls}>

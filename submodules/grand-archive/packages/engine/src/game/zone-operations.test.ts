@@ -5,6 +5,7 @@ import type {
   GrandArchiveEffect,
 } from "@tcg/grand-archive-types";
 import { describe, expect, it } from "vitest";
+import { grandArchiveViewerKnowsMovedIdentity } from "./visibility.ts";
 import { executeGrandArchiveEffect } from "../procedures/effects/effect-executor.ts";
 import { grandArchivePlayerId, type GrandArchiveObjectId } from "./identity.ts";
 import {
@@ -100,14 +101,14 @@ function malignantAthameSwap(): Extract<GrandArchiveEffect, { readonly kind: "sw
       ? malignantAthame.layout.face
       : malignantAthame.layout.defaultFace;
   const ability = face.abilities.find((candidate) => candidate.id === "0dr40tfllk-a1");
-  if (ability?.kind !== "triggered" || ability.effect?.kind !== "optional") {
+  if (ability?.kind !== "triggered" || ability.effect?.kind !== "sequence") {
     throw new Error("Malignant Athame's optional trigger is unavailable");
   }
-  const sequence = ability.effect.effect;
-  if (sequence.kind !== "sequence" || sequence.effects[0]?.kind !== "swap-zones") {
+  const swap = ability.effect.effects[0];
+  if (swap?.kind !== "optional" || swap.effect.kind !== "swap-zones") {
     throw new Error("Malignant Athame's zone swap is unavailable");
   }
-  return sequence.effects[0];
+  return swap.effect;
 }
 
 function orbFacingEffect(): Extract<GrandArchiveEffect, { readonly kind: "set-card-facing" }> {
@@ -148,6 +149,115 @@ describe("Grand Archive zone and facing effects", () => {
 
     expect(moved.state.zones[fixture.p1]["main-deck"][0]).toBe(cardId);
     expect(moved.state.objects[cardId]).toEqual(before);
+  });
+
+  it.each([1, 3, 10])(
+    "inserts within a deck at position %i, counted from the top after removal",
+    (position) => {
+      const { state, p1 } = setup();
+      const [cardId, ...rest] = state.zones[p1]["main-deck"];
+      const moved = new GrandArchiveTransactionKernel().transact(state, [
+        {
+          type: "object-moved",
+          objectId: cardId!,
+          from: "main-deck",
+          to: "main-deck",
+          placement: { kind: "position-from-top", position },
+          effectSpecified: true,
+        },
+      ]);
+      const next = moved.state.zones[p1]["main-deck"];
+      expect(next.indexOf(cardId!)).toBe(Math.min(position - 1, rest.length));
+      expect(next.filter((item) => item !== cardId)).toEqual(rest);
+      expect(moved.state.objects[cardId!]).toEqual(state.objects[cardId!]);
+    },
+  );
+
+  it.each([0, -1, 2.5, Number.NaN])("rejects malformed deck position %s", (position) => {
+    const { state, p1 } = setup();
+    expect(() =>
+      new GrandArchiveTransactionKernel().transact(state, [
+        {
+          type: "object-moved",
+          objectId: state.zones[p1]["main-deck"][0]!,
+          from: "main-deck",
+          to: "main-deck",
+          placement: { kind: "position-from-top", position },
+          effectSpecified: true,
+        },
+      ]),
+    ).toThrow("A deck position must be a positive integer");
+  });
+
+  for (const zone of ["loaded", "inner-lineage", "intent"] as const) {
+    it(`leaves the card where it is when the ${zone} host is absent or has left the field`, () => {
+      const fixture = setup();
+      const { state, p1 } = fixture;
+      const [first, second] = state.zones[p1]["main-deck"];
+      for (const host of [[], [second!]]) {
+        const moved = execute(
+          fixture,
+          state,
+          {
+            kind: "move",
+            subject: { kind: "bound", binding: "card" },
+            destination: { zone, host: { kind: "bound", binding: "host" } },
+          },
+          { card: [first!], host },
+        );
+        expect(moved.outcome).toBe("not-performed");
+        expect(moved.events).toEqual([]);
+        expect(moved.state.zones).toEqual(state.zones);
+      }
+    });
+  }
+
+  it("inserts seen cards randomly among unseen cards without exposing the order to anyone", () => {
+    const fixture = setup();
+    const { state, p1 } = fixture;
+    const [first, second, third, ...untouched] = state.zones[p1]["main-deck"];
+    const start = new GrandArchiveTransactionKernel().transact(
+      state,
+      [first!, second!].map((objectId) => ({
+        type: "object-moved" as const,
+        objectId,
+        from: "main-deck" as const,
+        to: "graveyard" as const,
+      })),
+    ).state;
+    const move = (seed: number) =>
+      execute(
+        fixture,
+        { ...start, random: { ...start.random, seed } },
+        {
+          kind: "move",
+          subject: { kind: "bound", binding: "cards" },
+          destination: { zone: "main-deck", placement: { kind: "random" } },
+        },
+        { cards: [first!, second!, third!] },
+      );
+    const result = move(710);
+    expect(move(710)).toEqual(result);
+    expect(result.state.random.cursor).toBeGreaterThan(start.random.cursor);
+    expect(result.state.objects[third!]!.incarnation).toBe(start.objects[third!]!.incarnation);
+    const orders = new Set<string>();
+    for (let i = 0; i < 16; i++) {
+      const attempt = move(i);
+      const deck = attempt.state.zones[p1]["main-deck"];
+      expect([...deck].sort()).toEqual([...state.zones[p1]["main-deck"]].sort());
+      expect(deck.filter((id) => untouched.includes(id))).toEqual(untouched);
+      orders.add(deck.join(","));
+      const events = attempt.events.filter((event) => event.type === "object-moved");
+      expect(events).toHaveLength(3);
+      for (const event of events) {
+        if (event.type !== "object-moved") throw new Error("Missing move");
+        expect(event.orderedPrivatePlacementKnowledge).toBe("none");
+        for (const viewer of [p1, fixture.p2]) {
+          expect(grandArchiveViewerKnowsMovedIdentity(viewer, p1, event)).toBe(false);
+        }
+      }
+    }
+    expect(orders.size).toBeGreaterThan(8);
   });
 
   it("protects Main Deck and Effects Stack order from direct repositioning", () => {

@@ -57,9 +57,9 @@ export function PointerDraggable({
   return (
     <div
       ref={setNodeRef}
+      {...attributes}
       {...props}
       {...listeners}
-      {...attributes}
       onPointerDownCapture={handlePointerDownCapture}
       onClickCapture={handleClickCapture}
       style={dragStyle}

@@ -17,6 +17,12 @@ type PlayCardExecutionContext = Pick<
 >;
 
 type ActionResolutionInput = {
+  playCardPayments?: import("../../../types/runtime-state").EffectPlayPayment[];
+  playCardPaymentPlan?: import("../../../types/runtime-state").EffectPlayPaymentPlan;
+  playCardPaymentOriginalSelection?: Pick<
+    ActionResolutionInput,
+    "targets" | "currentTargets" | "contextTargets"
+  >;
   targets?: TargetSelectionInput;
   /**
    * Structured selections for multi-slot effects (move-damage, shift-and-choose,

@@ -35,7 +35,7 @@ export const johnSilverFerociousFriend: CharacterCard = {
   },
   text: [
     {
-      title: "YOU HAVE TO CHART YOUR OWN COURSE",
+      title: "CHART YOUR OWN COURSE",
       description:
         "Whenever this character quests, you may deal 1 damage to one of your other characters. If you do, ready that character. They cannot quest this turn.",
     },
@@ -90,8 +90,8 @@ export const johnSilverFerociousFriend: CharacterCard = {
         type: "optional",
       },
       id: "sje-1",
-      name: "YOU HAVE TO CHART YOUR OWN COURSE",
-      text: "YOU HAVE TO CHART YOUR OWN COURSE Whenever this character quests, you may deal 1 damage to one of your other characters. If you do, ready that character. They cannot quest this turn.",
+      name: "CHART YOUR OWN COURSE",
+      text: "CHART YOUR OWN COURSE Whenever this character quests, you may deal 1 damage to one of your other characters. If you do, ready that character. They cannot quest this turn.",
       trigger: {
         event: "quest",
         on: "SELF",

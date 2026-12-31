@@ -96,15 +96,29 @@ export const radiantRepudiation: GrandArchiveCard<GrandArchiveAbilityDefinition,
               scope: "replacement-instance",
             },
             afterApply: {
-              kind: "deal-damage",
-              source: {
-                kind: "source",
+              kind: "conditional",
+              condition: {
+                kind: "compare",
+                comparison: {
+                  left: {
+                    kind: "modified-ability-result-amount",
+                    metric: "damage-prevented",
+                  },
+                  operator: "gt",
+                  right: 0,
+                },
               },
-              recipient: {
-                kind: "bound",
-                binding: "target-2",
+              then: {
+                kind: "deal-damage",
+                source: {
+                  kind: "source",
+                },
+                recipient: {
+                  kind: "bound",
+                  binding: "target-2",
+                },
+                amount: 2,
               },
-              amount: 2,
             },
             duration: {
               kind: "this-turn",

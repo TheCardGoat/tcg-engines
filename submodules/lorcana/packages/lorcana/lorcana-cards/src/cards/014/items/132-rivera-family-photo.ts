@@ -25,6 +25,22 @@ export const riveraFamilyPhoto: ItemCard = {
   rarity: "common",
   cost: 1,
   inkable: true,
+  externalIds: {
+    lorcast: "crd_d773386dd25d4f089461183e48acf069",
+    tcgPlayer: "722482",
+  },
+  text: [
+    {
+      title: "HONOR THE PAST",
+      description: "{E}, 1 {I} — Choose one:",
+    },
+    {
+      title: "• Put the top 2 cards of your deck into your discard.",
+    },
+    {
+      title: "• If you have 10 or more cards in your discard, gain 1 lore.",
+    },
+  ],
   abilities: [
     {
       id: "aWq-1",
@@ -64,18 +80,6 @@ export const riveraFamilyPhoto: ItemCard = {
         ],
       },
       text: "Honor the Past {E}, 1 {I} — Choose one: • Put the top 2 cards of your deck into your discard. • If you have 10 or more cards in your discard, gain 1 lore.",
-    },
-  ],
-  text: [
-    {
-      title: "Honor the Past",
-      description: "{E}, 1 {I} — Choose one:",
-    },
-    {
-      title: "• Put the top 2 cards of your deck into your discard.",
-    },
-    {
-      title: "• If you have 10 or more cards in your discard, gain 1 lore.",
     },
   ],
   i18n: riveraFamilyPhotoI18n,

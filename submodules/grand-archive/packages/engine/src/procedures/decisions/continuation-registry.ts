@@ -1,3 +1,4 @@
+import { resolveGrandArchiveSharedReserveDecision } from "./continuations/shared-reserve.ts";
 import { grandArchiveAllocationDecisionResolvers } from "./continuations/allocations.ts";
 import { grandArchiveCombatDecisionResolvers } from "./continuations/combat.ts";
 import { grandArchiveCombatDeclarationDecisionResolvers } from "./continuations/combat-declarations.ts";
@@ -16,6 +17,7 @@ import type { GrandArchiveDecisionKind, GrandArchiveDecisionResolver } from "./t
  * correctly narrowed serialized decision payload.
  */
 export const grandArchiveDecisionContinuationRegistry = {
+  "share-reserve": resolveGrandArchiveSharedReserveDecision,
   ...grandArchiveAllocationDecisionResolvers,
   ...grandArchiveCombatDeclarationDecisionResolvers,
   ...grandArchiveCombatDecisionResolvers,

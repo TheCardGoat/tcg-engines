@@ -31,7 +31,10 @@ describe("Gundam Exia (Trans-Am) (GD03-049)", () => {
     expect(p2.getCardsInZone("trash")).toHaveLength(2);
   });
 
-  function setup({ cbTrashCount = 10 }: { cbTrashCount?: number } = {}) {
+  function setup({
+    cbTrashCount = 10,
+    damage = 0,
+  }: { cbTrashCount?: number; damage?: number } = {}) {
     const cbTrash = Array.from({ length: cbTrashCount }, (_, index) =>
       createMockUnit({ name: `CB Trash ${index + 1}`, traits: ["cb"] }),
     );
@@ -41,7 +44,7 @@ describe("Gundam Exia (Trans-Am) (GD03-049)", () => {
       { play: [gd03GundamExiaTransAm049], trash: cbTrash },
       {
         shieldArea: [createMockUnit({ name: "Shield Card" })],
-        play: [highHpEnemy, lowHpEnemy],
+        play: [{ card: highHpEnemy, damage }, lowHpEnemy],
       },
     );
     const p1 = engine.asPlayer(PLAYER_ONE);
@@ -74,6 +77,24 @@ describe("Gundam Exia (Trans-Am) (GD03-049)", () => {
     expect(p2.getCardZone(lowHpEnemyId)).toBe(`trash:${PLAYER_TWO}`);
     expect(p2.getCardsInZone("battleArea")).toContain(highHpEnemyId);
   });
+
+  it.each([3, 4])(
+    "Q96 uses remaining HP when ranking enemies after %i damage, including a tie",
+    (damage) => {
+      const { p1, p2, exiaId, highHpEnemyId, lowHpEnemyId } = setup({ damage });
+      expectSuccess(p1.enterBattle(exiaId, "direct"));
+      expectSuccess(p2.passBlock());
+      expectSuccess(p2.passBattleAction());
+      expectSuccess(p1.passBattleAction());
+      expect(p1.getBoardView().pendingChoice).toMatchObject({
+        kind: "targetSelection",
+        legalTargetIds: damage === 3 ? [highHpEnemyId, lowHpEnemyId] : [highHpEnemyId],
+      });
+      expectSuccess(p1.resolveEffect({ targets: [highHpEnemyId] }));
+      expect(p2.getCardZone(highHpEnemyId)).toBe(`trash:${PLAYER_TWO}`);
+      expect(p2.getCardsInZone("battleArea")).toContain(lowHpEnemyId);
+    },
+  );
 
   it("does not destroy an enemy Unit with fewer than 10 CB cards in trash", () => {
     const { p1, p2, exiaId, lowHpEnemyId } = setup({ cbTrashCount: 9 });

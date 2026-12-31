@@ -36,10 +36,33 @@ function fixtureIds(
 }
 
 describe("FAB practice deck picker options", () => {
-  it("picks a random Classic Constructed deck id for practice open", () => {
-    const classicIds = getFabPracticeDeckOptionsByFormatGroup("classic-constructed").map(
-      (deck) => deck.id,
+  it("keeps historical lists selectable and excludes them from both random seats", () => {
+    const jarl = getFabPracticeDeckOption("cc-edinburgh-5th-jarl");
+    expect(jarl?.label).toContain("Historical");
+    expect(jarl?.description).toContain("Ripple Away");
+    expect(getFabPracticeDeckOption("sa-edinburgh-1st-briar")?.label).toContain("Historical");
+    expect(getFabPracticeDeckOption("cc-edinburgh-1st-gravy-bones")?.label).not.toContain(
+      "Historical",
     );
+
+    const current = getFabPracticeDeckOptionsByFormatGroup("classic-constructed")
+      .filter((deck) => !deck.label.includes("Historical"))
+      .map((deck) => deck.id);
+    expect(current.length).toBeGreaterThan(1);
+    const sampled = current.map((_, i) => {
+      const matchup = pickRandomClassicConstructedMatchup(() => (i + 0.5) / current.length);
+      expect(current).toContain(matchup.botDeckId);
+      expect(matchup.botDeckId).not.toEqual(matchup.playerDeckId);
+      return matchup.playerDeckId;
+    });
+    expect(sampled).toEqual(current);
+    expect(pickRandomClassicConstructedDeckId(() => 0, current)).toBe(current[0]);
+  });
+
+  it("picks a random Classic Constructed deck id for practice open", () => {
+    const classicIds = getFabPracticeDeckOptionsByFormatGroup("classic-constructed")
+      .filter((deck) => !deck.historical)
+      .map((deck) => deck.id);
     const first = pickRandomClassicConstructedDeckId(() => 0);
     const last = pickRandomClassicConstructedDeckId(() => 0.999);
     expect(classicIds).toContain(first);
@@ -50,9 +73,9 @@ describe("FAB practice deck picker options", () => {
   });
 
   it("picks distinct player and bot Classic Constructed decks when possible", () => {
-    const classicIds = getFabPracticeDeckOptionsByFormatGroup("classic-constructed").map(
-      (deck) => deck.id,
-    );
+    const classicIds = getFabPracticeDeckOptionsByFormatGroup("classic-constructed")
+      .filter((deck) => !deck.historical)
+      .map((deck) => deck.id);
     expect(classicIds.length).toBeGreaterThan(1);
 
     // First call takes index 0; second call (with exclude) also draws 0 from the reduced pool.
@@ -113,6 +136,17 @@ describe("FAB deck text resolution", () => {
     expect(deckCardIds(first, "player2").some((id) => equipmentIds(player2).includes(id))).toBe(
       false,
     );
+  });
+
+  it("can lock the default equipment and deck for every selectable matchup", () => {
+    const failures: string[] = [];
+    for (const { id } of FAB_DECK_TEXT_FIXTURES) {
+      const { cardPool } = resolvePracticeDeckSelection(id, "pregame-admission");
+      const selection = createDefaultFabPregameSelection(cardPool);
+      const result = validateFabPregameSelection(cardPool, selection);
+      for (const issue of result.issues) failures.push(`${id}: ${issue.code} ${issue.message}`);
+    }
+    expect(failures).toEqual([]);
   });
 
   it("uses the real structured card import for every practice and AI deck", () => {

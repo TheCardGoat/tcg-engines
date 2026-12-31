@@ -19,7 +19,7 @@ export const heiheiPersistentPresenceI18n: Record<Languages, I18nProperties> = {
       {
         title: "Er ist zurück!",
         description:
-          "Wenn dieser Charakter durch eine Herausforderung verbannt wird, nimm ihn zurück auf deine Hand.",
+          "Wenn dieser Charakter durch eine Herausforderung verbannt wird, nimm diese Karte aus deinem Ablagestapel zurück auf deine Hand.",
       },
     ],
   },
@@ -29,7 +29,8 @@ export const heiheiPersistentPresenceI18n: Record<Languages, I18nProperties> = {
     text: [
       {
         title: "Il est de retour",
-        description: "Lorsque ce personnage est banni via un défi, renvoyez-le dans votre main.",
+        description:
+          "Lorsque ce personnage est banni via un défi, renvoyez dans votre main cette carte de votre défausse.",
       },
     ],
   },
@@ -40,7 +41,7 @@ export const heiheiPersistentPresenceI18n: Record<Languages, I18nProperties> = {
       {
         title: "È tornato!",
         description:
-          "Quando questo personaggio viene esiliato in una sfida, riprendi in mano questa carta.",
+          "Quando questo personaggio viene esiliato in una sfida, riprendi in mano questa carta dai tuoi scarti.",
       },
     ],
   },

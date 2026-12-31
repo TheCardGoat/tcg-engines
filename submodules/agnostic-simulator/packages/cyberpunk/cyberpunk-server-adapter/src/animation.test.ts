@@ -550,6 +550,36 @@ describe("cyberpunkAnimationPlan", () => {
     ]);
   });
 
+  it("keeps an effect-sold deck card face-down throughout its transfer", () => {
+    const script: AnimationScript = {
+      totalDurationMs: 240,
+      steps: [
+        {
+          id: "sale",
+          kind: "cardMove",
+          startMs: 0,
+          durationMs: 240,
+          reason: "cardMoved",
+          cardId: "hidden-card",
+          fromZone: "deck",
+          toZone: "eddieArea",
+          sourceFace: "hidden",
+          destinationFace: "hidden",
+          playerId: P1,
+        },
+      ],
+    };
+    for (const viewer of [P1, P2]) {
+      const plan = projectCyberpunkAuthoritativeAnimationPlan(
+        cyberpunkAnimationPlan("sale", script)!,
+        viewer,
+      );
+      expect(plan.steps).toMatchObject([
+        { type: "entityTransfer", sourceFace: "hidden", destinationFace: "hidden" },
+      ]);
+    }
+  });
+
   it("does not claim a fight loser survives before defeat is resolved", () => {
     const script = {
       totalDurationMs: 1_600,
@@ -792,7 +822,7 @@ describe("cyberpunkAnimationPlan", () => {
       ],
     };
     expect(cyberpunkAnimationPlan("phase", script)?.steps).toMatchObject([
-      { type: "phaseChange", variant: "phase", durationMs: 800 },
+      { type: "phaseChange", variant: "phase", durationMs: 800, audioCue: "phase.change" },
     ]);
   });
 
@@ -1258,5 +1288,88 @@ describe("card-effect fx cue mapping", () => {
       reason: "resolved",
       defeatedCardIds: ["unit-2"],
     });
+  });
+});
+
+describe("Cyberpunk gameplay audio", () => {
+  function cues(script: AnimationScript, events: { type: string }[] = []) {
+    return (
+      cyberpunkAnimationPlan("audio", script, events)?.steps.flatMap((step) =>
+        step.audioCue ? [step.audioCue] : [],
+      ) ?? []
+    );
+  }
+  it("assigns one owner to turn, dice and result events", () => {
+    const turn = { type: "turnStarted" },
+      roll = { type: "gigDieRolled" },
+      end = { type: "gameEnded" };
+    expect(cues(representativeScripts.gigGainAndTurn, [turn, end])).toEqual([
+      "resource.gain",
+      "turn.change",
+    ]);
+    expect(cues({ totalDurationMs: 0, steps: [] }, [turn, roll, roll, end])).toEqual([
+      "turn.change",
+      "random.die",
+      "random.die",
+    ]);
+  });
+  it("keeps distinct actions but charges once for a multi-card payment", () => {
+    const { spend, eddieSpend, draw } = representativeScripts;
+    expect(
+      cues({
+        ...eddieSpend,
+        steps: [
+          ...Array.from({ length: 3 }, (_, i) => ({
+            ...spend.steps[0]!,
+            id: "tap" + i,
+            cardId: "card" + i,
+          })),
+          ...eddieSpend.steps,
+        ],
+      }),
+    ).toEqual(["resource.spend"]);
+    expect(cues(spend)).toEqual(["card.exhaust"]);
+    expect(cues({ ...draw, steps: [...draw.steps, { ...draw.steps[0]!, id: "another" }] })).toEqual(
+      ["card.draw", "card.draw"],
+    );
+  });
+  it("keeps the reaction pass silent and plays one hit when the direct attack resolves", () => {
+    const pass: AnimationScript = {
+      totalDurationMs: 500,
+      steps: [
+        {
+          id: "reaction-pass",
+          kind: "actionEmphasis",
+          reason: "resolveAttack",
+          target: { kind: "zone", zone: "field", playerId: P2 },
+          tone: "neutral",
+          startMs: 0,
+          durationMs: 500,
+        },
+      ],
+    };
+
+    const emphasis = cyberpunkAnimationPlan("pass", pass)?.steps[0];
+    expect(emphasis).toMatchObject({ type: "emphasize", style: "pulse" });
+    expect(emphasis?.audioCue).toBeUndefined();
+    expect(cues(representativeScripts.directImpact)).toEqual(["combat.hit"]);
+  });
+
+  it("identifies field play, attachment, choice and each combat beat", () => {
+    const s = representativeScripts;
+    expect(cues(s.playToField)).toEqual(["card.play"]);
+    expect(cues(s.attach)).toEqual(["relation.change"]);
+    expect(cues(s.handConfirm)).toEqual(["choice.confirm"]);
+    expect(cues(s.combatAndRedirect)).toEqual(["combat.start", "combat.block"]);
+    expect(cues(s.resolvedFight)).toEqual(["combat.hit"]);
+    expect(cues(s.directImpact)).toEqual(["combat.hit"]);
+    expect(
+      cues({
+        ...s.resolvedFight,
+        steps: s.resolvedFight.steps.map((step) =>
+          step.kind === "combat" ? { ...step, preventedCardIds: ["def"] } : step,
+        ),
+      }),
+    ).toEqual(["damage.prevent"]);
   });
 });

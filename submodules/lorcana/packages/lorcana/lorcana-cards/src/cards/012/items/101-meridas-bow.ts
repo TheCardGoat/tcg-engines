@@ -35,8 +35,8 @@ export const meridasBow: ItemCard = {
       description: "When you play this item, deal 1 damage to chosen character.",
     },
     {
-      title: "FINAL ARROW 1",
-      description: "{I}, Banish this item — Deal 1 damage to chosen character.",
+      title: "FINAL ARROW",
+      description: "1 {I}, Banish this item — Deal 1 damage to chosen character.",
     },
   ],
   abilities: [

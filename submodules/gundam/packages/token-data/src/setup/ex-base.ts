@@ -7,6 +7,8 @@ export const exbpExBase001: BaseCard = {
   cost: 0,
   hp: 3,
   traits: [],
+  effect: "(At the start of the game, place 1 active EX Base as your shield area's base.)",
+  effects: [],
   canonicalId: "EXBP-001",
   slug: "ex-base-exbp-001",
   printings: [

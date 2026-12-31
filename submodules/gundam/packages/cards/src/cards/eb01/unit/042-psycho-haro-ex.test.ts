@@ -26,6 +26,8 @@ describe("Psycho Haro (EX) (EB01-042)", () => {
     expect(restedP1.getVisibleCard(psychoId!)?.keywords).toContain("Blocker");
     expect(restedP1.getVisibleCard(friendlyId!)?.keywords).toContain("Blocker");
     expect(restedP2.getVisibleCard(enemyId)?.keywords).toContain("Blocker");
+    expectSuccess(restedP1.enterBattle(friendlyId!, "direct"));
+    expectSuccess(restedP2.declareBlock(enemyId));
 
     const activeEngine = GundamTestEngine.create(
       { play: [eb01PsychoHaroEx042, friendly] },
@@ -38,6 +40,8 @@ describe("Psycho Haro (EX) (EB01-042)", () => {
 
     expect(activeP1.getVisibleCard(activeFriendlyId)?.keywords).not.toContain("Blocker");
     expect(activeP2.getVisibleCard(activeEnemyId)?.keywords).not.toContain("Blocker");
+    expectSuccess(activeP1.enterBattle(activeFriendlyId, "direct"));
+    expectFailure(activeP2.declareBlock(activeEnemyId));
   });
 
   it("prevents a Lv.7 Unit from using the granted Blocker during its attack", () => {

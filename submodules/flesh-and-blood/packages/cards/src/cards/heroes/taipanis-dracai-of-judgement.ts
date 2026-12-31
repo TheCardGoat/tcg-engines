@@ -9,35 +9,35 @@ export const taipanisDracaiOfJudgement = defineCard(
         kind: "static",
         staticKind: "triggered",
         trigger: {
-          kind: "event-and-state",
+          kind: "event",
           event: {
-            name: "attack",
-            actor: {
-              kind: "any",
-            },
-            observes: {
-              kind: "event-object",
-              selector: "attack",
-              relationship: {
-                kind: "any",
+            kind: "any-of",
+            patterns: [
+              {
+                name: "attack",
+                actor: { kind: "any" },
+                observes: { kind: "none" },
+                lethalDamageTarget: "another-hero",
               },
-            },
-            target: {
-              kind: "hero",
-              player: "opponent",
-            },
-          },
-          state: {
-            type: "compare-amount",
-            amount: {
-              type: "count",
-              what: "pending-damage-to-hero",
-              player: "attack-target",
-            },
-            comparison: {
-              op: "gte",
-              value: { type: "hero-property", property: "life", player: "attack-target" },
-            },
+              {
+                name: "play",
+                actor: { kind: "any" },
+                observes: { kind: "none" },
+                lethalDamageTarget: "another-hero",
+              },
+              {
+                name: "activate",
+                actor: { kind: "any" },
+                observes: { kind: "none" },
+                lethalDamageTarget: "another-hero",
+              },
+              {
+                name: "declare-triggered-layer",
+                actor: { kind: "any" },
+                observes: { kind: "none" },
+                lethalDamageTarget: "another-hero",
+              },
+            ],
           },
         },
         resolution: {

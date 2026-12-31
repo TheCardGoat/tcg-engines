@@ -53,7 +53,7 @@ export const radiantOriginOfRanger: GrandArchiveCard<GrandArchiveAbilityDefiniti
                       oneOf: ["ALLY", "CHAMPION"],
                     },
                     {
-                      kind: "subtype",
+                      kind: "class",
                       oneOf: ["RANGER"],
                     },
                   ],

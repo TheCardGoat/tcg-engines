@@ -8,6 +8,7 @@ export const swuTipocaCity = {
   id: "0348855629",
   rarity: "common",
   aspects: ["command"],
+  traits: ["kamino"],
   types: ["base"],
   setId: {
     set: "TWI",

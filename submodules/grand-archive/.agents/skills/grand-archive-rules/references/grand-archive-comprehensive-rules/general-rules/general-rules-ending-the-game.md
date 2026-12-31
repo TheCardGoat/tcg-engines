@@ -4,7 +4,6 @@ official_source:
   url: "https://rules.gatcg.com/general-rules/general-rules-ending-the-game"
   relation: "current_index"
 ---
-
 # General Rules - Ending the Game
 
 General Rules:
@@ -33,7 +32,7 @@ General Rules:
 * An effect states the game is a draw
 * All remaining players lose or win the game simultaneously
 
-7. When a player loses a game, all cards and objects owned by that player are removed from the game and returned to that player. All face-down cards with specified properties or characteristics (i.e., those beyond simply being a card) are revealed; those cards are turned face-up and shown to all players before that player may add those cards to their original decks for shuffling. (See [here](/game-mechanics/game-mechanics-properties-and-states.md) for information on properties)
+7. When a player loses a game, all cards and objects owned by that player are removed from the game and returned to that player. All face-down cards with specified properties or characteristics (i.e., those beyond simply being a card) are revealed; those cards are turned face-up and shown to all players before that player may add those cards to their original decks for shuffling. (See [here](https://rules.gatcg.com/game-mechanics/game-mechanics-properties-and-states.md) for information on properties)
 8. In a multiplayer game, if that player controlled another player’s object(s) and that object(s) did not have a previous controller, that object will immediately cease to exist in the current match. Otherwise, the object will return under the control of its previous controller. Any effects that are pending resolution that, after state-based checks, have a legal target will continue to resolve. If the losing player is the active player, after all pending effects have resolved, the game will immediately proceed to the End Phase of that turn before the turn becomes the next player's turn.
 9. An object ceasing to exist as a result of a player losing the game will not be considered to have died, be destroyed, be banished, or have any other change of game state applied to it other than the object having left the field of play.
 

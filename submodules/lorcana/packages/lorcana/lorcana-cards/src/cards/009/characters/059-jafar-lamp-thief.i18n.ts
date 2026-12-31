@@ -30,7 +30,7 @@ export const jafarLampThiefI18n: Record<Languages, I18nProperties> = {
       {
         title: "Je suis ton maître, à présent",
         description:
-          "Lorsque vous jouez ce personnage, regardez les 2 premières cartes de votre pioche. Remettez l'une d'elles sur le dessus de votre pioche et l'autre en dessous.",
+          "Lorsque vous jouez ce personnage, regardez les 2 cartes du dessus de votre pioche. Placez l'une d'elles sur le dessus de votre pioche et l'autre en dessous.",
       },
     ],
   },

@@ -55,12 +55,16 @@ describe("public effect source rendering", () => {
 
       const rail = screen.getByTestId("fab-active-effects-rail");
       const source = within(rail).getByRole("button", { name: /Authority of Ataya: Cost \+1/i });
-      expect(source.querySelector("img")?.getAttribute("src")).toMatch(/^https:\/\//);
+      expect(
+        source.querySelector<HTMLImageElement>("img.sim-card-image")?.getAttribute("src"),
+      ).toMatch(/^https:\/\//);
       expect(within(rail).queryByText("Hidden source")).toBeNull();
       fireEvent.click(source);
 
       const inspector = screen.getByTestId("fab-active-effects-inspector");
-      expect(within(inspector).getByText(/^Authority of Ataya$/i)).not.toBeNull();
+      expect(
+        within(inspector).getByText(/^Authority of Ataya$/i, { selector: "span" }),
+      ).not.toBeNull();
       expect(within(inspector).getByText(/Source: Authority of Ataya\./i)).not.toBeNull();
       fireEvent.click(screen.getByRole("button", { name: "Close active effects" }));
       expect(screen.queryByTestId("fab-active-effects-inspector")).toBeNull();

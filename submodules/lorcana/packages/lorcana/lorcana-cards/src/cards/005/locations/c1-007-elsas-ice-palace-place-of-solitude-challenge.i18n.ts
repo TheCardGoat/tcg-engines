@@ -13,35 +13,35 @@ export const elsasIcePalacePlaceOfSolitudeC1ChallengeI18n: Record<Languages, I18
     ],
   },
   de: {
-    name: "Elsa's Ice Palace",
-    version: "Place of Solitude",
+    name: "Elsas Eispalast",
+    version: "Ort der Isolation",
     text: [
       {
-        title: "Eternal Winter",
+        title: "Ewiger Winter",
         description:
-          "When you play this location, choose an exerted character. While this location is in play, that character can't ready at the start of their turn.",
+          "Wenn du diesen Ort ausspielst, wähle einen erschöpften, gegnerischen Charakter. Solange dieser Ort im Spiel ist, wird dieser Charakter zu Beginn seines Zuges nicht bereit gemacht.",
       },
     ],
   },
   fr: {
-    name: "Elsa's Ice Palace",
-    version: "Place of Solitude",
+    name: "Palais de Glace d'Elsa",
+    version: "Forteresse de solitude",
     text: [
       {
-        title: "Eternal Winter",
+        title: "Hiver éternel",
         description:
-          "When you play this location, choose an exerted character. While this location is in play, that character can't ready at the start of their turn.",
+          "Lorsque vous jouez ce lieu, choisissez un personnage adverse épuisé. Tant que ce lieu est en jeu, ce personnage ne se redresse pas au début de chacun des tours de son propriétaire.",
       },
     ],
   },
   it: {
-    name: "Elsa's Ice Palace",
-    version: "Place of Solitude",
+    name: "Palazzo di Ghiaccio di Elsa",
+    version: "Luogo di Solitudine",
     text: [
       {
-        title: "Eternal Winter",
+        title: "Inverno Perenne",
         description:
-          "When you play this location, choose an exerted character. While this location is in play, that character can't ready at the start of their turn.",
+          "Quando giochi questo luogo, scegli un personaggio impegnato. Mentre questo luogo è in gioco, quel personaggio non si può preparare all'inizio del suo turno.",
       },
     ],
   },

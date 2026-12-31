@@ -25,7 +25,7 @@ describe("Inertia token (ARA029)", () => {
     const Bravo = game.as(bravo);
 
     Bravo.endTurn();
-    game.passBoth();
+    expect(game.turn()).toBe(2);
 
     expect(Bravo.zone("arena")).not.toContain(inertia.canonicalId);
   });
@@ -49,7 +49,7 @@ describe("Inertia token (ARA029)", () => {
     expect(Bravo.zone("deck")).toHaveLength(6);
 
     Bravo.endTurn();
-    game.passBoth();
+    expect(game.turn()).toBe(2);
 
     expect(Bravo.zone("arena")).not.toContain(inertia.canonicalId);
     // End-turn cleanup draws a fresh four-card hand after Inertia moves the

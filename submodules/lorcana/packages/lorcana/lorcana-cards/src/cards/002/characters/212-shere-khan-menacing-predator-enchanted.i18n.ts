@@ -35,11 +35,12 @@ export const shereKhanMenacingPredatorEnchantedI18n: Record<Languages, I18nPrope
   },
   it: {
     name: "Shere Khan",
-    version: "Menacing Predator",
+    version: "Predatore Minaccioso",
     text: [
       {
-        title: "Don't Insult My Intelligence",
-        description: "Whenever one of your characters challenges another character, gain 1 lore.",
+        title: "Non Offendere la Mia Intelligenza",
+        description:
+          "Ogni volta che uno dei tuoi personaggi sfida un altro personaggio, ottieni 1 leggenda.",
       },
     ],
   },

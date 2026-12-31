@@ -32,7 +32,7 @@ describe("Eradicate (DYN119) AAA", () => {
 
     expectFabPlayer(Dash).toHaveLife(16);
     expect(Dash.zone("banished").filter((id) => id === wageGoldYellow.canonicalId).length).toBe(4);
-    expectFabPlayer(Bravo).toHaveTokenCount("silver", 1);
+    expectFabPlayer(Bravo).toHaveTokenCount("silver", 4);
     expectFabCard(Bravo, eradicateYellow).toBeIn("graveyard");
   });
 

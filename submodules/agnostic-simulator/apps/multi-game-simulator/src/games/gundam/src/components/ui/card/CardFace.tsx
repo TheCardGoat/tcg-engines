@@ -4,11 +4,12 @@ import type { CSSProperties, MouseEvent } from "react";
 import { useCardLegality } from "../../../game/index.ts";
 import {
   CardFace as SimulatorCardFace,
-  ViewerSafeCardImage,
+  type SimulatorEntityVisualProps,
   useTargeting,
 } from "@tcg/simulator-ui";
 import { useHasHover } from "../../../lib/use-has-hover.ts";
 import type { CardColor, GameCardData, TargetingState } from "../types.ts";
+import { GundamPrintedCard } from "./GundamPrintedCard.tsx";
 import { CardTagStrip } from "./CardTagStrip.tsx";
 import { getCardTags } from "./card-tags.ts";
 import { StatCurrentBadges } from "./StatCurrentBadges.tsx";
@@ -54,9 +55,7 @@ export interface CardFaceProps {
   /** Loading strategy for the card art. Board/hand cards stay lazy; the
    * hover preview passes "eager" so the art starts fetching on hover. */
   readonly imageLoading?: "eager" | "lazy";
-  /** Notified when the card art finishes loading or fails. Lets the hover
-   * preview swap its text fallback for the loaded image. */
-  readonly onImageStatusChange?: (status: "loaded" | "error") => void;
+  readonly faceProps?: SimulatorEntityVisualProps["faceProps"];
 }
 
 export function CardFace({
@@ -70,9 +69,8 @@ export function CardFace({
   hideStatBadges = false,
   hideSupplementalBadges = false,
   imageLoading = "lazy",
-  onImageStatusChange,
+  faceProps,
 }: CardFaceProps) {
-  const [imageError, setImageError] = useState(false);
   const [hovered, setHovered] = useState(false);
   // Touch devices synthesize mouseenter/leave on tap. Skip the hover
   // lift transform and "invalid target" tint on touch so they don't
@@ -88,14 +86,8 @@ export function CardFace({
   const scale = Math.max(width / CANONICAL_WIDTH, 0.35);
   const chamfer = Math.max(3, Math.round(6 * scale));
   const simulatorEntity = toSimulatorEntity(card);
-  const resolvedImageSrc = simulatorEntity.imageUrl;
-  const hasImage = Boolean(resolvedImageSrc) && !imageError;
   const tags = getCardTags(card);
   const damage = card.damage ?? 0;
-
-  useEffect(() => {
-    setImageError(false);
-  }, [resolvedImageSrc]);
 
   // Per-card targeting feedback. During an `enterBattle` target-selection
   // step, a card that isn't in the candidate set is an "invalid" target —
@@ -181,11 +173,13 @@ export function CardFace({
     return (
       <div style={{ ...sizingStyle, ...style }}>
         <SimulatorCardFace
+          as="div"
           entity={simulatorEntity}
           density="normal"
           fill
           fullImageChrome="edge-to-edge"
           fullImageFit="contain"
+          {...faceProps}
         />
       </div>
     );
@@ -273,28 +267,22 @@ export function CardFace({
         {isPlayable && !card.selected && !isCandidate && (
           <span className="gd-card-action-marker" aria-hidden="true" />
         )}
-        <ArtFallback color={card.color} name={card.name} scale={scale} />
-        {hasImage && (
-          <div className="absolute inset-0">
-            <ViewerSafeCardImage
-              entity={simulatorEntity}
-              alt={card.name}
-              loading={imageLoading}
-              // Never crop a card face: shell/image ratios may differ while
-              // cached CDN assets are rolling out, but the full printed card
-              // (including its rules text and corners) must remain visible.
-              className="absolute inset-0 h-full w-full object-contain"
-              style={{ objectFit: "contain" }}
-              onImageLoad={() => {
-                onImageStatusChange?.("loaded");
-              }}
-              onImageError={() => {
-                setImageError(true);
-                onImageStatusChange?.("error");
-              }}
-            />
-          </div>
-        )}
+        <div className="gd-printed-card-slot absolute inset-0">
+          <SimulatorCardFace
+            as="div"
+            embedded
+            entity={{ ...simulatorEntity, decorations: undefined }}
+            density="normal"
+            fill
+            fullImageChrome="edge-to-edge"
+            fullImageFit="contain"
+            imageLoading={imageLoading}
+            {...faceProps}
+            renderTextFace={(_, status) => (
+              <GundamPrintedCard card={card} tint={tint} status={status} />
+            )}
+          />
+        </div>
 
         {card.cardType === "unit" &&
           card.deployedThisTurn === true &&
@@ -382,41 +370,6 @@ function cardAriaLabel(
     );
   }
   return parts.join(", ");
-}
-
-function ArtFallback({
-  color,
-  name,
-  scale,
-}: {
-  readonly color?: CardColor;
-  readonly name: string;
-  readonly scale: number;
-}) {
-  const tint = (color && CARD_COLORS[color]) || "#7b4182";
-  const fs = Math.max(scale, 0.55);
-  return (
-    <div
-      className="absolute inset-0 overflow-hidden"
-      style={{
-        background: `linear-gradient(135deg, ${shade(tint, 25)}, ${shade(tint, -15)} 60%, ${shade(tint, -40)})`,
-      }}
-    >
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_35%_30%,rgba(255,255,255,.28),transparent_55%)]" />
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_80%,rgba(0,0,0,.35),transparent_60%)]" />
-      <div
-        className="absolute inset-x-1 top-1/2 -translate-y-1/2 text-center font-display font-extrabold text-white/85 uppercase leading-tight"
-        style={{
-          fontSize: Math.max(7, 9 * fs),
-          textShadow: "0 1px 2px rgba(0,0,0,.8)",
-          letterSpacing: ".04em",
-          overflowWrap: "anywhere",
-        }}
-      >
-        {name}
-      </div>
-    </div>
-  );
 }
 
 /**

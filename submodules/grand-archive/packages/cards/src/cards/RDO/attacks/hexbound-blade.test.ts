@@ -1,3 +1,9 @@
+import { cardScenario } from "../../../testing/card-scenario.ts";
+import { aeneanScorchingComet } from "../../PRD/actions/aenean-scorching-comet.ts";
+import { spirelleSchwartzQueen } from "../../DTR/allies/spirelle-schwartz-queen.ts";
+import { announceTrigger } from "../../../testing/announce-trigger.ts";
+import { curseScenario } from "../../../testing/curse-scenario.ts";
+import { giantTortoise } from "../../DOA/allies/giant-tortoise.ts";
 import { GrandArchiveTestEngine } from "@tcg/grand-archive-engine/testing";
 import { describe, expect, it } from "vitest";
 import { hexboundBlade } from "./hexbound-blade.ts";
@@ -9,7 +15,10 @@ import {
   advanceToMain,
   passEffectsStack,
   declareResolvedAttack,
+  advanceCombatToTrigger,
+  answerDecision,
 } from "../../../testing/decisions.ts";
+
 /** @covers RfQhLQ539Z-a1 */
 describe("Hexbound Blade — agility power", () => {
   for (const mode of ["none", "own", "opponent", "response", "expired", "stacked"])
@@ -61,3 +70,82 @@ describe("Hexbound Blade — agility power", () => {
       expect(p.cards(hexboundBlade, { zone: "graveyard" })).toHaveLength(1);
     });
 });
+
+/** @covers RfQhLQ539Z-a2 */
+for (const bonus of [true, false])
+  for (const own of [true, false])
+    for (const hitAlly of [true, false])
+      it(`moves the attack card under a chosen champion on hit, Tristan=${bonus}, own=${own}, hit ally=${hitAlly}`, () => {
+        const { p, q, game, hero, foe, object, pay } = curseScenario(hexboundBlade, {
+          friendly: 1,
+          hostile: 1,
+          name: bonus ? "Tristan" : "Other",
+          reserve: 2,
+          zones: { hand: [hexboundBlade] },
+          opponent: { field: [giantTortoise] },
+        });
+        const card = p.card(hexboundBlade),
+          turtle = q.card(giantTortoise),
+          target = own ? hero : foe;
+        p.activate(card, { attackAttackerId: hero.objectId, reservePayment: pay(2) });
+        passEffectsStack(game);
+        declareResolvedAttack(
+          game,
+          hero.objectId,
+          (hitAlly ? turtle : foe).objectId,
+          "resolve Hexbound Blade",
+        );
+        advanceCombatToTrigger(game);
+        if (bonus) {
+          announceTrigger(game, [target], [[turtle], [], [hero, foe]], "target-champion");
+          passEffectsStack(game);
+        }
+        game.resolveCombatWithoutRetaliation();
+        expect(object(card).zone).toBe(bonus ? "inner-lineage" : "graveyard");
+        if (bonus) {
+          expect(object(card).hostId).toBe(target.objectId);
+          expect(
+            p
+              .zone("inner-lineage")
+              .filter((c) => object(c).hostId === target.objectId)
+              .at(-1),
+          ).toEqual(card);
+        }
+      });
+
+/** @covers RfQhLQ539Z-a3 */
+for (const own of [false, true])
+  for (const host of [false, true])
+    it(`adds one only to Umbra damage to the champion carrying the Curse, own=${own}, hit host=${host}`, () => {
+      const { game, p, q, object, pay } = cardScenario(hexboundBlade, {
+        name: "Tristan",
+        reserve: 6,
+        zones: { hand: [hexboundBlade, spirelleSchwartzQueen, aeneanScorchingComet] },
+      });
+      const hero = p.zone("field")[0]!,
+        foe = q.zone("field")[0]!,
+        victim = own ? hero : foe,
+        target = host ? victim : own ? foe : hero;
+      p.activate(hexboundBlade, { attackAttackerId: hero.objectId, reservePayment: pay(2) });
+      passEffectsStack(game);
+      declareResolvedAttack(game, hero.objectId, foe.objectId, "resolve Curse attack");
+      advanceCombatToTrigger(game);
+      announceTrigger(game, [victim], [], "target-champion");
+      passEffectsStack(game);
+      game.resolveCombatWithoutRetaliation();
+      expect(object(p.card(hexboundBlade)).hostId).toBe(victim.objectId);
+      const before = object(target).damage;
+      p.activate(aeneanScorchingComet, {
+        reservePayment: pay(2),
+        targets: { "target-1": [target.objectId] },
+      });
+      passEffectsStack(game);
+      expect(object(target).damage).toBe(before + 2);
+      p.activate(spirelleSchwartzQueen, { reservePayment: pay(2) });
+      passEffectsStack(game);
+      announceTrigger(game, [target]);
+      passEffectsStack(game);
+      answerDecision(game, "resolve-optional-effect", false);
+      passEffectsStack(game);
+      expect(object(target).damage).toBe(before + (host ? 6 : 5));
+    });

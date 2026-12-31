@@ -11,7 +11,7 @@ export const imStuckI18n: Record<Languages, I18nProperties> = {
   },
   fr: {
     name: "Je suis coincé !",
-    text: "Choisissez un personnage épuisé, il ne se redressera pas au début de son prochain tour.",
+    text: "Choisissez un personnage épuisé qui ne se redresse pas au début de son prochain tour.",
   },
   it: {
     name: "Sono Bloccato!",

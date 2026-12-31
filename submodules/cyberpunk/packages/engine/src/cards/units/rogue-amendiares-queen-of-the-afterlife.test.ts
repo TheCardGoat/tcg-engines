@@ -245,18 +245,9 @@ describe("Rogue Amendiares — Queen of the Afterlife", () => {
     }
     const cascadeTarget = gigChoice.payload.eligibleIds?.[0];
     if (!cascadeTarget) throw new Error("Expected an eligible Gorilla Arms Gig");
-    engine.resolveEffectTargetIds([cascadeTarget], {
-      as: P1,
-      allowPendingChoice: true,
-      reason: "the cascade queues same-turn triggers whose first-time limits must auto-drain",
-    });
-    for (;;) {
-      const pending = engine.getState().G.turnMetadata.pendingChoice;
-      if (!pending || pending.type !== "chooseTrigger") break;
-      const next = pending.payload.options[0];
-      if (!next) throw new Error("Expected queued cascade trigger");
-      engine.executeMove("resolveTrigger", { args: { triggerId: next.triggerId } }, P1);
-    }
+    engine.resolveEffectTargetIds([cascadeTarget], { as: P1 });
+    // Both first-time triggers were consumed by the first steal.
+    engine.expectNoPendingChoice();
 
     expect(engine.getEddies(P1)).toBe(2);
     expect(engine.getState().G.players[P1]!.spentEddies).toBe(2);

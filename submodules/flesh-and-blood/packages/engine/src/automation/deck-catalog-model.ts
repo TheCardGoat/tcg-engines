@@ -9,7 +9,7 @@ export type FabDeckKind = "tournament";
 
 export type FabConstructedFormat = "classic-constructed" | "silver-age";
 
-/** Formats a catalog deck must be legal in. */
+/** Format at the time of the event or deck submission. */
 export type FabDeckCatalogFormat = FabConstructedFormat;
 
 export type FabHeroClass =

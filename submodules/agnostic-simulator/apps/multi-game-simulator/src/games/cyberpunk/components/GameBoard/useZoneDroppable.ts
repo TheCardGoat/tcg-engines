@@ -1,4 +1,6 @@
 import { useDroppable } from "@dnd-kit/core";
+import { useEngineOptional } from "../../engine/engineContext";
+import { interactionViewActionHasCandidate } from "../../engine/interactionViewHelpers";
 import { encodeTargetId, useDragDrop } from "./DragDropContext";
 
 /**
@@ -20,4 +22,25 @@ export function useZoneDroppable(zone: string | null | undefined) {
     disabled: !zone,
   });
   return { ...drop, dropReady };
+}
+
+/** Use the engine's current sell candidates for both the cue and the drop zone. */
+export function useSellDroppable(opponent = false) {
+  const { activeSource } = useDragDrop();
+  const engine = useEngineOptional();
+  const draggingHand = activeSource?.zone === "p-hand";
+  const enabled = Boolean(
+    !opponent &&
+    engine &&
+    draggingHand &&
+    activeSource.cardId &&
+    interactionViewActionHasCandidate(
+      engine.interactionViews[engine.humanSide],
+      "sellCard",
+      "cardId",
+      activeSource.cardId,
+    ),
+  );
+  const drop = useZoneDroppable(opponent ? "opp-eddies" : enabled ? "p-eddies" : null);
+  return { drop, draggingHand, enabled };
 }

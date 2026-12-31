@@ -42,6 +42,22 @@ export const swuLukeSkywalkerICanSaveHim = {
       imageUrl:
         "https://cdn.starwarsunlimited.com//08010005_EN_Luke_Skywalker_Leader_6431bba672.png",
     },
+    {
+      id: "4059034526",
+      artId: "swu-db:4059034526",
+      setCode: "ASH",
+      collectorNumber: "269",
+      rarity: "special",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/269.png",
+    },
+    {
+      id: "9273129223",
+      artId: "swu-db:9273129223",
+      setCode: "ASH",
+      collectorNumber: "771",
+      rarity: "special",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/771.png",
+    },
   ],
   abilities: [
     {

@@ -7,11 +7,11 @@ export const distractI18n: Record<Languages, I18nProperties> = {
   },
   de: {
     name: "Ablenken",
-    text: "Gib einem Charakter deiner Wahl in diesem Zug -2 {S}. Ziehe 1 Karte.",
+    text: "Ein Charakter deiner Wahl erhält in diesem Zug -2 {S}. Ziehe 1 Karte.",
   },
   fr: {
     name: "Distraction",
-    text: "Choisissez un personnage, il subit -2 {S} pour le reste de ce tour. Piochez une carte.",
+    text: "Choisissez un personnage qui subit -2 {S} pour le reste de ce tour. Piochez une carte.",
   },
   it: {
     name: "Distrarre",

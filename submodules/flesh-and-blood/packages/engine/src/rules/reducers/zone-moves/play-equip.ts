@@ -1,4 +1,5 @@
-import type { FabEffect, FabModalAbility, FabResolutionAbility } from "@tcg/flesh-and-blood-types";
+import { resolutionEffects } from "../../../abilities.ts";
+import type { FabModalAbility, FabResolutionAbility } from "@tcg/flesh-and-blood-types";
 import type { FabMatchState } from "../../../state.ts";
 import type { FabObjectDeclarationFact } from "../../../game/objects.ts";
 import { declaredSplitBaseProperties } from "../../../cards.ts";
@@ -8,11 +9,10 @@ import { openFabPriority } from "../../../priority.ts";
 import { snapshotObject } from "../../snapshots.ts";
 import { buildFabRulesViewWithLki, resolveFabEventBindings } from "../../state-rules-view.ts";
 import { effectTreeWindowRuleModification } from "../../continuous/window-rules.ts";
-import { engineZone, moveKnownObject, setFaceDownMarker } from "../shared.ts";
+import { beginFabAttackLayer, engineZone, moveKnownObject, setFaceDownMarker } from "../shared.ts";
 import {
   destinationZone,
   isResolvingResolutionAbility,
-  resolutionEffects,
   keywordEffectsFromPrintedKeywords,
 } from "./helpers.ts";
 import { fabPlayerLogCard, fabPlayerLogModalModeText } from "../../../player-log.ts";
@@ -52,6 +52,8 @@ export function reducePlayEquip(
         (fact) => fact.kind !== "played-from",
       );
       facts.push({ kind: "played-from", zone: event.data.from });
+      if (typeof event.bindings.x === "number")
+        facts.push({ kind: "numeric-binding", binding: "x", value: event.bindings.x });
       state.objects[event.data.object.instanceId] = {
         ...record,
         cardPropertyState: event.data.splitPlayMethod ?? { kind: "whole-card" },
@@ -67,46 +69,35 @@ export function reducePlayEquip(
     case "play": {
       const player = state.players[event.data.actorId];
       if (!player) return null;
+      // A quote, an announcement or a reversed play never consumes a use.
+      if (event.data.playLimits) {
+        const usage = state.abilityLimitUsage;
+        if (event.data.playLimits.some(({ key, count }) => (usage[key] ?? 0) >= count)) return null;
+        for (const { key } of event.data.playLimits) usage[key] = (usage[key] ?? 0) + 1;
+      }
       {
         const played = state.objects[event.data.object.instanceId];
         if (played) {
-          const chiCount =
-            resolveFabEventBindings(event.bindings).numbers["pitched-this-way-chi-count"] ?? 0;
-          state.objects[event.data.object.instanceId] = {
-            ...played,
-            declarationFacts: [
-              ...(played.declarationFacts ?? []).filter(
-                (fact) =>
-                  fact.kind !== "numeric-binding" || fact.binding !== "pitched-this-way-chi-count",
-              ),
-              {
-                kind: "numeric-binding",
-                binding: "pitched-this-way-chi-count",
-                value: chiCount,
-              },
-            ],
-            ...(event.data.role === "attack"
-              ? {
-                  declarationFacts: [
-                    ...(played.declarationFacts ?? []).filter(
-                      (fact) =>
-                        fact.kind !== "played-at-chain-link" &&
-                        (fact.kind !== "numeric-binding" ||
-                          fact.binding !== "pitched-this-way-chi-count"),
-                    ),
-                    {
-                      kind: "numeric-binding" as const,
-                      binding: "pitched-this-way-chi-count",
-                      value: chiCount,
-                    },
-                    {
-                      kind: "played-at-chain-link" as const,
-                      chainLinkNumber: (state.combat?.chainLinkNumber ?? 0) + 1,
-                    },
-                  ],
-                }
-              : {}),
-          };
+          const { numbers } = resolveFabEventBindings(event.bindings);
+          const facts: FabObjectDeclarationFact[] = (played.declarationFacts ?? []).filter(
+            (fact) =>
+              fact.kind !== "played-at-chain-link" &&
+              (fact.kind !== "numeric-binding" ||
+                (fact.binding !== "pitched-this-way-chi-count" && fact.binding !== "x")),
+          );
+          facts.push({
+            kind: "numeric-binding",
+            binding: "pitched-this-way-chi-count",
+            value: numbers["pitched-this-way-chi-count"] ?? 0,
+          });
+          if (typeof numbers.x === "number")
+            facts.push({ kind: "numeric-binding", binding: "x", value: numbers.x });
+          if (event.data.role === "attack")
+            facts.push({
+              kind: "played-at-chain-link",
+              chainLinkNumber: (state.combat?.chainLinkNumber ?? 0) + 1,
+            });
+          state.objects[event.data.object.instanceId] = { ...played, declarationFacts: facts };
         }
       }
       if (event.data.from === "banished") {
@@ -196,9 +187,8 @@ export function reducePlayEquip(
           targets: import("../../targets.ts").FabTargetMap,
           start: number,
           count: number,
-          effects: readonly FabEffect[],
         ): import("../../targets.ts").FabTargetMap => {
-          const remapped = Object.fromEntries(
+          return Object.fromEntries(
             Object.entries(targets).flatMap(([key, targetIds]) => {
               const match = /^effect-(\d+)(:.*)$/.exec(key);
               if (!match) return [];
@@ -207,20 +197,6 @@ export function reducePlayEquip(
               return [[`effect-${effectIndex - start}${match[2]}`, targetIds] as const];
             }),
           );
-          // Play declares any-hero as effect-N:target. Ability.condition wraps
-          // that leaf as conditional.then, so resolution looks up
-          // effect-0:then:target. Alias the play-time key onto the step.
-          const playDeclared = remapped["effect-0:target"];
-          if (
-            effects.length === 1 &&
-            effects[0]?.type === "conditional" &&
-            playDeclared &&
-            playDeclared.length > 0 &&
-            remapped["effect-0:then:target"] === undefined
-          ) {
-            return { ...remapped, "effect-0:then:target": playDeclared };
-          }
-          return remapped;
         };
         const resolutionStep = (
           properties: typeof evaluatedObject.current,
@@ -266,12 +242,7 @@ export function reducePlayEquip(
               faceId: properties.activeFaceIds[0],
               abilityIds: [ability.id],
               effects: [...effects, ...(isLast ? trailingEffects : [])],
-              targets: rebaseTargetKeys(
-                event.data.targets,
-                targetStart + start,
-                effects.length,
-                effects,
-              ),
+              targets: rebaseTargetKeys(event.data.targets, targetStart + start, effects.length),
             };
           });
           if (steps.length === 0) {
@@ -344,19 +315,7 @@ export function reducePlayEquip(
         });
       }
       if (event.data.role === "attack") {
-        if (state.combat?.open) {
-          state.combat.step = "layer";
-          state.combat.defenseDeclarationPending = false;
-        } else {
-          state.combat = {
-            open: true,
-            step: "layer",
-            activeLink: null,
-            defenseDeclarationPending: false,
-            chainLinkNumber: 0,
-            closedLinks: [],
-          };
-        }
+        beginFabAttackLayer(state);
         // Store printed name (not canonicalId) so "last attack this turn" status
         // gates and name filters share one vocabulary.
         const printedNames =

@@ -26,7 +26,8 @@ export const plunderThePoor = definePitchFamily(fabPitchFamilies["plunder-the-po
             kind: "any",
           },
           observes: {
-            kind: "none",
+            kind: "source",
+            selector: "object",
           },
         },
       },

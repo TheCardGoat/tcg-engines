@@ -142,7 +142,7 @@ const BOARD_BUILDERS: Record<string, BoardBuilder> = {
       permanents: [
         "Ash ×3                          (token stack)",
         "Aether Ashwing  1{p}/1{h}        under: Ash ×1  [phantasm]",
-        "Azvolai         6{p}/6{h}        under: Ash ×2  [phantasm][attacking?]",
+        "Azvolai         2{p}/3{h}        under: Ash ×2  [phantasm][attacking?]",
         "← dragons are full ally cards; ash under them is material",
       ],
       pitch: "red card (just pitched → created Ash)",
@@ -236,7 +236,7 @@ const BOARD_BUILDERS: Record<string, BoardBuilder> = {
       soul: "2 Heralds",
       permanents: [
         "Figment of Triumph   (unawakened)",
-        "Figment of Tenacity  (awakened → angel ally)",
+        "Metis, Archangel of Tenacity  (awakened ally)",
         "Spectral Shield ×1",
       ],
       banished: ["soul card spent to Awaken"],
@@ -281,7 +281,7 @@ const BOARD_BUILDERS: Record<string, BoardBuilder> = {
       ap: 1,
       chi: 3,
       permanents: ["(combo board — tokens optional)"],
-      banished: ["• Flic Flak (combo) FACE-UP  [may play this turn]"],
+      banished: ["• Hundred Winds (combo) FACE-UP  [may play this turn]"],
       hand: "Crouching Tiger (created) + attacks",
     }),
 
@@ -306,7 +306,7 @@ const BOARD_BUILDERS: Record<string, BoardBuilder> = {
       resources: 1,
       ap: 1,
       statuses: ["top-deck-peek: visible"],
-      permanents: ["Teklo Foundry Heart (item, arena)", "Hyper Driver steam ●●"],
+      permanents: ["Teklo Pounder (item, arena)", "Hyper Driver steam ●●"],
       pitch: "boost discards may feed banished items",
       extra: ["TOP OF DECK (always look): cheap Mechanologist item"],
     }),

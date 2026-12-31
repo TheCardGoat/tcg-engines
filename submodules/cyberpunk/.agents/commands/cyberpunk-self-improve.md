@@ -1,15 +1,16 @@
 ---
 name: cyberpunk-self-improve
-description: Run one Cyberpunk player-then-coach self-improve iteration. Canonical procedure is the self-improve-bot skill.
+description: Route Cyberpunk improvement to an OpenSpiel training round or the existing heuristic player/coach loop.
 user_invokable: true
 ---
 
-# Cyberpunk heuristic self-improve
+# Cyberpunk strategy improvement
 
-Drive the loop in
-[`../skills/self-improve-bot/SKILL.md`](../skills/self-improve-bot/SKILL.md)
-(10 iterations per authored deck; journal + flow-gap; stop until keep/reject
-or a structural gap is implemented). Do not duplicate it.
+In the private checkout, follow the root command
+`.agents/commands/cyberpunk-self-improve.md` with `$ARGUMENTS` and the
+current task context intact. It owns method selection and defaults.
 
-The parent invokable is
-[`../../../../.agents/commands/cyberpunk-self-improve.md`](../../../../.agents/commands/cyberpunk-self-improve.md).
+In the public mirror, use the [OpenSpiel guide](../../tools/openspiel/README.md)
+for training and checkpoint evaluation. For heuristic coaching, follow
+[the player and coach workflow](../skills/self-improve-bot/SKILL.md),
+including its journal and acceptance criteria. Run one method at a time.

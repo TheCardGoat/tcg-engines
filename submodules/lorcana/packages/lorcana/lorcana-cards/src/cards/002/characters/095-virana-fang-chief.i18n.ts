@@ -15,7 +15,7 @@ export const viranaFangChiefI18n: Record<Languages, I18nProperties> = {
   },
   it: {
     name: "Virana",
-    version: "Fang Chief",
+    version: "Capo di Zanna",
   },
   es: {
     name: "Viraña",

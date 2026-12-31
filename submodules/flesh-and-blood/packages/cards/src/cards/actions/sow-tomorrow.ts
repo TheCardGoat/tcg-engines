@@ -1,11 +1,12 @@
 import { goAgain } from "../shared/keywords.ts";
-import { definePitchFamily } from "../../authoring/pitch-family.ts";
+import { definePitchFamily, pitchMap } from "../../authoring/pitch-family.ts";
 import { fabPitchFamilies } from "../../generated/card-identities/actions/sow-tomorrow.generated.ts";
 
 export const sowTomorrow = definePitchFamily(fabPitchFamilies["sow-tomorrow"], {
+  parameters: pitchMap({ red: 0, yellow: 1, blue: 2 }),
   keywords: [goAgain],
 
-  abilities: () => ({
+  abilities: (minimumCost) => ({
     returnEarthOrElementalCardAndOpt: {
       kind: "resolution",
       effect: {
@@ -29,7 +30,7 @@ export const sowTomorrow = definePitchFamily(fabPitchFamilies["sow-tomorrow"], {
                   {
                     typeBox: { types: ["Action"] },
                   },
-                  { cost: { op: "gte", value: 0 } },
+                  { cost: { op: "gte", value: minimumCost } },
                 ],
               },
               count: 1,

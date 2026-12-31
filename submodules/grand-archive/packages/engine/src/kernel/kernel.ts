@@ -6,6 +6,7 @@ import type {
   GrandArchiveProposedEvent,
   GrandArchiveReplacementCandidate,
   GrandArchiveTransactionResult,
+  GrandArchiveZonePlacement,
 } from "./events.ts";
 import type {
   GrandArchiveCardInstance,
@@ -46,7 +47,8 @@ export interface GrandArchiveTransactionKernelOptions {
   /**
    * Bounds all queue work in one transaction, including events expanded by
    * replacement effects. Depth alone cannot contain a branching replacement
-   * graph whose breadth grows exponentially.
+   * graph whose breadth grows exponentially. If omitted, admits the initial
+   * finite batch plus at most 1,000 additional processing steps.
    */
   readonly maximumTransactionSteps?: number;
 }
@@ -72,6 +74,14 @@ function withDurableStackItemCause(
     cause: {
       ...event.cause,
       stackItemKind: item.kind,
+      ...(item.kind === "card-activation" &&
+      !item.isCopy &&
+      item.fromCompiled &&
+      event.type === "object-moved" &&
+      event.objectId === item.cardId &&
+      event.from === "effects-stack"
+        ? { fromCompiled: true }
+        : {}),
       controllerId: item.controllerId,
       ...(item.kind === "activated-ability" || item.kind === "triggered-ability"
         ? { abilityId: item.ability.id }
@@ -97,17 +107,32 @@ function removeFromZone(
   };
 }
 
+function insertInZone(
+  current: readonly GrandArchiveObjectId[],
+  objectId: GrandArchiveObjectId,
+  placement: GrandArchiveZonePlacement,
+): readonly GrandArchiveObjectId[] {
+  if (typeof placement === "object") {
+    if (!Number.isSafeInteger(placement.position) || placement.position < 1)
+      throw new GrandArchiveTransactionRefused("A deck position must be a positive integer");
+    // Ordering Cards 4 counts from one and places beyond the available cards at the bottom.
+    const index = Math.min(placement.position - 1, current.length);
+    return [...current.slice(0, index), objectId, ...current.slice(index)];
+  }
+  return placement === "top" ? [objectId, ...current] : [...current, objectId];
+}
+
 function addToZone(
   zones: GrandArchiveMatchState["zones"],
   playerId: GrandArchivePlayerId,
   zone: GrandArchiveZone,
   objectId: GrandArchiveObjectId,
-  placement: "top" | "bottom" | "unordered" = "unordered",
+  placement: GrandArchiveZonePlacement = "unordered",
 ) {
   const playerZones = zones[playerId];
   if (!playerZones) throw new GrandArchiveTransactionRefused(`Unknown player ${playerId}`);
   const current = playerZones[zone];
-  const next = placement === "top" ? [objectId, ...current] : [...current, objectId];
+  const next = insertInZone(current, objectId, placement);
   return {
     ...zones,
     [playerId]: { ...playerZones, [zone]: next },
@@ -134,6 +159,7 @@ const GRAND_ARCHIVE_OBJECT_SPECIFIC_ZONES = [
 const GRAND_ARCHIVE_PLAYER_OWNED_ZONES = [
   "main-deck",
   "material-deck",
+  "song-deck",
   "hand",
   "memory",
   "graveyard",
@@ -207,6 +233,24 @@ function assertLegalSameZoneReposition(
   }
 }
 
+/** Creation in the attacker's intent and moves into it join the same ongoing attack. */
+function combatAfterIntentEntry(
+  combat: GrandArchiveMatchState["combat"],
+  zone: GrandArchiveZone,
+  hostId: GrandArchiveObjectId | undefined,
+  id: GrandArchiveObjectId,
+): GrandArchiveMatchState["combat"] {
+  if (
+    !combat ||
+    zone !== "intent" ||
+    hostId !== combat.attackerId ||
+    combat.intentIds.includes(id)
+  ) {
+    return combat;
+  }
+  return { ...combat, intentIds: [...combat.intentIds, id] };
+}
+
 export function reduceGrandArchiveEvent(
   state: GrandArchiveMatchState,
   event: GrandArchiveCommittedEvent,
@@ -223,6 +267,10 @@ export function reduceGrandArchiveEvent(
         event.object.zone,
         event.object.hostId,
       );
+      const intentController =
+        event.object.zone === "intent" && event.object.hostId
+          ? state.objects[event.object.hostId]?.controllerId
+          : undefined;
       if (
         isGrandArchivePlayerOwnedZone(event.object.zone) &&
         (event.object.baseControllerId !== event.object.ownerId ||
@@ -252,6 +300,12 @@ export function reduceGrandArchiveEvent(
         ...state,
         stateVersion: nextVersion,
         nextObjectOrdinal: state.nextObjectOrdinal + 1,
+        combat: combatAfterIntentEntry(
+          state.combat,
+          event.object.zone,
+          event.object.hostId,
+          event.object.id,
+        ),
         objects: {
           ...state.objects,
           ...(baseHost
@@ -263,7 +317,13 @@ export function reduceGrandArchiveEvent(
                 },
               }
             : {}),
-          [event.object.id]: event.object,
+          [event.object.id]: intentController
+            ? {
+                ...event.object,
+                baseControllerId: intentController,
+                controllerId: intentController,
+              }
+            : event.object,
         },
         zones: addToZone(
           state.zones,
@@ -365,13 +425,14 @@ export function reduceGrandArchiveEvent(
             `Cannot reposition ${event.objectId} within ${event.from}`,
           );
         }
-        const withoutObject = current.filter((candidate) => candidate !== event.objectId);
         const reordered =
-          event.placement === "top"
-            ? [event.objectId, ...withoutObject]
-            : event.placement === "bottom"
-              ? [...withoutObject, event.objectId]
-              : current;
+          event.placement && event.placement !== "unordered"
+            ? insertInZone(
+                current.filter((candidate) => candidate !== event.objectId),
+                event.objectId,
+                event.placement,
+              )
+            : current;
         const repositioned =
           event.revealAtEndOfGame && !object.revealAtEndOfGame
             ? { ...object, revealAtEndOfGame: true as const }
@@ -391,6 +452,13 @@ export function reduceGrandArchiveEvent(
       }
       assertValidObjectSpecificZoneHost(state, object.id, event.to, event.hostId);
       assertValidPlayerOwnedZoneController(object, event.to, event.newControllerId);
+      // Intent rule 4: the host champion's controller controls every entry,
+      // including cards owned or moved by another player.
+      const intentController =
+        event.to === "intent" && event.hostId
+          ? state.objects[event.hostId]?.controllerId
+          : undefined;
+      const entryController = intentController ?? event.newControllerId ?? object.ownerId;
       const zonesWithoutObject = removeFromZone(state, object.ownerId, event.from, event.objectId);
       const entryFacing =
         event.entryFacing ?? defaultFacingAfterMove(event.from, event.to, object.facing);
@@ -400,8 +468,8 @@ export function reduceGrandArchiveEvent(
           ? { copy: { ...object.copy, expires: "end-of-combat" as const } }
           : {}),
         zone: event.to,
-        baseControllerId: event.newControllerId ?? object.ownerId,
-        controllerId: event.newControllerId ?? object.ownerId,
+        baseControllerId: entryController,
+        controllerId: entryController,
         ...(event.hostId ? { hostId: event.hostId } : { hostId: undefined }),
         ...(event.to === "banishment" && event.banishedBy
           ? { banishedBy: event.banishedBy }
@@ -421,7 +489,11 @@ export function reduceGrandArchiveEvent(
         ...(object.revealAtEndOfGame || event.revealAtEndOfGame
           ? { revealAtEndOfGame: true as const }
           : {}),
-        states: new Set(event.entryStates ?? []),
+        ...(object.markedBy ? { markedBy: undefined } : {}),
+        // A replacement may send a card to another zone. Compiled never follows it there.
+        states: new Set(
+          event.entryStates?.filter((s) => s !== "compiled" || event.to === "banishment") ?? [],
+        ),
         activationStates: new Set(event.entryActivationStates ?? []),
         activationPayment: event.entryActivationPayment ?? [],
         activationBindings: event.entryActivationBindings ?? {},
@@ -429,10 +501,33 @@ export function reduceGrandArchiveEvent(
         cascadeCounts: {},
         counters: event.initialCounters ?? {},
         damage: 0,
+        temporaryDamage: 0,
       };
       const trackedCharacteristics = { ...state.trackedCharacteristics };
       const tracked = trackedCharacteristics[object.id];
       delete trackedCharacteristics[object.id];
+      const objects: Record<GrandArchiveObjectId, GrandArchiveCardInstance> = {
+        ...state.objects,
+        [event.objectId]: moved,
+      };
+      if (event.from === "effects-stack" && event.to === "field") {
+        // A resolving permanent retains the cards banished to pay for it.
+        // A card that left banishment or was banished again has a new link.
+        for (const payment of object.activationPayment) {
+          if (payment.to !== "banishment") continue;
+          const paid = objects[payment.objectId];
+          if (
+            paid?.zone !== "banishment" ||
+            paid.banishedBy?.sourceId !== object.id ||
+            paid.banishedBy.sourceIncarnation !== object.incarnation
+          )
+            continue;
+          objects[paid.id] = {
+            ...paid,
+            banishedBy: { sourceId: moved.id, sourceIncarnation: moved.incarnation },
+          };
+        }
+      }
       if (
         event.from === "effects-stack" &&
         event.to === "field" &&
@@ -486,30 +581,35 @@ export function reduceGrandArchiveEvent(
           event.objectId,
           event.placement,
         ),
-        objects: { ...state.objects, [event.objectId]: moved },
+        objects,
         stack,
         pendingTriggers,
         resolution,
         trackedCharacteristics,
-        combat:
-          state.combat &&
-          event.to === "intent" &&
-          event.hostId === state.combat.attackerId &&
-          !state.combat.intentIds.includes(event.objectId)
-            ? { ...state.combat, intentIds: [...state.combat.intentIds, event.objectId] }
-            : state.combat,
+        combat: combatAfterIntentEntry(state.combat, event.to, event.hostId, event.objectId),
       };
     }
     case "object-state-changed": {
       const object = state.objects[event.objectId];
       if (!object) throw new GrandArchiveTransactionRefused(`Unknown object ${event.objectId}`);
+      if (event.state === "compiled" && event.value && object.zone !== "banishment")
+        throw new GrandArchiveTransactionRefused("Only a card in banishment can be compiled");
       const states = new Set(object.states);
       if (event.value) states.add(event.state);
       else states.delete(event.state);
       return {
         ...state,
         stateVersion: nextVersion,
-        objects: { ...state.objects, [event.objectId]: { ...object, states } },
+        objects: {
+          ...state.objects,
+          [event.objectId]: {
+            ...object,
+            states,
+            ...(event.state === "marked"
+              ? { markedBy: event.value ? event.markedBy : undefined }
+              : {}),
+          },
+        },
       };
     }
     case "object-activation-state-changed": {
@@ -758,7 +858,9 @@ export function reduceGrandArchiveEvent(
         stateVersion: nextVersion,
         objects: {
           ...state.objects,
-          [event.objectId]: { ...object, damage: object.damage + event.amount },
+          [event.objectId]: event.asTemporaryDamage
+            ? { ...object, temporaryDamage: object.temporaryDamage + event.amount }
+            : { ...object, damage: object.damage + event.amount },
         },
       };
     }
@@ -768,7 +870,7 @@ export function reduceGrandArchiveEvent(
       return {
         ...state,
         stateVersion: nextVersion,
-        objects: { ...state.objects, [event.objectId]: { ...object, damage: 0 } },
+        objects: { ...state.objects, [event.objectId]: { ...object, temporaryDamage: 0 } },
       };
     }
     case "damage-removed": {
@@ -805,6 +907,42 @@ export function reduceGrandArchiveEvent(
             controllerId: event.controllerId,
           },
         },
+      };
+    }
+    case "object-link-changed": {
+      const object = state.objects[event.objectId],
+        host = state.objects[event.hostId];
+      if (
+        !object ||
+        !host ||
+        object.zone !== "field" ||
+        host.zone !== "field" ||
+        object.id === host.id ||
+        object.hostId !== event.previousHostId ||
+        object.hostId === host.id
+      ) {
+        throw new GrandArchiveTransactionRefused("Cannot change a missing or stale field Link");
+      }
+      return {
+        ...state,
+        stateVersion: nextVersion,
+        objects: { ...state.objects, [object.id]: { ...object, hostId: host.id } },
+      };
+    }
+    case "object-link-ended": {
+      const object = state.objects[event.objectId];
+      if (
+        !object ||
+        object.zone !== "field" ||
+        !object.hostId ||
+        object.hostId !== event.previousHostId
+      ) {
+        throw new GrandArchiveTransactionRefused(`No matching field Link for ${event.objectId}`);
+      }
+      return {
+        ...state,
+        stateVersion: nextVersion,
+        objects: { ...state.objects, [object.id]: { ...object, hostId: undefined } },
       };
     }
     case "object-transformed": {
@@ -1026,17 +1164,22 @@ export function reduceGrandArchiveEvent(
         combat: {
           ...state.combat,
           targetIds,
+          // Combat 4.1 keeps a defending player's role until the end of combat.
           defendingPlayerIds: [
-            ...new Set(
-              targetIds.flatMap((objectId) => {
-                const object = state.objects[objectId];
-                return object ? [object.controllerId] : [];
-              }),
-            ),
+            ...new Set([...state.combat.defendingPlayerIds, newDefender.controllerId]),
           ],
         },
       };
     }
+    case "combat-cleanup-started":
+      if (!state.combat || state.combat.step !== "end" || state.combat.cleanupStarted) {
+        throw new GrandArchiveTransactionRefused("Combat cleanup cannot start in this state");
+      }
+      return {
+        ...state,
+        stateVersion: nextVersion,
+        combat: { ...state.combat, cleanupStarted: true },
+      };
     case "combat-ended":
       if (!state.combat) throw new GrandArchiveTransactionRefused("No combat phase is active");
       return {
@@ -1616,7 +1759,7 @@ export function reduceGrandArchiveEvent(
       if (
         state.status !== "pregame" ||
         !pregame ||
-        pregame.stage !== "player-actions" ||
+        pregame.stage === "starting-champions" ||
         event.playerIndex !== pregame.currentPlayerIndex + 1 ||
         state.turnOrder[event.playerIndex] !== event.playerId
       ) {
@@ -1626,6 +1769,20 @@ export function reduceGrandArchiveEvent(
         ...state,
         stateVersion: nextVersion,
         pregame: { ...pregame, currentPlayerIndex: event.playerIndex },
+      };
+    }
+    case "pregame-decks-shuffled": {
+      const pregame = state.pregame;
+      if (
+        state.status !== "pregame" ||
+        pregame?.stage !== "pre-shuffle" ||
+        pregame.currentPlayerIndex !== state.turnOrder.length - 1
+      )
+        throw new GrandArchiveTransactionRefused("Pre-shuffle actions are not complete");
+      return {
+        ...state,
+        stateVersion: nextVersion,
+        pregame: { ...pregame, stage: "player-actions", currentPlayerIndex: 0 },
       };
     }
     case "pregame-starting-cards-entered": {
@@ -1733,11 +1890,24 @@ export function reduceGrandArchiveEvent(
         stateVersion: nextVersion,
         turn: { ...state.turn, materializeChoicePending: false },
       };
+    case "extra-turn-granted":
+      return {
+        ...state,
+        stateVersion: nextVersion,
+        turn: {
+          ...state.turn,
+          extraTurns: {
+            resumeAfter: state.turn.extraTurns?.resumeAfter ?? state.turn.playerId,
+            pending: [event.playerId, ...(state.turn.extraTurns?.pending ?? [])],
+          },
+        },
+      };
     case "turn-started":
       return {
         ...state,
         stateVersion: nextVersion,
         turn: {
+          ...(event.extraTurns ? { extraTurns: event.extraTurns } : {}),
           number: event.turnNumber,
           playerId: event.playerId,
           phase: "wake-up",
@@ -1798,9 +1968,16 @@ export function reduceGrandArchiveEvent(
     case "player-lost": {
       const player = state.players[event.playerId];
       if (!player) throw new GrandArchiveTransactionRefused(`Unknown player ${event.playerId}`);
+      // Prior to the first turn there is no End phase to finish. The next
+      // seated player receives the first draw and the first Main Opportunity.
+      const firstPlayer =
+        state.status === "pregame" && state.turn.playerId === event.playerId
+          ? state.turnOrder.find((id) => id !== event.playerId && !state.players[id]?.lost)
+          : undefined;
       return {
         ...state,
         stateVersion: nextVersion,
+        ...(firstPlayer ? { turn: { ...state.turn, playerId: firstPlayer } } : {}),
         players: {
           ...state.players,
           [event.playerId]: {
@@ -1925,15 +2102,18 @@ export class GrandArchiveTransactionKernel {
     GrandArchiveTransactionKernelOptions["chooseReplacement"]
   >;
   readonly #maximumReplacementDepth: number;
-  readonly #maximumTransactionSteps: number;
+  readonly #maximumTransactionSteps: number | undefined;
 
   public constructor(options: GrandArchiveTransactionKernelOptions = {}) {
     this.#prepareEvent = options.prepareEvent ?? ((_state, event) => event);
     this.#collectReplacements = options.collectReplacements ?? (() => []);
     this.#chooseReplacement = options.chooseReplacement ?? defaultReplacementChoice;
     this.#maximumReplacementDepth = options.maximumReplacementDepth ?? 32;
-    this.#maximumTransactionSteps = options.maximumTransactionSteps ?? 1_000;
-    if (!Number.isSafeInteger(this.#maximumTransactionSteps) || this.#maximumTransactionSteps < 1) {
+    this.#maximumTransactionSteps = options.maximumTransactionSteps;
+    if (
+      this.#maximumTransactionSteps !== undefined &&
+      (!Number.isSafeInteger(this.#maximumTransactionSteps) || this.#maximumTransactionSteps < 1)
+    ) {
       throw new RangeError("maximumTransactionSteps must be a positive safe integer");
     }
   }
@@ -1958,23 +2138,48 @@ export class GrandArchiveTransactionKernel {
     continuation: GrandArchiveReplacementContinuation,
     answer: GrandArchiveReplacementDecisionAnswer,
   ): { readonly state: GrandArchiveMatchState; readonly result: GrandArchiveTransactionResult } {
-    const queue = continuation.queue.map((entry): GrandArchiveRuntimeQueuedEvent => ({
-      event: entry.event,
-      depth: entry.depth,
-      appliedReplacementIds: new Set(entry.appliedReplacementIds),
-    }));
+    const queue = continuation.queue.map(
+      (entry): GrandArchiveRuntimeQueuedEvent => ({
+        event: entry.event,
+        depth: entry.depth,
+        appliedReplacementIds: new Set(entry.appliedReplacementIds),
+      }),
+    );
     return this.#transactQueue(state, queue, continuation.startedEventHistoryIndex, answer);
   }
 
   public resumeReplacementPreCommit(
     state: GrandArchiveMatchState,
     continuation: GrandArchiveReplacementContinuation,
+    additionalDamageRecipient?: GrandArchiveObjectId,
   ): { readonly state: GrandArchiveMatchState; readonly result: GrandArchiveTransactionResult } {
-    const queue = continuation.queue.map((entry): GrandArchiveRuntimeQueuedEvent => ({
-      event: entry.event,
-      depth: entry.depth,
-      appliedReplacementIds: new Set(entry.appliedReplacementIds),
-    }));
+    const queue = continuation.queue.map(
+      (entry): GrandArchiveRuntimeQueuedEvent => ({
+        event: entry.event,
+        depth: entry.depth,
+        appliedReplacementIds: new Set(entry.appliedReplacementIds),
+      }),
+    );
+    if (additionalDamageRecipient) {
+      const original = queue[0];
+      if (
+        !original ||
+        original.event.type !== "damage-marked" ||
+        original.event.objectId === additionalDamageRecipient
+      )
+        throw new GrandArchiveTransactionRefused(
+          "Missing damage or duplicate additional recipient",
+        );
+      // Copy the modified amount and combat participants, including the
+      // replacement history. Re-admit for the new unit's own damage type.
+      // Any Critical discard already paid belongs to the original event.
+      const { criticalDiscardIds: _paid, ...damage } = original.event;
+      queue.splice(1, 0, {
+        event: { ...damage, objectId: additionalDamageRecipient },
+        appliedReplacementIds: new Set(original.appliedReplacementIds),
+        depth: original.depth + 1,
+      });
+    }
     return this.#transactQueue(state, queue, continuation.startedEventHistoryIndex);
   }
 
@@ -1991,10 +2196,13 @@ export class GrandArchiveTransactionKernel {
     const committed: GrandArchiveCommittedEvent[] = [];
     const queue = [...initialQueue];
     let pendingAnswer = answer;
+    // Admit the finite proposed batch, while bounding replacement expansion.
+    // A legal reserve payment can itself exceed 1,000 events (Tristan costs 2,025).
+    const maximumSteps = this.#maximumTransactionSteps ?? initialQueue.length + 1_000;
     let processedSteps = 0;
     while (queue.length > 0) {
       processedSteps += 1;
-      if (processedSteps > this.#maximumTransactionSteps) {
+      if (processedSteps > maximumSteps) {
         throw new GrandArchiveTransactionRefused("Transaction processing limit exceeded");
       }
       const shifted = queue.shift();
@@ -2243,6 +2451,7 @@ export class GrandArchiveTransactionKernel {
                     : next.event.type === "object-controller-changed"
                       ? {
                           ...next.event,
+                          previousControllerId: draft.objects[next.event.objectId]?.controllerId,
                           previousBaseControllerId:
                             draft.objects[next.event.objectId]?.baseControllerId,
                         }
@@ -2271,7 +2480,9 @@ export class GrandArchiveTransactionKernel {
       const baseEvent: GrandArchiveCommittedEvent = {
         ...enrichedEvent,
         ...(enrichedEvent.type === "damage-marked" && enrichedEvent.sourceId
-          ? { sourceSnapshot: draft.objects[enrichedEvent.sourceId] }
+          ? {
+              sourceSnapshot: enrichedEvent.sourceSnapshot ?? draft.objects[enrichedEvent.sourceId],
+            }
           : {}),
         eventId: grandArchiveEventId(`event-${draft.nextEventOrdinal + committed.length}`),
         stateVersion,
@@ -2288,6 +2499,28 @@ export class GrandArchiveTransactionKernel {
       eventHistory.push(event);
       draft = { ...draft, eventHistory };
       committed.push(event);
+      // Resolve substitutions on the Empower action before banking its levels.
+      // An accepted replacement grants counters without announcing Empower.
+      if (
+        event.type === "keyword-action-performed" &&
+        event.action === "empower" &&
+        event.amount !== undefined &&
+        event.amount > 0
+      ) {
+        const previous = draft.players[event.playerId]?.states.empower;
+        queue.unshift({
+          event: {
+            type: "player-state-changed",
+            playerId: event.playerId,
+            state: "empower",
+            value: (typeof previous === "number" ? previous : 0) + event.amount,
+            ...(event.gameEventId ? { gameEventId: event.gameEventId } : {}),
+            cause: { kind: "rule", rule: "empower-keyword-action" },
+          },
+          depth: next.depth + 1,
+          appliedReplacementIds: new Set<string>(),
+        });
+      }
     }
     draft = { ...draft, nextEventOrdinal: state.nextEventOrdinal + committed.length };
     return {

@@ -1,4 +1,4 @@
-// CR 2.2.0: 1.9.4 (damage), 6.1.6 (another), 6.1.13 (duration), 6.2 (bag), 6.4 (static), 8.8 (Resist), 8.14 (Ward).
+// CR 2.3.0 §§1.9.4–5, 6.1.6, 6.2, 6.4, 8.8 (Resist), 8.15 (Ward).
 import { describe, expect, it } from "bun:test";
 import {
   LorcanaMultiplayerTestEngine,
@@ -229,13 +229,17 @@ describe("Wasabi - complete behavior boundaries", () => {
     expect(g.asPlayerOne().getDamage(wasabi)).toBe(1);
     expect(g.asPlayerTwo().getBagCount()).toBe(0);
   });
-  it("damage reduced to zero does not trigger", () => {
+  it("triggers when Resist reduces positive challenge damage to zero (CR 1.9.5)", () => {
     const g = LorcanaMultiplayerTestEngine.createWithFixture(
       { play: [wasabi] },
       { play: [{ card: immune, exerted: true }, bystander] },
     );
     expect(g.asPlayerOne().challenge(wasabi, immune)).toBeSuccessfulCommand();
     expect(g.asPlayerOne().getDamage(immune)).toBe(0);
+    expect(
+      g.asPlayerOne().resolvePendingByCard(wasabi, { targets: [bystander] }),
+    ).toBeSuccessfulCommand();
+    expect(g.asPlayerOne().getDamage(bystander)).toBe(wasabi.strength);
     expect(g.asPlayerOne().getBagCount()).toBe(0);
   });
   it("partial Resist reduction triggers but does not reduce the copied Strength amount", () => {

@@ -8,6 +8,7 @@ import {
 import { CYBERPUNK_P1, CYBERPUNK_P2 } from "../cyberpunk-simulator-pom";
 import { expectEqual, type CyberpunkFixtureBehavior } from "./cyberpunk-fixture-behavior";
 import {
+  expectExcludes,
   expectIncludes,
   getChoiceDefinitionIds,
   getZoneDefinitionIds,
@@ -40,8 +41,8 @@ export const unitPlacideVoodooSentinelBehavior: CyberpunkFixtureBehavior = {
     const deckBefore = await pom.getDeckSize(CYBERPUNK_P2);
     await pom.playCardFromHand(placide.instanceId, CYBERPUNK_P1);
 
-    await pom.expectPendingChoiceType(CYBERPUNK_P1, "chooseCardToMove");
-    const cardChoices = await pom.getChoiceCardIds(CYBERPUNK_P1);
+    await pom.expectPendingChoiceType(CYBERPUNK_P1, "chooseTarget");
+    const cardChoices = await pom.getEligibleTargetIds(CYBERPUNK_P1);
     const choiceDefinitions = await getChoiceDefinitionIds(pom, cardChoices);
     expectEqual("Placide program choice count", cardChoices.length, 1);
     expectIncludes(
@@ -50,7 +51,7 @@ export const unitPlacideVoodooSentinelBehavior: CyberpunkFixtureBehavior = {
       welcomeToNightCityRetailCorporateSurveillance.id,
     );
 
-    await pom.resolveCardToMove(program.instanceId, CYBERPUNK_P1);
+    await pom.resolveDiscardFromHand([program.instanceId], CYBERPUNK_P1);
 
     await pom.expectPendingChoiceType(CYBERPUNK_P1, "chooseTarget");
     const targetChoices = await pom.getEligibleTargetIds(CYBERPUNK_P1);
@@ -74,11 +75,14 @@ export const unitPlacideVoodooSentinelBehavior: CyberpunkFixtureBehavior = {
     await pom.expectFieldSize(CYBERPUNK_P2, 1);
     expectEqual("Placide rival deck size", await pom.getDeckSize(CYBERPUNK_P2), deckBefore + 1);
 
-    const p2Deck = await getZoneDefinitionIds(pom, "deck", CYBERPUNK_P2);
-    expectEqual(
-      "Placide bottom-decked card",
-      p2Deck[p2Deck.length - 1],
+    // The browser exposes the deck count only. The companion jsdom case
+    // verifies the exact bottom card through the engine.
+    const survivors = await getZoneDefinitionIds(pom, "field", CYBERPUNK_P2);
+    expectExcludes(
+      "Rival field after bottom-deck",
+      survivors,
       embracingPowerRetailStarterDeckMinotaur.id,
     );
+    await pom.expectTrashSize(CYBERPUNK_P2, 0);
   },
 };

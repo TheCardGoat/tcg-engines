@@ -1,3 +1,5 @@
+import { classBonusLeveledChampion } from "../../../testing/class-bonus-level.ts";
+import { cardScenario, copies } from "../../../testing/card-scenario.ts";
 import { describe, expect, it } from "vitest";
 import { GrandArchiveTestEngine } from "@tcg/grand-archive-engine/testing";
 import { unruledBereavement } from "./unruled-bereavement.ts";
@@ -11,6 +13,7 @@ import {
   grantTestChampionLevel,
 } from "../../../testing/class-bonus-test-champion.ts";
 import { advanceToMain, answerDecision, passEffectsStack } from "../../../testing/decisions.ts";
+
 /** @covers cAcgxzrz6z-a2
  * @covers cAcgxzrz6z-a3
  */
@@ -70,15 +73,13 @@ describe("Unruled Bereavement damage and death empowerment", () => {
           }
           expect(game.state.stack).toHaveLength(0);
           for (const player of [p, q])
-            expect(game.state.objects[player.card(giantTortoise).objectId]!.damage).toBe(
-              level >= 7 ? 3 : 0,
-            );
+            expect(game.markedDamage(player.card(giantTortoise).objectId)).toBe(level >= 7 ? 3 : 0);
           for (const squirrel of small)
             expect(game.state.objects[squirrel.objectId]!.zone).toBe(
               level >= 7 ? "graveyard" : "field",
             );
-          expect(game.state.objects[hero.objectId]!.damage).toBe(0);
-          expect(game.state.objects[foe.objectId]!.damage).toBe(0);
+          expect(game.markedDamage(hero.objectId)).toBe(0);
+          expect(game.markedDamage(foe.objectId)).toBe(0);
           if (expired) advanceToMain(game, p.id, game.state.turn.number);
           const target = expired ? q.card(giantTortoise) : foe;
           const history = game.state.eventHistory.length;
@@ -98,7 +99,30 @@ describe("Unruled Bereavement damage and death empowerment", () => {
             targets: { "target-1": [hero.objectId] },
           });
           passEffectsStack(game);
-          expect(game.state.objects[hero.objectId]!.damage).toBe(1 + level);
+          expect(game.markedDamage(hero.objectId)).toBe(1 + level);
         });
       }
 });
+
+/** @covers cAcgxzrz6z-a1 */
+for (const matching of [true, false])
+  for (const later of [false, true])
+    it(`applies the class discount only in the level-up turn, matching=${matching}, later=${later}`, () => {
+      const next = enableAllTestElements(
+        classBonusLeveledChampion(unruledBereavement, matching, 1).lineage[0]!,
+      );
+      const { game, p, activateFor } = cardScenario(unruledBereavement, {
+        matching,
+        phase: "materialize",
+        reserve: 5,
+        zones: { "material-deck": [next], hand: [unruledBereavement], "main-deck": copies(3) },
+        opponent: { "main-deck": copies(2) },
+      });
+      p.materialize(next);
+      passEffectsStack(game);
+      advanceToMain(game, p.id);
+      if (later) advanceToMain(game, p.id, game.state.turn.number);
+      activateFor(unruledBereavement, matching && !later ? 2 : 4);
+      passEffectsStack(game);
+      expect(p.cards(unruledBereavement, { zone: "graveyard" })).toHaveLength(1);
+    });

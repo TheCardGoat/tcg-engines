@@ -35,6 +35,22 @@ export const swuFullOfSurprises = {
       rarity: "common",
       imageUrl: "https://cdn.starwarsunlimited.com//08010232_EN_Full_of_Surprises_b3f8b78158.png",
     },
+    {
+      id: "6137233581",
+      artId: "swu-db:6137233581",
+      setCode: "ASH",
+      collectorNumber: "734",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/734.png",
+    },
+    {
+      id: "8564803320",
+      artId: "swu-db:8564803320",
+      setCode: "ASH",
+      collectorNumber: "496",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/496.png",
+    },
   ],
   abilities: [
     {

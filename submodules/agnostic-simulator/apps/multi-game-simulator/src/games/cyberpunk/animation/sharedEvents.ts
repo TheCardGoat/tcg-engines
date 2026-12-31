@@ -11,6 +11,7 @@ export { projectCyberpunkAuthoritativeAnimationPlan };
 export interface CyberpunkSharedAnimationContext {
   viewerSeatId: string | null;
   idPrefix?: string;
+  events?: readonly { type: string }[];
   state?: MatchState;
 }
 
@@ -18,7 +19,11 @@ export function cyberpunkAnimationScriptToAnimationPlans(
   script: AnimationScript,
   context: CyberpunkSharedAnimationContext,
 ): AnimationPlanV2[] {
-  const plan = cyberpunkAnimationPlan(`${context.idPrefix ?? "cyberpunk"}:transition`, script);
+  const plan = cyberpunkAnimationPlan(
+    `${context.idPrefix ?? "cyberpunk"}:transition`,
+    script,
+    context.events,
+  );
   return plan
     ? [projectCyberpunkAuthoritativeAnimationPlan(plan, context.viewerSeatId, context.state)]
     : [];

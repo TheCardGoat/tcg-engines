@@ -76,6 +76,7 @@ export const swuKazudaXionoBestPilotInTheGalaxy = {
         }),
       ],
     }),
+    ability.deployOrPilot(4),
   ],
 } satisfies SwuLeaderCard;
 

@@ -87,13 +87,26 @@ export const hanielArchangelOfSpectra: GrandArchiveCard<GrandArchiveAbilityDefin
               kind: "sequence",
               effects: [
                 {
-                  kind: "add-counter",
-                  subject: {
-                    kind: "bound",
-                    binding: "target-1",
-                  },
-                  counter: "debuff",
-                  amount: 1,
+                  kind: "sequence",
+                  effects: [
+                    {
+                      kind: "add-counter",
+                      subject: {
+                        kind: "bound",
+                        binding: "target-1",
+                      },
+                      counter: "debuff",
+                      amount: 1,
+                    },
+                    {
+                      kind: "add-counter",
+                      subject: {
+                        kind: "source",
+                      },
+                      counter: "buff",
+                      amount: 1,
+                    },
+                  ],
                 },
                 {
                   kind: "recover",

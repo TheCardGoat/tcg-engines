@@ -93,6 +93,7 @@ export const flamebreakChorus: GrandArchiveCard<GrandArchiveAbilityDefinition, "
                   property: "power",
                   operation: "add",
                   amount: 2,
+                  amountTiming: "resolution",
                 },
               },
               {
@@ -143,6 +144,7 @@ export const flamebreakChorus: GrandArchiveCard<GrandArchiveAbilityDefinition, "
                           property: "level",
                           basis: "current",
                         },
+                        amountTiming: "resolution",
                       },
                     },
                   ],

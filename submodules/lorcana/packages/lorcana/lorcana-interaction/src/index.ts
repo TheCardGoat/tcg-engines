@@ -41,3 +41,4 @@ export { pickSurface } from "./surface/pick-surface";
 
 export type { BuildPlayerInteractionViewOptions } from "./build-player-interaction-view";
 export { buildPlayerInteractionView } from "./build-player-interaction-view";
+export { buildResolutionAmountSelectionState } from "./resolution-amount-selection";

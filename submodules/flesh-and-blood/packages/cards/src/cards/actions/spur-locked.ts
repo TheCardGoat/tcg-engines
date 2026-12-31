@@ -52,6 +52,8 @@ export const spurLocked = definePitchFamily(fabPitchFamilies["spur-locked"], {
                   },
                   {
                     type: "search",
+                    reveal: true,
+                    shuffle: true,
                     player: "iteration-subject",
                     zones: ["deck"],
                     filter: {

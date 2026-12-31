@@ -45,12 +45,16 @@ interface GrandArchiveSelectionCore {
   /** Omitted means the chooser selects; random selections are performed by the engine. */
   readonly method?: "random";
   readonly aggregateConstraint?: {
-    readonly property: "reserve-cost" | "memory-cost" | "power" | "life" | "level";
-    readonly operation: "sum";
     readonly operator: import("./primitives.ts").GrandArchiveComparisonOperator;
     readonly value: import("./amount.ts").GrandArchiveAmount;
-    readonly basis: "base" | "current";
-  };
+  } & (
+    | {
+        readonly operation: "sum";
+        readonly property: "reserve-cost" | "memory-cost" | "power" | "life" | "level";
+        readonly basis: "base" | "current";
+      }
+    | { readonly operation: "count"; readonly filter: GrandArchiveCardFilter }
+  );
   readonly extreme?: {
     readonly property: "reserve-cost" | "memory-cost" | "power" | "life" | "level";
     readonly operation: "minimum" | "maximum";
@@ -65,6 +69,8 @@ interface GrandArchiveSelectionCore {
     | "reserve-cost";
   /** All selected cards must come from zones owned by one player. */
   readonly singleZoneOwner?: true;
+  /** A chosen sacrifice group cannot include both an active Link Shield and its host. */
+  readonly sacrificeGroup?: true;
 }
 
 type GrandArchiveSelectionBase = GrandArchiveSelectionCore &
@@ -147,6 +153,8 @@ export type GrandArchiveSelectionCandidates =
       readonly players:
         | readonly GrandArchiveRelativePlayer[]
         | import("./primitives.ts").GrandArchivePlayerSet;
+      /** Remove a relative player from the eligible set, e.g. another opponent. */
+      readonly excludingPlayer?: GrandArchiveRelativePlayer;
       /** Announcement-time eligibility evaluated for each candidate player. */
       readonly zoneCount?: {
         readonly zone: GrandArchiveZone;
@@ -162,23 +170,34 @@ export type GrandArchiveSelectionCandidates =
     }
   | {
       readonly kind: "stack-item";
+      /** Classification of this ability, including an explicit "as a Spell" instruction. */
+      readonly spell?: true;
+      readonly triggerName?: "on-attack" | "on-hit" | "on-enter";
       readonly itemTypes?: readonly ("ability" | "card-activation" | "materialization")[];
       readonly abilityKinds?: readonly ("activated" | "triggered")[];
+      /** Label on the stack ability itself, independent of other source abilities. */
+      readonly abilityLabel?: string;
       /** Match one of several stack-source classifications while sharing the remaining constraints. */
       readonly anyOf?: readonly [
         {
           readonly itemTypes?: readonly ("ability" | "card-activation" | "materialization")[];
           readonly abilityKinds?: readonly ("activated" | "triggered")[];
+          /** Label on the stack ability itself, independent of other source abilities. */
+          readonly abilityLabel?: string;
           readonly sourceFilter?: GrandArchiveCardFilter;
         },
         {
           readonly itemTypes?: readonly ("ability" | "card-activation" | "materialization")[];
           readonly abilityKinds?: readonly ("activated" | "triggered")[];
+          /** Label on the stack ability itself, independent of other source abilities. */
+          readonly abilityLabel?: string;
           readonly sourceFilter?: GrandArchiveCardFilter;
         },
         ...{
           readonly itemTypes?: readonly ("ability" | "card-activation" | "materialization")[];
           readonly abilityKinds?: readonly ("activated" | "triggered")[];
+          /** Label on the stack ability itself, independent of other source abilities. */
+          readonly abilityLabel?: string;
           readonly sourceFilter?: GrandArchiveCardFilter;
         }[],
       ];

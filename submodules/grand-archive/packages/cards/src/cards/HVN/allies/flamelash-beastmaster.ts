@@ -100,7 +100,7 @@ export const flamelashBeastmaster: GrandArchiveCard<GrandArchiveAbilityDefinitio
             },
             change: {
               kind: "numeric",
-              property: "level",
+              property: "power",
               operation: "add",
               amount: 3,
             },

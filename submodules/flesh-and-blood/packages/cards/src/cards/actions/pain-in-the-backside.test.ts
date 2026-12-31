@@ -3,6 +3,7 @@ import {
   FAB_MANUAL_HARNESS,
   FabTestEngine,
   expectCombat,
+  expectFabCard,
   expectFabPlayer,
 } from "@tcg/flesh-and-blood-engine/testing";
 import { dash } from "../heroes/dash.ts";
@@ -12,11 +13,12 @@ import { nimblismBlue } from "./nimblism.ts";
 import { painInTheBacksideRed } from "./pain-in-the-backside.ts";
 
 describe("Pain in the Backside (HNT174) AAA", () => {
-  it("happy: hit deals printed 3 with go again", () => {
+  it("a hit deals three combat damage plus one from an equipped dagger that stays equipped", () => {
     const game = FabTestEngine.start(
       {
         hero: arakni,
         hand: [painInTheBacksideRed],
+        weapon1: [hunterSKlaive],
         actionPoints: 1,
         deck: 6,
       },
@@ -31,7 +33,8 @@ describe("Pain in the Backside (HNT174) AAA", () => {
     expectCombat(game).toHaveKeyword("go-again");
     game.helpers.resolveUntilIdle({ entityTargets: "minimum" });
 
-    expectFabPlayer(Dash).toHaveLife(17);
+    expectFabPlayer(Dash).toHaveLife(16);
+    expectFabCard(Arakni, hunterSKlaive).toBeIn("weapon1");
     expectFabPlayer(Arakni).toHaveAP(1);
   });
 

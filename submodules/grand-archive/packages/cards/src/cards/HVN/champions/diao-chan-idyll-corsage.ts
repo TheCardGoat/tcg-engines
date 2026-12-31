@@ -68,20 +68,11 @@ export const diaoChanIdyllCorsage: GrandArchiveCard<GrandArchiveAbilityDefinitio
                 relationship: "controlled-by",
                 player: "each-player",
                 filter: {
-                  kind: "all",
-                  filters: [
-                    {
-                      kind: "type",
-                      oneOf: ["CHAMPION"],
-                    },
-                    {
-                      kind: "not",
-                      filter: {
-                        kind: "type",
-                        oneOf: ["CHAMPION"],
-                      },
-                    },
-                  ],
+                  kind: "not",
+                  filter: {
+                    kind: "type",
+                    oneOf: ["CHAMPION"],
+                  },
                 },
               },
             },

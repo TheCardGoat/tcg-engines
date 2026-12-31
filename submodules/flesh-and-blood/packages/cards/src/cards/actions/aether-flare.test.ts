@@ -10,7 +10,7 @@ import { dash } from "../heroes/dash.ts";
 import { nimblismBlue } from "./nimblism.ts";
 import { scaldingRainRed } from "./scalding-rain.ts";
 import { scaldingRainBlue } from "./scalding-rain.ts";
-import { aetherFlareRed } from "./aether-flare.ts";
+import { aetherFlareRed, aetherFlareYellow, aetherFlareBlue } from "./aether-flare.ts";
 
 /**
  * Aether Flare Red (ARC132) — Wizard Action.
@@ -24,6 +24,33 @@ import { aetherFlareRed } from "./aether-flare.ts";
  */
 
 describe("Aether Flare (ARC132) AAA", () => {
+  it.each([
+    { follow: aetherFlareYellow, printed: 2 },
+    { follow: aetherFlareBlue, printed: 1 },
+  ])("a second Flare with $printed arcane passes on only its own damage", ({ follow, printed }) => {
+    const game = FabTestEngine.start(
+      {
+        hero: blazeFiremind,
+        hand: [aetherFlareRed, follow, scaldingRainRed],
+        resourcePoints: 3,
+        actionPoints: 3,
+        deck: 6,
+      },
+      { hero: dash, life: 30, deck: 6 },
+      FAB_MANUAL_HARNESS,
+    );
+    const Blaze = game.as(blazeFiremind);
+    const Dash = game.as(dash);
+    Blaze.play(aetherFlareRed);
+    game.helpers.resolveUntilIdle();
+    expectFabPlayer(Dash).toHaveLife(27);
+    Blaze.play(follow);
+    game.helpers.resolveUntilIdle();
+    expectFabPlayer(Dash).toHaveLife(27 - (printed + 3));
+    Blaze.play(scaldingRainRed, { target: Dash.id });
+    game.helpers.resolveUntilIdle();
+    expectFabPlayer(Dash).toHaveLife(27 - (printed + 3) - 4 - (printed + 3));
+  });
   it("happy: the next arcane card this turn deals 4 plus the 3 dealt by Aether Flare", () => {
     const game = FabTestEngine.start(
       {

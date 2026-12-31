@@ -23,7 +23,15 @@
       "types": "./src/index.ts",
       "default": "./src/index.ts"
     },
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./deck": {
+      "types": "./src/deck/index.ts",
+      "default": "./src/deck/index.ts"
+    },
+    "./runtime-fingerprint": {
+      "types": "./src/runtime-fingerprint.ts",
+      "default": "./src/runtime-fingerprint.ts"
+    }
   },
   "publishConfig": {
     "main": "./dist/index.mjs",
@@ -40,8 +48,8 @@
   "scripts": {
     "build": "vp pack",
     "dev": "vp pack --watch",
-    "test": "vp test",
-    "check": "vp check",
+    "test": "bun test --parallel",
+    "check": "bun fmt --no-script --check && bun lint --no-script",
     "prepublishOnly": "vp run build"
   },
   "dependencies": {
@@ -54,7 +62,6 @@
   "devDependencies": {
     "@types/node": "^25.5.0",
     "@typescript/native": "catalog:",
-    "bumpp": "^11.0.1",
     "typescript": "catalog:",
     "vite-plus": "catalog:",
     "vitest": "catalog:"

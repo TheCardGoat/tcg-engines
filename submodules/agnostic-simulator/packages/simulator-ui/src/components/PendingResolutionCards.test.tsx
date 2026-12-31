@@ -31,6 +31,10 @@ let container: HTMLDivElement | undefined;
 const render = async (
   current: PendingResolutionCard | null,
   retained: PendingResolutionCard[] = [],
+  onInspect?: (entity: import("@tcg/simulator-contract").SimulatorEntity) => void,
+  effectsPending = false,
+  movable = false,
+  queued?: PendingResolutionCard[],
 ) => {
   if (!container) {
     container = document.createElement("div");
@@ -40,7 +44,15 @@ const render = async (
   await act(async () =>
     root.render(
       <CardPresentationPlane>
-        <PendingResolutionCards current={current} retained={retained} elevated />
+        <PendingResolutionCards
+          current={current}
+          queued={queued}
+          movable={movable}
+          effectsPending={effectsPending}
+          retained={retained}
+          elevated
+          onInspect={onInspect}
+        />
       </CardPresentationPlane>,
     ),
   );
@@ -52,6 +64,62 @@ afterEach(async () => {
   vi.useRealTimers();
 });
 describe("pending card presentation", () => {
+  it("only activates the current public card for inspection", async () => {
+    const inspect = vi.fn();
+    const a = card("A");
+    await render(a, [card("Retained")], inspect);
+    const button = container!.querySelector<HTMLButtonElement>('button[aria-label="Inspect A"]')!;
+    expect(button).not.toBeNull();
+    expect(container!.querySelector('button[aria-label="Inspect Retained"]')).toBeNull();
+    button.focus();
+    expect(document.activeElement).toBe(button);
+    await act(async () => button.click());
+    expect(inspect).toHaveBeenCalledWith(a.entity);
+    await render(null, [], inspect);
+    expect(container!.querySelector('button[aria-label^="Inspect"]')).toBeNull();
+    await render({ ...a, entity: { ...a.entity, face: "hidden" } }, [], inspect);
+    expect(container!.querySelector('button[aria-label^="Inspect"]')).toBeNull();
+  });
+
+  it("keeps a dragged card in place when its draft anchor becomes public, then resets the next spell", async () => {
+    const inspect = vi.fn();
+    const draft = { ...card("A"), anchorId: "draft:A" };
+    await render(draft, [], inspect, false, true);
+    const stage = container!.querySelector<HTMLElement>('[data-testid="pending-resolution-card"]')!;
+    const button = container!.querySelector<HTMLButtonElement>("[data-resolution-drag-handle]")!;
+    Object.defineProperty(button, "setPointerCapture", { value: vi.fn() });
+    Object.defineProperty(button, "releasePointerCapture", { value: vi.fn() });
+    vi.spyOn(stage, "getBoundingClientRect").mockReturnValue(new DOMRect(600, 100, 150, 210));
+    const pointer = async (type: string, x: number, y: number, buttons: number) => {
+      await act(async () =>
+        button.dispatchEvent(
+          new MouseEvent(type, {
+            bubbles: true,
+            clientX: x,
+            clientY: y,
+            button: 0,
+            buttons,
+          }),
+        ),
+      );
+    };
+    await pointer("pointerdown", 650, 150, 1);
+    await pointer("pointermove", 450, 210, 1);
+    await pointer("pointerup", 450, 210, 0);
+    await act(async () => button.click());
+    expect(inspect).not.toHaveBeenCalled();
+    expect(stage.style.translate).toBe("-200px 42px");
+    await render(card("A"), [], inspect, false, true);
+    expect(container!.querySelector('[data-testid="pending-resolution-card"]')).toBe(stage);
+    expect(stage.style.translate).toBe("-200px 42px");
+    expect(stage.querySelector('[data-sim-anchor-id="resolution:A"]')).not.toBeNull();
+    await render(card("B"), [], inspect, false, true);
+    expect(
+      container!.querySelector<HTMLElement>('[data-testid="pending-resolution-card"]')!.style
+        .translate,
+    ).toBe("");
+  });
+
   it("fades once after resolution and does not revive a stale card", async () => {
     vi.useFakeTimers();
     const a = card("A");
@@ -61,6 +129,18 @@ describe("pending card presentation", () => {
     await act(async () => vi.advanceTimersByTime(RESOLUTION_EXIT_MS));
     expect(container?.querySelector('[data-testid="pending-resolution-card"]')).toBeNull();
     await render(null, [card("B")]);
+    expect(container?.querySelector('[data-testid="pending-resolution-card"]')).toBeNull();
+  });
+  it("holds the public spell through effects, then exits only after settlement", async () => {
+    vi.useFakeTimers();
+    await render(card("Mobilize"));
+    await render(null, [], undefined, true);
+    await act(async () => vi.advanceTimersByTime(2000));
+    expect(container?.querySelector('[data-resolution-phase="pending"]')).not.toBeNull();
+    expect(container?.querySelector('[data-resolution-phase="exiting"]')).toBeNull();
+    await render(null);
+    expect(container?.querySelector('[data-resolution-phase="exiting"]')).not.toBeNull();
+    await act(async () => vi.advanceTimersByTime(RESOLUTION_EXIT_MS));
     expect(container?.querySelector('[data-testid="pending-resolution-card"]')).toBeNull();
   });
   it("keeps outgoing anchors without duplicating the visible card", async () => {
@@ -109,6 +189,26 @@ describe("pending card presentation", () => {
       container?.querySelector('[data-entity-id="Local"]')?.getAttribute("data-resolution-side"),
     ).toBe("left");
   });
+  it.each(["demoted", "resolved", "preview"] as const)(
+    "shows the correct exit when the front card is %s",
+    async (transition) => {
+      vi.useFakeTimers();
+      const front = { ...card("Front"), ephemeral: transition === "preview" };
+      const next = card("Next");
+      const stage = (current: PendingResolutionCard, queued: PendingResolutionCard[]) =>
+        render(current, [], undefined, false, false, queued);
+
+      await stage(front, [next]);
+      await stage(next, transition === "demoted" ? [front] : []);
+      const outgoing = () => container!.querySelector('[data-entity-id="Front"]');
+      expect(outgoing()?.getAttribute("data-resolution-phase")).toBe(
+        transition === "demoted" ? "pending" : transition === "resolved" ? "exiting" : undefined,
+      );
+      await act(async () => vi.advanceTimersByTime(RESOLUTION_EXIT_MS));
+      expect(!!outgoing()).toBe(transition === "demoted");
+    },
+  );
+
   it("uses a pointer-transparent focus plane above moving cards", async () => {
     await render(card("A"));
     const plane = container?.querySelector<HTMLElement>('[data-card-presentation-layer="focus"]');

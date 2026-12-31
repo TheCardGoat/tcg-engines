@@ -1,3 +1,4 @@
+import { effectPaymentForViewer } from "./effect-payment-view";
 /**
  * Lorcana Runtime Game Definition
  *
@@ -41,7 +42,7 @@ export const lorcanaRuntimeConfig: MatchRuntimeConfig = {
 
   setup: ({ players }) => {
     if (players.length < 2) {
-      throw new Error("Lorcana requires at least 2 players");
+      throw new Error("Lorcana matches require at least 2 players");
     }
 
     return createInitialLorcanaG(
@@ -96,11 +97,20 @@ export const lorcanaRuntimeConfig: MatchRuntimeConfig = {
   playerView: (state, roleCtx) => {
     // playerView only affects filtered/client-facing state snapshots.
     // Authoritative server projections are built from full state directly.
-    return filterMatchView(
+    const view = filterMatchView(
       state,
       roleCtx,
       buildZoneRegistry(lorcanaRuntimeZones, state.ctx.playerIds),
     );
+    return {
+      ...view,
+      G: {
+        ...view.G,
+        pendingEffects: view.G.pendingEffects.map((effect) =>
+          effectPaymentForViewer(effect, roleCtx),
+        ),
+      },
+    };
   },
 
   // This return ALL the data the UI needs to render the board.

@@ -33,7 +33,13 @@ export const littleJohnSirReginald: CharacterCard = {
     lorcast: "crd_4d7bf56fb70e41289a010677c1ebea27",
     tcgPlayer: "650109",
   },
-  text: "WHAT A BEAUTIFUL BRAWL! When you play this character, choose one:\n- Chosen Hero character gains Resist +2 this turn.\n- Deal 2 damage to chosen Villain character.",
+  text: [
+    {
+      title: "WHAT A BEAUTIFUL BRAWL!",
+      description:
+        "When you play this character, choose one:\n- Chosen Hero character gains Resist +2 this turn.\n- Deal 2 damage to chosen Villain character.",
+    },
+  ],
   classifications: ["Storyborn", "Ally"],
   abilities: [
     {

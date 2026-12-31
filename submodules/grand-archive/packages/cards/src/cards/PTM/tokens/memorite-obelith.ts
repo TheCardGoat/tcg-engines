@@ -137,8 +137,10 @@ export const memoriteObelith: GrandArchiveCard<
             amount: {
               kind: "counter-count",
               subject: {
-                kind: "event-source",
+                kind: "source",
               },
+              basis: "last-known",
+              missing: "zero",
               counter: {
                 named: "sheen",
               },

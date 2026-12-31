@@ -1,5 +1,6 @@
 import type { GameSlug } from "@tcg/simulator-contract";
 import { normalizeOrigin } from "@tcg/simulator-runtime/gateway";
+import { browserPlatformOrigin } from "./platformOrigin";
 
 const SERVER_INTERNAL_RUNTIME_ONLY = Symbol("server-internal-runtime-only");
 
@@ -41,7 +42,10 @@ const PUBLIC_PRODUCTION_GAME_RUNTIME_API_ORIGINS: Record<GameSlug, string> = {
 
 export function gameApiBaseUrl(gameSlug: GameSlug, env: RuntimeApiEnv = runtimeApiEnv()): string {
   const runtimeUrls = parseRuntimeApiUrlMap(env.VITE_GAME_RUNTIME_API_URLS);
-  const configuredOrigin = runtimeUrls[gameSlug]?.trim();
+  // Lorcana hosted matches use the same consolidated API as the platform.
+  const configuredOrigin =
+    runtimeUrls[gameSlug]?.trim() ||
+    (gameSlug === "lorcana" ? runtimeUrls.platform?.trim() : undefined);
   if (configuredOrigin) {
     return normalizeApiBase(configuredOrigin);
   }
@@ -67,8 +71,12 @@ export function gatewayTicketUrl(gameSlug: GameSlug, env: RuntimeApiEnv = runtim
 }
 
 export function gatewaySocketUrl(gameSlug: GameSlug, env: RuntimeApiEnv = runtimeApiEnv()): string {
+  return `${gatewayOrigin(env)}/${gameSlug}`;
+}
+
+export function gatewayOrigin(env: RuntimeApiEnv = runtimeApiEnv()): string {
   const explicit = env.VITE_GAME_SERVER_WS_URL ?? env.VITE_GATEWAY_WS_URL;
-  return `${normalizeOrigin(explicit || "wss://gateway.tcg.online")}/${gameSlug}`;
+  return normalizeOrigin(explicit || "wss://gateway.tcg.online");
 }
 
 export function matchHistoryUrl(
@@ -122,5 +130,9 @@ export function parseRuntimeApiUrlMap(value: string | undefined): Record<string,
 }
 
 function runtimeApiEnv(): RuntimeApiEnv {
+  const origin = browserPlatformOrigin();
+  if (origin) {
+    return { VITE_API_URL: origin, VITE_GATEWAY_WS_URL: origin.replace(/^https:/, "wss:") };
+  }
   return import.meta.env as RuntimeApiEnv;
 }

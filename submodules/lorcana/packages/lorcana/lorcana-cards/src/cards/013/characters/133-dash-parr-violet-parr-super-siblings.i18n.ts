@@ -41,7 +41,8 @@ export const dashParrVioletParrSuperSiblingsI18n: Record<Languages, I18nProperti
     version: "Super frère et sœur",
     text: [
       {
-        title: "<Alter Combo> 6 {I}",
+        title:
+          "<Alter Combo> 6 {I} (Vous pouvez payer 6 {I} pour jouer ce personnage sur l'un de vos personnages nommé Flèche Parr, ou Violette Parr, ou sur un de chaque.)",
       },
       {
         title: "<Insaisissable>, <Résistance> +1",

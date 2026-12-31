@@ -45,6 +45,22 @@ export const swuLeiaOrganaAllianceGeneral = {
       rarity: "common",
       imageUrl: "https://cdn.starwarsunlimited.com/SWH_01_009_Leia_Organa_Leader_d6e0eccc71.png",
     },
+    {
+      id: "1244433862",
+      artId: "swu-db:1244433862",
+      setCode: "SOR",
+      collectorNumber: "276",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/SOR/276.png",
+    },
+    {
+      id: "6481531634",
+      artId: "swu-db:6481531634",
+      setCode: "SOR",
+      collectorNumber: "260",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/SOR/260.png",
+    },
   ],
   abilities: [
     {

@@ -17,11 +17,8 @@ export const vigorousRoar = definePitchFamily(fabPitchFamilies["vigorous-roar"],
         },
         duration: "this-turn",
         appliesTo: {
-          next: {
-            typeBox: {
-              subtypes: ["Attack"],
-            },
-          },
+          next: {},
+          events: ["attack"],
         },
       },
     },

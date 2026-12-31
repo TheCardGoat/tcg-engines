@@ -77,5 +77,6 @@ describe("Hala Goldenhelm (DVR007) AAA", () => {
 
     expect(Dori.cardsIn("banished", halaGoldenhelm)).toHaveLength(1);
     expectFabCard(Dori, glisteningSteelbladeYellow).toBeIn("arsenal").toBeFaceUp();
+    expect(game.committedEvents().filter((e) => e.name === "shuffle-zone")).toHaveLength(1);
   });
 });

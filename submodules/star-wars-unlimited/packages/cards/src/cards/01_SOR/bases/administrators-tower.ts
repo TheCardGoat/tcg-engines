@@ -8,6 +8,7 @@ export const swuAdministratorsTower = {
   id: "8129465864",
   rarity: "common",
   aspects: ["cunning"],
+  traits: ["cloud city"],
   types: ["base"],
   setId: {
     set: "SOR",
@@ -33,6 +34,14 @@ export const swuAdministratorsTower = {
       rarity: "common",
       imageUrl:
         "https://cdn.starwarsunlimited.com/SWH_01_029_Administrators_Tower_Base_7dac299254.png",
+    },
+    {
+      id: "8759737951",
+      artId: "swu-db:8759737951",
+      setCode: "SOR",
+      collectorNumber: "295",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/SOR/295.png",
     },
   ],
 } satisfies SwuBaseCard;

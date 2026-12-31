@@ -100,7 +100,7 @@ describe("fai (FAI001)", () => {
     expectCombat(game).toBeOpen().toHaveAttackPower(3);
   });
 
-  it("signature weapon: Searing Emberblade is once per turn — engine gap: combat priority/decision resolution incomplete", () => {
+  it("rejects a second Emberblade activation after combat with enough resources and actions remaining", () => {
     const game = FabTestEngine.start(
       {
         hero: fai,
@@ -117,6 +117,9 @@ describe("fai (FAI001)", () => {
     Fai.activate(searingEmberblade);
     game.passBoth();
 
+    game.closeCombat();
+    expect(Fai.resourcePoints()).toBe(2);
+    expectFabPlayer(Fai).toHaveAP(1);
     Fai.expectActivationRejected(searingEmberblade);
   });
 

@@ -40,7 +40,45 @@ describe("FAB trigger-program runtime admission", () => {
     ).not.toThrow();
   });
 
+  it.each(["individual", "multi-event"])("admits %s draw triggers", (grouping) => {
+    expect(() =>
+      registerFabCardDefinition(
+        definitionWithTrigger({
+          name: "draw",
+          actor: { kind: "any" },
+          observes: { kind: "none" },
+          grouping,
+        }),
+      ),
+    ).not.toThrow();
+  });
+
   it.each([
+    [
+      "unknown life-loss source",
+      { name: "lose-life", actor: { kind: "any" }, observes: { kind: "none" }, source: "effect" },
+      "invalid life-loss source",
+    ],
+    [
+      "unsupported lethal damage qualifier",
+      {
+        name: "activate",
+        actor: { kind: "any" },
+        observes: { kind: "none" },
+        lethalDamageTarget: "all",
+      },
+      "invalid lethal damage target",
+    ],
+    [
+      "unrecognized defend grouping",
+      { name: "defend", actor: { kind: "any" }, observes: { kind: "none" }, grouping: "both" },
+      "defend has an unknown event grouping",
+    ],
+    [
+      "unrecognized draw grouping",
+      { name: "draw", actor: { kind: "any" }, observes: { kind: "none" }, grouping: "both" },
+      "draw has an unknown event grouping",
+    ],
     [
       "wrong event constraint",
       {

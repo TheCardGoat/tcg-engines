@@ -13,3 +13,8 @@ describe("FlameTech Shield — Link", () => {
     invalidHost: potionOfHealing,
   });
 });
+
+import { proveEntryDrawDiscard } from "../../../testing/entry-draw-discard.ts";
+/** @covers U7pILTDm3s-a3 */
+describe("FlameTech Shield — entry draw then discard", () =>
+  proveEntryDrawDiscard(flametechShield, true));

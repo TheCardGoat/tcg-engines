@@ -76,7 +76,7 @@
   "lorcana.outcome.loreLost": "{playerId} hat {amount} Legendenpunkte verloren.",
   "lorcana.outcome.inkDropsGained": "{playerId} hat {amount} Tintentropfen erhalten.",
   "lorcana.outcome.inkDropsRemoved": "{playerId} hat {amount} Tintentropfen entfernt.",
-  "lorcana.outcome.triggeredAbilitySkipped": "{abilityName} auf {sourceCardId} wurde uebersprungen: keine gueltigen Ziele.",
+  "lorcana.outcome.triggeredAbilitySkipped": "Für {abilityName} auf {sourceCardId} hatte {playerId} keine gültigen Ziele. Die Fähigkeit wurde übersprungen.",
   "lorcana.outcome.cardExerted": "{cardId} wurde erschoepft.",
   "lorcana.outcome.inkwellCardsExerted": "{playerId} hat {amount} Karte(n) im Tintenvorrat erschoepft.",
   "lorcana.outcome.cardReadied": "{cardId} wurde bereitgemacht.",
@@ -93,6 +93,6 @@
   "lorcana.private.setup.mulligan.detail": "Mulliganed {mulliganed}. Zog {drawn}.",
   "lorcana.private.effect.lookAtInkwell.detail": "Sah {cardIds}.",
   "lorcana.private.effect.resolve.scrySelection.detail": "Beendete das Sortieren der Karten fuer {sourceCardId}: {selection}.",
-  "lorcana.outcome.revealedCardToHand": "{revealedCardId} aufgedeckt und auf die Hand von {targetPlayerId} genommen.",
+  "lorcana.outcome.revealedCardToHand": "Durch den Effekt von {playerId} hat {targetPlayerId} die Karte {revealedCardId} aufgedeckt und auf die Hand genommen.",
   "lorcana.effect.resolve.optionalSelection.freePlay.named": "Loeste {abilityName} von {sourceCardId} auf und spielte {targets} kostenlos."
 }

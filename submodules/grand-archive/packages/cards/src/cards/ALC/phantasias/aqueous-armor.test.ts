@@ -49,7 +49,7 @@ describe("Aqueous Armor — Ally Link and Class Bonus life", () => {
     });
     passEffectsStack(game);
     expect(game.state.objects[ally.objectId]!.zone).toBe("field");
-    expect(game.state.objects[ally.objectId]!.damage).toBe(3);
+    expect(game.markedDamage(ally.objectId)).toBe(3);
 
     player.pass();
     opponent.activate(opponent.card(nascentBlast, { zone: "hand" }), {
@@ -92,4 +92,9 @@ describe("Aqueous Armor — recollection mill", () => {
     expect(player.zone("graveyard")).toContainEqual(top);
     expect(player.zone("main-deck")).toHaveLength(1);
   });
+});
+
+import { proveLinkedRestrictionOwner } from "../../../testing/linked-restriction-owner.ts";
+describe("Linked bonus restriction ownership", () => {
+  proveLinkedRestrictionOwner(aqueousArmor, "ally", "life", 0);
 });

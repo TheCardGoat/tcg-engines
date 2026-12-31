@@ -1,8 +1,9 @@
-import { definePitchFamily } from "../../authoring/pitch-family.ts";
+import { definePitchFamily, pitchMap } from "../../authoring/pitch-family.ts";
 import { fabPitchFamilies } from "../../generated/card-identities/actions/index.generated.ts";
 
 export const index = definePitchFamily(fabPitchFamilies["index"], {
-  abilities: () => ({
+  parameters: pitchMap({ red: 5, yellow: 4, blue: 3 }),
+  abilities: (lookCount) => ({
     sequenceLookSequenceMoveCardMoveCard: {
       kind: "resolution",
       effect: {
@@ -16,7 +17,7 @@ export const index = definePitchFamily(fabPitchFamilies["index"], {
               player: "controller",
               zones: ["deck"],
               position: "top",
-              count: 5,
+              count: lookCount,
             },
             outputBinding: "them",
           },

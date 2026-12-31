@@ -115,6 +115,71 @@ describe("FAB first-player decision", () => {
     render(view());
     expect(screen.getByLabelText("Your starting order").textContent).toBe("You go second");
   });
+  it("locks arena cards across reload and presents the opponent before deck confirmation", async () => {
+    sessionStorage.setItem(
+      "arena-test",
+      JSON.stringify({
+        stage: "chosen",
+        chooserId: "player-2",
+        firstPlayerId: "player-2",
+        source: "bot",
+      }),
+    );
+    const seat = resolvePracticeDeckSelection("cc-las-vegas-3rd-dorinthea", "arena-test");
+    const confirm = vi.fn();
+    const view = () => (
+      <FabPresentationTestProvider>
+        <FabPracticePreparation
+          storageKey="arena-test"
+          pool={seat.cardPool}
+          player={player}
+          opponent={{
+            ...opponent,
+            presented: {
+              equipment: [
+                { slot: "weapon1", name: "Death Dealer", canonicalId: "opponent-weapon" },
+              ],
+            },
+          }}
+          onConfirm={confirm}
+          onLeave={() => {}}
+        />
+      </FabPresentationTestProvider>
+    );
+    const mounted = render(view());
+    expect(screen.queryByLabelText("Starting deck choices")).toBeNull();
+    expect(screen.queryByLabelText("Opponent’s equipment")).toBeNull();
+    const selected = screen.getAllByRole("button", { name: /^Unequip / })[0]!;
+    const label = selected.getAttribute("aria-label")!.slice("Unequip ".length);
+    fireEvent.click(selected);
+    expect(screen.getByRole("button", { name: "Equip " + label })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Lock equipment" }));
+    expect(confirm).not.toHaveBeenCalled();
+    expect(screen.getByLabelText("Starting deck choices")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Edit loadout" })).toBeNull();
+    expect(
+      within(screen.getByLabelText("Opponent’s equipment")).getByRole("button", {
+        name: "View Death Dealer",
+      }),
+    ).toBeTruthy();
+    const revealed = Array.from(document.querySelectorAll(".fab-arena-presented"));
+    expect(revealed.map((node) => node.getAttribute("aria-label"))).toEqual([
+      "Opponent’s equipment",
+      "Your equipment",
+    ]);
+    mounted.unmount();
+    render(view());
+    expect(screen.queryByRole("button", { name: "Lock equipment" })).toBeNull();
+    expect(
+      within(screen.getByLabelText("Your equipment")).queryByRole("button", {
+        name: "View " + label,
+      }),
+    ).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Confirm deck" }));
+    expect(confirm).toHaveBeenCalledOnce();
+    expect(confirm.mock.calls[0]?.[1]).toBe("player-2");
+    expect(sessionStorage.getItem("arena-test:arena")).toBeNull();
+  });
   it("randomizes a practice choice made at the deadline before the timer callback runs", async () => {
     vi.useFakeTimers();
     vi.spyOn(crypto, "getRandomValues").mockImplementation((array) => {

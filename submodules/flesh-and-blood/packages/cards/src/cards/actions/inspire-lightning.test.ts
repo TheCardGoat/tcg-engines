@@ -8,7 +8,11 @@ import {
 import { dash } from "../heroes/dash.ts";
 import { briar } from "../shared/test-recipients.ts";
 import { lightningPressRed } from "../instants/lightning-press.ts";
-import { inspireLightningRed } from "./inspire-lightning.ts";
+import {
+  inspireLightningRed,
+  inspireLightningYellow,
+  inspireLightningBlue,
+} from "./inspire-lightning.ts";
 
 /**
  * Inspire Lightning (ELE088) — Elemental Runeblade Action, Lightning Fusion.
@@ -16,11 +20,15 @@ import { inspireLightningRed } from "./inspire-lightning.ts";
  */
 
 describe("Inspire Lightning family AAA", () => {
-  it("happy: fused with Lightning pitch deals 3 arcane", () => {
+  it.each([
+    { card: inspireLightningRed, expected: 17 },
+    { card: inspireLightningYellow, expected: 18 },
+    { card: inspireLightningBlue, expected: 19 },
+  ])("$card.slug deals arcane damage when fused with Lightning", ({ card, expected }) => {
     const game = FabTestEngine.start(
       {
         hero: briar,
-        hand: [inspireLightningRed, lightningPressRed],
+        hand: [card, lightningPressRed],
         resourcePoints: 1,
         actionPoints: 1,
         deck: 6,
@@ -31,16 +39,16 @@ describe("Inspire Lightning family AAA", () => {
     const Briar = game.as(briar);
     const Dash = game.as(dash);
 
-    Briar.play(inspireLightningRed, {
+    Briar.play(card, {
       fuse: true,
       fuseCards: [lightningPressRed],
       target: Dash.id,
     });
     game.passBoth();
 
-    expectFabPlayer(Dash).toHaveLife(17);
+    expectFabPlayer(Dash).toHaveLife(expected);
     expectFabCard(Briar, lightningPressRed).toBeIn("hand");
-    expectFabCard(Briar, inspireLightningRed).toBeIn("graveyard");
+    expectFabCard(Briar, card).toBeIn("graveyard");
   });
 
   it("boundary: unfused deals no damage", () => {

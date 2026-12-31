@@ -9,8 +9,9 @@ export const balooCarefreeBearI18n: Record<Languages, I18nProperties> = {
         title: "Shift 3 {I}",
       },
       {
-        title:
-          "ROLL WITH IT When you play this character, choose one:\n- Each player draws a card.\n- Each player chooses and discards a card.",
+        title: "ROLL WITH IT",
+        description:
+          "When you play this character, choose one:\n- Each player draws a card.\n- Each player chooses and discards a card.",
       },
     ],
   },
@@ -39,7 +40,8 @@ export const balooCarefreeBearI18n: Record<Languages, I18nProperties> = {
     version: "Ours insouciant",
     text: [
       {
-        title: "<Alter> 3 {I}",
+        title:
+          "<Alter> 3 {I} (Vous pouvez payer 3 {I} pour jouer ce personnage sur l'un de vos personnages nommé Baloo.)",
       },
       {
         title: "Faire avec",
@@ -58,7 +60,8 @@ export const balooCarefreeBearI18n: Record<Languages, I18nProperties> = {
     version: "Orso Spensierato",
     text: [
       {
-        title: "<Trasformazione> 3 {I}",
+        title:
+          "<Trasformazione> 3 {I} (Puoi pagare 3 {I} per giocare questa carta sopra a uno dei tuoi personaggi chiamato Baloo.)",
       },
       {
         title: "Adattarsi",

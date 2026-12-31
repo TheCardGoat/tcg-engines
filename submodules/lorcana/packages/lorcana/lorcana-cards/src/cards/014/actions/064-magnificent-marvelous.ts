@@ -27,6 +27,7 @@ export const magnificentMarvelous: ActionCard = {
   inkable: false,
   externalIds: {
     lorcast: "crd_a3d1fc1b331c481dae12e390bfe5f396",
+    tcgPlayer: "722414",
   },
   text: "Gain 2 lore. Draw a card.",
   actionSubtype: "song",

@@ -29,9 +29,13 @@ export const instituteOfTechnologyHoneyLemonsLab: LocationCard = {
   moveCost: 1,
   lore: 1,
   inkable: true,
+  externalIds: {
+    lorcast: "crd_d7de6e1700bd404b8bbcf28e37030c54",
+    tcgPlayer: "722520",
+  },
   text: [
     {
-      title: "Break Time",
+      title: "BREAK TIME",
       description:
         "Once during your turn, whenever a Super character quests while here, return an item card from your discard to your hand.",
     },

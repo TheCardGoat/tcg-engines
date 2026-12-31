@@ -48,11 +48,20 @@ describe("Fool on the Hill", () => {
       },
       {
         id: "04511c2f-c766-4d1a-9176-66f913789667",
-        artId: "04511c2f-c766-4d1a-9176-66f913789667",
+        artId: "7751b719-978b-44b1-a82f-b2881d3a416e",
         collectorNumber: "β099",
         setCode: "welcometonightcitybeta",
         rarity: "Rare",
         imageUrl: "https://cdn.tcg.online/public/cyberpunk/cards/welcometonightcitybeta/b099.webp",
+      },
+      {
+        id: "6d318bc3-d6dd-4ad7-baa9-5ffb2431343f",
+        artId: "7751b719-978b-44b1-a82f-b2881d3a416e",
+        collectorNumber: "099",
+        setCode: "welcometonightcityretail-fr",
+        rarity: "Rare",
+        imageUrl:
+          "https://cdn.tcg.online/public/cyberpunk/cards/welcometonightcityretail-fr/099.webp",
       },
     ]);
   });
@@ -166,7 +175,7 @@ describe("Fool on the Hill", () => {
       ["cardMoved", "deck", "hand"],
       // The staged resolving program settles onto its (already-current) trash
       // zone once the suspended effect finishes.
-      ["programResolutionCompleted", "trash", "trash"],
+      ["programResolutionCompleted", "resolving", "trash"],
     ]);
     const actionLog = engine
       .getEvents("actionLog")
@@ -206,9 +215,9 @@ describe("Fool on the Hill", () => {
     const resolveResult = engine.resolveRevealDestination("trash", { as: P2 });
 
     expect(engine.getCardsInZone("trash", P1).map((card) => card.definitionId)).toEqual([
-      welcomeToNightCityRetailFoolOnTheHill.id,
       welcomeToNightCityRetailCorpoSecurity.id,
       welcomeToNightCityRetailFieldOperator.id,
+      welcomeToNightCityRetailFoolOnTheHill.id,
     ]);
     expect(engine.getCardsInZone("hand", P1).map((card) => card.definitionId)).toEqual([
       welcomeToNightCityRetailRidingNomad.id,
@@ -228,7 +237,7 @@ describe("Fool on the Hill", () => {
     expect(moveSteps.map((step) => [step.reason, step.fromZone, step.toZone])).toEqual([
       ["cardMoved", "deck", "trash"],
       ["cardMoved", "deck", "trash"],
-      ["programResolutionCompleted", "trash", "trash"],
+      ["programResolutionCompleted", "resolving", "trash"],
     ]);
     const actionLog = engine
       .getEvents("actionLog")

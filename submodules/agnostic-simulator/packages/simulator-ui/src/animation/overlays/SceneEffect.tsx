@@ -177,10 +177,18 @@ export function sceneNodeFrames(
     case "landing":
       return [
         {
-          transform: `translateY(${-35 * strength}px) scale(1.15)`,
+          transform: "translateY(0) scale(1)",
+          offset: 0,
+          boxShadow: "0 4px 12px #0007",
+          easing: "ease-out",
+        },
+        {
+          transform: `translateY(${-Math.min(18, rect.height * 0.12) * strength}px) scale(1.15)`,
+          offset: 0.24,
+          easing: "ease-in",
           boxShadow: "0 28px 18px #0008",
         },
-        { transform: "translateY(0) scale(1.06,.9)", offset: 0.55, boxShadow: "0 2px 3px #0008" },
+        { transform: "translateY(0) scale(1.06,.9)", offset: 0.5, boxShadow: "0 2px 3px #0008" },
         { transform: "translateY(-4px) scale(.98,1.02)", offset: 0.75 },
         { transform: "translateY(0) scale(1)", boxShadow: "0 4px 12px #0007" },
       ];
@@ -216,6 +224,47 @@ export function sceneNodeFrames(
   }
 }
 
+// Red and green encode the horizontal and vertical distance to the center of
+// a 10 px cell. Each output pixel samples that one point. Dilation across the
+// whole board can block rendering for several frames on software renderers.
+const pixelTile =
+  "data:image/svg+xml," +
+  encodeURIComponent(`
+<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10">
+  <linearGradient id="x"><stop stop-color="red"/><stop offset="1"/></linearGradient>
+  <linearGradient id="y" x2="0%" y2="100%"><stop stop-color="lime"/><stop offset="1"/></linearGradient>
+  <rect width="10" height="10" fill="url(#x)"/>
+  <rect width="10" height="10" fill="url(#y)" style="mix-blend-mode:screen"/>
+</svg>`);
+
+function PixelFilter({ id, board }: { id: string; board?: DOMRect }) {
+  // Keep the 10 px sampling grid in local coordinates. For individual artwork,
+  // let feTile fill just the target bounds instead of tiling an entire board per card.
+  const region = board ? { x: 0, y: 0, width: board.width, height: board.height } : undefined;
+  return (
+    <filter
+      id={id}
+      colorInterpolationFilters="sRGB"
+      filterUnits={board ? "userSpaceOnUse" : "objectBoundingBox"}
+      primitiveUnits="userSpaceOnUse"
+      x="0"
+      y="0"
+      width={board?.width ?? 1}
+      height={board?.height ?? 1}
+    >
+      <feImage href={pixelTile} x="0" y="0" width="10" height="10" result="tile" />
+      <feTile in="tile" {...region} result="samples" />
+      <feDisplacementMap
+        in="SourceGraphic"
+        in2="samples"
+        scale="10"
+        xChannelSelector="R"
+        yChannelSelector="G"
+      />
+    </filter>
+  );
+}
+
 export function SceneEffect({
   scene,
   startAtMs,
@@ -237,7 +286,7 @@ export function SceneEffect({
   const clipId = useId().replace(/:/g, "");
   const board = rectFor(scene.board);
   useLayoutEffect(() => {
-    const animations = new Map<string, { node: HTMLElement; animation: Animation }>();
+    const animations = new Map<string, { targets: Element[]; effects: Animation[] }>();
     const bind = () => {
       const elapsed =
         playbackStartedAtMs === undefined
@@ -261,11 +310,24 @@ export function SceneEffect({
               ].find((node) => node.dataset.animationTransferEntity === ref.id)
             : null;
         const node = clone ?? registry.getPreferred(ref)?.node;
+        // Boards can mark individual artwork surfaces. A single viewport-sized
+        // displacement pass clips offset HTML boards in WebKit and is costly at
+        // high pixel densities. Keep text and controls outside the filter.
+        const surfaces =
+          track.kind === "camera" && track.motion === "pixel" && node
+            ? Array.from(node.querySelectorAll("[data-animation-pixel-surface]"))
+            : [];
+        const targets = surfaces.length ? surfaces : node ? [node] : [];
         const previous = animations.get(track.id);
-        if (previous?.node === node) continue;
-        previous?.animation.cancel();
+        if (
+          previous &&
+          previous.targets.length === targets.length &&
+          targets.every((target, i) => previous.targets[i] === target)
+        )
+          continue;
+        previous?.effects.forEach((effect) => effect.cancel());
         animations.delete(track.id);
-        if (!node?.animate) continue;
+        if (!node || !targets.every((target) => typeof target.animate === "function")) continue;
         const timing = sceneTrackTiming(track, startAtMs, durationMs, elapsed);
         if (timing.delay + timing.duration <= 0) continue;
         const frames = sceneNodeFrames(
@@ -274,10 +336,10 @@ export function SceneEffect({
           track.kind === "reaction" && track.toward
             ? registry.getPreferred(track.toward)?.node.getBoundingClientRect()
             : null,
-          `${clipId}-pixels`,
+          surfaces.length ? `${clipId}-surface-pixels` : `${clipId}-pixels`,
         );
         if (!frames.length) continue;
-        const animation = node.animate(frames, {
+        const options: KeyframeAnimationOptions = {
           delay: timing.delay,
           duration: timing.duration,
           easing:
@@ -288,8 +350,11 @@ export function SceneEffect({
                 : (track.ease ?? "ease-out"),
           fill: "none",
           composite: track.kind === "material" || track.kind === "camera" ? "replace" : "add",
+        };
+        animations.set(track.id, {
+          targets,
+          effects: targets.map((target) => target.animate(frames, options)),
         });
-        animations.set(track.id, { node, animation });
       }
     };
     bind();
@@ -301,7 +366,7 @@ export function SceneEffect({
     return () => {
       observer.disconnect();
       unsubscribe();
-      animations.forEach(({ animation }) => animation.cancel());
+      animations.forEach(({ effects }) => effects.forEach((effect) => effect.cancel()));
     };
   }, [scene, startAtMs, durationMs, registry, playbackStartedAtMs, scopeId, clipId]);
   if (!board || board.width <= 1 || board.height <= 1) return null;
@@ -317,21 +382,12 @@ export function SceneEffect({
       style={{ position: "absolute", left: board.left, top: board.top, overflow: "hidden" }}
     >
       <defs>
-        <filter
-          id={`${clipId}-pixels`}
-          filterUnits="userSpaceOnUse"
-          primitiveUnits="userSpaceOnUse"
-          x="0"
-          y="0"
-          width={board.width}
-          height={board.height}
-        >
-          <feFlood x="4" y="4" width="2" height="2" result="sample" />
-          <feComposite in="sample" in2="sample" operator="in" x="0" y="0" width="10" height="10" />
-          <feTile x="0" y="0" width={board.width} height={board.height} result="samples" />
-          <feComposite in="SourceGraphic" in2="samples" operator="in" />
-          <feMorphology operator="dilate" radius="5" />
-        </filter>
+        {scene.tracks.some((track) => track.kind === "camera" && track.motion === "pixel") && (
+          <>
+            <PixelFilter id={`${clipId}-pixels`} board={board} />
+            <PixelFilter id={`${clipId}-surface-pixels`} />
+          </>
+        )}
         <clipPath id={clipId}>
           <rect width={board.width} height={board.height} />
         </clipPath>
@@ -785,8 +841,16 @@ function SceneCamera({
   children: ReactNode;
   pixelFilterId: string;
 }) {
+  // The playfield already has its own pixel filter. Sampling a moving 1 px
+  // grid in 10 px cells makes its lines flicker and forces a second full
+  // board displacement on every frame. Keep the plain grid sharp.
+  const gridOnly = tracks.every(
+    (track) =>
+      track.kind === "camera" ||
+      (track.kind === "backdrop" && track.pattern === "grid" && !track.asset),
+  );
   return tracks
-    .filter((track) => track.kind === "camera")
+    .filter((track) => track.kind === "camera" && !(gridOnly && track.motion === "pixel"))
     .reduceRight<ReactNode>((content, track) => {
       if (track.kind !== "camera") return content;
       return (

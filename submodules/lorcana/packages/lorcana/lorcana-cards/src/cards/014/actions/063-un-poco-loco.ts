@@ -27,6 +27,10 @@ export const unPocoLoco: ActionCard = {
   rarity: "rare",
   cost: 3,
   inkable: true,
+  externalIds: {
+    lorcast: "crd_6cde61a6716245188bd4cf300a478071",
+    tcgPlayer: "722413",
+  },
   text: [
     {
       title: "Sing Together 3",

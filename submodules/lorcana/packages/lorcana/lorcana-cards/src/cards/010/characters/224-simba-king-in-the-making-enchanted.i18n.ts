@@ -35,7 +35,8 @@ export const simbaKingInTheMakingEnchantedI18n: Record<Languages, I18nProperties
     version: "Roi en devenir",
     text: [
       {
-        title: "<Boost> 3 {I}",
+        title:
+          "<Boost> 3 {I} (Une fois durant votre tour, vous pouvez payer 3 {I} pour placer la carte du dessus de votre pioche sous cette carte, face cachée.)",
       },
       {
         title: "Alliance opportune",
@@ -49,7 +50,8 @@ export const simbaKingInTheMakingEnchantedI18n: Record<Languages, I18nProperties
     version: "Futuro Re",
     text: [
       {
-        title: "<Potenziamento> 3 {I}",
+        title:
+          "<Potenziamento> 3 {I} (Una volta durante il tuo turno, puoi pagare 3 {I} per mettere la prima carta del tuo mazzo a faccia in giù sotto a questo personaggio.)",
       },
       {
         title: "Alleanza Tempestiva",

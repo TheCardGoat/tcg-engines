@@ -135,7 +135,12 @@ async function main(): Promise<void> {
     const manifest = botCandidateManifestV1Schema.parse(
       JSON.parse(readFileSync(resolveUserPath(required(flags, "candidate")), "utf8")),
     );
-    const report = await evaluateCandidate({ adapter, manifest });
+    const report = await evaluateCandidate({
+      adapter,
+      manifest,
+      // Diagnosis only: the report is forced inconclusive and never promotable.
+      allowCrossPolicy: flags["cross-policy"] === true,
+    });
     writeJson(required(flags, "out"), report);
     console.log(`${report.verdict}: ${report.verdictReasons.join("; ")}`);
     return;

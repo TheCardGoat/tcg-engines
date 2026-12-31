@@ -7,6 +7,7 @@ import { useState } from "react";
 
 import { BugReportDialog } from "../../../runtime/BugReportDialog.tsx";
 import type { BugReportContext } from "../../../runtime/bugReportApi.ts";
+import { SEAT_TO_BOARD_ID } from "../data/projectVisualFixture";
 import type { OnePieceStaticBoard } from "../data/staticBoard.ts";
 import {
   OnePieceMatchActions,
@@ -43,24 +44,26 @@ export function OnePieceSimulatorShell({
   const opponent = board.table.seats.find((seat) => seat.id === "opponent");
   const openBugReport = bugReportContext ? () => setBugReportOpen(true) : undefined;
   const controllerLabel = controlledSeat === "south" ? "Player 1" : "Player 2";
+  const actionLabel = actions.some((action) => action.type !== "concede")
+    ? practiceMode === "self"
+      ? `${controllerLabel}'s action`
+      : "Your action"
+    : onAction
+      ? "Waiting"
+      : "Fixture view";
   const sidebar = (
-    <>
-      {practiceMode === "self" ? (
-        <p className={classes.practiceControllerStatus} role="status" aria-live="polite">
-          Play both sides · controlling {controllerLabel}
-        </p>
-      ) : null}
-      <OnePieceSidebar
-        board={board}
-        actions={actions}
-        onAction={onAction}
-        onReportBug={openBugReport}
-      />
-    </>
+    <OnePieceSidebar
+      board={board}
+      controllerLabel={practiceMode === "self" ? controllerLabel : undefined}
+      actions={actions}
+      onAction={onAction}
+      onReportBug={openBugReport}
+    />
   );
 
   return (
     <OnePieceCardContextController
+      controlledSeatId={SEAT_TO_BOARD_ID[controlledSeat]}
       board={board}
       actions={actions}
       cardActions={cardActions}
@@ -69,7 +72,6 @@ export function OnePieceSimulatorShell({
       <SimulatorViewportShell
         className={classes.shell}
         data-game="one-piece"
-        data-theme="light"
         data-testid="one-piece-shell"
         sidebar={sidebar}
         mobilePanel={<OnePieceMobileActivity board={board} onReportBug={openBugReport} />}
@@ -89,12 +91,9 @@ export function OnePieceSimulatorShell({
               </span>
             }
             right={
-              <div>
-                <small>{practiceMode === "self" ? "Player 2" : "Opponent"}</small>
-                <strong>
-                  {opponent?.label ?? (practiceMode === "self" ? "Player 2" : "Opponent")}
-                </strong>
-              </div>
+              <strong>
+                {opponent?.label ?? (practiceMode === "self" ? "Player 2" : "Opponent")}
+              </strong>
             }
           />
         )}
@@ -103,29 +102,22 @@ export function OnePieceSimulatorShell({
             side="player"
             className={classes.mobileBottomRail}
             left={
-              <div>
-                <small>{practiceMode === "self" ? "Player 1" : "You"}</small>
-                <strong>
-                  {player?.label ?? (practiceMode === "self" ? "Player 1" : "Player")}
-                </strong>
-              </div>
+              <strong>{player?.label ?? (practiceMode === "self" ? "Player 1" : "You")}</strong>
             }
-            center={
-              <span>
-                {practiceMode === "self" && actions.length
-                  ? `${controllerLabel}'s action`
-                  : actions.length
-                    ? "Your action"
-                    : "Fixture view"}
-              </span>
-            }
+            center={<span>{actionLabel}</span>}
             right={<OnePieceMatchActions actions={actions} onAction={onAction} />}
           />
         }
         tabletop={
-          <section className={classes.boardSlot} aria-label="One Piece simulator play area">
+          <section
+            className={classes.boardSlot}
+            data-theme="light"
+            aria-label="One Piece simulator play area"
+          >
             <OnePieceTabletopBoard
               board={board}
+              controlledSeat={controlledSeat}
+              timedSetup={practiceMode === "bot"}
               actions={actions}
               onAction={onAction}
               onJoKenPoTimeout={onJoKenPoTimeout}

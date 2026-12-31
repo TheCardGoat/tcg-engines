@@ -1,10 +1,9 @@
+import { FabTransferAnchors } from "./FabTransferAnchors";
 import {
-  CardImage,
   CardInteractionFrame,
   cardInteractionDescription,
   HandZone,
   AnimationAnchor,
-  AnimatedZoneSlot,
   simulatorBoardCenterAnimationRef,
   useAnimationNode,
   type CardInteractionStateResolver,
@@ -50,6 +49,7 @@ import { FabBoardCardFace } from "./FabBoardCardFace";
 import { countPublicBloodDebt, FabBloodDebtCue } from "./FabBloodDebtCue";
 import { FabCardAutomationCluster } from "./FabCardAutomationCluster";
 import { FabOfficialIcon, FabPitchZoneIcon } from "./FabIconography";
+import { FabCardFace } from "./FabCardPreview";
 import type { FabCardMetadata } from "./projection";
 import { entityFor, entityForFabPresentationCard, entityForFabViewer } from "./projection";
 import type {
@@ -254,7 +254,14 @@ function PermanentInspector({
           </button>
         </header>
         <p className="fab-permanent-inspector-type">{typeLine}</p>
-        {metadata.imageUrl ? <CardImage src={metadata.imageUrl} alt="" aria-hidden="true" /> : null}
+        <div className="fab-permanent-inspector-art">
+          <FabCardFace
+            entity={{ ...entityFor(id, metadata, "", true), imageUrl: metadata.imageUrl }}
+            density="large"
+            variant="preview"
+            fill
+          />
+        </div>
         {stats.length > 0 ? (
           <dl
             className="fab-permanent-inspector-stats"
@@ -1248,13 +1255,7 @@ export function FabMobileBoard({
       data-agency-owner={interactionAgencyOwner}
     >
       {[opponent.playerId, self.playerId].map((playerId) => (
-        <AnimatedZoneSlot
-          key={`stack-anchor:${playerId}`}
-          animationRef={{ kind: "zone", id: `${playerId}:stack`, ownerId: playerId }}
-          className="fab-animation-stack-anchor"
-        >
-          <span aria-hidden />
-        </AnimatedZoneSlot>
+        <FabTransferAnchors key={playerId} playerId={playerId} />
       ))}
       <ZoneInventory
         seat={opponent}

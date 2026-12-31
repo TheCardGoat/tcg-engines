@@ -5,6 +5,10 @@ import {
   expectFabCard,
   expectFabPlayer,
 } from "@tcg/flesh-and-blood-engine/testing";
+import { volticBoltBlue, volticBoltRed } from "../actions/voltic-bolt.ts";
+import { fang } from "../heroes/fang.ts";
+import { malignRed } from "../actions/malign.ts";
+import { blazeFiremind } from "../heroes/blaze-firemind.ts";
 import { dash } from "../heroes/dash.ts";
 import { prism } from "../heroes/prism.ts";
 import { nimblismBlue } from "../actions/nimblism.ts";
@@ -43,14 +47,92 @@ describe("Radiant Forcefield (DTD081) AAA", () => {
     Prism.endTurn();
     Dash.playAttack(snatchRed);
     Prism.defendWith();
-    expect(() => game.closeCombat({ ordering: "listed" })).toThrow(
-      /Choose which optional replacement and prevention effects to apply/,
-    );
-    Prism.choose("Radiant Forcefield: prevention");
-    game.untilIdle({ ordering: "listed", entityTargets: "minimum" });
+    game.closeCombat({ ordering: "listed", entityTargets: "minimum", optionals: "decline" });
 
     expectFabPlayer(Prism).toHaveLife(17);
     expectFabCard(Prism, nimblismBlue).toBeBanished();
+  });
+
+  it("must banish one chosen card even when Malign forbids prevention", () => {
+    const game = FabTestEngine.start(
+      { hero: fang, hand: [malignRed], resourcePoints: 1, actionPoints: 1, deck: 6 },
+      {
+        hero: prism,
+        arena: [radiantForcefieldYellow],
+        soul: [nimblismBlue, snatchRed],
+        life: 20,
+        deck: 6,
+      },
+      FAB_MANUAL_HARNESS,
+    );
+    const Prism = game.as(prism);
+    game.as(fang).playAttack(malignRed);
+    game.advanceCombatTo("reaction");
+    const payment = game.advanceToDecision(Prism, "entity-target");
+    expect(payment.min).toBe(1);
+    expect(payment.max).toBe(1);
+    expect(payment.candidates).toHaveLength(2);
+    Prism.targetRequired(snatchRed);
+    game.closeCombat({ ordering: "listed" });
+    expectFabPlayer(Prism).toHaveLife(17);
+    expectFabCard(Prism, snatchRed).toBeBanished();
+    expectFabCard(Prism, nimblismBlue).toBeIn("soul");
+    expectFabCard(Prism, radiantForcefieldYellow).toBeIn("arena");
+  });
+
+  it("one aura banishes one card per hit and asks again for the next hit", () => {
+    const game = FabTestEngine.start(
+      {
+        hero: blazeFiremind,
+        hand: [volticBoltBlue, volticBoltRed],
+        resourcePoints: 4,
+        actionPoints: 2,
+        deck: 6,
+      },
+      {
+        hero: prism,
+        arena: [radiantForcefieldYellow],
+        soul: [nimblismBlue, snatchRed],
+        life: 20,
+        deck: 6,
+      },
+      FAB_MANUAL_HARNESS,
+    );
+    const Prism = game.as(prism);
+    const Blaze = game.as(blazeFiremind);
+    Blaze.play(volticBoltBlue, { target: Prism.id });
+    game.passBoth();
+    Prism.targetRequired(nimblismBlue);
+    game.untilIdle();
+    expectFabCard(Prism, nimblismBlue).toBeBanished();
+    expectFabCard(Prism, snatchRed).toBeIn("soul");
+    expectFabPlayer(Prism).toHaveLife(18);
+    Blaze.play(volticBoltRed, { target: Prism.id });
+    game.untilIdle({ optionals: "decline", entityTargets: "minimum" });
+    expectFabCard(Prism, snatchRed).toBeBanished();
+    expectFabPlayer(Prism).toHaveLife(14);
+    expectFabCard(Prism, radiantForcefieldYellow).toBeIn("graveyard");
+  });
+
+  it.each([1, 2])("two auras cannot banish a single soul card twice ($0 available)", (count) => {
+    const game = FabTestEngine.start(
+      { hero: blazeFiremind, hand: [volticBoltRed], resourcePoints: 2, actionPoints: 1, deck: 6 },
+      {
+        hero: prism,
+        arena: [radiantForcefieldYellow, radiantForcefieldYellow],
+        soul: count === 1 ? [nimblismBlue] : [nimblismBlue, snatchRed],
+        life: 20,
+        deck: 6,
+      },
+      FAB_MANUAL_HARNESS,
+    );
+    const Prism = game.as(prism);
+    game.as(blazeFiremind).play(volticBoltRed, { target: Prism.id });
+    game.untilIdle({ optionals: "decline", entityTargets: "minimum", ordering: "listed" });
+    expectFabPlayer(Prism).toHaveLife(15 + count);
+    expect(Prism.zone("soul")).toHaveLength(0);
+    expect(Prism.zone("banished")).toHaveLength(count);
+    expect(Prism.cardsIn("arena", radiantForcefieldYellow)).toHaveLength(0);
   });
 
   it("boundary: with an empty soul the damage is not prevented and this is destroyed", () => {
@@ -99,11 +181,7 @@ describe("Radiant Forcefield (DTD081) AAA", () => {
     Prism.endTurn();
     Dash.playAttack(snatchRed);
     Prism.defendWith();
-    expect(() => game.closeCombat({ ordering: "listed" })).toThrow(
-      /Choose which optional replacement and prevention effects to apply/,
-    );
-    Prism.choose("Radiant Forcefield: prevention");
-    game.untilIdle({ ordering: "listed", entityTargets: "minimum" });
+    game.closeCombat({ ordering: "listed", entityTargets: "minimum", optionals: "decline" });
 
     expectFabPlayer(Prism).toHaveLife(17);
     expectFabCard(Prism, nimblismBlue).toBeBanished();

@@ -20,11 +20,8 @@ export const regainComposure = definePitchFamily(fabPitchFamilies["regain-compos
             },
             duration: "this-turn",
             appliesTo: {
-              next: {
-                typeBox: {
-                  subtypes: ["Attack"],
-                },
-              },
+              next: {},
+              events: ["attack"],
             },
           },
           {
@@ -66,11 +63,8 @@ export const regainComposure = definePitchFamily(fabPitchFamilies["regain-compos
             },
             duration: "this-turn",
             appliesTo: {
-              next: {
-                typeBox: {
-                  subtypes: ["Attack"],
-                },
-              },
+              next: {},
+              events: ["attack"],
             },
           },
         ],

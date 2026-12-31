@@ -38,6 +38,22 @@ export const swuCyberneticEnhancements = {
       imageUrl:
         "https://cdn.starwarsunlimited.com//08010087_EN_Cybernetic_Enhancements_61318c90dd.png",
     },
+    {
+      id: "6303452623",
+      artId: "swu-db:6303452623",
+      setCode: "ASH",
+      collectorNumber: "351",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/351.png",
+    },
+    {
+      id: "9098573783",
+      artId: "swu-db:9098573783",
+      setCode: "ASH",
+      collectorNumber: "589",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/589.png",
+    },
   ],
   abilities: [
     {

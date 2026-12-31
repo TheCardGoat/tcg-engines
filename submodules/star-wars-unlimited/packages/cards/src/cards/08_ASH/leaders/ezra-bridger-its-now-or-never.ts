@@ -43,6 +43,22 @@ export const swuEzraBridgerItsNowOrNever = {
       rarity: "common",
       imageUrl: "https://cdn.starwarsunlimited.com//08010013_EN_Ezra_Bridger_Leader_f681a12bfe.png",
     },
+    {
+      id: "0178054288",
+      artId: "swu-db:0178054288",
+      setCode: "ASH",
+      collectorNumber: "779",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/779.png",
+    },
+    {
+      id: "2778064700",
+      artId: "swu-db:2778064700",
+      setCode: "ASH",
+      collectorNumber: "277",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/277.png",
+    },
   ],
   abilities: [
     {

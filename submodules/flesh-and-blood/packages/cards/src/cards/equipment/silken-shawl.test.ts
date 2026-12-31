@@ -20,7 +20,7 @@ import { nimblismBlue } from "../actions/nimblism.ts";
  * Arcane Barrier, which say "arcane"); the source destroy is correct.
  */
 
-describe("Silken Shroud (PEN123) AAA", () => {
+describe("Silken Shawl", () => {
   it("happy: ward-negating an arcane hit destroys this and creates a Vigor", () => {
     const game = FabTestEngine.start(
       { hero: chane, hand: [arcanicCrackleBlue], actionPoints: 1, deck: 6 },

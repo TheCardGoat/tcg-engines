@@ -4,7 +4,7 @@ These are tracked source directories, not Git submodules.
 
 - `agnostic-simulator`: shared protocol, contracts, UI, agents, and game adapters.
 - Game workspaces: native rules, cards, engines, and import tools. Lorcana
-  also owns its dedicated simulator and replay CLI.
+  also owns its replay CLI. The shared simulator hosts matches and fixtures.
 
 Read each owner's guide for local paths and rules skills. Shared concepts live
 in agnostic-simulator; adapters map game-specific state and actions into them.

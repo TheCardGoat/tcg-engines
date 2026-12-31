@@ -21,7 +21,8 @@ import { rhinar } from "../../../../../cards/src/cards/heroes/rhinar.ts";
 import { leadTheChargeBlue } from "../../../../../cards/src/cards/actions/lead-the-charge.ts";
 import { bloodrotTrapRed } from "../../../../../cards/src/cards/defense-reactions/bloodrot-trap.ts";
 import { lungingPressBlue } from "../../../../../cards/src/cards/attack-reactions/lunging-press.ts";
-import { hyperDriver } from "../../../../../cards/src/cards/tokens/hyper-driver.ts";
+import { supercellBlue } from "../../../../../cards/src/cards/actions/supercell.ts";
+import { FAB_MANUAL_HARNESS, expectFabCard, expectFabPlayer } from "../../../testing/index.ts";
 import { hyperDriverBlue } from "../../../../../cards/src/cards/actions/hyper-driver.ts";
 import { thawRed } from "../../../../../cards/src/cards/actions/thaw.ts";
 import { celestialKimono } from "../../../../../cards/src/cards/equipment/celestial-kimono.ts";
@@ -349,9 +350,7 @@ describe("CR 6.6.5d — ordinals are relative to the window, not the source life
 /**
  * CR 6.6 — named triggered-effect example cards. Each `it()` drives a real
  * catalog card end-to-end through the §6.6 trigger system and asserts a
- * CR-observable outcome. Two examples expose real engine/card defects and are
- * marked `it.fails` with a comment naming the defect and the CR rule; the rest
- * are green. None are skipped.
+ * CR-observable outcome.
  */
 describe("CR 6.6 — named triggered-effect example cards", () => {
   /**
@@ -886,49 +885,24 @@ describe("CR 6.6 — named triggered-effect example cards", () => {
     expect(Dash.zone("graveyard")).toContain(hyperDriverBlue.canonicalId);
   });
 
-  it.fails("CR 6.6.5c — a Hyper Driver entering with ZERO steam counters is destroyed immediately (generate-while-true)", () => {
-    // The EVO234 Hyper Driver TOKEN has no enter-arena replacement, so one
-    // created with zero steam counters must satisfy `has-counter steam eq 0`
-    // the instant it becomes functional and be destroyed by the same a1
-    // state-trigger (the generate-while-true path, CR 6.6.5c).
-    //
-    // This is a HARNESS limitation, not an engine defect. The on-generate
-    // state-trigger scan that should destroy the token is the `state-trigger-
-    // scan` stage driven by `advanceFabRulesProcessToBoundary` in
-    // `process-runner/boundary.ts` (entered from `kernel/transaction.ts`
-    // after a real event commit, then `collectStateTriggers` in
-    // `trigger-matcher.ts`). That scan DOES fire for objects created by real
-    // gameplay moves — but `test-fixtures.ts` seats arena objects by writing
-    // them straight into the zone (`applyFixtureEntryStates`), bypassing the
-    // rules process entirely, so the scan never runs for this fixture and the
-    // zero-counter token sits in the arena un-destroyed.
-    //
-    // Driving this GREEN needs a REAL creator that puts a Hyper Driver into
-    // the arena with zero steam counters, and no such creator is currently
-    // drivable: Maxx Nitro / Maxx "The Hype" Nitro / Speed Demon each grant
-    // steam counters via `withCounters`, but their activations are gated by
-    // statuses the engine does not yet track (`boosted-this-turn`,
-    // `scrapped-hyper-driver`) so the token is never created (see the Maxx
-    // Nitro suite). Supercell Blue is the only unconditional creator
-    // (`withCounters: { count: { type: "x" } }`), but its `target.count:
-    // { type: "x" }` is rejected by the play procedure ("The target count is
-    // unsupported"), so the card cannot be played at all. With every creator
-    // blocked by a separate engine gap, the fixture-seated form is the only
-    // available shape, and it cannot exercise the scan.
+  it("CR 6.6.5c — a Hyper Driver created with no steam destroys itself", () => {
     const game = FabTestEngine.start(
-      {
-        hero: dash,
-        arena: [{ card: hyperDriver, state: { steamCounters: 0 } }],
-        deck: 6,
-      },
-      { hero: bravo, deck: 4 },
-      { autoPassPriority: false },
+      { hero: dash, hand: [supercellBlue], actionPoints: 1, deck: 6 },
+      { hero: bravo, hand: [], deck: 6 },
+      FAB_MANUAL_HARNESS,
     );
     const Dash = game.as(dash);
 
-    // CR 6.6.5c generate-while-true — destroyed immediately on enter.
-    expect(Dash.zone("arena")).not.toContain(hyperDriver.canonicalId);
-    expect(Dash.zone("graveyard")).toContain(hyperDriver.canonicalId);
+    // With X = 0 Supercell has no targets but still creates a token. The
+    // trigger is a separate layer. Check both sides of its resolution.
+    Dash.play(supercellBlue, { xValue: 0 });
+    game.passBoth();
+    expectFabCard(Dash, supercellBlue).toBeIn("graveyard");
+    expectFabPlayer(Dash).toHaveTokenCount("hyper-driver", 1);
+
+    game.passBoth();
+    // CR 8.1.8a. A destroyed token does not remain in the graveyard.
+    expectFabPlayer(Dash).toHaveTokenCount("hyper-driver", 0);
   });
 
   // ── 6.6.6a cease-to-exist on no legal target — Thaw (UPR086) ──────────────

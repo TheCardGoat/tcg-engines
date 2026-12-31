@@ -20,7 +20,7 @@ export const donaldDuckPerfectGentlemanI18n: Record<Languages, I18nProperties> =
     text: [
       {
         title:
-          "<Gestaltwandel> 3 (Du kannst 3 {I} zahlen, um diesen Charakter auf einen deiner Donald-Duck-Charaktere auszuspielen.)",
+          "<Gestaltwandel> 3 {I} (Du kannst 3 {I} zahlen, um diesen Charakter auf einen deiner Donald-Duck-Charaktere auszuspielen.)",
       },
       {
         title: "Gestatten?",
@@ -35,25 +35,25 @@ export const donaldDuckPerfectGentlemanI18n: Record<Languages, I18nProperties> =
     text: [
       {
         title:
-          "<Alter> 3 (Vous pouvez payer 3 {I} pour jouer ce personnage sur l'un de vos personnages Donald.)",
+          "<Alter> 3 {I} (Vous pouvez payer 3 {I} pour jouer ce personnage sur l'un de vos personnages Donald.)",
       },
       {
         title: "Permettez-moi",
-        description: "Au début de chacun de vos tours, chaque joueur peut piocher une carte.",
+        description: "Au début de votre tour, chaque joueur peut piocher une carte.",
       },
     ],
   },
   it: {
-    name: "Donald Duck",
-    version: "Perfect Gentleman",
+    name: "Paperino",
+    version: "Perfetto Gentiluomo",
     text: [
       {
         title:
-          "<Shift> 3 (You may pay 3 {I} to play this on top of one of your characters named Donald Duck.)",
+          "<Trasformazione> 3 {I} (Puoi pagare 3 {I} per giocare questa carta sopra a uno dei tuoi personaggi chiamato Paperino.)",
       },
       {
-        title: "Allow Me",
-        description: "At the start of your turn, each player may draw a card.",
+        title: "Mi Permetta",
+        description: "All'inizio del tuo turno, ogni giocatore può pescare una carta.",
       },
     ],
   },

@@ -11,6 +11,7 @@ export const swuCitadelResearchCenter = {
   id: "5020758299",
   rarity: "rare",
   aspects: ["cunning"],
+  traits: ["scarif"],
   types: ["base"],
   setId: {
     set: "LAW",

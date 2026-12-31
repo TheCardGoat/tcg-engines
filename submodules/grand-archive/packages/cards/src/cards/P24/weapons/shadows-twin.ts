@@ -44,8 +44,7 @@ export const shadowsTwin: GrandArchiveCard<GrandArchiveAbilityDefinition, "card"
           effect: {
             kind: "continuous",
             subjects: {
-              kind: "bound",
-              binding: "target-1",
+              kind: "event-subject",
             },
             affectedSet: "locked",
             duration: {

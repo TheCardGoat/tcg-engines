@@ -663,6 +663,65 @@ describe("Grand Archive keyword effects", () => {
     expect(game.state.combat?.targetIds).toEqual([targetId]);
   });
 
+  it("Active Memory sacrifices a controlled object to pay one memory", () => {
+    const active = keywordCard({ name: "active-memory" }, { canonicalId: "kw-active" });
+    const floating = keywordCard({ name: "floating-memory" }, { canonicalId: "kw-floating" });
+    const regalia = keywordCard(
+      { name: "taunt" },
+      {
+        canonicalId: "kw-memory-target",
+        type: "ITEM",
+        supertypes: ["REGALIA"],
+        cost: { kind: "memory", amount: 3 },
+        abilities: [],
+      },
+    );
+    const game = keywordFixture({
+      phase: "materialize",
+      playerOne: {
+        zones: {
+          field: [active],
+          graveyard: [floating],
+          memory: [floating],
+          "material-deck": [regalia],
+        },
+      },
+    });
+    const p = game.player("player-one");
+    const a = p.card(active).objectId;
+    const f = p.card(floating, { zone: "graveyard" }).objectId;
+    const m = p.card(floating, { zone: "memory" }).objectId;
+    const command = {
+      move: "materialize" as const,
+      cardId: p.card(regalia).objectId,
+      activeMemoryObjectIds: [a],
+      floatingMemoryCardIds: [f],
+    };
+    const before = game.state;
+    expect(game.tryExecute(p.id, { ...command, activeMemoryObjectIds: [a, a] }).ok).toBe(false);
+    expect(game.tryExecute(p.id, { ...command, floatingMemoryCardIds: [a] }).ok).toBe(false);
+    expect(game.state).toBe(before);
+    expect(
+      game
+        .legalCommands(p.id)
+        .some(
+          ({ command: c }) =>
+            c.move === "materialize" &&
+            c.activeMemoryObjectIds?.includes(a) &&
+            c.floatingMemoryCardIds?.includes(f),
+        ),
+    ).toBe(true);
+    game.execute(p.id, command);
+    expect(game.state.objects[a]?.zone).toBe("graveyard");
+    expect(game.state.objects[f]?.zone).toBe("banishment");
+    expect(game.state.objects[m]?.zone).toBe("banishment");
+    expect(game.state.stack.at(-1)?.activationPayment).toEqual([
+      { objectId: f, from: "graveyard", to: "banishment" },
+      { objectId: a, from: "field", to: "graveyard" },
+      { objectId: m, from: "memory", to: "banishment" },
+    ]);
+  });
+
   it("Floating Memory pays one memory from the graveyard during materialization", () => {
     const floatingCard = keywordCard(
       { name: "floating-memory" },
@@ -1052,8 +1111,8 @@ describe("Grand Archive keyword effects", () => {
     player.declareAttack(attackingAlly, retortAlly);
     completeCombat(game, [defenderId]);
     const attacker = game.state.objects[objectIdOf(game, attackingAlly.canonicalId)]!;
-    expect(attacker.damage).toBe(3);
-    expect(game.state.objects[defenderId]?.damage).toBe(2);
+    expect(attacker.temporaryDamage).toBe(3);
+    expect(game.state.objects[defenderId]?.temporaryDamage).toBe(2);
   });
 
   it("Critical doubles combat damage unless an opponent discards N cards", () => {
@@ -1091,7 +1150,8 @@ describe("Grand Archive keyword effects", () => {
     });
     completeCombat(declinedGame);
     expect(
-      declinedGame.state.objects[objectIdOf(declinedGame, defenderAlly.canonicalId)]?.damage,
+      declinedGame.state.objects[objectIdOf(declinedGame, defenderAlly.canonicalId)]
+        ?.temporaryDamage,
     ).toBe(4);
 
     const paidGame = setupGame();
@@ -1105,11 +1165,51 @@ describe("Grand Archive keyword effects", () => {
       answer: [discardId],
     });
     completeCombat(paidGame);
-    expect(paidGame.state.objects[objectIdOf(paidGame, defenderAlly.canonicalId)]?.damage).toBe(2);
+    expect(
+      paidGame.state.objects[objectIdOf(paidGame, defenderAlly.canonicalId)]?.temporaryDamage,
+    ).toBe(2);
     expect(paidGame.state.objects[discardId]?.zone).toBe("graveyard");
   });
 
-  it("Exalted permits playing Exalted-element cards only while a champion enables another advanced element", () => {
+  function championWithElements(canonicalId: string, elements: readonly GrandArchiveElement[]) {
+    const champion = championCard(canonicalId);
+    return champion.layout.kind === "single-faced"
+      ? {
+          ...champion,
+          layout: {
+            kind: "single-faced" as const,
+            face: { ...champion.layout.face, elements: [...elements] },
+          },
+        }
+      : champion;
+  }
+  it("Exalted Resonance permits only Exalted when another player enables it", () => {
+    const action = keywordCard(
+      { name: "exalted-resonance" },
+      {
+        canonicalId: "kw-resonance",
+        type: "ACTION",
+        elements: ["EXALTED", "FIRE"],
+        cost: { kind: "reserve", amount: 0 },
+      },
+    );
+    for (const [ours, theirs, legal] of [
+      [["FIRE"], ["NORM"], false],
+      [["WIND"], ["TERA"], false],
+      [["FIRE"], ["TERA"], true],
+      [["FIRE", "ARCANE"], ["NORM"], true],
+    ] as const) {
+      const game = GrandArchiveTestEngine.startFixture({
+        playerOne: { champion: championWithElements("ours", ours), zones: { hand: [action] } },
+        playerTwo: { champion: championWithElements("theirs", theirs) },
+      });
+      const p = game.player("player-one");
+      const command = { move: "activate-card" as const, cardId: p.card(action).objectId };
+      expect(game.tryExecute(p.id, command).ok).toBe(legal);
+    }
+  });
+
+  it("Exalted permits playing Exalted-element cards while a champion enables any advanced element", () => {
     const exaltedAction = keywordCard(
       { name: "exalted" },
       {
@@ -1119,22 +1219,10 @@ describe("Grand Archive keyword effects", () => {
         cost: { kind: "none" },
       },
     );
-    function championWithElements(canonicalId: string, elements: readonly GrandArchiveElement[]) {
-      const champion = championCard(canonicalId);
-      return champion.layout.kind === "single-faced"
-        ? {
-            ...champion,
-            layout: {
-              kind: "single-faced" as const,
-              face: { ...champion.layout.face, elements: [...elements] },
-            },
-          }
-        : champion;
-    }
     for (const [label, elements, playable] of [
       ["advanced element", ["TERA"], true],
       ["basic element only", ["FIRE"], false],
-      ["Exalted itself", ["EXALTED"], false],
+      ["Exalted itself", ["EXALTED"], true],
     ] as const) {
       const game = GrandArchiveTestEngine.startFixture({
         playerOne: {
@@ -1154,6 +1242,67 @@ describe("Grand Archive keyword effects", () => {
       }
     }
   });
+
+  it.each([false, true])(
+    "Taunt prioritizes a Siegeable Domain only while awake, rested=%s",
+    (rested) => {
+      const domainId = "kw-taunt-domain";
+      const domain = keywordCard(
+        { name: "taunt" },
+        {
+          canonicalId: domainId,
+          type: "DOMAIN",
+          stats: { durability: 5 },
+          abilities: [
+            keywordAbility(domainId, { name: "taunt" }, false),
+            keywordAbility(domainId, { name: "siegeable" }, false, 2),
+          ],
+        },
+      );
+      const attacker = keywordCard(
+        { name: "taunt" },
+        {
+          canonicalId: "kw-taunt-domain-attacker",
+          stats: { power: 1, life: 5 },
+          abilities: [],
+        },
+      );
+      const initial = keywordFixture({
+        phase: "main",
+        playerOne: { zones: { field: [attacker] } },
+        playerTwo: { zones: { field: [domain] } },
+      });
+      const game = rested
+        ? GrandArchiveTestEngine.fromState(
+            initial.program,
+            new GrandArchiveTransactionKernel().transact(initial.state, [
+              {
+                type: "object-state-changed",
+                objectId: objectIdOf(initial, domainId),
+                state: "rested",
+                value: true,
+              },
+            ]).state,
+          )
+        : initial;
+      const actor = game.player("player-one");
+      const defender = game.player("player-two").card(domain);
+      const before = game.state;
+      if (!rested) {
+        expect(() => actor.declareAttack(attacker, "keyword-fixture-champion-two")).toThrow();
+        expect(game.state).toEqual(before);
+        actor.declareAttack(attacker, defender);
+        completeCombat(game);
+        expect(game.state.objects[defender.objectId]!.counters.durability).toBe(4);
+      } else {
+        actor.declareAttack(attacker, "keyword-fixture-champion-two");
+        completeCombat(game);
+        expect(game.state.objects[objectIdOf(game, "keyword-fixture-champion-two")]!.damage).toBe(
+          1,
+        );
+      }
+    },
+  );
 
   it("Intercept redirects a champion attack to the awake intercept ally", () => {
     const interceptAlly = keywordCard(
@@ -1223,7 +1372,7 @@ describe("Grand Archive keyword effects", () => {
       answer: [ambusherId],
     });
     completeCombat(game);
-    expect(game.state.objects[objectIdOf(game, attacker.canonicalId)]?.damage).toBe(2);
+    expect(game.state.objects[objectIdOf(game, attacker.canonicalId)]?.temporaryDamage).toBe(2);
   });
 
   it("Steadfast lets a rested defending ally retaliate", () => {
@@ -1293,7 +1442,7 @@ describe("Grand Archive keyword effects", () => {
       ]),
     );
     completeCombat(game);
-    expect(game.state.objects[objectIdOf(game, bystander.canonicalId)]?.damage).toBe(2);
+    expect(game.state.objects[objectIdOf(game, bystander.canonicalId)]?.temporaryDamage).toBe(2);
     expect(game.state.objects[objectIdOf(game, "keyword-fixture-champion-two")]?.damage).toBe(2);
   });
 
@@ -1345,7 +1494,7 @@ describe("Grand Archive keyword effects", () => {
     });
     expect(game.state.combat?.targetIds).toHaveLength(2);
     completeCombat(game);
-    expect(game.state.objects[secondTargetId]?.damage).toBe(2);
+    expect(game.state.objects[secondTargetId]?.temporaryDamage).toBe(2);
   });
 
   it("Command rests an ally attacker instead of the champion", () => {
@@ -1435,7 +1584,7 @@ describe("Grand Archive keyword effects", () => {
     });
     completeCombat(game);
     const defender = game.state.objects[objectIdOf(game, defenderAlly.canonicalId)]!;
-    expect(defender.damage).toBe(4);
+    expect(defender.temporaryDamage).toBe(4);
   });
 
   it("Ranged powers up a distant attacker", () => {
@@ -1467,7 +1616,7 @@ describe("Grand Archive keyword effects", () => {
     distantGame.player("player-one").declareAttack(rangedAlly, defenderAlly);
     completeCombat(distantGame);
     const defender = distantGame.state.objects[objectIdOf(distantGame, defenderAlly.canonicalId)]!;
-    expect(defender.damage).toBe(4);
+    expect(defender.temporaryDamage).toBe(4);
   });
 
   it("Siegeable domains lose durability from combat damage instead of life", () => {
@@ -1518,7 +1667,7 @@ describe("Grand Archive keyword effects", () => {
     completeCombat(game);
     const immortal = game.state.objects[objectIdOf(game, immortalAlly.canonicalId)]!;
     expect(immortal.zone).toBe("field");
-    expect(immortal.damage).toBeGreaterThanOrEqual(2);
+    expect(immortal.temporaryDamage).toBeGreaterThanOrEqual(2);
   });
 
   it("Interdiction removes Opportunity while its activation is on the Effects Stack", () => {
@@ -1889,12 +2038,14 @@ const keywordCoverageOwnership = {
   gun: { noStandaloneRuntimeBranch: "weapon subtype marker" },
   efficiency: "keyword-effects.test.ts",
   "elysian-aura": { specializedSuite: "kernel/engine.test.ts" },
+  "exalted-resonance": "keyword-effects.test.ts",
   exalted: "keyword-effects.test.ts",
   empower: { specializedSuite: "kernel/engine.test.ts" },
   ephemeral: { noStandaloneRuntimeBranch: "object state produced by Ephemerate" },
   ephemerate: "keyword-effects.test.ts",
   "fast-activation": "keyword-effects.test.ts",
   "first-boon": { specializedSuite: "procedures/game-flow/pregame.test.ts" },
+  "active-memory": "keyword-effects.test.ts",
   "floating-memory": "keyword-effects.test.ts",
   foster: "keyword-effects.test.ts",
   gather: { specializedSuite: "kernel/engine.test.ts" },
@@ -1922,6 +2073,7 @@ const keywordCoverageOwnership = {
   retort: "keyword-effects.test.ts",
   scavenge: { specializedSuite: "kernel/engine.test.ts" },
   spellshroud: "keyword-effects.test.ts",
+  "spirit-dissonance": { specializedSuite: "procedures/game-flow/pregame.test.ts" },
   starcalling: { specializedSuite: "commands/special-legal-commands.test.ts" },
   siegeable: "keyword-effects.test.ts",
   steadfast: "keyword-effects.test.ts",

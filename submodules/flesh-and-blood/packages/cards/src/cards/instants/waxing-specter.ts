@@ -1,3 +1,4 @@
+import { ward } from "../shared/keywords.ts";
 import { definePitchFamily, pitchMap } from "../../authoring/pitch-family.ts";
 import { fabPitchFamilies } from "../../generated/card-identities/instants/waxing-specter.generated.ts";
 
@@ -7,7 +8,7 @@ export const waxingSpecter = definePitchFamily(fabPitchFamilies["waxing-specter"
     yellow: 2,
     blue: 1,
   }),
-  keywords: [{ name: "ward", value: { type: "x" } }],
+  keywords: pitchMap({ red: [ward(3)], yellow: [ward(2)], blue: [ward(1)] }),
   abilities: () => ({
     pitchBluePowerCounter: {
       kind: "static",

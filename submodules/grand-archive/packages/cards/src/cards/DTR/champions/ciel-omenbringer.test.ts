@@ -253,6 +253,13 @@ describe("Ciel, Omenbringer — paid activation of one omen through Lineage Rele
           cardId: selected.objectId,
           payCosts: true,
         });
+        const decline = GrandArchiveTestEngine.fromState(game.program, game.state);
+        answerDecision(decline, "announce-effect-activation", false);
+        passEffectsStack(decline);
+        expect(decline.state.decision).toBeNull();
+        expect(decline.state.objects[selected.objectId]!.zone).toBe("banishment");
+        expect(decline.state.objects[selected.objectId]!.counters.omen).toBe(1);
+        expect(decline.state.objects[source.objectId]!.zone).toBe("banishment");
         if (choice === "action") {
           const unpaid = game.state;
           expect(() =>

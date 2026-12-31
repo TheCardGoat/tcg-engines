@@ -1,6 +1,11 @@
+import { renderGrandArchiveCatalogFace } from "./GrandArchiveCardFace";
 import type { OpeningFixture } from "@tcg/simulator-presentation/opening";
-import { grandArchiveOpeningCards as cards } from "./opening-cards";
+import { grandArchiveOpeningCards } from "./opening-cards";
 
+const cards = grandArchiveOpeningCards.map((card) => ({
+  ...card,
+  renderFace: () => renderGrandArchiveCatalogFace(card),
+}));
 const empty = { leaders: "hidden", hand: "deck", localCount: 0, rivalCount: 0 } as const;
 const hand = { leaders: "field", hand: "review", localCount: 7, rivalCount: 7 } as const;
 /** Starting the Game, Standard Games 4–7 and Turn One 1–2. No generic mulligan. */

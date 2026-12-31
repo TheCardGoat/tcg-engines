@@ -13,35 +13,35 @@ export const scroogeMcduckUncleMoneybagsP1PromoI18n: Record<Languages, I18nPrope
     ],
   },
   de: {
-    name: "Scrooge McDuck",
-    version: "Uncle Moneybags",
+    name: "Dagobert Duck",
+    version: "Onkel Geldsack",
     text: [
       {
-        title: "Treasure Finder",
+        title: "Schatzsucher",
         description:
-          "Whenever this character quests, you pay 1 {I} less for the next item you play this turn.",
+          "Jedes Mal, wenn dieser Charakter erkundet, zahlst du 1 {I} weniger für den nächsten Gegenstand, den du in diesem Zug ausspielst.",
       },
     ],
   },
   fr: {
-    name: "Scrooge McDuck",
-    version: "Uncle Moneybags",
+    name: "Balthazar Picsou",
+    version: "Oncle plein aux as",
     text: [
       {
-        title: "Treasure Finder",
+        title: "Découvreur de trésor",
         description:
-          "Whenever this character quests, you pay 1 {I} less for the next item you play this turn.",
+          "Chaque fois que ce personnage est envoyé à l'aventure, le prochain objet que vous jouez durant ce tour coûte 1 {I} de moins.",
       },
     ],
   },
   it: {
-    name: "Scrooge McDuck",
-    version: "Uncle Moneybags",
+    name: "Paperon de' Paperoni",
+    version: "Zio Riccastro",
     text: [
       {
-        title: "Treasure Finder",
+        title: "Fiuto per i Tesori",
         description:
-          "Whenever this character quests, you pay 1 {I} less for the next item you play this turn.",
+          "Ogni volta che questo personaggio va all'avventura, paga 1 {I} in meno per giocare il tuo prossimo oggetto per questo turno.",
       },
     ],
   },

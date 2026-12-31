@@ -1,80 +1,54 @@
 # TCG Engines
 
-This repository contains the open-source engine and simulator workspaces used by
-TCG Online. It includes game rules, card definitions, adapters, shared simulator
-contracts, and test tooling for the public parts of the project.
+This repository contains the game engines, card definitions, shared contracts,
+adapters, browser simulator and development tools for TCG Online. Production
+services, deployment configuration and player reports stay private.
 
-The production web app, API, gateway, reverse proxy, workers, auth, matchmaking
-services, infrastructure, and deployment configuration are private and are not
-included here.
+## Find the owner
 
-## Workspaces
+The directories under [submodules](submodules/AGENTS.md) are tracked source.
+A normal clone includes them. The [workspace list](scripts/workspaces.mjs)
+sets the installation and check order.
 
-- `submodules/agnostic-simulator` - shared protocol, simulator contracts,
-  runtime adapters, simulator UI primitives, and agent tooling.
-- `submodules/lorcana` - Lorcana engine, cards, simulator, replay tooling, and
-  tests.
-- `submodules/cyberpunk` - Cyberpunk cards, engine, parser/scraper tooling, and
-  server adapter.
-- `submodules/flesh-and-blood` - Flesh and Blood catalog types, cards, rules
-  engine runtime, and ingestion tooling.
-- `submodules/grand-archive` - Grand Archive catalog types, cards, rules
-  engine runtime, and ingestion tooling.
-- `submodules/gundam` - Gundam engine, cards, simulator, tooling, and server
-  adapter.
-- `submodules/naruto` - Naruto cards, provisional rules engine, and tests.
-- `submodules/one-piece` - One Piece simulator, engine, cards, types,
-  and utilities.
-- `submodules/riftbound` - Riftbound catalog types, cards, and ingestion
-  tooling.
+- [Agnostic simulator](submodules/agnostic-simulator/AGENTS.md) owns the browser
+  app, protocol, shared UI and adapters. It also hosts the Lorcana fixtures.
+- Game owners cover [Alpha Clash](submodules/alpha-clash/AGENTS.md),
+  [Cyberpunk](submodules/cyberpunk/AGENTS.md),
+  [Flesh and Blood](submodules/flesh-and-blood/AGENTS.md),
+  [Grand Archive](submodules/grand-archive/AGENTS.md),
+  [Gundam](submodules/gundam/AGENTS.md),
+  [Hubworld Aidalon](submodules/hubworld-aidalon/AGENTS.md),
+  [Lorcana](submodules/lorcana/AGENTS.md),
+  [Naruto](submodules/naruto/AGENTS.md),
+  [One Piece](submodules/one-piece/AGENTS.md),
+  [Riftbound](submodules/riftbound/AGENTS.md) and
+  [Star Wars Unlimited](submodules/star-wars-unlimited/AGENTS.md).
+  See each guide for the scope of its rules and tools.
 
-## Simulator Support
+## Start the simulator
 
-- **Supported:** Lorcana, Cyberpunk, Gundam, Naruto (provisional preview
-  rules), One Piece, and — newly added — Flesh and Blood.
-- **Not yet implemented:** Grand Archive, Riftbound, and Star Wars
-  Unlimited. Their engine and card workspaces ship in this repository
-  first, and their simulators are still in development.
+Use Node.js 24, Bun from [.bun-version](.bun-version), pnpm and Vite+.
+Respect the package manager version in each workspace. Run from the repository root.
 
-## Requirements
-
-- Node.js 24.x
-- pnpm 10.33.x
-- Bun, for packages that use Bun-powered scripts
-- Vite+ (`vp`), installed by the package manager in each workspace
-
-## Setup
-
-Each exported subdirectory is its own pnpm workspace. Install dependencies from
-the workspace you are changing:
-
-```bash
-pnpm --dir submodules/cyberpunk install --frozen-lockfile
-pnpm --dir submodules/agnostic-simulator install --frozen-lockfile
+```sh
+pnpm run install:public
+pnpm run build:linked
+pnpm run dev:multi-game-sim
 ```
 
-For cross-game simulator work, install and build game workspaces before running
-the agnostic simulator checks.
+Open <http://127.0.0.1:5193> for local practice and fixtures. The build step
+prepares the game packages that export compiled entry points.
 
-## Validation
+## Check a change
 
-The root package provides convenience wrappers:
+Run the checks for the affected package first. These examples use the root
+commands after setup.
 
-```bash
-pnpm run ci:cyberpunk:check
-pnpm run ci:gundam:check
-pnpm run ci:lorcana:check
-pnpm run ci:one-piece:check
+```sh
+pnpm run ci:alpha-clash:check
+pnpm run ci:hubworld-aidalon:check
 pnpm run ci:agnostic:check
-pnpm run ci:public
 ```
 
-Run the focused workspace check first. Broader checks are useful before opening
-or merging a public PR.
-
-## Contributions
-
-Public contributions should target engines, cards, rules, adapters, shared
-simulator contracts, tests, and developer tooling in the exported workspaces.
-Production service, account, deployment, and infrastructure changes are out of
-scope for this repository.
+Use `pnpm run ci:public` to check all public workspaces.
+See [Contributing](CONTRIBUTING.md) for the review process.

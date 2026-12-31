@@ -19,7 +19,10 @@ export function proposeNameCard(
 
   const heroId = state.containers.zonesByPlayerId[layer.controllerId]?.heroZone[0];
   if (!heroId) return unsupported(effect, "name-card controller has no hero");
-  const hero = snapshotObject(state, heroId, layer.controllerId, "heroZone");
+  const recipient =
+    effect.rememberOn === "source"
+      ? layer.source
+      : snapshotObject(state, heroId, layer.controllerId, "heroZone");
 
   return {
     supported: true,
@@ -27,13 +30,13 @@ export function proposeNameCard(
       {
         ...baseEvent(layer, processId),
         name: "set-status",
-        affected: [hero],
+        affected: [recipient],
         bindings: {
           ...layer.bindings,
           "named-card": named,
           namedCard: named,
         },
-        data: { object: hero, status: `named-card:${named}` },
+        data: { object: recipient, status: `named-card:${named}` },
       },
     ],
   };

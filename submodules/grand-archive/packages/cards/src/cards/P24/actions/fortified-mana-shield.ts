@@ -53,8 +53,17 @@ export const fortifiedManaShield: GrandArchiveCard<GrandArchiveAbilityDefinition
                 kind: "ability-target-matches",
                 ability: "this",
                 filter: {
-                  kind: "type",
-                  oneOf: ["ALLY", "CHAMPION"],
+                  kind: "all",
+                  filters: [
+                    {
+                      kind: "type",
+                      oneOf: ["ALLY", "CHAMPION"],
+                    },
+                    {
+                      kind: "has-keyword",
+                      keyword: "taunt",
+                    },
+                  ],
                 },
                 quantifier: "any",
               },

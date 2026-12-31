@@ -34,11 +34,8 @@ export const actOfGlory = definePitchFamily(fabPitchFamilies["act-of-glory"], {
           },
           duration: "this-turn",
           appliesTo: {
-            next: {
-              typeBox: {
-                subtypes: ["Attack"],
-              },
-            },
+            next: {},
+            events: ["attack"],
           },
         },
       },

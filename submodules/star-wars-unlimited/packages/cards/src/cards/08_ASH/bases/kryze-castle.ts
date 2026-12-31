@@ -8,6 +8,7 @@ export const swuKryzeCastle = {
   id: "9742372393",
   rarity: "common",
   aspects: ["command"],
+  traits: ["kalevala"],
   types: ["base"],
   setId: {
     set: "ASH",
@@ -32,6 +33,14 @@ export const swuKryzeCastle = {
       collectorNumber: "22",
       rarity: "common",
       imageUrl: "https://cdn.starwarsunlimited.com//08010022_EN_Kryze_Castle_Base_1189497159.png",
+    },
+    {
+      id: "5371664933",
+      artId: "swu-db:5371664933",
+      setCode: "ASH",
+      collectorNumber: "286",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/286.png",
     },
   ],
 } satisfies SwuBaseCard;

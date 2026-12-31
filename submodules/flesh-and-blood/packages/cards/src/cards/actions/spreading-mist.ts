@@ -18,11 +18,8 @@ export const spreadingMist = definePitchFamily(fabPitchFamilies["spreading-mist"
         },
         duration: "this-turn",
         appliesTo: {
-          next: {
-            typeBox: {
-              subtypes: ["Attack"],
-            },
-          },
+          next: {},
+          events: ["attack"],
         },
       },
     },

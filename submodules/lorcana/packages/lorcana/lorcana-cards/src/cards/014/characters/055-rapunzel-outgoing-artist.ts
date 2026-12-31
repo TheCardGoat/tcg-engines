@@ -29,9 +29,13 @@ export const rapunzelOutgoingArtist: CharacterCard = {
   willpower: 1,
   lore: 1,
   inkable: true,
+  externalIds: {
+    lorcast: "crd_e111f3608b5e470d862124795daa01ba",
+    tcgPlayer: "722405",
+  },
   text: [
     {
-      title: "Picture Perfect",
+      title: "PICTURE PERFECT",
       description:
         "Whenever this character quests, you may choose another character and reveal a character card in your hand. If they have the same name, draw a card.",
     },

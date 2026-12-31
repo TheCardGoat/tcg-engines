@@ -8,6 +8,7 @@ export const swuEchoCaverns = {
   id: "1049149674",
   rarity: "special",
   aspects: ["cunning"],
+  traits: ["hoth"],
   types: ["base"],
   setId: {
     set: "IBH",

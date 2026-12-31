@@ -39,6 +39,22 @@ export const swuBlurrg = {
       rarity: "common",
       imageUrl: "https://cdn.starwarsunlimited.com//08010121_EN_Blurrg_6fbc43b8ac.png",
     },
+    {
+      id: "3769341328",
+      artId: "swu-db:3769341328",
+      setCode: "ASH",
+      collectorNumber: "385",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/385.png",
+    },
+    {
+      id: "4893108297",
+      artId: "swu-db:4893108297",
+      setCode: "ASH",
+      collectorNumber: "623",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/623.png",
+    },
   ],
   abilities: [
     {

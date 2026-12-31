@@ -82,7 +82,7 @@
   object-fit: contain;
 }
 
-.legendPortrait span {
+.legendPortrait > span {
   font-size: 11px;
   text-align: center;
   padding: 3px;
@@ -888,7 +888,7 @@
 }
 
 .spin {
-  animation: spin 0.8s linear infinite;
+  animation: spin 0.8s linear var(--tcg-motion-repeat, infinite);
 }
 
 @keyframes spin {

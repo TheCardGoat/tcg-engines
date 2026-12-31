@@ -21,9 +21,9 @@
   },
   "scripts": {
     "typecheck": "bun run check-types",
-    "check-types": "tsc --noEmit",
+    "check-types": "bun check --no-script",
     "format": "bun x oxfmt --write './src/**/*.ts'",
-    "lint": "vp lint ./src",
+    "lint": "bun lint --no-script ./src",
     "test": "bun test",
     "test:watch": "bun test --watch",
     "check": "bun run format && bun run lint && bun run check-types && bun run test"

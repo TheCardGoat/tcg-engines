@@ -15,7 +15,7 @@ import { visitAnvilheimBlue } from "./visit-anvilheim.ts";
  *
  * Printed: Remove X -1{d} counters from a Guardian off-hand you have equipped.
  *
- * Catalog omits numeric `cost`; `{ type: "x" }` binds `play({ xValue })`.
+ * The effect and resource cost both read the X declared by `play({ xValue })`.
  * Equipped Off-Hands seat in the weapon zone (Reinforce Steel).
  */
 

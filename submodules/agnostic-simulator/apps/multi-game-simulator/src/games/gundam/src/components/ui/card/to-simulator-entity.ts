@@ -74,7 +74,7 @@ export function toSimulatorEntity(
     ownerId,
     face: faceDown ? "hidden" : "public",
     states: statesFor(card, zoneId),
-    stats: statsFor(card),
+    stats: faceDown ? [] : statsFor(card),
     traits: faceDown ? [] : [...(card.traits ?? [])],
     imageUrl: faceDown ? undefined : imageUrlFor(card),
     imageAspectRatio: GUNDAM_FULL_CARD_ASPECT_RATIO,

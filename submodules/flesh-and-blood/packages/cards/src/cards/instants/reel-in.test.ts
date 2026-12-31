@@ -67,7 +67,7 @@ describe("Reel In (HVY250) AAA", () => {
     expect(Riptide.zone("hand")).not.toContain(snatchRed.canonicalId);
   });
 
-  it("timing: resolving the look/search leaves this in the graveyard", () => {
+  it("reveals both chosen traps before moving them, then shuffles exactly once", () => {
     const game = FabTestEngine.start(
       {
         hero: riptide,
@@ -86,6 +86,20 @@ describe("Reel In (HVY250) AAA", () => {
       entityTargets: "maximum",
       optionalBoolean: false,
     });
+    const sequence = game.committedEvents().flatMap((e) => {
+      if (e.name === "search" || e.name === "shuffle-zone") return [e.name];
+      if (e.name === "reveal") return ["reveal " + e.data.object.canonicalId];
+      if (e.name === "move-zone" && e.data.reason === "search") return [e.data.to];
+      return [];
+    });
+    expect(sequence).toEqual([
+      "reveal " + tigerTrapRed.canonicalId,
+      "reveal " + tigerTrapRed.canonicalId,
+      "hand",
+      "hand",
+      "shuffle-zone",
+    ]);
+    expect(Riptide.zone("hand")).toEqual([tigerTrapRed.canonicalId, tigerTrapRed.canonicalId]);
     expectFabCard(Riptide, reelInBlue).toBeIn("graveyard");
   });
 });

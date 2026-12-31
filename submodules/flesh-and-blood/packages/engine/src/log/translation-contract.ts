@@ -77,6 +77,7 @@ export const FAB_LOG_TRANSLATION_VALUE_KEYS = {
   "flesh-and-blood.search.found": ["playerId", "cardName"],
   "flesh-and-blood.look": ["playerId"],
   "flesh-and-blood.look.private": ["playerId", "cardName"],
+  "flesh-and-blood.cut": ["playerId"],
   "flesh-and-blood.opt": ["playerId"],
   "flesh-and-blood.opt.cards": ["playerId", "topCount", "topPlural", "bottomCount", "bottomPlural"],
   "flesh-and-blood.opt.private": ["playerId", "topNames", "bottomNames"],

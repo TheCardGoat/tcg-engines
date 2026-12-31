@@ -1813,85 +1813,92 @@ describe("resolveActionEffect", () => {
     ]);
   });
 
-  it("keeps if-you-do false when the first damage effect deals zero damage", () => {
-    const source = "source" as CardInstanceId;
-    const preventedTarget = "prevented-target" as CardInstanceId;
-    const followUpTarget = "follow-up-target" as CardInstanceId;
-    const { ctx, state } = createResolverTestContext({
-      definitions: {
-        [source]: { id: "source", cardType: "action" },
-        [preventedTarget]: {
-          id: "prevented-target",
-          cardType: "character",
-          strength: 2,
-          willpower: 4,
-        },
-        [followUpTarget]: {
-          id: "follow-up-target",
-          cardType: "character",
-          strength: 2,
-          willpower: 4,
-        },
-      },
-      zoneCards: {
-        [`play:${PLAYER_ONE}`]: [preventedTarget],
-        [`play:${PLAYER_TWO}`]: [followUpTarget],
-      },
-      cardMeta: {
-        [preventedTarget]: {
-          damage: 0,
-          temporaryKeywords: { Resist: 1 },
-          temporaryKeywordStarts: { Resist: 1 },
-          temporaryKeywordValues: { Resist: 2 },
-        },
-        [followUpTarget]: { damage: 0 },
-      },
-    });
-
-    resolveActionEffect(
-      ctx,
-      createCardPlayedPayload(source, PLAYER_ONE),
-      {
-        type: "sequence",
-        steps: [
-          {
-            type: "deal-damage",
-            amount: 2,
-            target: {
-              selector: "chosen",
-              count: 1,
-              owner: "you",
-              zones: ["play"],
-              cardTypes: ["character"],
-            },
+  // CR 1.9.5, 6.1.5.1. A hit reduced by Resist is still dealt. A
+  // zero base amount never deals damage and cannot complete the first step.
+  for (const { amount, expected } of [
+    { amount: 0, expected: 0 },
+    { amount: 2, expected: 2 },
+  ]) {
+    it("checks if-you-do after dealing " + amount + " damage into Resist +2", () => {
+      const source = "source" as CardInstanceId;
+      const preventedTarget = "prevented-target" as CardInstanceId;
+      const followUpTarget = "follow-up-target" as CardInstanceId;
+      const { ctx, state } = createResolverTestContext({
+        definitions: {
+          [source]: { id: "source", cardType: "action" },
+          [preventedTarget]: {
+            id: "prevented-target",
+            cardType: "character",
+            strength: 2,
+            willpower: 4,
           },
-          {
-            type: "conditional",
-            condition: {
-              type: "if-you-do",
-            },
-            then: {
+          [followUpTarget]: {
+            id: "follow-up-target",
+            cardType: "character",
+            strength: 2,
+            willpower: 4,
+          },
+        },
+        zoneCards: {
+          [`play:${PLAYER_ONE}`]: [preventedTarget],
+          [`play:${PLAYER_TWO}`]: [followUpTarget],
+        },
+        cardMeta: {
+          [preventedTarget]: {
+            damage: 0,
+            temporaryKeywords: { Resist: 1 },
+            temporaryKeywordStarts: { Resist: 1 },
+            temporaryKeywordValues: { Resist: 2 },
+          },
+          [followUpTarget]: { damage: 0 },
+        },
+      });
+
+      resolveActionEffect(
+        ctx,
+        createCardPlayedPayload(source, PLAYER_ONE),
+        {
+          type: "sequence",
+          steps: [
+            {
               type: "deal-damage",
-              amount: 2,
+              amount,
               target: {
                 selector: "chosen",
                 count: 1,
-                owner: "opponent",
+                owner: "you",
                 zones: ["play"],
                 cardTypes: ["character"],
               },
             },
-          },
-        ],
-      },
-      {
-        targets: [preventedTarget, followUpTarget],
-      },
-    );
+            {
+              type: "conditional",
+              condition: {
+                type: "if-you-do",
+              },
+              then: {
+                type: "deal-damage",
+                amount: 2,
+                target: {
+                  selector: "chosen",
+                  count: 1,
+                  owner: "opponent",
+                  zones: ["play"],
+                  cardTypes: ["character"],
+                },
+              },
+            },
+          ],
+        },
+        {
+          targets: [preventedTarget, followUpTarget],
+        },
+      );
 
-    expect(state.cardMeta[preventedTarget]?.damage).toBe(0);
-    expect(state.cardMeta[followUpTarget]?.damage).toBe(0);
-  });
+      expect(state.cardMeta[preventedTarget]?.damage).toBe(0);
+      expect(state.cardMeta[followUpTarget]?.damage).toBe(expected);
+    });
+  }
 
   it("resolves the selected branch when both or branches are legal", () => {
     const source = "source" as CardInstanceId;

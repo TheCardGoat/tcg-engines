@@ -1,17 +1,20 @@
 #!/usr/bin/env node
 
-import { readFileSync, readdirSync } from "node:fs";
-import { dirname, join, relative, sep } from "node:path";
+import { readFileSync } from "node:fs";
+import { cardAuditSources } from "./card-audit-sources.ts";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const CARDS_ROOT = join(ROOT, "packages", "cards", "src", "cards");
 const STATE_PATH = join(ROOT, "docs", "card-audit", "inventory-state.json");
 const SET_ORDER = [
   "gd01",
   "gd02",
   "gd03",
   "gd04",
+  "gd05",
+  "gd06",
+  "eb01",
   "st01",
   "st02",
   "st03",
@@ -21,23 +24,13 @@ const SET_ORDER = [
   "st07",
   "st08",
   "st09",
+  "st10",
+  "st11",
+  "st12",
+  "st13",
+  "st14",
   "t",
 ];
-
-function walk(dir) {
-  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
-    const path = join(dir, entry.name);
-    return entry.isDirectory() ? walk(path) : [path];
-  });
-}
-
-function quotedField(source, field) {
-  return source.match(new RegExp(`\\b${field}\\s*:\\s*"([^"]+)"`))?.[1];
-}
-
-function hasAuthoredAbility(source) {
-  return /\beffects\s*:\s*\[\s*\{/.test(source) || /\bkeywordEffects\s*:\s*\[\s*\{/.test(source);
-}
 
 function setRank(set) {
   const rank = SET_ORDER.indexOf(set);
@@ -57,34 +50,22 @@ if ("verifiedSets" in state) {
 }
 const verifiedCardIds = new Set(state.verifiedCardIds);
 
-const definitions = walk(CARDS_ROOT)
-  .filter((path) => path.endsWith(".ts"))
-  .filter((path) => !path.endsWith(".test.ts"))
-  .filter((path) => !path.endsWith(`${sep}index.ts`))
-  .flatMap((path) => {
-    const source = readFileSync(path, "utf8");
-    const cardNumber = quotedField(source, "cardNumber");
-    if (!cardNumber) return [];
-    const rel = relative(ROOT, path);
-    const set = relative(CARDS_ROOT, path).split(sep)[0];
-    return [
-      {
-        cardNumber,
-        name: quotedField(source, "name") ?? "Unknown",
-        type: quotedField(source, "type") ?? "unknown",
-        set,
-        path: rel,
-        testPath: rel.replace(/\.ts$/, ".test.ts"),
-        hasAbility: hasAuthoredAbility(source),
-      },
-    ];
-  });
+const definitions = (await cardAuditSources()).map(({ card, set, path, testPath }) => ({
+  cardNumber: card.cardNumber,
+  canonicalId: card.canonicalId,
+  name: card.name,
+  type: card.type,
+  set,
+  path,
+  testPath,
+  hasAbility: !!(card.effects?.length || card.keywordEffects?.length),
+}));
 
 const canonicalById = new Map();
 for (const definition of definitions) {
   canonicalById.set(
-    definition.cardNumber,
-    preferCanonicalOwner(canonicalById.get(definition.cardNumber), definition),
+    definition.canonicalId,
+    preferCanonicalOwner(canonicalById.get(definition.canonicalId), definition),
   );
 }
 

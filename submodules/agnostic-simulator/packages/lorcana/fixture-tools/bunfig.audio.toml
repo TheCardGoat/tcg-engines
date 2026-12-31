@@ -1,0 +1,3 @@
+# Sound-service lifecycle tests mock browser/audio APIs and need no app preloads.
+[test]
+preload = []

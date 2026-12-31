@@ -1,0 +1,7 @@
+{
+  "rules": {
+    "unicorn/no-empty-file": "off",
+    "unicorn/no-thenable": "off",
+    "eslint/no-unused-vars": "off"
+  }
+}

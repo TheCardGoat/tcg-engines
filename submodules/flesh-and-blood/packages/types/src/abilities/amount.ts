@@ -40,6 +40,8 @@ export type FabCountable =
   | "weapon-attacks-this-turn"
   /** Attacks declared with the exact weapon currently bound as the subject. */
   | "attacks-with-subject-this-turn"
+  /** Any activated ability of this exact source, including instants. */
+  | "activations-of-source-this-turn"
   /** Attack declarations that targeted the scoped hero this turn. */
   | "times-attacked-this-turn"
   /** Attack reactions played or activated this chain link. */
@@ -67,6 +69,8 @@ export type FabCountable =
    * ("for each +1{p} counter on swords you control"). */
   | "counters-on-objects"
   | "damage-dealt"
+  /** Realized damage from Club sources to this hero, as of damage resolution. */
+  | "damage-taken-from-clubs-this-turn"
   | "heroes"
   /** Cards turned face-down by an effect earlier in the same resolution
    * ("Turn up to 3 ally cards … face-down, then create that many Gold
@@ -243,6 +247,7 @@ export type FabAmount =
     } & (
       | { what: "damage-dealt"; recipient?: never }
       | { what: "damage-dealt"; recipient: "opposing-heroes"; filter?: never }
+      | { what: "damage-dealt"; recipient: "target-hero"; per: "turn"; filter?: never }
       | { what: Exclude<FabCountable, "damage-dealt">; recipient?: never }
     ))
   | {

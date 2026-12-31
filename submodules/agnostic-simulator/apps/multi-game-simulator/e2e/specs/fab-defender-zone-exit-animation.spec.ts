@@ -1,8 +1,51 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
 const FIXTURE_ROUTE = "/flesh-and-blood/simulator/tests/defender-zone-exit";
 
+// Read the first frame in the browser. The reduced-motion crossfade can finish
+// between two separate Playwright assertions.
+async function playIntoTheMuck(page: Page) {
+  const card = page.locator('img[alt="Into the Muck"]');
+  await expect(card).toBeVisible({ timeout: 45_000 });
+  await expect(page.getByTestId("fab-chain-blocks").locator('img[alt="Nimblism"]')).toBeVisible();
+  await expect(page.getByTestId("fab-chain-total-defense")).toContainText("2");
+
+  const [frame] = await Promise.all([
+    page.waitForFunction(
+      () => {
+        const layer = document.querySelector("[data-animation-transfer-layer]");
+        if (!layer) return;
+        const transfers = Array.from(layer.querySelectorAll("[data-animation-transfer-entity]"));
+        if (transfers.length < 2) return;
+        return {
+          busy: Boolean(document.querySelector('[aria-busy="true"]')),
+          defense: document.querySelector('[data-testid="fab-chain-total-defense"]')?.textContent,
+          cards: transfers
+            .flatMap((transfer) =>
+              Array.from(transfer.querySelectorAll("img"), (image) => image.alt),
+            )
+            .sort(),
+          transforms: transfers.map((transfer) => getComputedStyle(transfer).transform),
+          sources: layer.querySelectorAll("[data-animation-reduced-source]").length,
+          destinations: layer.querySelectorAll("[data-animation-reduced-destination]").length,
+        };
+      },
+      undefined,
+      { timeout: 1_000 },
+    ),
+    card.click(),
+  ]);
+  const sample = await frame.jsonValue();
+  if (!sample) throw new Error("Missing defender exit frame");
+  expect(sample.busy).toBe(true);
+  // The target board is presented once the transfer starts, while the
+  // departing defender remains visible in the overlay until settlement.
+  expect(sample.defense).toContain("0");
+  return sample;
+}
+
 test.describe("FAB defender zone-exit animation", () => {
+  test.setTimeout(60_000);
   test.beforeEach(async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "no-preference" });
   });
@@ -13,23 +56,10 @@ test.describe("FAB defender zone-exit animation", () => {
     await page.goto(FIXTURE_ROUTE, { waitUntil: "domcontentloaded" });
 
     const defense = page.getByTestId("fab-chain-total-defense");
-    const transfers = page.locator("[data-animation-transfer-entity]");
-    const intoTheMuck = page.locator('img[alt="Into the Muck"]');
     const defender = page.getByTestId("fab-chain-blocks").locator('img[alt="Nimblism"]');
-    await expect(intoTheMuck).toBeVisible({ timeout: 20_000 });
-    await expect(defender).toBeVisible();
-    await expect(defense).toContainText("2");
-
-    await intoTheMuck.click();
-
-    await expect(page.locator('[aria-busy="true"]')).toBeAttached({ timeout: 1_000 });
-    await expect(page.locator("[data-animation-transfer-layer]")).toBeAttached({ timeout: 1_000 });
-    await expect(transfers.locator('img[alt="Into the Muck"]')).toHaveCount(1);
-    await expect(transfers.locator('img[alt="Nimblism"]')).toHaveCount(1);
-    expect(
-      await transfers.evaluateAll((cards) => cards.every((card) => card.style.transform)),
-    ).toBe(true);
-    await expect(defense).toContainText("2");
+    const frame = await playIntoTheMuck(page);
+    expect(frame.cards).toEqual(["Into the Muck", "Nimblism"]);
+    expect(frame.transforms).not.toContain("none");
 
     await expect(page.locator("[data-animation-transfer-layer]")).toHaveCount(0, {
       timeout: 3_000,
@@ -51,26 +81,11 @@ test.describe("FAB defender zone-exit animation", () => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto(FIXTURE_ROUTE, { waitUntil: "domcontentloaded" });
 
-    const intoTheMuck = page.locator('img[alt="Into the Muck"]');
-    await expect(intoTheMuck).toBeVisible({ timeout: 20_000 });
-    await intoTheMuck.click();
-
-    const transfers = page.locator("[data-animation-transfer-entity]");
-    await expect(page.locator("[data-animation-transfer-layer]")).toBeAttached({ timeout: 1_000 });
-    await expect(transfers.locator('img[alt="Into the Muck"]')).toHaveCount(2);
-    await expect(transfers.locator('img[alt="Nimblism"]')).toHaveCount(2);
-    expect(
-      await transfers.evaluateAll((cards) =>
-        cards.every((card) => getComputedStyle(card).transform === "none"),
-      ),
-    ).toBe(true);
-    expect(
-      await transfers.locator("[data-animation-reduced-source]").count(),
-    ).toBeGreaterThanOrEqual(2);
-    expect(
-      await transfers.locator("[data-animation-reduced-destination]").count(),
-    ).toBeGreaterThanOrEqual(2);
-    await expect(page.getByTestId("fab-chain-total-defense")).toContainText("2");
+    const frame = await playIntoTheMuck(page);
+    expect(frame.cards).toEqual(["Into the Muck", "Into the Muck", "Nimblism", "Nimblism"]);
+    expect(frame.transforms).toEqual(["none", "none"]);
+    expect(frame.sources).toBe(2);
+    expect(frame.destinations).toBe(2);
 
     await expect(page.locator("[data-animation-transfer-layer]")).toHaveCount(0, {
       timeout: 1_000,

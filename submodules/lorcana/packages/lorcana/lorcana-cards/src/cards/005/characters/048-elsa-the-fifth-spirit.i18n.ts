@@ -19,17 +19,18 @@ export const elsaTheFifthSpiritI18n: Record<Languages, I18nProperties> = {
   },
   de: {
     name: "Elsa",
-    version: "The Fifth Spirit",
+    version: "Der fünfte Geist",
     text: [
       {
-        title: "<Rush> (This character can challenge the turn they're played.)",
+        title: "<Rasant>",
       },
       {
-        title: "<Evasive> (Only characters with Evasive can challenge this character.)",
+        title: "<Wendig>",
       },
       {
-        title: "Crystallize",
-        description: "When you play this character, exert chosen opposing character.",
+        title: "Kristallisieren",
+        description:
+          "Wenn du diesen Charakter ausspielst, erschöpfe einen gegnerischen Charakter deiner Wahl.",
       },
     ],
   },
@@ -52,17 +53,18 @@ export const elsaTheFifthSpiritI18n: Record<Languages, I18nProperties> = {
   },
   it: {
     name: "Elsa",
-    version: "The Fifth Spirit",
+    version: "Il Quinto Spirito",
     text: [
       {
-        title: "<Rush> (This character can challenge the turn they're played.)",
+        title: "<Lesto> (Questo personaggio può sfidare nel turno in cui è stato giocato.)",
       },
       {
-        title: "<Evasive> (Only characters with Evasive can challenge this character.)",
+        title: "<Sfuggente>",
       },
       {
-        title: "Crystallize",
-        description: "When you play this character, exert chosen opposing character.",
+        title: "Cristallizzare",
+        description:
+          "Quando giochi questo personaggio, impegna un personaggio avversario a tua scelta.",
       },
     ],
   },

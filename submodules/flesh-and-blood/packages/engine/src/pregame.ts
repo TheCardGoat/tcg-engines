@@ -1,6 +1,7 @@
 import {
   basePropertiesOf,
   registerFabCardDefinition,
+  startsEquippedFaceDown,
   type FabCardDefinitionInput,
 } from "./cards.ts";
 import { isFabArenaCard, isFabDeckCard } from "@tcg/flesh-and-blood-types";
@@ -47,6 +48,40 @@ export interface FabDeckSelectionEntry {
 export interface FabPregameSelection {
   readonly equipment: Readonly<Partial<Record<FabEquipmentSlot, string>>>;
   readonly deck: readonly FabDeckSelectionEntry[];
+}
+
+export type FabPresentedEquipment =
+  | { readonly slot: FabEquipmentSlot; readonly canonicalId: string; readonly name: string }
+  | { readonly slot: FabEquipmentSlot; readonly faceDown: true };
+
+/** CR 4.1.4–6 and TRP 5.1. Conceal even the identity of cloaked cards. */
+export function presentFabEquipment(
+  pool: FabPregameCardPool,
+  equipment: FabPregameSelection["equipment"],
+): FabPresentedEquipment[] {
+  const resolved = resolveFabEquipmentSelection(pool, equipment);
+  if (resolved.status === "rejected")
+    throw new Error(resolved.issues.map((issue) => issue.message).join(" "));
+  const slots: readonly FabEquipmentSlot[] = [
+    "weapon1",
+    "weapon2",
+    "head",
+    "chest",
+    "arms",
+    "legs",
+  ];
+  const hero = pool.cardDefinitions[pool.heroId];
+  const registeredHero = hero && registerFabCardDefinition(hero);
+  return slots.flatMap<FabPresentedEquipment>((slot) => {
+    const canonicalId = resolved.equipment[slot];
+    if (!canonicalId) return [];
+    const definition = pool.cardDefinitions[canonicalId];
+    if (!definition) throw new Error("Missing presented equipment");
+    const card = registerFabCardDefinition(definition);
+    if (startsEquippedFaceDown(card, registeredHero)) return [{ slot, faceDown: true }];
+    const name = basePropertiesOf(card).names[0] ?? canonicalId;
+    return [{ slot, canonicalId, name }];
+  });
 }
 
 export interface FabPregameIssue {
@@ -96,6 +131,7 @@ export function isFabArenaCardDefinition(definition: FabCardDefinitionInput | un
 export function fabEquipmentSlotForDefinition(
   definition: FabCardDefinitionInput | undefined,
 ): Exclude<FabEquipmentSlot, "weapon1" | "weapon2"> | "weapon" | null {
+  if (!isFabArenaCardDefinition(definition)) return null;
   if (hasType(definition, "Head")) return "head";
   if (hasType(definition, "Chest")) return "chest";
   if (hasType(definition, "Arms")) return "arms";
@@ -134,9 +170,7 @@ export function fabHeroDeckbuildingAccess(
     return { printedSupertypes: [], essenceSupertypes: [], effectiveSupertypes: [] };
   }
   const properties = basePropertiesOf(registerFabCardDefinition(heroDefinition));
-  const printedSupertypes = properties.typeBox.supertypes.filter(
-    (type): type is FabSupertype => true,
-  );
+  const printedSupertypes = properties.typeBox.supertypes;
   const essenceSupertypes = properties.keywords.flatMap((keyword) =>
     keyword.name === "essence" ? keyword.supertypes : [],
   );

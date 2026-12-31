@@ -1,3 +1,4 @@
+export { theBeanstalkOnwardAndUpwardPD1Promo } from "./pd1-017-the-beanstalk-onward-and-upward-promo";
 export { portAuthorityCenterHub } from "./034-port-authority-center-hub";
 export { merlinsShopAndSmithyMagicalMarket } from "./068-merlins-shop-and-smithy-magical-market";
 export { theBeanstalkOnwardAndUpward } from "./102-the-beanstalk-onward-and-upward";

@@ -5,9 +5,12 @@ import {
   expectFabUnplayable,
   FAB_MANUAL_HARNESS,
   FabTestEngine,
+  expectFabPlayer,
 } from "@tcg/flesh-and-blood-engine/testing";
 import { lexi } from "../heroes/lexi.ts";
+import { kano } from "../heroes/kano.ts";
 import { dash } from "../heroes/dash.ts";
+import { energyPotionBlue } from "../actions/energy-potion.ts";
 import { snagBlue } from "../instants/snag.ts";
 import { deathDealer } from "../shared/test-recipients.ts";
 import { weaveIceRed } from "./weave-ice.ts";
@@ -23,6 +26,36 @@ import { coldWaveRed } from "./cold-wave.ts";
  */
 
 describe("Cold Wave (ELE038) AAA", () => {
+  it("charges the opposing hero one extra resource for each activation", () => {
+    const game = FabTestEngine.start(
+      {
+        hero: lexi,
+        arena: [energyPotionBlue],
+        weapon1: [deathDealer],
+        arsenal: [coldWaveRed],
+        hand: [weaveIceRed],
+        resourcePoints: 1,
+        actionPoints: 1,
+        deck: 6,
+      },
+      { hero: kano, arena: [energyPotionBlue], hand: [], resourcePoints: 5, deck: 6 },
+      FAB_MANUAL_HARNESS,
+    );
+    const Kano = game.as(kano);
+    const Lexi = game.as(lexi);
+    Lexi.attackWith(coldWaveRed, { from: "arsenal", fuse: true, fuseCards: [weaveIceRed] });
+    game.advanceCombatTo("reaction");
+    game.helpers.passPriorityTo(Lexi);
+    expectFabPlayer(Lexi).toHaveResourceCount(0);
+    Lexi.activate(energyPotionBlue);
+    game.helpers.passPriorityTo(Kano);
+    Kano.activate(kano);
+    expectFabPlayer(Kano).toHaveResourceCount(1);
+    game.helpers.passPriorityTo(Kano);
+    Kano.activate(energyPotionBlue);
+    expectFabPlayer(Kano).toHaveResourceCount(0);
+  });
+
   it("happy: fused Cold Wave attacks at printed 5{p}", () => {
     const game = FabTestEngine.start(
       {

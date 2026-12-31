@@ -12,6 +12,7 @@ export interface PlaySelectedCardArgs {
   playerId: PlayerId;
   cardId: CardInstanceId;
   free?: boolean;
+  afterResolve?: "deckTop" | "deckBottom";
   resolvedAttachToId?: string;
   paymentSourceIds?: CardInstanceId[];
 }
@@ -26,6 +27,7 @@ export function playSelectedCard({
   playerId,
   cardId,
   free,
+  afterResolve,
   resolvedAttachToId,
   paymentSourceIds,
 }: PlaySelectedCardArgs): PlaySelectedCardResult | null {
@@ -46,14 +48,16 @@ export function playSelectedCard({
     // Match payment triggers before the selected Gear can be equipped. Their
     // resolution remains deferred until the enclosing effect finishes.
     enqueueCardSpentEventsSince(eventsBeforePayment, state, operations);
-    consumeCostModifierUse(state, cardId, playerId);
   }
+  // A free play is still the first matching card played this turn.
+  consumeCostModifierUse(state, cardId, playerId, { free });
 
   if (def.type === "gear" && resolvedAttachToId) {
     operations.zone.moveCard(cardId, "field", playerId);
     operations.card.attachGear(cardId, resolvedAttachToId as CardInstanceId);
   } else if (def.type === "program") {
-    operations.zone.moveCard(cardId, "trash", playerId);
+    operations.zone.moveCard(cardId, "resolving", playerId);
+    if (afterResolve) state.G.cardIndex[cardId as string]!.meta.programAfterResolve = afterResolve;
   } else {
     operations.zone.moveCard(cardId, "field", playerId);
     operations.card.moveAttachedGear(cardId, "field");

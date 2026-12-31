@@ -129,9 +129,7 @@ test("V2 plays and resolves a real card; Return to V1 preserves the game and oth
   ).toBeTruthy();
   expect(board.querySelector('[data-sim-zone-id="p-eddieArea"]')).toBeTruthy();
   expect(board.querySelector('[data-sim-zone-id="opp-eddieArea"]')).toBeTruthy();
-  fireEvent.click(
-    within(board).getByRole("img", { name: "Mox Inciters" }).closest('[data-testid="card"]')!,
-  );
+  fireEvent.click(within(board).getByAltText("Mox Inciters").closest('[data-testid="card"]')!);
   fireEvent.click(await screen.findByRole("menuitem", { name: /Play Pay its current Eddie cost/ }));
   fireEvent.click(await screen.findByRole("button", { name: "Select Minotaur" }));
   await waitFor(() =>
@@ -150,7 +148,7 @@ test("V2 plays and resolves a real card; Return to V1 preserves the game and oth
   expect(screen.getByTestId("location").textContent).toBe("?ai=off");
   expect(
     within(screen.getByTestId("board-wrap"))
-      .getAllByRole("img", { name: "Mox Inciters" })
+      .getAllByAltText("Mox Inciters")
       .some((image) => image.closest('[data-sim-zone-id="p-field"]')),
   ).toBe(true);
   if (screen.queryByRole("button", { name: "Expand sidebar" }))
@@ -187,7 +185,7 @@ test("invitation can switch views when storage is blocked, preserving other URL 
     throw new Error("blocked");
   });
   render(
-    <MemoryRouter initialEntries={["/cyberpunk/simulator/tests/openingMain?ai=off#board"]}>
+    <MemoryRouter initialEntries={["/cyberpunk/simulator/tests/openingMain?ai=off&ui=v1#board"]}>
       <MantineProvider theme={theme} env="test">
         <Location />
         <CyberpunkVersionMenuItem onComplete={() => {}} />
@@ -198,7 +196,7 @@ test("invitation can switch views when storage is blocked, preserving other URL 
   expect(screen.getByTestId("location").textContent).toBe("?ai=off&ui=v2#board");
   expect(screen.queryByRole("group", { name: "Help shape the new board" })).toBeNull();
   fireEvent.click(screen.getByRole("menuitem", { name: "Return to V1" }));
-  expect(screen.getByTestId("location").textContent).toBe("?ai=off#board");
+  expect(screen.getByTestId("location").textContent).toBe("?ai=off&ui=v1#board");
 });
 
 test("V2 hand exposes the reduced cost and plays a legal card by click", async () => {
@@ -264,9 +262,7 @@ test("V2 hand cards resolve a discard target choice", async () => {
     .getAllByTestId("hand-card")
     .filter((card) => card.getAttribute("data-rival") === "false");
   expect(handCards).toHaveLength(3);
-  const target = handCards.find((card) =>
-    within(card).queryByRole("img", { name: "Corpo Security" }),
-  );
+  const target = handCards.find((card) => within(card).queryByAltText("Corpo Security"));
   expect(target).toBeTruthy();
   const card = within(target!).getByTestId("card");
   expect(card.getAttribute("data-choice-eligible")).toBe("true");
@@ -280,7 +276,7 @@ test("V2 hand cards resolve a discard target choice", async () => {
       .filter(
         (item) =>
           item.getAttribute("data-rival") === "false" &&
-          within(item).queryByRole("img", { name: "Corpo Security" }),
+          within(item).queryByAltText("Corpo Security"),
       ),
   ).toHaveLength(0);
 });
@@ -363,15 +359,15 @@ test("V2 crowded hand keeps all thirteen cards on the table and actionable", asy
 });
 
 test("V2 anchors direct attacks to the defending Gig area and embeds combat progress in the clock", async () => {
-  vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(
-    function (this: HTMLElement) {
-      if (this.matches('[data-testid="gig-row"][data-side="player"]')) {
-        return new DOMRect(200, 400, 120, 80);
-      }
-      // Legacy player-info anchors are hidden in V2 and have no visible bounds.
-      return new DOMRect(0, 0, 0, 0);
-    },
-  );
+  vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (
+    this: HTMLElement,
+  ) {
+    if (this.matches('[data-testid="gig-row"][data-side="player"]')) {
+      return new DOMRect(200, 400, 120, 80);
+    }
+    // Legacy player-info anchors are hidden in V2 and have no visible bounds.
+    return new DOMRect(0, 0, 0, 0);
+  });
   render(
     <MemoryRouter initialEntries={["/cyberpunk/simulator/tests/reactStep?ui=v2&ai=off"]}>
       <MantineProvider theme={theme} env="test">
@@ -425,6 +421,8 @@ test("V2 anchors direct attacks to the defending Gig area and embeds combat prog
 });
 
 test("V2 keeps the Gig and first blocker paths when a second blocker redirects the attack", async () => {
+  vi.stubGlobal("WebGL2RenderingContext", class {});
+  vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null);
   vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(
     () => new DOMRect(100, 100, 120, 160),
   );
@@ -446,7 +444,7 @@ test("V2 keeps the Gig and first blocker paths when a second blocker redirects t
   );
   const board = await screen.findByTestId("cyberpunk-board-v2");
   const securityCard = within(board)
-    .getByRole("img", { name: "Corpo Security" })
+    .getByAltText("Corpo Security")
     .closest('[data-testid="card"]')!;
   const securityId = securityCard.getAttribute("data-card-id");
   fireEvent.click(securityCard);
@@ -456,15 +454,16 @@ test("V2 keeps the Gig and first blocker paths when a second blocker redirects t
     ).toBe("[null]"),
   );
 
-  fireEvent.click(
-    within(board).getByRole("img", { name: "Secondhand Bombus" }).closest('[data-testid="card"]')!,
-  );
+  fireEvent.click(within(board).getByAltText("Secondhand Bombus").closest('[data-testid="card"]')!);
   await waitFor(() => {
     const arrow = within(board).getByTestId("combat-arrow-overlay");
     expect(arrow.getAttribute("data-redirected-targets")).toBe(JSON.stringify([null, securityId]));
     expect(arrow.getAttribute("aria-label")).toContain(
       "2 blockers redirect the attack to Secondhand Bombus",
     );
+    expect(
+      arrow.querySelector('[data-stream-fallback] [data-targeting-arrow-variant="attack"]'),
+    ).not.toBeNull();
     expect(
       [
         ...arrow.querySelectorAll('[data-testid="blocker-redirect-preview"] path[data-target-id]'),
@@ -491,9 +490,7 @@ test("V2 keeps Floor It staged for target selection, then resolves onto the riva
     </MemoryRouter>,
   );
   const board = await screen.findByTestId("cyberpunk-board-v2");
-  fireEvent.click(
-    within(board).getByRole("img", { name: "Floor It" }).closest('[data-testid="card"]')!,
-  );
+  fireEvent.click(within(board).getByAltText("Floor It").closest('[data-testid="card"]')!);
   fireEvent.click(await screen.findByRole("menuitem", { name: /Play Pay its current Eddie cost/ }));
   const stage = await screen.findByTestId("resolving-program");
   expect(stage.getAttribute("aria-label")).toContain("Floor It");
@@ -531,14 +528,14 @@ test("V2 keeps Floor It staged for target selection, then resolves onto the riva
   fireEvent.click(await within(board).findByRole("button", { name: "Select Minotaur" }));
   await waitFor(() => expect(screen.queryByTestId("resolving-program")).toBeNull());
   expect(
-    within(
-      within(board).getByRole("img", { name: "Minotaur" }).closest('[data-testid="card"]')!,
-    ).getByLabelText("9 printed power, 8 current power"),
+    within(within(board).getByAltText("Minotaur").closest('[data-testid="card"]')!).getByLabelText(
+      "9 printed power, 8 current power",
+    ),
   ).toBeTruthy();
   expect(
-    within(within(board).getByRole("button", { name: "Your Trash, 1 card" })).getByRole("img", {
-      name: "Floor It",
-    }),
+    within(within(board).getByRole("button", { name: "Your Trash, 1 card" })).getByAltText(
+      "Floor It",
+    ),
   ).toBeTruthy();
   expect(within(board).getByLabelText("Deck, 35 cards")).toBeTruthy();
 });

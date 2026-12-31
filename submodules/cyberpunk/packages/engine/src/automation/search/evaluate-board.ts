@@ -19,6 +19,9 @@ export interface BoardFeatures {
   availableEddies: number;
   deckSafety: number;
   gigSetup: number;
+  /** Cards missing from a sub-6 deck; 0 at 6+. Default weight 0 keeps the
+   * shipped evaluation unchanged — the Choombattler-informed variant uses it. */
+  deckPanic: number;
 }
 
 export interface BoardEvaluationWeights {
@@ -32,6 +35,7 @@ export interface BoardEvaluationWeights {
   availableEddies: number;
   deckSafety: number;
   gigSetup: number;
+  deckPanic: number;
 }
 
 export const DEFAULT_BOARD_EVALUATION_WEIGHTS: BoardEvaluationWeights = {
@@ -45,6 +49,38 @@ export const DEFAULT_BOARD_EVALUATION_WEIGHTS: BoardEvaluationWeights = {
   availableEddies: 6,
   deckSafety: 2,
   gigSetup: 1,
+  deckPanic: 0,
+};
+
+/**
+ * Board weights informed by the decoded evaluation of the Choombattler Expert
+ * worker (see bot-lab reports/choombattler-meta/REASONING.md). Only the
+ * feature DIRECTIONS transfer — the constants are rescaled to our delta-based
+ * feature units. Relative to the shipped defaults this variant:
+ * - taxes hand size (theirs: −16.82 per card; ours was a +8 reward, which
+ *   teaches the oracle to hoard instead of deploying),
+ * - values attack-ready power ~6× more (theirs: ready 36 vs power 22),
+ * - raises street cred and unspent eddies (8.39 / 28.83 in theirs),
+ * - values board unit material ~1.7× more (their flat body 85 per unit),
+ * - adds a deck-out cliff below 6 cards (theirs: 66.75 per missing card),
+ * - keeps blocker coverage (theirs ignores defense; that is a weakness of
+ *   theirs we deliberately do not copy).
+ */
+export const CHOOMBATTLER_INFORMED_BOARD_WEIGHTS: BoardEvaluationWeights = {
+  gigRace: 120,
+  streetCred: 8,
+  fieldMaterial: 10,
+  readyPower: 18,
+  blockerCoverage: 18,
+  attackPressure: 16,
+  handSize: -12,
+  availableEddies: 14,
+  deckSafety: 8,
+  // Gig-denial: the rival's gig plan (wanted dice values, color plan) scored
+  // and denied — the Choombattler worker pays ~30 per gig plus plan bonuses,
+  // so contesting its plan is worth real weight.
+  gigSetup: 24,
+  deckPanic: 160,
 };
 
 const TERMINAL_SCORE = 1_000_000;
@@ -108,6 +144,7 @@ export function extractBoardFeatures(view: FilteredMatchView, playerId: string):
     availableEddies: player.availableEddies,
     deckSafety: Math.min(10, zoneCount(player.zones.deck)),
     gigSetup: gigPlanValue(view, playerId),
+    deckPanic: deckPanicValue(zoneCount(player.zones.deck)),
   };
 }
 
@@ -127,6 +164,11 @@ function scoreFeatures(features: BoardFeatures, weights: BoardEvaluationWeights)
     (score, key) => score + features[key] * weights[key],
     0,
   );
+}
+
+/** 0 at 6+ cards; grows by one per missing card below the 6-card cliff. */
+function deckPanicValue(deckCount: number): number {
+  return deckCount >= 6 ? 0 : 6 - deckCount;
 }
 
 function gigRaceValue(gigCount: number): number {
@@ -171,5 +213,6 @@ function emptyFeatures(): BoardFeatures {
     availableEddies: 0,
     deckSafety: 0,
     gigSetup: 0,
+    deckPanic: 0,
   };
 }

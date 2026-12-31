@@ -12,7 +12,7 @@ import type {
 export type GrandArchiveAmount =
   | number
   | { readonly kind: "all" }
-  | { readonly kind: "variable"; readonly symbol: "X" | "Y" | "Z" }
+  | { readonly kind: "variable"; readonly symbol: "X" | "Y" | "Z"; readonly missing?: "zero" }
   | {
       readonly kind: "property";
       readonly subject: GrandArchiveValueSubject;
@@ -72,7 +72,13 @@ export type GrandArchiveAmount =
   | {
       readonly kind: "event-total";
       readonly event: import("./trigger.ts").GrandArchiveEventPattern;
-      readonly window: "this-turn" | "this-phase" | "this-attack" | "game";
+      readonly window:
+        | "this-turn"
+        | "this-phase"
+        | "this-attack"
+        | "this-resolution"
+        | "game"
+        | "since-player-loss";
       readonly metric: "event-amount" | "event-count";
     }
   | {
@@ -152,11 +158,15 @@ export type GrandArchiveValueSubject =
 
 export interface GrandArchiveCollection {
   readonly zones?: readonly GrandArchiveZone[];
+  /** Restrict by current controller. */
   readonly player?: GrandArchivePlayerSet;
+  /** Restrict by card owner, independently of current control. */
+  readonly owner?: GrandArchivePlayerSet;
   /** Restrict a collection to cards/objects related to this host. */
   readonly host?: import("./selection.ts").GrandArchiveSubject;
   readonly relationship?:
     | "linked-to"
+    | "previously-linked-to"
     | "loaded-into"
     | "lineage-of"
     | "banished-by"

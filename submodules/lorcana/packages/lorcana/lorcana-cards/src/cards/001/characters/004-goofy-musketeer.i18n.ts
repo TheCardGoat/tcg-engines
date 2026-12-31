@@ -17,31 +17,31 @@ export const goofyMusketeerI18n: Record<Languages, I18nProperties> = {
   },
   de: {
     name: "Goofy",
-    version: "Musketeer",
+    version: "Musketier",
     text: [
       {
         title:
-          "<Bodyguard> (This character may enter play exerted. An opposing character who challenges one of your characters must choose one with Bodyguard if able.)",
+          "<Beschützen> (Du darfst diesen Charakter erschöpft ausspielen. Gegnerische Charaktere müssen beim Herausfordern deiner Charaktere zuerst deine Charaktere mit Beschützen wählen, wenn möglich.)",
       },
       {
-        title: "And Two for Tea!",
+        title: "Und Zwei im Duett!",
         description:
-          "When you play this character, you may remove up to 2 damage from each of your Musketeer characters.",
+          "Wenn du diesen Charakter ausspielst, darfst du bis zu 2 Schaden von jedem deiner Musketiere entfernen.",
       },
     ],
   },
   fr: {
-    name: "Goofy",
-    version: "Musketeer",
+    name: "DINGO",
+    version: "Mousquetaire",
     text: [
       {
         title:
-          "<Bodyguard> (This character may enter play exerted. An opposing character who challenges one of your characters must choose one with Bodyguard if able.)",
+          "<Rempart> (Ce personnage peut entrer en jeu épuisé. Lorsqu'il vous défie, un personnage adverse doit, si possible, choisir l'un de vos personnages avec Rempart.)",
       },
       {
-        title: "And Two for Tea!",
+        title: "ET DEUX FOIS RIEN!",
         description:
-          "When you play this character, you may remove up to 2 damage from each of your Musketeer characters.",
+          "Lorsque vous jouez ce personnage, vous pouvez retirer jusqu'à 2 jetons Dommage de chacun de vos personnages Mousquetaire.",
       },
     ],
   },

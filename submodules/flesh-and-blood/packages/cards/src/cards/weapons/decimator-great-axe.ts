@@ -53,7 +53,7 @@ export const decimatorGreatAxe = defineCard(
           effect: {
             type: "modify-numeric",
             property: "defense",
-            op: "divide",
+            op: "divide-base",
             amount: 2,
             rounding: "up",
             target: {

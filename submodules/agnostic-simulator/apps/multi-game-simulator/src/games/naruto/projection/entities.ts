@@ -5,6 +5,7 @@
  * `data-board-uid` so the AttackArrow can locate its DOM node.
  */
 
+import type { CardDefinition } from "@tcg-engines/naruto-cards";
 import {
   cardOf,
   chainLinkOf,
@@ -23,6 +24,32 @@ import type { SimulatorEntity, SimulatorMetadataItem } from "@tcg/simulator-cont
 
 import { CARD_BACK_URL, cardImageUrl, cardName } from "./labels.ts";
 import { hiddenProjectionId } from "./visibility.ts";
+
+export function printedCardDetails(
+  card: CardDefinition | undefined | null,
+): SimulatorEntity["details"] {
+  if (!card) return undefined;
+  return {
+    rules: [
+      ...card.skills.map((skill, index) => ({
+        id: String(index),
+        kind: "ability" as const,
+        label: skill.labels.join(", "),
+        text: skill.text,
+      })),
+      ...(card.support
+        ? [
+            {
+              id: "support",
+              kind: "ability" as const,
+              label: card.support.name,
+              text: card.support.text,
+            },
+          ]
+        : []),
+    ],
+  };
+}
 
 function stat(label: string, value: string | number | null | undefined): SimulatorMetadataItem[] {
   return value === null || value === undefined ? [] : [{ label, value: String(value) }];
@@ -62,6 +89,7 @@ export function leaderEntity(state: GameState, owner: PlayerId): SimulatorEntity
     states: player.leaderRested ? ["rested"] : ["ready"],
     stats: [...stat("Life", player.life), ...stat("Power", card?.power)],
     traits: [...(card?.traits ?? [])],
+    details: printedCardDetails(card),
     imageUrl: cardImageUrl(player.leaderId),
     dataAttributes: {
       "data-board-uid": id,
@@ -125,6 +153,7 @@ export function characterEntity(
       ...stat("Health", health),
     ],
     traits: [...(card?.traits ?? [])],
+    details: printedCardDetails(card),
     imageUrl: cardImageUrl(character.cardId),
     decorations: decorations.length > 0 ? decorations : undefined,
     frameStyle: doubled ? { color: "#eb6101", pattern: "doubled" } : undefined,
@@ -175,6 +204,7 @@ export function supportEntity(
     states: revealed ? ["active"] : ["hidden"],
     stats: stat("Cost", card?.support?.cost),
     traits: [...(card?.traits ?? [])],
+    details: printedCardDetails(card),
     imageUrl: cardImageUrl(support.cardId),
     backImageUrl: CARD_BACK_URL,
     decorations:
@@ -233,6 +263,7 @@ export function handCardEntity(
       ...stat("Health", card?.health),
     ],
     traits: [...(card?.traits ?? [])],
+    details: printedCardDetails(card),
     imageUrl: cardImageUrl(instance.cardId),
     backImageUrl: CARD_BACK_URL,
     dataAttributes: { "data-board-uid": instance.uid, "data-hand": true },
@@ -251,6 +282,7 @@ export function trashCardEntity(owner: PlayerId, instance: CardInstance): Simula
     states: ["ready"],
     stats: [...stat("Power", card?.power), ...stat("Health", card?.health)],
     traits: [...(card?.traits ?? [])],
+    details: printedCardDetails(card),
     imageUrl: cardImageUrl(instance.cardId),
     dataAttributes: { "data-board-uid": instance.uid },
   };
@@ -269,6 +301,7 @@ export function summonEntity(state: GameState, owner: PlayerId): SimulatorEntity
     states: summon.rested ? ["rested"] : ["ready"],
     stats: [...stat("Power", card?.power), ...stat("Health", card?.health)],
     traits: [...(card?.traits ?? [])],
+    details: printedCardDetails(card),
     imageUrl: cardImageUrl(summon.cardId),
     dataAttributes: { "data-board-uid": summon.uid, "data-rested": summon.rested },
   };

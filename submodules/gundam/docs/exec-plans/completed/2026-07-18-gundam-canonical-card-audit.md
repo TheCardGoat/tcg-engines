@@ -58,13 +58,6 @@ For every non-vanilla card:
 
 ## Released Waves
 
-The exclusive assignments, freeze ledgers, focused checks, shared repairs, and
-release evidence are recorded in:
-
-- `docs/card-audit/checkpoints/wave-001.md`
-- `docs/card-audit/checkpoints/wave-002.md`
-- `docs/card-audit/checkpoints/wave-003.md`
-
 All three waves are released. The deterministic canonical queue reports 572 / 572
 ability cards verified and no next card.
 

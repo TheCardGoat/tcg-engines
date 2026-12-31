@@ -31,6 +31,7 @@ export const belleReflectiveWriter: CharacterCard = {
   inkable: true,
   externalIds: {
     lorcast: "crd_602ea44401b44af8a92b674bdbbe48ff",
+    tcgPlayer: "722425",
   },
   text: [
     {

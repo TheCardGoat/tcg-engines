@@ -41,14 +41,12 @@ export const explosiveGrowth = definePitchFamily(fabPitchFamilies["explosive-gro
             op: "add",
             amount: 1,
             target: {
-              selector: "self",
+              selector: "this-attack",
             },
             appliesTo: {
-              next: {
-                typeBox: {
-                  subtypes: ["Attack"],
-                },
-              },
+              next: {},
+              events: ["attack"],
+              controller: "any",
               count: {
                 type: "all",
               },

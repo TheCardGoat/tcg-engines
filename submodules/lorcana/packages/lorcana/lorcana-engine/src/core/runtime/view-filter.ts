@@ -8,14 +8,15 @@
  */
 
 import type {
-  MatchState,
-  TCGCtx,
-  ZoneRuntimeState,
+  FilteredCtxRandom,
   FilteredMatchView,
   FilteredTCGCtx,
-  ViewRoleContext,
+  MatchState,
   Role,
+  TCGCtx,
+  ViewRoleContext,
   ZoneRevealWindow,
+  ZoneRuntimeState,
 } from "./types";
 import type { ZoneRegistry } from "./zone-registry";
 
@@ -278,13 +279,10 @@ function filterReveals(
 // Random State Filtering
 // =============================================================================
 
-function filterRandom(random: TCGCtx["random"]): TCGCtx["random"] {
-  // Remove server-private RNG state
-  return {
-    seed: random.seed,
-    draws: random.draws,
-    state: null, // Server-only, never transmitted
-  };
+function filterRandom(random: TCGCtx["random"]): FilteredCtxRandom {
+  // Each draw is seedrandom(`${seed}:${draws}`), so the seed alone predicts
+  // every later shuffle. Only the draw count leaves the server.
+  return { draws: random.draws };
 }
 
 // =============================================================================
@@ -595,8 +593,9 @@ export function verifyNoSecretLeakage(
     }
   }
 
-  // Check 3: RNG state should not appear
-  if ((filteredState.ctx as TCGCtx).random.state !== null) {
+  // Check 3: RNG seed and state should not appear
+  const random = filteredState.ctx.random as Record<string, unknown>;
+  if ("seed" in random || (random.state !== undefined && random.state !== null)) {
     violations.push("RNG state leaked in filtered view");
   }
 

@@ -37,7 +37,7 @@ export const geniePowersUnleashedP1I18n: Record<Languages, I18nProperties> = {
     ],
   },
   fr: {
-    name: "Génie",
+    name: "GÉNIE",
     version: "Déchaîne ses pouvoirs",
     text: [
       {

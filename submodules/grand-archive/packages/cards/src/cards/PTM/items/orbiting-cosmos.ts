@@ -39,21 +39,9 @@ export const orbitingCosmos: GrandArchiveCard<GrandArchiveAbilityDefinition, "ca
                 actor: "controller",
               },
               operation: {
-                kind: "replace-with",
-                effect: {
-                  kind: "keyword-action",
-                  action: "glimpse",
-                  amount: {
-                    kind: "calculate",
-                    operator: "add",
-                    operands: [
-                      {
-                        kind: "event-amount",
-                      },
-                      1,
-                    ],
-                  },
-                },
+                kind: "modify-amount",
+                operation: "add",
+                amount: 1,
               },
               duration: {
                 kind: "while-source-in-functional-zone",

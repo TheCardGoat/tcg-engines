@@ -24,7 +24,8 @@ export const darkwingDuckCoolUnderPressureI18n: Record<Languages, I18nProperties
     version: "Cool unter Druck",
     text: [
       {
-        title: "<Gestaltwandel> 5 {I}",
+        title:
+          "<Gestaltwandel> 5 {I} (Du kannst 5 {I} zahlen, um diesen Charakter auf einen deiner Darkwing-Duck-Charaktere auszuspielen.)",
       },
       {
         title: "Nimm das!",
@@ -42,7 +43,8 @@ export const darkwingDuckCoolUnderPressureI18n: Record<Languages, I18nProperties
     version: "De glace face à la pression",
     text: [
       {
-        title: "<Alter> 5 {I}",
+        title:
+          "<Alter> 5 {I} (Vous pouvez payer 5 {I} pour jouer ce personnage sur l'un de vos personnages Myster Mask.)",
       },
       {
         title: "Prends ça!",
@@ -60,7 +62,8 @@ export const darkwingDuckCoolUnderPressureI18n: Record<Languages, I18nProperties
     version: "Calmo Sotto Pressione",
     text: [
       {
-        title: "<Trasformazione> 5 {I}",
+        title:
+          "<Trasformazione> 5 {I} (Puoi pagare 5 {I} per giocare questa carta sopra a uno dei tuoi personaggi chiamato Darkwing Duck.)",
       },
       {
         title: "Prendi Questo!",

@@ -1,8 +1,11 @@
 import type { AbilityDefinition } from "@tcg/lorcana-types";
-import type { AbilitySignals, ExpectedTriggerClause, RecursiveValue } from "./types";
+import type { AbilitySignals, ExpectedTriggerClause } from "./types";
 import { hasInChallengeRestriction } from "./signals";
 import { isRecursiveObject, visitRecursive, normalizeCardTextContent } from "./utils";
 import { isReplacementLikeText, startsWithTriggerSignal } from "./text-detection";
+
+const SHIFT_ON_THIS = /\bWhen you shift a character on top of this character\b/i;
+const OTHER_ENTERS = /\bWhenever another character of yours enters play\b/i;
 
 export function inferExpectedTriggerEvents(text: string): string[] {
   const normalizedText = normalizeCardTextContent(text);
@@ -47,6 +50,8 @@ export function inferExpectedTriggerEvents(text: string): string[] {
   }
 
   if (
+    SHIFT_ON_THIS.test(normalizedText) ||
+    OTHER_ENTERS.test(normalizedText) ||
     /\b(?:When|Whenever)\s+you play\b/i.test(normalizedText) ||
     new RegExp(`\\b(?:When|Whenever)\\s+${selfReference}\\s+is played\\b`, "i").test(normalizedText)
   ) {
@@ -195,11 +200,11 @@ export function inferExpectedTriggerEvents(text: string): string[] {
     expectedEvents.add("be-chosen");
   }
 
-  if (/\bAt the start of\b/i.test(normalizedText)) {
+  if (/(?:^\s*|\band\s+)At the start of\b/i.test(normalizedText)) {
     expectedEvents.add("start-turn");
   }
 
-  if (/\bAt the end of\b/i.test(normalizedText)) {
+  if (/(?:^\s*|\band\s+)At the end of\b/i.test(normalizedText)) {
     expectedEvents.add("end-turn");
   }
 
@@ -219,11 +224,12 @@ export function inferExpectedTriggerClauses(text: string): ExpectedTriggerClause
     clauses.push({ event, timing });
   };
 
-  if (/\bWhen you play\b/i.test(leadingClause)) {
+  if (SHIFT_ON_THIS.test(leadingClause) || /\bWhen you play\b/i.test(leadingClause)) {
     addClause("play", "when");
   }
 
   if (
+    OTHER_ENTERS.test(leadingClause) ||
     /\bWhenever you play\b/i.test(leadingClause) ||
     new RegExp(`\\bWhenever\\s+${selfReference}\\s+is played\\b`, "i").test(leadingClause)
   ) {
@@ -309,7 +315,11 @@ export function inferExpectedTriggerSubjects(text: string): string[] {
     )?.[0] ?? normalizedText;
   const expectedSubjects = new Set<string>();
 
-  if (/\b(?:When|Whenever)\s+you play another character\b/i.test(triggerClause)) {
+  if (SHIFT_ON_THIS.test(triggerClause)) expectedSubjects.add("SHIFTED_ONTO_SELF");
+  if (
+    OTHER_ENTERS.test(triggerClause) ||
+    /\b(?:When|Whenever)\s+you play another character\b/i.test(triggerClause)
+  ) {
     expectedSubjects.add("YOUR_OTHER_CHARACTERS");
   }
 
@@ -389,10 +399,7 @@ export function inferExpectedTriggerSubjects(text: string): string[] {
   return [...expectedSubjects].sort();
 }
 
-export function triggerSubjectMatchesExpected(
-  subject: RecursiveValue,
-  expectedSubject: string,
-): boolean {
+export function triggerSubjectMatchesExpected(subject: unknown, expectedSubject: string): boolean {
   if (typeof subject === "string") {
     if (subject === expectedSubject || subject.startsWith(`${expectedSubject}_`)) {
       return true;
@@ -431,6 +438,7 @@ export function triggerSubjectMatchesExpected(
   );
 
   if (subject.controller === "you" && hasCharacterCardType) {
+    if (expectedSubject === "SHIFTED_ONTO_SELF") return subject.shiftedOntoSelf === true;
     if (expectedSubject === "YOUR_OTHER_CHARACTERS") {
       return subject.excludeSelf === true;
     }
@@ -465,10 +473,6 @@ export function triggerSubjectMatchesExpected(
   }
 
   if (expectedSubject === "CHARACTERS_HERE") {
-    if (subject === "CHARACTERS_HERE" || subject === "CHARACTER_HERE") {
-      return true;
-    }
-
     return hasCharacterCardType && isAtThisLocation;
   }
 
@@ -488,9 +492,9 @@ export function hasExpectedTriggerSubjectParity(
     return true;
   }
 
-  const observedSubjects: RecursiveValue[] = [];
+  const observedSubjects: unknown[] = [];
   for (const ability of abilities ?? []) {
-    visitRecursive(ability as unknown as RecursiveValue, (node) => {
+    visitRecursive(ability, (node) => {
       if (
         node.trigger &&
         isRecursiveObject(node.trigger) &&
@@ -555,22 +559,16 @@ export function hasExpectedTriggerClauseParity(
       continue;
     }
 
-    if (typeof ability.trigger.event === "string") {
-      observedClauses.add(`${ability.trigger.event}:${ability.trigger.timing}`);
-
-      if (ability.trigger.event === "banish" && hasInChallengeRestriction(ability.trigger)) {
-        observedClauses.add(`banish-in-challenge:${ability.trigger.timing}`);
-      }
-    }
-
-    if (Array.isArray(ability.trigger.events)) {
-      for (const event of ability.trigger.events) {
-        if (typeof event === "string") {
-          observedClauses.add(`${event}:${ability.trigger.timing}`);
-
-          if (event === "banish" && hasInChallengeRestriction(ability.trigger)) {
-            observedClauses.add(`banish-in-challenge:${ability.trigger.timing}`);
-          }
+    const { event, events, timing } = ability.trigger;
+    // CR 6.2.6. Combined conditions have independent play and quest events.
+    // The engine's shared label covers when/whenever, never an "at" clause.
+    const timings = timing === "when-or-whenever" ? ["when", "whenever"] : [timing];
+    for (const id of [event, ...(events ?? [])]) {
+      if (typeof id !== "string") continue;
+      for (const label of timings) {
+        observedClauses.add(id + ":" + label);
+        if (id === "banish" && hasInChallengeRestriction(ability.trigger)) {
+          observedClauses.add("banish-in-challenge:" + label);
         }
       }
     }
@@ -598,7 +596,7 @@ export function hasTemporalTriggerGate(
   for (const ability of abilities ?? []) {
     let hasMatchingGate = false;
 
-    visitRecursive(ability as unknown as RecursiveValue, (node) => {
+    visitRecursive(ability, (node) => {
       if (node.type === "during-turn") {
         const whose = node.whose;
         if (requiresYourTurnGate && whose === "your") {

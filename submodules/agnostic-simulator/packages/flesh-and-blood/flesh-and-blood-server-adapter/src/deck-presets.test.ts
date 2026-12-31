@@ -7,7 +7,42 @@ describe("FAB practice deck presets", () => {
   it("publishes only official preconstructed lists legal under the current format rules", () => {
     const presets = listFleshAndBloodDeckPresets();
 
-    expect(presets.length).toBeGreaterThan(0);
+    // Review additions and removals against the official list and current bans.
+    // Avoid a minimum count that can hide one lost list behind a newly legal one.
+    const byFormat = (format: string) =>
+      presets
+        .filter((preset) => preset.format === format)
+        .map((preset) => preset.name)
+        .sort();
+    expect(byFormat("Classic Constructed")).toEqual([
+      "Armory Deck Origins: Hala",
+      "Armory Deck Origins: Jarl Vetreiđi",
+      "Armory Deck: Boltyn",
+      "Armory Deck: Gravy Bones",
+      "Armory Deck: Ira",
+      "Armory Deck: Maxx",
+      "Armory Deck: Olympia",
+      "Armory Deck: Pleiades",
+      "Armory Deck: Rhinar",
+      "Armory Deck: Zyggy",
+      "Dorinthea Hero Deck",
+      "Katsu Hero Deck",
+    ]);
+    expect(byFormat("Living Legend")).toEqual(["Armory Deck Legends: Prism"]);
+    expect(byFormat("Silver Age")).toEqual(
+      [
+        "Arakni",
+        "Azalea",
+        "Boltyn",
+        "Bravo",
+        "Dash",
+        "Enigma",
+        "Fai",
+        "Gravy Bones",
+        "Lyath",
+        "Prism",
+      ].map((hero) => `${hero} Silver Age Deck`),
+    );
     expect(presets.some((preset) => preset.format === "Blitz")).toBe(false);
     expect(presets.some((preset) => preset.name === "Arakni, Web of Deceit Blitz Deck")).toBe(
       false,

@@ -1,7 +1,8 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import type { GameSlug } from "@tcg/simulator-contract";
 import {
   gameApiBaseUrl,
+  gatewayOrigin,
   gatewaySocketUrl,
   gatewayTicketUrl,
   normalizeApiBase,
@@ -53,6 +54,17 @@ describe("game runtime API URLs", () => {
     ).toThrow(
       "GAME_RUNTIME_API_INTERNAL_URLS is missing an internal runtime API origin for 'lorcana'",
     );
+  });
+
+  test("uses the private consolidated API for hosted Lorcana", () => {
+    expect(
+      gameApiBaseUrl(
+        "lorcana",
+        runtimeApiEnvForServer({
+          GAME_RUNTIME_API_INTERNAL_URLS: JSON.stringify({ platform: "http://general-api:3000" }),
+        }),
+      ),
+    ).toBe("http://general-api:3000");
   });
 
   test("retains the configured localhost runtime map during local development", () => {
@@ -142,3 +154,31 @@ describe("game runtime API URLs", () => {
     expect(gatewaySocketUrl("cyberpunk", env)).toBe("wss://gateway.example/cyberpunk");
   });
 });
+
+test.each(["tcg.online", "staging.cardgoat.org"])(
+  "promoted builds use the page origin on %s",
+  (host) => {
+    const origin = "https://" + host;
+    vi.stubGlobal("window", { location: { origin } });
+    vi.stubEnv("VITE_API_URL", "https://wrong.invalid");
+    vi.stubEnv("VITE_GAME_SERVER_WS_URL", "wss://wrong.invalid");
+    try {
+      expect(gameApiBaseUrl("platform")).toBe(origin);
+      expect(playUrl("lorcana", "matches")).toBe(origin + "/v1/games/lorcana/play/matches");
+      expect(gatewayTicketUrl("lorcana")).toBe(origin + "/v1/gateway/ticket");
+      expect(gatewayOrigin()).toBe("wss://" + host);
+      expect(gatewaySocketUrl("lorcana")).toBe("wss://" + host + "/lorcana");
+      expect(
+        gameApiBaseUrl(
+          "platform",
+          runtimeApiEnvForServer({
+            GAME_RUNTIME_API_INTERNAL_URLS: '{"platform":"http://127.0.0.1:8080"}',
+          }),
+        ),
+      ).toBe("http://127.0.0.1:8080");
+    } finally {
+      vi.unstubAllEnvs();
+      vi.unstubAllGlobals();
+    }
+  },
+);

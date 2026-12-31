@@ -6,7 +6,7 @@ export const jafarPowerhungryVizierI18n: Record<Languages, I18nProperties> = {
     version: "Power-Hungry Vizier",
     text: [
       {
-        title: "YOU WILL BE PAID WHEN THE TIME COMES",
+        title: "YOU'LL GET WHAT'S COMING TO YOU",
         description:
           "During your turn, whenever a card is put into your inkwell, deal 1 damage to chosen character.",
       },
@@ -50,7 +50,7 @@ export const jafarPowerhungryVizierI18n: Record<Languages, I18nProperties> = {
     version: "Visir hambriento de poder",
     text: [
       {
-        title: "SE LE PAGARÁ CUANDO LLEGUE EL MOMENTO",
+        title: "RECIBIRÁS TU MERECIDO",
         description:
           "Durante tu turno, cada vez que se pone una carta en tu tintero, inflige 1 daño al personaje elegido.",
       },

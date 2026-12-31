@@ -13,7 +13,7 @@ export type GrandArchiveWaitState =
       readonly decisionKind: NonNullable<GrandArchiveMatchState["decision"]>["kind"];
     }
   | {
-      /** Rules step 5 pre-game special actions, which do not grant Opportunity. */
+      /** Pre-shuffle and pre-champion reveal actions, which do not grant Opportunity. */
       readonly kind: "pregame-action";
       readonly playerId: GrandArchivePlayerId;
     }
@@ -47,7 +47,7 @@ export function readGrandArchiveWaitState(state: GrandArchiveMatchState): GrandA
       decisionKind: state.decision.kind,
     };
   }
-  if (state.status === "pregame" && state.pregame?.stage === "player-actions") {
+  if (state.status === "pregame" && state.pregame && state.pregame.stage !== "starting-champions") {
     const playerId = state.turnOrder[state.pregame.currentPlayerIndex];
     if (!playerId) throw new Error("Grand Archive pre-game action player is not seated");
     return { kind: "pregame-action", playerId };

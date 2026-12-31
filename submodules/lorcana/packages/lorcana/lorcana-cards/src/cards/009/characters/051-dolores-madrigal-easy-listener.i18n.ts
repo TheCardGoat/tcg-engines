@@ -19,7 +19,7 @@ export const doloresMadrigalEasyListenerI18n: Record<Languages, I18nProperties> 
       {
         title: "Magische Informantin",
         description:
-          "Wenn du diesen Charakter ausspielst und mindestens eine gegnerische Person einen erschöpfen Charakter im Spiel hat, darfst du 1 Karte ziehen.",
+          "Wenn du diesen Charakter ausspielst und mindestens eine gegnerische Person einen erschöpften Charakter im Spiel hat, darfst du 1 Karte ziehen.",
       },
     ],
   },

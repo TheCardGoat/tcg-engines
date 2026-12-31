@@ -100,21 +100,22 @@ export const heartsongReclamation: GrandArchiveCard<GrandArchiveAbilityDefinitio
           id: "d253WtyIXr-a2",
           kind: "card-resolution",
           text: "[Silvie Bonus] Put five buff counters on each Animal and/or Beast ally you control.",
-          targets: [
+          restrictions: [
             {
-              id: "target-1",
-              kind: "target",
-              declared: "announcement",
-              chooser: "controller",
-              count: {
-                kind: "exactly",
-                amount: 1,
+              kind: "static",
+              name: "champion-bonus",
+              condition: {
+                kind: "champion-lineage-is",
+                name: "Silvie",
               },
-              unique: true,
-              candidates: {
-                kind: "object",
+            },
+          ],
+          effect: {
+            kind: "add-counter",
+            subject: {
+              kind: "each",
+              collection: {
                 zones: ["field"],
-                relationship: "controlled-by",
                 player: "controller",
                 filter: {
                   kind: "all",
@@ -139,23 +140,6 @@ export const heartsongReclamation: GrandArchiveCard<GrandArchiveAbilityDefinitio
                   ],
                 },
               },
-            },
-          ],
-          restrictions: [
-            {
-              kind: "static",
-              name: "champion-bonus",
-              condition: {
-                kind: "champion-lineage-is",
-                name: "Silvie",
-              },
-            },
-          ],
-          effect: {
-            kind: "add-counter",
-            subject: {
-              kind: "bound",
-              binding: "target-1",
             },
             counter: "buff",
             amount: 5,

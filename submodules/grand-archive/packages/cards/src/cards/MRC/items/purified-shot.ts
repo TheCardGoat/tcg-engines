@@ -148,9 +148,9 @@ export const purifiedShot: GrandArchiveCard<GrandArchiveAbilityDefinition, "card
               },
               candidates: {
                 kind: "card",
-                zones: ["hand"],
+                zones: ["graveyard"],
                 relationship: "zone-of",
-                player: "controller",
+                player: "event-recipient-controller",
               },
             },
           },

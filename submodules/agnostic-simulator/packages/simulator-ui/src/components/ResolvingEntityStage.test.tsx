@@ -16,9 +16,31 @@ const privateEntity: SimulatorEntity = {
   imageUrl: "https://private.example/secret.png",
   stats: [{ label: "Cost", value: "9" }],
   traits: ["Classified"],
+  dataAttributes: { "data-definition-id": "secret-command", title: "Classified tooltip" },
 };
 
 describe("ResolvingEntityStage", () => {
+  it("keeps a landscape pending card at its source proportions", () => {
+    const markup = renderToStaticMarkup(
+      <ResolvingEntityStage
+        entity={{
+          ...privateEntity,
+          id: "field",
+          title: "Battlefield",
+          face: "public",
+          dataAttributes: { "data-zone-id": "field", zoneId: "field", canonicalId: "catalog" },
+          imageAspectRatio: 1038 / 744,
+        }}
+        active
+        elevated
+        anchorId="resolution:field"
+        label="Resolves next"
+      />,
+    );
+    expect(markup).toContain(`aspect-ratio:${1038 / 744}`);
+    expect(markup).toContain('data-zone-id="field"');
+    expect(markup).not.toMatch(/ (canonicalId|zoneId)=/i);
+  });
   it("never exposes hidden identity to its renderer or DOM", () => {
     const renderEntity = vi.fn((entity: SimulatorEntity) => <span>{entity.title}</span>);
     const Animation = createSimulatorAnimationScope<{ entity: SimulatorEntity }>();

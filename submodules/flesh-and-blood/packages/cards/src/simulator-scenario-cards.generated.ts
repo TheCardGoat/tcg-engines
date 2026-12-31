@@ -3238,7 +3238,8 @@ export const leaveNoWitnessesRed = {
               kind: "any",
             },
             observes: {
-              kind: "none",
+              kind: "source",
+              selector: "object",
             },
           },
         },
@@ -3379,7 +3380,8 @@ export const plunderThePoorRed = {
               kind: "any",
             },
             observes: {
-              kind: "none",
+              kind: "source",
+              selector: "object",
             },
           },
         },
@@ -3463,7 +3465,7 @@ export const alphaInstinctBlue = {
       types: ["Action"],
       subtypes: ["Attack"],
     },
-    traits: ["Rhinar Specialization"],
+    traits: [],
     textBoxIds: ["kBJJjzp8KMrRWcwMwKWcW"],
     numeric: {
       pitch: 3,
@@ -9303,15 +9305,8 @@ export const hunterOrHuntedBlue = {
             steps: [
               {
                 type: "name-card",
+                rememberOn: "source",
                 suggestions: ["visible-cards"],
-              },
-              {
-                type: "contract-task",
-                task: "banish opponents' cards with the chosen name",
-                completeOn: "banish",
-                filter: {
-                  hasStatus: "named-card",
-                },
               },
               {
                 type: "reveal",
@@ -9362,9 +9357,6 @@ export const hunterOrHuntedBlue = {
                   ],
                 },
               },
-              {
-                type: "shuffle",
-              },
             ],
           },
         },
@@ -9401,7 +9393,8 @@ export const hunterOrHuntedBlue = {
               kind: "any",
             },
             observes: {
-              kind: "none",
+              kind: "source",
+              selector: "object",
             },
           },
           state: {

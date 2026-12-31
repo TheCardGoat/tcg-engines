@@ -58,6 +58,14 @@ export const swuHanSoloReluctantHero = {
       rarity: "rare",
       imageUrl: "https://cdn.starwarsunlimited.com//0132460en_Han_Solo_HYP_Foil_e711fc13d2.png",
     },
+    {
+      id: "3523257452",
+      artId: "swu-db:3523257452",
+      setCode: "SOR",
+      collectorNumber: "460",
+      rarity: "rare",
+      imageUrl: "https://cdn.swu-db.com/images/cards/SOR/460.png",
+    },
   ],
   abilities: [
     {

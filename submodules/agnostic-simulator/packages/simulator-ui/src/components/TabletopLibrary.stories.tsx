@@ -1,8 +1,11 @@
+import { CardCounterRow } from "./CardCounterRow";
+import { FaceDownCards } from "./FaceDownCards";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 
 import { CardRow } from "./CardRow";
 import { TabletopCounterBadge } from "./TabletopCounterBadge";
+import { TabletopCoin } from "./TabletopCoin";
 import { TabletopDie, TabletopDieButton } from "./TabletopDie";
 import { StoryCase, StoryFrame, StoryGrid } from "../storybook/StoryFrame";
 import { entities } from "../storybook/fixtures";
@@ -44,6 +47,12 @@ export const Dice: Story = {
   render: () => (
     <StoryFrame title="Dice · presentation and input">
       <StoryGrid>
+        <StoryCase title="Opening coin and game-supplied mark">
+          <div className="flex items-center gap-3">
+            <TabletopCoin label="Opening coin" />
+            <TabletopCoin label="Sun side up">☀</TabletopCoin>
+          </div>
+        </StoryCase>
         <StoryCase title="Numeric, symbolic, and unresolved">
           <div className="flex flex-wrap gap-3">
             <TabletopDie label="d20" value={17} />
@@ -93,5 +102,49 @@ export const SharedComposition: Story = {
       <TabletopExample game="cyberpunk" />
       <TabletopExample game="gundam" />
     </div>
+  ),
+};
+
+export const PublicCounts: Story = {
+  render: () => (
+    <StoryFrame title="Public counts">
+      <StoryGrid>
+        {[0, 1, 12].map((count) => (
+          <StoryCase key={count} title={`Hand · ${count}`}>
+            <FaceDownCards
+              className="flex items-center"
+              count={count}
+              limit={5}
+              label={`Hand, ${count} cards`}
+              renderBack={() => (
+                <span className="block h-20 w-14 -mr-6 rounded border bg-slate-800" />
+              )}
+            >
+              <span className="ml-8">{count}</span>
+            </FaceDownCards>
+          </StoryCase>
+        ))}
+        <StoryCase title="Counters with a pinned value and overflow">
+          <CardCounterRow
+            className="flex items-center gap-2"
+            limit={2}
+            counters={["Energy", "Health", "Shield", "Damage"].map((id, i) => ({
+              id,
+              ariaLabel: id,
+              slot: "top-end",
+              content: { kind: "text", text: String(i) },
+            }))}
+            pinnedId="Damage"
+          >
+            {(item) => (
+              <TabletopCounterBadge
+                label={item.ariaLabel}
+                value={item.content.kind === "text" ? item.content.text : ""}
+              />
+            )}
+          </CardCounterRow>
+        </StoryCase>
+      </StoryGrid>
+    </StoryFrame>
   ),
 };

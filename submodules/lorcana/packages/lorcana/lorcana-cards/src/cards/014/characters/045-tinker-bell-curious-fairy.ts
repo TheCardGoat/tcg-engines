@@ -32,6 +32,7 @@ export const tinkerBellCuriousFairy: CharacterCard = {
   vanilla: true,
   externalIds: {
     lorcast: "crd_b6223f3b5919418fa0552be0f42207ea",
+    tcgPlayer: "722395",
   },
   classifications: ["Storyborn", "Ally", "Fairy"],
   i18n: tinkerBellCuriousFairyI18n,

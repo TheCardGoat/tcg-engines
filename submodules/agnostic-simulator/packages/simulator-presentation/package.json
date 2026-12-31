@@ -11,6 +11,7 @@
     "./canvas": "./src/SimulatorEffectCanvas.tsx",
     "./dom": "./src/dom.tsx",
     "./three": "./src/three.tsx",
+    "./counters": "./src/counters.tsx",
     "./styles.css": "./src/card.css",
     "./audio/*": "./src/audio/*.ts",
     "./opening": "./src/opening/index.ts",
@@ -24,10 +25,22 @@
     "./inspection": "./src/inspection.tsx",
     "./inspection-pose": "./src/inspection-pose.ts",
     "./target-modal": "./src/TargetModal.tsx",
-    "./choice-drag": "./src/choice-drag.tsx"
+    "./choice-drag": "./src/choice-drag.tsx",
+    "./card-reference": "./src/CardReference.tsx",
+    "./animation-scope": "./src/animation-scope.ts",
+    "./settings": "./src/presentation-settings.tsx",
+    "./effects": "./src/effects.ts",
+    "./activity": "./src/motion-activity.ts",
+    "./tabletop": "./src/TabletopCanvas.tsx",
+    "./focus": "./src/ResolutionFocusCard.tsx",
+    "./layers.css": "./src/layers.css",
+    "./action-recipes": "./src/action-recipes.ts",
+    "./board-layout": "./src/board-layout.ts",
+    "./board-artwork": "./src/BoardArtwork.tsx",
+    "./artwork-crop": "./src/artwork-crop.ts"
   },
   "scripts": {
-    "check-types": "tsc6 --noEmit",
+    "check-types": "bun check --no-script",
     "test": "vp test run --configLoader runner"
   },
   "dependencies": {
@@ -38,10 +51,12 @@
   },
   "devDependencies": {
     "@react-three/fiber": "catalog:",
+    "@testing-library/react": "catalog:",
     "@types/howler": "^2.2.12",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
     "@types/three": "catalog:",
+    "jsdom": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
     "three": "catalog:",

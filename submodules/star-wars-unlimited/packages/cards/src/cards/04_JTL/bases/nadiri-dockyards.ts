@@ -8,6 +8,7 @@ export const swuNadiriDockyards = {
   id: "0547032058",
   rarity: "common",
   aspects: ["aggression"],
+  traits: ["nadiri"],
   types: ["base"],
   setId: {
     set: "JTL",

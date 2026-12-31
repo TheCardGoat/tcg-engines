@@ -36,6 +36,22 @@ export const swuIntimidation = {
       rarity: "common",
       imageUrl: "https://cdn.starwarsunlimited.com//08010185_EN_Intimidation_f7d2e99f04.png",
     },
+    {
+      id: "0215988090",
+      artId: "swu-db:0215988090",
+      setCode: "ASH",
+      collectorNumber: "687",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/687.png",
+    },
+    {
+      id: "0522468529",
+      artId: "swu-db:0522468529",
+      setCode: "ASH",
+      collectorNumber: "449",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/449.png",
+    },
   ],
   abilities: [
     ability.action({

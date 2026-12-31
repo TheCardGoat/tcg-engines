@@ -35,14 +35,8 @@ export const redHot = definePitchFamily(fabPitchFamilies["red-hot"], {
                     player: "ability-controller",
                   },
                   observes: {
-                    kind: "event-object",
+                    kind: "source",
                     selector: "attack",
-                    relationship: {
-                      kind: "any",
-                    },
-                    filter: {
-                      name: "This",
-                    },
                   },
                 },
               },

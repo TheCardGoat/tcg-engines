@@ -23,12 +23,11 @@ export const philoctetesNononsenseInstructorI18n: Record<Languages, I18nProperti
       {
         title: "Du musst dich konzentieren",
         description:
-          "Deine Heldinnen und Helden erhalten <Herausfordern> +1. (Während sie herausfordern, erhalten sie +1 {S}.)",
+          "Deine Helden erhalten <Herausfordern> +1. (Während sie herausfordern, erhalten sie +1 {S}.)",
       },
       {
         title: "Frecher Verkünder",
-        description:
-          "Jedes Mal, wenn du einen Held oder eine Heldin ausspielst, sammelst du 1 Legende.",
+        description: "Jedes Mal, wenn du einen Helden ausspielst, sammelst du 1 Legende.",
       },
     ],
   },
@@ -48,7 +47,7 @@ export const philoctetesNononsenseInstructorI18n: Record<Languages, I18nProperti
     ],
   },
   it: {
-    name: "Filottete",
+    name: "Filottète",
     version: "Istruttore Pragmatico",
     text: [
       {

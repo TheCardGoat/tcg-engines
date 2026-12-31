@@ -10,6 +10,7 @@ export const swuDroidManufactory = {
   id: "8589863038",
   rarity: "rare",
   aspects: ["command"],
+  traits: ["geonosis"],
   types: ["base"],
   setId: {
     set: "TWI",

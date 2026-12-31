@@ -43,7 +43,7 @@ export const stokeVengeance = definePitchFamily(fabPitchFamilies["stoke-vengeanc
                     amount: 2,
                     duration: "this-combat-chain",
                     target: { selector: "this-attack" },
-                    appliesTo: { next: { typeBox: { subtypes: ["Attack"] } }, events: ["attack"] },
+                    appliesTo: { next: {}, events: ["attack"] },
                   },
                 },
               },

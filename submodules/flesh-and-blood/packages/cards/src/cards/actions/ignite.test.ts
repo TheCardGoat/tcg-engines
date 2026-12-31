@@ -7,7 +7,8 @@ import {
 } from "@tcg/flesh-and-blood-engine/testing";
 import { dash } from "../heroes/dash.ts";
 import { fai } from "../heroes/fai.ts";
-import { snatchRed } from "./snatch.ts";
+import { brutalAssaultBlue } from "./brutal-assault.ts";
+import { searingEmberblade } from "../weapons/searing-emberblade.ts";
 import { cinderskinDevotionYellow } from "./cinderskin-devotion.ts";
 import { igniteRed } from "./ignite.ts";
 
@@ -44,25 +45,77 @@ describe("Ignite (HNT058) AAA", () => {
     expectFabPlayer(Fai).toHaveResourceCount(0);
   });
 
-  it("boundary: a Generic attack is not discounted", () => {
+  it("charges the full two for a Generic attack, leaving the discount for a Draconic card", () => {
     const game = FabTestEngine.start(
       {
         hero: fai,
-        hand: [igniteRed, snatchRed],
-        resourcePoints: 0,
-        actionPoints: 1,
+        hand: [igniteRed, brutalAssaultBlue, cinderskinDevotionYellow],
+        resourcePoints: 2,
+        actionPoints: 2,
         deck: 6,
       },
       { hero: dash, hand: [], deck: 6 },
       FAB_MANUAL_HARNESS,
     );
     const Fai = game.as(fai);
-
     Fai.playAttack(igniteRed);
     game.advanceCombatTo("resolution");
-    // Pin: next-card cost latch is not Draconic-filtered — Snatch plays for 0.
-    Fai.playAttack(snatchRed);
-    expectCombat(game).toHaveAttackPower(4);
+    Fai.playAttack(brutalAssaultBlue);
+    expectFabPlayer(Fai).toHaveResourceCount(0);
+    game.advanceCombatTo("resolution");
+    Fai.playAttack(cinderskinDevotionYellow);
+    expectCombat(game).toHaveAttackPower(3);
+  });
+
+  it.each([true, false])(
+    "shares the one discount between plays and activations, weapon first = %s",
+    (weaponFirst) => {
+      const game = FabTestEngine.start(
+        {
+          hero: fai,
+          hand: [igniteRed, cinderskinDevotionYellow],
+          weapon1: [searingEmberblade],
+          actionPoints: 2,
+          resourcePoints: 3,
+          deck: 6,
+        },
+        { hero: dash, hand: [], deck: 6 },
+        FAB_MANUAL_HARNESS,
+      );
+      const Fai = game.as(fai);
+      Fai.playAttack(igniteRed);
+      game.advanceCombatTo("resolution");
+      if (weaponFirst) Fai.activateAttack(searingEmberblade);
+      else Fai.playAttack(cinderskinDevotionYellow);
+      game.advanceCombatTo("defend");
+      expectFabPlayer(Fai).toHaveResourceCount(weaponFirst ? 2 : 3);
+      game.advanceCombatTo("resolution");
+      if (weaponFirst) Fai.playAttack(cinderskinDevotionYellow);
+      else Fai.activateAttack(searingEmberblade);
+      game.advanceCombatTo("defend");
+      expectFabPlayer(Fai).toHaveResourceCount(1);
+    },
+  );
+
+  it("does not grant a discount on the next combat chain", () => {
+    const game = FabTestEngine.start(
+      {
+        hero: fai,
+        hand: [igniteRed],
+        weapon1: [searingEmberblade],
+        actionPoints: 1,
+        resourcePoints: 2,
+        deck: 6,
+      },
+      { hero: dash, hand: [], deck: 6 },
+      FAB_MANUAL_HARNESS,
+    );
+    const Fai = game.as(fai);
+    Fai.playAttack(igniteRed);
+    game.closeCombat();
+    Fai.activateAttack(searingEmberblade);
+    game.advanceCombatTo("defend");
+    expectFabPlayer(Fai).toHaveResourceCount(0);
   });
 
   it("timing: go again refunds AP on this link", () => {

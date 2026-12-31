@@ -34,7 +34,7 @@ export const consumingLash = definePitchFamily(fabPitchFamilies["consuming-lash"
           { class: "effect", type: "banish-self" },
         ],
       },
-      effect: grantKeyword(goAgain, { appliesTo: { next: { typeBox: { subtypes: ["Attack"] } } } }),
+      effect: grantKeyword(goAgain, { appliesTo: { next: {}, events: ["attack"] } }),
     },
   }),
 });

@@ -34,7 +34,6 @@ const stealTheirGold = {
     count: 1,
   },
   controller: "controller" as const,
-  duration: "this-turn" as const,
 };
 
 export const mutinyOnTheNimbusSovereign = definePitchFamily(
@@ -62,11 +61,8 @@ export const mutinyOnTheNimbusSovereign = definePitchFamily(
             },
             duration: "this-turn",
             appliesTo: {
-              next: {
-                typeBox: {
-                  subtypes: ["Attack"],
-                },
-              },
+              next: {},
+              events: ["attack"],
             },
           },
         },

@@ -2,7 +2,7 @@ import type { FabEffect } from "@tcg/flesh-and-blood-types";
 import { nextRandom } from "../../../random.ts";
 import { snapshotObject } from "../../snapshots.ts";
 import type { FabEffectProposalResult, ProposalContext } from "../shared.ts";
-import { baseEvent, objectTargets, unsupported } from "../shared.ts";
+import { baseEvent, objectTargets, prependRandomIndex, unsupported } from "../shared.ts";
 
 /**
  * CR "Choose a card" / "choose N cards" — bind chosen object(s) for later steps.
@@ -67,7 +67,8 @@ export function proposeChooseCard(
 
   // CR 1.8.6: "choose a card" from a looked/revealed cohort is a player
   // parameter when more than `count` objects are legal. A recorded selection
-  // intersects the bound set; pool.length <= count is determined (1.8.6c).
+  // intersects the bound set. Object scans already evaluate a variable count
+  // and return all available objects when fewer exist (CR 1.8.6c).
   const selected = effectTargets[effectPath.join(".")];
   const count =
     "count" in effect.target && typeof effect.target.count === "number" ? effect.target.count : 1;
@@ -79,9 +80,11 @@ export function proposeChooseCard(
     if (objects.length === 0) {
       return emptyBinding(effect.outputBinding ?? "chosen-card");
     }
-  } else if (objects.length < count && effect.random !== true) {
-    return emptyBinding(effect.outputBinding ?? "chosen-card");
-  } else if (objects.length > count && effect.random !== true) {
+  } else if (
+    effect.target.selector === "binding" &&
+    objects.length > count &&
+    effect.random !== true
+  ) {
     return unsupported(effect, "choose-card requires a player choice among the bound cards");
   }
 
@@ -89,13 +92,11 @@ export function proposeChooseCard(
 
   // Random pick one from a multi-card pool (Spoiled Skull: random among "them").
   if (effect.random === true && objects.length > 1) {
-    let rngState = state.rngState;
-    const roll = nextRandom(rngState);
-    rngState = roll.state;
-    const picked = objects[Math.floor(roll.value * objects.length)]!;
+    const index = Math.floor(nextRandom(state.rngState).value * objects.length);
+    const picked = objects[index]!;
     const named = picked.current.names[0] ?? picked.base.names[0] ?? null;
     const priorNamed = layer.bindings["named-card"];
-    return {
+    return prependRandomIndex(ctx, objects.length, index, {
       supported: true,
       events: [
         {
@@ -112,7 +113,7 @@ export function proposeChooseCard(
           data: { object: picked, status: "chosen-card" },
         },
       ],
-    };
+    });
   }
 
   if (objects.length === 1) {

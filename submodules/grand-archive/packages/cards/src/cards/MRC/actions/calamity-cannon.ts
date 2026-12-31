@@ -63,73 +63,36 @@ export const calamityCannon: GrandArchiveCard<GrandArchiveAbilityDefinition, "ca
           kind: "card-resolution",
           text: "Your champion’s first attack using a Gun weapon during your next turn gets +10 POWER.",
           effect: {
-            kind: "create-delayed-trigger",
-            trigger: {
-              kind: "event",
-              event: {
-                name: "turn-begins",
-                actor: "controller",
+            kind: "continuous",
+            subjects: {
+              kind: "attacks-by",
+              attacker: {
+                kind: "champion",
+                player: "controller",
               },
             },
-            limit: 1,
-            effect: {
-              kind: "create-delayed-trigger",
-              trigger: {
-                kind: "event",
-                event: {
-                  name: "attack-declared",
-                  actor: "controller",
-                  subject: {
-                    kind: "event-object",
-                    controller: "controller",
-                    filter: {
-                      kind: "type",
-                      oneOf: ["CHAMPION"],
-                    },
-                  },
-                  using: {
-                    kind: "event-object",
-                    filter: {
-                      kind: "all",
-                      filters: [
-                        {
-                          kind: "type",
-                          oneOf: ["WEAPON"],
-                        },
-                        {
-                          kind: "subtype",
-                          oneOf: ["GUN"],
-                        },
-                      ],
-                    },
-                  },
-                },
+            affectedSet: "dynamic",
+            duration: {
+              kind: "first-attack-next-turn",
+              whose: "controller",
+              attacker: {
+                kind: "champion",
+                player: "controller",
               },
-              limit: 1,
-              expires: {
-                kind: "this-turn",
+              wielding: {
+                subtype: "GUN",
               },
-              effect: {
-                kind: "continuous",
-                subjects: {
-                  kind: "current-attack",
-                },
-                affectedSet: "locked",
-                duration: {
-                  kind: "this-attack",
-                },
-                layer: {
-                  layer: "E",
-                  modifies: "stat",
-                  sublayer: "modifier",
-                },
-                change: {
-                  kind: "numeric",
-                  property: "power",
-                  operation: "add",
-                  amount: 10,
-                },
-              },
+            },
+            layer: {
+              layer: "E",
+              modifies: "stat",
+              sublayer: "modifier",
+            },
+            change: {
+              kind: "numeric",
+              property: "power",
+              operation: "add",
+              amount: 10,
             },
           },
         },

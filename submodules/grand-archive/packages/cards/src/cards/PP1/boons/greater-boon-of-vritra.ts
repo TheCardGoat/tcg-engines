@@ -114,12 +114,21 @@ export const greaterBoonOfVritra: GrandArchiveCard<GrandArchiveAbilityDefinition
                     kind: "all",
                     filters: [
                       {
-                        kind: "element",
-                        oneOf: ["FIRE"],
+                        kind: "facing",
+                        value: "face-up",
                       },
                       {
-                        kind: "type",
-                        oneOf: ["GREATER BOON", "LESSER BOON"],
+                        kind: "all",
+                        filters: [
+                          {
+                            kind: "element",
+                            oneOf: ["FIRE"],
+                          },
+                          {
+                            kind: "type",
+                            oneOf: ["GREATER BOON", "LESSER BOON"],
+                          },
+                        ],
                       },
                     ],
                   },

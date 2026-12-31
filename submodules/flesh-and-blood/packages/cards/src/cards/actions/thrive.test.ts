@@ -18,8 +18,8 @@ import { thriveYellow } from "./thrive.ts";
  * plus 1.
  */
 
-describe("Flourish (TER019) AAA", () => {
-  it("happy: Nimblism's +1{p} gain becomes +4 on the next attack", () => {
+describe("Thrive", () => {
+  it("happy: Nimblism's +1{p} gain becomes +2 on the next attack", () => {
     const game = FabTestEngine.start(
       {
         hero: oldhim,

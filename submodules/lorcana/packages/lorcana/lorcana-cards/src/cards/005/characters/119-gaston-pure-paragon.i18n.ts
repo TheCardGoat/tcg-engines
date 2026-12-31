@@ -6,8 +6,9 @@ export const gastonPureParagonI18n: Record<Languages, I18nProperties> = {
     version: "Pure Paragon",
     text: [
       {
-        title:
-          "A MAN AMONG MEN! For each damaged character you have in play, you pay 2 {I} less to play this character.",
+        title: "A MAN AMONG MEN!",
+        description:
+          "For each damaged character you have in play, you pay 2 {I} less to play this character.",
       },
       {
         title: "Rush",

@@ -4,7 +4,7 @@ import { sproutStrength } from "./sprout-strength.ts";
 export const sproutStrengthI18n = defineFamilyI18n(sproutStrength, {
   en: {
     name: "Sprout Strength",
-    text: "Your next attack this turn gets +1{p}.\nYour next attack this turn gets +1{p}.\nYour next attack this turn gets +1{p}.\nGo again",
+    text: (instances) => "Your next attack this turn gets +1{p}.\n".repeat(instances) + "Go again",
     typeText: "Earth Action",
   },
 });

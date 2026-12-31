@@ -1,7 +1,8 @@
 import type { CharacterCard } from "@tcg/lorcana-types";
+import { woolterJesseBellwethersHenchmenI18n } from "./178-woolter-jesse-bellwethers-henchmen.i18n";
+
 import { bodyguard } from "../../../helpers/abilities/bodyguard";
 import { challenger } from "../../../helpers/abilities/challenger";
-import { woolterJesseBellwethersHenchmenI18n } from "./178-woolter-jesse-bellwethers-henchmen.i18n";
 
 export const woolterJesseBellwethersHenchmen: CharacterCard = {
   id: "iOz",
@@ -33,6 +34,7 @@ export const woolterJesseBellwethersHenchmen: CharacterCard = {
   inkable: false,
   externalIds: {
     lorcast: "crd_f6b191e458c8495f909626b47e1f2995",
+    tcgPlayer: "722528",
   },
   text: [
     {

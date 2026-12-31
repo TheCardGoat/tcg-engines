@@ -16,11 +16,8 @@ export const iraCrimsonHaze = defineCard(fabCardIdentitiesByCanonicalId["GCRQMpB
         },
         duration: "this-turn",
         appliesTo: {
-          next: {
-            typeBox: {
-              subtypes: ["Attack"],
-            },
-          },
+          next: {},
+          events: ["attack"],
           ordinal: 2,
         },
       },

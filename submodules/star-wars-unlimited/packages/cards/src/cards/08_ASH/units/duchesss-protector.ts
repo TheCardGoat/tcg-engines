@@ -38,6 +38,22 @@ export const swuDuchesssProtector = {
       rarity: "common",
       imageUrl: "https://cdn.starwarsunlimited.com//08010058_EN_Duchess_s_Protector_0f4208b21e.png",
     },
+    {
+      id: "2000851057",
+      artId: "swu-db:2000851057",
+      setCode: "ASH",
+      collectorNumber: "322",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/322.png",
+    },
+    {
+      id: "8317170862",
+      artId: "swu-db:8317170862",
+      setCode: "ASH",
+      collectorNumber: "560",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/560.png",
+    },
   ],
   abilities: [
     {

@@ -13,7 +13,7 @@ describe("One Jump Ahead", () => {
     const testEngine = LorcanaMultiplayerTestEngine.createWithFixture({
       hand: [oneJumpAhead],
       inkwell: [captainColonelsLieutenant, arielOnHumanLegs],
-      deck: [aladdinPrinceAli, tinkerBellPeterPansAlly],
+      deck: [tinkerBellPeterPansAlly, aladdinPrinceAli],
     });
     const aladdinId = testEngine.findCardInstanceId(aladdinPrinceAli, "deck", "p1");
     const tinkerBellId = testEngine.findCardInstanceId(tinkerBellPeterPansAlly, "deck", "p1");

@@ -14,7 +14,7 @@ export const lyathGoldmaneVileSavant = defineCard(
             {
               type: "modify-numeric",
               property: "power",
-              op: "divide",
+              op: "divide-base",
               amount: 2,
               rounding: "up",
               target: {
@@ -39,7 +39,7 @@ export const lyathGoldmaneVileSavant = defineCard(
             {
               type: "modify-numeric",
               property: "defense",
-              op: "divide",
+              op: "divide-base",
               amount: 2,
               rounding: "up",
               target: {

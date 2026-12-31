@@ -1,5 +1,10 @@
+import { talisharTheLostPrince } from "../weapons/talishar-the-lost-prince.ts";
 import { describe, expect, it } from "vitest";
-import { FabTestEngine, FAB_MANUAL_HARNESS } from "@tcg/flesh-and-blood-engine/testing";
+import {
+  expectCombat,
+  FabTestEngine,
+  FAB_MANUAL_HARNESS,
+} from "@tcg/flesh-and-blood-engine/testing";
 import { bravoShowstopper } from "../heroes/bravo-showstopper.ts";
 import { dash } from "../heroes/dash.ts";
 import { nimblismBlue } from "./nimblism.ts";
@@ -72,5 +77,32 @@ describe("Debilitate family AAA", () => {
 
     Dash.attackWith(snatchRed);
     expect(game.combat()?.activeLink?.attackPower).toBe(4);
+  });
+
+  it("timing: the hit weakens the opposing weapon attack even after the attacker plays another attack", () => {
+    const game = FabTestEngine.start(
+      {
+        hero: bravoShowstopper,
+        hand: [debilitateRed, snatchRed],
+        resourcePoints: 4,
+        actionPoints: 2,
+        deck: 6,
+      },
+      { hero: dash, weapon1: [talisharTheLostPrince], hand: [nimblismBlue], life: 40, deck: 6 },
+      FAB_MANUAL_HARNESS,
+    );
+    const attacker = game.as(bravoShowstopper);
+    const Dash = game.as(dash);
+    attacker.playAttack(debilitateRed);
+    game.closeCombat();
+    attacker.playAttack(snatchRed);
+    expectCombat(game).toHaveAttackPower(4);
+    game.closeCombat();
+    attacker.endTurn();
+    game.untilIdle();
+    Dash.activate(talisharTheLostPrince);
+    Dash.pitchFirst();
+    game.advanceUntil({ stopAt: "defend" });
+    expectCombat(game).toHaveAttackPower(2);
   });
 });

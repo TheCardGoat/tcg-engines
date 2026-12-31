@@ -19,7 +19,7 @@ export const johnSilverGreedyTreasureSeekerP1PromoI18n: Record<Languages, I18nPr
       {
         title: "Deinen Kurs bestimmen",
         description:
-          "Für jeden Ort den du im Spiel hast, erhält dieser Charakter +1 {L} und <Robust> +1. (Reduziere jeglichen Schaden, der diesem Charakter zugefügt wird, um 1.)",
+          "Für jeden Ort, den du im Spiel hast, erhält dieser Charakter +1 {L} und <Robust> +1. (Reduziere jeglichen Schaden, der diesem Charakter zugefügt wird, um 1.)",
       },
     ],
   },
@@ -41,7 +41,7 @@ export const johnSilverGreedyTreasureSeekerP1PromoI18n: Record<Languages, I18nPr
       {
         title: "Tracciare la Tua Rotta",
         description:
-          "Per ogni luogo che hai in gioco, questo personaggio ottiene Resistere +1 e riceve +1 {L}.",
+          "Per ogni luogo che hai in gioco, questo personaggio ottiene <Resistere> +1 e riceve +1 {L}.",
       },
     ],
   },

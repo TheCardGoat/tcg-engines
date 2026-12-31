@@ -44,14 +44,6 @@ export const swuRicketyQuadjumper = {
       imageUrl: "https://cdn.starwarsunlimited.com//0201057_EN_Rickety_Quadjumper_6ba2cdce31.png",
     },
     {
-      id: "LAW_115",
-      artId: "5611",
-      setCode: "LAW",
-      collectorNumber: "115",
-      rarity: "common",
-      imageUrl: "https://cdn.starwarsunlimited.com//0201057_EN_Rickety_Quadjumper_6ba2cdce31.png",
-    },
-    {
       id: "5885667151",
       artId: "5611",
       setCode: "SHD",

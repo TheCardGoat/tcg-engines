@@ -31,6 +31,7 @@ export const toulouseRoughAndTumble: CharacterCard = {
   inkable: true,
   externalIds: {
     lorcast: "crd_7bbd2b04887c4ec997d2b7cf1a5eb72b",
+    tcgPlayer: "722532",
   },
   text: [
     {

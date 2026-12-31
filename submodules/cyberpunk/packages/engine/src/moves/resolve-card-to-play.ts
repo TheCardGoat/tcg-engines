@@ -108,6 +108,7 @@ export const resolveCardToPlayMove: MoveDefinition<ResolveCardToPlayInput> = {
     const choice = state.G.turnMetadata.pendingChoice as ChooseCardToPlayPendingChoice;
     const {
       free,
+      afterResolve,
       resolvedAttachToId,
       boundTargets,
       sourceCardId,
@@ -200,6 +201,7 @@ export const resolveCardToPlayMove: MoveDefinition<ResolveCardToPlayInput> = {
       playerId,
       cardId: cardId as CardInstanceId,
       free,
+      afterResolve,
       resolvedAttachToId: attachId,
       ...(paymentSourceIds === undefined
         ? {}

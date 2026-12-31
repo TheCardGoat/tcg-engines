@@ -4,6 +4,7 @@ import { dash } from "../heroes/dash.ts";
 import { bravo } from "../heroes/bravo.ts";
 import { snatchRed } from "./snatch.ts";
 import { maskOfMomentum } from "../equipment/mask-of-momentum.ts";
+import { evoAtomBreakerRed } from "../instants/evo-atom-breaker.ts";
 import { evoCircuitBreakerRed } from "../instants/evo-circuit-breaker.ts";
 import { meganeticProtocolBlue } from "./meganetic-protocol.ts";
 
@@ -112,5 +113,28 @@ describe("Meganetic Protocol (EVO059) AAA", () => {
     game.as(bravo).defendWith(snatchRed, maskOfMomentum);
     game.helpers.resolveRestOfCombat();
     expectFabPlayer(game.as(bravo)).toHaveLife(18);
+  });
+
+  it("two Evos require the only available counter equipment, even if it is fewer than X", () => {
+    const game = FabTestEngine.start(
+      {
+        hero: dash,
+        head: [evoCircuitBreakerRed],
+        chest: [evoAtomBreakerRed],
+        hand: [meganeticProtocolBlue],
+        resourcePoints: 3,
+        actionPoints: 1,
+        deck: 6,
+      },
+      { hero: bravo, head: [maskOfMomentum], hand: [snatchRed], life: 20, deck: 6 },
+      manual,
+    );
+    const Bravo = game.as(bravo);
+    game.as(dash).attackWith(meganeticProtocolBlue);
+    game.advanceCombatTo("defend");
+    game.setCounters(Bravo.findCardInZone("head", maskOfMomentum), { defenseCounterTotal: -1 });
+    expect(Bravo.expectBlockRejected(snatchRed).errorCode).toBeDefined();
+    Bravo.defendWith(maskOfMomentum);
+    game.closeCombat();
   });
 });

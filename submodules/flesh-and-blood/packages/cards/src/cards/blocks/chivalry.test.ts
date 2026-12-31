@@ -11,12 +11,9 @@ import { chumFriendlyFirstMateYellow } from "../actions/chum-friendly-first-mate
 import { brevantCivicProtector } from "../heroes/brevant-civic-protector.ts";
 import { chivalryBlue } from "./chivalry.ts";
 
-// Printed: "Protect" — Guardian Block card, blue (pitch 3), 3{d}. Block cards
-// are never played; Chivalry defends from hand, and against an attack on a
-// non-hero entity its Protect keyword satisfies the CR 8.3.31 gate (and trips
-// Brevant's "whenever you protect another hero" — the printed deck synergy).
+// Chivalry has Protect and 3 defense. Only a hero can receive that defense.
 describe("Chivalry (TCC048) AAA", () => {
-  it("happy: protects an attacked ally from hand — 3{d} and Brevant's Might token", () => {
+  it("rejects Protect for an attacked ally and leaves chivalryBlue in place", () => {
     const game = FabTestEngine.start(
       { hero: bravo, hand: [snatchRed], actionPoints: 1, deck: 6 },
       {
@@ -27,16 +24,17 @@ describe("Chivalry (TCC048) AAA", () => {
       },
       FAB_MANUAL_HARNESS,
     );
-    const Bravo = game.as(bravo);
     const Brevant = game.as(brevantCivicProtector);
-    const allyId = Brevant.findCardInZone("arena", chumFriendlyFirstMateYellow);
-
-    Bravo.attackWith(snatchRed, { target: allyId });
-    Brevant.defendWith(chivalryBlue);
+    const card = Brevant.findCardInZone("hand", chivalryBlue);
+    game.as(bravo).attackWith(snatchRed, {
+      target: Brevant.findCardInZone("arena", chumFriendlyFirstMateYellow),
+    });
+    const rejected = Brevant.expectFailure({ move: "defend", payload: { instanceIds: [card] } });
+    expect(rejected.errorCode).toBe("ally_target_no_defend");
+    expect(Brevant.zone("hand")).toContain(chivalryBlue.canonicalId);
+    expectFabPlayer(Brevant).toHaveTokenCount("might", 0);
     game.helpers.resolveRestOfCombat();
-
-    expect(Brevant.zone("arena").some((id) => /token:might/i.test(id))).toBe(true);
-    expectFabCard(Brevant, chivalryBlue).toBeIn("graveyard");
+    expect(game.committedEvents().filter((e) => e.name === "protect")).toHaveLength(0);
   });
 
   it("boundary: a Block card cannot be played", () => {
@@ -64,8 +62,8 @@ describe("Chivalry (TCC048) AAA", () => {
     Brevant.defendWith(chivalryBlue);
     game.helpers.resolveRestOfCombat();
 
-    // 4 - 3{d} = 1 damage; no protect event, no Might.
+    expect(game.committedEvents().filter((e) => e.name === "protect")).toHaveLength(1);
     expectFabPlayer(Brevant).toHaveLife(19);
-    expect(Brevant.zone("arena").some((id) => /token:might/i.test(id))).toBe(false);
+    expectFabPlayer(Brevant).toHaveTokenCount("might", 0);
   });
 });

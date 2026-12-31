@@ -8,6 +8,7 @@ export const swuRemoteVillage = {
   id: "2403450809",
   rarity: "common",
   aspects: ["vigilance"],
+  traits: ["sorgan"],
   types: ["base"],
   setId: {
     set: "SHD",

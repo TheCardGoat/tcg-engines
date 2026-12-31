@@ -5,7 +5,6 @@ import { fabPitchFamilies } from "../../generated/card-identities/actions/burn-a
 import { goAgain } from "../shared/keywords.ts";
 
 export const burnAway = definePitchFamily(fabPitchFamilies["burn-away"], {
-  keywords: [goAgain],
   abilities: () => ({
     asAdditionalCostPlayBurnAwayMayBanishPhoenix: {
       kind: "static",

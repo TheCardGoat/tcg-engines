@@ -76,20 +76,14 @@ export const aladdinGenieMischievousPals: CharacterCard = {
               },
             },
             {
-              type: "conditional",
-              condition: {
-                type: "if-you-do",
-              },
-              then: {
-                type: "draw",
-                target: "CONTROLLER",
-                amount: {
-                  type: "difference",
-                  left: {
-                    type: "last-effect-target-count",
-                  },
-                  right: -1,
+              type: "draw",
+              target: "CONTROLLER",
+              amount: {
+                type: "difference",
+                left: {
+                  type: "last-effect-target-count",
                 },
+                right: -1,
               },
             },
           ],

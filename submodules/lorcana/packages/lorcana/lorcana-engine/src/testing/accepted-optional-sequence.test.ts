@@ -29,6 +29,51 @@ const item = createMockItem({
     },
   ],
 });
+
+it("accepts an explicit zero-card choice from an empty hand and resolves the later draw", () => {
+  const trade = createMockItem({
+    id: "optional-sequence-zero-trade",
+    name: "Zero trade",
+    cost: 1,
+    abilities: [
+      {
+        type: "triggered",
+        trigger: { event: "play", on: "SELF", timing: "when" },
+        effect: {
+          type: "optional",
+          chooser: "CONTROLLER",
+          effect: {
+            type: "sequence",
+            steps: [
+              {
+                type: "put-on-bottom",
+                target: { selector: "chosen", count: { upTo: 2 }, owner: "you", zones: ["hand"] },
+              },
+              { type: "draw", amount: 1, target: "CONTROLLER" },
+            ],
+          },
+        },
+      },
+    ],
+  });
+  const game = LorcanaMultiplayerTestEngine.createWithFixture({
+    hand: [trade],
+    inkwell: 1,
+    deck: [top],
+  });
+  try {
+    const player = game.asPlayerOne();
+    expect(player.playCard(trade)).toBeSuccessfulCommand();
+    expect(
+      player.resolvePendingByCard(trade, { resolveOptional: true, targets: [] }),
+    ).toBeSuccessfulCommand();
+    expect(game.asServer().getCardZone(top)).toBe("hand");
+    expect(player.getBagCount()).toBe(0);
+    expect(player.getPendingEffects()).toHaveLength(0);
+  } finally {
+    game.dispose();
+  }
+});
 it("accepting an optional sequence makes its later discard mandatory", () => {
   const game = LorcanaMultiplayerTestEngine.createWithFixture({
     hand: [item],

@@ -7,7 +7,11 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from "react";
-import { PresentationEnvelopeSchema, type PresentationEnvelope } from "@tcg/protocol/presentation";
+import {
+  PresentationEnvelopeSchema,
+  type PresentationEnvelope,
+  type PresentationCatalogReference,
+} from "@tcg/protocol/presentation";
 import { useSimulatorRoute, useSimulatorUserSettings } from "../../simulator/providers";
 import { normalizeFabAssetLocale } from "./cardArt";
 import { FabPresentationRegistry, prefetchFabBoardImages } from "./presentation-registry";
@@ -33,12 +37,14 @@ export function FabPresentationCatalogProvider({
   children,
   locale,
   initial,
+  catalog,
 }: {
   children: ReactNode;
   locale?: string;
   initial?: PresentationEnvelope;
+  catalog?: PresentationCatalogReference;
 }) {
-  const [registry] = useState(() => new FabPresentationRegistry(initial));
+  const [registry] = useState(() => new FabPresentationRegistry(initial, catalog));
   const snapshot = useSyncExternalStore(
     registry.subscribe,
     registry.getSnapshot,
@@ -96,11 +102,10 @@ export function FabRoutePresentationCatalog({ children }: { children: ReactNode 
   const { userSettings } = useSimulatorUserSettings();
   const { matchPageData, session } = useSimulatorRoute();
   const pregameData = session?.phase === "preparation" ? session.preparation : undefined;
-  const raw =
-    matchPageData?.game.presentation ??
-    (pregameData && typeof pregameData === "object" && "presentation" in pregameData
-      ? pregameData.presentation
-      : undefined);
+  // The preparation registry loads only the viewer's cards and public equipment.
+  // Never reuse its partial set as the base for in-game manifest references.
+  const catalog = pregameData?.presentationCatalog;
+  const raw = pregameData ? pregameData.presentation : matchPageData?.game.presentation;
   const initial = PresentationEnvelopeSchema.safeParse(raw);
   const [pageLocale, setPageLocale] = useState(() =>
     typeof document === "undefined" ? "en-US" : document.documentElement.lang,
@@ -112,17 +117,17 @@ export function FabRoutePresentationCatalog({ children }: { children: ReactNode 
   }, []);
   // Tests and local shells seed a registry outside the route. Do not replace it
   // with an empty match-page catalog when the live payload is absent.
-  if (inherited && !initial.success) {
+  if (inherited && !initial.success && !catalog) {
     return children;
   }
   return (
     <FabPresentationCatalogProvider
       key={
-        matchPageData?.match.matchId ??
-        (pregameData && typeof pregameData === "object" && "matchId" in pregameData
-          ? String(pregameData.matchId)
-          : "local")
+        pregameData
+          ? `preparation:${pregameData.matchId}:${pregameData.gameId}`
+          : (matchPageData?.match.matchId ?? "local")
       }
+      catalog={catalog}
       initial={initial.success ? initial.data : undefined}
       locale={userSettings?.locale ?? matchPageData?.userSettings?.locale ?? pageLocale}
     >

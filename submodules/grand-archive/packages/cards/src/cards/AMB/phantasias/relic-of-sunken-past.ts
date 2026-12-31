@@ -43,34 +43,13 @@ export const relicOfSunkenPast: GrandArchiveCard<GrandArchiveAbilityDefinition, 
               {
                 kind: "attempt",
                 effect: {
-                  kind: "conditional",
-                  condition: {
-                    kind: "compare",
-                    comparison: {
-                      left: {
-                        kind: "count",
-                        collection: {
-                          zones: ["graveyard"],
-                          player: "controller",
-                          filter: {
-                            kind: "element",
-                            oneOf: ["WATER"],
-                          },
-                        },
-                      },
-                      operator: "gte",
-                      right: 3,
-                    },
-                  },
-                  then: {
-                    kind: "optional",
-                    player: "controller",
-                    allOrNothing: true,
-                    effect: {
-                      kind: "sacrifice",
-                      subject: {
-                        kind: "source",
-                      },
+                  kind: "optional",
+                  player: "controller",
+                  allOrNothing: true,
+                  effect: {
+                    kind: "sacrifice",
+                    subject: {
+                      kind: "source",
                     },
                   },
                 },
@@ -89,6 +68,24 @@ export const relicOfSunkenPast: GrandArchiveCard<GrandArchiveAbilityDefinition, 
                 },
               },
             ],
+          },
+          interveningCondition: {
+            kind: "compare",
+            comparison: {
+              left: {
+                kind: "count",
+                collection: {
+                  zones: ["graveyard"],
+                  player: "controller",
+                  filter: {
+                    kind: "element",
+                    oneOf: ["WATER"],
+                  },
+                },
+              },
+              operator: "gte",
+              right: 3,
+            },
           },
         },
         {

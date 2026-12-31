@@ -49,7 +49,7 @@ export interface PermanentEffect {
 }
 
 export interface ReplacementEffect {
-  replacedEvent: "ko" | "removeFromField" | "loseGame" | "leaveField" | "rested";
+  replacedEvent: "ko" | "removeFromField" | "loseGame" | "leaveField" | "rested" | "takeDamage";
   target?: Target;
   source?: "opponentEffect" | "opponentCharacterEffect" | "battle" | "effect";
   replacementAction: Action;

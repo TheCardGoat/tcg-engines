@@ -4,7 +4,8 @@ import { electrify } from "./electrify.ts";
 export const electrifyI18n = defineFamilyI18n(electrify, {
   en: {
     name: "Electrify",
-    text: "The next time an attack action card hits a hero this turn, it deals 3 damage to them.\nIf Electrify is played from arsenal, draw a card.\nGo again",
+    text: (damage) =>
+      `The next time an attack action card hits a hero this turn, it deals ${damage} damage to them.\nIf Electrify is played from arsenal, draw a card.\nGo again`,
     typeText: "Lightning Action",
   },
 });

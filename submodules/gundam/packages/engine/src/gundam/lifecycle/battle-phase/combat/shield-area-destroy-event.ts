@@ -31,6 +31,7 @@ export function enqueueShieldAreaCardDestroyedByUnitDamageTrigger(
     cardId: sourceUnitId,
     sourceCardId: sourceUnitId,
     destroyedCardId,
+    defeatedCardId: destroyedCardId,
     ownerId: sourcePlayerId,
     playerId: sourcePlayerId,
     defenderPlayerId,

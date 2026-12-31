@@ -36,11 +36,11 @@
     }
   },
   "scripts": {
-    "build": "tsc --noEmit && mkdir -p dist",
-    "typecheck": "tsc --noEmit",
-    "check-types": "tsc --noEmit",
+    "build": "bun check --no-script && mkdir -p dist",
+    "typecheck": "bun check --no-script",
+    "check-types": "bun check --no-script",
     "format": "bun x oxfmt --write ./src",
-    "lint": "vp lint ./src",
+    "lint": "bun lint --no-script ./src",
     "test": "bun test src",
     "check": "bun run format && bun run lint && bun run check-types"
   },

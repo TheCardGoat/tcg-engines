@@ -4,7 +4,7 @@ import { invigorate } from "./invigorate.ts";
 export const invigorateI18n = defineFamilyI18n(invigorate, {
   en: {
     name: "Invigorate",
-    text: "The next attack you fuse this turn gains +4{p}.\nGo again",
+    text: (bonus) => `The next attack you fuse this turn gains +${bonus}{p}.\nGo again`,
     typeText: "Elemental Action",
   },
 });

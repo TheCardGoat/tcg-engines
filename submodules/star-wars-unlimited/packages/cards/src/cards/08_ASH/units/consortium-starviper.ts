@@ -40,6 +40,22 @@ export const swuConsortiumStarviper = {
       imageUrl:
         "https://cdn.starwarsunlimited.com//08010122_EN_Consortium_Star_Viper_bbe256e86e.png",
     },
+    {
+      id: "5969710051",
+      artId: "swu-db:5969710051",
+      setCode: "ASH",
+      collectorNumber: "624",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/624.png",
+    },
+    {
+      id: "8255769039",
+      artId: "swu-db:8255769039",
+      setCode: "ASH",
+      collectorNumber: "386",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/386.png",
+    },
   ],
   abilities: [
     {

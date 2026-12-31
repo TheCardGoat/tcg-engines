@@ -21,6 +21,7 @@ export const balefulOblation: GrandArchiveCard<GrandArchiveAbilityDefinition, "c
         subtypes: ["GUARDIAN", "SPELL"],
       },
       elements: ["UMBRA"],
+      speed: "fast",
       stats: {},
       rulesText:
         "[Ciel Bonus] This card costs 2 less to activate.\n\nDeal X damage to all units except for your champion, where X is the lowest reserve cost among your omens.",

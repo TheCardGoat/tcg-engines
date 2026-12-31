@@ -29,17 +29,18 @@ export const donaldDuckSleepwalkerI18n: Record<Languages, I18nProperties> = {
       {
         title: "Réveil en sursaut",
         description:
-          "Chaque fois que vous jouez une carte Action, ce personnage gagne +2 {S} pour le reste de ce tour.",
+          "Chaque fois que vous jouez une action, ce personnage gagne +2 {S} pour le reste de ce tour.",
       },
     ],
   },
   it: {
-    name: "Donald Duck",
-    version: "Sleepwalker",
+    name: "Paperino",
+    version: "Sonnambulo",
     text: [
       {
-        title: "Startled Awake",
-        description: "Whenever you play an action, this character gets +2 {S} this turn.",
+        title: "Svegliato Bruscamente",
+        description:
+          "Ogni volta che giochi un'azione, questo personaggio riceve +2 {S} per questo turno.",
       },
     ],
   },

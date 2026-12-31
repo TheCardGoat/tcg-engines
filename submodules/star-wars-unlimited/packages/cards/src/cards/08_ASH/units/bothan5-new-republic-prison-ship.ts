@@ -40,6 +40,22 @@ export const swuBothan5NewRepublicPrisonShip = {
       rarity: "rare",
       imageUrl: "https://cdn.starwarsunlimited.com//08010128_EN_Bothan_5_4a2600a91a.png",
     },
+    {
+      id: "1413422801",
+      artId: "swu-db:1413422801",
+      setCode: "ASH",
+      collectorNumber: "630",
+      rarity: "rare",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/630.png",
+    },
+    {
+      id: "2237273807",
+      artId: "swu-db:2237273807",
+      setCode: "ASH",
+      collectorNumber: "392",
+      rarity: "rare",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/392.png",
+    },
   ],
   abilities: [
     ability.triggered(

@@ -6,7 +6,6 @@ export const fabCardIdentitiesByCanonicalId = {
   zc8n8JQRfBTPHGfnBmw8L: {
     canonicalId: "zc8n8JQRfBTPHGfnBmw8L",
     slug: "honing-hood",
-    cost: 0,
     defense: 0,
     typeBox: {
       metatypes: [],

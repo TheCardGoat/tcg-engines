@@ -1,4 +1,5 @@
 import type { CardText, CardTextEntry } from "@tcg/lorcana-types";
+import { matchKeywordAtStart } from "./keyword-dictionary";
 
 const EFFECT_WORDS = [
   "When",
@@ -52,6 +53,13 @@ export function normalizeCardTextEntries(entries: CardTextEntry[]): CardTextEntr
     title: normalizeCardTextContent(entry.title),
     ...(entry.description ? { description: normalizeCardTextContent(entry.description) } : {}),
   }));
+}
+
+export function cardTextToPlainString(text: CardText): string {
+  if (typeof text === "string") return text;
+  return text
+    .map(({ title, description }) => (description ? `${title} ${description}` : title))
+    .join(" ");
 }
 
 export function shouldUsePlainStringCardText(entries: CardTextEntry[]): boolean {
@@ -125,6 +133,29 @@ function isLikelyAllCapsWord(token: string): boolean {
   return /\p{Lu}/u.test(lettersOnly) && !/\p{Ll}/u.test(lettersOnly);
 }
 
+// Single letters and connectors also occur at the start of descriptions.
+// Require another capitalized title word, or punctuation closing the title.
+function titleRunEnd(words: string[], start: number): number {
+  let index = start;
+  while (index < words.length) {
+    const word = words[index]!;
+    if (isLikelyAllCapsWord(word) && !/[{}]/.test(word)) {
+      index++;
+      continue;
+    }
+    const next = words[index + 1];
+    if (
+      /^[AI][.!?]["'’]?$/.test(word) ||
+      (/^(?:A|I|&|\+)$/.test(word) && next && isLikelyAllCapsWord(next))
+    ) {
+      index++;
+      continue;
+    }
+    break;
+  }
+  return index;
+}
+
 function startsSentenceBoundary(previousToken: string | undefined): boolean {
   if (!previousToken) return true;
   if (/^\d+$/.test(previousToken)) return true;
@@ -133,35 +164,43 @@ function startsSentenceBoundary(previousToken: string | undefined): boolean {
 }
 
 function splitNamedAbilitySegments(segment: string): string[] {
-  const parts = segment.split(/(\s+)/);
+  // Lorcast sometimes joins a full stop, an ellipsis and the next
+  // heading without a space. Leave ellipses within titles intact.
+  const parts = segment.replace(/(\.{4})(?=[A-Z]{2,}\b)/g, "$1 ").split(/(\s+)/);
   const words = parts
     .map((part, index) => ({ part, index }))
     .filter(({ part }) => part.trim().length > 0);
+  const tokens = words.map(({ part }) => part);
   const startIndexes: number[] = [];
 
   for (let cursor = 0; cursor < words.length; cursor++) {
     const currentWord = words[cursor]!;
     const previousWord = cursor > 0 ? words[cursor - 1]!.part : undefined;
 
-    if (!isLikelyAllCapsWord(currentWord.part) || !startsSentenceBoundary(previousWord)) {
+    if (
+      !startsSentenceBoundary(previousWord) &&
+      !(
+        cursor === 1 &&
+        previousWord &&
+        matchKeywordAtStart(previousWord, "en")?.text === previousWord
+      )
+    )
       continue;
-    }
-
-    let titleEnd = cursor;
-    for (; titleEnd < words.length && isLikelyAllCapsWord(words[titleEnd]!.part); titleEnd += 1) {}
-
-    if (titleEnd >= words.length) {
+    const titleEnd = titleRunEnd(tokens, cursor);
+    if (titleEnd === cursor || titleEnd >= words.length) {
       continue;
     }
 
     const hasLowercaseAhead = words
       .slice(titleEnd, titleEnd + 3)
       .some((w) => /\p{Ll}/u.test(w.part));
-    if (!hasLowercaseAhead) {
+    if (!hasLowercaseAhead && !/^(?:\{[EI]\},?|\d+)$/.test(tokens[titleEnd]!)) {
       continue;
     }
 
     startIndexes.push(currentWord.index);
+    // Punctuation inside one title does not start another ability.
+    cursor = titleEnd - 1;
   }
 
   if (startIndexes.length === 0) {
@@ -190,12 +229,7 @@ function splitNamedAbilitySegments(segment: string): string[] {
 function splitAtUppercaseRun(segment: string): CardTextEntry | null {
   const words = segment.split(/\s+/).filter(Boolean);
 
-  if (words.length < 2 || !isLikelyAllCapsWord(words[0]!)) {
-    return null;
-  }
-
-  let titleEnd = 0;
-  for (; titleEnd < words.length && isLikelyAllCapsWord(words[titleEnd]!); titleEnd += 1) {}
+  const titleEnd = titleRunEnd(words, 0);
 
   if (titleEnd <= 0 || titleEnd >= words.length) {
     return null;
@@ -268,14 +302,20 @@ function splitAtActivatedSeparator(segment: string): CardTextEntry | null {
 
 function splitSegment(segment: string): CardTextEntry {
   if (segment.includes("\n")) {
-    return { title: segment };
+    // Choice bullets are part of the description. Keep the line breaks
+    // and indentation that define each choice.
+    const [first, ...choices] = segment.split("\n");
+    if (!first) return { title: segment };
+    const start = splitAtBackslashTitle(first) ?? splitAtUppercaseRun(first);
+    if (!start?.description) return { title: segment };
+    return { title: start.title, description: [start.description, ...choices].join("\n") };
   }
 
   return (
     splitAtBackslashTitle(segment) ??
     splitAtParenthetical(segment) ??
-    splitAtActivatedSeparator(segment) ??
     splitAtUppercaseRun(segment) ??
+    splitAtActivatedSeparator(segment) ??
     splitAtEffectWord(segment) ?? { title: segment }
   );
 }
@@ -297,4 +337,47 @@ export function splitCardText(text: string): CardText {
 
   const entries = normalizeCardTextEntries(splitCardTextToEntries(normalizedText));
   return cardTextEntriesToCardText(entries);
+}
+
+// English names are explicitly delimited in Ravensburger data. Lorcast
+// supplies the formatting and symbols, but some headings are unofficial
+// translations. Only reconcile a one-to-one pairing. Preserve effect text.
+export function alignPublisherTitles(merged: string, raw?: string | null): string {
+  if (!raw?.includes("\\")) return merged;
+  const titles = Array.from(normalizeCardTextContent(raw).matchAll(/\\([^\\\r\n]+)\\/g), (match) =>
+    match[1]!.trim().toUpperCase(),
+  );
+  if (!titles.length || titles.some((title) => !title || /[[\]{}]/.test(title))) return merged;
+
+  const lines = merged.split("\n");
+  const candidates: { index: number; title: string; prefix: string }[] = [];
+  for (const [index, line] of lines.entries()) {
+    // A keyword and a named ability can arrive on the same line.
+    const prefix = /^(?:Shift|Boost) \d+ \{I\} /.exec(line)?.[0] ?? "";
+    const rest = line.slice(prefix.length);
+    const title = titles.find(
+      (t) =>
+        rest.startsWith(t + " ") ||
+        (rest.toUpperCase().startsWith(t + " ") && !splitAtUppercaseRun(rest)),
+    );
+    if (title) {
+      candidates.push({ index, title: rest.slice(0, title.length), prefix });
+      continue;
+    }
+    const entry = splitAtUppercaseRun(rest);
+    if (entry && !entry.title.includes("{")) candidates.push({ index, title: entry.title, prefix });
+  }
+  if (titles.length !== candidates.length) return merged;
+  const changed = candidates.filter(({ title }, i) => title.toUpperCase() !== titles[i]);
+  if (changed.length > 1 || changed.some(({ title }) => titles.includes(title.toUpperCase())))
+    return merged;
+  for (const [i, { index, title, prefix }] of candidates.entries()) {
+    const next = titles[i]!;
+    if (next.replace(/[\s.]/g, "") === title.replace(/[\s.]/g, "") && !prefix) continue;
+    lines[index] =
+      (prefix ? prefix.trimEnd() + "\n" : "") +
+      next +
+      lines[index]!.slice(prefix.length + title.length);
+  }
+  return lines.join("\n");
 }

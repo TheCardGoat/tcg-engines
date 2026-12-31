@@ -76,7 +76,7 @@
   "lorcana.outcome.loreLost": "{playerId} lost {amount} lore.",
   "lorcana.outcome.inkDropsGained": "{playerId} gained {amount} ink drop(s).",
   "lorcana.outcome.inkDropsRemoved": "{playerId} removed {amount} ink drop(s).",
-  "lorcana.outcome.triggeredAbilitySkipped": "{abilityName} on {sourceCardId} was skipped: no valid targets.",
+  "lorcana.outcome.triggeredAbilitySkipped": "{playerId} had no valid targets for {abilityName} on {sourceCardId}, so the ability was skipped.",
   "lorcana.outcome.cardExerted": "{cardId} was exerted.",
   "lorcana.outcome.inkwellCardsExerted": "{playerId} exerted {amount} card(s) in the inkwell.",
   "lorcana.outcome.cardReadied": "{cardId} was readied.",
@@ -93,6 +93,6 @@
   "lorcana.private.setup.mulligan.detail": "Mulliganed {mulliganed}. Drew {drawn}.",
   "lorcana.private.effect.lookAtInkwell.detail": "Saw {cardIds}.",
   "lorcana.private.effect.resolve.scrySelection.detail": "Finished ordering cards for {sourceCardId}: {selection}.",
-  "lorcana.outcome.revealedCardToHand": "Revealed {revealedCardId} — put into the hand of {targetPlayerId}.",
+  "lorcana.outcome.revealedCardToHand": "For the effect of {playerId}, {targetPlayerId} revealed {revealedCardId} and put it into their hand.",
   "lorcana.effect.resolve.optionalSelection.freePlay.named": "Resolved {abilityName} from {sourceCardId}, playing {targets} for free."
 }

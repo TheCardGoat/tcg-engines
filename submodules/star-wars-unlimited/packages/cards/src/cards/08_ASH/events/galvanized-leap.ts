@@ -35,6 +35,22 @@ export const swuGalvanizedLeap = {
       rarity: "common",
       imageUrl: "https://cdn.starwarsunlimited.com//08010188_EN_Galvanized_Leap_fbb3bd67ba.png",
     },
+    {
+      id: "6616270001",
+      artId: "swu-db:6616270001",
+      setCode: "ASH",
+      collectorNumber: "690",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/690.png",
+    },
+    {
+      id: "8995882048",
+      artId: "swu-db:8995882048",
+      setCode: "ASH",
+      collectorNumber: "452",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/452.png",
+    },
   ],
   abilities: [
     {

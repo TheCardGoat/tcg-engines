@@ -14,23 +14,23 @@ export const buckySquirrelSqueakTutorI18n: Record<Languages, I18nProperties> = {
   },
   de: {
     name: "Bucky",
-    version: "Squirrel Squeak Tutor",
+    version: "Lehrer für Hörnchensprache",
     text: [
       {
-        title: "Squeak",
+        title: "Quiek",
         description:
-          "Whenever you play a Floodborn character, each opponent chooses and discards a card.",
+          "Jedes Mal, wenn du eine Flutgestalt ausspielst, falls du <Gestaltwandel> benutzt hast, um jene auszuspielen, wählen alle gegnerischen Mitspielenden je 1 Karte aus ihrer Hand und werfen sie ab.",
       },
     ],
   },
   fr: {
     name: "Bucky",
-    version: "Squirrel Squeak Tutor",
+    version: "Professeur de Squeak",
     text: [
       {
         title: "Squeak",
         description:
-          "Whenever you play a Floodborn character, each opponent chooses and discards a card.",
+          "Chaque fois que vous jouez un personnage Floodborn en utilisant sa capacité <Alter>, chaque adversaire choisit et défausse une carte de sa main.",
       },
     ],
   },
@@ -41,7 +41,7 @@ export const buckySquirrelSqueakTutorI18n: Record<Languages, I18nProperties> = {
       {
         title: "Squeak",
         description:
-          "Whenever you play a Floodborn character, each opponent chooses and discards a card.",
+          "Whenever you play a Floodborn character, if you used <Shift> to play them, each opponent chooses and discards a card.",
       },
     ],
   },

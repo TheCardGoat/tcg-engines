@@ -112,8 +112,14 @@ export function proveTargetAttackReduction(
         }
         passEffectsStack(game);
         expect(game.state.decision).toBeNull();
-        if (!during) attack();
-        game.resolveCombatWithoutRetaliation();
+        if (target === "champion" && !during) {
+          const before = game.state;
+          expect(attack).toThrow(/cannot declare an attack/iu);
+          expect(game.state).toBe(before);
+        } else {
+          if (!during) attack();
+          game.resolveCombatWithoutRetaliation();
+        }
         const reduced = target === "boar" ? 1 : 0;
         expect(game.state.objects[defender.objectId]!.damage).toBe(reduced);
         if (target !== "champion") {

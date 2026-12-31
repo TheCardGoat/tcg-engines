@@ -37,6 +37,22 @@ export const swuTreacherousMinefield = {
       imageUrl:
         "https://cdn.starwarsunlimited.com//08010186_EN_Treacherous_Minefield_bfab94cff7.png",
     },
+    {
+      id: "0125458751",
+      artId: "swu-db:0125458751",
+      setCode: "ASH",
+      collectorNumber: "688",
+      rarity: "rare",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/688.png",
+    },
+    {
+      id: "9062059190",
+      artId: "swu-db:9062059190",
+      setCode: "ASH",
+      collectorNumber: "450",
+      rarity: "rare",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/450.png",
+    },
   ],
   abilities: [
     ability.action({

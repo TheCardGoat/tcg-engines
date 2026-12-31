@@ -6,6 +6,41 @@ import { passEffectsStack } from "./decisions.ts";
 import { seekersRifle } from "../cards/ALC/weapons/seekers-rifle.ts";
 import { magebaneLash } from "../cards/ALC/weapons/magebane-lash.ts";
 import { woodlandSquirrels } from "../cards/DOA/allies/woodland-squirrels.ts";
+import { cardScenario } from "./card-scenario.ts";
+import { emeraldPistol } from "../cards/MRC/weapons/emerald-pistol.ts";
+
+/** Enter combat using the Bullet's own load cost and the Gun's declared attack. */
+export function gunScenario(
+  card: Parameters<typeof cardScenario>[0],
+  bullet: Parameters<typeof cardScenario>[0],
+  loadAbilityId: string,
+  {
+    gun = emeraldPistol,
+    zones,
+    ...options
+  }: NonNullable<Parameters<typeof cardScenario>[1]> & {
+    gun?: Parameters<typeof cardScenario>[0];
+  } = {},
+) {
+  const fixture = cardScenario(card, {
+    ...options,
+    zones: { ...zones, field: [gun, bullet, ...(zones?.field ?? [])] },
+  });
+  const { p, q, game, object } = fixture;
+  const weapon = p.card(gun),
+    shot = p.card(bullet);
+  const hero = p.zone("field")[0]!,
+    foe = q.zone("field")[0]!;
+  p.activateAbility(shot, loadAbilityId, { targets: { "target-weapon": [weapon.objectId] } });
+  passEffectsStack(game);
+  expect(object(shot).zone).toBe("loaded");
+  expect(object(shot).hostId).toBe(weapon.objectId);
+  const attack = (target = foe) => {
+    p.declareAttack(hero, target, { weaponIds: [weapon.objectId] });
+    expect(object(shot).zone).toBe("intent");
+  };
+  return { ...fixture, weapon, shot, hero, foe, attack };
+}
 
 export function proveLoadBullet({
   card,

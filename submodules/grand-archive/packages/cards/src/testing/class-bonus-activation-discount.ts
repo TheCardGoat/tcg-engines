@@ -11,7 +11,7 @@ import { potionOfHealing } from "../cards/ALC/items/potion-of-healing.ts";
 import { woodlandSquirrels } from "../cards/DOA/allies/woodland-squirrels.ts";
 import { fireball } from "../cards/DOA/actions/fireball.ts";
 import { blissfulCalling } from "../cards/DOA/actions/blissful-calling.ts";
-import { lumberingSteed } from "../cards/AMB/allies/lumbering-steed.ts";
+import { forestCake } from "../cards/PRD/items/forest-cake.ts";
 import {
   createClassBonusTestChampion,
   enableAllTestElements,
@@ -29,8 +29,8 @@ type Preparation =
   /** An opposing ACTION card activation sits on the Effects Stack. */
   | "stack-action"
   | "stack-spell"
-  /** An opposing activated ability sits on the Effects Stack. */
-  | "stack-ability";
+  /** An opposing triggered ability sits on the Effects Stack. */
+  | "stack-trigger";
 
 interface ClassBonusActivationDiscountExample {
   readonly card: GrandArchiveAnyCard<GrandArchiveAbilityDefinition>;
@@ -153,7 +153,7 @@ function setup(
       preparation === "attacking-enemy-ally" ||
       preparation === "stack-action" ||
       preparation === "stack-spell" ||
-      preparation === "stack-ability"
+      preparation === "stack-trigger"
         ? "playerTwo"
         : "playerOne",
     playerOne: {
@@ -172,8 +172,8 @@ function setup(
           : {}),
         ...(preparation === "attacking-enemy-ally" ? { field: [galesMare] } : {}),
         ...(preparation === "stack-action" ? { hand: [blissfulCalling, woodlandSquirrels] } : {}),
-        ...(preparation === "stack-ability"
-          ? { field: [lumberingSteed], hand: [woodlandSquirrels, woodlandSquirrels] }
+        ...(preparation === "stack-trigger"
+          ? { hand: [forestCake, woodlandSquirrels, woodlandSquirrels] }
           : {}),
       },
     },
@@ -210,16 +210,19 @@ function setup(
     });
     opponent.pass();
   }
-  if (preparation === "stack-ability") {
+  if (preparation === "stack-trigger") {
     const opponent = game.player("player-two");
     const payments = opponent.cards(woodlandSquirrels, { zone: "hand" });
     if (payments.length < 2)
-      throw new Error("stack-ability preparation lacks its reserve payment.");
-    opponent.activateAbility(lumberingSteed, "ic1ahsmwd0-a2", {
+      throw new Error("stack-trigger preparation lacks its reserve payment.");
+    opponent.activate(forestCake, {
       reservePayment: payments
         .slice(0, 2)
         .map(({ objectId }) => ({ kind: "card", cardId: objectId })),
     });
+    opponent.pass();
+    game.player("player-one").pass();
+    expect(game.state.stack.at(-1)?.kind).toBe("triggered-ability");
     opponent.pass();
   }
   if (preparation === "attacking-enemy-ally") {

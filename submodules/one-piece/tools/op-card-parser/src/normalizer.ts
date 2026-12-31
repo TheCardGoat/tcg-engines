@@ -79,13 +79,18 @@ function parseColors(raw: string, cardId: string): OPColor[] {
   });
 }
 
+export function cardAttribute(text: string): OPAttribute | undefined {
+  const name = text.trim().toLowerCase();
+  return Object.hasOwn(ATTRIBUTE_MAP, name) ? ATTRIBUTE_MAP[name] : undefined;
+}
+
 function parseAttribute(
   raw: string | null,
   cardId: string,
 ): OPAttribute | OPAttribute[] | undefined {
   if (!raw || isNullValue(raw)) return undefined;
   const attributes = raw.split("/").map((part) => {
-    const attr = ATTRIBUTE_MAP[part.trim().toLowerCase()];
+    const attr = cardAttribute(part);
     if (!attr) throw new NormalizationError(cardId, "attribute", `unknown attribute "${part}"`);
     return attr;
   });

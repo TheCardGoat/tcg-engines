@@ -10,6 +10,7 @@ import {
   welcomeToNightCityRetailSwordwiseHuscle,
 } from "@tcg/cyberpunk-cards";
 import { CyberpunkTestEngine, P1, P2 } from "../testing/index.ts";
+import { createMockUnit } from "../testing/card-mocks.ts";
 import type { CardInstanceId } from "../types/branded.ts";
 import type { ResolutionContext } from "./target-resolver.ts";
 import { evaluateCondition, resolveNumericValue, resolveTarget } from "./target-resolver.ts";
@@ -31,12 +32,43 @@ function createContext(engine: CyberpunkTestEngine, sourceCardId?: CardInstanceI
 }
 
 describe("target resolver DSL additions", () => {
+  it("resolves a self reference to its source, even with another copy in play", () => {
+    const card = createMockUnit({ name: "Same name" });
+    const engine = CyberpunkTestEngine.createWithFixture({ field: [{ card }, { card }] });
+    const [first, second] = engine.getCardsInZone("field", P1);
+    if (!first || !second) throw new Error("Expected two copies");
+    expect(resolveTarget({ selector: "self" }, createContext(engine, first.instanceId))).toEqual([
+      first.instanceId,
+    ]);
+    expect(resolveTarget({ selector: "self" }, createContext(engine, second.instanceId))).toEqual([
+      second.instanceId,
+    ]);
+  });
+
+  it("matches both component names and the full ampersand name (CR 3.9.3)", () => {
+    const card = createMockUnit({ name: "Pilar & Rebecca" });
+    const engine = CyberpunkTestEngine.createWithFixture({ field: [{ card }] });
+    const ctx = createContext(engine);
+    for (const name of ["Pilar", "Rebecca", "Pilar & Rebecca"]) {
+      expect(
+        evaluateCondition({ condition: "cardName", target: { selector: "self" }, name }, ctx),
+      ).toBe(true);
+    }
+    expect(
+      evaluateCondition(
+        { condition: "cardName", target: { selector: "self" }, name: "David" },
+        ctx,
+      ),
+    ).toBe(false);
+  });
+
   it("counts exactly the friendly Gigs with value 8 or higher", () => {
     const engine = CyberpunkTestEngine.createWithFixture(
       {
         field: [{ card: hostUnit }],
         gigArea: [
           { dieType: "d4", faceValue: 2 },
+          { dieType: "d6", faceValue: 3 },
           { dieType: "d12", faceValue: 9 },
           { dieType: "d8", faceValue: 7 },
           { dieType: "d10", faceValue: 10 },
@@ -117,6 +149,8 @@ describe("target resolver DSL additions", () => {
       { field: [{ card: welcomeToNightCityRetailAdamSmasherEnderOfLegends, spent: true }] },
     );
     engine.attackUnit(hostUnit, welcomeToNightCityRetailAdamSmasherEnderOfLegends, { as: P1 });
+    engine.resolveAttack({ as: P1 });
+    engine.resolveAttack({ as: P2, pass: true });
     const context = createContext(engine);
     const opponent = legendsInPlay("rival");
 

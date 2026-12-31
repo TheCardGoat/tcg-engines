@@ -4,20 +4,19 @@ import { CardFace } from "../../components/CardFace";
 import { projectSimulatorEntityForFace } from "../../components/entity-visibility";
 import {
   SimulatorEntityVisualContext,
-  useOptionalAnimationRuntime,
+  useSimulatorEntityRenderer,
+  type CardVisualFaceProps,
   type SimulatorEntityVisualProps,
 } from "../provider/contexts";
-import { useContext } from "react";
 
 export function SimulatorEntityVisual({
   entity,
   density,
   className,
   presentation,
+  faceProps,
 }: SimulatorEntityVisualProps) {
-  const registeredRenderer = useContext(SimulatorEntityVisualContext);
-  const runtimeRenderer = useOptionalAnimationRuntime()?.entityRenderer;
-  const Renderer = registeredRenderer ?? runtimeRenderer;
+  const Renderer = useSimulatorEntityRenderer();
   if (!Renderer) {
     throw new Error(
       "SimulatorEntityVisual must be rendered inside SimulatorEntityVisualProvider or a simulator animation scope.",
@@ -30,6 +29,23 @@ export function SimulatorEntityVisual({
       density={density}
       className={className}
       presentation={presentation}
+      faceProps={faceProps}
+    />
+  );
+}
+
+/** Shared card surfaces use the active game's face, including when rendered in a portal. */
+export function GameCardFace({
+  entity,
+  ...faceProps
+}: CardVisualFaceProps & { entity: SimulatorEntity }) {
+  const Renderer = useSimulatorEntityRenderer();
+  if (!Renderer) return <CardFace entity={entity} as="div" {...faceProps} />;
+  return (
+    <Renderer
+      entity={projectSimulatorEntityForFace(entity)}
+      density={faceProps.density === "full" ? "large" : (faceProps.density ?? "normal")}
+      faceProps={{ as: "div", ...faceProps }}
     />
   );
 }
@@ -45,18 +61,6 @@ export function SimulatorEntityVisualProvider({
     <SimulatorEntityVisualContext.Provider value={renderer}>
       {children}
     </SimulatorEntityVisualContext.Provider>
-  );
-}
-
-export function DefaultSimulatorEntityVisual({
-  entity,
-  density,
-  className,
-}: SimulatorEntityVisualProps) {
-  return (
-    <div className={className}>
-      <CardFace entity={entity} density={density} as="div" />
-    </div>
   );
 }
 

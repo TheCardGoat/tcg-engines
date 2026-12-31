@@ -1,0 +1,1131 @@
+/* The portrait table shares the same card targets and action handlers as desktop.
+   Only the board changes when switching seats. Both hands and rails stay anchored. */
+.hwa[data-mobile] {
+  --card-ratio: 5 / 7;
+  --brass: #e6a84f;
+  --wine: linear-gradient(#56152e, #310d24 65%, #4a0d24);
+  --rim: inset 0 0 0 2px #350c21, inset 0 0 0 3px #efac556b, 0 2px 4px #100414a6;
+  --cream: #fff1cc;
+  --key: linear-gradient(#fff4b6, #ffd463 42%, #ee9a2a);
+  background: #1b0a1e;
+  color: var(--cream);
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
+  font: 700 clamp(12px, 3.45vw, 18px)/1.1 var(--rail-serif);
+}
+.hwa-pocket-top,
+.hwa-pocket-rail {
+  display: flex;
+  align-items: center;
+  position: relative;
+  border-block: 2px ridge #fbc56b;
+  background: linear-gradient(90deg, #210a1f88, transparent 25% 75%, #210a1f88), var(--wine);
+  box-shadow: var(--rim);
+  z-index: 4;
+}
+.hwa-pocket-top {
+  flex: none;
+  min-height: 52px;
+  padding: 0 6px 0 5%;
+  font-size: clamp(17px, 4.8vw, 26px);
+}
+.hwa-pocket-top strong {
+  margin-right: auto;
+  line-height: 1.1;
+}
+.hwa-pocket-top small {
+  display: block;
+  margin-top: 2px;
+  color: var(--brass);
+  font: 600 11px/14px system-ui;
+}
+/* Action captions are portalled to the body. Use the header's second line. */
+body:has(.hwa[data-mobile]) > .action-motion .action-caption {
+  top: calc(env(safe-area-inset-top) + 28px);
+  left: calc(env(safe-area-inset-left) + 5vw);
+  max-width: calc(95vw - 94px - env(safe-area-inset-left) - env(safe-area-inset-right));
+  padding: 0;
+  font: 600 11px/16px system-ui;
+  color: #ffe098;
+  background: none;
+  border: none;
+  box-shadow: none;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  animation: none;
+}
+body:has(> .action-motion) .hwa-pocket-top small {
+  visibility: hidden;
+}
+.hwa-pocket-top:before,
+.hwa-pocket-rail:before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  pointer-events: none;
+  border: 1px solid #e3ac58;
+  border-radius: 12px 2px;
+}
+.hwa-pocket-top > button {
+  display: grid;
+  place-items: center;
+  color: var(--cream);
+  border: 0;
+  background: none;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+}
+.hwa-pocket-menu:popover-open {
+  position: fixed;
+  inset: calc(46px + env(safe-area-inset-top)) 5px auto auto;
+  margin: 0;
+  display: grid;
+  gap: 5px;
+  padding: 8px;
+  background: #300f25;
+  color: var(--cream);
+  border: 1px solid var(--brass);
+  border-radius: 10px;
+  min-width: 190px;
+}
+.hwa-pocket-menu button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  min-height: 42px;
+  border: 1px solid #936343;
+  border-radius: 6px;
+  background: #501933;
+  color: inherit;
+  font: 600 15px system-ui;
+}
+.hwa-pocket-menu > button:first-child {
+  background: var(--key);
+  color: #271229;
+}
+.hwa-pocket-menu .hwa-volume {
+  position: static;
+}
+.hwa-pocket {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) min(19dvh, 36vw) auto;
+  grid-template-columns: minmax(0, 1fr);
+}
+.hwa-pocket-rival,
+.hwa-pocket-hand {
+  position: relative;
+  display: flex;
+  align-items: end;
+  justify-content: safe center;
+  background:
+    linear-gradient(#49083566, #280e2c33),
+    var(--skyrail-carriage) center 31% / cover;
+}
+.hwa-pocket-rival {
+  flex: 0 0 clamp(42px, 10dvh, 24vw);
+  margin-inline: -1.55%;
+}
+.hwa-pocket-rival > div {
+  display: flex;
+  gap: 3px;
+  height: 90%;
+  max-width: 96%;
+  overflow: clip;
+  justify-content: center;
+}
+.hwa-pocket-rival > button {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 76%;
+  background: none;
+  border: 0;
+  color: inherit;
+}
+.hwa-pocket-back {
+  display: block;
+  aspect-ratio: var(--card-ratio);
+  min-width: 0;
+  height: 100%;
+  border: 1px solid #ffc87c;
+  border-radius: 5px;
+  background:
+    radial-gradient(ellipse at bottom, #381437 0 22%, #fac16a 23% 24%, transparent 25%),
+    repeating-conic-gradient(from -30deg at 50% 100%, #bc824d 0deg 1deg, transparent 1.5deg 11deg),
+    linear-gradient(125deg, #26102a, #4a2960, #2d0e36);
+  box-shadow:
+    inset 0 0 0 2px #2b0b2a,
+    inset 0 0 0 3px #b57550,
+    0 2px 4px #160416;
+}
+.hwa-pocket-rival .hwa-pocket-back {
+  flex: none;
+}
+.hwa-pocket-rival > div:has(:nth-child(7)) .hwa-pocket-back + .hwa-pocket-back {
+  margin-left: -3vw;
+}
+.hwa-pocket-rival > button:has(.hwa-station-signal) {
+  width: 100%;
+}
+.hwa-pocket-rival .hwa-station-signal {
+  right: 2%;
+  bottom: 10%;
+  padding: 4px 6px;
+  border-radius: 5px;
+  font: 700 clamp(11px, 3vw, 14px)/1.1 var(--rail-serif);
+  transform: none;
+}
+.hwa-pocket-table,
+.hwa-pocket-table > div,
+.hwa-pocket-table > div > div {
+  display: contents;
+}
+.hwa-pocket-board {
+  touch-action: pan-y pinch-zoom;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 5px 1.5%;
+  min-height: 0;
+  background: linear-gradient(115deg, #200c24, #12091b);
+}
+.hwa-pocket-tabs {
+  flex: none;
+  display: flex;
+  width: 92%;
+  margin: auto;
+  border: 1px solid var(--brass);
+  border-radius: 10px;
+  background: var(--wine);
+  padding: 2px;
+  box-shadow: var(--rim);
+}
+.hwa-pocket-tabs button {
+  flex: 1;
+  height: 38px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: inherit;
+  font: bold clamp(14px, 4vw, 21px)/1 var(--rail-serif);
+  padding: 2px;
+}
+.hwa-pocket-tabs button[aria-pressed="true"] {
+  background: var(--key);
+  color: #260d1f;
+  box-shadow:
+    inset 0 0 0 2px #9e521a,
+    inset 0 0 0 3px #fff3b5;
+}
+.hwa-pocket-tabs button[data-window-source],
+.hwa-pocket-tabs button[data-has-target] {
+  outline: 2px solid #8df5ef;
+}
+.hwa-pocket-mat {
+  flex: 1;
+  display: grid;
+  --side: 17;
+  --gutter: 4px;
+  --district-gap: clamp(9px, 3vw, 14px);
+  grid-template-columns: calc(var(--side) * 1%) minmax(0, 1fr) calc(var(--side) * 1%);
+  grid-template-rows: minmax(0, 1fr);
+  min-height: 0;
+  column-gap: var(--district-gap);
+  container-type: size;
+}
+.hwa-pocket-mat + .hwa-pocket-mat {
+  border-top: 2px ridge var(--brass);
+  padding-top: 5px;
+}
+.hwa-pocket-side,
+.hwa-pocket-grid {
+  display: grid;
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  --path-gap: clamp(6px, 3cqh, 10px);
+  gap: var(--path-gap) var(--gutter);
+  padding-block: calc(var(--path-gap) / 2);
+  min-width: 0;
+  min-height: 0;
+}
+/* Keep the three lanes aligned to their zones. On tall phones distribute
+   spare height between rows rather than stretching the card outlines. */
+.hwa[data-mobile="tabs"] .hwa-pocket-mat > div {
+  --lane-width: calc(
+    (100cqw - 2 * var(--side) * 1cqw - 2 * (var(--district-gap) + var(--gutter))) / 3
+  );
+  --row-height: min((100cqh - 4 * clamp(10px, 3.5cqh, 16px)) / 3, var(--lane-width) * 7 / 5);
+  --path-gap: calc((100cqh - 3 * var(--row-height)) / 4);
+  padding-block: var(--path-gap);
+  grid-template-rows: repeat(3, var(--row-height));
+}
+.hwa[data-mobile="tabs"] .hwa-path-step {
+  width: auto;
+  aspect-ratio: var(--card-ratio);
+  justify-self: center;
+}
+@media (max-aspect-ratio: 1/2) {
+  .hwa[data-mobile="tabs"] .hwa-pocket-mat {
+    --side: 15;
+  }
+  .hwa[data-mobile="tabs"] .hwa-pocket-side button {
+    font-size: 2.85cqw;
+  }
+}
+.hwa-pocket-grid {
+  grid-column: 2;
+  grid-row: 1;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.hwa-pocket-mat[data-toward="up"] .hwa-pocket-side > :first-child {
+  grid-row: 3;
+}
+.hwa-pocket-mat[data-toward="up"] .hwa-pocket-side > :nth-child(2) {
+  grid-row: 2;
+}
+.hwa-path-step {
+  --marker-offset: calc(var(--path-gap) / 2);
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+}
+.hwa-path-marker {
+  position: absolute;
+  pointer-events: none;
+  overflow: visible;
+  color: #f8d58c;
+  width: clamp(32px, 11cqw, 50px);
+  left: 50%;
+  top: calc(-1 * var(--marker-offset));
+  transform: translate(-50%, -50%);
+}
+.hwa-path-marker + .hwa-path-marker {
+  top: calc(100% + var(--marker-offset));
+}
+.hwa-pocket-mat[data-toward="up"] .hwa-path-marker:first-of-type {
+  top: calc(100% + var(--marker-offset));
+}
+.hwa-path-marker + [data-direction="up"] {
+  top: calc(-1 * var(--marker-offset));
+}
+.hwa-path-marker:is([data-direction="left"], [data-direction="right"]) {
+  top: 50%;
+  left: calc(var(--district-gap) / -2);
+}
+.hwa-path-marker[data-direction="right"] {
+  left: calc(100% + var(--district-gap) / 2);
+}
+.hwa[data-mobile="overview"] .hwa-path-marker {
+  width: clamp(27px, 8cqw, 36px);
+}
+.hwa[data-mobile="overview"] .hwa-path-marker[data-direction="entry"] {
+  --marker-offset: 0px;
+}
+.hwa-pocket-side button,
+.hwa-pocket-grid .hwa-slot {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  gap: min(1.3cqh, 7px);
+  padding: 0;
+  border: 1px solid var(--brass);
+  border-radius: clamp(4px, 2vw, 10px);
+  color: inherit;
+  background: var(--wine);
+  box-shadow: var(--rim);
+  text-transform: capitalize;
+  font: bold clamp(10px, 3.25cqw, 18px)/1 var(--rail-serif);
+}
+.hwa-pocket-side strong,
+.hwa-pocket-tokens span {
+  font-size: min(5.2cqw, 7.3cqh);
+}
+.hwa-pocket-side button > svg {
+  width: min(8cqw, 10cqh);
+  height: auto;
+  color: #ffd16b;
+  stroke-width: 1.6;
+  filter: drop-shadow(0 2px 1px #16040c);
+}
+.hwa-pocket-seeker img {
+  width: min(13.5cqw, 19cqh);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: center 25%;
+  border: 2px ridge var(--brass);
+}
+.hwa-pocket-seeker[data-tapped] img {
+  transform: rotate(90deg);
+  filter: saturate(0.45);
+}
+.hwa-pocket-tokens span {
+  display: flex;
+  gap: 1.5cqw;
+  align-items: center;
+}
+.hwa-pocket-tokens i {
+  width: 1em;
+  height: 1em;
+  color: #ffd272;
+}
+.hwa-pocket-pile {
+  position: relative;
+}
+/* Give inspection its own hit area. The command and count stay together. */
+.hwa-pocket-pile:has(.hwa-pocket-search) {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) clamp(24px, 7cqh, 36px);
+  gap: 2px;
+}
+.hwa-pocket-pile .hwa-pocket-search {
+  background: #260e22;
+}
+.hwa-pocket-search svg {
+  max-width: 14px;
+}
+.hwa-pocket-pile strong svg {
+  display: none;
+}
+@container (max-height: 340px) {
+  .hwa[data-mobile] .hwa-pocket-pile:has(.hwa-pocket-search) strong {
+    display: flex;
+    align-items: center;
+    gap: 1px;
+    font: 700 11px/1 system-ui;
+  }
+  .hwa-pocket-pile strong svg {
+    display: block;
+    color: #ffd16b;
+  }
+  .hwa-pocket-pile:has(.hwa-pocket-search) {
+    grid-template-columns: minmax(0, 1fr) 24px;
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .hwa-pocket-pile:has(.hwa-pocket-search) > button:first-child {
+    font-size: 0;
+    gap: 1px;
+  }
+  .hwa-pocket-pile:has(.hwa-pocket-search) > button b {
+    font: 700 10px/1 system-ui;
+    letter-spacing: -0.25px;
+    padding: 2px 1px;
+  }
+}
+.hwa[data-mobile="overview"] .hwa-pocket-side button {
+  gap: 2px;
+}
+.hwa[data-mobile="overview"] .hwa-pocket-side b {
+  font-size: 10px;
+  padding: 2px;
+}
+.hwa[data-mobile="overview"] .hwa-pocket-side strong,
+.hwa[data-mobile="overview"] .hwa-pocket-tokens span {
+  font-size: clamp(11px, 6.6cqh, 21px);
+}
+/* Short rows fit three icon/value columns and a separate gain command. */
+@container (max-height: 340px) {
+  .hwa-pocket-side .hwa-pocket-tokens {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-content: center;
+    gap: 1px 0;
+    padding-inline: 1px;
+  }
+  .hwa[data-mobile] .hwa-pocket-tokens span {
+    flex-direction: column;
+    gap: 0;
+    font: 700 clamp(11px, 7cqh, 14px)/1 system-ui;
+    font-variant-numeric: tabular-nums;
+  }
+  .hwa-pocket-tokens i {
+    width: clamp(9px, 6cqh, 13px);
+    height: clamp(9px, 6cqh, 13px);
+  }
+  .hwa[data-mobile] .hwa-pocket-tokens b {
+    grid-column: 1 / -1;
+    justify-self: center;
+    padding: 0 4px;
+    font: 700 10px/1 system-ui;
+  }
+}
+@container (max-height: 135px) {
+  .hwa[data-mobile="overview"] .hwa-pocket-side button {
+    gap: 0;
+  }
+  .hwa[data-mobile="overview"] .hwa-pocket-side button:not(.hwa-pocket-search) > svg {
+    display: none;
+  }
+  .hwa[data-mobile="overview"] .hwa-pocket-seeker img {
+    width: 14px;
+  }
+  .hwa[data-mobile="overview"] .hwa-pocket-pile:not(:has(.hwa-pocket-search)) button[data-command] {
+    font-size: 9px;
+  }
+  .hwa[data-mobile="overview"] .hwa-pocket-pile button[data-command] b {
+    padding: 0 1px;
+  }
+  .hwa-pocket-tokens i {
+    width: 8px;
+    height: 8px;
+  }
+}
+.hwa-pocket-side button[data-command],
+.hwa-pocket-side button[data-delve],
+.hwa-pocket-side button[data-window-source],
+.hwa-pocket-rival > button[data-delve],
+.hwa-pocket-hand[data-delve] {
+  border-color: #fff5b1;
+  box-shadow:
+    inset 0 0 12px #ffcf5e75,
+    0 0 4px #ffd35e;
+}
+.hwa-pocket-side b {
+  color: #281326;
+  background: var(--key);
+  padding: 4px;
+  border-radius: 5px;
+}
+.hwa-pocket-grid .hwa-slot {
+  background: linear-gradient(135deg, #240f25, #3a142b);
+  border: 2px solid var(--lane);
+  box-shadow: inset 0 0 8px #11071677;
+  overflow: hidden;
+}
+.hwa-pocket-grid .hwa-slot[data-lane="archives"] {
+  --lane: #45e4e4;
+}
+.hwa-pocket-grid .hwa-slot[data-lane="council"] {
+  --lane: #ffda58;
+}
+.hwa-pocket-grid .hwa-slot[data-lane="network"] {
+  --lane: #7ee981;
+}
+.hwa-pocket-grid .hwa-slot::after,
+.hwa-pocket-grid .hwa-coordinate {
+  display: none;
+}
+.hwa-pocket-grid .hwa-slot[data-filled="false"]:not([data-target])::before {
+  content: "";
+  margin: auto;
+  width: 5px;
+  height: 5px;
+  border: 1px solid #e7bf75;
+  transform: rotate(45deg);
+}
+.hwa-pocket-grid
+  .hwa-slot:is(
+    [data-target],
+    [data-over],
+    [data-window-source],
+    [data-encounter],
+    [data-selected]
+  ) {
+  box-shadow: inset 0 0 20px #fff3a678;
+  border-color: #fff5a6;
+}
+.hwa-pocket-grid .hwa-slot[data-target][data-over] {
+  border-color: #fffbdc;
+  outline: 2px solid #ffb835;
+  outline-offset: 1px;
+  background: #714224;
+  box-shadow:
+    inset 0 0 18px #ffcc56aa,
+    0 0 10px #ffb62b96;
+}
+.hwa-pocket-grid .hwa-slot[data-over] .hwa-pocket-badge {
+  top: 5%;
+  bottom: auto;
+  transform: none;
+  translate: none;
+  background: #fff2a8;
+}
+/* The lane stays visible under cards. The solid ring marks only the current stop. */
+.hwa-pocket-tabs .hwa-delve-tab {
+  display: block;
+  font: 700 clamp(10px, 2.8vw, 13px)/1.15 system-ui;
+  text-transform: capitalize;
+}
+.hwa-pocket-tabs button[aria-pressed="true"] .hwa-delve-tab {
+  color: inherit;
+}
+.hwa-path-step[data-delve-path]::before {
+  content: "";
+  position: absolute;
+  inset: calc(var(--path-gap) / -2) 0;
+  background: linear-gradient(90deg, transparent, #ffb53238 35% 65%, transparent);
+  border-radius: 45%;
+  pointer-events: none;
+}
+.hwa-path-step[data-delve-path] .hwa-path-marker {
+  color: #fff6ba;
+  filter: drop-shadow(0 0 3px #ffad29);
+}
+.hwa-path-step[data-delve-path] .hwa-slot {
+  background: linear-gradient(145deg, #603126, #47202b);
+  box-shadow:
+    inset 0 0 14px #ffb93c55,
+    0 0 5px #ffb93c88;
+}
+.hwa-pocket-grid .hwa-slot[data-encounter],
+.hwa-pocket-side button[aria-current="step"],
+.hwa-pocket-rival > button[aria-current="step"],
+.hwa-pocket-hand[aria-current="step"] {
+  outline: 2px solid #ffab26;
+  outline-offset: 0;
+  border-color: #fffcd2;
+  box-shadow:
+    inset 0 0 22px #ffbe4380,
+    0 0 10px #ffac32;
+}
+.hwa-pocket-hand[aria-current="step"] {
+  outline-offset: -2px;
+}
+.hwa-path-step .hwa-slot[data-encounter][data-filled="false"]:not([data-target])::before {
+  width: 16px;
+  height: 12px;
+  border: none;
+  transform: none;
+  background: #fff3b3;
+  clip-path: polygon(0 0, 50% 34%, 100% 0, 50% 100%);
+}
+.hwa-pocket-mat[data-toward="up"]
+  .hwa-slot[data-encounter][data-filled="false"]:not([data-target])::before {
+  transform: rotate(180deg);
+}
+.hwa-path-step[data-breach] .hwa-path-marker:last-child {
+  color: #ffb629;
+  filter: drop-shadow(0 0 4px #ffbb42);
+}
+.hwa-pocket-grid .hwa-slot[data-over] {
+  background: #8a683a;
+}
+.hwa-pocket-unforged,
+.hwa-pocket-badge {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  border: 1px solid #ffc968;
+  border-radius: 4px;
+  background: #302139;
+  color: #fff1bd;
+}
+.hwa-pocket-unforged {
+  top: 0;
+  right: 0;
+  padding: 1px;
+}
+.hwa-pocket-badge {
+  bottom: 0;
+  inset-inline: 0;
+  margin-inline: auto;
+  width: min(100%, 34px);
+  height: 15px;
+  z-index: 2;
+  font: 700 11px/1 system-ui;
+  gap: 1px;
+  background: var(--key);
+  color: #281326;
+}
+.hwa-pocket-badge .hwa-symbol {
+  width: 9px;
+  height: 9px;
+}
+.hwa-pocket-grid .hwa-slot[data-filled="false"]:not([data-over]) .hwa-pocket-badge {
+  top: 50%;
+  bottom: auto;
+  transform: translateY(-50%);
+}
+.hwa-pocket-grid .hwa-cache {
+  top: 0;
+  left: 0;
+  padding: 0 2px;
+  gap: 1px;
+  font: 700 10px/1 system-ui;
+}
+.hwa-pocket-grid .hwa-cache .hwa-symbol {
+  width: 9px;
+  height: 9px;
+}
+.hwa-pocket-grid .hwa-pocket-face,
+.hwa-pocket-grid .hwa-pocket-back {
+  position: absolute;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  aspect-ratio: var(--card-ratio);
+}
+.hwa-pocket-grid [data-tapped] {
+  width: 68%;
+  height: auto;
+  transform: rotate(90deg);
+}
+.hwa-pocket-hand {
+  container-type: size;
+  padding-inline: 2.2%;
+  gap: 1.25%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  background:
+    linear-gradient(#280f2377, #260d2377 45%, #1d0922 100%),
+    var(--skyrail-carriage) center 45% / cover;
+}
+/* Keep the motion anchors stationary. Reserve room for both the ticket above
+   a playable card and the raised face with its ticket below. */
+.hwa-pocket-hand .hwa-card-tile {
+  width: min(19%, 50cqh);
+  aspect-ratio: var(--card-ratio);
+  height: auto;
+  margin-bottom: 7cqh;
+  transition: none;
+}
+.hwa-opening :is(.hwa-hand-hit, .hwa-opening-seeker),
+.hwa-pocket :is(.hwa-hand-hit, .hwa-slot, .hwa-pocket-seeker) {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.hwa-pocket [data-draggable] {
+  touch-action: none;
+}
+.hwa-pocket-hand:has(.hwa-card-tile:nth-child(6)) [data-draggable] {
+  touch-action: pan-x;
+}
+.hwa-peek[data-touch] {
+  animation: none;
+}
+.hwa-peek[data-side="board"] {
+  aspect-ratio: 5 / 7;
+  object-fit: contain;
+  border-radius: 9px;
+  box-shadow:
+    0 0 0 2px #ffda88,
+    0 0 0 4px #381328,
+    0 8px 24px 6px #100414bf;
+}
+.hwa-pocket-hand .hwa-card-tile > span {
+  display: none;
+}
+.hwa-pocket-hand .hwa-hand-hit {
+  height: 100%;
+  border-radius: 5px;
+  box-shadow:
+    0 3px 6px 1px #08030aca,
+    0 0 0 1px #be854c;
+  transform-origin: bottom center;
+}
+.hwa-pocket-hand img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.hwa-pocket-hand .hwa-hand-hit:is([data-playable], [aria-pressed="true"]) {
+  box-shadow:
+    0 0 0 1px #532212,
+    0 0 0 2px #fff5a3,
+    0 0 0 3px #dc902a,
+    0 0 12px 3px #ffb534aa;
+}
+.hwa-pocket-hand .hwa-card-tile:has([aria-pressed="true"]) {
+  z-index: 2;
+}
+.hwa-pocket-hand .hwa-hand-hit[aria-pressed="true"] {
+  transform: translateY(-8cqh) scale(1.16);
+}
+.hwa-pocket-hand:has([aria-pressed="true"]) .hwa-hand-hit[aria-pressed="false"] {
+  transform: scale(0.92);
+}
+.hwa-pocket-hand .hwa-action-label {
+  top: auto;
+  bottom: calc(100% + 5px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  min-width: 90%;
+  max-width: 103%;
+  padding: 2cqh 2px;
+  font: bold clamp(9px, 8cqh, 15px)/1.1 var(--rail-serif);
+  white-space: nowrap;
+  text-align: center;
+  border-radius: 6px;
+  background: var(--wine);
+  color: var(--cream);
+  box-shadow: 0 1px 4px #18051d;
+}
+.hwa-pocket-hand [aria-pressed="false"] .hwa-action-label::after {
+  content: "";
+  position: absolute;
+  bottom: -3px;
+  left: calc(50% - 3px);
+  background: #ffd265;
+  width: 6px;
+  height: 6px;
+  transform: rotate(45deg);
+}
+.hwa-pocket-hand [aria-pressed="true"] .hwa-action-label {
+  top: 100%;
+  bottom: auto;
+  background: var(--key);
+  color: #350b1b;
+  border-radius: 3px 3px 9px 9px;
+  padding-block: 0.8cqh;
+  font-size: clamp(8px, 7cqh, 14px);
+}
+.hwa-pocket-rail {
+  box-sizing: border-box;
+  height: 120px;
+  padding: 6px 9px;
+  gap: 6px;
+}
+.hwa-desktop-choices {
+  display: contents;
+}
+.hwa-pocket-rail[aria-label="Match review"] strong {
+  flex: 1;
+}
+.hwa-pocket-choices {
+  align-self: end;
+  min-height: 44px;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px 6px;
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
+}
+.hwa-pocket-name {
+  max-width: 38%;
+  order: -1;
+  line-height: 1.05;
+}
+.hwa-pocket-choices[data-delve] .hwa-pocket-name {
+  max-width: 46%;
+}
+.hwa-pocket-choices[data-delve] .hwa-pocket-name strong {
+  color: #ffe19a;
+  font: 700 clamp(11px, 3.1vw, 15px)/1.15 system-ui;
+  text-transform: capitalize;
+}
+.hwa-pocket-choices:has(.hwa-pocket-actions > *) .hwa-pocket-name summary {
+  min-height: 30px;
+}
+.hwa-pocket-choices:has(.hwa-set-aside) .hwa-pocket-name {
+  max-width: 34%;
+}
+.hwa-pocket-name strong {
+  font-size: clamp(14px, 4.1vw, 24px);
+}
+.hwa-pocket-name small {
+  font-size: clamp(11px, 3.2vw, 17px);
+  color: #ffe090;
+  font-style: italic;
+}
+.hwa-pocket-rail h2 {
+  flex: 1 1 0;
+  min-width: 0;
+  font: 600 clamp(12px, 3.4vw, 17px)/1.16 system-ui;
+  text-align: center;
+}
+.hwa-pocket-rail h2 svg {
+  display: none;
+}
+.hwa-pocket-actions,
+.hwa-pocket-rail .hwa-response-options {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  flex-wrap: wrap;
+  flex: 1 1 auto;
+}
+.hwa-pocket-actions {
+  flex-basis: 100%;
+  min-width: 0;
+}
+.hwa-pocket-actions:empty {
+  display: none;
+}
+.hwa-pocket-rail .hwa-command,
+.hwa-pocket-actions button {
+  flex: auto;
+  justify-content: center;
+  border: 1px solid #ffd478;
+  border-radius: 8px;
+  background: var(--key);
+  color: #280e20;
+  box-shadow: var(--rim);
+  font: 700 clamp(14px, 4vw, 22px)/1.1 var(--rail-serif);
+  min-height: 44px;
+  height: auto;
+  padding: 7px;
+  white-space: normal;
+}
+.hwa-pocket-rail .hwa-pocket-actions button {
+  min-width: 0;
+  max-width: 100%;
+  flex: 1 1 0;
+  padding: 3px;
+  font-size: clamp(11px, 3.1vw, 15px);
+  overflow-wrap: anywhere;
+}
+.hwa-pocket-rail .hwa-pocket-actions .hwa-quiet:has(svg) {
+  flex-grow: 1;
+  font: 600 clamp(11px, 3vw, 15px)/1.15 system-ui;
+  padding-inline: 3px;
+}
+.hwa-pocket-actions .hwa-quiet svg {
+  flex: none;
+}
+.hwa-pocket-rail .hwa-pocket-actions {
+  flex-wrap: nowrap;
+}
+.hwa-pocket-choices:has(.hwa-pocket-actions > *) h2 {
+  font-size: clamp(11px, 3vw, 14px);
+}
+.hwa-pocket-choices:has(.hwa-pocket-actions > *) .hwa-pocket-name strong {
+  font-size: clamp(11px, 3vw, 14px);
+}
+.hwa-pocket-actions .mantine-Button-label {
+  white-space: normal;
+  height: auto;
+  overflow: visible;
+}
+.hwa-pocket-actions .mantine-Button-inner {
+  height: auto;
+}
+.hwa-pocket-actions .hwa-stop {
+  animation: none;
+  background: var(--wine);
+  color: var(--cream);
+}
+.hwa-pocket-rail .hwa-pocket-actions:has(.hwa-stop) button {
+  padding-inline: 2px;
+  font-size: clamp(11px, 3.4vw, 16px);
+}
+.hwa-pocket-actions .hwa-stop span {
+  color: #ffe083;
+  font-variant-numeric: tabular-nums;
+}
+.hwa-pocket-rail .hwa-pocket-actions:has(> :nth-child(3)) .hwa-quiet:has(svg) {
+  flex: 0 0 44px;
+  font-size: 0;
+  gap: 0;
+}
+.hwa-pocket-rail .hwa-pocket-actions button[data-choice="take"] {
+  flex-grow: 1.35;
+}
+.hwa-pocket-rail .hwa-response-options .hwa-command {
+  min-width: 0;
+  max-width: 100%;
+}
+/* A crowded response window can use two rows within the same rail. */
+.hwa-pocket-rail .hwa-response-options:has(> :nth-child(3)) {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 2px;
+}
+.hwa-pocket-rail .hwa-response-options:has(> :nth-child(3)) .hwa-command:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+.hwa-pocket-rail .hwa-response-options:has(> :nth-child(3)) .hwa-command {
+  min-height: 30px;
+  font-size: clamp(11px, 3.3vw, 16px);
+  padding: 3px;
+}
+.hwa-pocket-rail .hwa-pocket-pass:not([data-required]),
+.hwa-pocket-actions .hwa-quiet {
+  background: var(--wine);
+  color: var(--cream);
+}
+.hwa-pocket-rail .hwa-pocket-pass {
+  grid-area: 2 / 3;
+  align-self: end;
+  flex: 0 0 clamp(60px, 18vw, 94px);
+  height: 44px;
+}
+.hwa-pocket-rail .hwa-pocket-pass:disabled {
+  opacity: 0.52;
+  filter: grayscale(0.85);
+  box-shadow: none;
+}
+/* Reserve the same control row even when the explanation is collapsed.
+   The text spans the rail, including the space above Pass. */
+.hwa-pocket-rail:has(.hwa-pocket-actions > *, .hwa-pocket-explanation) {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) clamp(60px, 18vw, 94px);
+  grid-template-rows: minmax(0, 1fr) 44px;
+  row-gap: 2px;
+}
+.hwa-pocket-rail:has(.hwa-pocket-actions > *, .hwa-pocket-explanation) .hwa-pocket-choices {
+  display: contents;
+}
+.hwa-pocket-rail:has(.hwa-pocket-actions > *, .hwa-pocket-explanation) .hwa-pocket-name {
+  /* Span the rail so the route name cannot widen the Set aside column below. */
+  grid-area: 1 / 1 / 2 / -1;
+  max-width: 46%;
+  justify-self: start;
+}
+.hwa-pocket-rail:has(.hwa-pocket-actions > *, .hwa-pocket-explanation) h2 {
+  grid-area: 1 / 1 / 2 / -1;
+  justify-self: end;
+  width: 54%;
+}
+.hwa-pocket-actions {
+  grid-area: 2 / 1 / 3 / 3;
+}
+.hwa-pocket-rail .hwa-set-aside {
+  grid-area: 2 / 1;
+  justify-self: start;
+}
+.hwa-pocket-choices:has(.hwa-set-aside) .hwa-pocket-actions {
+  grid-column-start: 2;
+}
+.hwa-pocket-choices:has(.hwa-pocket-explanation) :is(h2, .hwa-pocket-name) {
+  align-self: start;
+}
+.hwa-pocket-rail .hwa-pocket-choices:has(.hwa-pocket-explanation) .hwa-pocket-name summary {
+  min-height: 18px;
+}
+.hwa-pocket-explanation summary {
+  cursor: pointer;
+  line-height: 18px;
+  color: #ffe19a;
+}
+.hwa-pocket-context {
+  position: absolute;
+  inset: 25px 9px 52px;
+  overflow: auto;
+  text-align: center;
+  font: 500 clamp(11px, 2.8vw, 14px)/1.16 system-ui;
+}
+.hwa-pocket-context strong {
+  color: #ffe19a;
+  margin-inline-end: 0.5em;
+}
+.hwa-pocket-priority .hwa-auto {
+  width: 100%;
+}
+.hwa-pocket-priority .hwa-priority-list {
+  position: static;
+  margin-top: 4px;
+  max-width: 82vw;
+}
+.hwa-pocket-priority .hwa-priority-list button {
+  display: grid;
+  gap: 3px;
+  font-size: 13px;
+}
+.hwa-pocket-menu:popover-open {
+  max-height: calc(100dvh - 60px - env(safe-area-inset-top));
+  overflow: auto;
+}
+.hwa-pocket-name summary {
+  display: grid;
+  gap: 3px;
+  align-content: center;
+  min-height: 44px;
+  cursor: pointer;
+}
+.hwa-pocket-name summary::-webkit-details-marker {
+  display: none;
+}
+.hwa-pocket-name > div {
+  position: absolute;
+  bottom: calc(100% + 4px);
+  left: 4vw;
+  width: 92vw;
+  padding: 12px;
+  max-height: 65dvh;
+  overflow: auto;
+  z-index: 8;
+  background: #310e25;
+  color: var(--cream);
+  border: 1px solid var(--brass);
+  border-radius: 8px;
+  font: 14px/1.4 system-ui;
+}
+.hwa-pocket-rail .hwa-set-aside {
+  position: static;
+  transform: none;
+  padding: 2px;
+  gap: 3px;
+  font: 600 10px/1.1 system-ui;
+}
+.hwa-pocket-rail .hwa-set-aside img {
+  height: 28px;
+}
+.hwa-pocket-rail .hwa-set-aside span {
+  max-width: 32px;
+}
+.hwa-pocket .hwa-screen {
+  z-index: 10;
+}
+@media (max-width: 375px) {
+  .hwa[data-mobile] .hwa-pocket-mat {
+    --side: 19;
+  }
+}
+@media (max-height: 680px) {
+  .hwa-pocket {
+    grid-template-rows: minmax(0, 1fr) 19dvh auto;
+  }
+
+  .hwa-pocket-rival {
+    flex-basis: 40px;
+  }
+  .hwa-pocket-mat {
+    --gutter: 3px;
+  }
+  .hwa-pocket-board {
+    gap: 3px;
+  }
+  .hwa-pocket-board {
+    padding-block: 2px;
+  }
+  .hwa-pocket-side button {
+    gap: 2px;
+  }
+  .hwa-pocket-side button > svg {
+    width: 6cqw;
+  }
+  .hwa-pocket-tabs button {
+    min-height: 34px;
+  }
+  .hwa-pocket-rail {
+    padding-left: 6px;
+  }
+  .hwa-pocket-rail .hwa-command {
+    font-size: 13px;
+    padding: 4px;
+  }
+}
+
+@media (max-width: 350px) {
+  .hwa-pocket-rail .hwa-response-options {
+    gap: 2px;
+  }
+  .hwa-pocket-rail .hwa-command {
+    padding-inline: 4px;
+    font-size: 12px;
+  }
+}

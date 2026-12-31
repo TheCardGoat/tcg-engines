@@ -241,7 +241,15 @@ describe("validateDeck", () => {
       expect(errors).toContainEqual(expect.objectContaining({ code: "EXCEEDS_RAM_LIMIT" }));
     });
 
-    it("errors when a card color has no legend providing RAM", () => {
+    it.each([0, null])("allows a card with RAM %s without a matching Legend", (ram) => {
+      const mainDeck = [
+        ...makeMainDeck(39, { color: "green", ram: 1 }),
+        makeCard({ name: "Blue Card", slug: "blue-card", color: "blue", ram }),
+      ];
+      expect(validateDeck(defaultLegends, mainDeck)).toEqual([]);
+    });
+
+    it("rejects a card that needs one RAM without a matching Legend", () => {
       const mainDeck = [
         ...makeMainDeck(39, { color: "green", ram: 1 }),
         makeCard({ name: "Blue Card", slug: "blue-card", color: "blue", ram: 1 }),

@@ -59,11 +59,18 @@ describe("Sword Saint's Vow", () => {
         expect(power()).toBe(classBonus ? durability : 0);
         const attack = () =>
           p.declareAttack(p.card(champion), target, { weaponIds: [weapon.objectId] });
-        attack();
-        game.resolveCombatWithoutRetaliation();
+        if (classBonus) {
+          attack();
+          game.resolveCombatWithoutRetaliation();
+        } else {
+          // Durability by itself cannot authorize a zero-power attack.
+          const before = game.state;
+          expect(attack).toThrow(/cannot declare an attack/iu);
+          expect(game.state).toBe(before);
+        }
         expect(game.state.objects[target.objectId]!.damage).toBe(classBonus ? durability : 0);
         expect(game.state.objects[weapon.objectId]!.counters.durability ?? 0).toBe(
-          Math.max(0, durability - (classBonus ? 2 : 1)),
+          Math.max(0, durability - (classBonus ? 2 : 0)),
         );
         expect(power()).toBe(classBonus ? Math.max(0, durability - 2) : 0);
       });

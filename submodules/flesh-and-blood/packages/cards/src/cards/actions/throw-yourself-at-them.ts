@@ -36,6 +36,7 @@ export const throwYourselfAtThem = definePitchFamily(fabPitchFamilies["throw-you
               type: "optional",
               effect: {
                 type: "deal-damage",
+                sourceHitsIfDealt: true,
                 damageType: "generic",
                 amount: 1,
                 target: {
@@ -44,33 +45,10 @@ export const throwYourselfAtThem = definePitchFamily(fabPitchFamilies["throw-you
                 source: {
                   selector: "object",
                   declared: "on-stack",
-                  zones: ["combat-chain"],
-                  filter: {
-                    and: [
-                      {
-                        typeBox: {
-                          subtypes: ["Dagger"],
-                        },
-                      },
-                    ],
-                  },
+                  player: "controller",
+                  zones: ["weapon", "permanent", "combat-chain"],
+                  filter: { typeBox: { subtypes: ["Dagger"] } },
                   count: 1,
-                },
-              },
-            },
-            {
-              type: "conditional",
-              condition: {
-                type: "binding-numeric",
-                binding: "damage-dealt-this-way",
-                comparison: { op: "gt", value: 0 },
-              },
-              then: {
-                type: "set-status",
-                status: "hit",
-                target: {
-                  selector: "binding",
-                  binding: "it",
                 },
               },
             },

@@ -44,7 +44,7 @@ function bumpStolenGig(engine: CyberpunkTestEngine): void {
 
 describe("CR real-card: fight-win override, would-steal, while attacking/fighting", () => {
   it("lets card text decide the fight winner instead of power", () => {
-    cover("9.17.4", "3.13.1.1", "10.1.1", "10.1.2");
+    cover("11.4.1.4", "3.13.1.1", "10.1.2", "10.1.3");
     const engine = CyberpunkTestEngine.createWithFixture(
       {
         field: [
@@ -87,7 +87,7 @@ describe("CR real-card: fight-win override, would-steal, while attacking/fightin
   });
 
   it("resolves a would-steal prevention after the Gig is chosen and before control changes", () => {
-    cover("6.7.4");
+    cover("11.5.1.5");
     const engine = CyberpunkTestEngine.createWithFixture(
       {
         field: [{ card: welcomeToNightCityRetailDelamainCab, spent: false, hasLag: false }],
@@ -121,7 +121,7 @@ describe("CR real-card: fight-win override, would-steal, while attacking/fightin
   });
 
   it("does not change a Gig's value until after it has been stolen", () => {
-    cover("6.7.5", "9.23.6", "9.24", "10.31", "10.31.3", "9.25");
+    cover("11.5.1.2", "11.5.1.7", "9.20.2", "10.31", "10.31.3", "9.20.2");
     const engine = CyberpunkTestEngine.createWithFixture(
       {
         field: [
@@ -189,7 +189,7 @@ describe("CR real-card: fight-win override, would-steal, while attacking/fightin
   });
 
   it("steals multiple Gigs at the same time as separate stolen Gigs", () => {
-    cover("6.7.2.2.1", "9.23.5.2");
+    cover("11.5.1.6.1", "11.5.1.6.2");
     const engine = CyberpunkTestEngine.createWithFixture(
       {
         field: [
@@ -215,7 +215,7 @@ describe("CR real-card: fight-win override, would-steal, while attacking/fightin
   });
 
   it("applies a while-attacking power bonus only on the attacking Unit", () => {
-    cover("9.5", "9.29", "10.23.1");
+    cover("9.5", "9.24", "10.23.1");
     const engine = CyberpunkTestEngine.createWithFixture(
       {
         field: [
@@ -249,7 +249,7 @@ describe("CR real-card: fight-win override, would-steal, while attacking/fightin
   });
 
   it("applies a while-fighting bonus only after the Fight Step starts", () => {
-    cover("9.16.1");
+    cover("11.4.2.1", "11.4.2.4");
     const engine = CyberpunkTestEngine.createWithFixture(
       {
         hand: [welcomeToNightCityRetailSynapseBurnout],
@@ -274,12 +274,21 @@ describe("CR real-card: fight-win override, would-steal, while attacking/fightin
       { as: P1 },
     );
     expect(getEffectivePower(engine.getState(), host.instanceId)).toBe(
+      welcomeToNightCityRetailOffdutyMalfini.power,
+    );
+    engine.resolveAttack({ as: P1 });
+    engine.resolveAttack({ as: P2, pass: true });
+    expect(getEffectivePower(engine.getState(), host.instanceId)).toBe(
       welcomeToNightCityRetailOffdutyMalfini.power + 2,
+    );
+    engine.resolveFullFight({ as: P1 });
+    expect(getEffectivePower(engine.getState(), host.instanceId)).toBe(
+      welcomeToNightCityRetailOffdutyMalfini.power,
     );
   });
 
   it("lets a face-up QUICK Legend use its other effect text during React", () => {
-    cover("11.26.1.2");
+    cover("11.30.1.2");
     const engine = CyberpunkTestEngine.createWithFixture(
       {
         field: [{ card: welcomeToNightCityRetailFieldOperator, spent: true }],

@@ -105,6 +105,13 @@ export function fabCombatDidHit(link: FabCombatDamageView): boolean {
   return link.damage.outcomes.some((outcome) => outcome.damageDealtByActiveAttack > 0);
 }
 
+/** A single link can include several effect hits and one attack. */
+export function fabChainLinkDidHit(
+  link: FabCombatDamageView & { readonly effectHit?: true },
+): boolean {
+  return link.effectHit === true || fabCombatDidHit(link);
+}
+
 export function fabCombatDamageForTarget(
   link: FabCombatDamageView,
   target: FabAttackTargetRef,
@@ -125,6 +132,16 @@ export function fabCombatDamageForObjectId(
       (outcome) => outcome.target.kind === "object" && outcome.target.ref.instanceId === objectId,
     )?.damageDealtByActiveAttack ?? 0
   );
+}
+
+/** In a two-seat match there is at most one defending hero. An ally or
+ * Spectra may have been declared before that hero (CR 7.3.2a, 7.3.2f). */
+export function fabAttackedHero(
+  link: Pick<FabChainLink, "attackTargetRef" | "additionalAttackTargetRefs">,
+) {
+  return link.attackTargetRef?.kind === "hero"
+    ? link.attackTargetRef
+    : link.additionalAttackTargetRefs?.find((target) => target.kind === "hero");
 }
 
 type FabDefenderView = {
@@ -193,6 +210,8 @@ export interface FabChainLink {
   defendingInstanceIdsByTarget: Record<string, FabObjectInstanceId[]>;
   defendingOrigins: Record<string, FabDefendOrigin>;
   damage: FabCombatDamageState;
+  /** A non-attack hit also makes the active link a hit (The Hunted, Flicking). */
+  effectHit?: true;
   /** Atomic resolution-time LKI; absent until combat damage resolves. */
   resolvedAttackLki?: {
     /** Final evaluated CR 7.5.2 power. */
@@ -206,6 +225,8 @@ export interface FabChainLink {
   attackReactionPlayedOrActivated?: boolean;
   /** Attack reactions played or activated on this chain link (Bonds of Agony / Double Trouble). */
   attackReactionCount?: number;
+  /** Recorded on play, even before the card becomes defending. */
+  defendingHeroPlayedDefenseReaction?: boolean;
   attackingPlayerPlayedOrActivatedInReaction?: boolean;
   wagers: readonly FabWager[];
 }

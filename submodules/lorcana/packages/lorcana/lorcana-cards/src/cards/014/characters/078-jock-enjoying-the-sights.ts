@@ -1,5 +1,6 @@
 import type { CharacterCard } from "@tcg/lorcana-types";
 import { jockEnjoyingTheSightsI18n } from "./078-jock-enjoying-the-sights.i18n";
+
 import { evasive } from "../../../helpers/abilities/evasive";
 
 export const jockEnjoyingTheSights: CharacterCard = {
@@ -32,6 +33,7 @@ export const jockEnjoyingTheSights: CharacterCard = {
   inkable: true,
   externalIds: {
     lorcast: "crd_a25cc25f4ad7487d9abe13d3d1243d4e",
+    tcgPlayer: "722428",
   },
   text: "Evasive",
   classifications: ["Storyborn", "Ally"],

@@ -1,13 +1,11 @@
-import { useState, type ReactNode, type ComponentType } from "react";
+import { lazy, Suspense, useState, type ReactNode, type ComponentType } from "react";
 import type { SimulatorEntity, SimulatorTable, SimulatorZone } from "@tcg/simulator-contract";
-import {
-  SimulatorEntityVisualProvider,
-  DefaultSimulatorEntityVisual,
-  type SimulatorEntityVisualProps,
-} from "@tcg/simulator-ui";
+import { SimulatorEntityVisualProvider, type SimulatorEntityVisualProps } from "@tcg/simulator-ui";
 import { buildMountedHref } from "../../routes/router-paths";
 import styles from "./Workbench.module.css";
 import ProductionBoardPreview from "./ProductionBoardPreview";
+import { isSharedFamily } from "./fixture-registry";
+const SharedLibraryFixtures = lazy(() => import("./SharedLibraryFixtures"));
 
 export interface CardKnobs {
   rested: boolean;
@@ -127,6 +125,7 @@ export default function Workbench({
   game,
   source,
   entities,
+  table,
   boardHref,
   renderCard,
   supported,
@@ -135,7 +134,7 @@ export default function Workbench({
   controlPreview,
   counterPreview,
   boardPreview,
-  visualRenderer = DefaultSimulatorEntityVisual,
+  visualRenderer,
 }: {
   category: string;
   game: string;
@@ -151,13 +150,22 @@ export default function Workbench({
   controlPreview?: ReactNode;
   counterPreview?: ReactNode;
   boardPreview?: ReactNode;
-  visualRenderer?: ComponentType<SimulatorEntityVisualProps>;
+  visualRenderer: ComponentType<SimulatorEntityVisualProps>;
 }) {
   const [knobs, setKnobs] = useState(defaultKnobs);
   const [selectedCard, setSelectedCard] = useState("");
   const publicCards = entities.filter(
     (entity) => entity.face === "public" && !entity.states.includes("hidden"),
   );
+  if (isSharedFamily(category)) {
+    return (
+      <SimulatorEntityVisualProvider renderer={visualRenderer}>
+        <Suspense fallback={<p role="status">Loading shared components…</p>}>
+          <SharedLibraryFixtures category={category} entities={publicCards} table={table} />
+        </Suspense>
+      </SimulatorEntityVisualProvider>
+    );
+  }
   const cards = selectedCard
     ? publicCards.filter((card) => card.id === selectedCard)
     : publicCards.slice(0, 8);

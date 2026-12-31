@@ -20,6 +20,8 @@ export const SimulatorAudioCueIdSchema = z.enum([
   "resource.gain",
   "resource.spend",
   "resource.steal",
+  "counter.move",
+  "counter.land",
   "life.gain",
   "life.loss",
   "combat.start",
@@ -27,6 +29,15 @@ export const SimulatorAudioCueIdSchema = z.enum([
   "combat.block",
   "damage.prevent",
   "effect.trigger",
+  "stat.increase",
+  "stat.decrease",
+  "status.apply",
+  "status.remove",
+  "card.ready",
+  "card.exhaust",
+  "choice.confirm",
+  "effect.counter",
+  "relation.change",
   "phase.change",
   "turn.change",
   "random.die",
@@ -60,6 +71,8 @@ const AnimationStepBaseShape = {
   startAtMs: z.number().int().min(0).optional(),
   durationMs: z.number().int().min(0).optional(),
   audioCue: SimulatorAudioCueIdSchema.optional(),
+  /** Offset from step start; synchronize sound with contact rather than anticipation. */
+  audioOffsetMs: z.number().int().min(0).optional(),
 } as const;
 
 export const EntityTransferStepV2Schema = z

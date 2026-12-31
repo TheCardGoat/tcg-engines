@@ -178,7 +178,8 @@ export const enMessages: Record<ActionLogMessageKey, string> = {
     "{sourceCardName}'s spend did nothing: {targetName} is already spent.",
   "effect.trashFromDeck.resolved":
     "{sourceCardName} trashed {trashedCount} card(s) from the top of the deck: {trashedCardNames}.",
-  "effect.sellFromDeck.resolved": "{sourceCardName} sold {soldCardNames} from the top of the deck.",
+  "effect.sellFromDeck.resolved":
+    "{sourceCardName} sold {soldCount} card(s) from the top of the deck.",
   "trigger.autoResolved": "Auto-resolved {cardName}: {abilityText}",
   "trigger.resolved": "Resolved {cardName}: {abilityText}",
   "trigger.orderPending": "Trigger order pending: choose 1 of {triggerCount}: {triggerNames}.",

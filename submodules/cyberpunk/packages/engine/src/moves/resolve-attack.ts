@@ -16,6 +16,7 @@ import {
   getEffectiveRules,
   listSacrificialAttachedGear,
   markDefeatAtEndOfTurnIfAttacked,
+  recomputeActiveEffects,
 } from "../active-effects/index.ts";
 import { availableEddies, canSpendSelectedEddies } from "./eddie-resources.ts";
 import {
@@ -94,7 +95,7 @@ export const resolveAttackMove: MoveDefinition<ResolveAttackInput> = {
     }
 
     if (attack.step === "fight") {
-      executeFight(state, playerId, operations, attack);
+      executeFight(state, operations, attack);
       return;
     }
 
@@ -111,7 +112,6 @@ export const resolveAttackMove: MoveDefinition<ResolveAttackInput> = {
 
 function executeFight(
   state: import("../types/match-state.ts").MatchState,
-  playerId: import("../types/branded.ts").PlayerId,
   operations: import("../operations/index.ts").Operations,
   attack: AttackState,
 ) {
@@ -178,23 +178,9 @@ function executeFight(
       ...(preventedCardIds.length > 0 ? { preventedCardIds } : {}),
     },
   };
-  // CR 9.18: store the determined result while fight triggers resolve. The
-  // following mechanical step applies the result only after that window drains.
+  // CR 11.4.2: the comparison and defeat are one fight process. The
+  // result step collects fight triggers before applying defeat.
   operations.game.setAttackState(resolvedAttack);
-  const fightResolvedEvent = {
-    type: "attackResolved" as const,
-    attackerId: attack.attackerId,
-    defenderId: attack.defenderId,
-    rivalId: attack.rivalId,
-    attackKind: "fight" as const,
-    result,
-    ...(preventedCardIds.length > 0 ? { preventedCardIds } : {}),
-    playerId,
-  };
-  operations.event.emit(fightResolvedEvent);
-  enqueueEventTriggers(fightResolvedEvent, state, operations);
-  enqueueFightActiveEffects(state, operations, resolvedAttack, fightResolvedEvent);
-  continueTriggerResolution(state, operations);
 }
 
 function executeFightResult(
@@ -211,6 +197,21 @@ function executeFightResult(
     return;
   const defenderId = attack.defenderId;
   if (!defenderId) throw new Error("Fight result requires a defender");
+  const fightResolvedEvent = {
+    type: "attackResolved" as const,
+    attackerId: attack.attackerId,
+    defenderId,
+    rivalId: attack.rivalId,
+    attackKind: "fight" as const,
+    result: resolution.result,
+    ...(resolution.preventedCardIds?.length
+      ? { preventedCardIds: [...resolution.preventedCardIds] }
+      : {}),
+    playerId: state.G.turnMetadata.activePlayerId,
+  };
+  operations.event.emit(fightResolvedEvent);
+  enqueueEventTriggers(fightResolvedEvent, state, operations, false, true);
+  enqueueFightActiveEffects(state, operations, attack, fightResolvedEvent);
   const attackerName = getDefinitionFor(state.G, attack.attackerId as string).displayName;
   const defenderName = getDefinitionFor(state.G, defenderId as string).displayName;
   operations.event.emit({
@@ -279,7 +280,7 @@ function sacrificeGearInsteadOfHost(
   gearId: CardInstanceId,
   defeatedBy: CardInstanceId | null,
   playerId: PlayerId,
-  eventMode: "deferred" | "immediate" = "immediate",
+  eventMode: "deferred" | "queued" | "immediate" = "immediate",
 ): void {
   const snapshot = captureDefeatedCardSnapshot(state, gearId);
   operations.card.detachGear(gearId);
@@ -295,6 +296,7 @@ function sacrificeGearInsteadOfHost(
   };
   operations.event.emit(gearEvent);
   if (eventMode === "immediate") processEventTriggers(gearEvent, state, operations);
+  else if (eventMode === "queued") enqueueEventTriggers(gearEvent, state, operations);
 }
 
 function defeatHostAndAttachedGear(
@@ -303,7 +305,7 @@ function defeatHostAndAttachedGear(
   hostId: import("../types/branded.ts").CardInstanceId,
   defeatedBy: import("../types/branded.ts").CardInstanceId | null,
   playerId: PlayerId,
-  eventMode: "deferred" | "immediate" = "immediate",
+  eventMode: "deferred" | "queued" | "immediate" = "immediate",
 ): void {
   const sacrificialGearId = findSacrificialAttachedGear(state, hostId as string);
   if (sacrificialGearId) {
@@ -341,7 +343,7 @@ function defeatHostAndAttachedGear(
     ...(defeatedHostId ? { hostId: defeatedHostId } : {}),
   };
   operations.event.emit(hostEvent);
-  if (eventMode === "immediate") enqueueEventTriggers(hostEvent, state, operations);
+  if (eventMode !== "deferred") enqueueEventTriggers(hostEvent, state, operations);
   removeFromGameIfLegendMovesToInvalidArea(state, operations, hostId);
   if (eventMode === "immediate") continueTriggerResolution(state, operations);
 
@@ -354,10 +356,12 @@ function defeatHostAndAttachedGear(
       defeatedBy,
       playerId: gear.controllerId,
       hostId,
+      hostSnapshot,
       snapshot,
     };
     operations.event.emit(gearEvent);
     if (eventMode === "immediate") processEventTriggers(gearEvent, state, operations);
+    else if (eventMode === "queued") enqueueEventTriggers(gearEvent, state, operations);
   }
 }
 
@@ -368,27 +372,26 @@ function offerFriendlyDefeatRedirect(
   continuation: DefeatReplacementContinuation,
   skippedReplacementIds: ReadonlySet<string> = new Set(),
 ): boolean {
-  const redirectable = remaining.find((cardId) => {
-    const jackieId = findFriendlyDefeatRedirect(state, cardId as string, skippedReplacementIds);
-    if (!jackieId) return false;
-    const jackie = state.G.cardIndex[jackieId as string];
-    if (!jackie) return false;
-    return availableEddies(state, jackie.controllerId) >= 1;
+  const candidates = remaining.flatMap((cardId) => {
+    const replacementId = findFriendlyDefeatRedirect(state, cardId, skippedReplacementIds);
+    if (!replacementId) return [];
+    const replacement = state.G.cardIndex[replacementId];
+    if (!replacement || availableEddies(state, replacement.controllerId) < 1) return [];
+    return [{ cardId, replacementId, controllerId: replacement.controllerId }];
   });
-  if (!redirectable) return false;
-  const jackieId = findFriendlyDefeatRedirect(
-    state,
-    redirectable as string,
-    skippedReplacementIds,
-  )!;
-  const jackie = state.G.cardIndex[jackieId as string]!;
+  // When the same effect defeats Jackie and a teammate, offer to protect
+  // the teammate first. Field order must not force a self-replacement.
+  const candidate =
+    candidates.find(({ cardId, replacementId }) => cardId !== replacementId) ?? candidates[0];
+  if (!candidate) return false;
+  const { cardId: redirectable, replacementId, controllerId } = candidate;
   operations.game.setPendingChoice({
     type: "redirectDefeat",
-    chooserId: jackie.controllerId,
-    effectId: jackieId as string,
+    chooserId: controllerId,
+    effectId: replacementId,
     payload: {
       protectedCardId: redirectable,
-      replacementCardId: jackieId,
+      replacementCardId: replacementId,
       cost: 1,
       continuation: {
         ...continuation,
@@ -434,7 +437,12 @@ function continuePendingDefeats(
   skippedReplacementIds: ReadonlySet<string> = new Set(),
   resumingChoice = false,
 ): void {
-  const eventMode = continuation.kind === "effect" && !resumingChoice ? "deferred" : "immediate";
+  const eventMode =
+    continuation.kind === "fight"
+      ? "queued"
+      : continuation.kind === "effect" && !resumingChoice
+        ? "deferred"
+        : "immediate";
   const remaining: CardInstanceId[] = [];
   for (let i = 0; i < pendingDefeats.length; i++) {
     const cardId = pendingDefeats[i]!;
@@ -485,6 +493,9 @@ function continuePendingDefeats(
 
   if (continuation.kind === "fight" && attack) {
     operations.game.setAttackState(null);
+    // While-fighting static bonuses must end before pending effects resolve.
+    recomputeActiveEffects(state);
+    continueTriggerResolution(state, operations);
   }
 }
 
@@ -671,7 +682,7 @@ export const resolveRedirectDefeatMove: MoveDefinition<ResolveRedirectDefeatInpu
         replacementCardId,
         defeatSourceFor(protectedCardId, continuation, attack),
         replacementCard?.controllerId ?? playerId,
-        "immediate",
+        continuation.kind === "fight" ? "queued" : "immediate",
       );
     } else {
       const skipped = new Set<string>([
@@ -693,7 +704,7 @@ export const resolveRedirectDefeatMove: MoveDefinition<ResolveRedirectDefeatInpu
     continuePendingDefeats(
       state,
       operations,
-      continuation.remainingCardIds,
+      continuation.remainingCardIds.filter((id) => id !== replacementCardId),
       { ...continuation, remainingCardIds: [] },
       attack,
       new Set(),
@@ -709,8 +720,8 @@ function finishNonFightReplacement(
   operations: import("../operations/index.ts").Operations,
 ): void {
   if (continuation.kind === "fight" || state.G.turnMetadata.pendingChoice) return;
-  if (continuation.kind === "effect") resumeCurrentTrigger(state, operations);
-  else resumeSuspendedEndTurn(state, operations);
+  resumeCurrentTrigger(state, operations);
+  if (continuation.kind === "endOfTurn") resumeSuspendedEndTurn(state, operations);
 }
 
 export interface ResolveSacrificialGearInput {
@@ -770,7 +781,7 @@ export const resolveSacrificialGearMove: MoveDefinition<ResolveSacrificialGearIn
       gearId,
       defeatedBy,
       host?.controllerId ?? playerId,
-      "immediate",
+      continuation.kind === "fight" ? "queued" : "immediate",
     );
     continuePendingDefeats(
       state,
@@ -849,9 +860,15 @@ function enqueueFightActiveEffects(
     } else if (effect.kind === "preventNextRivalFightDefeat") {
       const protectedCardId =
         effect.playerId === attacker.controllerId ? attack.attackerId : defenderId;
-      resolution = { kind: "fightProtection", protectedCardId };
-      abilityText =
-        "The next time a rival Unit fights this turn, it doesn't defeat the opposing friendly Unit.";
+      attack.fightResolution.protectedCardIds.push(protectedCardId);
+      const source = state.G.cardIndex[effect.sourceCardId as string];
+      attack.fightResolution.preventionSourceCardNames.push(
+        source
+          ? getDefinitionFor(state.G, effect.sourceCardId as string).displayName ||
+              getDefinitionFor(state.G, effect.sourceCardId as string).name
+          : "Unknown card",
+      );
+      continue;
     } else if (effect.kind === "nextFightWinGigSteal") {
       if (!winnerId) throw new Error("Fight-win effect requires a winner");
       boundTargets = { winningUnit: [winnerId as string] };

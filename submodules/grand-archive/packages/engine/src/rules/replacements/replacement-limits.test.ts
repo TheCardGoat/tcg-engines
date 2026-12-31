@@ -6,7 +6,11 @@ import type {
 } from "@tcg/grand-archive-types";
 import { describe, expect, it } from "vitest";
 import { executeGrandArchiveEffect } from "../../procedures/effects/effect-executor.ts";
-import { grandArchivePlayerId, type GrandArchiveObjectId } from "../../game/identity.ts";
+import {
+  grandArchivePlayerId,
+  type GrandArchiveObjectId,
+  grandArchiveGameEventId,
+} from "../../game/identity.ts";
 import {
   createGrandArchiveMatchInitialState,
   type GrandArchiveStandardPlayerSetup,
@@ -196,40 +200,54 @@ describe("Grand Archive replacement application limits", () => {
     ).toBe(2);
   });
 
-  it("tracks Senaris's three modifications independently for each damage source instance", () => {
-    const fixture = setup();
-    const championId = fixture.state.zones[fixture.p1].field[0]!;
-    const sourceId = objectIds(fixture.state, fixture.p1, senarisSixOfDiamonds.canonicalId)[0]!;
-    const [firstSpellId, secondSpellId] = objectIds(fixture.state, fixture.p1, spell.canonicalId);
-    if (!firstSpellId || !secondSpellId) throw new Error("Missing spell sources");
-    const staged = new GrandArchiveTransactionKernel().transact(fixture.state, [
-      { type: "object-moved", objectId: sourceId, from: "main-deck", to: "field" },
-      { type: "object-moved", objectId: firstSpellId, from: "main-deck", to: "effects-stack" },
-      { type: "object-moved", objectId: secondSpellId, from: "main-deck", to: "effects-stack" },
-    ]).state;
-    const created = createReplacement(
-      fixture,
-      staged,
-      catalogReplacement(senarisSixOfDiamonds),
-      sourceId,
-    );
-    const kernel = rulesKernel(fixture.program);
-    const result = kernel.transact(created, [
-      ...Array.from({ length: 4 }, () => ({
-        type: "damage-marked" as const,
-        objectId: championId,
-        amount: 1,
-        sourceId: firstSpellId,
-      })),
-      { type: "damage-marked", objectId: championId, amount: 1, sourceId: secondSpellId },
-    ]);
+  for (const perSource of [false, true]) {
+    it(
+      perSource
+        ? "keeps explicit per-source allowances separate for two spell instances"
+        : "shares Senaris's next three modifications across Suited Spell sources",
+      () => {
+        const fixture = setup();
+        const championId = fixture.state.zones[fixture.p1].field[0]!;
+        const sourceId = objectIds(fixture.state, fixture.p1, senarisSixOfDiamonds.canonicalId)[0]!;
+        const [firstSpellId, secondSpellId] = objectIds(
+          fixture.state,
+          fixture.p1,
+          spell.canonicalId,
+        );
+        if (!firstSpellId || !secondSpellId) throw new Error("Missing spell sources");
+        const staged = new GrandArchiveTransactionKernel().transact(fixture.state, [
+          { type: "object-moved", objectId: sourceId, from: "main-deck", to: "field" },
+          { type: "object-moved", objectId: firstSpellId, from: "main-deck", to: "effects-stack" },
+          { type: "object-moved", objectId: secondSpellId, from: "main-deck", to: "effects-stack" },
+        ]).state;
+        const printed = catalogReplacement(senarisSixOfDiamonds);
+        const created = createReplacement(
+          fixture,
+          staged,
+          perSource ? { ...printed, limit: { count: 3, per: "source-instance" } } : printed,
+          sourceId,
+        );
+        const kernel = rulesKernel(fixture.program);
+        const result = kernel.transact(created, [
+          ...Array.from({ length: 4 }, () => ({
+            type: "damage-marked" as const,
+            objectId: championId,
+            amount: 1,
+            sourceId: firstSpellId,
+          })),
+          { type: "damage-marked", objectId: championId, amount: 1, sourceId: secondSpellId },
+        ]);
 
-    expect(result.state.objects[championId]?.damage).toBe(17);
-    expect(
-      result.result.events.filter((event) => event.type === "replacement-limit-used"),
-    ).toHaveLength(4);
-    expect(Object.values(result.state.replacementLimitUsages).sort()).toEqual([1, 3]);
-  });
+        expect(result.state.objects[championId]?.damage).toBe(perSource ? 17 : 14);
+        expect(
+          result.result.events.filter((event) => event.type === "replacement-limit-used"),
+        ).toHaveLength(perSource ? 4 : 3);
+        expect(Object.values(result.state.replacementLimitUsages).sort()).toEqual(
+          perSource ? [1, 3] : [3],
+        );
+      },
+    );
+  }
 
   it("applies Sacred Barrier once for each protected object instance", () => {
     const fixture = setup();
@@ -267,7 +285,6 @@ describe("Grand Archive replacement application limits", () => {
   });
 });
 
-import { grandArchiveGameEventId } from "../../game/identity.ts";
 for (const mode of ["grouped", "single", "missing-id"] as const)
   it(`counts a grouped limited prevention once and preserves it in snapshots: ${mode}`, () => {
     const fixture = setup();

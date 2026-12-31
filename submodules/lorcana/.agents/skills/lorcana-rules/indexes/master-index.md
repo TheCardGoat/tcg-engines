@@ -1,6 +1,6 @@
 # Disney Lorcana TCG - Master Rules Index
 
-**Version:** Comprehensive Rules Version 2.0.1 - Effective February 5, 2026
+**Version:** [Comprehensive Rules 2.3.0](https://files.disneylorcana.com/CRUpdate_EN_Oct-2026.pdf) index - Effective October 16, 2026
 
 ## Quick Navigation
 
@@ -36,11 +36,11 @@ These indexes group related rules by common gameplay scenarios:
 ### [Deck Building](by-topic/deck-building.md)
 
 **Topics:** Deck size, ink types, card limits, deck construction rules, full names
-**When to use:** Questions about building legal decks
+**When to use:** Questions about building legal decks. Check the [current format review](../references/tournament-policy/current-formats.md) for set rotation and bans.
 
 ### [Keywords Quick Reference](by-topic/keywords-quick-reference.md)
 
-**Topics:** All keyword abilities with brief explanations - Alert, Bodyguard, Boost, Challenger, Evasive, Reckless, Resist, Rush, Shift, Singer, Sing Together, Support, Vanish, Ward
+**Topics:** All keyword abilities with brief explanations - Alert, Bodyguard, Boost, Challenger, Evasive, Reckless, Resist, Rush, Shift, Singer, Sing Together, Support, Vanish, Ward, Adventurous
 **When to use:** Quick lookup for keyword mechanics
 
 ### [Turn Actions](by-topic/turn-actions.md)
@@ -56,7 +56,7 @@ These indexes follow the official Comprehensive Rules structure:
 
 ### [Section 1: Concepts](by-section/01-concepts.md)
 
-**Rule refs:** 1.1-1.12
+**Rule refs:** 1.1-1.13
 **Key terms:** Golden rules, active player, opponent, teammate, cards, costs, abilities, game actions, game state check, damage, materials, lore, drawing
 **Summary:** Fundamental game concepts including the golden rules (card beats rules, prohibition beats permission, do as much as you can), player designations, cost payment, and ability types
 
@@ -98,8 +98,8 @@ These indexes follow the official Comprehensive Rules structure:
 
 ### [Section 8: Keywords](by-section/08-keywords.md)
 
-**Rule refs:** 8.1-8.15
-**Key terms:** Alert, Bodyguard, Boost, Challenger, Evasive, Reckless, Resist, Rush, Shift, Singer, Sing Together, Support, Vanish, Ward
+**Rule refs:** 8.1-8.16
+**Key terms:** Alert, Bodyguard, Boost, Challenger, Evasive, Reckless, Resist, Rush, Shift, Singer, Sing Together, Support, Vanish, Ward, Adventurous
 **Summary:** All keyword abilities with their technical definitions and interactions
 
 ### [Section 9: Multiplayer](by-section/09-multiplayer.md)
@@ -121,9 +121,9 @@ These indexes follow the official Comprehensive Rules structure:
 ### Full Comprehensive Rules
 
 **Location:** `references/disney-lorcana-comprehensive-rules/Disney-Lorcana-Comprehensive-Rules.md`
-**Version:** 2.0.1
+**Version:** 2.3.0
 **Size:** ~1,561 lines
-**Effective:** February 5, 2026
+**Effective:** October 16, 2026
 **Use:** For detailed technical rules after checking indexes
 
 ### Set Release Notes
@@ -164,7 +164,7 @@ Triggered abilities wait in "the bag" before resolving:
 Happens after every action/ability resolves:
 
 - Check win conditions (20+ lore wins)
-- Check loss conditions (tried to draw from empty deck)
+- Check loss conditions (ends own turn with empty deck, 1.8.1.2)
 - Check damage (characters/locations with damage ≥ willpower are banished)
 - Then triggered abilities from these events go into the bag
 
@@ -197,4 +197,4 @@ Happens after every action/ability resolves:
 
 ---
 
-_Last updated: Based on Comprehensive Rules Version 2.0.1, effective February 5, 2026_
+_Last updated: Based on [Comprehensive Rules 2.3.0](https://files.disneylorcana.com/CRUpdate_EN_Oct-2026.pdf) index, effective October 16, 2026_

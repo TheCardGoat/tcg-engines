@@ -22,7 +22,7 @@ export const absorptionDome = definePitchFamily(fabPitchFamilies["absorption-dom
           },
           count: {
             type: "count",
-            what: "boosts-this-combat-chain",
+            what: "boosts-this-turn",
           },
           target: {
             selector: "self",
@@ -36,7 +36,7 @@ export const absorptionDome = definePitchFamily(fabPitchFamilies["absorption-dom
       staticKind: "continuous",
       effect: {
         type: "prevention",
-        preventionKind: "shielding",
+        preventionKind: "fixed",
         shielded: {
           selector: "controller",
         },

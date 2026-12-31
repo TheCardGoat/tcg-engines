@@ -428,7 +428,7 @@ const drawOrDiscardChooseOneEffect: CardEffect = {
 describe("candidate-enumerator: resolveEffect chooseOne fan-out", () => {
   it("emits one resolveEffect candidate per option when the head is chooseOne", () => {
     // Push a synthetic command-kind chooseOne onto the queue so the
-    // enumerator's `findChooseOneHeadShape` branch fires. Fan-out must
+    // enumerator sees both modes in the pending prompt. Fan-out must
     // produce one candidate per option (matching the optional accept/
     // decline pattern), each carrying the matching `chooseOneAnswers`.
     const engine = GundamTestEngine.create({}, {});
@@ -563,62 +563,83 @@ describe("candidate-enumerator: resolveEffect target selection", () => {
     expect(p2.getVisibleCard(enemyId)?.damage).toBe(1);
   });
 
-  it("emits an executable target candidate instead of falling through to concession", () => {
-    const targetedEffect: CardEffect = {
-      type: "command",
-      activation: { timing: ["main"] },
-      directives: [
-        {
-          action: {
-            action: "statModifier",
-            stat: "ap",
-            amount: -3,
-            duration: "thisTurn",
-            target: { owner: "opponent", cardType: "unit", count: 1 },
+  it.each([false, true])(
+    "resolves target prompts with optional selection set to %s",
+    (optional) => {
+      const targetedEffect: CardEffect = {
+        type: "command",
+        activation: { timing: ["main"] },
+        directives: [
+          {
+            optional,
+            action: {
+              action: "statModifier",
+              stat: "ap",
+              amount: -3,
+              duration: "thisTurn",
+              target: { owner: "opponent", cardType: "unit", count: 1 },
+            },
           },
-        },
-      ],
-      sourceText: "Choose 1 enemy Unit. It gets AP-3 during this turn.",
-    };
-    const source = createMockUnit({ name: "Command Source" });
-    const enemy = createMockUnit({ name: "Enemy Target", ap: 5, hp: 4 });
-    const engine = GundamTestEngine.create({ play: [source] }, { play: [enemy] });
-    const p1 = engine.asPlayer(PLAYER_ONE);
-    const p2 = engine.asPlayer(PLAYER_TWO);
-    const sourceId = p1.getCardsInZone("battleArea")[0]!;
-    const enemyId = p2.getCardsInZone("battleArea")[0]!;
+        ],
+        sourceText: "Choose 1 enemy Unit. It gets AP-3 during this turn.",
+      };
+      const source = createMockUnit({ name: "Command Source" });
+      const enemy = createMockUnit({ name: "Enemy Target", ap: 5, hp: 4 });
+      const engine = GundamTestEngine.create({ play: [source] }, { play: [enemy] });
+      const p1 = engine.asPlayer(PLAYER_ONE);
+      const p2 = engine.asPlayer(PLAYER_TWO);
+      const sourceId = p1.getCardsInZone("battleArea")[0]!;
+      const enemyId = p2.getCardsInZone("battleArea")[0]!;
 
-    engine.getG().pendingEffects.push({
-      id: "pe_targetSelection",
-      controllerId: PLAYER_ONE,
-      sourceCardId: sourceId,
-      effect: targetedEffect,
-      effectIndex: 0,
-      kind: "command",
-    });
-    // Attack-trigger choices halt in an otherwise automatic step. That step
-    // has no ordinary validMoves list, so pending-effect gating must prevent
-    // setup and gameplay candidates from leaking into automation.
-    engine.runtime.getState().ctx.status.phase = "battle-phase";
-    engine.runtime.getState().ctx.status.step = "attack-step";
+      engine.getG().pendingEffects.push({
+        id: "pe_targetSelection",
+        controllerId: PLAYER_ONE,
+        sourceCardId: sourceId,
+        effect: targetedEffect,
+        effectIndex: 0,
+        kind: "command",
+      });
+      // Attack-trigger choices halt in an otherwise automatic step. That step
+      // has no ordinary validMoves list, so pending-effect gating must prevent
+      // setup and gameplay candidates from leaking into automation.
+      engine.runtime.getState().ctx.status.phase = "battle-phase";
+      engine.runtime.getState().ctx.status.step = "attack-step";
 
-    const candidates = enumerateGundamBotCandidates(
-      engine.runtime.getState(),
-      PLAYER_ONE as PlayerId,
-      engine.runtime.getStaticResources(),
-      { moveNameFilter: ["resolveEffect"] },
-    );
-    const resolution = candidates.find((candidate) => candidate.family === "resolveEffect");
+      const enumerate = () =>
+        enumerateGundamBotCandidates(
+          engine.runtime.getState(),
+          asPlayerId(PLAYER_ONE),
+          engine.runtime.getStaticResources(),
+          { moveNameFilter: ["resolveEffect"] },
+        );
+      if (optional) {
+        expect(p1.getBoardView().pendingChoice).toMatchObject({
+          kind: "targetSelection",
+          optionalDirectiveIndex: 0,
+        });
+        const answers = enumerate();
+        expect(answers).toEqual(
+          [true, false].map((accepted) => ({
+            family: "resolveEffect",
+            optionalAnswers: { 0: accepted },
+          })),
+        );
+        const accept = candidateToCommand(answers[0]!);
+        expectSuccess(engine.doMove(accept.move, asPlayerId(PLAYER_ONE), accept.args));
+      }
+      const candidates = enumerate();
+      const resolution = candidates.find((candidate) => candidate.family === "resolveEffect");
 
-    expect(resolution).toMatchObject({ family: "resolveEffect", targets: [enemyId] });
-    expect(candidates.some((candidate) => candidate.family === "chooseFirstPlayer")).toBe(false);
-    expect(candidates.some((candidate) => candidate.family === "enterBattle")).toBe(false);
-    if (resolution?.family !== "resolveEffect") {
-      throw new Error("Expected a target-selection resolution candidate");
-    }
+      expect(resolution).toMatchObject({ family: "resolveEffect", targets: [enemyId] });
+      expect(candidates.some((candidate) => candidate.family === "chooseFirstPlayer")).toBe(false);
+      expect(candidates.some((candidate) => candidate.family === "enterBattle")).toBe(false);
+      if (resolution?.family !== "resolveEffect") {
+        throw new Error("Expected a target-selection resolution candidate");
+      }
 
-    const command = candidateToCommand(resolution);
-    expectSuccess(engine.doMove(command.move, asPlayerId(PLAYER_ONE), command.args));
-    expect(p2.getVisibleCard(enemyId)?.effectiveAp).toBe(2);
-  });
+      const command = candidateToCommand(resolution);
+      expectSuccess(engine.doMove(command.move, asPlayerId(PLAYER_ONE), command.args));
+      expect(p2.getVisibleCard(enemyId)?.effectiveAp).toBe(2);
+    },
+  );
 });

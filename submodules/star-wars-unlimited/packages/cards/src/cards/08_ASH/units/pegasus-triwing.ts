@@ -38,6 +38,22 @@ export const swuPegasusTriwing = {
       rarity: "common",
       imageUrl: "https://cdn.starwarsunlimited.com//08010171_EN_Pegasus_Tri_Wing_1037bf4171.png",
     },
+    {
+      id: "4235606933",
+      artId: "swu-db:4235606933",
+      setCode: "ASH",
+      collectorNumber: "435",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/435.png",
+    },
+    {
+      id: "8581589439",
+      artId: "swu-db:8581589439",
+      setCode: "ASH",
+      collectorNumber: "673",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/673.png",
+    },
   ],
   abilities: [
     {

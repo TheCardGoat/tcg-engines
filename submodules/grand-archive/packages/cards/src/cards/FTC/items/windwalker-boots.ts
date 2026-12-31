@@ -48,24 +48,21 @@ export const windwalkerBoots: GrandArchiveCard<GrandArchiveAbilityDefinition, "c
             },
           ],
           effect: {
-            kind: "conditional",
-            condition: {
-              kind: "object-state",
-              subject: {
-                kind: "champion",
-                player: "controller",
-              },
-              state: "awake",
+            kind: "add-counter",
+            subject: {
+              kind: "champion",
+              player: "controller",
             },
-            then: {
-              kind: "add-counter",
-              subject: {
-                kind: "champion",
-                player: "controller",
-              },
-              counter: "preparation",
-              amount: 1,
+            counter: "preparation",
+            amount: 1,
+          },
+          interveningCondition: {
+            kind: "object-state",
+            subject: {
+              kind: "champion",
+              player: "controller",
             },
+            state: "awake",
           },
         },
         {

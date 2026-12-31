@@ -126,7 +126,11 @@ const records = cards.map((card) => {
         ? "Parameterized vanilla invariant batch"
         : defaultEvidence(card);
   const existingLine =
-    existing?.status === status && existing.evidence === evidence ? existing.line : undefined;
+    existing?.status === status &&
+    existing.evidence === evidence &&
+    existing.line.split("|")[2]?.trim() === escapeCell(card.name)
+      ? existing.line
+      : undefined;
   return { card, status, evidence, existingLine };
 });
 const rows = records.map(
@@ -160,13 +164,24 @@ ${rows.join("\n")}
 - Canonical vanilla awaiting the parameterized invariant: ${vanillaCount}.
 `;
 
-await writeFile(outputPath, content);
+if (process.argv.includes("--queue-json")) {
+  const active = new Set(cards.map(({ canonicalId }) => canonicalId));
+  const pending = records.flatMap(({ card, status }) =>
+    status === "pending" || status === "gap" ? [{ id: card.canonicalId, status }] : [],
+  );
+  const removed = [...existingRows.keys()].filter((id) => !active.has(id));
+  console.log(
+    JSON.stringify({ total: cards.length, verifiedCount, vanillaCount, pending, removed }),
+  );
+} else {
+  await writeFile(outputPath, content);
 
-const nextLabel = nextRecord
-  ? `${nextRecord.card.canonicalId} ${nextRecord.card.name} (${nextRecord.status})`
-  : vanillaCount
-    ? `parameterized vanilla invariant (${vanillaCount} cards)`
-    : "complete";
-console.log(
-  `${title} inventory: ${verifiedCount}/${cards.length} verified, ${gapCount} gap(s); next ${nextLabel}`,
-);
+  const nextLabel = nextRecord
+    ? `${nextRecord.card.canonicalId} ${nextRecord.card.name} (${nextRecord.status})`
+    : vanillaCount
+      ? `parameterized vanilla invariant (${vanillaCount} cards)`
+      : "complete";
+  console.log(
+    `${title} inventory: ${verifiedCount}/${cards.length} verified, ${gapCount} gap(s); next ${nextLabel}`,
+  );
+}

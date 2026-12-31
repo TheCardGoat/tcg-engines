@@ -5,9 +5,6 @@ import { afterEach, describe, expect, test, vi } from "vite-plus/test";
 
 import { TabletopStatementsPanel } from "./TabletopStatementsPanel";
 
-(globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT =
-  true;
-
 let root: Root | null = null;
 let container: HTMLDivElement | null = null;
 

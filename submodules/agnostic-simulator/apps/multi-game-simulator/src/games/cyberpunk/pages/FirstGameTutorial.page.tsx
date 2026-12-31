@@ -2,6 +2,10 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import type { ScenarioId, LocalCommandCommit } from "../engine";
 import { BoardSharedPage } from "./BoardShared.page";
 import {
+  readCyberpunkUiPreference,
+  resolveCyberpunkUiVersion,
+} from "../components/BoardV2/uiVersion";
+import {
   firstGameTutorialMessages,
   handsOnTutorialMessages,
   resolveTutorialLocale,
@@ -54,8 +58,11 @@ const v2Lessons: readonly Lesson[] = [
 ];
 
 function readBoardVersion(): "v1" | "v2" {
-  if (typeof window === "undefined") return "v1";
-  return new URLSearchParams(window.location.search).get("ui") === "v2" ? "v2" : "v1";
+  if (typeof window === "undefined") return "v2";
+  return resolveCyberpunkUiVersion(
+    new URLSearchParams(window.location.search),
+    readCyberpunkUiPreference(),
+  );
 }
 
 type SpotlightRect = { top: number; left: number; width: number; height: number };
@@ -222,12 +229,17 @@ function TutorialSpotlight({
   }, [target, visible]);
 
   return rect ? (
-    <div
-      aria-hidden="true"
-      className={classes.spotlight}
-      data-testid="first-game-spotlight"
-      style={rect}
-    />
+    <div aria-hidden="true" className={classes.spotlightOverlay}>
+      <div
+        className={classes.spotlightDimmer}
+        style={{
+          // Cut the target out of a viewport-sized fill. A 100vmax spread
+          // shadow rasterizes far beyond the screen whenever the hand moves.
+          clipPath: `polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, ${rect.left}px ${rect.top}px, ${rect.left + rect.width}px ${rect.top}px, ${rect.left + rect.width}px ${rect.top + rect.height}px, ${rect.left}px ${rect.top + rect.height}px, ${rect.left}px ${rect.top}px)`,
+        }}
+      />
+      <div className={classes.spotlight} data-testid="first-game-spotlight" style={rect} />
+    </div>
   ) : null;
 }
 

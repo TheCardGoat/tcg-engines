@@ -15,9 +15,8 @@ import { upTheAnteBlue } from "./up-the-ante.ts";
 /**
  * Up the Ante Blue (HVY103) — Olympia Warrior Attack Reaction.
  *
- * Printed: Choose X+1, where X is the number of times the attack has
- * wagered. Modes wager Agility / Gold / Vigor, or +Y{p} equal to times
- * wagered.
+ * Choose X+1 distinct modes in the declared order. X is the amount paid,
+ * and Y is the number of wagers when the power mode resolves (Heavy Hitters).
  */
 
 describe("Up the Ante (HVY103) AAA", () => {
@@ -85,5 +84,31 @@ describe("Up the Ante (HVY103) AAA", () => {
 
     expectFabCard(Olympia, upTheAnteBlue).toBeIn("graveyard");
     expectFabPlayer(Olympia).toHaveLife(19);
+  });
+
+  it.each([
+    { x: 1, modes: [0, 3], power: 5 },
+    { x: 1, modes: [3, 0], power: 4 },
+    { x: 2, modes: [0, 2, 3], power: 6 },
+    { x: 4, modes: [0, 1, 2, 3], power: 7 },
+  ])("X=$x pays for modes $modes and reads Y when the bonus resolves", ({ x, modes, power }) => {
+    const game = FabTestEngine.start(
+      {
+        hero: olympia,
+        hand: [snatchRed, upTheAnteBlue],
+        resourcePoints: 4,
+        actionPoints: 1,
+        deck: 6,
+      },
+      { hero: dash, life: 20, deck: 6 },
+      FAB_MANUAL_HARNESS,
+    );
+    const Olympia = game.as(olympia);
+    Olympia.playAttack(snatchRed);
+    game.toReaction();
+    Olympia.must.playReaction(upTheAnteBlue, { xValue: x, modeIndexes: modes });
+    game.passBoth();
+    expectFabPlayer(Olympia).toHaveResourceCount(4 - x);
+    expectCombat(game).toHaveAttackPower(power);
   });
 });

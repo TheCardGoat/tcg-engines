@@ -10,7 +10,7 @@ export interface ViewerSafeCardImageProps extends Omit<CardImageProps, "src" | "
 }
 
 /**
- * The only card-art component that product surfaces should mount.
+ * Low-level artwork used by card faces after visibility projection.
  *
  * It projects the entity before choosing a URL, so a hidden entity may carry
  * a leaked private image URL without that URL ever reaching an img element or
@@ -26,5 +26,11 @@ export function ViewerSafeCardImage({
   const src = projected.face === "hidden" ? projected.backImageUrl : projected.imageUrl;
   if (!src) return null;
 
-  return <CardImage {...imageProps} src={src} alt={alt ?? projected.title} />;
+  return (
+    <CardImage
+      {...imageProps}
+      src={src}
+      alt={projected.face === "hidden" && alt !== "" ? projected.title : (alt ?? projected.title)}
+    />
+  );
 }

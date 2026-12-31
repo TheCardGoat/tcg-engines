@@ -44,7 +44,7 @@ export const mickeyMousePlayfulSorcererD23: CharacterCard = {
       title: "Resist +1",
     },
     {
-      title: "Sweep Away",
+      title: "SWEEP AWAY",
       description:
         "When you play this character, deal damage to chosen character equal to the number of Broom characters you have in play.",
     },

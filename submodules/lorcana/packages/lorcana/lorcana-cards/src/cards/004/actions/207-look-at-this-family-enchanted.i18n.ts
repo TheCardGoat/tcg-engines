@@ -37,7 +37,7 @@ export const lookAtThisFamilyEnchantedI18n: Record<Languages, I18nProperties> = 
       },
       {
         title:
-          "Regardez les 5 premières cartes de votre pioche. Vous pouvez révéler jusqu'à 2 cartes Personnage parmi elles et les ajouter à votre main. Remettez le reste sous votre pioche, dans l'ordre de votre choix.",
+          "Regardez les 5 cartes du dessus de votre pioche. Vous pouvez révéler jusqu'à 2 cartes Personnage parmi elles et les ajouter à votre main. Placez les autres sous votre pioche, dans l'ordre de votre choix.",
       },
     ],
   },

@@ -32,6 +32,7 @@ export const abigailAmeliaGossipingGeese: CharacterCard = {
   vanilla: true,
   externalIds: {
     lorcast: "crd_597a36b3d75a4909b88a99129bae542e",
+    tcgPlayer: "722493",
   },
   classifications: ["Storyborn"],
   i18n: abigailAmeliaGossipingGeeseI18n,

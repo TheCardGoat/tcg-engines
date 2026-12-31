@@ -5,7 +5,9 @@ export const predatoryStreakI18n = defineFamilyI18n(predatoryStreak, {
   en: {
     name: "Predatory Streak",
     text: ({ count }) =>
-      `Create ${count} Crouching Tigers in your banished zone. You may play them this turn.`,
+      count === 1
+        ? "Create a Crouching Tiger in your banished zone. You may play it this turn.\nGo again"
+        : `Create ${count} Crouching Tigers in your banished zone. You may play them this turn.\nGo again`,
     typeText: "Ninja Action",
   },
 });

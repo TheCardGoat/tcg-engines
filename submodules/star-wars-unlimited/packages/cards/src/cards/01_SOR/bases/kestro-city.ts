@@ -8,6 +8,7 @@ export const swuKestroCity = {
   id: "0461841375",
   rarity: "common",
   aspects: ["aggression"],
+  traits: ["vardos"],
   types: ["base"],
   setId: {
     set: "SOR",

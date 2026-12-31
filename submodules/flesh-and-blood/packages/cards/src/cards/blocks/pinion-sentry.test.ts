@@ -4,6 +4,7 @@ import {
   FabTestEngine,
   expectFabCard,
   expectFabPlayer,
+  expectFabToken,
 } from "@tcg/flesh-and-blood-engine/testing";
 import { nimblismBlue } from "../actions/nimblism.ts";
 import { dash } from "../heroes/dash.ts";
@@ -42,7 +43,9 @@ describe("Pinion Sentry (SEA023) AAA", () => {
     Dash.target(goldenCog);
 
     expectFabCard(Dash, goldenCog).toBeIn("arena");
+    expectFabCard(Dash, goldenCog).toBeTapped();
     expectFabPlayer(Dash).toHaveTokenCount("golden-cog", 2);
+    expectFabToken(game, "golden-cog").toHaveCount(1).toBeIn("arena");
     expectFabPlayer(Dash).toHaveLife(19);
   });
 
@@ -69,6 +72,7 @@ describe("Pinion Sentry (SEA023) AAA", () => {
 
     expectFabCard(Dash, goldenCog).toBeIn("arena");
     expectFabPlayer(Dash).toHaveTokenCount("golden-cog", 1);
+    expectFabToken(game, "golden-cog").toHaveCount(0);
   });
 
   it("timing: with no cog the optional cannot create a Golden Cog", () => {

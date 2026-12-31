@@ -39,6 +39,22 @@ export const swuChimaeraAFrighteningReality = {
       rarity: "legendary",
       imageUrl: "https://cdn.starwarsunlimited.com//08010052_EN_Chimaera_c7c0ad6b5a.png",
     },
+    {
+      id: "4258912250",
+      artId: "swu-db:4258912250",
+      setCode: "ASH",
+      collectorNumber: "554",
+      rarity: "legendary",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/554.png",
+    },
+    {
+      id: "8400554213",
+      artId: "swu-db:8400554213",
+      setCode: "ASH",
+      collectorNumber: "316",
+      rarity: "legendary",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/316.png",
+    },
   ],
   abilities: [
     {

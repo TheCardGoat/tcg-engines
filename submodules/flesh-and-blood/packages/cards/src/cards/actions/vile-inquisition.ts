@@ -1,3 +1,4 @@
+import { playFromBanishedForTwoLess } from "../../authoring/banished-patterns.ts";
 import { bloodDebt } from "../shared/keywords.ts";
 import { definePitchFamily, pitchMap } from "../../authoring/pitch-family.ts";
 import { fabPitchFamilies } from "../../generated/card-identities/actions/vile-inquisition.generated.ts";
@@ -10,25 +11,7 @@ export const vileInquisition = definePitchFamily(fabPitchFamilies["vile-inquisit
   }),
   keywords: [bloodDebt],
   abilities: ({ color }) => ({
-    playStaticEffect: {
-      kind: "static",
-      staticKind: "play",
-      playEffect: {
-        role: "permission",
-        fromZones: ["banished"],
-        optional: true,
-        then: {
-          type: "modify-numeric",
-          property: "cost",
-          op: "subtract",
-          amount: 2,
-          target: {
-            selector: "self",
-          },
-          duration: "while-condition",
-        },
-      },
-    },
+    ...playFromBanishedForTwoLess,
     resolutionSequence: {
       kind: "resolution",
       effect: {

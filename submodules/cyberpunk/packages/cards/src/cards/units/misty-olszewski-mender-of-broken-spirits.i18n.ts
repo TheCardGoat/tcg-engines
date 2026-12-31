@@ -12,6 +12,6 @@ export const welcomeToNightCityRetailMistyOlszewskiMenderOfBrokenSpiritsI18n: Re
     subname: "Mender of Broken Spirits",
     displayName: "Misty Olszewski: Mender of Broken Spirits",
     rulesText:
-      "This Unit can't attack.\nAt the end of your turn, choose a card type. Then, reveal the top card of your deck. If it's the chosen type, add it to your hand and ready 1 Eddie. Otherwise, trash it.\n(Card types include Unit, Gear, and Program.)",
+      "This Unit can't attack.\nAt the end of your turn, choose a card type. Then, reveal the top card of your deck. If it's the chosen type, add it to your hand and ready 1 Eddie. Otherwise, trash it.\n(Unit, Gear, and Program are card types.)",
   },
 };

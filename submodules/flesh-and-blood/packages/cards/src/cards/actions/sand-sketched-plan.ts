@@ -14,18 +14,11 @@ export const sandSketchedPlan = definePitchFamily(fabPitchFamilies["sand-sketche
       effect: {
         type: "sequence",
         steps: [
-          // Search the deck for a card and put it into hand. The engine's
-          // search effect emits BOTH the `search` event AND a per-object
-          // `move-zone` (put) event when `to` is a non-deck zone
-          // (card-movement-effects.ts), so the historical standalone
-          // `move-card` step was redundant and is removed. Searching the deck
-          // also auto-emits a `shuffle-zone`; the explicit `shuffle` step
-          // below preserves the printed "then shuffle your deck" tail.
+          // Search and put into hand first. The random discard precedes the shuffle.
           {
             type: "search",
             zones: ["deck"],
             filter: {},
-            mayFail: true,
             to: {
               zone: "hand",
             },

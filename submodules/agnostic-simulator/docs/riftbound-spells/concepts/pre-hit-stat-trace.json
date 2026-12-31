@@ -1,0 +1,132 @@
+[
+  {
+    "id": "fixture:unit",
+    "kind": "board-pose",
+    "phase": "started",
+    "at": 20625.300000000745
+  },
+  {
+    "id": "fixture:unit",
+    "kind": "board-pose",
+    "phase": "released",
+    "at": 20894.39999999851
+  },
+  {
+    "id": "fixture:unit",
+    "kind": "board-pose",
+    "phase": "settled",
+    "at": 20894.39999999851
+  },
+  {
+    "label": "played",
+    "payload": {
+      "cue": "card.move",
+      "assetUrl": "https://cdn.tcg.online/public/audio/kenney/kenney_casino-audio/Audio/card-slide-1.ogg",
+      "gain": 1
+    },
+    "at": 20894.5
+  },
+  {
+    "id": "ordered:1:3",
+    "kind": "action-feedback",
+    "phase": "started",
+    "at": 20917.300000000745
+  },
+  {
+    "label": "started",
+    "payload": {
+      "cue": "card.move",
+      "playbackId": 1063,
+      "timingSource": "howler-callback",
+      "contextState": "running",
+      "volume": 75
+    },
+    "at": 20948.099999997765
+  },
+  {
+    "label": "played",
+    "payload": {
+      "cue": "stat.increase"
+    },
+    "at": 21077.89999999851
+  },
+  {
+    "label": "started",
+    "payload": {
+      "cue": "stat.increase",
+      "playbackId": 1064,
+      "timingSource": "howler-callback",
+      "contextState": "running",
+      "volume": 75
+    },
+    "at": 21099
+  },
+  {
+    "id": "ordered:1:3",
+    "kind": "action-feedback",
+    "phase": "settled",
+    "at": 21295.5
+  },
+  {
+    "id": "ordered:1:4",
+    "kind": "action-feedback",
+    "phase": "started",
+    "at": 21322.800000000745
+  },
+  {
+    "label": "played",
+    "payload": {
+      "cue": "status.apply"
+    },
+    "at": 21477.800000000745
+  },
+  {
+    "label": "started",
+    "payload": {
+      "cue": "status.apply",
+      "playbackId": 1065,
+      "timingSource": "howler-callback",
+      "contextState": "running",
+      "volume": 75
+    },
+    "at": 21487.5
+  },
+  {
+    "id": "ordered:1:4",
+    "kind": "action-feedback",
+    "phase": "settled",
+    "at": 21694.300000000745
+  },
+  {
+    "id": "impact:1",
+    "kind": "combat-impact",
+    "phase": "started",
+    "at": 21727.800000000745
+  },
+  {
+    "label": "played",
+    "payload": {
+      "cue": "combat.hit",
+      "assetUrl": "https://cdn.tcg.online/public/riftbound/audio/fantasy-deck-builder/v1/combat-hit.6d0b519113b11a62.mp3",
+      "gain": 1
+    },
+    "at": 21844.599999997765
+  },
+  {
+    "label": "started",
+    "payload": {
+      "cue": "combat.hit",
+      "playbackId": 1066,
+      "timingSource": "howler-callback",
+      "contextState": "running",
+      "volume": 75
+    },
+    "at": 21867.89999999851
+  },
+  {
+    "id": "impact:1",
+    "kind": "combat-impact",
+    "phase": "settled",
+    "at": 22211.300000000745
+  }
+]

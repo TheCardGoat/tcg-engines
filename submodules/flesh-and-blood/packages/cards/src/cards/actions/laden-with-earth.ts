@@ -17,11 +17,8 @@ export const ladenWithEarth = definePitchFamily(fabPitchFamilies["laden-with-ear
         },
         duration: "this-turn",
         appliesTo: {
-          next: {
-            typeBox: {
-              subtypes: ["Attack"],
-            },
-          },
+          next: {},
+          events: ["attack"],
         },
       },
     },

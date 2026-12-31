@@ -59,8 +59,8 @@ describe("IAR Card Vault catalog completeness", () => {
     const iarSet = cardData.sets.find((set) => set.id === "IAR");
 
     expect(iarSet?.id).toBe("IAR");
-    expect(iarSet?.name).toBe("??? Set 20 ???");
-    expect(cardData.provenance?.sourceRef).toBe("usurp-the-shadow-throne");
+    expect(iarSet?.name).toBe("Usurp the Shadow Throne");
+    expect(cardData.provenance?.sourceRef).toBe("outbreak");
     expect(cardData.provenance?.productionEligible).toBe(false);
     expect(catalog.length).toBeGreaterThan(0);
     expect(catalog.every((row) => row.setCode === "IAR")).toBe(true);
@@ -86,29 +86,23 @@ describe("IAR Card Vault catalog completeness", () => {
 
     expect(report.officialUniqueNamePitch).toBe(260);
     expect(report.officialUniqueCollectorNumbers).toBe(260);
-    expect(report.catalogUniqueCollectorNumbers).toBe(258);
+    expect(report.catalogUniqueCollectorNumbers).toBe(264);
     expect(report.complete).toBe(
       report.missingInCatalog.length === 0 && report.mismatchedFields.length === 0,
     );
     expect(report.complete).toBe(false);
-    expect(report.missingInCatalog.map((row) => row.collectorNumber).sort()).toEqual([
-      "IAR050",
-      "IAR051",
-      "IAR052",
-      "IAR224",
-      "IAR225",
-      "IAR226",
-    ]);
+    expect(report.missingInCatalog).toEqual([]);
     expect(
-      report.missingInCatalog.map((row) => `${row.name} (${row.pitch || "—"})`).sort(),
-    ).toEqual([
-      "Dark Arcanite Gloves (—)",
-      "Dark Arcanite Helm (—)",
-      "Dark Arcanite Plating (—)",
-      "Rise to the Challenge (1)",
-      "Rise to the Challenge (2)",
-      "Rise to the Challenge (3)",
-    ]);
+      catalog
+        .filter((row) => ["IAR224", "IAR225", "IAR226"].includes(row.collectorNumber))
+        .map((row) => row.name),
+    ).toEqual(
+      expect.arrayContaining([
+        "Dark Arcanite Gloves",
+        "Dark Arcanite Helm",
+        "Dark Arcanite Plating",
+      ]),
+    );
     expect([...new Set(report.extraInCatalog.map((row) => row.collectorNumber))].sort()).toEqual([
       "IAR158",
       "IAR159",
@@ -119,16 +113,16 @@ describe("IAR Card Vault catalog completeness", () => {
     const defenseMismatches = report.mismatchedFields.filter(
       (row) => row.field === "defense" && row.collectorNumber === "IAR020",
     );
-    expect(defenseMismatches).toEqual([
-      {
-        collectorNumber: "IAR020",
-        name: "Cleave the Heavens",
-        pitch: "1",
-        field: "defense",
-        official: "2",
-        catalog: "3",
-      },
-    ]);
+    expect(defenseMismatches).toEqual([]);
+    expect(
+      [
+        ...new Set(
+          report.mismatchedFields
+            .filter((row) => row.field !== "functionalText")
+            .map((row) => row.collectorNumber),
+        ),
+      ].sort(),
+    ).toEqual(["IAR035", "IAR059", "IAR144"]);
 
     const soulText = report.mismatchedFields.find(
       (row) => row.collectorNumber === "IAR000" && row.field === "functionalText",

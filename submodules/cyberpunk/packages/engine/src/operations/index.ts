@@ -169,6 +169,8 @@ export function createOperations(
       const playerState = G.players[owner as string];
       if (!playerState) return;
 
+      // Matches created before the resolving-Program zone have no array yet.
+      playerState.zones.resolving ??= [];
       const fromList = playerState.zones[fromZone];
       const idx = fromList.indexOf(cardId);
       if (idx !== -1) fromList.splice(idx, 1);
@@ -602,6 +604,7 @@ export function createOperations(
 
       G.turnMetadata.abilityFiredThisTurn = [];
       G.turnMetadata.firstTimeEventsThisTurn = [];
+      delete G.turnMetadata.legacyFirstTimeLimitsUntilNextTurn;
       G.turnMetadata.triggerQueue = [];
       G.turnMetadata.currentTrigger = undefined;
 

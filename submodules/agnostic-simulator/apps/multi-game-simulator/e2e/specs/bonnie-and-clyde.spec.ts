@@ -10,14 +10,16 @@ import {
   welcomeToNightCityRetailPsychoSquad,
   welcomeToNightCityRetailWraithMarauders,
 } from "@tcg/cyberpunk-cards";
-import { createPlaywrightCyberpunkSimulatorPom } from "@e2e/poms/CyberpunkPlaywrightHarnessClient";
+import {
+  createPlaywrightCyberpunkSimulatorPom,
+  waitForCyberpunkInput,
+} from "@e2e/poms/CyberpunkPlaywrightHarnessClient";
 
 test.describe("Bonnie and Clyde - Playwright e2e", () => {
   test("single-target: gig differential not met, only 1 target allowed", async ({ page }) => {
-    await page.goto(
-      "/cyberpunk/simulator/tests/progBonnieAndClydeSingleTarget?ai=off&auto-advance-attack=off",
-    );
-    const pom = await createPlaywrightCyberpunkSimulatorPom(page);
+    const pom = await createPlaywrightCyberpunkSimulatorPom(page, {
+      scenarioId: "progBonnieAndClydeSingleTarget",
+    });
 
     const program = expectDefined(
       "Bonnie and Clyde in hand",
@@ -46,7 +48,7 @@ test.describe("Bonnie and Clyde - Playwright e2e", () => {
 
     await pom.expectHandSize(CYBERPUNK_P1, 0);
     await pom.expectEddies(CYBERPUNK_P1, 2);
-    await pom.expectTrashSize(CYBERPUNK_P1, 1);
+    await pom.expectTrashSize(CYBERPUNK_P1, 0);
     await pom.expectPendingChoiceType(CYBERPUNK_P1, "chooseTarget");
 
     // Only Corpo Security (power 2) is eligible — Psycho Squad (power 6) excluded.
@@ -59,6 +61,7 @@ test.describe("Bonnie and Clyde - Playwright e2e", () => {
     await pom.resolveEffectTarget([corpoSecurity.instanceId], CYBERPUNK_P1);
 
     await pom.expectPendingChoiceType(CYBERPUNK_P1, null);
+    await pom.expectTrashSize(CYBERPUNK_P1, 1);
     await pom.expectFieldSize(CYBERPUNK_P2, 1);
     await pom.expectTrashSize(CYBERPUNK_P2, 1);
     await pom.getCardInZoneByDefinitionId(
@@ -70,8 +73,9 @@ test.describe("Bonnie and Clyde - Playwright e2e", () => {
   });
 
   test("multi-target: gig differential met, up to 2 targets allowed", async ({ page }) => {
-    await page.goto("/cyberpunk/simulator/tests/progBonnieAndClyde?ai=off&auto-advance-attack=off");
-    const pom = await createPlaywrightCyberpunkSimulatorPom(page);
+    const pom = await createPlaywrightCyberpunkSimulatorPom(page, {
+      scenarioId: "progBonnieAndClyde",
+    });
 
     const program = expectDefined(
       "Bonnie and Clyde in hand",
@@ -92,7 +96,7 @@ test.describe("Bonnie and Clyde - Playwright e2e", () => {
 
     await pom.expectHandSize(CYBERPUNK_P1, 0);
     await pom.expectEddies(CYBERPUNK_P1, 2);
-    await pom.expectTrashSize(CYBERPUNK_P1, 1);
+    await pom.expectTrashSize(CYBERPUNK_P1, 0);
     await pom.expectPendingChoiceType(CYBERPUNK_P1, "chooseTarget");
 
     // Both rival units (power 2 and power 4) are eligible — gig differential is met.
@@ -112,6 +116,7 @@ test.describe("Bonnie and Clyde - Playwright e2e", () => {
     );
 
     await pom.expectPendingChoiceType(CYBERPUNK_P1, null);
+    await pom.expectTrashSize(CYBERPUNK_P1, 1);
     await pom.expectFieldSize(CYBERPUNK_P2, 0);
     await pom.expectTrashSize(CYBERPUNK_P2, 2);
     await pom.getCardInZoneByDefinitionId(
@@ -128,8 +133,9 @@ test.describe("Bonnie and Clyde - Playwright e2e", () => {
   });
 
   test("multi-target: player may choose only 1 of 2 allowed targets", async ({ page }) => {
-    await page.goto("/cyberpunk/simulator/tests/progBonnieAndClyde?ai=off&auto-advance-attack=off");
-    const pom = await createPlaywrightCyberpunkSimulatorPom(page);
+    const pom = await createPlaywrightCyberpunkSimulatorPom(page, {
+      scenarioId: "progBonnieAndClyde",
+    });
 
     const program = expectDefined(
       "Bonnie and Clyde in hand",
@@ -149,9 +155,15 @@ test.describe("Bonnie and Clyde - Playwright e2e", () => {
     await pom.playCardFromHand(program.instanceId, CYBERPUNK_P1);
     await pom.expectPendingChoiceType(CYBERPUNK_P1, "chooseTarget");
 
-    // Even though up to 2 are allowed, the player chooses just 1.
-    await pom.resolveEffectTarget([corpoSecurity.instanceId], CYBERPUNK_P1);
+    const target = page.locator(
+      `[data-testid="card"][data-card-id="${corpoSecurity.instanceId}"][data-choice-eligible="true"]`,
+    );
+    await target.click();
+    await expect(target).toHaveAttribute("data-choice-selected", "true");
+    await pom.expectPendingChoiceType(CYBERPUNK_P1, "chooseTarget");
     await page.getByTestId("prompt-target-confirm").click();
+    await waitForCyberpunkInput(page);
+    await pom.expectLastDispatch({ type: "resolveEffectTarget", as: CYBERPUNK_P1 });
 
     await pom.expectPendingChoiceType(CYBERPUNK_P1, null);
     await pom.expectFieldSize(CYBERPUNK_P2, 1);
@@ -162,8 +174,9 @@ test.describe("Bonnie and Clyde - Playwright e2e", () => {
   });
 
   test("choice prompt UI allows selecting both eligible Units", async ({ page }) => {
-    await page.goto("/cyberpunk/simulator/tests/progBonnieAndClyde?ai=off&auto-advance-attack=off");
-    const pom = await createPlaywrightCyberpunkSimulatorPom(page);
+    const pom = await createPlaywrightCyberpunkSimulatorPom(page, {
+      scenarioId: "progBonnieAndClyde",
+    });
 
     const program = expectDefined(
       "Bonnie and Clyde in hand",
@@ -198,11 +211,13 @@ test.describe("Bonnie and Clyde - Playwright e2e", () => {
     );
     await expect(wraithMaraudersTarget).toHaveCount(1);
 
-    await corpoSecurityTarget.click({ force: true });
+    await corpoSecurityTarget.click();
     await expect(corpoSecurityTarget).toHaveAttribute("data-choice-selected", "true");
     await pom.expectPendingChoiceType(CYBERPUNK_P1, "chooseTarget");
 
-    await wraithMaraudersTarget.click({ force: true });
+    await wraithMaraudersTarget.click();
+    await waitForCyberpunkInput(page);
+    await pom.expectLastDispatch({ type: "resolveEffectTarget", as: CYBERPUNK_P1 });
     await pom.expectPendingChoiceType(CYBERPUNK_P1, null);
     await pom.expectFieldSize(CYBERPUNK_P2, 0);
     await pom.expectTrashSize(CYBERPUNK_P2, 2);

@@ -5,49 +5,41 @@ import { fabPitchFamilies } from "../../generated/card-identities/actions/aether
 export const aetherFlare = definePitchFamily(fabPitchFamilies["aether-flare"], {
   parameters: pitchMap({ red: { damage: 3 }, yellow: { damage: 2 }, blue: { damage: 1 } }),
   abilities: ({ damage }) => ({
-    resolutionDealDamageArcane: {
+    flare: {
       kind: "resolution",
       effect: {
-        type: "deal-damage",
-        damageType: "arcane",
-        amount: damage,
-        target: {
-          selector: "opponent",
-        },
-      },
-    },
-    resolutionReplacementModifyNumericCount: {
-      kind: "resolution",
-      effect: {
-        type: "replacement",
-        replacementKind: "standard",
-        replaces: {
-          name: "damage",
-          damageType: "arcane",
-        },
-        modification: {
-          type: "modify-numeric",
-          property: "count",
-          op: "add",
-          amount: {
-            type: "count",
-            what: "damage-dealt",
-            per: "turn",
-            filter: {
-              name: "Aether Flare",
+        type: "sequence",
+        steps: [
+          {
+            type: "deal-damage",
+            damageType: "arcane",
+            amount: damage,
+            target: { selector: "opponent" },
+          },
+          {
+            type: "conditional",
+            condition: {
+              type: "binding-numeric",
+              binding: "damage-dealt-this-way",
+              comparison: { op: "gt", value: 0 },
+            },
+            then: {
+              type: "replacement",
+              replacementKind: "standard",
+              replaces: { name: "damage", damageType: "arcane" },
+              modification: {
+                type: "modify-numeric",
+                property: "count",
+                op: "add",
+                amount: { type: "reference", binding: "damage-dealt-this-way" },
+                target: { selector: "self" },
+                duration: "this-turn",
+              },
+              duration: "this-turn",
+              appliesTo: { next: { hasStatus: "arcane-damage-effect" } },
             },
           },
-          target: {
-            selector: "self",
-          },
-          duration: "permanent",
-        },
-        duration: "this-turn",
-        appliesTo: {
-          next: {
-            hasStatus: "arcane-damage-effect",
-          },
-        },
+        ],
       },
     },
   }),

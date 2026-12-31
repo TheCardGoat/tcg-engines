@@ -31,9 +31,9 @@ export const lastCannon: ItemCard = {
   },
   text: [
     {
-      title: "ARM YOURSELF 1",
+      title: "ARM YOURSELF",
       description:
-        "{I}, Banish this item — Chosen character gains Challenger +3 this turn. (They get +3 {S} while challenging.)",
+        "1 {I}, Banish this item — Chosen character gains Challenger +3 this turn. (They get +3 {S} while challenging.)",
     },
   ],
   abilities: [

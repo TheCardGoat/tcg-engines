@@ -14,7 +14,7 @@ import {
 
 const chromeReverie = welcomeToNightCityRetailChromeReverie;
 
-// Mock rival Units (no built-in cantAttack) so the optional cantAttack the
+// Mock rival Units (no built-in cantAttack) so the cantAttack effect the
 // Program grants is the ONLY thing controlling whether they can attack. Real
 // Units like Corpo Security carry a static "this Unit can't attack" rule, which
 // would mask the Program's effect.
@@ -53,7 +53,7 @@ describe("Chrome Reverie", () => {
     expectNotAttackCandidate(engine, rivalAttacker, { as: P2 });
   });
 
-  it("may skip the cantAttack so the rival Unit can still attack", () => {
+  it("rejects skipping the required choice and lets the untargeted Unit attack", () => {
     const engine = CyberpunkTestEngine.createWithFixture(
       {
         hand: [chromeReverie],
@@ -61,17 +61,27 @@ describe("Chrome Reverie", () => {
         gigArea: [{ dieType: "d6", faceValue: 3 }], // no min Gig -> no Legend choice
       },
       {
-        field: [{ card: rivalAttacker, spent: false, hasLag: false }],
+        field: [
+          { card: rivalAttacker, spent: false, hasLag: false },
+          { card: rivalOther, spent: false, hasLag: false },
+        ],
       },
     );
 
     engine.playCard(chromeReverie, { as: P1 });
-    // Decline the optional cantAttack.
-    engine.executeMove("resolveEffectTarget", { args: { pass: true } }, P1);
-
+    const choice = engine.getState().G.turnMetadata.pendingChoice;
+    expect(choice).toMatchObject({
+      type: "chooseTarget",
+      payload: { min: 1, max: 1, canDecline: false },
+    });
+    expect(engine.executeMove("resolveEffectTarget", { args: { pass: true } }, P1)).toMatchObject({
+      success: false,
+    });
+    expect(engine.getState().G.turnMetadata.pendingChoice).toEqual(choice);
+    engine.resolveEffectTarget(rivalOther, { as: P1 });
     engine.skipToNextPlayerTurn(P1);
 
-    // The rival Unit never received cantAttack, so it remains an attack candidate.
+    expectNotAttackCandidate(engine, rivalOther, { as: P2 });
     expectAttackCandidate(engine, rivalAttacker, { as: P2 });
   });
 

@@ -1,4 +1,4 @@
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, rename, rm, writeFile } from "node:fs/promises";
 import { execFileSync } from "node:child_process";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
@@ -27,8 +27,15 @@ async function main() {
     : await refreshCatalog(existingSnapshot);
 
   await mkdir(path.dirname(outputPath), { recursive: true });
-  await writeFile(outputPath, formatGeneratedCardsModule(snapshot), "utf8");
-  execFileSync("vp", ["fmt", outputPath], { stdio: "inherit" });
+  const stage = await mkdtemp(path.join(path.dirname(outputPath), "catalog-"));
+  const staged = path.join(stage, "generated.ts");
+  try {
+    await writeFile(staged, formatGeneratedCardsModule(snapshot), "utf8");
+    execFileSync("vp", ["fmt", staged], { stdio: "inherit" });
+    await rename(staged, outputPath);
+  } finally {
+    await rm(stage, { recursive: true, force: true });
+  }
 
   console.log(
     `Wrote ${snapshot.rawCards.length} raw cards and ${snapshot.cards.length} normalized cards to ${outputPath}.`,
@@ -45,7 +52,7 @@ async function refreshFaqsOnly(
 async function refreshCatalog(
   existingSnapshot: ScrapedCatalogSnapshot | null,
 ): Promise<ScrapedCatalogSnapshot> {
-  const scrapedSnapshot = await scrapeCatalog();
+  const scrapedSnapshot = await scrapeCatalog({ requireFaqs: true });
   const mergedSnapshot = existingSnapshot
     ? mergeCatalogSnapshots(existingSnapshot, scrapedSnapshot)
     : scrapedSnapshot;
@@ -53,16 +60,26 @@ async function refreshCatalog(
     rawCards: deduplicateRawCardsById(mergedSnapshot.rawCards),
     cards: mergedSnapshot.cards,
   };
-  const normalizedSnapshot = normalizeCatalogSnapshot(dedupedSnapshot);
+  const normalizedSnapshot = normalizeCatalogSnapshot(dedupedSnapshot, existingSnapshot);
   return existingSnapshot
     ? preserveStableCardIds(normalizedSnapshot, existingSnapshot)
     : normalizedSnapshot;
 }
 
-function normalizeCatalogSnapshot(snapshot: ScrapedCatalogSnapshot): ScrapedCatalogSnapshot {
+function normalizeCatalogSnapshot(
+  snapshot: ScrapedCatalogSnapshot,
+  existingSnapshot: ScrapedCatalogSnapshot | null,
+): ScrapedCatalogSnapshot {
+  // Preview printings retained from previous snapshots are outside the official
+  // feed and may predate the reviewed artwork manifest.
+  const historicalPrintings = new Map(
+    existingSnapshot?.cards.flatMap((card) =>
+      card.printings.map((printing) => [printing.id, printing] as const),
+    ),
+  );
   return {
     rawCards: snapshot.rawCards,
-    cards: snapshot.rawCards.map(normalizeCard),
+    cards: snapshot.rawCards.map((card) => normalizeCard(card, historicalPrintings)),
   };
 }
 

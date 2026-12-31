@@ -1,3 +1,4 @@
+import { gd05AkatsukiOowashi004, gd06MashymreCello086 } from "@tcg/gundam-cards";
 import { describe, expect, it } from "vite-plus/test";
 
 import type { Card } from "@tcg/gundam-types";
@@ -6,6 +7,7 @@ import type { BoardProjection } from "../../game/index.ts";
 import {
   asCardColor,
   cardDefinitionToGameCardData,
+  cardImageUrlOf,
   mapZone,
   replacePlayerIdsWithDisplayNames,
   resolveOpponentId,
@@ -657,6 +659,60 @@ describe("toGameCardData", () => {
     const card = makeFilteredCard({ definition: def });
     const result = toGameCardData(view, card);
     expect(result.set).toBe("gd02");
+  });
+
+  it("uses a text card for a missing selected printing even when its base image exists", () => {
+    const base = gd05AkatsukiOowashi004;
+    const [first, alternate] = base.printings ?? [];
+    if (!first || !alternate) throw new Error("Missing Akatsuki printings");
+    const definition = {
+      ...base,
+      selectedPrintingId: alternate.id,
+      printings: [first, { ...alternate, imageUrl: "" }],
+    };
+    const result = toGameCardData(makeView(), makeFilteredCard({ definition }));
+    expect(result.img).toBeUndefined();
+    expect(result.set).toBeUndefined();
+    expect(cardImageUrlOf(definition)).toBeUndefined();
+    expect(cardImageUrlOf(base)).toBe(first.imageUrl);
+  });
+  it("keeps a publisher URL from an older GD06 replay out of the card face", () => {
+    const card = gd06MashymreCello086;
+    const first = card.printings?.[0];
+    if (!first?.sourceImageUrl) throw new Error("Missing publisher reference");
+    const definition = {
+      ...card,
+      imageUrl: first.sourceImageUrl,
+      printings: [{ ...first, imageUrl: first.sourceImageUrl }],
+    };
+    const result = toGameCardData(makeView(), makeFilteredCard({ definition }));
+    expect(result.name).toBe("Mashymre Cello");
+    expect(result.img).toBeUndefined();
+    expect(result.set).toBeUndefined();
+    expect(cardDefinitionToGameCardData(definition, "replay-card").set).toBeUndefined();
+  });
+
+  it("does not construct a CDN path for a T-series token with a missing face", () => {
+    const [printing] = gd05AkatsukiOowashi004.printings ?? [];
+    if (!printing) throw new Error("Missing printing");
+    const definition = {
+      ...gd05AkatsukiOowashi004,
+      cardNumber: "T-029",
+      selectedPrintingId: "T-029",
+      printings: [
+        {
+          ...printing,
+          id: "T-029",
+          artId: "T-029",
+          setCode: "T",
+          cardNumber: "T-029",
+          imageUrl: "",
+        },
+      ],
+    };
+    const token = cardDefinitionToGameCardData(definition, "token");
+    expect(token.img).toBeUndefined();
+    expect(token.set).toBeUndefined();
   });
 
   it("suppresses image fallback for cards that explicitly have no printed art", () => {

@@ -16,10 +16,10 @@ export const windChakra = definePitchFamily(fabPitchFamilies["wind-chakra"], {
   parameters: pitchMap({
     red: { bonus: 3, transcendedBonus: 5 },
     yellow: { bonus: 2, transcendedBonus: 4 },
-    blue: { bonus: 2, transcendedBonus: 4 },
+    blue: { bonus: 1, transcendedBonus: 3 },
   }),
   keywords: [goAgain],
-  abilities: ({ bonus: _bonus, transcendedBonus: _transcendedBonus }) => ({
+  abilities: ({ bonus, transcendedBonus }) => ({
     resolutionSequence: {
       kind: "resolution",
       // CR 6.4.7: condition is known at generation; keep appliesTo.next.
@@ -30,7 +30,7 @@ export const windChakra = definePitchFamily(fabPitchFamilies["wind-chakra"], {
             type: "modify-numeric",
             property: "power",
             op: "add",
-            amount: 3,
+            amount: bonus,
             target: nextCrouchingTigerAttack,
             duration: "this-turn",
             appliesTo: nextCrouchingTiger,
@@ -42,7 +42,7 @@ export const windChakra = definePitchFamily(fabPitchFamilies["wind-chakra"], {
               type: "modify-numeric",
               property: "power",
               op: "add",
-              amount: 5,
+              amount: transcendedBonus,
               target: nextCrouchingTigerAttack,
               duration: "this-turn",
               appliesTo: nextCrouchingTiger,

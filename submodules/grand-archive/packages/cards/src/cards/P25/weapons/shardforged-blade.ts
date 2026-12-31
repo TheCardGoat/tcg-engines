@@ -30,43 +30,37 @@ export const shardforgedBlade: GrandArchiveCard<GrandArchiveAbilityDefinition, "
       abilities: [
         {
           id: "Y34Imzlr0n-a1",
-          kind: "card-resolution",
+          kind: "static",
+          staticKind: "effects",
           text: "You may sacrifice a Memorite object while paying for this card's memory cost to pay for 1 of that cost.",
-          effect: {
-            kind: "optional",
-            player: "controller",
-            allOrNothing: true,
-            effect: {
-              kind: "choose",
-              selection: {
-                id: "sacrificed-object",
-                kind: "choice",
-                declared: "resolution",
-                chooser: "controller",
+          effects: [
+            {
+              kind: "rule-modification",
+              mode: "payment-contribution",
+              action: "pay-cost",
+              subject: {
+                kind: "source",
+              },
+              costKind: "memory",
+              cost: {
+                kind: "select-and-sacrifice",
+                player: "controller",
                 count: {
                   kind: "exactly",
                   amount: 1,
                 },
-                candidates: {
-                  kind: "object",
-                  zones: ["field"],
-                  relationship: "controlled-by",
-                  player: "controller",
-                  filter: {
-                    kind: "subtype",
-                    oneOf: ["MEMORITE"],
-                  },
+                filter: {
+                  kind: "subtype",
+                  oneOf: ["MEMORITE"],
                 },
               },
-              effect: {
-                kind: "sacrifice",
-                subject: {
-                  kind: "bound",
-                  binding: "sacrificed-object",
-                },
+              amount: 1,
+              contributionBasis: "total",
+              duration: {
+                kind: "while-source-in-functional-zone",
               },
             },
-          },
+          ],
         },
         {
           id: "Y34Imzlr0n-a2",

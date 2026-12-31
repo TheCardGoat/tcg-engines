@@ -1,7 +1,8 @@
 import type { GrandArchiveAbilityDefinition, GrandArchiveAnyCard } from "@tcg/grand-archive-types";
 import type { GrandArchiveCommand } from "../commands/commands.ts";
 import { grandArchivePlayerId } from "../game/identity.ts";
-import type { GrandArchivePlayerId } from "../game/identity.ts";
+import type { GrandArchiveObjectId, GrandArchivePlayerId } from "../game/identity.ts";
+import { grandArchiveObjectMarkedDamage } from "../game/object-state.ts";
 import {
   createGrandArchiveMatchInitialState,
   type GrandArchiveInitializeOptions,
@@ -37,7 +38,11 @@ import {
   type GrandArchiveTestCardRef,
 } from "./card-ref.ts";
 import { GrandArchivePlayerHandle } from "./player-handle.ts";
-import { buildGrandArchiveTestFixture, type GrandArchiveTestFixture } from "./test-fixture.ts";
+import {
+  buildGrandArchiveTestFixture,
+  type GrandArchiveTestFixture,
+  type GrandArchivePantheonFixture,
+} from "./test-fixture.ts";
 
 export class GrandArchiveMoveFailedError extends Error {
   public constructor(
@@ -83,7 +88,9 @@ export class GrandArchiveTestEngine {
   }
 
   /** Start a concise deterministic fixture intended for card-local acceptance tests. */
-  public static startFixture(fixture: GrandArchiveTestFixture): GrandArchiveTestEngine {
+  public static startFixture(
+    fixture: GrandArchiveTestFixture | GrandArchivePantheonFixture,
+  ): GrandArchiveTestEngine {
     const built = buildGrandArchiveTestFixture(fixture);
     return GrandArchiveTestEngine.fromState(built.program, built.state);
   }
@@ -105,6 +112,13 @@ export class GrandArchiveTestEngine {
 
   public get program(): GrandArchiveMatchProgram {
     return this.runtime.program;
+  }
+
+  /** Read damage relevant to the current type without conflating it with counters. */
+  public markedDamage(objectId: GrandArchiveObjectId): number {
+    const object = this.state.objects[objectId];
+    if (!object) throw new Error(`Unknown Grand Archive object ${objectId}`);
+    return grandArchiveObjectMarkedDamage(this.program, this.state, object);
   }
 
   public waitState(): GrandArchiveWaitState {

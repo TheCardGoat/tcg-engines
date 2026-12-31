@@ -1,5 +1,5 @@
 // Synthetic native effects only; no current catalog loop is claimed.
-import "../../../cards/src/index.ts";
+import "./fixture-catalog.ts";
 import { getCard } from "../../../cards/src/runtime-catalog.ts";
 import { OnePieceTestEngine } from "../../src/testing/test-engine.ts";
 

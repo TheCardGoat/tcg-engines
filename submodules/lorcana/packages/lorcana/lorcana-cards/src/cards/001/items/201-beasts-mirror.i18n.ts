@@ -20,20 +20,20 @@ export const beastsMirrorI18n: Record<Languages, I18nProperties> = {
     ],
   },
   fr: {
-    name: "MIROIR DE LA BÊTE",
+    name: "Miroir de la Bête",
     text: [
       {
-        title: "MONTRE-MOI",
+        title: "Montre-moi",
         description: "{E}, 3 {I} — Si vous n'avez plus de carte en main, piochez une carte.",
       },
     ],
   },
   it: {
-    name: "Beast’s Mirror",
+    name: "Lo Specchio della Bestia",
     text: [
       {
-        title: "Show Me",
-        description: "{E}, 3 {I} — If you have no cards in your hand, draw a card.",
+        title: "Mostrami",
+        description: "{E}, 3 {I} — Se non hai carte in mano, pesca una carta.",
       },
     ],
   },

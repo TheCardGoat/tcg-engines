@@ -11,7 +11,7 @@ import type { FabRulesSnapshot } from "../transaction-kernel.ts";
 import { matchesNumericComparison } from "../../rules/evaluation/compare.ts";
 import { evaluateCanonicalCondition } from "../../rules/condition-evaluator.ts";
 import { rewriteAppliesToNextFilter } from "../../rules/continuous/reconciler.ts";
-import { resolvePreventionKeywordAmount } from "./amounts.ts";
+import { resolveCanonicalAmount, resolvePreventionKeywordAmount } from "./amounts.ts";
 import {
   type CanonicalPrevention,
   type CanonicalReplacement,
@@ -20,15 +20,18 @@ import {
   isClashFailToWinRevealingThisReplacement,
   isClashSwapRevealReplacement,
   isAdditionalSharpenReplacement,
-  isBanishFromSoulCost,
+  isHandOrArsenalBanishCost,
   isCreateExtraReplacement,
   isDrawCountBoostReplacement,
+  isDamageAmountBoostReplacement,
   isOpponentDrawMinusOneDestroySelfReplacement,
   isOpponentDrawRedirectToControllerReplacement,
   isEnterArenaAddCounterReplacement,
   isGraveyardToBanishReplacement,
+  isSelfGraveyardRemoval,
   isGraveyardToDeckBottomReplacement,
   isNamedCounterRemovalCost,
+  preventionCounterRemoval,
   type NamedCounterRemovalCost,
   isOncePerTurnReplacementLimit,
   isOptionalDestroySelfRerollReplacement,
@@ -36,6 +39,8 @@ import {
   rollPlusOneIgnoreLowestExtraDice,
   isOptionalPayDestroyAdditionalSharpenReplacement,
   isPitchResourceBoostReplacement,
+  singleUsePitchBonus,
+  isPitchGainReplacement,
   isPowerGainAmountReplacement,
   isWagerLossOptionalDiscardWinReplacement,
   optionalDestroyRerollSides,
@@ -57,6 +62,106 @@ export function collectApplicableReplacementCandidates(
   return collectReplacementCandidates(state, events, true);
 }
 
+/** CR 1.14.3c. Quotes track the gain, never a change to printed pitch.
+ * Each candidate is an alternative next pitch. Total counts each single-use
+ * source only once. Selected cards remain in hand until commit for effects
+ * and static prevention, so reserve their bonuses first. */
+export function quotePaymentPitches(
+  state: FabRulesSnapshot,
+  playerId: string,
+  excluded: readonly string[],
+  asset: "resources" | "chi" | "either",
+  view = buildFabRulesView(state),
+  selected: readonly string[] = [],
+) {
+  const candidates: { instanceId: string; value: number }[] = [];
+  const zones = state.containers.zonesByPlayerId[playerId];
+  if (!zones?.hand.length) return { candidates, total: 0, selectedValue: 0 };
+  // Skip the replacement collector's detached snapshots when there is no
+  // pitch modifier in an active seat or in the persisted replacements.
+  const seats = [
+    "arena",
+    "heroZone",
+    "head",
+    "chest",
+    "arms",
+    "legs",
+    "weapon1",
+    "weapon2",
+    "combatChain",
+  ] as const;
+  const hasBoost =
+    asset !== "chi" &&
+    (state.replacementEffects.some(({ effect }) => isPitchGainReplacement(effect)) ||
+      seats.some((zone) =>
+        zones[zone].some((instanceId) => {
+          const record = state.objects[instanceId];
+          return (
+            record &&
+            view
+              .object({ instanceId, incarnation: record.incarnation })
+              ?.current.abilities.some(
+                (ability) =>
+                  isStaticReplacementAbility(ability) && isPitchGainReplacement(ability.effect),
+              )
+          );
+        }),
+      ));
+  const boosts = hasBoost
+    ? collectPotentialReplacementCandidates(state, []).filter(
+        (candidate) =>
+          !candidate.optional &&
+          candidate.controllerId === playerId &&
+          isPitchGainReplacement(candidate.effect),
+      )
+    : [];
+  const once = boosts
+    .flatMap(({ effect }) => singleUsePitchBonus(effect) ?? [])
+    .sort((a, b) => b - a);
+  let total = 0;
+  let selectedValue = 0;
+  let usedBonuses = 0;
+  const eligible = new Set<string>();
+  for (const instanceId of zones.hand) {
+    if (excluded.includes(instanceId)) continue;
+    const record = state.objects[instanceId];
+    const held = record ? view.object({ instanceId, incarnation: record.incarnation }) : null;
+    let value = held?.current.numeric.pitch ?? 0;
+    if (!held || value <= 0) continue;
+    const chi = held.current.typeBox.subtypes.includes("Chi");
+    if (asset !== "either" && (asset === "chi") !== chi) continue;
+    const qualifies = !chi && value === 1 && once.length > 0;
+    if (!chi && boosts.length) {
+      const object = snapshotObject(state, instanceId, playerId, "hand", view);
+      for (const { effect } of boosts) {
+        if (
+          effect.type === "replacement" &&
+          effect.modification.type === "gain-resources" &&
+          typeof effect.modification.amount === "number" &&
+          (!effect.replaces.filter ||
+            matchesFabSnapshotFilter(state, object, effect.replaces.filter))
+        ) {
+          value += effect.modification.amount;
+        }
+      }
+    }
+    if (selected.includes(instanceId)) {
+      selectedValue += value + (qualifies ? (once.shift() ?? 0) : 0);
+    } else {
+      total += value;
+      // Record the base eligibility before additive effects change the gain.
+      if (qualifies) eligible.add(instanceId);
+      candidates.push({ instanceId, value });
+    }
+  }
+  for (const candidate of candidates) {
+    if (!eligible.has(candidate.instanceId)) continue;
+    candidate.value += once[0] ?? 0;
+    total += once[usedBonuses++] ?? 0;
+  }
+  return { candidates, total: total + selectedValue, selectedValue };
+}
+
 /**
  * Hand cards that can pitch toward a resource-point cost (CR 1.14.2d): a
  * rules-view evaluated pitch value above zero. Chi cards are excluded —
@@ -66,19 +171,10 @@ export function collectApplicableReplacementCandidates(
 export function replacementPitchCandidates(
   state: FabRulesSnapshot,
   playerId: string,
-  excludeInstanceIds: readonly string[] = [],
+  boundInstanceIds: readonly string[] = [],
 ): { readonly instanceId: string; readonly value: number }[] {
-  const view = buildFabRulesView(state);
-  return (state.containers.zonesByPlayerId[playerId]?.hand ?? []).flatMap((instanceId) => {
-    if (excludeInstanceIds.includes(instanceId)) return [];
-    const record = state.objects[instanceId];
-    const evaluated = record
-      ? view.object({ instanceId: record.instanceId, incarnation: record.incarnation })
-      : null;
-    const value = evaluated?.current.numeric.pitch ?? 0;
-    const chi = evaluated?.current.typeBox.subtypes.includes("Chi") ?? false;
-    return value > 0 && !chi ? [{ instanceId, value }] : [];
-  });
+  return quotePaymentPitches(state, playerId, [], "resources", undefined, boundInstanceIds)
+    .candidates;
 }
 
 /**
@@ -91,29 +187,12 @@ export function payResourcesShortfall(
   state: FabRulesSnapshot,
   playerId: string,
   amount: number,
-  bound: readonly { readonly instanceId: string; readonly incarnation: number }[] = [],
 ): number {
-  const player = state.players[playerId];
-  if (!player || amount <= 0) return 0;
-  const view = buildFabRulesView(state);
-  const boundValue = bound.reduce((total, binding) => {
-    const evaluated = view.object({
-      instanceId: binding.instanceId,
-      incarnation: binding.incarnation,
-    });
-    const value = evaluated?.current.numeric.pitch ?? 0;
-    const chi = evaluated?.current.typeBox.subtypes.includes("Chi") ?? false;
-    return total + (chi ? 0 : Math.max(0, value));
-  }, 0);
-  const remaining = amount - player.resourcePoints - boundValue;
-  if (remaining <= 0) return 0;
-  const pitchable = replacementPitchCandidates(
-    state,
-    playerId,
-    bound.map((binding) => binding.instanceId),
-  );
-  const coverable = pitchable.reduce((total, candidate) => total + candidate.value, 0);
-  return Math.max(0, remaining - coverable);
+  const available = state.players[playerId]?.resourcePoints ?? 0;
+  if (available >= amount) return 0;
+  // Bound cards remain in hand until commit. Count the hand exactly once.
+  const coverable = quotePaymentPitches(state, playerId, [], "resources").total;
+  return Math.max(0, amount - available - coverable);
 }
 
 /**
@@ -137,16 +216,19 @@ export function staticPreventionPayShortfall(
   }
   const player = state.players[candidate.controllerId];
   if (!player) return 0;
-  const view = buildFabRulesView(state);
-  const boundValue = (candidate.persistedPitchedInstanceIds ?? []).reduce((total, binding) => {
-    const evaluated = view.object({
-      instanceId: binding.instanceId,
-      incarnation: binding.incarnation,
-    });
-    const value = evaluated?.current.numeric.pitch ?? 0;
-    const chi = evaluated?.current.typeBox.subtypes.includes("Chi") ?? false;
-    return total + (chi ? 0 : Math.max(0, value));
-  }, 0);
+  const bound = candidate.persistedPitchedInstanceIds ?? [];
+  if (!bound.length) return Math.max(0, candidate.effect.amount - player.resourcePoints);
+  const selected = bound
+    .filter((binding) => state.objects[binding.instanceId]?.incarnation === binding.incarnation)
+    .map((binding) => binding.instanceId);
+  const boundValue = quotePaymentPitches(
+    state,
+    candidate.controllerId,
+    [],
+    "resources",
+    undefined,
+    selected,
+  ).selectedValue;
   return Math.max(0, candidate.effect.amount - player.resourcePoints - boundValue);
 }
 
@@ -176,73 +258,71 @@ function collectReplacementCandidates(
           ? distinctCreateTokenKeys(state, events, replacement.controllerId, replacement.effect)
           : [];
         const candidates = tokenKeys.length > 0 ? tokenKeys : [undefined];
-        return candidates.map(
-          (createTokenKey): FabReplacementCandidate => ({
-            replacementId: replacement.replacementId,
-            ...(createTokenKey
-              ? {
-                  replacementId: `${replacement.replacementId}:create:${createTokenKey}`,
-                  originReplacementId: replacement.replacementId,
-                  createTokenKey,
-                }
-              : {}),
-            controllerId: replacement.controllerId,
-            source: replacement.source,
-            replacementKind:
-              replacement.effect.type === "prevention"
-                ? "prevention"
-                : canonicalReplacementKind(replacement.effect.replacementKind),
-            applicationScope: createTokenKey
+        return candidates.map((createTokenKey): FabReplacementCandidate => ({
+          replacementId: replacement.replacementId,
+          ...(createTokenKey
+            ? {
+                replacementId: `${replacement.replacementId}:create:${createTokenKey}`,
+                originReplacementId: replacement.replacementId,
+                createTokenKey,
+              }
+            : {}),
+          controllerId: replacement.controllerId,
+          source: replacement.source,
+          replacementKind:
+            replacement.effect.type === "prevention"
+              ? "prevention"
+              : canonicalReplacementKind(replacement.effect.replacementKind),
+          applicationScope: createTokenKey
+            ? {
+                kind: "multi-event",
+                scopeId: `${events[0]?.processId ?? "unknown-process"}:create:${createTokenKey}`,
+              }
+            : isDrawCountBoostReplacement(replacement.effect)
               ? {
                   kind: "multi-event",
-                  scopeId: `${events[0]?.processId ?? "unknown-process"}:create:${createTokenKey}`,
+                  scopeId: `${events[0]?.processId ?? "unknown-process"}:draw`,
                 }
-              : isDrawCountBoostReplacement(replacement.effect)
-                ? {
-                    kind: "multi-event",
-                    scopeId: `${events[0]?.processId ?? "unknown-process"}:draw`,
-                  }
-                : replacement.effect.type === "replacement" &&
-                    replacement.effect.modification.type === "ignore"
-                  ? { kind: "unlimited" }
-                  : { kind: "original-event" },
-            effect: replacement.effect,
-            origin: "persisted",
-            consumptionPolicy: replacement.consumptionPolicy,
-            optional: replacement.applicationPolicy.kind === "may-apply",
-            persistedApplicationPolicy: replacement.applicationPolicy,
-            ...(state.rulesProcess?.replacementCostTargetBindings?.[
-              `${state.rulesProcess.replacementCostBindingScope ?? "direct"}:${replacement.replacementId}`
-            ]
-              ? {
-                  persistedCostTarget:
-                    state.rulesProcess.replacementCostTargetBindings[
-                      `${state.rulesProcess.replacementCostBindingScope ?? "direct"}:${replacement.replacementId}`
-                    ],
-                }
-              : {}),
-            ...(state.rulesProcess?.replacementConsequenceTargetBindings?.[
-              `${state.rulesProcess.replacementCostBindingScope ?? "direct"}:${replacement.replacementId}`
-            ]
-              ? {
-                  persistedConsequenceTarget:
-                    state.rulesProcess.replacementConsequenceTargetBindings[
-                      `${state.rulesProcess.replacementCostBindingScope ?? "direct"}:${replacement.replacementId}`
-                    ],
-                }
-              : {}),
-            ...(replacement.shieldedPlayerId
-              ? { shieldedPlayerId: replacement.shieldedPlayerId }
-              : {}),
-            ...(replacement.shieldedFilter ? { shieldedFilter: replacement.shieldedFilter } : {}),
-            ...(replacement.preventedSourceInstanceId
-              ? { preventedSourceInstanceId: replacement.preventedSourceInstanceId }
-              : {}),
-            ...(replacement.redirectPlayerId
-              ? { redirectPlayerId: replacement.redirectPlayerId }
-              : {}),
-          }),
-        );
+              : replacement.effect.type === "replacement" &&
+                  replacement.effect.modification.type === "ignore"
+                ? { kind: "unlimited" }
+                : { kind: "original-event" },
+          effect: replacement.effect,
+          origin: "persisted",
+          consumptionPolicy: replacement.consumptionPolicy,
+          optional: replacement.applicationPolicy.kind === "may-apply",
+          persistedApplicationPolicy: replacement.applicationPolicy,
+          ...(state.rulesProcess?.replacementCostTargetBindings?.[
+            `${state.rulesProcess.replacementCostBindingScope ?? "direct"}:${replacement.replacementId}`
+          ]
+            ? {
+                persistedCostTarget:
+                  state.rulesProcess.replacementCostTargetBindings[
+                    `${state.rulesProcess.replacementCostBindingScope ?? "direct"}:${replacement.replacementId}`
+                  ],
+              }
+            : {}),
+          ...(state.rulesProcess?.replacementConsequenceTargetBindings?.[
+            `${state.rulesProcess.replacementCostBindingScope ?? "direct"}:${replacement.replacementId}`
+          ]
+            ? {
+                persistedConsequenceTarget:
+                  state.rulesProcess.replacementConsequenceTargetBindings[
+                    `${state.rulesProcess.replacementCostBindingScope ?? "direct"}:${replacement.replacementId}`
+                  ],
+              }
+            : {}),
+          ...(replacement.shieldedPlayerId
+            ? { shieldedPlayerId: replacement.shieldedPlayerId }
+            : {}),
+          ...(replacement.shieldedFilter ? { shieldedFilter: replacement.shieldedFilter } : {}),
+          ...(replacement.preventedSourceInstanceId
+            ? { preventedSourceInstanceId: replacement.preventedSourceInstanceId }
+            : {}),
+          ...(replacement.redirectPlayerId
+            ? { redirectPlayerId: replacement.redirectPlayerId }
+            : {}),
+        }));
       }),
   ];
   const seen = new Set<string>();
@@ -400,7 +480,7 @@ function staticReplacementCandidates(
             state.rulesProcess?.replacementPitchBindings?.[`${scope}:${instanceId}:${keywordName}`];
           if (
             policy.application.cost === "pay-resources" &&
-            payResourcesShortfall(state, targetPlayerId, amount, boundPitch ?? []) > 0
+            payResourcesShortfall(state, targetPlayerId, amount) > 0
           ) {
             continue;
           }
@@ -451,8 +531,7 @@ function staticReplacementCandidates(
         const scope = state.rulesProcess?.replacementCostBindingScope ?? "direct";
         const boundPitch =
           state.rulesProcess?.replacementPitchBindings?.[`${scope}:${instanceId}:quell`];
-        if (payResourcesShortfall(state, targetPlayerId, quellAmount, boundPitch ?? []) > 0)
-          continue;
+        if (payResourcesShortfall(state, targetPlayerId, quellAmount) > 0) continue;
         candidates.push({
           replacementId: `${instanceId}:quell`,
           controllerId: targetPlayerId,
@@ -939,6 +1018,15 @@ export function replacementApplies(
   if (effect.type === "replacement" && !replacementAppliesToNextSource(state, effect, event)) {
     return false;
   }
+  // CR 8.5.47. An opponent's effect must not consume a controller-only
+  // boost. Explicit all-player bonuses such as EVR123 are separate.
+  if (
+    event.name === "deal-damage" &&
+    isDamageAmountBoostReplacement(effect) &&
+    event.controllerId !== candidate.controllerId &&
+    !("sourceController" in effect.replaces && effect.replaces.sourceController === "any")
+  )
+    return false;
   // Flourish / Iron Will: only positive power continuous applications (applied).
   if (isPowerGainAmountReplacement(effect)) {
     if (event.name !== "continuous-effect-applied") return false;
@@ -968,9 +1056,17 @@ export function replacementApplies(
       return event.data.resourcesGenerated > 0 && supportedCanonicalReplacement(effect);
     }
     // Talisman of Recompense: only when you would gain exactly one {r}.
-    return event.data.resourcesGenerated === 1 && supportedCanonicalReplacement(effect);
+    return (
+      event.data.resourcesGenerated === 1 &&
+      singleUsePitchBonus(effect) !== null &&
+      state.objects[candidate.source.instanceId]?.incarnation === candidate.source.ref.incarnation
+    );
   }
-  if (isGraveyardToBanishReplacement(effect) || isGraveyardToDeckBottomReplacement(effect)) {
+  if (
+    isGraveyardToBanishReplacement(effect) ||
+    isSelfGraveyardRemoval(effect) ||
+    isGraveyardToDeckBottomReplacement(effect)
+  ) {
     // "equipment you control" / self: only rewrite objects under the ability controller
     // (or the ability source itself for self-subject patterns).
     if (!("object" in event.data)) return false;
@@ -1003,6 +1099,29 @@ export function replacementApplies(
     if (snapshotPlayerId(event.data.object) !== candidate.controllerId) return false;
   }
   return supportedCanonicalReplacement(effect);
+}
+
+export function sourceCounterPayment(
+  state: FabRulesSnapshot,
+  candidate: FabReplacementCandidate,
+  effect: CanonicalPrevention,
+  damage: number,
+) {
+  const payment = preventionCounterRemoval(effect);
+  if (!payment) return null;
+  const counters = state.objects[candidate.source.instanceId]?.counters ?? [];
+  const available = counters.reduce(
+    (total, counter) =>
+      counter.kind === "named" && counter.name === payment.name ? total + counter.count : total,
+    0,
+  );
+  const spend =
+    payment.count === "damage"
+      ? Math.min(damage, available)
+      : available >= payment.count
+        ? payment.count
+        : 0;
+  return { name: payment.name, spend, perCounter: payment.count === "damage" };
 }
 
 export function preventionApplies(
@@ -1039,7 +1158,15 @@ export function preventionApplies(
   // Default shield: controller. Yoji binds shieldedPlayerId to another hero.
   // Class shields (Sawbones) match any controller-owned living object that
   // satisfies the persisted filter — hero or Pirate ally.
-  if (effect.recipientScope === "any") {
+  const counterPayment = sourceCounterPayment(state, candidate, effect, event.data.amount);
+  if (counterPayment?.spend === 0) return false;
+  if (counterPayment && effect.shielded?.selector === "self") {
+    if (
+      isHeroTarget(event.data.target) ||
+      event.data.target.instanceId !== candidate.source.instanceId
+    )
+      return false;
+  } else if (effect.recipientScope === "any") {
     // The printed effect constrains the damage source, not its recipient.
   } else if (candidate.shieldedFilter) {
     if (!classShieldMatches(state, candidate, event.data.target)) return false;
@@ -1121,17 +1248,30 @@ export function preventionApplies(
       return false;
     }
   }
-  // Optional banish from soul: only when the controller has a soul card.
-  if (isBanishFromSoulCost(effect.optionalCost)) {
-    const soul = state.containers.zonesByPlayerId[candidate.controllerId]?.soul ?? [];
-    if (
-      soul.length < (typeof effect.optionalCost.count === "number" ? effect.optionalCost.count : 1)
-    )
-      return false;
-  }
-  return (
-    !effect.incomingDamage || matchesNumericComparison(event.data.amount, effect.incomingDamage)
+  // Both "banish" and "you may banish" require a legal payment.
+  if (
+    candidate.persistedApplicationPolicy?.cost?.kind === "banish-soul-card" &&
+    persistedReplacementCostTargetIds(state, candidate).length === 0
+  )
+    return false;
+  if (
+    isHandOrArsenalBanishCost(effect.optionalCost) &&
+    persistedReplacementCostTargetIds(state, candidate).length === 0
+  )
+    return false;
+  // CR 6.4. Re-evaluate the current packet after each replacement. A
+  // reduction can make an otherwise lethal hit no longer lethal.
+  if (!effect.incomingDamage) return true;
+  const threshold = resolveCanonicalAmount(
+    state,
+    candidate,
+    effect.incomingDamage.value,
+    event.data.amount,
   );
+  return matchesNumericComparison(event.data.amount, {
+    op: effect.incomingDamage.op,
+    value: threshold,
+  });
 }
 
 /** Locate a controller permanent matching optionalCost.filter with enough named counters. */

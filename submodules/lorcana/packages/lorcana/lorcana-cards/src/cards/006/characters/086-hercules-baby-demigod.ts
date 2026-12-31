@@ -40,8 +40,8 @@ export const herculesBabyDemigod: CharacterCard = {
       title: "Ward",
     },
     {
-      title: "STRONG LIKE HIS DAD 3",
-      description: "{I} — Deal 1 damage to chosen damaged character.",
+      title: "STRONG LIKE HIS DAD",
+      description: "3 {I} — Deal 1 damage to chosen damaged character.",
     },
   ],
   classifications: ["Storyborn", "Hero", "Prince"],
@@ -57,6 +57,7 @@ export const herculesBabyDemigod: CharacterCard = {
         type: "deal-damage",
       },
       id: "844-2",
+      name: "STRONG LIKE HIS DAD",
       text: "STRONG LIKE HIS DAD 3 {I} - Deal 1 damage to chosen damaged character.",
       type: "activated",
     },

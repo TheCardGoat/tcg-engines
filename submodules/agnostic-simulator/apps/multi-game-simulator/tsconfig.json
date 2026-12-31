@@ -3,7 +3,7 @@
     "target": "es2023",
     "module": "esnext",
     "lib": ["ES2024", "DOM"],
-    "types": ["vite-plus/client", "vitest/globals"],
+    "types": ["vite-plus/client", "vitest/globals", "node"],
     "skipLibCheck": true,
     "jsx": "react-jsx",
     "jsxImportSource": "react",
@@ -40,7 +40,12 @@
   "include": [
     "src",
     "server",
+    "riftbound-baron-preview/**/*.tsx",
+    "vite.riftbound-baron.config.ts",
+    "riftbound-bot-preview/**/*.tsx",
+    "vite.riftbound-bots.config.ts",
     "card-tests",
+    "scripts/riftbound-*.ts",
     "../../../cyberpunk/packages/engine/src/testing/matchers.d.ts"
   ]
 }

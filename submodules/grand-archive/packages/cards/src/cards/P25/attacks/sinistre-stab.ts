@@ -38,13 +38,6 @@ export const sinistreStab: GrandArchiveCard<GrandArchiveAbilityDefinition, "card
               subject: {
                 kind: "source",
               },
-              recipient: {
-                kind: "event-object",
-                filter: {
-                  kind: "type",
-                  oneOf: ["CHAMPION"],
-                },
-              },
             },
           },
           effect: {
@@ -58,21 +51,34 @@ export const sinistreStab: GrandArchiveCard<GrandArchiveAbilityDefinition, "card
               value: 5,
             },
             then: {
-              kind: "optional",
-              player: "controller",
-              allOrNothing: true,
-              effect: {
-                kind: "move",
+              kind: "conditional",
+              condition: {
+                kind: "subject-matches",
                 subject: {
-                  kind: "source",
+                  kind: "event-recipient",
                 },
-                destination: {
-                  zone: "inner-lineage",
-                  host: {
-                    kind: "event-recipient",
+                filter: {
+                  kind: "type",
+                  oneOf: ["CHAMPION"],
+                },
+              },
+              then: {
+                kind: "optional",
+                player: "controller",
+                allOrNothing: true,
+                effect: {
+                  kind: "move",
+                  subject: {
+                    kind: "source",
                   },
-                  placement: {
-                    kind: "bottom",
+                  destination: {
+                    zone: "inner-lineage",
+                    host: {
+                      kind: "event-recipient",
+                    },
+                    placement: {
+                      kind: "bottom",
+                    },
                   },
                 },
               },

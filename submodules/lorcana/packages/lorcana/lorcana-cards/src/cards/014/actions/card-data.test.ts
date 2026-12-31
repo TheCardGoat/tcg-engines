@@ -7,6 +7,7 @@
  * source data drift away from the printed cards.
  */
 
+import { loadLorcastInput } from "../../../../scripts/parsers/lorcast-parser";
 import { describe, expect, it } from "bun:test";
 import { shedYourWearyLoad } from "./027-shed-your-weary-load";
 import { neverTooFarApart } from "./028-never-too-far-apart";
@@ -37,6 +38,8 @@ import { inkExplosion } from "./198-ink-explosion";
 import { khanTransportDelivery } from "./199-khan-transport-delivery";
 import { peopleGonnaComeHere } from "./200-people-gonna-come-here";
 
+const lorcastIds = new Map(loadLorcastInput().map((row) => [row.id, row.tcgplayer_id?.toString()]));
+
 interface ExpectedCard {
   card: unknown;
   name: string;
@@ -55,7 +58,6 @@ interface ExpectedCard {
   collectorNumber: string;
   vanilla: boolean;
   hasSourceText: boolean;
-  externalIdKeys: string[];
   keywords: string[];
 }
 
@@ -118,8 +120,10 @@ function expectCardMatchesSource(entry: ExpectedCard): void {
     expect(cardText(card).toLowerCase()).toContain(keyword.toLowerCase());
   }
 
-  // Source reference ids survived the parse
-  expect(Object.keys(card.externalIds ?? {}).sort()).toEqual([...entry.externalIdKeys].sort());
+  // The D23 promo has no TCGplayer ID. Verify both fields against the same source row.
+  expect(card.externalIds?.lorcast).toBeTruthy();
+  expect(lorcastIds.has(card.externalIds?.lorcast ?? "")).toBe(true);
+  expect(lorcastIds.get(card.externalIds?.lorcast ?? "")).toEqual(card.externalIds?.tcgPlayer);
 }
 
 const expectedCards: ExpectedCard[] = [
@@ -141,7 +145,6 @@ const expectedCards: ExpectedCard[] = [
     collectorNumber: "27",
     vanilla: false,
     hasSourceText: true,
-    externalIdKeys: [],
     keywords: [],
   },
   {
@@ -162,7 +165,6 @@ const expectedCards: ExpectedCard[] = [
     collectorNumber: "28",
     vanilla: false,
     hasSourceText: true,
-    externalIdKeys: [],
     keywords: ["Sing Together 9"],
   },
   {
@@ -183,7 +185,6 @@ const expectedCards: ExpectedCard[] = [
     collectorNumber: "29",
     vanilla: false,
     hasSourceText: true,
-    externalIdKeys: ["lorcast"],
     keywords: ["Sing Together 6"],
   },
   {
@@ -204,7 +205,6 @@ const expectedCards: ExpectedCard[] = [
     collectorNumber: "30",
     vanilla: false,
     hasSourceText: true,
-    externalIdKeys: ["lorcast"],
     keywords: ["Sing Together 5"],
   },
   {
@@ -225,7 +225,6 @@ const expectedCards: ExpectedCard[] = [
     collectorNumber: "60",
     vanilla: false,
     hasSourceText: true,
-    externalIdKeys: ["lorcast"],
     keywords: [],
   },
   {
@@ -246,7 +245,6 @@ const expectedCards: ExpectedCard[] = [
     collectorNumber: "61",
     vanilla: false,
     hasSourceText: true,
-    externalIdKeys: [],
     keywords: [],
   },
   {
@@ -267,7 +265,6 @@ const expectedCards: ExpectedCard[] = [
     collectorNumber: "62",
     vanilla: false,
     hasSourceText: true,
-    externalIdKeys: ["lorcast"],
     keywords: [],
   },
   {
@@ -288,7 +285,6 @@ const expectedCards: ExpectedCard[] = [
     collectorNumber: "63",
     vanilla: false,
     hasSourceText: true,
-    externalIdKeys: [],
     keywords: ["Sing Together 3"],
   },
   {
@@ -309,7 +305,6 @@ const expectedCards: ExpectedCard[] = [
     collectorNumber: "64",
     vanilla: false,
     hasSourceText: true,
-    externalIdKeys: ["lorcast"],
     keywords: [],
   },
   {
@@ -330,7 +325,6 @@ const expectedCards: ExpectedCard[] = [
     collectorNumber: "65",
     vanilla: false,
     hasSourceText: true,
-    externalIdKeys: [],
     keywords: [],
   },
   {
@@ -351,7 +345,6 @@ const expectedCards: ExpectedCard[] = [
     collectorNumber: "94",
     vanilla: false,
     hasSourceText: true,
-    externalIdKeys: ["lorcast"],
     keywords: [],
   },
   {
@@ -372,7 +365,6 @@ const expectedCards: ExpectedCard[] = [
     collectorNumber: "95",
     vanilla: false,
     hasSourceText: true,
-    externalIdKeys: ["lorcast"],
     keywords: [],
   },
   {
@@ -393,7 +385,6 @@ const expectedCards: ExpectedCard[] = [
     collectorNumber: "96",
     vanilla: false,
     hasSourceText: true,
-    externalIdKeys: ["lorcast"],
     keywords: [],
   },
   {
@@ -414,7 +405,6 @@ const expectedCards: ExpectedCard[] = [
     collectorNumber: "97",
     vanilla: false,
     hasSourceText: true,
-    externalIdKeys: ["lorcast"],
     keywords: [],
   },
   {
@@ -435,7 +425,6 @@ const expectedCards: ExpectedCard[] = [
     collectorNumber: "98",
     vanilla: false,
     hasSourceText: true,
-    externalIdKeys: ["lorcast"],
     keywords: [],
   },
   {
@@ -456,7 +445,6 @@ const expectedCards: ExpectedCard[] = [
     collectorNumber: "99",
     vanilla: false,
     hasSourceText: true,
-    externalIdKeys: [],
     keywords: [],
   },
   {
@@ -477,7 +465,6 @@ const expectedCards: ExpectedCard[] = [
     collectorNumber: "128",
     vanilla: false,
     hasSourceText: true,
-    externalIdKeys: ["lorcast"],
     keywords: [],
   },
   {
@@ -498,7 +485,6 @@ const expectedCards: ExpectedCard[] = [
     collectorNumber: "129",
     vanilla: false,
     hasSourceText: true,
-    externalIdKeys: ["lorcast"],
     keywords: [],
   },
   {
@@ -519,7 +505,6 @@ const expectedCards: ExpectedCard[] = [
     collectorNumber: "130",
     vanilla: false,
     hasSourceText: true,
-    externalIdKeys: [],
     keywords: [],
   },
   {
@@ -540,7 +525,6 @@ const expectedCards: ExpectedCard[] = [
     collectorNumber: "131",
     vanilla: false,
     hasSourceText: true,
-    externalIdKeys: [],
     keywords: [],
   },
   {
@@ -561,7 +545,6 @@ const expectedCards: ExpectedCard[] = [
     collectorNumber: "162",
     vanilla: false,
     hasSourceText: true,
-    externalIdKeys: ["lorcast"],
     keywords: [],
   },
   {
@@ -582,7 +565,6 @@ const expectedCards: ExpectedCard[] = [
     collectorNumber: "163",
     vanilla: false,
     hasSourceText: true,
-    externalIdKeys: [],
     keywords: [],
   },
   {
@@ -603,7 +585,6 @@ const expectedCards: ExpectedCard[] = [
     collectorNumber: "164",
     vanilla: false,
     hasSourceText: true,
-    externalIdKeys: ["lorcast"],
     keywords: [],
   },
   {
@@ -624,7 +605,6 @@ const expectedCards: ExpectedCard[] = [
     collectorNumber: "165",
     vanilla: false,
     hasSourceText: true,
-    externalIdKeys: ["lorcast"],
     keywords: [],
   },
   {
@@ -645,7 +625,6 @@ const expectedCards: ExpectedCard[] = [
     collectorNumber: "197",
     vanilla: false,
     hasSourceText: true,
-    externalIdKeys: ["lorcast"],
     keywords: [],
   },
   {
@@ -666,7 +645,6 @@ const expectedCards: ExpectedCard[] = [
     collectorNumber: "198",
     vanilla: false,
     hasSourceText: true,
-    externalIdKeys: [],
     keywords: [],
   },
   {
@@ -687,7 +665,6 @@ const expectedCards: ExpectedCard[] = [
     collectorNumber: "199",
     vanilla: false,
     hasSourceText: true,
-    externalIdKeys: ["lorcast"],
     keywords: [],
   },
   {
@@ -708,7 +685,6 @@ const expectedCards: ExpectedCard[] = [
     collectorNumber: "200",
     vanilla: false,
     hasSourceText: true,
-    externalIdKeys: [],
     keywords: [],
   },
 ];

@@ -7,12 +7,15 @@ export interface CardInteractionFrameProps {
   readonly state?: CardInteractionState;
   readonly children: ReactNode;
   readonly className?: string;
+  /** Draw inside the face when an exact-fit slot or scrolling row clips its edges. */
+  readonly inset?: boolean;
 }
 
 export function CardInteractionFrame({
   state = { kind: "idle" },
   children,
   className,
+  inset = false,
 }: CardInteractionFrameProps) {
   const label = cardInteractionDescription(state);
   return (
@@ -27,7 +30,10 @@ export function CardInteractionFrame({
           <span
             aria-hidden="true"
             className={cx(
-              "pointer-events-none absolute -inset-1 z-20 rounded-lg border-2",
+              "pointer-events-none absolute z-20 rounded-lg",
+              inset
+                ? "inset-0 border-[3px] bg-sky-300/10 inset-ring-2 inset-ring-slate-950/75"
+                : "-inset-1 border-2",
               state.kind === "actionable" &&
                 "border-amber-300 shadow-[0_4px_16px_rgba(245,158,11,0.42)]",
               state.kind === "selected" &&

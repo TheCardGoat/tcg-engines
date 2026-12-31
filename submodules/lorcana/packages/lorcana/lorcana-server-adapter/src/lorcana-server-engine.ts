@@ -14,7 +14,8 @@ import {
   type MoveLog,
   type PlayerId,
 } from "@tcg/lorcana-engine";
-import { evaluateReserveTimeoutDrop } from "@tcg/protocol";
+import { lorcanaPlayerInteractions } from "./player-interactions";
+import { evaluateReserveTimeoutDrop, type InteractionSubmission } from "@tcg/protocol";
 import type {
   AcceptedMoveRecord,
   BotActionOptions,
@@ -59,12 +60,54 @@ export class LorcanaServerEngine implements ServerGameEngine {
     });
   }
 
+  getInteractionActorIds() {
+    return this.engine.getState().ctx.playerIds;
+  }
+
+  private interactions(actorId: string) {
+    const reader = this.engine.createPlayerReader(actorId);
+    if (!reader) return undefined;
+    try {
+      return lorcanaPlayerInteractions(reader);
+    } finally {
+      void reader.dispose();
+    }
+  }
+
+  getInteractionView(actorId: string) {
+    return this.interactions(actorId)?.view;
+  }
+
+  submitInteraction(
+    actorId: string,
+    submission: InteractionSubmission,
+    context: DispatchContext,
+  ): DispatchResult {
+    const command = this.interactions(actorId)?.command(submission);
+    if (!command) {
+      return {
+        success: false,
+        stateID: this.getStateID(),
+        errorCode: "INVALID_INTERACTION",
+        error: "This action is unavailable for this player and game state.",
+      };
+    }
+    return this.dispatch(command.move, actorId, command.args, context);
+  }
+
   getStateID(): number {
     return this.engine.getStateID();
   }
 
   getState(): unknown {
     return this.engine.getState();
+  }
+
+  getReplayForkState(): {
+    state: ReturnType<LorcanaServer["getState"]>;
+    cardsMaps: ReturnType<LorcanaServer["getCardsMaps"]>;
+  } {
+    return { state: this.engine.getState(), cardsMaps: this.engine.getCardsMaps() };
   }
 
   getViewerState(
@@ -89,12 +132,10 @@ export class LorcanaServerEngine implements ServerGameEngine {
   }
 
   getActivePlayerId(): string | undefined {
-    const state = this.engine.getState() as unknown as {
-      ctx?: { time?: { mode?: string; activePlayerID?: string } };
-    };
-    const time = state?.ctx?.time;
-    if (!time || time.mode === "none") return undefined;
-    return time.activePlayerID;
+    if (this.engine.hasGameEnded()) return undefined;
+    const time = this.engine.getState().ctx.time;
+    if (time && time.mode !== "none") return time.activePlayerID;
+    return this.engine.getCurrentActorId();
   }
 
   hasGameEnded(): boolean {
@@ -231,7 +272,11 @@ export class LorcanaServerEngine implements ServerGameEngine {
     return this.engine.canUndoToTurnStart(playerId);
   }
 
-  undoToTurnStart(playerId: string, context: DispatchContext, prevStateID?: number): DispatchResult {
+  undoToTurnStart(
+    playerId: string,
+    context: DispatchContext,
+    prevStateID?: number,
+  ): DispatchResult {
     const moveHistoryStartIndex = this.engine.getMoveHistory().length;
     const moveLogStartIndex = this.engine.getMoveLogHistory().length;
     const result = this.engine.undoToTurnStart(playerId, prevStateID);

@@ -137,12 +137,16 @@ function watch(inner: AIStrategy, deck: "rry" | "bbg"): AIStrategy {
         tookCheap: false,
         closed: false,
       };
+      const cardId =
+        decision.kind === "command" && typeof decision.args?.cardId === "string"
+          ? decision.args.cardId
+          : "";
       const spareLegal = sellNames(ctx).filter((name) => sell.has(name));
       if (spareLegal.length > 0) row.spare = true;
       if (
         decision.kind === "command" &&
         decision.move === "sellCard" &&
-        sell.has(nameOf(ctx, String(decision.args?.cardId ?? "")))
+        sell.has(nameOf(ctx, cardId))
       ) {
         row.sold = true;
       }
@@ -158,7 +162,7 @@ function watch(inner: AIStrategy, deck: "rry" | "bbg"): AIStrategy {
         row.cheap = Math.min(...costs);
       }
       if (decision.kind === "command" && decision.move === "playCard" && row.cheap > 0) {
-        const played = nameOf(ctx, String(decision.args?.cardId ?? ""));
+        const played = nameOf(ctx, cardId);
         if (curve.includes(played) && costOf(played) === row.cheap) row.tookCheap = true;
       }
       if (decision.kind === "command" && decision.move === "passPhase" && !row.closed) {

@@ -1,11 +1,6 @@
-import type { SimulatorAudioCueId } from "@tcg/protocol";
+import type { PlayableGameSlug, SimulatorAudioCueId } from "@tcg/protocol";
 
-export type AnimationFixtureGameId =
-  | "cyberpunk"
-  | "flesh-and-blood"
-  | "gundam"
-  | "one-piece"
-  | "riftbound";
+export type AnimationFixtureGameId = Exclude<PlayableGameSlug, "platform"> | "hubworld-aidalon";
 type FixtureStatus = "ready" | "partial" | "missing" | "disabled";
 
 export interface AnimationFixtureGame {
@@ -56,7 +51,7 @@ export const FAB_TRANSFER_FIXTURES: readonly FabMotionSurfaceFixture[] = [
     action:
       "Play Snatch without defending. Verify each drawn card travels from deck to its hand slot and stays hidden to the opponent.",
     route: "/flesh-and-blood/simulator/tests/dual-target-open",
-    pathKind: "both",
+    pathKind: "local",
   },
   {
     id: "pitch",
@@ -68,7 +63,7 @@ export const FAB_TRANSFER_FIXTURES: readonly FabMotionSurfaceFixture[] = [
     action:
       "Play Splatter Skull and select a pitch card. Verify the selected card lands in pitch once.",
     route: "/flesh-and-blood/simulator/tests/attack-action-lethal",
-    pathKind: "both",
+    pathKind: "local",
   },
   {
     id: "play",
@@ -80,19 +75,19 @@ export const FAB_TRANSFER_FIXTURES: readonly FabMotionSurfaceFixture[] = [
     action:
       "Play Snatch. Verify it moves directly to the displayed combat-chain slot without visiting an invisible intermediate stack.",
     route: "/flesh-and-blood/simulator/tests/dual-target-open",
-    pathKind: "both",
+    pathKind: "local",
   },
   {
     id: "arsenal",
     surface: "Hand → arsenal",
-    role: "Owner-visible card; opponent sees a back",
+    role: "Owner sees the card and the opponent sees its back",
     status: "ready",
     fixture: "End phase",
     cards: "Disable · Cracked Bauble",
     action:
       "Pass both seats, then choose a card for arsenal. Verify one transfer and the correct face for each viewer.",
     route: "/flesh-and-blood/simulator/tests/endgame",
-    pathKind: "both",
+    pathKind: "local",
   },
   {
     id: "return",
@@ -100,11 +95,11 @@ export const FAB_TRANSFER_FIXTURES: readonly FabMotionSurfaceFixture[] = [
     role: "Works even when returning and drawing cancel the deck-count change",
     status: "ready",
     fixture: "Pitch return and draw",
-    cards: "Two pitched Disable",
+    cards: "Four cards in pitch",
     action:
-      "Complete arsenal selection and confirm pitch order. Verify individual returns and draws without a phase hold.",
-    route: "/flesh-and-blood/simulator/tests/endgame",
-    pathKind: "both",
+      "Confirm the four-card pitch order. Watch the cards return before the replacement draws.",
+    route: "/flesh-and-blood/simulator/tests/pitch-stack-four-cards",
+    pathKind: "local",
   },
   {
     id: "cleanup",
@@ -116,7 +111,7 @@ export const FAB_TRANSFER_FIXTURES: readonly FabMotionSurfaceFixture[] = [
     action:
       "Resolve Snatch and close the combat chain. Verify the card travels to graveyard, no duplicate remains, and controls unlock.",
     route: "/flesh-and-blood/simulator/tests/dual-target-open",
-    pathKind: "both",
+    pathKind: "local",
   },
   {
     id: "discard",
@@ -127,7 +122,7 @@ export const FAB_TRANSFER_FIXTURES: readonly FabMotionSurfaceFixture[] = [
     cards: "Cosmic Duality",
     action: "Activate Cosmic Duality from hand and verify its discard uses the standard transfer.",
     route: "/flesh-and-blood/simulator/tests/hand-play-or-activate",
-    pathKind: "both",
+    pathKind: "local",
   },
   {
     id: "banish",
@@ -139,7 +134,7 @@ export const FAB_TRANSFER_FIXTURES: readonly FabMotionSurfaceFixture[] = [
     action:
       "Play Zero to Sixty and accept Boost. Verify the banished card travels from deck using the same card-transfer primitive.",
     route: "/flesh-and-blood/simulator/tests/boost-fusion-lab",
-    pathKind: "both",
+    pathKind: "local",
   },
   {
     id: "soul",
@@ -151,7 +146,7 @@ export const FAB_TRANSFER_FIXTURES: readonly FabMotionSurfaceFixture[] = [
     action:
       "Play Engulfing Light and charge Bolt of Courage. Verify the charged card travels from hand to the soul anchor and the soul count increases once.",
     route: "/flesh-and-blood/simulator/tests/boltyn-sabers-combo",
-    pathKind: "both",
+    pathKind: "local",
   },
 ];
 
@@ -176,521 +171,858 @@ export const ANIMATION_FIXTURE_GAMES: readonly AnimationFixtureGame[] = [
   {
     id: "cyberpunk",
     label: "Cyberpunk 2077",
-    summary: "transfers + in-place + turn",
-    note: "Live and practice share one script→plan mapper. Transfers, in-place spend/ready and Call Legend flips, and turn announcements play; overlay film is omitted.",
+    summary: "Compiled card and combat steps",
+    note: "The practice and server adapters translate the same action script. The board owns the end screen. A zero-length sound cue does not pause play.",
   },
   {
     id: "flesh-and-blood",
     label: "Flesh and Blood",
-    summary: "1 transfer · 10 disabled",
-    note: "FAB moves cards from the previous board to the next board. Separate effects, combat overlays, and phase holds are disabled. Card faces follow viewer visibility during a transfer.",
+    summary: "Transfers and announcements",
+    note: "The adapter compares visible card locations and adds turn or combat-step announcements. The board handles priority, life totals and combat controls separately.",
   },
   {
     id: "gundam",
     label: "Gundam Card Game",
-    summary: "7 ready · 1 partial",
-    note: "Real VS AI fixtures cover the local packet mapper. The authoritative adapter maps the same canonical semantic step types.",
+    summary: "Compiled commands and combat",
+    note: "Local matches exercise the packet adapter. The board shows attack intent. The animation plan shows resolved damage, command effects and cleanup.",
   },
   {
     id: "one-piece",
     label: "One Piece Card Game",
-    summary: "3 of 10 step types",
-    note: "Only the interactive practice route exercises the real transition provider; static visual fixtures are intentionally excluded.",
+    summary: "Practice with demo decks",
+    note: "Complete Jo Ken Po and setup to play. Each seat receives a demo deck, so hands vary. The visual board snapshots cannot play a command.",
   },
   {
     id: "riftbound",
     label: "Riftbound",
-    summary: "5 of 10 step types",
-    note: "Riftbound maps explicit manual-tabletop actions and loads real cards from its official runtime catalog. Remote sync and replay navigation still snap.",
+    summary: "Manual and automated boards",
+    note: "The manual tabletop draws its own flights, pile shuffles and counters. The automated fixtures use projected events. Expand the sidebar to see the playmat controls.",
   },
-] as const;
+  {
+    id: "alpha-clash",
+    label: "Alpha Clash",
+    summary: "3D arena and staged effects",
+    note: "The arena animates player actions directly. The opening runs a seeded match. Card motions and targeted play have separate presentation previews.",
+  },
+  {
+    id: "grand-archive",
+    label: "Grand Archive",
+    summary: "3D board and payment scenes",
+    note: "Native fixtures use confirmed moves and damage events. The opening and card galleries use staged examples with fixed cards.",
+  },
+  {
+    id: "hubworld-aidalon",
+    label: "Hubworld Aidalon",
+    summary: "Local practice actions",
+    note: "Start a practice match to see the action paths. The view masks private cards. Undo and seat changes do not replay old sounds.",
+  },
+  {
+    id: "lorcana",
+    label: "Disney Lorcana",
+    summary: "Board actions and regression cases",
+    note: "The React board rotates cards and plays cues from public events. The separate regression board has its own motion controls and starts with motion off unless a speed was saved.",
+  },
+  {
+    id: "naruto",
+    label: "Naruto",
+    summary: "Card and combat feedback",
+    note: "The board uses CSS motion and public action sounds. Use practice for a complete turn. The development snapshots only show one board state.",
+  },
+];
 
-const riftboundMissing: GameFixtureCase = {
-  status: "missing",
-  fixture: "No semantic animation fixture",
-  cards: "Runtime catalog only",
-  action:
-    "Add an engine-owned semantic event before creating a fixture. Do not infer movement from state diffs.",
-  route: null,
-};
+const testRoute = (game: AnimationFixtureGameId, id: string) => `/${game}/simulator/tests/${id}`;
+const cyber = (id: string) => testRoute("cyberpunk", id) + "?ai=off&auto-advance-attack=off";
+const fab = (id: string) => testRoute("flesh-and-blood", id);
+const gundam = (id: string) => `/gundam/simulator/vs-ai?fixture=${id}`;
+const alpha = (id: string) => testRoute("alpha-clash", id);
+const archive = (id: string) => testRoute("grand-archive", id);
+const rift = (fixture: string) => `/riftbound/simulator/tests?fixture=${fixture}`;
+const manual = (id: string) => `/riftbound/simulator/tests/manual-actions?case=${id}`;
+const lorcana = (id: string) => `/lorcana/simulator/fixtures/${id}`;
+const hub = "/hubworld-aidalon/simulator/practice";
+const onePiece = "/one-piece/simulator/play/practice";
+const naruto = "/naruto/simulator/play/practice";
+
+export const GAME_PLAYGROUND_LINKS: readonly {
+  game: AnimationFixtureGameId;
+  title: string;
+  path: string;
+  detail: string;
+}[] = [
+  {
+    game: "alpha-clash",
+    title: "Opening match",
+    path: alpha("opening-preview"),
+    detail: "Inspect both hands, replace selected cards and play the first resource.",
+  },
+  {
+    game: "alpha-clash",
+    title: "Card type gallery",
+    path: alpha("card-motions"),
+    detail: "Replay reveal, standby, attachment and exit paths for each card type.",
+  },
+  {
+    game: "alpha-clash",
+    title: "Targeted play",
+    path: alpha("play-preview"),
+    detail:
+      "Try a Clash card, Deliverance or Piercing Strike. Change the target and replay with sound.",
+  },
+  {
+    game: "alpha-clash",
+    title: "Hand and pile inspection",
+    path: alpha("inspection-arrangement"),
+    detail: "Reorder a crowded hand and inspect a public pile without committing a move.",
+  },
+  {
+    game: "alpha-clash",
+    title: "Clash windows",
+    path: alpha("combat-buffs"),
+    detail: "Switch between the attacking and defending buff windows and finish damage.",
+  },
+  {
+    game: "grand-archive",
+    title: "Opening preview",
+    path: archive("opening-preview"),
+    detail:
+      "Follow the turn order, reveal both Spirits and watch the two opening draws. This scene stops at turn one.",
+  },
+  {
+    game: "grand-archive",
+    title: "Card type gallery",
+    path: archive("card-motions"),
+    detail: "Inspect paths through the stack, material deck, field and graveyard.",
+  },
+  {
+    game: "grand-archive",
+    title: "Play and resolve",
+    path: archive("play-preview"),
+    detail: "Drag a card or select Play card. Compare a permanent landing with a targeted action.",
+  },
+  {
+    game: "grand-archive",
+    title: "Native opening",
+    path: archive("native-opening"),
+    detail: "Complete both players’ setup actions, pass opening effects and materialize.",
+  },
+  {
+    game: "grand-archive",
+    title: "Damage distribution",
+    path: archive("native-distribution"),
+    detail: "Resolve Song of Nurturing and split damage with Erupting Rhapsody.",
+  },
+  ...(import.meta.env.DEV
+    ? [
+        {
+          game: "cyberpunk" as const,
+          title: "Preparation preview",
+          path: testRoute("cyberpunk", "preparation-preview"),
+          detail: "Inspect the pre-match screen before loading a board.",
+        },
+        {
+          game: "cyberpunk" as const,
+          title: "Command response timing",
+          path: cyber("unitFieldOperatorRetail") + "&command-feedback=1",
+          detail:
+            "Open Local command fixture. Compare response delays or reject the next move and inspect the frame timings.",
+        },
+      ]
+    : []),
+  {
+    game: "cyberpunk",
+    title: "Program targets",
+    path: cyber("retailProgramTargetBench"),
+    detail: "Try a Program against ready, spent and equipped targets.",
+  },
+  {
+    game: "cyberpunk",
+    title: "Combat and Gigs",
+    path: cyber("retailCombatGigBench"),
+    detail: "Test direct attacks, blocking and a stolen Gig.",
+  },
+  {
+    game: "cyberpunk",
+    title: "Gear and Legends",
+    path: cyber("retailGearLegendBench"),
+    detail: "Inspect attachment and Legend choices on a populated field.",
+  },
+  ...(import.meta.env.DEV
+    ? [
+        {
+          game: "cyberpunk" as const,
+          title: "Endgame preview",
+          path: testRoute("cyberpunk", "endgame-preview"),
+          detail: "Open the separate end screen without playing a complete match.",
+        },
+      ]
+    : []),
+  {
+    game: "flesh-and-blood",
+    title: "Turn announcement",
+    path: fab("phase-turn-announcement-lab"),
+    detail: "End the turn and watch the banner after the last card transfer.",
+  },
+  {
+    game: "flesh-and-blood",
+    title: "Defender exit",
+    path: fab("defender-zone-exit"),
+    detail: "Play Into the Muck. Compare the normal exit with the reduced-motion crossfade.",
+  },
+  {
+    game: "flesh-and-blood",
+    title: "Pitch order",
+    path: fab("pitch-stack-four-cards"),
+    detail: "Order four cards in pitch and confirm their return.",
+  },
+  {
+    game: "flesh-and-blood",
+    title: "Hero banners",
+    path: fab("hero-banners"),
+    detail: "Compare still and video artwork on the hero banners.",
+  },
+  {
+    game: "flesh-and-blood",
+    title: "Life changes",
+    path: fab("poison-sigil-damage"),
+    detail: "Compare the life totals after replacement and arcane damage.",
+  },
+  {
+    game: "flesh-and-blood",
+    title: "Reveal and shuffle",
+    path: fab("reveal-and-shuffle"),
+    detail:
+      "Reveal a card as a cost or shuffle the Hood into the deck. Check the resulting board state.",
+  },
+  {
+    game: "flesh-and-blood",
+    title: "Clash outcomes",
+    path: fab("clash-sequence-lab"),
+    detail: "Run the three prepared clashes. Compare the win, loss and draw in the log.",
+  },
+  {
+    game: "flesh-and-blood",
+    title: "Crowd reactions",
+    path: fab("crowd-reaction-lab"),
+    detail: "Play Heroic Pose and Villainous Pose to change the crowd reaction.",
+  },
+  {
+    game: "flesh-and-blood",
+    title: "Keyword counters",
+    path: fab("keyword-counter-lab"),
+    detail: "Check changes to equipment and permanent counters.",
+  },
+  {
+    game: "flesh-and-blood",
+    title: "Wager outcomes",
+    path: fab("wager-outcome-lab"),
+    detail: "Compare an unblocked Wage Might with a blocked second attack.",
+  },
+  {
+    game: "flesh-and-blood",
+    title: "Boost and Fusion",
+    path: fab("boost-fusion-lab"),
+    detail: "Inspect both Boost outcomes and the Blizzard reveal.",
+  },
+  {
+    game: "flesh-and-blood",
+    title: "Phantasm and Ward",
+    path: fab("phantasm-ward-lab"),
+    detail: "Test Ward prevention and compare Phantasm destruction with survival.",
+  },
+  {
+    game: "flesh-and-blood",
+    title: "Contract completion",
+    path: fab("contract-completion-lab"),
+    detail: "Compare the two prepared Contract outcomes.",
+  },
+  {
+    game: "flesh-and-blood",
+    title: "Additional costs",
+    path: fab("additional-cost-keyword-lab"),
+    detail: "Discard for Beat Chest and choose Crank on Hadron Collider.",
+  },
+  {
+    game: "flesh-and-blood",
+    title: "Damage prevention",
+    path: fab("damage-prevention"),
+    detail: "Compare the two choices for Arcane Barrier against Voltic Bolt.",
+  },
+  {
+    game: "flesh-and-blood",
+    title: "Post-game summary",
+    path: fab("post-game-summary"),
+    detail: "Switch between game and match tabs on the summary screen.",
+  },
+  {
+    game: "gundam",
+    title: "Mobile activity drawer",
+    path: "/gundam/simulator/vs-ai?deck=topdecks-02&opponent=coverage-st03-002-to-st07-015&strategy=pass-only&start=1",
+    detail:
+      "Use a narrow screen. Open Match activity, choose More and check the AI controls. The game uses your saved speed.",
+  },
+  {
+    game: "gundam",
+    title: "Mulligan and shuffle",
+    path: gundam("mulligan-animation-demo"),
+    detail: "Return five cards, deal their replacements, then shuffle the deck.",
+  },
+  {
+    game: "gundam",
+    title: "Resource Area",
+    path: gundam("resource-area-animation-demo"),
+    detail: "Add resources one at a time and inspect the top card of the deck.",
+  },
+  {
+    game: "gundam",
+    title: "Command cleanup",
+    path: gundam("command-auto-resolve-demo"),
+    detail: "Watch A Show of Resolve move through focus and cleanup without a target prompt.",
+  },
+  {
+    game: "gundam",
+    title: "Rest one or two units",
+    path: gundam("command-rest-demo"),
+    detail: "Select targets for Intercept Orders and inspect their final orientations.",
+  },
+  {
+    game: "one-piece",
+    title: "Interactive practice",
+    path: onePiece,
+    detail: "Play Jo Ken Po, keep or redraw, then play cards and attach DON!!.",
+  },
+  {
+    game: "riftbound",
+    title: "Manual actions and sound",
+    path: "/riftbound/simulator/tests/manual-actions",
+    detail:
+      "Select a case to compare a gesture, the resulting command, motion events and audio diagnostics.",
+  },
+  {
+    game: "riftbound",
+    title: "Playmat controls",
+    path: rift("playmat"),
+    detail: "Expand the sidebar to change orientation, counters, piles and match state.",
+  },
+  {
+    game: "riftbound",
+    title: "Baron entrance and sound check",
+    path: rift("baron"),
+    detail:
+      "Open Sound check to audition individual recordings. Play Baron Nashor to see the rift open.",
+  },
+  {
+    game: "riftbound",
+    title: "Opening decisions",
+    path: rift("decision-scenes") + "&scene=setup-mulligan",
+    detail: "Review an opening hand with the automated board.",
+  },
+  {
+    game: "riftbound",
+    title: "Projected opening",
+    path: rift("projected-opening"),
+    detail: "Inspect a fixed hosted view. Its controls do not submit real actions.",
+  },
+  {
+    game: "riftbound",
+    title: "Projected event playback",
+    path: rift("hosted-presentation"),
+    detail: "Inject return and damage events to inspect the presentation order.",
+  },
+  {
+    game: "riftbound",
+    title: "Showdown",
+    path: rift("showdown"),
+    detail: "Inspect the showdown controls on a prepared board.",
+  },
+  {
+    game: "riftbound",
+    title: "End-game summary",
+    path: manual("post-game"),
+    detail: "Inspect the summary separately from the playmat’s end-game control.",
+  },
+  {
+    game: "hubworld-aidalon",
+    title: "Practice table",
+    path: hub,
+    detail: "Start a match, draw a card and stage it. Compare a click with an accepted drop.",
+  },
+  {
+    game: "lorcana",
+    title: "React board fixtures",
+    path: "/lorcana/simulator/fixtures",
+    detail: "Select a seeded board and switch the viewer between players or spectator.",
+  },
+  {
+    game: "lorcana",
+    title: "Pre-game choices",
+    path: lorcana("pre-game"),
+    detail: "Use both player views to complete setup with prepared hands.",
+  },
+  {
+    game: "lorcana",
+    title: "Regression cases",
+    path: "/lorcana/simulator/tests/regressions",
+    detail:
+      "Open the regression directory to choose a case. Enable motion on the separate regression board.",
+  },
+  {
+    game: "naruto",
+    title: "Practice match",
+    path: naruto,
+    detail: "Play through the deal, summon, attack and counter steps to hear committed actions.",
+  },
+  ...(import.meta.env.DEV
+    ? [
+        {
+          game: "naruto" as const,
+          title: "Board snapshots",
+          path: "/naruto/simulator/tests",
+          detail:
+            "In development, inspect the mulligan, target choice and counter window layouts. These snapshots start at a fixed state.",
+        },
+      ]
+    : []),
+];
+type StepType = AnimationFixtureInventoryItem["stepType"];
+type Cases = Partial<Record<AnimationFixtureGameId, GameFixtureCase>>;
+
+function example(
+  route: string,
+  fixture: string,
+  cards: string,
+  action: string,
+  caveat?: string,
+): GameFixtureCase {
+  return { status: "ready", fixture, cards, action, route, pathKind: "local", caveat };
+}
+
+// The native board or gallery demonstrates the visible behavior without
+// exercising that primitive through the compiled animation renderer.
+function native(
+  route: string,
+  fixture: string,
+  cards: string,
+  action: string,
+  caveat: string,
+): GameFixtureCase {
+  return { ...example(route, fixture, cards, action, caveat), status: "partial" };
+}
+
+function primitive(
+  stepType: StepType,
+  frameworkRole: string,
+  cases: Cases,
+): AnimationFixtureInventoryItem {
+  const entry = (game: AnimationFixtureGameId): GameFixtureCase => {
+    const current = cases[game];
+    if (current) return current;
+    const disabled = game === "flesh-and-blood";
+    return {
+      status: disabled ? "disabled" : "missing",
+      fixture: disabled ? "Outside the FAB transfer plan" : "No verified playback case",
+      cards: "—",
+      action: disabled
+        ? `The board updates without a separate ${stepType} step.`
+        : `No local fixture demonstrates ${stepType} for this game.`,
+      route: null,
+    };
+  };
+  return {
+    stepType,
+    frameworkRole,
+    games: {
+      "alpha-clash": entry("alpha-clash"),
+      cyberpunk: entry("cyberpunk"),
+      "flesh-and-blood": entry("flesh-and-blood"),
+      "grand-archive": entry("grand-archive"),
+      gundam: entry("gundam"),
+      "hubworld-aidalon": entry("hubworld-aidalon"),
+      lorcana: entry("lorcana"),
+      naruto: entry("naruto"),
+      "one-piece": entry("one-piece"),
+      riftbound: entry("riftbound"),
+    },
+  };
+}
+
+const opDecks = "Demo decks selected at launch";
+const hubBoard = "Cards available in the current practice match";
+const nativeRift = "The manual tabletop renders this action directly.";
+const nativeAlpha = "The 3D arena owns this motion.";
+const nativeArchive = "The board uses confirmed game events and its own renderer.";
+const nativeNaruto = "This is a CSS transition on the practice board.";
+const cpDraw = cyber("unitFieldOperatorRetail");
+const cpFight = cyber("retailCombatGigBench");
+const cpProgram = cyber("progCorporateSurveillance");
+const gmDeploy = gundam("deploy-unit-demo");
+const gmCommand = gundam("command-rest-demo");
+const gmAuto = gundam("command-auto-resolve-demo");
+const gmRedraw = gundam("mulligan-animation-demo");
+const gmResource = gundam("resource-area-animation-demo");
+const fabTurn = fab("phase-turn-announcement-lab");
+const playmat = rift("playmat");
 
 export const ANIMATION_STEP_INVENTORY: readonly AnimationFixtureInventoryItem[] = [
-  {
-    stepType: "entityTransfer",
-    frameworkRole: "Move, draw, play, reveal, attach, enter, or exit",
-    games: {
-      cyberpunk: {
-        status: "ready",
-        fixture: "Field Operator play and draw",
-        cards: "Field Operator",
-        action:
-          "Play Field Operator. Verify the real card moves hand → field, Eddies float, and its even-Street-Cred draw enters the hand.",
-        route: "/cyberpunk/simulator/tests/unitFieldOperatorRetail?ai=off&auto-advance-attack=off",
-        pathKind: "local",
-        caveat:
-          "This single real command also covers card landing, resource timing, and a count-only deck draw.",
-      },
-      "flesh-and-blood": {
-        status: "ready",
-        fixture: "Snatch play, draw, and cleanup",
-        cards: "Snatch · Rhinar · Bravo",
-        action:
-          "Play Snatch and close the chain after its hit. Verify one consistent transfer per displayed card move, an individual deck-to-hand draw, and cleanup to graveyard. No separate effect choreography.",
-        route: "/flesh-and-blood/simulator/tests/dual-target-open",
-        pathKind: "both",
-      },
-      gundam: {
-        status: "ready",
-        fixture: "Deploy unit demo",
-        cards: "GM ST01-005 · Guncannon ST01-003 · Guntank ST01-004",
-        action:
-          "Deploy any unit from hand. Verify the same Gundam card renderer travels into the battle area and the hand reflows.",
-        route: "/gundam/simulator/vs-ai?fixture=deploy-unit-demo",
-        pathKind: "both",
-      },
-      "one-piece": {
-        status: "ready",
-        fixture: "ST-01 mirror practice",
-        cards: "Roronoa Zoro ST01-013 · Gum-Gum Jet Pistol ST01-015",
-        action:
-          "Complete setup, then draw or play a card. Verify the engine result drives deck/hand/play/trash movement.",
-        route: "/one-piece/simulator/play/practice",
-        pathKind: "both",
-      },
-      riftbound: {
-        status: "ready",
-        fixture: "Official-catalog manual tabletop",
-        cards: "Real Riftbound runtime catalog cards",
-        action:
-          "Draw a card or drag a card between registered zones. Verify the real card renderer moves and the source collection reflows.",
-        route: "/riftbound/simulator/tests",
-        pathKind: "local",
-      },
-    },
-  },
-  {
-    stepType: "emphasize",
-    frameworkRole: "Pulse or spotlight any registered entity, zone, player, or anchor",
-    games: {
-      cyberpunk: {
-        status: "missing",
-        fixture: "No landing pulse",
-        cards: "Played Units",
-        action: "Play is a hand→field transfer. The adapters do not emit emphasize.",
-        route: null,
-      },
-      "flesh-and-blood": {
-        status: "disabled",
-        fixture: "Instant state update",
-        cards: "Current board state",
-        action:
-          "Intentionally disabled for FAB. The board and history show the updated state without an additional animation or playback hold.",
-        route: null,
-      },
-      gundam: {
-        status: "partial",
-        fixture: "Unreachable server cardFlip mapping",
-        cards: "No engine-produced cardFlip exists",
-        action:
-          "The server mapper understands cardFlip, but the engine does not produce it. State changes now use entityStateChange.",
-        route: null,
-        pathKind: "server",
-      },
-      "one-piece": {
-        status: "missing",
-        fixture: "No native event mapping",
-        cards: "No honest real-card example",
-        action: "The One Piece practice adapter never emits emphasize.",
-        route: null,
-      },
-      riftbound: riftboundMissing,
-    },
-  },
-  {
-    stepType: "entityStateChange",
-    frameworkRole: "Rotate, flip, or crossfade one real entity without changing zones",
-    games: {
-      cyberpunk: {
-        status: "ready",
-        fixture: "Corpo Security blocker reproduction",
-        cards: "Swordwise Huscle · Corpo Security",
-        action:
-          "Attack with Swordwise Huscle or block with Corpo Security. Verify the same real card rotates from ready to spent.",
-        route: "/cyberpunk/simulator/tests/unitCorpoSecurity?ai=off&auto-advance-attack=off",
-        pathKind: "both",
-      },
-      "flesh-and-blood": {
-        status: "disabled",
-        fixture: "Instant state update",
-        cards: "Current board state",
-        action:
-          "Intentionally disabled for FAB. The board and history show the updated state without an additional animation or playback hold.",
-        route: null,
-      },
-      gundam: {
-        status: "ready",
-        fixture: "Command rest demo",
-        cards: "Intercept Orders GD01-099 · target Unit",
-        action:
-          "Resolve Intercept Orders. Verify the target's real Gundam visual animates from ready to rested.",
-        route: "/gundam/simulator/vs-ai?fixture=command-rest-demo",
-        pathKind: "both",
-      },
-      "one-piece": {
-        status: "missing",
-        fixture: "No state-change mapping",
-        cards: "Rested characters",
-        action: "The One Piece adapter does not yet emit entityStateChange.",
-        route: null,
-      },
-      riftbound: {
-        status: "ready",
-        fixture: "Official-catalog ready, rest, and flip",
-        cards: "Real Riftbound runtime catalog card",
-        action:
-          "Use Ready / rest or Flip card. Verify the provider animates the real registered card without moving its zone.",
-        route: "/riftbound/simulator/tests",
-        pathKind: "local",
-      },
-    },
-  },
-  {
-    stepType: "effect",
-    frameworkRole: "Connect a semantic source to one or more targets",
-    games: {
-      cyberpunk: {
-        status: "missing",
-        fixture: "No effect-beam choreography",
-        cards: "Programs",
-        action: "Program resolution is a card transfer into trash. Effect beams are not emitted.",
-        route: null,
-      },
-      "flesh-and-blood": {
-        status: "disabled",
-        fixture: "Instant state update",
-        cards: "Current board state",
-        action:
-          "Intentionally disabled for FAB. The board and history show the updated state without an additional animation or playback hold.",
-        route: null,
-      },
-      gundam: {
-        status: "ready",
-        fixture: "Command rest demo",
-        cards: "Intercept Orders GD01-099",
-        action:
-          "Play the command and choose its targets. Verify command focus, target effect, and cleanup all use real card nodes.",
-        route: "/gundam/simulator/vs-ai?fixture=command-rest-demo",
-        pathKind: "local",
-      },
-      "one-piece": {
-        status: "ready",
-        fixture: "ST-01 mirror practice",
-        cards: "Jinbe ST01-005 · DON!! attachment",
-        action:
-          "Attack with Jinbe or attach DON!! to a character. Verify the engine-provided effect targets the real board entity.",
-        route: "/one-piece/simulator/play/practice",
-        pathKind: "both",
-      },
-      riftbound: riftboundMissing,
-    },
-  },
-  {
-    stepType: "combat",
-    frameworkRole: "Declare, block, redirect, or resolve combat",
-    games: {
-      cyberpunk: {
-        status: "missing",
-        fixture: "Board combat chrome only",
-        cards: "Swordwise Huscle · Corpo Security",
-        action:
-          "Attack arrows remain board chrome. The animation adapters do not emit combat overlay steps.",
-        route: null,
-      },
-      "flesh-and-blood": {
-        status: "disabled",
-        fixture: "Instant state update",
-        cards: "Current board state",
-        action:
-          "Intentionally disabled for FAB. The board and history show the updated state without an additional animation or playback hold.",
-        route: null,
-      },
-      gundam: {
-        status: "ready",
-        fixture: "Base combat demo",
-        cards: "Gundam ST01-001 · White Base ST01-015",
-        action:
-          "Declare a direct attack into the opposing base. Verify declaration and resolved damage target the real card/base nodes.",
-        route: "/gundam/simulator/vs-ai?fixture=base-combat-demo",
-        pathKind: "local",
-      },
-      "one-piece": {
-        status: "ready",
-        fixture: "ST-01 mirror practice",
-        cards: "Jinbe ST01-005 · Monkey.D.Luffy ST01-001",
-        action:
-          "Reach the main phase and attack with a character or leader. Verify attacker and target remain the actual One Piece visuals.",
-        route: "/one-piece/simulator/play/practice",
-        pathKind: "both",
-      },
-      riftbound: riftboundMissing,
-    },
-  },
-  {
-    stepType: "valueDelta",
-    frameworkRole: "Float gain, spend, or steal feedback at a registered anchor",
-    games: {
-      cyberpunk: {
-        status: "ready",
-        fixture: "Zetatech Faceplate trigger",
-        cards: "Swordwise Huscle · Zetatech Faceplate",
-        action:
-          "Attack with the equipped Swordwise Huscle, select the friendly d8, and choose 4. Verify the Gear effect, Gig +1 resource float, and draw.",
-        route: "/cyberpunk/simulator/tests/gearZetatechFaceplate?ai=off&auto-advance-attack=off",
-        pathKind: "local",
-      },
-      "flesh-and-blood": {
-        status: "disabled",
-        fixture: "Instant state update",
-        cards: "Current board state",
-        action:
-          "Intentionally disabled for FAB. The board and history show the updated state without an additional animation or playback hold.",
-        route: null,
-      },
-      gundam: {
-        status: "ready",
-        fixture: "Resource Area judge fixture",
-        cards: "Resource R-001",
-        action:
-          "Press Add Resource repeatedly. Verify each real Resource travels from the concealed Resource Deck into the public Resource Area, the row reflows, and the +1 RES callout clears.",
-        route: "/gundam/simulator/vs-ai?fixture=resource-area-animation-demo",
-        pathKind: "local",
-        caveat:
-          "The fixture uses a test-only judge action through the real zone API and native Gundam animation packet.",
-      },
-      "one-piece": {
-        status: "missing",
-        fixture: "DON!! is mapped as effect",
-        cards: "Roronoa Zoro ST01-013",
-        action: "DON!! attachment is an effect today; the adapter does not emit valueDelta.",
-        route: null,
-      },
-      riftbound: {
-        status: "ready",
-        fixture: "Official-catalog counter delta",
-        cards: "Real Riftbound runtime catalog card",
-        action:
-          "Use Add might. Verify the neutral value delta is anchored to the real card and clears before controls unblock.",
-        route: "/riftbound/simulator/tests",
-        pathKind: "local",
-      },
-    },
-  },
-  {
-    stepType: "phaseChange",
-    frameworkRole: "Announce a phase or turn boundary",
-    games: {
-      cyberpunk: {
-        status: "ready",
-        fixture: "Turn handoff",
-        cards: "Board-level event · real retail fixture deck",
-        action:
-          "Pass the turn. Verify a turn announcement plays; ordinary start/main/run phase changes do not.",
-        route: "/cyberpunk/simulator/tests/openingMain?ai=off&auto-advance-attack=off",
-        pathKind: "both",
-      },
-      "flesh-and-blood": {
-        status: "disabled",
-        fixture: "Instant state update",
-        cards: "Current board state",
-        action:
-          "Intentionally disabled for FAB. The board and history show the updated state without an additional animation or playback hold.",
-        route: null,
-      },
-      gundam: {
-        status: "ready",
-        fixture: "Multi-turn demo",
-        cards: "Board-level event · real starter cards",
-        action:
-          "End the turn and advance phases. Verify the overlay remains visible without delaying the strategy bot or next player.",
-        route: "/gundam/simulator/vs-ai?fixture=multi-turn-demo",
-        pathKind: "local",
-      },
-      "one-piece": {
-        status: "missing",
-        fixture: "No phase animation mapping",
-        cards: "Board-level event",
-        action:
-          "The practice engine advances phases, but its animation adapter does not emit phaseChange.",
-        route: null,
-      },
-      riftbound: riftboundMissing,
-    },
-  },
-  {
-    stepType: "randomization",
-    frameworkRole: "Show a shuffle, die roll, coin flip, or random selection at a registered node",
-    games: {
-      cyberpunk: {
-        status: "missing",
-        fixture: "No shuffle/die overlay",
-        cards: "Gig dice",
-        action: "Gig gain is an entity transfer. The adapters do not emit randomization overlays.",
-        route: null,
-      },
-      "flesh-and-blood": {
-        status: "disabled",
-        fixture: "Instant state update",
-        cards: "Current board state",
-        action:
-          "Intentionally disabled for FAB. The board and history show the updated state without an additional animation or playback hold.",
-        route: null,
-      },
-      gundam: {
-        status: "missing",
-        fixture: "No randomization mapping",
-        cards: "No honest real-card example",
-        action: "The Gundam adapters do not currently emit randomization.",
-        route: null,
-      },
-      "one-piece": {
-        status: "missing",
-        fixture: "No randomization mapping",
-        cards: "No honest real-card example",
-        action: "The One Piece adapter does not currently emit randomization.",
-        route: null,
-      },
-      riftbound: {
-        status: "ready",
-        fixture: "Official-catalog deck shuffle",
-        cards: "Real Riftbound runtime catalog deck",
-        action:
-          "Use Shuffle deck. Verify the registered deck shows the shuffle animation and command gating clears.",
-        route: "/riftbound/simulator/tests",
-        pathKind: "local",
-      },
-    },
-  },
-  {
-    stepType: "gameResult",
-    frameworkRole: "Present a viewer-relative victory, defeat, or draw for a terminal update",
-    games: {
-      cyberpunk: {
-        status: "missing",
-        fixture: "End-game modal only",
-        cards: "Real retail fixture deck",
-        action: "The adapters do not emit gameResult; the end-game UI remains.",
-        route: null,
-      },
-      "flesh-and-blood": {
-        status: "disabled",
-        fixture: "Instant state update",
-        cards: "Current board state",
-        action:
-          "Intentionally disabled for FAB. The board and history show the updated state without an additional animation or playback hold.",
-        route: null,
-      },
-      gundam: {
-        status: "missing",
-        fixture: "No result mapping",
-        cards: "Board-level event",
-        action: "The Gundam adapters do not currently emit gameResult.",
-        route: null,
-      },
-      "one-piece": {
-        status: "missing",
-        fixture: "No result mapping",
-        cards: "Board-level event",
-        action: "The One Piece adapter does not currently emit gameResult.",
-        route: null,
-      },
-      riftbound: {
-        status: "ready",
-        fixture: "Official-catalog fixture victory",
-        cards: "Real Riftbound runtime catalog tabletop",
-        action: "Use Win game. Verify the local viewer sees VICTORY and the result overlay clears.",
-        route: "/riftbound/simulator/tests",
-        pathKind: "local",
-      },
-    },
-  },
-  {
-    stepType: "comparison",
-    frameworkRole: "Compare two revealed values while preserving both real card identities",
-    games: {
-      cyberpunk: {
-        status: "missing",
-        fixture: "No comparison event mapping",
-        cards: "No engine-owned comparison event",
-        action: "The Cyberpunk adapters do not emit the shared comparison step.",
-        route: null,
-      },
-      "flesh-and-blood": {
-        status: "disabled",
-        fixture: "Instant state update",
-        cards: "Current board state",
-        action:
-          "Intentionally disabled for FAB. The board and history show the updated state without an additional animation or playback hold.",
-        route: null,
-      },
-      gundam: {
-        status: "missing",
-        fixture: "No comparison event mapping",
-        cards: "No engine-owned comparison event",
-        action: "The Gundam adapters do not emit the shared comparison step.",
-        route: null,
-      },
-      "one-piece": {
-        status: "missing",
-        fixture: "No comparison event mapping",
-        cards: "No honest real-card example",
-        action: "The One Piece adapter does not emit comparison.",
-        route: null,
-      },
-      riftbound: riftboundMissing,
-    },
-  },
-  {
-    stepType: "hold",
-    frameworkRole: "Reserve deterministic timeline time without a spatial visual",
-    games: {
-      cyberpunk: {
-        status: "missing",
-        fixture: "No hold choreography",
-        cards: "Viktor Vektor — Sit Down and Relax",
-        action: "Call Legend is an in-place face change. The adapters do not emit hold.",
-        route: null,
-      },
-      "flesh-and-blood": {
-        status: "disabled",
-        fixture: "Instant state update",
-        cards: "Current board state",
-        action:
-          "Intentionally disabled for FAB. The board and history show the updated state without an additional animation or playback hold.",
-        route: null,
-      },
-      gundam: {
-        status: "ready",
-        fixture: "Targetless command auto-resolution",
-        cards: "A Show of Resolve GD01-100",
-        action:
-          "Play the targetless command. Verify its real command-focus card remains visible for the hold and cleans up afterward.",
-        route: "/gundam/simulator/vs-ai?fixture=command-auto-resolve-demo",
-        pathKind: "both",
-      },
-      "one-piece": {
-        status: "partial",
-        fixture: "Server generic fallback only",
-        cards: "No local real-card fixture",
-        action:
-          "The server can fall back to hold, but the interactive practice adapter has no honest local event that emits it.",
-        route: null,
-        pathKind: "server",
-      },
-      riftbound: riftboundMissing,
-    },
-  },
-] as const;
-
+  primitive("entityTransfer", "Move a card between locations", {
+    cyberpunk: example(
+      cpDraw,
+      "Play and draw",
+      "Field Operator",
+      "Play Field Operator and pay its cost. Watch the unit land and the triggered draw enter your hand.",
+    ),
+    "flesh-and-blood": example(
+      fab("dual-target-open"),
+      "Attack and draw",
+      "Snatch",
+      "Play Snatch. Pass through the undefended attack, draw on hit and close the chain.",
+    ),
+    gundam: example(
+      gmDeploy,
+      "Unit deployment",
+      "GM · Guncannon · Guntank",
+      "Select GM and choose Deploy Unit. Check for one card in the battle area when the controls unlock.",
+    ),
+    "one-piece": example(
+      onePiece,
+      "Play from hand",
+      opDecks,
+      "Complete the opening choices. Play an affordable Character and watch it move to the board.",
+    ),
+    riftbound: native(
+      playmat,
+      "Official-catalog manual tabletop",
+      "Main deck · opening hand",
+      "Select Draw. Follow a single card from the pile into the hand.",
+      nativeRift,
+    ),
+    "alpha-clash": native(
+      alpha("board-actions"),
+      "Set an accessory",
+      "Archaic Shield",
+      "Set Archaic Shield from hand and inspect its landing.",
+      nativeAlpha,
+    ),
+    "grand-archive": native(
+      archive("native-recollection"),
+      "Return memory to hand",
+      "Rai, Spellcrafter · memory cards",
+      "Skip materialization and pass both seats. Watch the remaining memory return.",
+      nativeArchive,
+    ),
+    "hubworld-aidalon": native(
+      hub,
+      "Draw and stage",
+      hubBoard,
+      "Finish setup. Draw a card, then stage a legal card in the grid.",
+      "The practice table animates paths between visible zones.",
+    ),
+    lorcana: native(
+      "/lorcana/simulator/tests/regressions",
+      "Regression board moves",
+      "A regression case with a legal play",
+      "Choose a regression case, enable motion and play a card from hand.",
+      "The separate Svelte board uses its own movement renderer.",
+    ),
+    naruto: native(
+      naruto,
+      "Opening deal",
+      "Opening hand",
+      "Start a practice match. Check the order in which the hand cards appear.",
+      nativeNaruto,
+    ),
+  }),
+  primitive("emphasize", "Draw attention to a card or board location", {
+    "hubworld-aidalon": native(
+      hub,
+      "Delve target",
+      "District or grid slot",
+      "Start a delve. Follow the highlight as the engaged slot changes.",
+      "The practice table highlights the current target locally.",
+    ),
+    cyberpunk: example(
+      cyber("progFoolOnTheHill"),
+      "Reveal before a choice",
+      "Fool on the Hill",
+      "Play the Program. Inspect the two revealed cards before the rival chooses their destination.",
+    ),
+    "alpha-clash": native(
+      alpha("inspection-arrangement"),
+      "Hand inspection",
+      "Crowded hand and public piles",
+      "Inspect a card and return to the hand without changing its order.",
+      "Inspection enlarges a card locally. It does not emit a pulse step.",
+    ),
+    ...(import.meta.env.DEV
+      ? {
+          naruto: native(
+            testRoute("naruto", "board-target-choice"),
+            "Target highlights",
+            "N-001 leader effect",
+            "Inspect the eligible characters on the prepared board.",
+            "Development snapshot. The target pulse is a local style.",
+          ),
+        }
+      : {}),
+  }),
+  primitive("entityStateChange", "Turn, exhaust, ready or flip a card in place", {
+    "hubworld-aidalon": native(
+      hub,
+      "Forge a staged card",
+      "Eligible grid card",
+      "Choose Forge on a legal card. Follow its face change without a change of slot.",
+      "The action path flips a card when its visible face changes.",
+    ),
+    cyberpunk: example(
+      cyber("paymentPhysicalEddiesQa"),
+      "Spend Eddies",
+      "Physical Eddie cards",
+      "Pay for a playable card. Check the orientation of the Eddies used for payment.",
+    ),
+    gundam: example(
+      gmCommand,
+      "Rest selected units",
+      "Intercept Orders · GM · Guntank · Gouf",
+      "Play Intercept Orders. Choose one or two eligible opposing units and check that only those units rest.",
+    ),
+    riftbound: native(
+      playmat,
+      "Ready and exhausted",
+      "Adaptatron",
+      "Expand the sidebar and use the rotate control. Check the card’s orientation and accessible name.",
+      nativeRift,
+    ),
+    "alpha-clash": native(
+      alpha("resource-payment"),
+      "Engage resources",
+      "Ready resources",
+      "Assign resources, cancel once and then confirm payment. Only paid resources should engage.",
+      nativeAlpha,
+    ),
+    "grand-archive": native(
+      archive("native-paid-attack"),
+      "Attacker orientation",
+      "Woodland Squirrels · Hailfinch",
+      "Declare an attack against Hailfinch and complete the payment. Check the attacker’s orientation.",
+      nativeArchive,
+    ),
+    lorcana: native(
+      lorcana("quest-keywords"),
+      "Exert for a quest",
+      "Quest keyword characters",
+      "Quest with a ready character and inspect the turn of the card.",
+      "The React play area uses the shared tap duration on its own transform.",
+    ),
+  }),
+  primitive("effect", "Show an ability or a source acting on a target", {
+    cyberpunk: example(
+      cpProgram,
+      "Program targeting",
+      "Corporate Surveillance · Corpo Security",
+      "Play Corporate Surveillance and select Corpo Security. Follow the effect to its target.",
+    ),
+    gundam: example(
+      gmCommand,
+      "Targeted command",
+      "Intercept Orders",
+      "Choose two legal targets. Check the effect from the focused Command before it leaves play.",
+    ),
+    "one-piece": example(
+      onePiece,
+      "Attach DON!!",
+      "Active DON!! · Leader or Character",
+      "During your main phase, attach active DON!! to a legal target and inspect the attachment effect.",
+    ),
+    riftbound: native(
+      rift("baron"),
+      "Baron Pit entrance",
+      "Baron Nashor",
+      "Play Baron Nashor and watch the rift open at the battlefield.",
+      "A dedicated arrival animation and recording run together.",
+    ),
+    "alpha-clash": native(
+      alpha("play-preview"),
+      "Targeted Quick Action",
+      "Piercing Strike",
+      "Choose Quick Action, select a target and play the card. Watch the reaction and discard.",
+      "This staged sequence uses the resolution preview.",
+    ),
+    "grand-archive": native(
+      archive("play-preview"),
+      "Targeted Action",
+      "Action and selected enemy",
+      "Choose an Action, select the enemy and play the card. Inspect the impact and exit.",
+      "The preview demonstrates an effect separately from server plans.",
+    ),
+  }),
+  primitive("combat", "Show attack direction, blocking or resolved damage", {
+    cyberpunk: example(
+      cpFight,
+      "Attack and block",
+      "Ready attackers and rival blockers",
+      "Declare a direct attack. Choose a legal blocker on the other seat and finish the exchange.",
+    ),
+    gundam: example(
+      gundam("base-combat-demo"),
+      "Damage to a Base",
+      "Gundam Base · Colony Base",
+      "Declare a direct attack. Follow the damage to the Base and check that the shields remain in place.",
+      "This combat case uses mock units and a mock Base.",
+    ),
+    "one-piece": example(
+      onePiece,
+      "Declare an attack",
+      "Leader or Character",
+      "When an attack is legal, choose a target and follow the attack indicator through declaration.",
+    ),
+    "alpha-clash": native(
+      alpha("combat-buffs"),
+      "Attack and buff",
+      "Sonoro · Shattering Blow",
+      "Attack with Sonoro. Pass counters, choose whether to obstruct and advance through the two buff windows.",
+      nativeAlpha,
+    ),
+    "grand-archive": native(
+      archive("native-paid-attack"),
+      "Paid attack",
+      "Woodland Squirrels · Hailfinch",
+      "Attack Hailfinch without a weapon. Reserve two cards and finish the attack.",
+      "The board reads combat steps to place local damage impacts.",
+    ),
+    naruto: native(
+      naruto,
+      "Attack and counter",
+      "Attacking character · opposing leader",
+      "Attack the leader and follow the lunge and arrow into the counter window.",
+      nativeNaruto,
+    ),
+  }),
+  primitive("valueDelta", "Display a change in resources, counters or damage", {
+    "hubworld-aidalon": native(
+      hub,
+      "Shard gain",
+      "Player resource display",
+      "Gain a shard and check the amount shown at the player’s resource display.",
+      "The practice table compares the visible shard totals before and after the action.",
+    ),
+    cyberpunk: example(
+      cpDraw,
+      "Payment feedback",
+      "Field Operator · Eddies",
+      "Watch the Eddie amount change on payment before the card draw.",
+    ),
+    gundam: example(
+      gmResource,
+      "Resource gain",
+      "Resource Deck · Resource Area",
+      "Click Add Resource twice. Each click should show one increase and leave a single new resource.",
+    ),
+    riftbound: native(
+      playmat,
+      "Might adjustment",
+      "Adaptatron",
+      "Use the counter control and inspect the +1 might adjustment on Adaptatron.",
+      "This changes the board marker. There is no separate compiled delta overlay.",
+    ),
+    "grand-archive": native(
+      archive("native-distribution"),
+      "Split damage",
+      "Song of Nurturing · Erupting Rhapsody",
+      "Resolve Song of Nurturing and split the damage from Erupting Rhapsody. Inspect the affected cards.",
+      nativeArchive,
+    ),
+    naruto: native(
+      naruto,
+      "Damage and life changes",
+      "Character or leader",
+      "Let a hit resolve and watch the damage badge or life total change.",
+      nativeNaruto,
+    ),
+  }),
+  primitive("phaseChange", "Announce a new phase, turn or player", {
+    cyberpunk: example(
+      cyber("openingMain"),
+      "Turn handoff",
+      "Active player’s board",
+      "End the turn. Watch the announcement while the incoming player readies and draws.",
+    ),
+    "flesh-and-blood": example(
+      fabTurn,
+      "Next-player announcement",
+      "Bravo · Rhinar",
+      "End the turn. Complete any arsenal and pitch choices, then check when the next-player announcement starts.",
+    ),
+    gundam: example(
+      gundam("multi-turn-demo"),
+      "Automatic turn cycle",
+      "Multi-turn test board",
+      "Pass the turn. Follow the opponent’s automatic pass and the next start phase.",
+    ),
+  }),
+  primitive("randomization", "Show a shuffle, die roll or coin toss", {
+    cyberpunk: example(
+      cyber("gameStart"),
+      "Opening shuffle",
+      "Six-card opening hand",
+      "Choose a mulligan and watch the deck shuffle before the replacement hand arrives.",
+    ),
+    gundam: example(
+      gmRedraw,
+      "Shuffle after redraw",
+      "Five outgoing cards and five replacements",
+      "Choose Redraw hand. Confirm that the replacements are visible before the deck shuffle finishes.",
+    ),
+    riftbound: native(
+      playmat,
+      "Main deck shuffle",
+      "Concealed card backs",
+      "Use the shuffle control. Follow the three backs until they settle into the pile.",
+      nativeRift,
+    ),
+    "grand-archive": native(
+      archive("opening-preview"),
+      "Turn-order toss",
+      "Opening coin and Spirits",
+      "Replay the opening preview. Inspect the coin before either player draws.",
+      "This toss has a fixed outcome.",
+    ),
+  }),
+  primitive("comparison", "Compare two revealed values or groups of cards", {}),
+  primitive("gameResult", "Present a win or loss", {
+    ...(import.meta.env.DEV
+      ? {
+          cyberpunk: native(
+            testRoute("cyberpunk", "endgame-preview"),
+            "Endgame screen",
+            "Result preview",
+            "Inspect the endgame layout and available actions.",
+            "The endgame modal owns the result. The adapter omits a result step.",
+          ),
+        }
+      : {}),
+    riftbound: native(
+      playmat,
+      "End a manual match",
+      "Match activity",
+      "Use the result control and inspect Match activity. The draw control should disappear.",
+      "The manual board records the result without a compiled victory overlay.",
+    ),
+    "alpha-clash": native(
+      alpha("finish-lethal"),
+      "Lethal clash",
+      "Sonoro · opposing Contender",
+      "Attack the Contender, skip obstruction and pass through the damage windows.",
+      "The native match ends when the last health point is lost.",
+    ),
+  }),
+  primitive("hold", "Keep a resolved action visible briefly before releasing controls", {
+    gundam: example(
+      gmAuto,
+      "Command reading pause",
+      "A Show of Resolve",
+      "Play the Command. Check that controls unlock after the cleanup and short reading pause.",
+    ),
+  }),
+];
 /**
  * FAB-owned Motion surfaces that sit outside animationPlan. Keeping them in
  * this catalog prevents a protocol-only audit from overstating UI coverage.
@@ -706,7 +1038,7 @@ export const FAB_MOTION_SURFACE_FIXTURES: readonly FabMotionSurfaceFixture[] = [
     action:
       "Activate Scabskin, pass priority, take control of the opposing seat, then pass again. Verify the edge marker exits one board and enters the other before the die result resolves.",
     route: "/flesh-and-blood/simulator/tests/opening",
-    pathKind: "both",
+    pathKind: "local",
   },
   {
     id: "priority-countdown",
@@ -715,8 +1047,7 @@ export const FAB_MOTION_SURFACE_FIXTURES: readonly FabMotionSurfaceFixture[] = [
     status: "missing",
     fixture: "No deterministic countdown preset",
     cards: "Board-level priority state",
-    action:
-      "Add a fixture preset that enables a short local countdown and holds at an interruptible priority window.",
+    action: "No preset currently holds open an interruptible countdown.",
     route: null,
   },
   {
@@ -729,7 +1060,7 @@ export const FAB_MOTION_SURFACE_FIXTURES: readonly FabMotionSurfaceFixture[] = [
     action:
       "Open the fixture and verify effect entries settle into the center rail at their natural card aspect ratio.",
     route: "/flesh-and-blood/simulator/tests/active-effects-lab",
-    pathKind: "both",
+    pathKind: "local",
   },
   {
     id: "hero-signals",
@@ -741,7 +1072,7 @@ export const FAB_MOTION_SURFACE_FIXTURES: readonly FabMotionSurfaceFixture[] = [
     action:
       "Open the fixture and verify each signal pip scales in independently while its popover remains keyboard accessible.",
     route: "/flesh-and-blood/simulator/tests/hero-signal-boltyn-bottom",
-    pathKind: "both",
+    pathKind: "local",
   },
   {
     id: "combat-workspace",
@@ -753,18 +1084,18 @@ export const FAB_MOTION_SURFACE_FIXTURES: readonly FabMotionSurfaceFixture[] = [
     action:
       "Open the in-combat fixture and verify the combat workspace, chain link, and active-effects rail remain readable together.",
     route: "/flesh-and-blood/simulator/tests/active-effects-combat-lab",
-    pathKind: "both",
+    pathKind: "local",
   },
   {
     id: "postgame-summary",
     surface: "Post-game summary",
     role: "Keeps every post-game layout state directly inspectable",
     status: "ready",
-    fixture: "Attack action lethal → post-game summary",
+    fixture: "Post-game summary lab",
     cards: "Authored Rhinar and Tuffnut tournament decks",
     action:
       "Open the fixture directly, switch game and match tabs, and use outcome, scope, tab, and premium query parameters to inspect responsive extremes.",
-    route: "/flesh-and-blood/simulator/tests/attack-action-lethal",
+    route: "/flesh-and-blood/simulator/tests/post-game-summary",
     pathKind: "local",
   },
   {
@@ -774,8 +1105,8 @@ export const FAB_MOTION_SURFACE_FIXTURES: readonly FabMotionSurfaceFixture[] = [
     status: "partial",
     fixture: "Interactive practice flow only",
     cards: "Registered deck and authored equipment",
-    action:
-      "Complete practice setup and sideboarding. A dedicated deterministic transition fixture is still missing.",
+    action: "Complete setup and sideboarding. Watch each view settle before entering the match.",
+    caveat: "View transitions require browser support and motion enabled.",
     route: "/flesh-and-blood/simulator/play/practice",
     pathKind: "local",
   },
@@ -786,314 +1117,594 @@ export const FAB_MOTION_SURFACE_FIXTURES: readonly FabMotionSurfaceFixture[] = [
     status: "missing",
     fixture: "No deterministic thinking-state fixture",
     cards: "Board-level bot state",
-    action: "Add a bounded fixture that holds the bot in thinking state long enough for visual QA.",
+    action: "No preset currently holds the indicator open for inspection.",
     route: null,
   },
 ] as const;
 
-/**
- * Real engine actions that intentionally compose more than one protocol step.
- * Keep these separate from ANIMATION_STEP_INVENTORY so the capability matrix
- * remains an honest one-per-step-type inventory.
- */
-export const ANIMATION_SEQUENCE_FIXTURES: readonly AnimationSequenceFixture[] = [
-  {
-    id: "fab-snatch-combat",
-    label: "Play through hit and draw",
-    stepTypes: ["entityTransfer"],
-    games: {
-      "flesh-and-blood": {
-        status: "ready",
-        fixture: "Snatch full combat lifecycle",
-        cards: "Snatch · Rhinar · Bravo",
-        action:
-          "Play Snatch and resolve the chain without defending. Verify movement to the displayed combat chain, an individual draw into hand, and movement to graveyard on cleanup. Damage and triggers update without extra choreography.",
-        route: "/flesh-and-blood/simulator/tests/dual-target-open",
-        pathKind: "both",
-      },
-    },
-  },
-  {
-    id: "fab-multiple-card-defense",
-    label: "Fan multiple defenders",
-    stepTypes: ["entityTransfer"],
-    games: {
-      "flesh-and-blood": {
-        status: "ready",
-        fixture: "Choose defenders against Snatch",
-        cards: "Snatch · Enlightened Strike · Helm of Isen’s Peak",
-        action:
-          "Select defending cards, then confirm. Verify selections remain in their original zones, then each confirmed defender moves to the chain once.",
-        route: "/flesh-and-blood/simulator/tests/defend-open",
-        pathKind: "both",
-      },
-    },
-  },
-  {
-    id: "fab-pitch-stack-return",
-    label: "Return the pitch stack",
-    stepTypes: ["entityTransfer"],
-    games: {
-      "flesh-and-blood": {
-        status: "ready",
-        fixture: "Endgame end phase",
-        cards: "Two pitched Disable · Bravo",
-        action:
-          "End the turn, choose an arsenal card or none, and confirm pitch order. Verify each pitched card moves to deck and each drawn card enters hand without a phase banner.",
-        route: "/flesh-and-blood/simulator/tests/endgame",
-        pathKind: "both",
-      },
-    },
-  },
-  {
-    id: "fab-life-feedback",
-    label: "Gain, lose, and deal damage",
-    stepTypes: ["effect", "valueDelta"],
-    games: {
-      "flesh-and-blood": {
-        status: "ready",
-        fixture: "Poison, Sigil, and Flash Bolt",
-        cards: "Poison the Well · Sigil of Solace · Flash Bolt",
-        action:
-          "Resolve the three instants in sequence. Verify the life symbol, sign, tone, target line, and cue distinguish gain, replacement life loss, and damage.",
-        route: "/flesh-and-blood/simulator/tests/poison-sigil-damage",
-        pathKind: "both",
-      },
-    },
-  },
-  {
-    id: "gundam-mulligan-redraw",
-    label: "Setup sequence",
-    stepTypes: ["entityTransfer"],
-    games: {
-      gundam: {
-        status: "ready",
-        fixture: "Mulligan redraw",
-        cards: "Five-card opening Hand · five-card replacement Hand",
-        action:
-          "Choose Redraw Hand. Verify the changed opening cards return to the Deck Area first, then five replacements travel into Hand and reveal to their owner.",
-        route: "/gundam/simulator/vs-ai?fixture=mulligan-animation-demo",
-        pathKind: "local",
-        caveat:
-          "Runs the real alterHand move. Player Two remains pending so the fixture settles before post-mulligan setup begins.",
-      },
-    },
-  },
-] as const;
-
-function fabAudioFixture(
-  cue: SimulatorAudioCueId,
-  role: string,
-  fixture: GameFixtureCase,
-): AudioCueFixture {
-  return {
-    cue,
-    role,
-    games: {
-      "flesh-and-blood":
-        cue === "card.draw" || cue === "card.move"
-          ? fixture
-          : {
-              status: "disabled",
-              fixture: "Available for audition",
-              cards: "Shared sound library",
-              action:
-                "This cue can be auditioned here but is not scheduled by FAB's transfer-only playback.",
-              route: null,
-            },
-    },
-  };
+// Step names describe what to inspect. Partial sequences use native presentation.
+function sequence(
+  id: string,
+  label: string,
+  stepTypes: readonly StepType[],
+  games: Cases,
+): AnimationSequenceFixture {
+  return { id, label, stepTypes, games };
 }
 
-/**
- * Sound-recipe and FAB runtime coverage. Every cue in the shared protocol is
- * listed, including cues that FAB can translate but does not yet reach from a
- * deterministic public fixture and cues that FAB intentionally does not emit.
- */
+export const ANIMATION_SEQUENCE_FIXTURES: readonly AnimationSequenceFixture[] = [
+  sequence(
+    "cyberpunk-paid-draw",
+    "Payment, entrance and draw",
+    ["valueDelta", "entityTransfer", "entityTransfer"],
+    {
+      cyberpunk: example(
+        cpDraw,
+        "Even Street Cred",
+        "Field Operator",
+        "Pay for the unit. Follow the entrance and its draw until input returns. Only one Field Operator should remain.",
+      ),
+    },
+  ),
+  sequence(
+    "cyberpunk-program",
+    "Play a targeted Program",
+    ["entityTransfer", "effect", "entityStateChange"],
+    {
+      cyberpunk: example(
+        cpProgram,
+        "Spend an opposing unit",
+        "Corporate Surveillance · Corpo Security",
+        "Choose the eligible rival unit. Watch the Program resolve and confirm that the target is spent.",
+      ),
+    },
+  ),
+  sequence(
+    "fab-snatch-combat",
+    "Play through hit and draw",
+    ["entityTransfer", "phaseChange", "entityTransfer"],
+    {
+      "flesh-and-blood": example(
+        fab("dual-target-open"),
+        "Snatch combat lifecycle",
+        "Snatch",
+        "Attack the opposing hero and pass through defense. Follow the on-hit draw and the final move to the graveyard.",
+      ),
+    },
+  ),
+  sequence("fab-multiple-card-defense", "Confirm multiple defenders", ["entityTransfer"], {
+    "flesh-and-blood": example(
+      fab("defend-open"),
+      "Defender selection",
+      "Cards available to block",
+      "Select two defenders. Check that they remain in their original zones until you confirm the block.",
+    ),
+  }),
+  sequence("fab-pitch-stack-return", "Return the pitch stack", ["entityTransfer", "phaseChange"], {
+    "flesh-and-blood": example(
+      fab("pitch-stack-four-cards"),
+      "Private pitch order",
+      "Four cards in pitch",
+      "Confirm the return order and watch each card leave pitch. Check when the next turn begins.",
+    ),
+  }),
+  sequence("fab-life-feedback", "Track a replacement and damage", ["entityTransfer"], {
+    "flesh-and-blood": native(
+      fab("poison-sigil-damage"),
+      "Life totals after resolution",
+      "Poison the Well · Sigil of Solace · Flash Bolt",
+      "Pass to resolve Poison, play Sigil, then target a hero with Flash Bolt. Compare the resulting life totals.",
+      "The cards move through the transfer plan. Changes in life do not emit separate effect or value steps.",
+    ),
+  }),
+  sequence(
+    "fab-defender-exit",
+    "Remove a defender and clean up",
+    ["entityTransfer", "entityTransfer"],
+    {
+      "flesh-and-blood": example(
+        fab("defender-zone-exit"),
+        "Simultaneous exits",
+        "Into the Muck · Nimblism",
+        "Play Into the Muck. The defense total drops from two to zero as both cards leave. Close the chain after the defender reaches banishment.",
+      ),
+    },
+  ),
+  sequence(
+    "gundam-mulligan-redraw",
+    "Return, redraw and shuffle",
+    ["entityTransfer", "entityTransfer", "randomization"],
+    {
+      gundam: example(
+        gmRedraw,
+        "Opening hand replacement",
+        "Five-card hand",
+        "Select Redraw hand. Follow the outgoing cards and the new hand, then confirm that the shuffle does not displace the replacements.",
+      ),
+    },
+  ),
+  sequence(
+    "gundam-command",
+    "Focus, resolve and clear a Command",
+    ["entityTransfer", "effect", "entityTransfer", "hold"],
+    {
+      gundam: example(
+        gmAuto,
+        "No target required",
+        "A Show of Resolve",
+        "Check that the effect appears before cleanup. Pass Turn becomes available after the reading pause.",
+      ),
+    },
+  ),
+  sequence(
+    "one-piece-play-attach",
+    "Play a Character and attach DON!!",
+    ["entityTransfer", "effect"],
+    {
+      "one-piece": example(
+        onePiece,
+        "Main phase actions",
+        opDecks,
+        "Keep enough active DON!! after the play to attach one to a legal target. Inspect the resource count and attachment feedback.",
+      ),
+    },
+  ),
+  sequence(
+    "riftbound-reveal",
+    "Inspect, reveal and return",
+    ["entityTransfer", "entityStateChange"],
+    {
+      riftbound: native(
+        manual("set_deck_peek_card_reveal"),
+        "Reveal one inspected card",
+        "Main deck",
+        "Select one inspected card. Use Inspection actions to reveal the selection and check the other seat’s view.",
+        nativeRift,
+      ),
+    },
+  ),
+  sequence("riftbound-arrival", "Enter Baron Pit and return", ["effect", "entityTransfer"], {
+    riftbound: native(
+      rift("baron"),
+      "Battlefield entrance",
+      "Baron Nashor",
+      "Play Baron Nashor, resolve the showdown and return Baron to hand. Replay the entrance.",
+      "The fixture uses public actions and a dedicated rift animation.",
+    ),
+  }),
+  sequence(
+    "alpha-clash-opening",
+    "Opening hand and replacements",
+    ["entityTransfer", "randomization", "entityTransfer"],
+    {
+      "alpha-clash": native(
+        alpha("opening-preview"),
+        "Seeded setup",
+        "Two 50-card decks",
+        "Select cards to replace. Inspect the new hand before starting turn one and placing a resource.",
+        nativeAlpha,
+      ),
+    },
+  ),
+  sequence(
+    "grand-archive-opening",
+    "Reveal Spirits and draw in order",
+    ["randomization", "entityStateChange", "entityTransfer"],
+    {
+      "grand-archive": native(
+        archive("opening-preview"),
+        "Two opening draws",
+        "Spirit of Fire · Spirit of Wind",
+        "Advance the turn-order step. Reveal both Spirits together, then check that each hand receives seven cards in order.",
+        "Presentation preview with fixed cards and no mulligan.",
+      ),
+    },
+  ),
+  sequence(
+    "hubworld-aidalon-stage",
+    "Draw, stage and shift",
+    ["entityTransfer", "entityTransfer"],
+    {
+      "hubworld-aidalon": native(
+        hub,
+        "Grid placement",
+        hubBoard,
+        "Draw, stage a card and shift a legal card in the grid. Check that click and drop each produce one landing.",
+        "The board computes paths from the two visible states.",
+      ),
+    },
+  ),
+  sequence("lorcana-quest", "Quest and ready", ["entityStateChange", "entityStateChange"], {
+    lorcana: native(
+      lorcana("quest-keywords"),
+      "Quest keyword board",
+      "Ready character",
+      "Quest and advance both seats until the character readies. Check that the card stays in place.",
+      "The React board rotates cards as the public state changes.",
+    ),
+  }),
+  sequence("naruto-attack", "Attack, counter and damage", ["combat", "valueDelta"], {
+    naruto: native(
+      naruto,
+      "Resolve an attack",
+      "Attacker and opposing leader",
+      "Attack when legal. Follow the target arrow, pass the counter window and check life after a hit.",
+      nativeNaruto,
+    ),
+  }),
+];
+
+// A blank game map leaves the cue available for audition without claiming
+// that a named game fixture actually emits it.
+function audio(cue: SimulatorAudioCueId, role: string, games: Cases = {}): AudioCueFixture {
+  return { cue, role, games };
+}
+
 export const AUDIO_CUE_FIXTURES: readonly AudioCueFixture[] = [
-  fabAudioFixture("card.draw", "Card enters a hand", {
-    status: "ready",
-    fixture: "Snatch hit draw",
-    cards: "Snatch",
-    action: "Resolve an undefended Snatch hit and hear the drawn card enter hand.",
-    route: "/flesh-and-blood/simulator/tests/dual-target-open",
-    pathKind: "both",
+  audio("card.draw", "Draw into hand", {
+    "grand-archive": example(
+      archive("opening-preview"),
+      "Draw seven",
+      "Both starting hands",
+      "Advance past the Spirit reveal and listen during the staggered draws.",
+    ),
+    cyberpunk: example(
+      cpDraw,
+      "Triggered draw",
+      "Field Operator",
+      "Play with even Street Cred and listen for the draw after placement.",
+    ),
+    "flesh-and-blood": example(
+      fab("dual-target-open"),
+      "On-hit draw",
+      "Snatch",
+      "Resolve an undefended Snatch attack.",
+    ),
+    gundam: example(
+      gmRedraw,
+      "Replacement draws",
+      "Opening hand",
+      "Choose Redraw hand and listen for the incoming cards.",
+    ),
+    "hubworld-aidalon": example(hub, "Draw action", "Main deck", "Finish setup and choose Draw."),
+    naruto: example(naruto, "Turn draw", "Deck", "Advance to a turn with a draw."),
+    "one-piece": example(
+      onePiece,
+      "Draw phase",
+      opDecks,
+      "Advance to a turn when the active player draws.",
+    ),
+    riftbound: example(
+      manual("draw_cards"),
+      "Draw cards",
+      "Main deck",
+      "Click the deck or press D.",
+    ),
   }),
-  fabAudioFixture("card.move", "General zone transfer", {
-    status: "ready",
-    fixture: "Declare a block",
-    cards: "Enlightened Strike",
-    action: "Block Snatch and hear the hand card travel to the combat chain.",
-    route: "/flesh-and-blood/simulator/tests/defend-open",
-    pathKind: "both",
+  audio("card.move", "Move between zones", {
+    "flesh-and-blood": example(
+      fab("defend-open"),
+      "Commit a block",
+      "Defender from hand",
+      "Select a defender and confirm.",
+    ),
+    "hubworld-aidalon": example(hub, "Shift", "Card in the grid", "Shift a legal card."),
+    riftbound: example(
+      manual("move_card"),
+      "Move to a battlefield",
+      "Adaptatron",
+      "Drag from base to Battlefield I.",
+    ),
   }),
-  fabAudioFixture("card.play", "Card announced onto the stack", {
-    status: "ready",
-    fixture: "Play Snatch",
-    cards: "Snatch",
-    action: "Play Snatch from hand and hear the card layer enter the stack.",
-    route: "/flesh-and-blood/simulator/tests/dual-target-open",
-    pathKind: "both",
+  audio("card.play", "Place a played card", {
+    cyberpunk: example(
+      cpDraw,
+      "Unit entrance",
+      "Field Operator",
+      "Listen at the point where the unit lands.",
+    ),
+    gundam: example(gmDeploy, "Unit landing", "GM", "Use Deploy Unit in the card menu."),
+    "hubworld-aidalon": example(
+      hub,
+      "Stage a card",
+      "Card in hand",
+      "Stage a legal card in the grid.",
+    ),
+    lorcana: example(
+      lorcana("optional-effect-not-used"),
+      "Play a character",
+      "Max Goof",
+      "Use the three ready ink to play Max Goof.",
+    ),
+    naruto: example(naruto, "Summon", "Character in hand", "Complete a legal summon."),
+    "one-piece": example(onePiece, "Character play", opDecks, "Play a Character from hand."),
+    "alpha-clash": example(
+      alpha("card-motions"),
+      "Clash preview",
+      "Clash card",
+      "Select Clash and replay the Standby beat.",
+    ),
   }),
-  fabAudioFixture("card.discard", "Card discarded to graveyard", {
-    status: "ready",
-    fixture: "Activate from hand",
-    cards: "Cosmic Duality",
-    action: "Choose Activate and hear Cosmic Duality discard as the instant cost.",
-    route: "/flesh-and-blood/simulator/tests/hand-play-or-activate",
-    pathKind: "both",
+  audio("card.discard", "Discard or send to a discard pile", {
+    gundam: example(
+      gmAuto,
+      "Command exit",
+      "A Show of Resolve",
+      "Follow the card from focus into cleanup.",
+    ),
+    "hubworld-aidalon": example(hub, "Archive", "Selected card", "Confirm an Archive action."),
+    "alpha-clash": example(
+      alpha("card-motions"),
+      "Basic Action preview",
+      "Action card",
+      "Advance to the Oblivion beat.",
+    ),
   }),
-  fabAudioFixture("card.destroy", "Permanent destroyed", {
-    status: "missing",
-    fixture: "Authored destruction fixture required",
-    cards: "No compliant authored-card fixture",
-    action:
-      "Add a legal authored-card fixture that destroys a permanent. The synthetic Trigger Lab Aura does not count as browser proof.",
-    route: null,
+  audio("card.destroy", "Destroy or remove a card", {
+    naruto: example(
+      naruto,
+      "Defeat a character",
+      "Opposing character",
+      "Resolve enough damage to trash a character.",
+    ),
   }),
-  fabAudioFixture("card.reveal", "Hidden card becomes public", {
-    status: "ready",
-    fixture: "Fusion reveal",
-    cards: "Entwine Ice · Blizzard",
-    action: "Fuse Entwine Ice by revealing Blizzard and hear the authored card become public.",
-    route: "/flesh-and-blood/simulator/tests/boost-fusion-lab",
-    pathKind: "both",
+  audio("card.reveal", "Expose a hidden face", {
+    cyberpunk: example(
+      cyber("progFoolOnTheHill"),
+      "Reveal from the deck",
+      "Fool on the Hill",
+      "Reveal two cards before the opponent chooses.",
+    ),
+    "grand-archive": example(
+      archive("opening-preview"),
+      "Reveal Spirits",
+      "Spirit of Fire · Spirit of Wind",
+      "Advance to Spirits awaken.",
+    ),
+    "alpha-clash": example(
+      alpha("card-motions"),
+      "Reveal the Contender",
+      "Magnate, Awakened",
+      "Replay the Contender flip.",
+    ),
+    riftbound: example(
+      manual("set_deck_peek_card_reveal"),
+      "Reveal selection",
+      "Inspected card",
+      "Reveal one card through Inspection actions.",
+    ),
   }),
-  fabAudioFixture("deck.shuffle", "Randomize a deck", {
-    status: "missing",
-    fixture: "Authored shuffle fixture required",
-    cards: "No compliant authored-card fixture",
-    action:
-      "Add a legal authored-card fixture that shuffles a deck. Shuffle Lab Hood is synthetic and does not count.",
-    route: null,
+  audio("deck.shuffle", "Shuffle a pile", {
+    cyberpunk: example(
+      cyber("gameStart"),
+      "Mulligan",
+      "Opening hand",
+      "Choose the opening redraw.",
+    ),
+    "grand-archive": example(
+      archive("opening-preview"),
+      "Prepare the decks",
+      "Main decks",
+      "Start the opening preview.",
+    ),
+    gundam: example(
+      gmRedraw,
+      "Post-redraw shuffle",
+      "Deck Area",
+      "Listen after the five replacement cards arrive.",
+    ),
+    riftbound: example(
+      manual("shuffle_deck"),
+      "Shuffle a deck",
+      "Main deck",
+      "Choose Shuffle and Whole deck.",
+    ),
   }),
-  fabAudioFixture("resource.gain", "Pitch generates resources", {
-    status: "ready",
-    fixture: "Pitch for lethal attack",
-    cards: "Splatter Skull · blue pitch card",
-    action: "Pitch the blue card while playing Splatter Skull and hear resources increase.",
-    route: "/flesh-and-blood/simulator/tests/attack-action-lethal",
-    pathKind: "both",
+  audio("resource.gain", "Gain a resource", {
+    gundam: example(
+      gmResource,
+      "Resource gain",
+      "Resource Deck",
+      "Select Add Resource once and listen for a single cue.",
+    ),
+    "hubworld-aidalon": example(
+      hub,
+      "Gain a shard",
+      "Shard supply",
+      "Choose Gain shard on your turn.",
+    ),
+    "one-piece": example(
+      onePiece,
+      "Attach DON!!",
+      "Active DON!!",
+      "Attach to an eligible Leader or Character.",
+    ),
+    lorcana: example(
+      lorcana("opening-hand"),
+      "Add ink",
+      "Inkable card",
+      "Place an eligible hand card in the inkwell.",
+    ),
   }),
-  fabAudioFixture("resource.spend", "Pay a resource cost", {
-    status: "ready",
-    fixture: "Pay for lethal attack",
-    cards: "Splatter Skull",
-    action: "Complete the pitched play and hear the resource payment resolve.",
-    route: "/flesh-and-blood/simulator/tests/attack-action-lethal",
-    pathKind: "both",
+  audio("resource.spend", "Pay a resource cost", {
+    cyberpunk: example(cpDraw, "Pay Eddies", "Field Operator", "Listen when the cost is paid."),
+    "grand-archive": example(
+      archive("native-paid-attack"),
+      "Reserve payment",
+      "Two cards in hand",
+      "Attack Hailfinch and reserve two cards to pay the tax.",
+    ),
   }),
-  fabAudioFixture("resource.steal", "Transfer resources between players", {
-    status: "missing",
-    fixture: "Not emitted by FAB",
-    cards: "No FAB committed event",
-    action: "The shared recipe exists, but the FAB adapter has no resource-steal semantic event.",
-    route: null,
+  audio("resource.steal", "Take an opposing resource", {
+    cyberpunk: example(
+      cpFight,
+      "Steal a Gig",
+      "Opposing Gig",
+      "Finish an unblocked direct attack and choose a Gig to steal.",
+    ),
   }),
-  fabAudioFixture("life.gain", "Hero gains life", {
-    status: "ready",
-    fixture: "Sigil of Solace",
-    cards: "Sigil of Solace",
-    action: "Resolve Sigil without replacement and hear the positive life delta.",
-    route: "/flesh-and-blood/simulator/tests/poison-sigil-damage",
-    pathKind: "both",
+  audio("counter.move", "Move a counter"),
+  audio("counter.land", "Place or adjust a counter", {
+    riftbound: example(
+      manual("adjust_card_counter"),
+      "Adjust a counter",
+      "Adaptatron",
+      "Hold C and choose White. Click the card.",
+    ),
   }),
-  fabAudioFixture("life.loss", "Hero loses life without damage", {
-    status: "ready",
-    fixture: "Poison replaces life gain",
-    cards: "Poison the Well · Sigil of Solace",
-    action: "Resolve Poison, then Sigil, and hear the replaced gain become life loss.",
-    route: "/flesh-and-blood/simulator/tests/poison-sigil-damage",
-    pathKind: "both",
+  audio("life.gain", "Gain life"),
+  audio("life.loss", "Lose life"),
+  audio("combat.start", "Declare an attack or enter combat", {
+    cyberpunk: example(cpFight, "Declare an attack", "Ready attacker", "Attack a legal target."),
+    "hubworld-aidalon": example(hub, "Delve", "Opponent’s grid", "Begin a legal delve."),
+    lorcana: example(
+      lorcana("challenge-keywords"),
+      "Challenge",
+      "Eligible character",
+      "Start a legal challenge.",
+    ),
+    naruto: example(naruto, "Declare an attack", "Ready character", "Select an opposing target."),
+    "one-piece": example(onePiece, "Attack", opDecks, "Declare a legal attack."),
   }),
-  fabAudioFixture("combat.start", "Attack target declared", {
-    status: "ready",
-    fixture: "Snatch attack",
-    cards: "Snatch",
-    action: "Resolve the Snatch card layer and hear the attack declaration.",
-    route: "/flesh-and-blood/simulator/tests/dual-target-open",
-    pathKind: "both",
+  audio("combat.hit", "Resolve an impact", {
+    gundam: example(
+      gundam("base-combat-demo"),
+      "Damage the Base",
+      "Colony Base",
+      "Resolve the direct attack.",
+    ),
+    "grand-archive": example(
+      archive("play-preview"),
+      "Target impact preview",
+      "Targeted Action",
+      "Play the Action against one selected target.",
+    ),
+    naruto: example(
+      naruto,
+      "Hit the leader",
+      "Opposing leader",
+      "Resolve an attack that reaches the leader.",
+    ),
   }),
-  fabAudioFixture("combat.hit", "Damage connects", {
-    status: "ready",
-    fixture: "Snatch hit",
-    cards: "Snatch",
-    action: "Leave Snatch undefended and hear the damage event at the life anchor.",
-    route: "/flesh-and-blood/simulator/tests/dual-target-open",
-    pathKind: "both",
+  audio("combat.block", "Block or redirect an attack", {
+    cyberpunk: example(
+      cpFight,
+      "Redirect",
+      "Blocker",
+      "Respond to a direct attack with a blocker.",
+    ),
   }),
-  fabAudioFixture("combat.block", "Defense declaration completes", {
-    status: "ready",
-    fixture: "Block Snatch",
-    cards: "Enlightened Strike",
-    action: "Declare the block and hear the blocked combat state.",
-    route: "/flesh-and-blood/simulator/tests/defend-open",
-    pathKind: "both",
+  audio("damage.prevent", "Prevent damage"),
+  audio("effect.trigger", "Trigger a card effect", {
+    cyberpunk: example(
+      cpProgram,
+      "Target a unit",
+      "Corporate Surveillance",
+      "Select Corpo Security as the target.",
+    ),
+    gundam: example(
+      gmAuto,
+      "Command effect",
+      "A Show of Resolve",
+      "Play the Command and listen during focus.",
+    ),
+    "alpha-clash": example(
+      alpha("play-preview"),
+      "Resolve preview",
+      "Piercing Strike",
+      "Choose Quick Action and play against either enemy.",
+    ),
+    "grand-archive": example(
+      archive("play-preview"),
+      "Action resolution",
+      "Targeted Action",
+      "Select the Action and watch for the effect.",
+    ),
   }),
-  fabAudioFixture("damage.prevent", "Damage prevention applies", {
-    status: "ready",
-    fixture: "Holo Shield Ward",
-    cards: "Holo Shield (Red) · Zero to Sixty (Red)",
-    action: "Resolve the attack into Ward 1 and hear the authored Aura prevent damage.",
-    route: "/flesh-and-blood/simulator/tests/phantasm-ward-lab",
-    pathKind: "both",
+  audio("stat.increase", "Raise a stat"),
+  audio("stat.decrease", "Lower a stat"),
+  audio("status.apply", "Apply a status"),
+  audio("status.remove", "Remove a status"),
+  audio("card.ready", "Ready a card", {
+    lorcana: example(
+      lorcana("quest-keywords"),
+      "Ready on a new turn",
+      "Exerted character",
+      "Quest, then advance until the next ready step.",
+    ),
   }),
-  fabAudioFixture("effect.trigger", "Ability or effect fires", {
-    status: "ready",
-    fixture: "Snatch hit trigger",
-    cards: "Snatch",
-    action: "Resolve the authored attack's hit trigger and hear its draw layer fire.",
-    route: "/flesh-and-blood/simulator/tests/dual-target-open",
-    pathKind: "both",
+  audio("card.exhaust", "Exhaust or rest a card", {
+    gundam: example(gmCommand, "Rest target", "Intercept Orders", "Choose a legal unit to rest."),
+    lorcana: example(
+      lorcana("quest-keywords"),
+      "Quest",
+      "Ready character",
+      "Send one character on a quest.",
+    ),
   }),
-  fabAudioFixture("phase.change", "Phase boundary", {
-    status: "ready",
-    fixture: "End the turn",
-    cards: "Board-level event",
-    action: "End the action phase and hear the phase boundary before cleanup.",
-    route: "/flesh-and-blood/simulator/tests/endgame",
-    pathKind: "both",
+  audio("choice.confirm", "Confirm a selection", {
+    lorcana: example(
+      lorcana("pre-game"),
+      "Opening choice",
+      "Starting player",
+      "Choose the first player or confirm the mulligan.",
+    ),
   }),
-  fabAudioFixture("turn.change", "Next player takes the turn", {
-    status: "ready",
-    fixture: "Advance turn",
-    cards: "Board-level event",
-    action: "Finish the end phase and hear the next-turn announcement.",
-    route: "/flesh-and-blood/simulator/tests/endgame",
-    pathKind: "both",
+  audio("effect.counter", "Counter an effect"),
+  audio("relation.change", "Attach one card to another", {
+    cyberpunk: example(
+      cyber("retailGearLegendBench"),
+      "Attach Gear",
+      "Gear and a legal host",
+      "Play Gear and select a host.",
+    ),
   }),
-  fabAudioFixture("random.die", "Die result", {
-    status: "ready",
-    fixture: "Scabskin Leathers",
-    cards: "Scabskin Leathers",
-    action:
-      "Activate Scabskin, pass priority, take over the opponent seat, then pass again and hear the d6 result.",
-    route: "/flesh-and-blood/simulator/tests/opening",
-    pathKind: "both",
+  audio("phase.change", "Announce a new phase", {
+    "flesh-and-blood": example(
+      fab("dual-target-open"),
+      "Combat step",
+      "Snatch",
+      "Advance the attack to the next combat step.",
+    ),
+    riftbound: example(
+      manual("battlefield_conquer_confirm"),
+      "Conquer",
+      "Battlefield",
+      "Press Q for Conquer and confirm the choice.",
+    ),
   }),
-  fabAudioFixture("random.coin", "Coin result", {
-    status: "partial",
-    fixture: "Adapter mapping only",
-    cards: "No deterministic coin-flip fixture",
-    action:
-      "A two-sided FAB roll maps to this cue, but the current fixture catalog has no public case.",
-    route: null,
-    pathKind: "server",
+  audio("turn.change", "Announce the next turn", {
+    cyberpunk: example(
+      cyber("openingMain"),
+      "Hand off the turn",
+      "Active seat",
+      "End the current turn.",
+    ),
+    "flesh-and-blood": example(
+      fabTurn,
+      "Turn banner",
+      "Bravo · Rhinar",
+      "End the turn and finish the private choices.",
+    ),
+    gundam: example(
+      gundam("multi-turn-demo"),
+      "Turn cycle",
+      "Active seat",
+      "Pass to the opposing seat.",
+    ),
+    riftbound: example(manual("end_turn"), "End a turn", "Active seat", "Pass the turn."),
   }),
-  fabAudioFixture("game.win", "Viewer wins", {
-    status: "ready",
-    fixture: "Attack-action lethal",
-    cards: "Splatter Skull",
-    action: "Resolve lethal as the attacking viewer and hear the victory cue.",
-    route: "/flesh-and-blood/simulator/tests/attack-action-lethal",
-    pathKind: "both",
+  audio("random.die", "Roll a die", {
+    riftbound: example(manual("roll_die"), "Die roll", "d6", "Hold Shift+R and choose the d6."),
   }),
-  fabAudioFixture("game.loss", "Viewer loses", {
-    status: "ready",
-    fixture: "Viewer-relative lethal result",
-    cards: "Splatter Skull",
-    action: "The same terminal event maps to defeat for the losing viewer.",
-    route: "/flesh-and-blood/simulator/tests/attack-action-lethal",
-    pathKind: "both",
+  audio("random.coin", "Toss a coin", {
+    "grand-archive": example(
+      archive("opening-preview"),
+      "Turn-order toss",
+      "Opening coin",
+      "Listen for contact when the coin lands.",
+    ),
   }),
-] as const;
+  audio("game.win", "Win a match"),
+  audio("game.loss", "Lose a match"),
+];

@@ -39,6 +39,22 @@ export const swuCovertVeteran = {
       rarity: "common",
       imageUrl: "https://cdn.starwarsunlimited.com//08010249_EN_Covert_Veteran_8f8a4a3832.png",
     },
+    {
+      id: "1750473859",
+      artId: "swu-db:1750473859",
+      setCode: "ASH",
+      collectorNumber: "513",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/513.png",
+    },
+    {
+      id: "7781700481",
+      artId: "swu-db:7781700481",
+      setCode: "ASH",
+      collectorNumber: "751",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/751.png",
+    },
   ],
   abilities: [
     {

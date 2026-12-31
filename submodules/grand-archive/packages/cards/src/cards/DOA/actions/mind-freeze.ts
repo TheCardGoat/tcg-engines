@@ -52,9 +52,7 @@ export const mindFreeze: GrandArchiveCard<GrandArchiveAbilityDefinition, "card">
             effects: [
               {
                 kind: "banish",
-                player: {
-                  binding: "target-opponent",
-                },
+                player: "controller",
                 selection: {
                   id: "banished-memory-cards",
                   kind: "choice",

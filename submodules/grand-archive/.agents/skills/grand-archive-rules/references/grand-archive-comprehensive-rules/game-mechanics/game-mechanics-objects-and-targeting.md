@@ -4,7 +4,6 @@ official_source:
   url: "https://rules.gatcg.com/game-mechanics/game-mechanics-objects-and-targeting"
   relation: "current_index"
 ---
-
 # Game Mechanics - Objects and Targeting
 
 #### Objects
@@ -28,7 +27,7 @@ E.g., If a Warrior champion attacks with Warrior's Longsword and the sword were 
       1. Activations are interactable by effects that specify a target or chosen activation.
    2. Materializations are cards that have been materialized and are in the Effects Stack.
       1. Materializations are interactable by effects that specify a target or chosen materialization.
-   3. This also applies to cards in a champion's inner lineage (not the topmost champion card), intents, and [Loaded Cards](/glossary/game-terms.md#loaded); essentially, the rule extends to any card-specific zone.
+   3. This also applies to cards in a champion's inner lineage (not the topmost champion card), intents, and [Loaded Cards](https://rules.gatcg.com/glossary/game-terms.md#loaded); essentially, the rule extends to any card-specific zone.
       1. These may be targeted by specific wording, such as "target card in an inner lineage," "target intent," or "target loaded card," respectively (these examples are not exhaustive).
 
 #### Target
@@ -37,7 +36,7 @@ E.g., If a Warrior champion attacks with Warrior's Longsword and the sword were 
    1. Unless otherwise specified, anything that is targeted can only be targeted once for that action or effect; targets must be unique. This applies to both effects and attacks.
 
 {% hint style="warning" %}
-E.g., In combat, an ally designated as a defender can only be targeted by an attack once. If that ally has Intercept, it can't redirect additional attack targets (such as with [Multistrike](/glossary/keywords-and-abilities.md#multistrike-n)). The same is true for effects that target; unless the effect specifically mentions that the same unit or other object can be selected more than once, a player would have to select **unique** targets.
+E.g., In combat, an ally designated as a defender can only be targeted by an attack once. If that ally has Intercept, it can't redirect additional attack targets (such as with [Multistrike](https://rules.gatcg.com/glossary/keywords-and-abilities.md#multistrike-n)). The same is true for effects that target; unless the effect specifically mentions that the same unit or other object can be selected more than once, a player would have to select **unique** targets.
 {% endhint %}
 
 1. An effect, action, activation, attack, etc., can only choose or target cards and/or objects of the specified types. I.e., If an effect specifies a specific object type as a target, it can only target objects of that type.&#x20;

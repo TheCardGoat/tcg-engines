@@ -73,6 +73,7 @@ export const bloomSummersGlow: GrandArchiveCard<GrandArchiveAbilityDefinition, "
                   chooser: "controller",
                   controller: {
                     controllerOf: "sacrificed-object",
+                    inZone: "field",
                   },
                   objects: ["Lycoria", "Baihua"],
                 },

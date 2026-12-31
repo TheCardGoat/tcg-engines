@@ -5,6 +5,7 @@ import {
   FAB_MANUAL_HARNESS,
   FabTestEngine,
 } from "@tcg/flesh-and-blood-engine/testing";
+import { frostbite } from "../tokens/frostbite.ts";
 import { dash } from "../heroes/dash.ts";
 import { weaveIceRed } from "./weave-ice.ts";
 import { iyslander } from "../heroes/iyslander.ts";
@@ -18,20 +19,20 @@ import { iceEternalBlue } from "./ice-eternal.ts";
  * Ice Eternal was fused, deal arcane damage to that hero equal to the number
  * of Frostbites they control."
  *
- * Authored cost is omitted (printed X). Fusion reveal stays in hand (CR 8.3.17).
+ * Printed XX costs twice the value of X. Fusion reveal stays in hand (CR 8.3.17).
  */
 
 describe("Ice Eternal (UPR109) AAA", () => {
-  it("happy: fused X=2 creates 2 Frostbites then deals 2 arcane to that hero", () => {
+  it("fused X=2 counts both new Frostbites and the one already controlled", () => {
     const game = FabTestEngine.start(
       {
         hero: iyslander,
         hand: [iceEternalBlue, weaveIceRed],
-        resourcePoints: 2,
+        resourcePoints: 4,
         actionPoints: 1,
         deck: 6,
       },
-      { hero: dash, hand: [], life: 20, deck: 6 },
+      { hero: dash, arena: [frostbite], hand: [], life: 20, deck: 6 },
       FAB_MANUAL_HARNESS,
     );
     const Iyslander = game.as(iyslander);
@@ -43,11 +44,32 @@ describe("Ice Eternal (UPR109) AAA", () => {
       fuse: true,
       fuseCards: [weaveIceRed],
     });
+    expectFabPlayer(Iyslander).toHaveResourceCount(0);
     game.untilIdle({ optionals: "decline", entityTargets: "minimum" });
 
     expectFabCard(Iyslander, weaveIceRed).toBeIn("hand");
-    expectFabPlayer(Dash).toHaveTokenCount("frostbite", 2);
-    expectFabPlayer(Dash).toHaveLife(18);
+    expectFabPlayer(Iyslander).toHaveTokenCount("frostbite", 0);
+    expectFabPlayer(Dash).toHaveTokenCount("frostbite", 3);
+    expectFabPlayer(Dash).toHaveLife(17);
+  });
+
+  it("fused X=0 still deals arcane for the hero's existing Frostbite", () => {
+    const game = FabTestEngine.start(
+      { hero: iyslander, hand: [iceEternalBlue, weaveIceRed], actionPoints: 1, deck: 6 },
+      { hero: dash, arena: [frostbite], life: 20, deck: 6 },
+      FAB_MANUAL_HARNESS,
+    );
+    const Iyslander = game.as(iyslander);
+    const Dash = game.as(dash);
+    Iyslander.play(iceEternalBlue, {
+      xValue: 0,
+      target: Dash.id,
+      fuse: true,
+      fuseCards: [weaveIceRed],
+    });
+    game.untilIdle({ optionals: "decline" });
+    expectFabPlayer(Dash).toHaveTokenCount("frostbite", 1);
+    expectFabPlayer(Dash).toHaveLife(19);
   });
 
   it("boundary: unfused X=2 creates Frostbites and omits the fused arcane rider", () => {
@@ -55,7 +77,7 @@ describe("Ice Eternal (UPR109) AAA", () => {
       {
         hero: iyslander,
         hand: [iceEternalBlue],
-        resourcePoints: 2,
+        resourcePoints: 4,
         actionPoints: 1,
         deck: 6,
       },
@@ -66,19 +88,22 @@ describe("Ice Eternal (UPR109) AAA", () => {
     const Dash = game.as(dash);
 
     Iyslander.play(iceEternalBlue, { xValue: 2, target: Dash.id });
+    expectFabPlayer(Iyslander).toHaveResourceCount(0);
     game.untilIdle({ optionals: "decline", entityTargets: "minimum" });
 
+    expectFabPlayer(Iyslander).toHaveTokenCount("frostbite", 0);
     expectFabPlayer(Dash).toHaveTokenCount("frostbite", 2);
     expectFabPlayer(Dash).toHaveLife(20);
     expectFabCard(Iyslander, iceEternalBlue).toBeIn("graveyard");
   });
 
-  it("timing: the fused rider damages the targeted hero, not an attack-target", () => {
+  it("when targeting yourself, both the tokens and the damage go to you", () => {
     const game = FabTestEngine.start(
       {
         hero: iyslander,
+        life: 19,
         hand: [iceEternalBlue, weaveIceRed],
-        resourcePoints: 2,
+        resourcePoints: 4,
         actionPoints: 1,
         deck: 6,
       },
@@ -90,14 +115,18 @@ describe("Ice Eternal (UPR109) AAA", () => {
 
     Iyslander.play(iceEternalBlue, {
       xValue: 2,
-      target: Dash.id,
+      target: Iyslander.id,
       fuse: true,
       fuseCards: [weaveIceRed],
     });
+    expectFabPlayer(Iyslander).toHaveResourceCount(0);
     game.untilIdle({ optionals: "decline", entityTargets: "minimum" });
 
     expect(game.combat()).toBeNull();
-    expectFabPlayer(Dash).toHaveLife(18);
+    expectFabPlayer(Dash).toHaveLife(20);
+    expectFabPlayer(Dash).toHaveTokenCount("frostbite", 0);
+    expectFabPlayer(Iyslander).toHaveTokenCount("frostbite", 2);
+    expectFabPlayer(Iyslander).toHaveLife(17);
     expectFabCard(Iyslander, iceEternalBlue).toBeIn("graveyard");
   });
 });

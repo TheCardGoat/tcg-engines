@@ -93,7 +93,7 @@ export const frostbittenEtui: GrandArchiveCard<GrandArchiveAbilityDefinition, "c
                 kind: "bound",
                 binding: "target-ally",
               },
-              triggerEvent: "object-entered-field",
+              triggerName: "on-enter",
             },
           },
         },

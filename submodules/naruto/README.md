@@ -76,28 +76,13 @@ now reproduces and cross-checks the public catalogs at
 [Naruto Card Game Simulator](https://narutocardgamesimulator.com/en/collection)
 and [ExBurst](https://exburst.dev/naruto/cardlist). The checked-in
 [community source snapshot](packages/cards/community-card-source-snapshot.json)
-retains both payloads, hashes, inferred identity matches, unresolved conflicts,
-and two ExBurst-only sample cards. It does not download or ship images and does
-not request either site's disallowed `/api/` routes.
-
-[card-source-manifest.json](packages/cards/card-source-manifest.json) records
-the reviewed runtime override and verifies that the runtime catalog cannot
-drift silently from the source snapshot:
-
-```sh
-pnpm --filter @tcg-engines/naruto-cards run verify-provenance
-```
-
-Refresh the community snapshot explicitly with:
-
-```sh
-pnpm exec playwright install chromium # first run only
-pnpm run scrape:cards -- --out packages/cards/community-card-source-snapshot.json
-```
-
-Live scraping is intentionally outside CI. Both catalogs are unofficial, so
-the importer establishes reproducibility and disagreements—not card-text or
-rules authority. Printed text never generates executable engine behavior.
+retains both payloads, hashes, inferred identity matches, unresolved conflicts
+and secondary-only records. Use the [refresh procedure](tools/scraper/README.md).
+The [manifest](packages/cards/card-source-manifest.json) records current and
+retired overrides. The [lookup index](packages/cards/preview-index.json) uses the
+reviewed Preview values. Six new side printings use generic supplied faces until their
+own artwork is released. The Preview profile remains provisional. Its structural
+claims still match the Bandai welcome page reviewed on 2026-12-20.
 
 ## Checks
 

@@ -36,8 +36,8 @@ function autoPassPolicyForPriorityMode(
 }
 
 /**
- * Close the priority holder's window only while their seat is in auto-pass and
- * the window is pass-only. These are internal authoritative transitions, never
+ * Resolve start- and end-phase layers and close response windows covered by the seat's
+ * automation settings. These are internal authoritative transitions, never
  * client moves; every automatic pass rides the triggering command's receipt so
  * one accepted command still advances the state version exactly once.
  */
@@ -54,16 +54,23 @@ export function drainPriorityAutomation(
     if (state.gameEnded || state.decision) break;
     const actorId = state.priority?.holderPlayerId;
     if (!actorId) break;
-    const policy = autoPassPolicyForPriorityMode(
-      state.automationPreferences[actorId]?.priorityMode,
-    );
-    // Per-card opponent-trigger yields apply in every mode and are evaluated
-    // BEFORE the mode policy (auto-pass.ts), so a `never` policy must not
-    // short-circuit the drain: an always-hold seat configured to yield to a
-    // specific opposing trigger still passes on it. The callee returns null
-    // for a yield-less `never` seat, ending the drain as before.
-    const command = getFabAutoPassPriorityCommand(runtime, policy);
-    if (!command) break;
+    // CR 4.2.1–4.2.2, 4.4.1–4.4.3: start and end layers resolve as if all
+    // players passed. Only real decisions (including trigger order, targets
+    // and optional effects) may interrupt this, even for an always-hold seat.
+    const automaticPhase = state.phase === "start" || state.phase === "end";
+    if (automaticPhase && state.rulesStack.length > 0) {
+      // The fixed point runs the optional-trigger drain first. Let it record
+      // the owner's accepted/declined trigger under its own log key.
+      const top = state.rulesStack.at(-1);
+      const automatic = top?.kind === "triggered" ? top.optionalTriggerAutomation : undefined;
+      if (automatic?.autoPassWhileTop && automatic.ownerId === actorId) break;
+    } else {
+      // Opponent-trigger yields still apply for always-hold seats.
+      const policy = autoPassPolicyForPriorityMode(
+        state.automationPreferences[actorId]?.priorityMode,
+      );
+      if (!getFabAutoPassPriorityCommand(runtime, policy)) break;
+    }
 
     guard.tick();
     const stackWindowId = state.rulesStack[0]?.layerId ?? null;

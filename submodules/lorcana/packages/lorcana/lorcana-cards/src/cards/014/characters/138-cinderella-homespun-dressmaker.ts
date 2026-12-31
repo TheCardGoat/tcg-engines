@@ -31,6 +31,7 @@ export const cinderellaHomespunDressmaker: CharacterCard = {
   inkable: true,
   externalIds: {
     lorcast: "crd_b5d8bf87d08940b9b253ac3b0d1ba9be",
+    tcgPlayer: "722488",
   },
   text: [
     {

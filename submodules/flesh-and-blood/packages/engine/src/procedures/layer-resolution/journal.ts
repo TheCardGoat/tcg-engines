@@ -203,6 +203,7 @@ export function resumeEffectPaymentAfterJournal(
   committedEvents: readonly import("../../rules/events.ts").CommittedEvent[],
   advance: AdvanceLayerResolution,
 ): FabMatchState {
+  if (state.gameEnded) return state;
   const index = state.rulesStack.findIndex(
     (candidate) => candidate.layerId === continuation.layerId,
   );
@@ -281,6 +282,7 @@ export function resumeAbilityStepAfterJournal(
   committedEvents: readonly import("../../rules/events.ts").CommittedEvent[],
   advance: AdvanceLayerResolution,
 ): FabMatchState {
+  if (state.gameEnded) return state;
   const index = state.rulesStack.findIndex(
     (candidate) => candidate.layerId === continuation.layerId,
   );

@@ -28,29 +28,9 @@ export const clashOfFates: GrandArchiveCard<GrandArchiveAbilityDefinition, "card
       abilities: [
         {
           id: "9rbziyasag-a1",
-          kind: "card-resolution",
+          kind: "static",
+          staticKind: "effects",
           text: "[Guo Jia Bonus] You may remove a quest counter from your champion rather than pay this card's reserve cost.",
-          targets: [
-            {
-              id: "target-1",
-              kind: "target",
-              declared: "announcement",
-              chooser: "controller",
-              count: {
-                kind: "exactly",
-                amount: 1,
-              },
-              unique: true,
-              candidates: {
-                kind: "object",
-                zones: ["field"],
-                filter: {
-                  kind: "type",
-                  oneOf: ["CHAMPION"],
-                },
-              },
-            },
-          ],
           restrictions: [
             {
               kind: "static",
@@ -61,23 +41,31 @@ export const clashOfFates: GrandArchiveCard<GrandArchiveAbilityDefinition, "card
               },
             },
           ],
-          effect: {
-            kind: "optional",
-            player: "controller",
-            allOrNothing: true,
-            effect: {
-              kind: "remove-counter",
+          effects: [
+            {
+              kind: "rule-modification",
+              mode: "replace-cost",
+              action: "pay-cost",
               subject: {
-                kind: "bound",
-                binding: "target-1",
+                kind: "source",
               },
-              counter: {
-                named: "quest",
+              costKind: "reserve",
+              cost: {
+                kind: "remove-counter",
+                subject: {
+                  kind: "champion",
+                  player: "controller",
+                },
+                counter: {
+                  named: "quest",
+                },
+                amount: 1,
               },
-              amount: 1,
-              bindResultAs: "removed-counters",
+              duration: {
+                kind: "while-source-in-functional-zone",
+              },
             },
-          },
+          ],
         },
         {
           id: "9rbziyasag-a2",
@@ -85,7 +73,7 @@ export const clashOfFates: GrandArchiveCard<GrandArchiveAbilityDefinition, "card
           text: "Put a buff counter on target Fatestone or Fatebound object. If that object is a Shenju ally, it gains vigor until end of turn.",
           targets: [
             {
-              id: "9rbziyasag-a2:target-1",
+              id: "target-1",
               kind: "target",
               declared: "announcement",
               chooser: "controller",
@@ -120,7 +108,7 @@ export const clashOfFates: GrandArchiveCard<GrandArchiveAbilityDefinition, "card
                 kind: "add-counter",
                 subject: {
                   kind: "bound",
-                  binding: "9rbziyasag-a2:target-1",
+                  binding: "target-1",
                 },
                 counter: "buff",
                 amount: 1,
@@ -131,7 +119,7 @@ export const clashOfFates: GrandArchiveCard<GrandArchiveAbilityDefinition, "card
                   kind: "subject-matches",
                   subject: {
                     kind: "bound",
-                    binding: "9rbziyasag-a2:target-1",
+                    binding: "target-1",
                   },
                   filter: {
                     kind: "all",
@@ -150,7 +138,8 @@ export const clashOfFates: GrandArchiveCard<GrandArchiveAbilityDefinition, "card
                 then: {
                   kind: "continuous",
                   subjects: {
-                    kind: "source",
+                    kind: "bound",
+                    binding: "target-1",
                   },
                   affectedSet: "locked",
                   duration: {

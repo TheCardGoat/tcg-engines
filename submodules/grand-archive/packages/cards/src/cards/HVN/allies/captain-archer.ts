@@ -143,28 +143,15 @@ export const captainArcher: GrandArchiveCard<GrandArchiveAbilityDefinition, "car
                     },
                   },
                   effect: {
-                    kind: "sequence",
-                    effects: [
-                      {
-                        kind: "move",
-                        subject: {
-                          kind: "bound",
-                          binding: "selected-referenced-card",
-                        },
-                        destination: {
-                          zone: "field",
-                        },
-                      },
-                      {
-                        kind: "set-object-state",
-                        subject: {
-                          kind: "bound",
-                          binding: "selected-referenced-card",
-                        },
-                        state: "distant",
-                        value: true,
-                      },
-                    ],
+                    kind: "move",
+                    subject: {
+                      kind: "bound",
+                      binding: "selected-referenced-card",
+                    },
+                    destination: {
+                      zone: "field",
+                      entersWithStates: ["distant"],
+                    },
                   },
                 },
               },

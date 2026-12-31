@@ -1,10 +1,11 @@
 import { goAgain, heave } from "../shared/keywords.ts";
-import { definePitchFamily } from "../../authoring/pitch-family.ts";
+import { definePitchFamily, pitchMap } from "../../authoring/pitch-family.ts";
 import { fabPitchFamilies } from "../../generated/card-identities/actions/overswing.generated.ts";
 
 export const overswing = definePitchFamily(fabPitchFamilies["overswing"], {
+  parameters: pitchMap({ red: 3, yellow: 2, blue: 1 }),
   keywords: [goAgain, heave(2)],
-  abilities: () => ({
+  abilities: (bonus) => ({
     modifyNumericPowerThisTurn: {
       kind: "resolution",
 
@@ -12,7 +13,7 @@ export const overswing = definePitchFamily(fabPitchFamilies["overswing"], {
         type: "modify-numeric",
         property: "power",
         op: "add",
-        amount: 3,
+        amount: bonus,
         target: {
           selector: "this-attack",
         },

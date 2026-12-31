@@ -6,9 +6,14 @@ const MOBILE_MAX = 767;
 const MOBILE_SHORT_HEIGHT_MAX = 520;
 const COMPACT_LANDSCAPE_HEIGHT_MAX = 420;
 const TABLET_MAX = 1023;
+const SHORT_VIEWPORT_WIDTH_MAX = 1024;
 
-function resolve(width: number, height: number): LayoutMode {
-  if (width <= MOBILE_MAX || height <= MOBILE_SHORT_HEIGHT_MAX) return "mobile";
+function resolve(width: number, height: number, coarsePointer: boolean): LayoutMode {
+  if (
+    width <= MOBILE_MAX ||
+    (height <= MOBILE_SHORT_HEIGHT_MAX && (width <= SHORT_VIEWPORT_WIDTH_MAX || coarsePointer))
+  )
+    return "mobile";
   if (width <= TABLET_MAX) return "tablet";
   return "desktop";
 }
@@ -27,10 +32,16 @@ export function useLayoutMode(): LayoutMode {
   const [mode, setMode] = useState<LayoutMode>("desktop");
 
   useEffect(() => {
-    setMode(resolve(window.innerWidth, window.innerHeight));
-    const onResize = () => setMode(resolve(window.innerWidth, window.innerHeight));
+    const pointer = window.matchMedia?.("(pointer: coarse)");
+    const onResize = () =>
+      setMode(resolve(window.innerWidth, window.innerHeight, pointer?.matches ?? false));
+    onResize();
+    pointer?.addEventListener("change", onResize);
     window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
+    return () => {
+      window.removeEventListener("resize", onResize);
+      pointer?.removeEventListener("change", onResize);
+    };
   }, []);
 
   return mode;

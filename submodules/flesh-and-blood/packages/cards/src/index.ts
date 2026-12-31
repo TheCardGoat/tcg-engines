@@ -3,12 +3,11 @@ import type {
   FleshAndBloodCatalog,
   FleshAndBloodSetDefinition,
 } from "@tcg/flesh-and-blood-types/catalog";
-import { FAB_DOUBLE_FACED_CARD_SPECS } from "./authoring/reviewed-card-layouts.ts";
+import { fleshAndBloodCatalogIdentityProjection } from "./catalog-identity.ts";
 
 export { FAB_DOUBLE_FACED_BACK_CANONICAL_IDS } from "./authoring/reviewed-card-layouts.ts";
 
 import { fleshAndBloodCatalog } from "./generated/flesh-and-blood-catalog.ts";
-import { createCatalogIdentityProjection } from "./catalog-identity-projection.ts";
 import { defaultTranslationsFromCatalog } from "./default-translations.ts";
 
 export { fleshAndBloodStructuredCardsByCanonicalId } from "./cards/index.ts";
@@ -25,10 +24,7 @@ export const fleshAndBloodCardTranslationsByCanonicalId = new Map(
   ),
 );
 
-const catalogIdentityProjection = createCatalogIdentityProjection(
-  fleshAndBloodCatalog?.cards ?? [],
-  FAB_DOUBLE_FACED_CARD_SPECS,
-);
+const catalogIdentityProjection = fleshAndBloodCatalogIdentityProjection;
 export const allFleshAndBloodCards: readonly FleshAndBloodCatalogCard[] =
   catalogIdentityProjection.physicalCards;
 export const allFleshAndBloodSets: readonly FleshAndBloodSetDefinition[] =

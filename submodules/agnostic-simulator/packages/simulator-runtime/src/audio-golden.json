@@ -1,0 +1,40 @@
+{
+  "sourceCommit": "4c6d4ad629",
+  "sourcePath": "submodules/agnostic-simulator/packages/lorcana/fixture-tools/src/lib/features/simulator/animations/sound-service.ts",
+  "samples": [
+    [-1.2, -0.5, 0, 0.5, 1.2],
+    [1.2, 0.5, 0, -0.5, -1.2]
+  ],
+  "cases": [
+    {
+      "channels": 1,
+      "rate": 22050,
+      "sha256": "4a4ffa6fff927e6ea240e81e54d94902e943ab4948c151dbfb9475c01b7d3c03"
+    },
+    {
+      "channels": 1,
+      "rate": 44100,
+      "sha256": "572362ffdc0a102cd68186dffa7fb770c387df9d53031f2dc5c540f82b30b6c5"
+    },
+    {
+      "channels": 1,
+      "rate": 48000,
+      "sha256": "a46457a84b00fe059bf42a85af0d897fb2221f633ebf27e5897867e526a46393"
+    },
+    {
+      "channels": 2,
+      "rate": 22050,
+      "sha256": "8c7bf940fa1d41bb4ab2ded6c1fdb235abadc9c01d56b8dd5da38fc9626214e6"
+    },
+    {
+      "channels": 2,
+      "rate": 44100,
+      "sha256": "03b4e5d74c67d6241ba19788857e0c6991c3c88ad9d039eddde0c6e3f0618447"
+    },
+    {
+      "channels": 2,
+      "rate": 48000,
+      "sha256": "820cc274902cf0157bad9ce8b46482d560ecf0a9bb10d9729a79a7c900300b3b"
+    }
+  ]
+}

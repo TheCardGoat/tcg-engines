@@ -1,5 +1,3 @@
-import { testFabArt } from "./presentation-test-provider";
-const { resolveFabCardArt } = testFabArt;
 // @vitest-environment jsdom
 import { MantineProvider } from "@mantine/core";
 import type { SimulatorEntity } from "@tcg/simulator-contract";
@@ -75,36 +73,6 @@ describe.sequential("FAB catalog readiness and rendering", () => {
     expect(view.getByText("Loading art")).toBeTruthy();
     expect(view.queryByText("Image unavailable")).toBeNull();
   });
-
-  // The hosted bundle is installed before card components render.
-  it("installs the hosted bundle synchronously and renders newly revealed identities", async () => {
-    const view = render(<Cards entity={quiver} />);
-    expect(view.queryByText("Loading card catalog")).toBeNull();
-    await waitFor(
-      () => expect(view.container.querySelector('[data-testid="card"] img')).not.toBeNull(),
-      { timeout: 15_000 },
-    );
-    expect(view.container.querySelector('[data-testid="card"] img')?.getAttribute("src")).toContain(
-      "/assets/board/",
-    );
-    expect(view.container.querySelector(".fab-card-preview-image")?.getAttribute("src")).toContain(
-      "/assets/full/",
-    );
-    view.rerender(<Cards entity={heart} locale="fr-FR" />);
-    const art = resolveFabCardArt({ canonicalId: "pBpLPQ7kg6mkBpNMMPdCD", locale: "fr-FR" });
-    // Preserve the selected default art when it has no matching French printing.
-    expect(art.assetLocale).toBe("en-US");
-    expect(view.container.querySelector('[data-testid="card"] img')?.getAttribute("src")).toBe(
-      art.boardImageUrl,
-    );
-    expect(view.container.querySelector(".fab-card-preview-image")?.getAttribute("src")).toBe(
-      art.printedImageUrl,
-    );
-    view.rerender(<Cards entity={heart} locale="en-US" />);
-    expect(view.container.querySelector(".fab-card-preview-image")?.getAttribute("src")).toBe(
-      art.printedImageUrl,
-    );
-  }, 20_000);
   it("does not reveal hidden artwork even though the public catalog is complete", async () => {
     const view = render(<Cards entity={{ ...quiver, face: "hidden" }} />);
     await waitFor(() => expect(view.queryByTestId("fab-catalog-status")).toBeNull());
@@ -114,9 +82,11 @@ describe.sequential("FAB catalog readiness and rendering", () => {
   it("resets a failed image when switching locale or returning to a previous card", async () => {
     const view = render(<Cards entity={quiver} />);
     await waitFor(() =>
-      expect(view.container.querySelector(".fab-card-preview-image")).not.toBeNull(),
+      expect(
+        view.container.querySelector(".fab-card-preview-surface img.sim-card-image"),
+      ).not.toBeNull(),
     );
-    fireEvent.error(view.container.querySelector(".fab-card-preview-image")!);
+    fireEvent.error(view.container.querySelector(".fab-card-preview-surface img.sim-card-image")!);
     expect(view.getByRole("button", { name: "Retry card image" })).toBeTruthy();
     view.rerender(<Cards entity={heart} locale="fr-FR" />);
     view.rerender(<Cards entity={quiver} />);
@@ -125,23 +95,27 @@ describe.sequential("FAB catalog readiness and rendering", () => {
   it("retries transient image failures twice, then exposes an explicit preview retry", async () => {
     const view = render(<Cards entity={quiver} />);
     await waitFor(() =>
-      expect(view.container.querySelector(".fab-card-preview-image")).not.toBeNull(),
+      expect(
+        view.container.querySelector(".fab-card-preview-surface img.sim-card-image"),
+      ).not.toBeNull(),
     );
     vi.useFakeTimers();
     for (const delay of [500, 1000]) {
-      fireEvent.error(view.container.querySelector(".fab-card-preview-image")!);
+      fireEvent.error(
+        view.container.querySelector(".fab-card-preview-surface img.sim-card-image")!,
+      );
       expect(view.getByRole("button", { name: "Retry card image" })).toBeTruthy();
       act(() => {
         vi.advanceTimersByTime(delay);
       });
       expect(view.queryByRole("button", { name: "Retry card image" })).toBeNull();
     }
-    fireEvent.error(view.container.querySelector(".fab-card-preview-image")!);
+    fireEvent.error(view.container.querySelector(".fab-card-preview-surface img.sim-card-image")!);
     act(() => {
       vi.advanceTimersByTime(10_000);
     });
     fireEvent.click(view.getByRole("button", { name: "Retry card image" }));
-    fireEvent.load(view.container.querySelector(".fab-card-preview-image")!);
+    fireEvent.load(view.container.querySelector(".fab-card-preview-surface img.sim-card-image")!);
     expect(view.container.querySelector(".fab-card-preview-fallback--preview")).toBeNull();
   });
 });

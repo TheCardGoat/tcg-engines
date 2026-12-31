@@ -21,6 +21,8 @@ export const nockTheDeathwhistle = definePitchFamily(fabPitchFamilies["nock-the-
         steps: [
           {
             type: "search",
+            reveal: true,
+            shuffle: true,
             zones: ["deck"],
             filter: {
               typeBox: {

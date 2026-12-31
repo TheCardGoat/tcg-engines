@@ -22,6 +22,7 @@ import type { CommandEnvelope, CommandResult } from "../../types/command.ts";
 import type { PlayerId, CardInstanceId } from "../../types/branded.ts";
 import type { MatchState } from "../../types/match-state.ts";
 import type { FilteredMatchView, ViewRoleContext } from "../../types/projection.ts";
+import { isGundamZoneId, zoneKey as gundamZoneKey } from "../zones.ts";
 import type { ZoneRef } from "../../types/zone-types.ts";
 import type { MoveStepOption } from "../../types/move-types.ts";
 import type { Card } from "@tcg/gundam-types";
@@ -79,6 +80,11 @@ export interface TestPlayerState {
   /** Cards to pre-place face-down in the Shield Area for combat/Burst fixtures. */
   shieldArea?: Array<Card | TestCardEntry>;
   trash?: Array<Card | TestCardEntry>;
+}
+
+function fixtureZoneKey(zone: string, playerId?: string): string {
+  if (!playerId) return zone;
+  return isGundamZoneId(zone) ? gundamZoneKey(zone, playerId) : `${zone}:${playerId}`;
 }
 
 let instanceCounter = 0;
@@ -226,7 +232,7 @@ export class GundamTestEngine {
     const state = this.runtime.getState();
 
     for (const { instanceId, card, zone, meta, damage } of cards) {
-      const zoneKey = zone === "removalArea" ? zone : `${zone}:${playerId}`;
+      const zoneKey = fixtureZoneKey(zone, playerId);
 
       // Register in card instance map so framework.cards.getDefinition() can resolve it
       this.runtime.registerCardInstance(instanceId, card.cardNumber, asPlayerId(playerId));
@@ -356,7 +362,7 @@ export class GundamTestEngine {
    */
   getCardsInZone(zone: ZoneRef): string[] {
     const state = this.getState();
-    const zoneKey = zone.playerId ? `${zone.zone}:${zone.playerId}` : zone.zone;
+    const zoneKey = fixtureZoneKey(zone.zone, zone.playerId);
     return state.ctx.zones.private.zoneCards[zoneKey] ?? [];
   }
 
@@ -387,7 +393,7 @@ export class GundamTestEngine {
   giveCard(playerId: PlayerId, definitionId: string, zone: ZoneRef): string {
     const state = this.runtime.getState();
     const instanceId = `test_${playerId}_${definitionId}_${this.cmdCounter++}`;
-    const zoneKey = zone.playerId ? `${zone.zone}:${zone.playerId}` : zone.zone;
+    const zoneKey = fixtureZoneKey(zone.zone, zone.playerId);
 
     // Add to zone cards
     if (!state.ctx.zones.private.zoneCards[zoneKey]) {
@@ -1291,7 +1297,7 @@ export class GundamPlayerActions {
   }
 
   getCardsInZone(zone: string): string[] {
-    const zoneKey = `${zone}:${this.playerId}`;
+    const zoneKey = fixtureZoneKey(zone, this.playerId);
     return this.runtime.getState().ctx.zones.private.zoneCards[zoneKey] ?? [];
   }
 
@@ -1347,6 +1353,14 @@ export class GundamPlayerActions {
       if (found) return found;
     }
     return undefined;
+  }
+
+  /** Resolve the printed definition of a visible card, including a new token. */
+  getVisibleDefinition(card: Card | string): Card | undefined {
+    const visible = this.getVisibleCard(card);
+    return visible
+      ? this.runtime.getStaticResources().getDefinition(visible.definitionId)
+      : undefined;
   }
 
   /** Legal targets the UI may offer for this attack, including `"direct"`. */

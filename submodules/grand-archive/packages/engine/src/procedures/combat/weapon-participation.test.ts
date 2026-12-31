@@ -5,6 +5,7 @@ import {
   intricateLongbow,
   luminousQuartz,
   mechanizedSmasher,
+  maidenOfShimmeringAir,
   pantheonBarrier,
   shadowsClaw,
   torRealmwalkerColossus,
@@ -79,11 +80,7 @@ const tristanChampion = card("weapon-participation-tristan", "CHAMPION", {
   classes: ["ASSASSIN"],
   lineageName: "Tristan",
 });
-const phantasiaAlly = card("weapon-participation-phantasia", "ALLY", {
-  classes: ["ASSASSIN"],
-  power: 1,
-  subtypes: ["PHANTASIA"],
-});
+
 const testAttack = card("weapon-participation-attack", "ATTACK", { power: 1 });
 const filler = card("weapon-participation-filler", "ACTION");
 const lesserBoon = card("weapon-participation-lesser-boon", "LESSER BOON");
@@ -522,14 +519,14 @@ describe("Grand Archive weapon participation", () => {
     ).toMatchObject({ ok: true });
   });
 
-  it("applies Shadow's Claw's durability result when a permitted Phantasia ally uses it", () => {
+  it("stacks Shadow's Claw's durability trigger when a real Phantasia ally wields it", () => {
     const fixture = setup({
       champion: tristanChampion,
-      main: [phantasiaAlly],
+      main: [maidenOfShimmeringAir],
       material: [shadowsClaw],
-      field: [phantasiaAlly, shadowsClaw],
+      field: [maidenOfShimmeringAir, shadowsClaw],
     });
-    const ally = fixture.find(phantasiaAlly);
+    const ally = fixture.find(maidenOfShimmeringAir);
     const weapon = fixture.find(shadowsClaw);
 
     expect(
@@ -543,6 +540,11 @@ describe("Grand Archive weapon participation", () => {
         { playerId: fixture.p1 },
       ),
     ).toMatchObject({ ok: true });
-    expect(fixture.runtime.state.objects[weapon.id]?.counters.durability).toBe(4);
+    expect(fixture.runtime.state.objects[weapon.id]?.counters.durability).toBe(3);
+    expect(
+      fixture.runtime.state.stack.filter(
+        (item) => item.kind === "triggered-ability" && item.sourceId === weapon.id,
+      ),
+    ).toHaveLength(1);
   });
 });

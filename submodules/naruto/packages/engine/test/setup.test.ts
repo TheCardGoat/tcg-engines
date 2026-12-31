@@ -19,6 +19,17 @@ import {
 } from "../src/rules";
 
 describe("setup", () => {
+  it("deals each alternate side printing by ID without changing the Preview deck size", () => {
+    const chakraCardIds = ["C-002", "C-003", "C-004", "C-005", "CP-001-yankees"];
+    const deck = { ...buildDeck("N-001"), chakraCardIds, summonCardId: "S-001-illustrated" };
+    const state = createInitialState({ seed: 109, firstPlayer: "p1", decks: { p1: deck } });
+    expect(state.players.p1.chakra.map((c) => c.cardId)).toEqual(chakraCardIds);
+    expect(new Set(state.players.p1.chakra.map((c) => c.uid)).size).toBe(5);
+    expect(state.players.p1.summon).toMatchObject({ cardId: "S-001-illustrated", rested: false });
+    expect(() =>
+      createInitialState({ decks: { p1: { ...deck, summonCardId: "CP-001-yankees" } } }),
+    ).toThrow("notASummon");
+  });
   it("keeps the stated 51-card deck separate from the provisional 50-card Preview main deck", () => {
     expect(CONFIRMED_STRUCTURAL_RULES.totalDeckSize).toBe(51);
     expect(PROVISIONAL_RULES.mainDeckSize).toBe(50);

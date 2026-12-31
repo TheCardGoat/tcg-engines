@@ -1,0 +1,9 @@
+{
+  "extends": "../../packages/typescript-config/node.json",
+  "compilerOptions": {
+    "paths": {
+      "@tcg/op-types": ["../../../one-piece/packages/types/src/index.ts"]
+    }
+  },
+  "include": ["conformance.ts"]
+}

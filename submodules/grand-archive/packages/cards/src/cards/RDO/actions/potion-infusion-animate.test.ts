@@ -1,17 +1,7 @@
-import { describe } from "vitest";
+import { resolveEntryTop } from "../../../testing/imbued-entry.ts";
+import { describe, expect, it } from "vitest";
 import { potionInfusionAnimate } from "./potion-infusion-animate.ts";
-
 import { proveChampionActivationDiscount } from "../../../testing/class-bonus-activation-discount.ts";
-/** @covers nDYInWoAnw-a1 */
-describe("potionInfusionAnimate — named champion discount", () => {
-  proveChampionActivationDiscount({
-    card: potionInfusionAnimate,
-    discount: 2,
-    lineageName: "Arisanna",
-  });
-});
-
-import { expect, it } from "vitest";
 import { GrandArchiveTestEngine } from "@tcg/grand-archive-engine/testing";
 import { potionOfHealing } from "../../ALC/items/potion-of-healing.ts";
 import { trainingSword } from "../../AMB/weapons/training-sword.ts";
@@ -27,6 +17,16 @@ import {
   grantTestChampionLevel,
 } from "../../../testing/class-bonus-test-champion.ts";
 import { advanceToMain, passEffectsStack } from "../../../testing/decisions.ts";
+
+/** @covers nDYInWoAnw-a1 */
+describe("potionInfusionAnimate — named champion discount", () => {
+  proveChampionActivationDiscount({
+    card: potionInfusionAnimate,
+    discount: 2,
+    lineageName: "Arisanna",
+  });
+});
+
 /** @covers nDYInWoAnw-a2 */
 describe("Potion Infusion Animate — Potion ally and death ability", () => {
   for (const matching of [false, true])
@@ -89,7 +89,8 @@ describe("Potion Infusion Animate — Potion ally and death ability", () => {
         reservePayment: pay(matching ? 2 : 4),
         targets: { "target-potion": [potion.objectId] },
       });
-      passEffectsStack(game);
+      resolveEntryTop(game);
+      expect(game.state.stack).toHaveLength(0);
       expect(game.state.objects[potion.objectId]!.states.has("rested")).toBe(true);
       expect(() => p.activateAbility(potion, "qtb31x97n2-a2")).toThrow();
       const turn = game.state.turn.number;

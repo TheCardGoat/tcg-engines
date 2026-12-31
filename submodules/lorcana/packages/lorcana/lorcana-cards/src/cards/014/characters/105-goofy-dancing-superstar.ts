@@ -1,7 +1,8 @@
 import type { CharacterCard } from "@tcg/lorcana-types";
+import { goofyDancingSuperstarI18n } from "./105-goofy-dancing-superstar.i18n";
+
 import { shift } from "../../../helpers/abilities/shift";
 import { singer } from "../../../helpers/abilities/singer";
-import { goofyDancingSuperstarI18n } from "./105-goofy-dancing-superstar.i18n";
 
 export const goofyDancingSuperstar: CharacterCard = {
   id: "Yuz",
@@ -33,6 +34,7 @@ export const goofyDancingSuperstar: CharacterCard = {
   inkable: true,
   externalIds: {
     lorcast: "crd_d635730df878416c8cb022ce851a4edc",
+    tcgPlayer: "722455",
   },
   text: [
     {

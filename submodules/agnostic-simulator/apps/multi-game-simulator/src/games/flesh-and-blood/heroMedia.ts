@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
-// SYNC CONTRACT: keep hero-name matching, CDN index resolution, and subscriber
-// eligibility aligned with platform/apps/web/src/lib/flesh-and-blood/hero-media.ts.
+// Keep hero-name matching, CDN index resolution, and subscriber eligibility
+// aligned with the web app's Flesh and Blood hero media catalog.
 // React and Svelte cannot share this runtime code, so changes must update both.
 const HERO_ASSET_BASE = "https://cdn.tcg.online/public/fab/simulator/heroes/";
 const HERO_INDEX_URL = `${HERO_ASSET_BASE}index.json`;

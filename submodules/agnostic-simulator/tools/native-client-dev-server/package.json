@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "bun run src/main.ts",
     "test": "bun test",
-    "check-types": "tsc --noEmit"
+    "check-types": "bun check --no-script"
   },
   "dependencies": {
     "@tcg/grand-archive-cards": "link:../../../grand-archive/packages/cards",

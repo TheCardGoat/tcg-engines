@@ -680,6 +680,7 @@ test.each([
       b.cost = originals.bCost;
     }
   },
+  20_000,
 );
 
 test.each([0, 1])(

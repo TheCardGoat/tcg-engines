@@ -29,7 +29,7 @@ export const returnToTheDepths: GrandArchiveCard<GrandArchiveAbilityDefinition, 
         {
           id: "fNlJ0MaxiI-a1",
           kind: "card-resolution",
-          text: "The next time damage would be dealt to your champion this turn, prevent all but 1 of that damage.\n\n[Ciel Bonus] When 3 or more damage is prevented this way, you may banish a card from your graveyard and put an omen counter on it.",
+          text: "The next time damage would be dealt to your champion this turn, prevent all but 1 of that damage.",
           effect: {
             kind: "replacement",
             event: {
@@ -63,69 +63,86 @@ export const returnToTheDepths: GrandArchiveCard<GrandArchiveAbilityDefinition, 
                 kind: "this-turn",
               },
             },
-            afterApply: {
-              kind: "conditional",
+          },
+        },
+        {
+          id: "fNlJ0MaxiI-a2",
+          kind: "ability-modifier",
+          text: "[Ciel Bonus] When 3 or more damage is prevented this way, you may banish a card from your graveyard and put an omen counter on it.",
+          modifies: {
+            kind: "preceding-non-modifier-ability",
+          },
+          restrictions: [
+            {
+              kind: "static",
+              name: "champion-bonus",
               condition: {
-                kind: "all",
-                conditions: [
-                  {
-                    kind: "champion-lineage-is",
-                    name: "Ciel",
-                  },
-                  {
-                    kind: "compare",
-                    comparison: {
-                      left: {
-                        kind: "modified-ability-result-amount",
-                        metric: "damage-prevented",
-                      },
-                      operator: "gte",
-                      right: 3,
-                    },
-                  },
-                ],
+                kind: "champion-lineage-is",
+                name: "Ciel",
               },
-              then: {
-                kind: "create-reflexive-trigger",
-                effect: {
-                  kind: "optional",
-                  player: "controller",
-                  allOrNothing: true,
-                  effect: {
-                    kind: "sequence",
-                    effects: [
-                      {
-                        kind: "banish",
-                        player: "controller",
-                        selection: {
-                          id: "new-omen",
-                          kind: "choice",
-                          declared: "resolution",
-                          chooser: "controller",
-                          count: {
-                            kind: "exactly",
-                            amount: 1,
-                          },
-                          candidates: {
-                            kind: "card",
-                            zones: ["graveyard"],
-                            relationship: "zone-of",
-                            player: "controller",
-                          },
-                        },
-                        bindResultAs: "new-omen",
-                      },
-                      {
-                        kind: "add-counter",
-                        subject: {
-                          kind: "bound",
-                          binding: "new-omen",
-                        },
-                        counter: "omen",
-                        amount: 1,
-                      },
-                    ],
+            },
+          ],
+          operation: {
+            kind: "append-effect",
+            bindModifiedReplacementAs: "preceding-prevention",
+            effect: {
+              kind: "create-delayed-trigger",
+              trigger: {
+                kind: "event",
+                event: {
+                  name: "damage-prevented",
+                  preventedByBinding: "preceding-prevention",
+                  amountComparison: {
+                    left: {
+                      kind: "event-amount",
+                    },
+                    operator: "gte",
+                    right: 3,
                   },
+                },
+              },
+              limit: 1,
+              expires: {
+                kind: "this-turn",
+              },
+              effect: {
+                kind: "optional",
+                player: "controller",
+                allOrNothing: true,
+                effect: {
+                  kind: "sequence",
+                  effects: [
+                    {
+                      kind: "banish",
+                      player: "controller",
+                      selection: {
+                        id: "new-omen",
+                        kind: "choice",
+                        declared: "resolution",
+                        chooser: "controller",
+                        count: {
+                          kind: "exactly",
+                          amount: 1,
+                        },
+                        candidates: {
+                          kind: "card",
+                          zones: ["graveyard"],
+                          relationship: "zone-of",
+                          player: "controller",
+                        },
+                      },
+                      bindResultAs: "new-omen",
+                    },
+                    {
+                      kind: "add-counter",
+                      subject: {
+                        kind: "bound",
+                        binding: "new-omen",
+                      },
+                      counter: "omen",
+                      amount: 1,
+                    },
+                  ],
                 },
               },
             },

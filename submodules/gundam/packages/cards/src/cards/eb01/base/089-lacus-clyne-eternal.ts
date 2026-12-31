@@ -42,77 +42,43 @@ export const eb01LacusClyneEternal089: BaseCard = {
   effects: [
     {
       type: "triggered",
-      activation: {
-        timing: ["burst"],
-      },
-      directives: [
-        {
-          action: {
-            action: "deploySelf",
-          },
-        },
-      ],
+      activation: { timing: ["burst"] },
+      directives: [{ action: { action: "deploySelf" } }],
       sourceText: "【Burst】Deploy this card.",
     },
     {
       type: "triggered",
-      activation: {
-        timing: ["deploy"],
-      },
+      activation: { timing: ["deploy"] },
       directives: [
         {
           action: {
-            action: "addShieldToHand",
-            count: 1,
-          },
-        },
-        {
-          action: {
-            action: "setActive",
-            target: {
-              owner: "friendly",
-              cardType: "unit",
-              state: "rested",
-              attributeFilters: [
+            action: "resolveThenQueue",
+            first: { action: "addShieldToHand", count: 1 },
+            followUp: {
+              type: "triggered",
+              activation: { timing: [] },
+              directives: [
                 {
-                  attribute: "color",
-                  comparison: "eq",
-                  value: "white",
-                },
-                {
-                  attribute: "trait",
-                  comparison: "includes",
-                  value: "g generation",
-                },
-              ],
-              count: 1,
-            },
-          },
-        },
-        {
-          action: {
-            action: "cantAttack",
-            duration: "thisTurn",
-            target: {
-              owner: "friendly",
-              cardType: "unit",
-              attributeFilters: [
-                {
-                  attribute: "color",
-                  comparison: "eq",
-                  value: "white",
-                },
-                {
-                  attribute: "trait",
-                  comparison: "includes",
-                  value: "g generation",
+                  action: {
+                    action: "setActive",
+                    target: {
+                      owner: "friendly",
+                      cardType: "unit",
+                      count: 1,
+                      state: "rested",
+                      attributeFilters: [
+                        { attribute: "color", comparison: "eq", value: "white" },
+                        { attribute: "trait", comparison: "includes", value: "g generation" },
+                      ],
+                    },
+                    cantAttackDuration: "thisTurn",
+                  },
                 },
               ],
-              count: 1,
+              sourceText:
+                "choose 1 rested friendly white (G Generation) Unit. Set it as active. It can't attack during this turn.",
             },
           },
-          dependsOnPrevious: true,
-          sharesTargetChoiceWithPrevious: true,
         },
       ],
       sourceText:

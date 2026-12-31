@@ -14,8 +14,8 @@ export const princeNaveenPennilessRoyalI18n: Record<Languages, I18nProperties> =
     version: "Prince sans le sou",
   },
   it: {
-    name: "Prince Naveen",
-    version: "Penniless Royal",
+    name: "Principe Naveen",
+    version: "Reale Squattrinato",
   },
   es: {
     name: "Príncipe naveen",

@@ -37,15 +37,20 @@ export const viridianProtectiveTrinket: GrandArchiveCard<GrandArchiveAbilityDefi
               action: "activate",
               subject: {
                 kind: "player",
-                player: "opponent",
+                player: "each-opponent",
               },
               filter: {
                 kind: "element",
                 oneOf: ["WATER"],
               },
               condition: {
-                kind: "turn-player",
-                player: "controller",
+                kind: "all",
+                conditions: [
+                  {
+                    kind: "turn-player",
+                    player: "controller",
+                  },
+                ],
               },
               costKind: "reserve",
               costOperation: "add",

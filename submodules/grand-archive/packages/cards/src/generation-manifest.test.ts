@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { grandArchiveCatalog } from "./generated/grand-archive-catalog.ts";
 import { describe, expect, it } from "vitest";
 
 const packageRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -54,10 +55,11 @@ describe("Grand Archive generation manifest", () => {
     expect(manifest).toMatchObject({
       schemaVersion: 1,
       snapshot: { source: "gatcg-index-api", sha256: expect.stringMatching(/^[a-f0-9]{64}$/u) },
+      rulesSnapshot: grandArchiveCatalog.rulesProvenance ?? grandArchiveCatalog.provenance,
       compilerVersion: expect.any(Number),
       cardCount: 2495,
-      // Return to the Depths links its prevention and restricted follow-up into one ability.
-      abilityCount: 4544,
+      // Return to the Depths has separate prevention and delayed trigger paragraphs.
+      abilityCount: 4545,
       outputFingerprint: { algorithm: "sha256" },
     });
     expect(manifest.outputFingerprint.files).toEqual(

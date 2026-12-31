@@ -8,6 +8,7 @@ export const swuTheNest = {
   id: "3867306441",
   rarity: "common",
   aspects: ["aggression"],
+  traits: ["onderon"],
   types: ["base"],
   setId: {
     set: "TWI",

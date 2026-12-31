@@ -1,6 +1,7 @@
 export { turnCycleOnBegin, turnCycleOnEnd } from "./core/turn-cycle.ts";
 export { mulliganOnEnter, mulliganOnExit } from "./setup/mulligan.ts";
 export { startPhaseActiveStep } from "./start-phase/active-step.ts";
+export { startStepOnEnter } from "./start-phase/start-step.ts";
 export { drawPhaseOnEnter } from "./draw-phase/draw-phase.ts";
 export { resourcePhaseOnEnter } from "./resource-phase/resource-phase.ts";
 export { mainPhaseEndIf } from "./main-phase/main-phase.ts";

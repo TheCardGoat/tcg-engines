@@ -32,6 +32,14 @@ export const swuMandalorian = {
       rarity: "common",
       imageUrl: "https://cdn.starwarsunlimited.com//08010_T01_EN_Mandalorian_4b02b31511.png",
     },
+    {
+      id: "1544407389",
+      artId: "swu-db:1544407389",
+      setCode: "ASH",
+      collectorNumber: "T04",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/T04.png",
+    },
   ],
   abilities: [
     {

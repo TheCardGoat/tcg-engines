@@ -45,6 +45,8 @@ export interface TabletopDieButtonProps extends Omit<
 > {
   /** Name the action, die, and current value, e.g. "Select d6 showing 4". */
   actionLabel: string;
+  /** Keep an existing board slot and its face hierarchy. */
+  appearance?: "tile" | "bare";
   selected?: boolean;
   children: ReactNode;
 }
@@ -52,6 +54,7 @@ export interface TabletopDieButtonProps extends Omit<
 /** Native keyboard/touch control. `disabled` is supplied by the game adapter. */
 export function TabletopDieButton({
   actionLabel,
+  appearance = "tile",
   selected,
   children,
   className,
@@ -64,9 +67,9 @@ export function TabletopDieButton({
       type={type}
       aria-label={actionLabel}
       aria-pressed={selected}
-      className={cx(styles.button, className)}
+      className={cx(appearance === "tile" ? styles.button : styles.bareButton, className)}
     >
-      <span aria-hidden="true">{children}</span>
+      {appearance === "tile" ? <span aria-hidden="true">{children}</span> : children}
     </button>
   );
 }

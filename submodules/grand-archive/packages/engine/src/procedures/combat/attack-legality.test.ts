@@ -1,5 +1,10 @@
 import type { GrandArchiveAbilityDefinition, GrandArchiveAnyCard } from "@tcg/grand-archive-types";
 import { describe, expect, it } from "vitest";
+import { GrandArchiveTestEngine } from "../../testing/test-engine.ts";
+import {
+  previewGrandArchiveAttackDeclaration,
+  previewGrandArchiveAttackPayment,
+} from "../../commands/attack-payment-preview.ts";
 import { proposeGrandArchiveAttackDeclaration } from "./combat.ts";
 import { grandArchivePlayerId } from "../../game/identity.ts";
 import {
@@ -200,49 +205,56 @@ describe("Grand Archive attack declaration eligibility", () => {
     expect(attemptAllyAttack(zeroPowerAlly, zeroPowerWeapon).ok).toBe(false);
   });
 
-  it("lets a champion without power attack through a weapon regardless of weapon power", () => {
-    const program = createGrandArchiveMatchProgram([champion, filler, zeroPowerWeapon]);
-    const initial = createGrandArchiveMatchInitialState(
-      program,
-      {
-        mode: "standard",
-        players: [player("p1", [zeroPowerWeapon]), player("p2", [])],
-        firstPlayerId: "p1",
-        randomSeed: 912,
-      },
-      { validateDeckConstruction: false, skipPregameForTests: true },
-    );
-    const p1 = grandArchivePlayerId("p1");
-    const p2 = grandArchivePlayerId("p2");
-    const attackerId = initial.zones[p1].field[0]!;
-    const weapon = Object.values(initial.objects).find(
-      (object) => object.ownerId === p1 && object.definitionId === zeroPowerWeapon.canonicalId,
-    )!;
-    const positioned = new GrandArchiveTransactionKernel().transact(initial, [
-      { type: "object-moved", objectId: weapon.id, from: weapon.zone, to: "field" },
-      { type: "counter-changed", objectId: weapon.id, counter: "durability", delta: 1 },
-    ]).state;
-    const ready = {
-      ...positioned,
-      players: {
-        ...positioned.players,
-        [p1]: { ...positioned.players[p1]!, hasTakenFirstTurn: true },
-      },
-    };
-    const runtime = new GrandArchiveMatchRuntime(program, ready);
-
-    expect(
-      runtime.execute(
-        {
-          move: "declare-attack",
-          attackerId,
-          targetIds: [ready.zones[p2].field[0]!],
-          weaponIds: [weapon.id],
-        },
-        { playerId: p1 },
-      ).ok,
-    ).toBe(true);
-  });
+  for (const [power, weapon, allowed] of [
+    [undefined, zeroPowerWeapon, false],
+    [undefined, positiveWeapon, true],
+    [0, zeroPowerWeapon, false],
+    [0, positiveWeapon, true],
+    [1, zeroPowerWeapon, true],
+  ] as const) {
+    it(`checks total attack power before a champion wields a weapon (champion=${power}, ${weapon.slug})`, () => {
+      const leader =
+        power === undefined
+          ? champion
+          : card(`champion-${power}`, "CHAMPION", { level: 0, life: 30, power });
+      const game = GrandArchiveTestEngine.startFixture({
+        playerOne: { champion: leader, zones: { field: [weapon] } },
+        playerTwo: { champion },
+      });
+      const p = game.player("player-one"),
+        q = game.player("player-two");
+      const weaponId = p.card(weapon).objectId;
+      const attackerId = p.card(leader).objectId;
+      const command = {
+        move: "declare-attack" as const,
+        attackerId,
+        weaponIds: [weaponId],
+        targetIds: [q.card(champion).objectId],
+      };
+      const request = { playerId: p.id, command, expectedStateVersion: game.state.stateVersion };
+      const before = structuredClone(game.state);
+      expect(
+        previewGrandArchiveAttackDeclaration(game.program, game.state, request).status ===
+          "invalid",
+      ).toBe(!allowed);
+      expect(
+        previewGrandArchiveAttackPayment(game.program, game.state, request).status === "ready",
+      ).toBe(allowed);
+      expect(
+        p
+          .legalCommands()
+          .some(
+            (c) =>
+              c.command.move === "declare-attack" &&
+              c.command.attackerId === attackerId &&
+              c.command.weaponIds?.includes(weaponId),
+          ),
+      ).toBe(allowed);
+      expect(p.tryExecute(command).ok).toBe(allowed);
+      if (!allowed) expect(game.state).toEqual(before);
+      else expect(game.state.combat?.attackerId).toBe(attackerId);
+    });
+  }
 
   it("lets a champion without power declare a resolving Attack card", () => {
     const program = createGrandArchiveMatchProgram([champion, filler, resolvedAttack]);

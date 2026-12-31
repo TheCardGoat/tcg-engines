@@ -6,7 +6,7 @@ export const fabCardIdentitiesByCanonicalId = {
   QcgncKTnLcdGKQnwDjqdz: {
     canonicalId: "QcgncKTnLcdGKQnwDjqdz",
     slug: "the-librarian",
-    defense: 3,
+    defense: 2,
     typeBox: {
       metatypes: [],
       supertypes: ["Illusionist"],

@@ -65,6 +65,7 @@ export const FAB_LOG_KEYS = [
   "flesh-and-blood.search.found",
   "flesh-and-blood.look",
   "flesh-and-blood.look.private",
+  "flesh-and-blood.cut",
   "flesh-and-blood.opt",
   "flesh-and-blood.opt.cards",
   "flesh-and-blood.opt.private",
@@ -287,6 +288,7 @@ export interface FabLogMessageValuesByName {
   readonly "flesh-and-blood.search.found": { readonly playerId: string; readonly cardName: string };
   readonly "flesh-and-blood.look": { readonly playerId: string };
   readonly "flesh-and-blood.look.private": { readonly playerId: string; readonly cardName: string };
+  readonly "flesh-and-blood.cut": { readonly playerId: string };
   readonly "flesh-and-blood.opt": { readonly playerId: string };
   readonly "flesh-and-blood.opt.cards": {
     readonly playerId: string;
@@ -690,6 +692,7 @@ export const FAB_LOG_KEY_CATEGORIES = {
   "flesh-and-blood.search.found": "action",
   "flesh-and-blood.look": "action",
   "flesh-and-blood.look.private": "action",
+  "flesh-and-blood.cut": "action",
   "flesh-and-blood.opt": "action",
   "flesh-and-blood.opt.cards": "action",
   "flesh-and-blood.opt.private": "action",
@@ -846,6 +849,7 @@ export const FAB_LOG_KEY_NARRATIVE_ROLES: Readonly<Record<FabLogKey, FabLogNarra
   "flesh-and-blood.search.found": "activity",
   "flesh-and-blood.look": "activity",
   "flesh-and-blood.look.private": "activity",
+  "flesh-and-blood.cut": "activity",
   "flesh-and-blood.opt": "activity",
   "flesh-and-blood.opt.cards": "activity",
   "flesh-and-blood.opt.private": "activity",
@@ -956,7 +960,7 @@ export const FAB_LOG_KEY_NARRATIVE_ROLES: Readonly<Record<FabLogKey, FabLogNarra
 // Deliberate compile-time tripwire. When FAB_LOG_KEYS grows, this fails until
 // the author reviews the narrative classifier above and acknowledges the new
 // key by updating the audited count.
-const FAB_LOG_NARRATIVE_KEY_COUNT: 143 = FAB_LOG_KEYS.length;
+const FAB_LOG_NARRATIVE_KEY_COUNT: 144 = FAB_LOG_KEYS.length;
 void FAB_LOG_NARRATIVE_KEY_COUNT;
 
 /**

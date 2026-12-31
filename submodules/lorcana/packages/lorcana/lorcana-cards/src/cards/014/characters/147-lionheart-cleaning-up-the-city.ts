@@ -1,6 +1,7 @@
 import type { CharacterCard } from "@tcg/lorcana-types";
-import { alert } from "../../../helpers/abilities";
 import { lionheartCleaningUpTheCityI18n } from "./147-lionheart-cleaning-up-the-city.i18n";
+
+import { alert } from "../../../helpers/abilities";
 
 export const lionheartCleaningUpTheCity: CharacterCard = {
   id: "FYs",
@@ -32,6 +33,7 @@ export const lionheartCleaningUpTheCity: CharacterCard = {
   inkable: true,
   externalIds: {
     lorcast: "crd_b49d7dc0f4f14a7e80b08c83071296ef",
+    tcgPlayer: "722497",
   },
   text: [
     {
@@ -39,10 +41,11 @@ export const lionheartCleaningUpTheCity: CharacterCard = {
       description: "(This character can challenge as if they had Evasive.)",
     },
     {
-      title: "CIVIC DUTY 6",
-      description: "{I} — Remove all damage from chosen character or location.",
+      title: "CIVIC DUTY",
+      description: "6 {I} — Remove all damage from chosen character or location.",
     },
   ],
+  classifications: ["Storyborn"],
   abilities: [
     alert,
     {
@@ -66,6 +69,5 @@ export const lionheartCleaningUpTheCity: CharacterCard = {
       },
     },
   ],
-  classifications: ["Storyborn"],
   i18n: lionheartCleaningUpTheCityI18n,
 };

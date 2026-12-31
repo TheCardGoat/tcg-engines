@@ -40,7 +40,7 @@ export const brunoMadrigalUndetectedUncleD23: CharacterCard = {
       title: "Evasive",
     },
     {
-      title: "You Just Have to See It",
+      title: "YOU JUST HAVE TO SEE IT",
       description:
         "{E} — Name a card, then reveal the top card of your deck. If it's the named card, put that card into your hand and gain 3 lore. Otherwise, put it on the top of your deck.",
     },

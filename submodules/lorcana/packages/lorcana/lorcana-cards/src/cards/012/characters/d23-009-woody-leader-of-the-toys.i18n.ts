@@ -14,34 +14,34 @@ export const woodyLeaderOfTheToysD23I18n: Record<Languages, I18nProperties> = {
   },
   de: {
     name: "Woody",
-    version: "Leader of the Toys",
+    version: "Anführer der Spielzeuge",
     text: [
       {
-        title: "Let's Go Home",
+        title: "Gehen wir nach Hause",
         description:
-          "When you play this character, look at the top 4 cards of your deck. You may reveal a Toy character card or a location card named Andy's Room and put it into your hand. Put the rest on the bottom of your deck in any order.",
+          "Wenn du diesen Charakter ausspielst, schaue dir die obersten 4 Karten deines Decks an. Du darfst 1 Spielzeug-Charakterkarte oder 1 Andys-Zimmer-Ortskarte daraus aufdecken und auf deine Hand nehmen. Lege die restlichen Karten in beliebiger Reihenfolge unter dein Deck.",
       },
     ],
   },
   fr: {
     name: "Woody",
-    version: "Leader of the Toys",
+    version: "Meneur des Jouets",
     text: [
       {
-        title: "Let's Go Home",
+        title: "Rentrons à la maison",
         description:
-          "When you play this character, look at the top 4 cards of your deck. You may reveal a Toy character card or a location card named Andy's Room and put it into your hand. Put the rest on the bottom of your deck in any order.",
+          "Lorsque vous jouez ce personnage, regardez les 4 cartes du dessus de votre pioche. Vous pouvez révéler une carte Personnage Jouet ou une carte Lieu nommée Chambre d'Andy parmi elles et l'ajouter à votre main. Placez les autres cartes sous votre pioche, dans l'ordre de votre choix.",
       },
     ],
   },
   it: {
     name: "Woody",
-    version: "Leader of the Toys",
+    version: "Leader dei Giocattoli",
     text: [
       {
-        title: "Let's Go Home",
+        title: "Andiamo a Casa",
         description:
-          "When you play this character, look at the top 4 cards of your deck. You may reveal a Toy character card or a location card named Andy's Room and put it into your hand. Put the rest on the bottom of your deck in any order.",
+          "Quando giochi questo personaggio, guarda le prime 4 carte del tuo mazzo. Puoi rivelare una carta personaggio Giocattolo o una carta luogo chiamata La Stanza di Andy e aggiungerla alla tua mano. Metti il resto in fondo al tuo mazzo in qualsiasi ordine.",
       },
     ],
   },

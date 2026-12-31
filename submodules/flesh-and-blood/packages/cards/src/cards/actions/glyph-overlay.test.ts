@@ -8,24 +8,28 @@ import {
 } from "@tcg/flesh-and-blood-engine/testing";
 import { dash } from "../heroes/dash.ts";
 import { blazeFiremind } from "../heroes/blaze-firemind.ts";
-import { glyphOverlayRed } from "./glyph-overlay.ts";
+import { glyphOverlayRed, glyphOverlayYellow, glyphOverlayBlue } from "./glyph-overlay.ts";
 
 describe("Glyph Overlay (OSC017) AAA", () => {
-  it("happy: deals 3 arcane without surge extras", () => {
+  it.each([
+    { card: glyphOverlayRed, expected: 17 },
+    { card: glyphOverlayYellow, expected: 18 },
+    { card: glyphOverlayBlue, expected: 19 },
+  ])("$card.slug deals base arcane damage without a Sigil", ({ card, expected }) => {
     const game = FabTestEngine.start(
-      { hero: blazeFiremind, hand: [glyphOverlayRed], resourcePoints: 1, actionPoints: 1, deck: 6 },
+      { hero: blazeFiremind, hand: [card], resourcePoints: 1, actionPoints: 1, deck: 6 },
       { hero: dash, life: 20, hand: [], deck: 6 },
       FAB_MANUAL_HARNESS,
     );
     const Blaze = game.as(blazeFiremind);
     const Dash = game.as(dash);
 
-    Blaze.play(glyphOverlayRed, { target: Dash.id });
+    Blaze.play(card, { target: Dash.id });
     game.passBoth();
 
-    expectFabPlayer(Dash).toHaveLife(17);
+    expectFabPlayer(Dash).toHaveLife(expected);
     expectFabPlayer(Blaze).toHaveHandCount(0);
-    expectFabCard(Blaze, glyphOverlayRed).toBeIn("graveyard");
+    expectFabCard(Blaze, card).toBeIn("graveyard");
   });
 
   it("boundary: unpayable cost keeps the card in hand", () => {

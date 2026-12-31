@@ -1,0 +1,20 @@
+[
+  {
+    "key": "season3-sloppy-valen-vs-season3-sloppy-valen/block-2/a-seat-1",
+    "matches": true,
+    "expectedHash": "fnv1a32:0636460d",
+    "actualHash": "fnv1a32:0636460d"
+  },
+  {
+    "key": "season3-xiii-war-vs-season3-sloppy-valen/block-0/b-seat-1",
+    "matches": true,
+    "expectedHash": "fnv1a32:8e190a25",
+    "actualHash": "fnv1a32:8e190a25"
+  },
+  {
+    "key": "season3-avalogaming-kilimanjaro-vs-season3-avalogaming-kilimanjaro/block-2/a-seat-1",
+    "matches": true,
+    "expectedHash": "fnv1a32:58340e31",
+    "actualHash": "fnv1a32:58340e31"
+  }
+]

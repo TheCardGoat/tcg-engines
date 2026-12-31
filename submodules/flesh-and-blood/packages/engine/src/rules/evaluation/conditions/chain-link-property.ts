@@ -10,6 +10,7 @@ export function evaluateChainLinkProperty(
 ): boolean {
   const combat = context.facts?.combat;
   if (!combat) return false;
-  const value = condition.property === "has-hit" ? (combat.didHit ? 1 : 0) : combat.chainLinkNumber;
+  const value =
+    condition.property === "has-hit" ? (combat.linkDidHit ? 1 : 0) : combat.chainLinkNumber;
   return condition.comparison ? compare(value, condition.comparison, context, objects) : value > 0;
 }

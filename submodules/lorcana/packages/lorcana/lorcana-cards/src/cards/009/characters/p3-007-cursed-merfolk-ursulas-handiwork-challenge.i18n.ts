@@ -24,13 +24,13 @@ export const cursedMerfolkUrsulasHandiworkP3ChallengeI18n: Record<Languages, I18
     ],
   },
   fr: {
-    name: "Ondins ensorcelés",
+    name: "Ondins Ensorcelés",
     version: "Œuvre d'Ursula",
     text: [
       {
         title: "Pauvres âmes",
         description:
-          "Chaque fois que ce personnage est défié, chaque adversaire choisit une carte et la défausse.",
+          "Chaque fois que ce personnage est défié, chaque adversaire défausse une carte.",
       },
     ],
   },

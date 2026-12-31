@@ -43,6 +43,9 @@ describe("Cheater's Charm, Yellow (SUP068) AAA", () => {
 
     expectFabPlayer(Bravo).toHaveTokenCount("confidence", 1);
     expect(Dash.zone("arena")).toHaveLength(0);
+    Bravo.endTurn();
+    game.untilIdle();
+    expectFabPlayer(Bravo).toHaveTokenCount("confidence", 1);
   });
 
   it("happy: the boo mode boos Bravo's own crowd", () => {

@@ -39,23 +39,23 @@ export const foundPower: GrandArchiveCard<GrandArchiveAbilityDefinition, "card">
                 amount: 3,
               },
               {
-                kind: "sequence",
-                effects: [
-                  {
-                    kind: "conditional",
-                    condition: {
-                      kind: "collection-exists",
-                      collection: {
-                        zones: ["field"],
-                        player: "controller",
-                        filter: {
-                          kind: "name",
-                          value: "Proto Key Crest",
-                          match: "exact",
-                        },
-                      },
+                kind: "conditional",
+                condition: {
+                  kind: "collection-exists",
+                  collection: {
+                    zones: ["field"],
+                    player: "controller",
+                    filter: {
+                      kind: "name",
+                      value: "Proto Key Crest",
+                      match: "exact",
                     },
-                    then: {
+                  },
+                },
+                then: {
+                  kind: "sequence",
+                  effects: [
+                    {
                       kind: "discard",
                       player: "controller",
                       selection: {
@@ -75,16 +75,16 @@ export const foundPower: GrandArchiveCard<GrandArchiveAbilityDefinition, "card">
                         },
                       },
                     },
-                  },
-                  {
-                    kind: "draw",
-                    player: "controller",
-                    amount: {
-                      kind: "modified-ability-result-amount",
-                      metric: "cards-moved",
+                    {
+                      kind: "draw",
+                      player: "controller",
+                      amount: {
+                        kind: "modified-ability-result-amount",
+                        metric: "cards-moved",
+                      },
                     },
-                  },
-                ],
+                  ],
+                },
               },
             ],
           },

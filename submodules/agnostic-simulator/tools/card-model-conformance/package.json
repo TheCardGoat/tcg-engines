@@ -1,0 +1,21 @@
+{
+  "name": "@tcg/card-model-conformance",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Compile the native card types against the shared card contract.",
+  "type": "module",
+  "scripts": {
+    "check-types": "bun check --no-script"
+  },
+  "devDependencies": {
+    "@tcg/card-model": "workspace:*",
+    "@tcg/cyberpunk-types": "link:../../../cyberpunk/packages/types",
+    "@tcg/gundam-types": "link:../../../gundam/packages/types",
+    "@tcg/lorcana-types": "link:../../../lorcana/packages/lorcana/lorcana-types",
+    "@tcg/op-types": "link:../../../one-piece/packages/types",
+    "@tcg/star-wars-unlimited-types": "link:../../../star-wars-unlimited/packages/types",
+    "@tcg/typescript-config": "workspace:*",
+    "@types/node": "catalog:",
+    "@typescript/native": "catalog:"
+  }
+}

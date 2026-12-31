@@ -13,24 +13,24 @@ export const yzmaAlchemistI18n: Record<Languages, I18nProperties> = {
     ],
   },
   de: {
-    name: "Yzma",
-    version: "Alchemist",
+    name: "Isma",
+    version: "Alchemistin",
     text: [
       {
-        title: "You're Excused",
+        title: "Du bist entschuldigt",
         description:
-          "Whenever this character quests, look at the top card of your deck. Put it on either the top or the bottom of your deck.",
+          "Jedes Mal, wenn dieser Charakter erkundet, schaue dir die oberste Karte deines Decks an. Lege sie anschließend entweder auf dein Deck oder unter dein Deck.",
       },
     ],
   },
   fr: {
-    name: "Yzma",
-    version: "Alchemist",
+    name: "YZMA",
+    version: "Alchimiste",
     text: [
       {
-        title: "You're Excused",
+        title: "T'ES VIRÉ",
         description:
-          "Whenever this character quests, look at the top card of your deck. Put it on either the top or the bottom of your deck.",
+          "Lorsque ce personnage est envoyé à l'aventure, regardez la première carte de votre pioche. Remettez-la soit sur le dessus de votre pioche, soit en dessous.",
       },
     ],
   },

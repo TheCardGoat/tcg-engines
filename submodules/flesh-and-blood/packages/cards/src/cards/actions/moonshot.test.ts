@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   expectCombat,
   expectFabCard,
+  expectFabPlayer,
   FAB_MANUAL_HARNESS,
   FabTestEngine,
 } from "@tcg/flesh-and-blood-engine/testing";
@@ -36,9 +37,11 @@ describe("Moonshot (EVO140) AAA", () => {
 
     Teklo.playAttack(zeroToSixtyRed, { boost: true, stopAt: "on-attack" });
     game.untilIdle({ ordering: "listed", optionals: "decline" });
+    expectFabPlayer(Teklo).toHaveResourceCount(3); // Hyper Driver added one on boost.
     Teklo.playAttack(moonshotYellow, { xValue: 0, stopAt: "on-attack" });
     game.advanceUntil({ stopAt: "defend" });
 
+    expectFabPlayer(Teklo).toHaveResourceCount(3);
     expectCombat(game).toHaveAttackPower(3);
     expectCombat(game).notToHaveKeyword("overpower");
   });
@@ -78,10 +81,12 @@ describe("Moonshot (EVO140) AAA", () => {
 
     Teklo.playAttack(zeroToSixtyRed, { boost: true, stopAt: "on-attack" });
     game.untilIdle({ ordering: "listed", optionals: "decline" });
+    expectFabPlayer(Teklo).toHaveResourceCount(3); // Hyper Driver added one on boost.
     Teklo.playAttack(moonshotYellow, { xValue: 1, stopAt: "on-attack" });
     Teklo.target(hyperDriver);
     game.advanceUntil({ stopAt: "defend" });
 
+    expectFabPlayer(Teklo).toHaveResourceCount(1);
     expectCombat(game).toHaveAttackPower(6);
     expectCombat(game).notToHaveKeyword("overpower");
     expect(Teklo.cardsIn("arena", hyperDriver)).toHaveLength(0);

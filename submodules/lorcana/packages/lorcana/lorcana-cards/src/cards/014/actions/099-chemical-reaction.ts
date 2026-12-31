@@ -25,6 +25,10 @@ export const chemicalReaction: ActionCard = {
   rarity: "uncommon",
   cost: 2,
   inkable: true,
+  externalIds: {
+    lorcast: "crd_2649578a4050418b89af19cc92169a15",
+    tcgPlayer: "722449",
+  },
   text: "Draw a card. You may banish chosen item of yours. If you do, chosen opponent chooses and discards a card.",
   abilities: [
     {

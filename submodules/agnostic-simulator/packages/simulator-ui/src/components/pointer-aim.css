@@ -1,0 +1,11 @@
+html[data-card-aiming="true"],
+html[data-card-aiming="true"] * {
+  cursor: crosshair !important;
+}
+
+html[data-card-aiming="true"] [data-resolution-drag-handle] {
+  cursor: grab !important;
+}
+html[data-card-aiming="true"] [data-resolution-moving="true"] [data-resolution-drag-handle] {
+  cursor: grabbing !important;
+}

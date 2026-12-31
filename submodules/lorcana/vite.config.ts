@@ -4,6 +4,14 @@ const turboConcurrency = process.env.VP_RUN_CONCURRENCY_LIMIT;
 const turboConcurrencyFlag = turboConcurrency ? ` --concurrency=${turboConcurrency}` : "";
 
 export default defineConfig({
+  fmt: {
+    // The catalog importer compares the source snapshots and image index byte for byte.
+    ignorePatterns: [
+      "packages/lorcana/lorcana-cards/data/inputs/lorcast-input.json",
+      "packages/lorcana/lorcana-cards/data/inputs/ravensburger-input*.json",
+      "packages/lorcana/lorcana-cards/src/utils/project-images.generated.json",
+    ],
+  },
   run: {
     cache: {
       tasks: true,
@@ -18,15 +26,6 @@ export default defineConfig({
         command: `vp run ci:check && pnpm exec turbo run build${turboConcurrencyFlag}`,
         cache: false,
       },
-    },
-  },
-  staged: { "*": "vp check --fix" },
-  lint: {
-    options: { typeAware: false, typeCheck: false },
-    rules: {
-      "unicorn/no-empty-file": "off",
-      "unicorn/no-thenable": "off",
-      "eslint/no-unused-vars": "off",
     },
   },
   test: {

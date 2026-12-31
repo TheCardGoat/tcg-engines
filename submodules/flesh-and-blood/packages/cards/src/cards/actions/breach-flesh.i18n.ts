@@ -5,7 +5,7 @@ export const breachFleshI18n = defineFamilyI18n(breachFlesh, {
   en: {
     name: "Breach Flesh",
     typeText: "Shadow Action - Attack",
-    text: "When this hits, create a Gate to i'Arathael token\nBlood Debt\"",
+    text: "When this hits, create a Gate to i'Arathael token.\nBlood Debt",
   },
 });
 

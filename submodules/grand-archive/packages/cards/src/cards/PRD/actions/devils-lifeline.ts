@@ -30,17 +30,28 @@ export const devilsLifeline: GrandArchiveCard<GrandArchiveAbilityDefinition, "ca
           id: "ZfgRLDRGzJ-a1",
           kind: "card-resolution",
           text: "Deal up to 7 unpreventable damage to your champion. Then scavenge 2+X for an exia element card, where X is the amount of damage dealt to your champion this way.",
-          variables: [
-            {
-              symbol: "X",
-              kind: "chosen",
-              minimum: 0,
-              maximum: 7,
-            },
-          ],
           effect: {
             kind: "sequence",
             effects: [
+              {
+                kind: "choose-value",
+                selection: {
+                  id: "chosen-damage",
+                  kind: "choice",
+                  declared: "resolution",
+                  chooser: "controller",
+                  count: {
+                    kind: "exactly",
+                    amount: 1,
+                  },
+                  candidates: {
+                    kind: "number",
+                    minimum: 0,
+                    maximum: 7,
+                  },
+                },
+                trackAs: "chosen-damage",
+              },
               {
                 kind: "deal-damage",
                 source: {
@@ -51,8 +62,8 @@ export const devilsLifeline: GrandArchiveCard<GrandArchiveAbilityDefinition, "ca
                   player: "controller",
                 },
                 amount: {
-                  kind: "variable",
-                  symbol: "X",
+                  kind: "binding",
+                  binding: "chosen-damage",
                 },
                 preventable: false,
               },
@@ -66,8 +77,8 @@ export const devilsLifeline: GrandArchiveCard<GrandArchiveAbilityDefinition, "ca
                   operands: [
                     2,
                     {
-                      kind: "variable",
-                      symbol: "X",
+                      kind: "modified-ability-result-amount",
+                      metric: "damage-dealt",
                     },
                   ],
                 },

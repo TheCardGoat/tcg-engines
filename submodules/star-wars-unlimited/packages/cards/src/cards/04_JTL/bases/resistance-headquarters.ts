@@ -8,6 +8,7 @@ export const swuResistanceHeadquarters = {
   id: "7884329236",
   rarity: "common",
   aspects: ["command"],
+  traits: ["d'qar"],
   types: ["base"],
   setId: {
     set: "JTL",

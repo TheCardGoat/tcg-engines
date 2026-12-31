@@ -5,8 +5,6 @@ last updated 8/28/2026) to the executable test specification suite in
 `packages/engine/tests/rules/`. The rules source of truth is
 `.agents/skills/op-rules/comprehensive-rules.md`.
 
-For a per-test evaluation of how each rule proves engine correctness (including negative/edge cases), see [`rules-test-evaluation-summary.md`](./rules-test-evaluation-summary.md).
-
 ## Conventions
 
 - One spec file per rules chapter; every test name cites its rule numbers

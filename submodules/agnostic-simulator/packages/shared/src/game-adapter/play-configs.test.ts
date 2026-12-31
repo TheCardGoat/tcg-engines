@@ -4,7 +4,7 @@ import { describe, expect, test } from "vitest";
 import { deriveMatchAccessPolicy, getPlayGameConfig } from "./play-configs";
 
 describe("play game configuration", () => {
-  test("enables Riftbound only for private hosted play", () => {
+  test("enables Riftbound hosted play and secure spectating", () => {
     expect(getPlayGameConfig("riftbound")).toEqual({
       slug: "riftbound",
       isActive: true,
@@ -13,11 +13,17 @@ describe("play game configuration", () => {
         matchmaking: false,
         lobby: true,
         leaderboards: false,
-        spectating: false,
+        spectating: true,
       },
       timeControl: {
         supportedModes: ["none"],
         matchmaking: { mode: "none" },
+      },
+      // Hosted practice bot seats need the automated adapter, not manual tabletop.
+      serverExecutionProfile: {
+        id: "riftbound-automated",
+        version: 1,
+        authority: "rules-engine",
       },
     });
   });
@@ -94,7 +100,7 @@ describe("deriveMatchAccessPolicy", () => {
 
   test("never enables spectators when the game does not support them", () => {
     expect(
-      deriveMatchAccessPolicy("riftbound", {
+      deriveMatchAccessPolicy("one-piece", {
         matchType: "private",
         lobbyVisibility: "public",
         spectatorAccess: "public",
@@ -134,4 +140,14 @@ test("GA exposes server-authoritative hosted play with a clockless policy", () =
     spectating: true,
   });
   expect(config.timeControl.matchmaking).toEqual({ mode: "none" });
+});
+
+test("allows public Riftbound tournament spectators", () => {
+  expect(
+    deriveMatchAccessPolicy("riftbound", {
+      matchType: "tournament",
+      spectatorAccess: "public",
+      replayAccess: "participants",
+    }),
+  ).toEqual({ spectatorAccess: "public", replayAccess: "participants" });
 });

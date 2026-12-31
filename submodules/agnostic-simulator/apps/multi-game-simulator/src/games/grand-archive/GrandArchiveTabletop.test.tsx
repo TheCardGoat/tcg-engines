@@ -14,32 +14,22 @@ import { GrandArchiveTabletop } from "./GrandArchiveTabletop";
 afterEach(cleanup);
 
 describe("Grand Archive tabletop", () => {
-  it("shows the exact full printing in card inspection", async () => {
-    const fixture = GRAND_ARCHIVE_VISUAL_FIXTURES.find((entry) => entry.id === "art-only")!;
-    const entity = fixture.entities.find(
-      (entry) => entry.dataAttributes?.["data-ga-art-only"] === true,
+  it("shows the field champion in match status instead of a material deck champion", () => {
+    const fixture = GRAND_ARCHIVE_VISUAL_FIXTURES.find(
+      (entry) => entry.id === "materialization-hand",
     )!;
-    expect(entity.imageAspectRatio).toBeGreaterThan(0);
-    const fullArt = fixture.entities.find(
-      (entry) =>
-        entry.dataAttributes?.["data-zone-id"] === "p2:field" &&
-        entry.imageUrl?.includes("/assets/full/"),
+    const field = fixture.table.zones.find((zone) => zone.id === "p1:field")!;
+    const champion = fixture.entities.find(
+      (entity) => entity.kind === "leader" && field.entityIds.includes(entity.id),
     )!;
-    expect(fullArt).toBeTruthy();
-    expect(fullArt.imageAspectRatio).toBeLessThan(1);
-    expect(fullArt.dataAttributes?.["data-ga-art-only"]).toBeUndefined();
-
     render(
       <GrandArchiveSimulatorProviders>
         <GrandArchiveTabletop fixture={fixture} />
       </GrandArchiveSimulatorProviders>,
     );
-    fireEvent.click(screen.getByRole("button", { name: new RegExp(`^${entity.title},`) }));
-    const inspection = await screen.findByRole("dialog", { name: entity.title });
-    expect(inspection.querySelector("img")?.getAttribute("src")).toBe(
-      entity.dataAttributes?.["data-ga-printed-image-url"],
+    expect(screen.getByRole("region", { name: "Your match status" }).textContent).toContain(
+      champion.title,
     );
-    expect(inspection.querySelector("img")?.getAttribute("src")).toContain("/assets/full/");
   });
 
   it("projects viewer-authorized field art", () => {

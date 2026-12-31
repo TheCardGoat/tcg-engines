@@ -146,7 +146,7 @@ describe("runTournament", () => {
 
   test("paired seeds compare equivalent strategies on the same games", () => {
     const summary = runTournament({
-      strategies: ["default", "tactical"],
+      strategies: ["default", "expert-oracle"],
       matches: 1,
       seed: "paired-seed-smoke",
       maxSteps: 1,
@@ -154,16 +154,14 @@ describe("runTournament", () => {
       pairedSeeds: true,
     });
 
-    const defaultVsTactical = summary.cells.find(
-      (cell) => cell.strategyA === "default" && cell.strategyB === "tactical",
+    const defaultVsExpert = summary.cells.find(
+      (cell) => cell.strategyA === "default" && cell.strategyB === "expert-oracle",
     );
-    const tacticalVsDefault = summary.cells.find(
-      (cell) => cell.strategyA === "tactical" && cell.strategyB === "default",
+    const expertVsDefault = summary.cells.find(
+      (cell) => cell.strategyA === "expert-oracle" && cell.strategyB === "default",
     );
 
-    expect(defaultVsTactical?.summary.perPlayerWins).toEqual(
-      tacticalVsDefault?.summary.perPlayerWins,
-    );
+    expect(defaultVsExpert?.summary.perPlayerWins).toEqual(expertVsDefault?.summary.perPlayerWins);
     expect(summary.totalWinsBySeat.p1 + summary.totalWinsBySeat.p2).toBe(summary.totalMatches);
     expect(summary.averageStepCount).toBeGreaterThan(0);
   });

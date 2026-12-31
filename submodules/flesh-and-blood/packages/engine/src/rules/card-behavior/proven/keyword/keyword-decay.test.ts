@@ -30,6 +30,7 @@ describe("Decay — end-phase lifecycle", () => {
     const Dash = game.as(dash);
 
     Bravo.endTurn();
+    game.untilIdle({ ordering: "listed" });
 
     expectFabCard(Bravo, restlessMagisterRed).toHaveCounters(1).toBeIn("arena");
     expectFabCard(Bravo, restlessClericRed).toHaveCounters(1).toBeIn("arena");

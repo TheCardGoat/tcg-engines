@@ -1,27 +1,41 @@
-import type { SimulatorEntity, SimulatorZone } from "@tcg/simulator-contract";
+import { useState, type ReactNode } from "react";
+import { useReducedMotion, useResizeObserver } from "@mantine/hooks";
+import {
+  STANDARD_CARD_IMAGE_ASPECT_RATIO,
+  type SimulatorEntity,
+  type SimulatorZone,
+} from "@tcg/simulator-contract";
+import { CARD_FACE_WIDTH } from "./CardFace";
 
 import { cx } from "../class-names";
-import { useActiveLayout } from "../hooks/useActiveLayout";
-import { AnimatedEntityCollection, AnimatedEntitySlot, SimulatorEntityVisual } from "../animation";
-import {
-  cardInteractionStateFromFlags,
-  type CardInteractionStateResolver,
-} from "../interactions/card-interaction";
-import { CardInteractionFrame } from "./CardInteractionFrame";
+import { useActiveLayout, type ActiveLayout } from "../hooks/useActiveLayout";
+import { AnimatedEntityCollection, AnimatedEntitySlot } from "../animation";
+import { type ZoneCardInput, ZoneCardFace } from "./ZoneCardFace";
+import { projectSimulatorEntityForFace } from "./entity-visibility";
 
-export interface CardFanProps {
+const hoverLift = 16;
+const hoverScale = 1.12;
+
+type FanStyle = "arc" | "shallow" | "spread";
+
+export interface CardFanProps extends ZoneCardInput {
   entities: SimulatorEntity[];
+  /** Override the card control when the table supplies its own input bindings. */
+  renderCard?: (entity: SimulatorEntity, index: number) => ReactNode;
+  /** Width of the card face in CSS pixels. Used for spacing and hover geometry. */
+  cardWidth?: number;
+  /** Usable scrollport height for a portrait fan, including the raised face. */
+  availableHeight?: number;
   /** Entity ids that are currently legal spatial choices. */
   highlightedIds?: ReadonlySet<string>;
-  /** Controls the amount of rotation while retaining the shared hand layout. */
-  fanStyle?: "arc" | "shallow";
+  /** Spread keeps each card center exposed, including in large hands. */
+  fanStyle?: FanStyle;
+  /** Keep a passive fan at the table edge when the interactive hand switches to a touch row. */
+  layoutOverride?: ActiveLayout;
   density?: "compact" | "normal";
-  selectedId?: string;
   selectionOrder?: ReadonlyMap<string, number>;
-  interactionStateFor?: CardInteractionStateResolver;
   orientation?: "portrait" | "landscape";
   ariaLabel?: string;
-  onSelect?: (entity: SimulatorEntity) => void;
   onPlay?: (entity: SimulatorEntity) => void;
   zone?: SimulatorZone;
 }
@@ -35,20 +49,14 @@ export interface CardFanItemState {
   active: boolean;
 }
 
-const CARD_WIDTH: Record<CardFanProps["density"] & string, number> = {
-  compact: 138,
-  normal: 156,
-};
-
-const CARD_HEIGHT: Record<CardFanProps["density"] & string, number> = {
-  compact: 118,
-  normal: 138,
-};
-
 export function CardFan({
   entities,
+  renderCard,
+  cardWidth,
+  availableHeight,
   highlightedIds,
   fanStyle = "arc",
+  layoutOverride,
   density = "compact",
   selectedId,
   selectionOrder,
@@ -59,11 +67,73 @@ export function CardFan({
   onPlay,
   zone,
 }: CardFanProps) {
-  const cardW = CARD_WIDTH[density];
-  const cardH = CARD_HEIGHT[density];
   const isLandscape = orientation === "landscape";
-  const fanContainerHeight = isLandscape ? cardW * 0.9 : cardH * 1.35;
-  const activeLayout = useActiveLayout();
+  const viewportLayout = useActiveLayout();
+  const activeLayout = layoutOverride ?? viewportLayout;
+  const [fanRef, fanBounds] = useResizeObserver();
+  const spread = fanStyle === "spread" && activeLayout === "desktop";
+  const faceWidth = cardWidth ?? CARD_FACE_WIDTH[density];
+  // The straightened card grows upwards. A rotated neighbor can also extend
+  // below the fan and scroll the row down when a card receives focus.
+  const edgeAngle = (Math.abs(computeFanAngle(0, entities.length, fanStyle)) * Math.PI) / 180;
+  const raisedHeightPerPixel =
+    hoverScale / STANDARD_CARD_IMAGE_ASPECT_RATIO + Math.sin(edgeAngle) / 2;
+  const requestedWidth =
+    availableHeight && activeLayout === "desktop" && !isLandscape
+      ? Math.max(1, Math.min(faceWidth, (availableHeight - hoverLift - 4) / raisedHeightPerPixel))
+      : faceWidth;
+  // Include both rotated corners plus a small gutter when sizing a spread fan.
+  const extent =
+    1 +
+    (2 * Math.sin(Math.PI / 20)) / STANDARD_CARD_IMAGE_ASPECT_RATIO +
+    0.7 * Math.max(0, entities.length - 1);
+  const cardW =
+    spread && fanBounds.width
+      ? Math.min(
+          requestedWidth,
+          Math.max(Math.min(requestedWidth, 72), (fanBounds.width - 8) / extent),
+        )
+      : requestedWidth;
+  const cardH = cardW / STANDARD_CARD_IMAGE_ASPECT_RATIO;
+  const fanContainerHeight = isLandscape ? cardW * 0.9 : cardH + 8;
+  const [activeId, setActiveId] = useState<string | null>(null);
+  const reducedMotion = useReducedMotion();
+
+  function renderControl(
+    entity: SimulatorEntity,
+    index: number,
+    faceDensity: "compact" | "normal",
+  ) {
+    if (renderCard) return renderCard(projectSimulatorEntityForFace(entity), index);
+    const position = entity.face === "hidden" ? undefined : selectionOrder?.get(entity.id);
+    return (
+      <ZoneCardFace
+        entity={entity}
+        density={faceDensity}
+        className="relative"
+        selectedId={selectedId}
+        highlighted={highlightedIds?.has(entity.id)}
+        interactionStateFor={interactionStateFor}
+        onSelect={onSelect}
+        onPlay={onPlay}
+        draggable
+        name={
+          position !== undefined
+            ? `${entity.title}, position ${position} of ${selectionOrder?.size}`
+            : undefined
+        }
+      >
+        {position !== undefined ? (
+          <span
+            className="absolute right-1 top-1 z-20 grid size-6 place-items-center rounded-full bg-[var(--prompt-accent)] text-xs font-bold text-black"
+            aria-hidden="true"
+          >
+            {position}
+          </span>
+        ) : null}
+      </ZoneCardFace>
+    );
+  }
 
   if (activeLayout === "mobile") {
     return (
@@ -71,7 +141,7 @@ export function CardFan({
         className="card-fan-mobile flex min-w-0 overflow-x-auto pb-2 pt-1"
         data-active-fan="true"
         style={{
-          minHeight: cardH,
+          minHeight: entities.length ? cardH : 0,
           scrollSnapType: "x mandatory",
           overscrollBehaviorInline: "contain",
         }}
@@ -81,12 +151,6 @@ export function CardFan({
         <AnimatedEntityCollection>
           {entities.map((entity, i) => {
             const isSelected = entity.id === selectedId;
-            const interactionState =
-              interactionStateFor?.(entity) ??
-              cardInteractionStateFromFlags({
-                selected: isSelected,
-                actionable: highlightedIds?.has(entity.id),
-              });
             return (
               <AnimatedEntitySlot
                 key={entity.id}
@@ -98,40 +162,13 @@ export function CardFan({
                   i !== 0 && "-ml-3",
                   isSelected && "-translate-y-2",
                 )}
-                style={{ width: cardW * 0.9 }}
-                data-highlighted={highlightedIds?.has(entity.id) ? "true" : undefined}
+                style={{ width: cardW }}
+                data-highlighted={
+                  entity.face !== "hidden" && highlightedIds?.has(entity.id) ? "true" : undefined
+                }
                 role="listitem"
               >
-                <button
-                  className="relative"
-                  type="button"
-                  data-entity-id={entity.id}
-                  data-sim-entity-id={entity.id}
-                  aria-pressed={interactionState.kind === "selected"}
-                  aria-label={
-                    selectionOrder?.has(entity.id)
-                      ? `${entity.title}, position ${selectionOrder.get(entity.id)} of ${selectionOrder.size}`
-                      : entity.face === "hidden"
-                        ? entity.title
-                        : undefined
-                  }
-                  tabIndex={entity.face === "hidden" ? -1 : undefined}
-                  draggable
-                  onClick={() => onSelect?.(entity)}
-                  onDoubleClick={() => onPlay?.(entity)}
-                >
-                  <CardInteractionFrame state={interactionState}>
-                    <SimulatorEntityVisual entity={entity} density="compact" />
-                  </CardInteractionFrame>
-                  {selectionOrder?.has(entity.id) ? (
-                    <span
-                      className="absolute right-1 top-1 z-20 grid size-6 place-items-center rounded-full bg-[var(--prompt-accent)] text-xs font-bold text-black"
-                      aria-hidden="true"
-                    >
-                      {selectionOrder.get(entity.id)}
-                    </span>
-                  ) : null}
-                </button>
+                {renderControl(entity, i, "compact")}
               </AnimatedEntitySlot>
             );
           })}
@@ -146,24 +183,23 @@ export function CardFan({
         "card-fan-desktop relative flex min-w-0 items-end justify-center",
         isLandscape && "items-center",
       )}
+      ref={fanRef}
       data-active-fan="true"
       data-fan-style={fanStyle}
-      style={{ height: fanContainerHeight }}
+      style={{
+        height: entities.length ? fanContainerHeight : 0,
+        minWidth: spread && entities.length ? Math.min(requestedWidth, 72) * extent + 8 : undefined,
+      }}
       role="list"
       aria-label={ariaLabel}
     >
       <AnimatedEntityCollection>
         {entities.map((entity, i) => {
-          const angle = computeFanAngle(i, entities.length, fanStyle);
-          const offsetX = computeOffsetX(i, entities.length, cardW);
-          const zIndex = computeZIndex(i, entities.length, selectedId, entities);
+          const active = activeId === entity.id && entity.face !== "hidden";
+          const angle = active ? 0 : computeFanAngle(i, entities.length, fanStyle);
+          const offsetX = computeOffsetX(i, entities.length, cardW, fanBounds.width, spread);
+          const zIndex = computeZIndex(i, entities.length, selectedId, entities, fanStyle);
           const isSelected = entity.id === selectedId;
-          const interactionState =
-            interactionStateFor?.(entity) ??
-            cardInteractionStateFromFlags({
-              selected: isSelected,
-              actionable: highlightedIds?.has(entity.id),
-            });
           return (
             <AnimatedEntitySlot
               key={entity.id}
@@ -175,44 +211,22 @@ export function CardFan({
                 isSelected && "-translate-y-3",
               )}
               style={{
-                transform: `rotate(${angle}deg) translateX(${offsetX}px)${isSelected ? " translateY(-12px)" : ""}`,
-                transformOrigin: "center 130%",
-                zIndex,
+                transform: `translateX(${offsetX}px) rotate(${angle}deg)${active ? ` translateY(-${hoverLift}px) scale(${hoverScale})` : isSelected ? " translateY(-12px)" : ""}`,
+                transition: reducedMotion ? "none" : undefined,
+                transformOrigin: "center bottom",
+                zIndex: active ? 400 : zIndex,
                 width: cardW,
               }}
-              data-highlighted={highlightedIds?.has(entity.id) ? "true" : undefined}
+              onMouseEnter={() => setActiveId(entity.id)}
+              onMouseLeave={() => setActiveId(null)}
+              onFocusCapture={() => setActiveId(entity.id)}
+              onBlurCapture={() => setActiveId(null)}
+              data-highlighted={
+                entity.face !== "hidden" && highlightedIds?.has(entity.id) ? "true" : undefined
+              }
               role="listitem"
             >
-              <button
-                className="relative"
-                type="button"
-                data-entity-id={entity.id}
-                data-sim-entity-id={entity.id}
-                aria-pressed={interactionState.kind === "selected"}
-                aria-label={
-                  selectionOrder?.has(entity.id)
-                    ? `${entity.title}, position ${selectionOrder.get(entity.id)} of ${selectionOrder.size}`
-                    : entity.face === "hidden"
-                      ? entity.title
-                      : undefined
-                }
-                tabIndex={entity.face === "hidden" ? -1 : undefined}
-                draggable
-                onClick={() => onSelect?.(entity)}
-                onDoubleClick={() => onPlay?.(entity)}
-              >
-                <CardInteractionFrame state={interactionState}>
-                  <SimulatorEntityVisual entity={entity} density={density} />
-                </CardInteractionFrame>
-                {selectionOrder?.has(entity.id) ? (
-                  <span
-                    className="absolute right-1 top-1 z-20 grid size-6 place-items-center rounded-full bg-[var(--prompt-accent)] text-xs font-bold text-black"
-                    aria-hidden="true"
-                  >
-                    {selectionOrder.get(entity.id)}
-                  </span>
-                ) : null}
-              </button>
+              {renderControl(entity, i, density)}
             </AnimatedEntitySlot>
           );
         })}
@@ -221,9 +235,9 @@ export function CardFan({
   );
 }
 
-function computeFanAngle(index: number, total: number, fanStyle: "arc" | "shallow"): number {
+function computeFanAngle(index: number, total: number, fanStyle: FanStyle): number {
   if (total <= 1) return 0;
-  const maxAngle = fanStyle === "shallow" ? Math.min(12, total * 2.25) : Math.min(60, total * 5.5);
+  const maxAngle = fanStyle === "shallow" ? Math.min(12, total * 2.25) : Math.min(18, total * 3);
   const step = maxAngle / Math.max(1, total - 1);
   return (index - (total - 1) / 2) * step;
 }
@@ -236,10 +250,30 @@ function computeOverlapFactor(total: number): number {
   return 0.28;
 }
 
-function computeOffsetX(index: number, total: number, cardW: number): number {
+function computeOffsetX(
+  index: number,
+  total: number,
+  cardW: number,
+  availableWidth: number,
+  spread: boolean,
+): number {
   if (total <= 1) return 0;
-  const overlap = computeOverlapFactor(total);
-  const step = cardW * overlap;
+  const overlap = spread ? 0.7 : computeOverlapFactor(total);
+  const naturalStep = cardW * overlap;
+  // Keep edge cards reachable inside their owner, including narrow split layouts.
+  const step =
+    availableWidth > 0
+      ? Math.min(
+          naturalStep,
+          Math.max(
+            0,
+            availableWidth -
+              cardW -
+              2 * ((cardW / STANDARD_CARD_IMAGE_ASPECT_RATIO) * Math.sin(Math.PI / 20) + 4),
+          ) /
+            (total - 1),
+        )
+      : naturalStep;
   return (index - (total - 1) / 2) * step;
 }
 
@@ -248,8 +282,11 @@ function computeZIndex(
   total: number,
   selectedId: string | undefined,
   entities: SimulatorEntity[],
+  fanStyle: FanStyle,
 ): number {
-  const base = total <= 1 ? 0 : Math.round(100 - Math.abs(index - (total - 1) / 2) * 10);
+  // A spread exposes the left edge of each card, where titles and action labels begin.
+  const base =
+    fanStyle === "spread" ? index : Math.round(100 - Math.abs(index - (total - 1) / 2) * 10);
   if (selectedId && entities[index]?.id === selectedId) return base + 200;
   return base;
 }

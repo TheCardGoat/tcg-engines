@@ -8,7 +8,7 @@
     "bot-lab": "bun ./src/cli.ts",
     "audit:alpha-clash": "bun ./scripts/alpha-clash-log-audit.ts",
     "test": "vp test run",
-    "check-types": "vp check --no-fmt src"
+    "check-types": "bun lint --no-script src"
   },
   "dependencies": {
     "@tcg/alpha-clash-cards": "link:../../../alpha-clash/packages/cards",
@@ -21,6 +21,8 @@
     "@tcg/gundam-engine": "link:../../../gundam/packages/engine",
     "@tcg/gundam-token-data": "link:../../../gundam/packages/token-data",
     "@tcg/gundam-types": "link:../../../gundam/packages/types",
+    "@tcg/lorcana-bot-lab": "workspace:*",
+    "@tcg/lorcana-cards": "link:../../../lorcana/packages/lorcana/lorcana-cards",
     "@tcg/lorcana-engine": "link:../../../lorcana/packages/lorcana/lorcana-engine",
     "@tcg/op-engine": "link:../../../one-piece/packages/engine",
     "zod": "catalog:"

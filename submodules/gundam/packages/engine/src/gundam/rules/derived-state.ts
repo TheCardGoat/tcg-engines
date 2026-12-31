@@ -47,6 +47,7 @@ export interface BuildTargetResolutionContextOptions {
   sourceCardId?: string;
   /** Card that caused the current triggering event, when evaluating one. */
   eventSourceCardId?: string;
+  deployedFromZone?: string;
 
   /**
    * Override for the card that "this Unit" should resolve to. Used by
@@ -174,10 +175,21 @@ export function buildTargetResolutionContext(
     sourcePlayerId: sourcePlayerId as PlayerId,
     sourceCardId: rawSourceId as CardInstanceId,
     eventSourceCardId: opts?.eventSourceCardId as CardInstanceId | undefined,
+    deployedFromZone: opts?.deployedFromZone,
     selfIdentityCardId: selfIdentityId as CardInstanceId,
     opponentPlayerId: opponentPlayerId as PlayerId,
     opponentDiscardedByYourEffectThisTurn:
       G.turnMetadata.opponentDiscardEffectOriginPlayerIds?.includes(sourcePlayerId) === true,
+    unitEffectResourcesPaidThisTurn: G.turnMetadata.unitEffectResourcesPaid?.[sourcePlayerId] ?? 0,
+    // Only the turn player can declare an attack. Declaration counts even
+    // when the attacker subsequently leaves the field or combat ends early.
+    enemyAttackedThisTurn:
+      activePlayerId === opponentPlayerId && G.turnMetadata.attackedThisTurn.length > 0,
+    drewByEffectThisTurn: G.turnMetadata.drewByEffectPlayerIds?.includes(sourcePlayerId) === true,
+    readiedOwnResourceByEffectThisTurn:
+      G.turnMetadata.readiedOwnResourceByEffectPlayerIds?.includes(sourcePlayerId) === true,
+    pairedUnitDestroyedEnemyInBattleThisTurn:
+      G.turnMetadata.pairedUnitBattleKillPlayerIds?.includes(sourcePlayerId) === true,
     friendlyUnitDestroyedByFriendlyCardTraitsThisTurn: new Set(
       G.turnMetadata.friendlyUnitDestroyedByFriendlyCardTraits?.[sourcePlayerId] ?? [],
     ),
@@ -242,10 +254,18 @@ export function buildTargetResolutionContext(
     },
 
     getCardCost(card: RuntimeCard): number {
+      if (statsFramework && card.zoneId.split(":")[0] === "trash") {
+        const owner = cards.getOwner(card.instanceId);
+        if (owner) return computeEffectiveCostInTrash(card.instanceId, owner, G, statsFramework);
+      }
       return (card.definition as Card).cost;
     },
 
     getCardLevel(card: RuntimeCard): number {
+      if (statsFramework && card.zoneId.split(":")[0] === "trash") {
+        const owner = cards.getOwner(card.instanceId);
+        if (owner) return computeEffectiveLevelInTrash(card.instanceId, owner, G, statsFramework);
+      }
       return (card.definition as Card).level;
     },
 
@@ -701,11 +721,14 @@ export function getEffectiveStats(
             } else if (action.action === "statModifierByCount") {
               const matchedIds = evaluateTargetFilter(action.target, allBattleAreaCards, ctx);
               if (matchedIds.includes(cardId as CardInstanceId)) {
-                const count = evaluateTargetFilter(
-                  action.countFilter,
-                  allBattleAreaCards,
-                  ctx,
-                ).length;
+                const scope =
+                  action.countFilter.zone === "hand"
+                    ? [
+                        ...ctx.getCardsInZone(ctx.sourcePlayerId, "hand"),
+                        ...ctx.getCardsInZone(ctx.opponentPlayerId, "hand"),
+                      ]
+                    : allBattleAreaCards;
+                const count = evaluateTargetFilter(action.countFilter, scope, ctx).length;
                 const amount = action.amountPerMatch * count;
                 // Respect prevent-stat-reduction for negative modifiers.
                 if (amount < 0) {
@@ -770,11 +793,28 @@ export function getEffectiveStats(
               if (sourceId === cardId) {
                 restrictions.add("cannot-target-player");
               }
+            } else if (action.action === "preventActive") {
+              if (
+                evaluateTargetFilter(action.target, allBattleAreaCards, ctx).includes(
+                  cardId as CardInstanceId,
+                )
+              ) {
+                restrictions.add("prevent-active");
+              }
             } else if (action.action === "restrictUnit") {
               const matchedIds = evaluateTargetFilter(action.target, allBattleAreaCards, ctx);
               if (matchedIds.includes(cardId as CardInstanceId)) {
+                if (action.restrictions.includes("cannotAttack")) {
+                  restrictions.add("cannot-attack");
+                }
+                if (action.restrictions.includes("cannotBeAttacked")) {
+                  restrictions.add("cannot-be-attacked");
+                }
                 if (action.restrictions.includes("cannotSetActive")) {
                   restrictions.add("cannot-set-active");
+                }
+                if (action.restrictions.includes("cannotReadyByOwnEffect")) {
+                  restrictions.add("cannot-ready-by-own-effect");
                 }
                 if (action.restrictions.includes("cannotPairPilot")) {
                   restrictions.add("cannot-pair-pilot");
@@ -1460,8 +1500,7 @@ export function computeEffectiveCostInHand(
 
 /**
  * Effective cost for playing a Pilot from hand onto a specific Unit.
- * Starts with every normal in-hand modifier, then applies the lowest exact
- * pairing override whose public Unit filter matches the chosen host.
+ * Apply changes in hand, then any discount or exact cost for the chosen host.
  */
 export function computeEffectivePilotPairingCost(
   pilotId: string,
@@ -1486,18 +1525,24 @@ export function computeEffectivePilotPairingCost(
     for (const directive of effect.directives) {
       if (!("action" in directive)) continue;
       const action = (directive as EffectDirective).action;
-      if (action.action !== "pairingCostOverride") continue;
+      if (action.action !== "pairingCostOverride" && action.action !== "pairingCostReduction")
+        continue;
       const matches = evaluateTargetFilter(action.unit, [unit], ctx).includes(
         unitId as CardInstanceId,
       );
-      if (matches) cost = Math.min(cost, action.cost);
+      if (matches)
+        cost =
+          action.action === "pairingCostReduction"
+            ? cost - action.amount
+            : Math.min(cost, action.cost);
     }
   }
 
   return Math.max(0, cost);
 }
 
-export function computeEffectiveCostInTrash(
+function computeEffectiveStatInTrash(
+  stat: "level" | "cost",
   cardId: string,
   playerId: string,
   G: ReadonlyGundamG,
@@ -1507,12 +1552,13 @@ export function computeEffectiveCostInTrash(
   const runtimeCard = framework.cards.get(cardId);
   if (!definition || !runtimeCard) return 0;
 
-  let cost = definition.cost;
+  let value = definition[stat];
   const effects = (definition.effects ?? []) as CardEffect[];
-  if (effects.length === 0) return Math.max(0, cost);
+  if (effects.length === 0) return Math.max(0, value);
 
   const ctx = buildTargetResolutionContext(G, playerId, framework, {
     sourceCardId: cardId,
+    recursionGuard: true,
   });
 
   for (const effect of effects) {
@@ -1527,34 +1573,54 @@ export function computeEffectiveCostInTrash(
       const action = (d as EffectDirective).action;
       if (
         action.action === "statModifier" &&
-        action.stat === "cost" &&
+        action.stat === stat &&
         action.target.owner === "self" &&
         action.target.zone === "trash" &&
         evaluateTargetFilter(action.target, [runtimeCard], ctx).includes(cardId as CardInstanceId)
       ) {
-        cost += action.amount;
+        value += action.amount;
       }
       if (
-        action.action === "costReduction" &&
+        ((stat === "cost" && action.action === "costReduction") ||
+          (stat === "level" && action.action === "levelReduction")) &&
         action.target.owner === "self" &&
         action.target.zone === "trash" &&
         evaluateTargetFilter(action.target, [runtimeCard], ctx).includes(cardId as CardInstanceId)
       ) {
-        cost -= action.amount;
+        value -= action.amount;
       }
       if (
+        stat === "cost" &&
         action.action === "costReductionByCount" &&
         action.target.owner === "self" &&
         action.target.zone === "trash" &&
         evaluateTargetFilter(action.target, [runtimeCard], ctx).includes(cardId as CardInstanceId)
       ) {
-        cost -=
+        value -=
           action.amountPerMatch * countHandModifierMatches(action.countFilter, ctx, G, framework);
       }
     }
   }
 
-  return Math.max(0, cost);
+  return Math.max(0, value);
+}
+
+export function computeEffectiveCostInTrash(
+  cardId: string,
+  playerId: string,
+  G: ReadonlyGundamG,
+  framework: FrameworkReadAPI,
+): number {
+  return computeEffectiveStatInTrash("cost", cardId, playerId, G, framework);
+}
+
+export function computeEffectiveLevelInTrash(
+  cardId: string,
+  playerId: string,
+  G: ReadonlyGundamG,
+  framework: FrameworkReadAPI,
+): number {
+  return computeEffectiveStatInTrash("level", cardId, playerId, G, framework);
 }
 
 export function computeEffectiveLevelInHand(

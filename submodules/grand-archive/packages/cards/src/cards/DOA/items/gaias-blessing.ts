@@ -30,6 +30,7 @@ export const gaiasBlessing: GrandArchiveCard<GrandArchiveAbilityDefinition, "car
           kind: "static",
           staticKind: "effects",
           text: "[Element Bonus] You may banish four Animal and/or Beast ally cards from your graveyard to activate this card from your material deck without paying its costs.",
+          functionalZones: ["material-deck"],
           restrictions: [
             {
               kind: "static",

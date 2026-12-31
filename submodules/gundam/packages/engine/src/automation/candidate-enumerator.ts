@@ -17,71 +17,12 @@ import {
 import {
   buildPendingChoicePrompt,
   evaluateLegalTargets,
-  findChoiceDirective,
   priorityHead,
 } from "../gundam/effects/pending-effects.ts";
-import type { DeckLookAnswer, GundamG } from "../gundam/types.ts";
+import type { DeckLookAnswer, GundamG, PendingDeckLookPrompt } from "../gundam/types.ts";
 import { buildReadAPI } from "../runtime/match-runtime.queries.ts";
 
-/**
- * Inspect the pending-effect priority head for the given player; if its
- * choice is either an `optional` "you may" directive or an optional
- * activation such as Burst, return its answer index so the enumerator can
- * fan out the accept and decline candidate forms. Burst uses the protocol's
- * reserved `-1` index. Returns `null` for any other prompt kind.
- */
-function findOptionalHeadDirectiveIndex(state: MatchState, playerId: PlayerId): number | null {
-  const g = state.G as unknown as GundamG;
-  if (!g.pendingEffects || g.pendingEffects.length === 0) return null;
-  const turnPlayerId = (state.ctx.status.turnPlayer ??
-    state.ctx.status.activePlayer) as unknown as string;
-  const head = priorityHead(g, turnPlayerId);
-  if (!head) return null;
-  if (head.controllerId !== (playerId as unknown as string)) return null;
-  const choice = findChoiceDirective(head);
-  if (!choice || (choice.kind !== "optional" && choice.kind !== "activationOptional")) return null;
-  return choice.directiveIndex;
-}
-
-/**
- * Mirror of `findOptionalHeadDirectiveIndex` for `chooseOne` modal
- * prompts. When the priority head asks the given player to pick one of
- * N options, return `{ directiveIndex, optionCount }` so the enumerator
- * can fan out one candidate per option. Returns `null` otherwise.
- */
-function findChooseOneHeadShape(
-  state: MatchState,
-  playerId: PlayerId,
-): { directiveIndex: number; optionCount: number } | null {
-  const g = state.G as unknown as GundamG;
-  if (!g.pendingEffects || g.pendingEffects.length === 0) return null;
-  const turnPlayerId = (state.ctx.status.turnPlayer ??
-    state.ctx.status.activePlayer) as unknown as string;
-  const head = priorityHead(g, turnPlayerId);
-  if (!head) return null;
-  if (head.controllerId !== (playerId as unknown as string)) return null;
-  const choice = findChoiceDirective(head);
-  if (!choice || choice.kind !== "chooseOne") return null;
-  return { directiveIndex: choice.directiveIndex, optionCount: choice.directive.options.length };
-}
-
-function findDeckLookHeadAnswer(
-  state: MatchState,
-  staticResources: MatchStaticResources,
-  playerId: PlayerId,
-): {
-  directiveIndex: number;
-  answer: DeckLookAnswer;
-} | null {
-  const g = state.G as unknown as GundamG;
-  const prompt = buildPendingChoicePrompt(
-    g,
-    buildReadAPI(state, staticResources),
-    (state.ctx.status.turnPlayer ?? state.ctx.status.activePlayer) as unknown as string,
-  );
-  if (!prompt || prompt.kind !== "deckLook") return null;
-  if (prompt.controllerId !== (playerId as unknown as string)) return null;
-
+function deckLookAnswer(prompt: PendingDeckLookPrompt): DeckLookAnswer {
   const tutorCardId = prompt.legalTutorCardIds[0];
   const remaining = prompt.revealedCardIds.filter((id) => id !== tutorCardId);
   const answer: DeckLookAnswer = tutorCardId ? { tutorCardId } : {};
@@ -89,7 +30,7 @@ function findDeckLookHeadAnswer(
   if (prompt.randomizeRemainingToBottom) {
     // The engine owns the seeded random ordering. The bot chooses only the
     // optional tutor, exactly like a human client.
-  } else if (prompt.returnMode === "topOrTrash") {
+  } else if (prompt.returnMode === "topOrTrash" || prompt.returnMode === "trash") {
     answer.toTrash = remaining;
   } else if (prompt.returnMode === "topAndBottom") {
     if (remaining.length === 1) {
@@ -108,10 +49,7 @@ function findDeckLookHeadAnswer(
     answer.toBottom = remaining;
   }
 
-  return {
-    directiveIndex: prompt.directiveIndex,
-    answer,
-  };
+  return answer;
 }
 
 /**
@@ -371,46 +309,57 @@ export function enumerateGundamBotCandidates(
       continue;
     }
 
-    // Optional pending-effect prompts ("you may ...", rule 10-1-3) come
-    // through `resolveEffect` with a `confirm` step — `describeProcedure`
-    // doesn't fan out the boolean choice, so the generic walker emits a
-    // single no-arg candidate. Fan out both the accept and decline forms
-    // here so policies can rank them (the default policy runs a
-    // directive-intent classifier; bespoke strategies can override).
+    // The projected choice applies trigger ordering (10-1-6-5) before
+    // target, activation or modal answers, including simultaneous Bursts.
     if (move.moveName === "resolveEffect") {
-      const optionalDirectiveIndex = findOptionalHeadDirectiveIndex(state, playerId);
-      if (optionalDirectiveIndex !== null) {
-        for (const accepted of [true, false] as const) {
-          const candidate = commandToCandidate("resolveEffect", {
-            optionalAnswers: { [optionalDirectiveIndex]: accepted },
-          });
-          if (candidate !== null) out.push(candidate);
+      const prompt = buildPendingChoicePrompt(
+        state.G as GundamG,
+        buildReadAPI(state, staticResources),
+        state.ctx.status.turnPlayer ?? state.ctx.status.activePlayer,
+      );
+      if (prompt && prompt.controllerId !== playerId) continue;
+      if (prompt?.kind === "ordering") {
+        for (const pendingEffectId of prompt.candidateEffectIds) {
+          out.push({ family: "resolveEffect", pendingEffectId });
         }
         continue;
       }
-      // Fan out one candidate per option for `chooseOne` modal prompts —
-      // policies pick which one to keep (default ranks via
-      // directive-intent on each option's first action).
-      const chooseOneShape = findChooseOneHeadShape(state, playerId);
-      if (chooseOneShape !== null) {
-        for (let optIdx = 0; optIdx < chooseOneShape.optionCount; optIdx++) {
-          const candidate = commandToCandidate("resolveEffect", {
-            chooseOneAnswers: { [chooseOneShape.directiveIndex]: optIdx },
+      // The board can combine a "may" and its targets in one prompt.
+      // Bots answer the optional first, then select any required targets.
+      const optionalIndex =
+        prompt?.kind === "optional"
+          ? prompt.directiveIndex
+          : prompt?.kind === "targetSelection"
+            ? prompt.optionalDirectiveIndex
+            : undefined;
+      if (optionalIndex !== undefined) {
+        for (const accepted of [true, false]) {
+          out.push({
+            family: "resolveEffect",
+            optionalAnswers: { [optionalIndex]: accepted },
           });
-          if (candidate !== null) out.push(candidate);
         }
         continue;
       }
-      const deckLook = findDeckLookHeadAnswer(state, staticResources, playerId);
-      if (deckLook !== null) {
-        const candidate = commandToCandidate("resolveEffect", {
-          deckLookAnswers: { [deckLook.directiveIndex]: deckLook.answer },
+      // Modal options keep their original indexes even when an earlier
+      // option has no legal target (GD06-114 and ST12-015).
+      if (prompt?.kind === "chooseOne") {
+        for (const option of prompt.options) {
+          out.push({
+            family: "resolveEffect",
+            chooseOneAnswers: { [prompt.directiveIndex]: option.index },
+          });
+        }
+        continue;
+      }
+      if (prompt?.kind === "deckLook") {
+        out.push({
+          family: "resolveEffect",
+          deckLookAnswers: { [prompt.directiveIndex]: deckLookAnswer(prompt) },
         });
-        if (candidate !== null) out.push(candidate);
         continue;
       }
-      // Fall through to the generic walker for non-optional / non-chooseOne
-      // prompts (target-selection / ordering / no prompt at all).
+      // Target selection uses the procedure walker below.
     }
 
     if (!move.requiresCardSelection) {

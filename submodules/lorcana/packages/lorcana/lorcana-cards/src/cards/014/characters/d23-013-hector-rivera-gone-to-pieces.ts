@@ -1,5 +1,6 @@
 import type { CharacterCard } from "@tcg/lorcana-types";
 import { hctorRiveraGoneToPiecesD23I18n } from "./d23-013-hector-rivera-gone-to-pieces.i18n";
+
 import { singer } from "../../../helpers/abilities/singer";
 
 // D23 promo reprint of 014-121 Héctor Rivera - Gone to Pieces.
@@ -41,7 +42,7 @@ export const hctorRiveraGoneToPiecesD23: CharacterCard = {
       title: "Singer 6",
     },
     {
-      title: "Feel the Music",
+      title: "FEEL THE MUSIC",
       description:
         "While you have a song card in your discard, this character gets +1 {L} and gains Evasive.",
     },

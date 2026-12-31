@@ -462,3 +462,36 @@ describe("Grand Archive duration lifecycle", () => {
     expect(ended.delayedTriggers).toEqual([]);
   });
 });
+
+it("invalidates cleanup-history indexing when a transaction history buffer grows", () => {
+  const fixture = setup();
+  const history = [...fixture.state.eventHistory];
+  const state = { ...fixture.state, eventHistory: history };
+  const instance = {
+    createdAtVersion: state.stateVersion,
+    createdTurnNumber: state.turn.number,
+    createdPhase: state.turn.phase,
+    durationAnchors: {},
+  };
+  expect(grandArchiveDurationStatus({ kind: "this-turn" }, instance, { state })).toBe("active");
+  const committed = new GrandArchiveTransactionKernel().transact(fixture.state, [
+    { type: "turn-cleanup-pending-changed", value: true },
+  ]);
+  history.push(...committed.state.eventHistory.slice(history.length));
+  expect(grandArchiveDurationStatus({ kind: "this-turn" }, instance, { state })).toBe("expired");
+  expect(
+    grandArchiveDurationStatus(
+      { kind: "this-turn" },
+      {
+        ...instance,
+        createdAtVersion: committed.state.stateVersion,
+      },
+      { state },
+    ),
+  ).toBe("active");
+  expect(
+    grandArchiveDurationStatus({ kind: "this-turn" }, instance, {
+      state: { ...state, eventHistory: [...history] },
+    }),
+  ).toBe("expired");
+});

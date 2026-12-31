@@ -22,7 +22,7 @@
 
 import { assertNever } from "../utils/assert-never.ts";
 
-import type { GundamG } from "../gundam/types.ts";
+import type { GundamG, PendingChooseOnePrompt } from "../gundam/types.ts";
 import { findChoiceDirective, priorityHead } from "../gundam/effects/pending-effects.ts";
 
 import { hasKeyword } from "../gundam/rules/derived-state.ts";
@@ -125,12 +125,7 @@ const defaultResolveEffect: FamilyPolicy<"resolveEffect"> = (ctx) => {
       // which mirrors enumerator order = option index ascending). Falls
       // back to candidate[0] when the enumerator didn't fan out (e.g.
       // strategies that vendor their own candidates).
-      const bestIdx = pickBestChooseOneOption(
-        ctx.parent,
-        prompt.effectId,
-        prompt.directiveIndex,
-        prompt.options.length,
-      );
+      const bestIdx = pickBestChooseOneOption(ctx.parent, prompt);
       const matching = ctx.candidates.find(
         (c) => c.chooseOneAnswers?.[prompt.directiveIndex] === bestIdx,
       );
@@ -149,42 +144,38 @@ const defaultResolveEffect: FamilyPolicy<"resolveEffect"> = (ctx) => {
 };
 
 /**
- * Pick the chooseOne option with the strongest directive-intent on its
- * first action. `accept` beats `neutral` beats `decline`; ties resolve to
- * the lowest option index for determinism. When the head can't be
- * located or has no chooseOne directive at the prompt index, falls back
- * to `0` so the bot still makes a legal pick.
+ * Rank only the legal modes in the prompt. Their indexes refer to the
+ * printed options, so a filtered list can start at 1 or contain gaps.
+ * Keep the first legal option on ties or if the effect is unavailable.
  */
 function pickBestChooseOneOption(
   parent: CandidateStrategyContext,
-  effectId: string,
-  directiveIndex: number,
-  optionCount: number,
-): number {
+  { effectId, directiveIndex, options }: PendingChooseOnePrompt,
+): number | undefined {
+  let bestIdx = options[0]?.index;
   const g = parent.state.G as unknown as GundamG;
   const turnPlayerId = (parent.state.ctx.status.turnPlayer ??
     parent.state.ctx.status.activePlayer) as unknown as string;
   const head = priorityHead(g, turnPlayerId);
   const pe = head?.id === effectId ? head : g.pendingEffects.find((p) => p.id === effectId);
-  if (!pe) return 0;
+  if (!pe) return bestIdx;
   const choice = findChoiceDirective(pe);
-  if (!choice || choice.kind !== "chooseOne" || choice.directiveIndex !== directiveIndex) return 0;
+  if (!choice || choice.kind !== "chooseOne" || choice.directiveIndex !== directiveIndex)
+    return bestIdx;
   const intentRank = (intent: ReturnType<typeof classifyDirectiveIntent>): number => {
     if (intent === "accept") return 2;
     if (intent === "neutral") return 1;
     return 0;
   };
-  let bestIdx = 0;
   let bestRank = -1;
-  const upper = Math.min(optionCount, choice.directive.options.length);
-  for (let i = 0; i < upper; i++) {
-    const option = choice.directive.options[i];
+  for (const { index } of options) {
+    const option = choice.directive.options[index];
     if (!option) continue;
     const firstAction = firstActionOf(option.directives);
     const rank = firstAction ? intentRank(classifyDirectiveIntent(firstAction)) : 0;
     if (rank > bestRank) {
       bestRank = rank;
-      bestIdx = i;
+      bestIdx = index;
     }
   }
   return bestIdx;

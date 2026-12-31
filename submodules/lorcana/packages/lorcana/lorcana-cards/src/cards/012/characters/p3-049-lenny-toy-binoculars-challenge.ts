@@ -36,9 +36,9 @@ export const lennyToyBinocularsP3Challenge: CharacterCard = {
   },
   text: [
     {
-      title: "TAKE",
+      title: "TAKE A GOOD LOOK",
       description:
-        "A GOOD LOOK When you play this character, chosen opponent reveals their hand and discards an action card of your choice.",
+        "When you play this character, chosen opponent reveals their hand and discards an action card of your choice.",
     },
     {
       title: "COMIN' UP FAST",

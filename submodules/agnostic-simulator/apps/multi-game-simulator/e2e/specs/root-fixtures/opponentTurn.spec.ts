@@ -28,16 +28,14 @@ async function expectOpponentTurnState(pom: CyberpunkSimulatorPom): Promise<void
   await pom.expectEddies(CYBERPUNK_P1, 5);
 
   await pom.expectFieldSize(CYBERPUNK_P2, 2);
-  await pom.expectFaceDownLegendsCount(CYBERPUNK_P2, 0);
+  await pom.expectFaceDownLegendsCount(CYBERPUNK_P2, 1);
   await pom.expectFixerDiceCount(CYBERPUNK_P2, 5);
   await pom.expectGigCount(CYBERPUNK_P2, 1);
   await pom.expectEddies(CYBERPUNK_P2, 3);
 }
 
 test("Observing - opponent's turn", async ({ page }) => {
-  await page.goto("/cyberpunk/simulator/tests/opponentTurn?ai=off&auto-advance-attack=off");
-
-  const pom = await createPlaywrightCyberpunkSimulatorPom(page);
+  const pom = await createPlaywrightCyberpunkSimulatorPom(page, { scenarioId: "opponentTurn" });
 
   await expectOpponentTurnState(pom);
 

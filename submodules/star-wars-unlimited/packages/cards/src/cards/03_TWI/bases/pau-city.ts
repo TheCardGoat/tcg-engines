@@ -9,6 +9,7 @@ export const swuPauCity = {
   id: "6594935791",
   rarity: "rare",
   aspects: ["vigilance"],
+  traits: ["utapau"],
   types: ["base"],
   setId: {
     set: "TWI",

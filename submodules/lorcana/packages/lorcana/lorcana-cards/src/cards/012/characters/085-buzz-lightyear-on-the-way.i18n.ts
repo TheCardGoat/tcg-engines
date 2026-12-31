@@ -19,49 +19,49 @@ export const buzzLightyearOnTheWayI18n: Record<Languages, I18nProperties> = {
   },
   de: {
     name: "Buzz Lightyear",
-    version: "On the Way",
+    version: "Schon unterwegs",
     text: [
       {
-        title: "Secret Mission",
+        title: "Geheime Mission",
         description:
-          "Whenever you pay 2 {I} or less to play a non-character, draw a card, then choose and discard a card.",
+          "Jedes Mal, wenn du 2 oder weniger {I} bezahlst, um eine Karte auszuspielen, die kein Charakter ist, ziehe 1 Karte. Wähle danach 1 Karte aus deiner Hand und wirf sie ab.",
       },
       {
-        title: "World's Greatest Toy",
+        title: "Das tollste Spielzeug der Welt",
         description:
-          "Whenever you pay 2 {I} or less to play a character, deal 1 damage to chosen opposing damaged character.",
+          "Jedes Mal, wenn du 2 oder weniger {I} bezahlst, um einen Charakter auszuspielen, füge einem gegnerischen beschädigten Charakter deiner Wahl 1 Schaden zu.",
       },
     ],
   },
   fr: {
-    name: "Buzz Lightyear",
-    version: "On the Way",
+    name: "Buzz l'Éclair",
+    version: "J'arrive",
     text: [
       {
-        title: "Secret Mission",
+        title: "Mission secrète",
         description:
-          "Whenever you pay 2 {I} or less to play a non-character, draw a card, then choose and discard a card.",
+          "Chaque fois que vous payez 2 {I} ou moins pour jouer une carte non-Personnage, piochez une carte puis défaussez une carte.",
       },
       {
-        title: "World's Greatest Toy",
+        title: "Super jouet universel",
         description:
-          "Whenever you pay 2 {I} or less to play a character, deal 1 damage to chosen opposing damaged character.",
+          "Chaque fois que vous payez 2 {I} ou moins pour jouer un personnage, choisissez un personnage adverse ayant au moins un dommage et infligez-lui 1 dommage.",
       },
     ],
   },
   it: {
     name: "Buzz Lightyear",
-    version: "On the Way",
+    version: "In Arrivo",
     text: [
       {
-        title: "Secret Mission",
+        title: "Missione Segreta",
         description:
-          "Whenever you pay 2 {I} or less to play a non-character, draw a card, then choose and discard a card.",
+          "Ogni volta che paghi 2 {I} o meno per giocare una carta non personaggio, pesca una carta, poi scegli e scarta una carta.",
       },
       {
-        title: "World's Greatest Toy",
+        title: "Il Più Bel Giocattolo del Mondo",
         description:
-          "Whenever you pay 2 {I} or less to play a character, deal 1 damage to chosen opposing damaged character.",
+          "Ogni volta che paghi 2 {I} o meno per giocare un personaggio, infliggi 1 danno a un personaggio avversario danneggiato a tua scelta.",
       },
     ],
   },

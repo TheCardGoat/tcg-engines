@@ -29,7 +29,11 @@ export interface SimulatorViewportShellProps extends Omit<HTMLAttributes<HTMLEle
   readonly mobilePanel: ReactNode;
   readonly mobileTopRail?: ReactNode | ((controls: SimulatorViewportShellControls) => ReactNode);
   readonly mobileBottomRail?: ReactNode | ((controls: SimulatorViewportShellControls) => ReactNode);
+  /** Optional game toolbar replacing the collapsed desktop panel toggle. */
+  readonly desktopCollapsedControls?: (controls: SimulatorViewportShellControls) => ReactNode;
   readonly defaultSidebarOpen?: boolean;
+  /** Float supplied rails over a full-height board on compact landscape screens. */
+  readonly mobileChrome?: "rails" | "overlay";
   readonly mobileBreakpoint?: number;
   readonly shortViewportBreakpoint?: number;
   /** Explicitly chooses a layout for deterministic visual fixtures and tests. */
@@ -52,6 +56,7 @@ interface ViewportRailHosts {
   readonly bottom: HTMLElement | null;
 }
 const ViewportRailContext = createContext<ViewportRailHosts | null>(null);
+const ViewportControlsContext = createContext<SimulatorViewportShellControls | null>(null);
 const ViewportLayoutContext = createContext<ActiveLayout | null>(null);
 const ViewportSidebarToolsContext = createContext<ReactNode>(null);
 const DRAWER_FOCUSABLE_SELECTOR = [
@@ -71,6 +76,16 @@ export interface SimulatorViewportRailPortalProps {
 /** Reports the layout selected by the nearest shared viewport shell. */
 export function useSimulatorViewportLayout(): ActiveLayout {
   return useContext(ViewportLayoutContext) ?? "desktop";
+}
+
+/** Allows a nested menu action to hand off to another surface without stacking drawers. */
+export function useSimulatorViewportControls(): SimulatorViewportShellControls | null {
+  return useContext(ViewportControlsContext);
+}
+
+/** Route-owned tools for game menus that replace the shared sidebar. */
+export function useSimulatorViewportSidebarTools(): ReactNode {
+  return useContext(ViewportSidebarToolsContext);
 }
 
 /** Supplies route-owned operational tools to the shared desktop sidebar and phone drawer. */
@@ -108,7 +123,9 @@ export function SimulatorViewportShell({
   mobilePanel,
   mobileTopRail,
   mobileBottomRail,
+  desktopCollapsedControls,
   defaultSidebarOpen = true,
+  mobileChrome = "rails",
   mobileBreakpoint = 767,
   shortViewportBreakpoint = 520,
   layoutOverride,
@@ -121,6 +138,7 @@ export function SimulatorViewportShell({
 }: SimulatorViewportShellProps) {
   const responsiveLayout = useActiveLayout(mobileBreakpoint, {
     shortViewportBreakpoint,
+    shortViewportWidthBreakpoint: 1024,
     coarsePointerShortViewport: true,
   });
   const layout = layoutOverride ?? responsiveLayout;
@@ -222,16 +240,112 @@ export function SimulatorViewportShell({
   if (layout === "mobile") {
     return (
       <ViewportLayoutContext.Provider value={layout}>
+        <ViewportControlsContext.Provider value={controls}>
+          <ViewportRailContext.Provider value={railHosts}>
+            <main
+              {...rootProps}
+              className={cx(
+                classes.root,
+                classes.mobile,
+                mobileChrome === "overlay" && classes.mobileOverlay,
+                className,
+              )}
+              data-active-shell="true"
+              data-layout="mobile"
+            >
+              <header className={classes.mobileTopRail} ref={captureTopRailHost}>
+                {mobileTopRail ? renderSlot(mobileTopRail, controls) : null}
+              </header>
+              <section
+                key="tabletop"
+                className={cx(classes.tabletop, tabletopClassName)}
+                data-simulator-tabletop="true"
+              >
+                {tabletop}
+              </section>
+              <footer className={classes.mobileBottomRail} ref={captureBottomRailHost}>
+                {mobileBottomRail ? renderSlot(mobileBottomRail, controls) : null}
+              </footer>
+              {mobileDrawerOpen ? (
+                <>
+                  <button
+                    type="button"
+                    className={classes.backdrop}
+                    aria-label={`Close ${mobilePanelLabel}`}
+                    onClick={controls.closeSidebar}
+                  />
+                  <aside
+                    ref={drawerRef}
+                    className={classes.drawer}
+                    role="dialog"
+                    aria-modal="true"
+                    aria-label={mobilePanelLabel}
+                  >
+                    <button
+                      ref={closeButtonRef}
+                      type="button"
+                      className={classes.closeButton}
+                      onClick={controls.closeSidebar}
+                    >
+                      Close
+                    </button>
+                    <div className={classes.sidebarScroller}>
+                      <SidebarWithTools tools={sidebarTools}>{mobilePanel}</SidebarWithTools>
+                    </div>
+                  </aside>
+                </>
+              ) : null}
+              {children ? <div className={classes.overlayLayer}>{children}</div> : null}
+            </main>
+          </ViewportRailContext.Provider>
+        </ViewportControlsContext.Provider>
+      </ViewportLayoutContext.Provider>
+    );
+  }
+
+  return (
+    <ViewportLayoutContext.Provider value={layout}>
+      <ViewportControlsContext.Provider value={controls}>
         <ViewportRailContext.Provider value={railHosts}>
           <main
             {...rootProps}
-            className={cx(classes.root, classes.mobile, className)}
+            className={cx(
+              classes.root,
+              classes.desktop,
+              desktopSidebarOpen ? classes.desktopExpanded : classes.desktopCollapsed,
+              className,
+            )}
             data-active-shell="true"
-            data-layout="mobile"
+            data-layout="desktop"
+            data-sidebar-open={desktopSidebarOpen}
           >
-            <header className={classes.mobileTopRail} ref={captureTopRailHost}>
-              {mobileTopRail ? renderSlot(mobileTopRail, controls) : null}
-            </header>
+            {desktopSidebarOpen ? (
+              <aside className={classes.desktopSidebar} aria-label={sidebarLabel}>
+                <SimulatorSidebarIconButton
+                  className={cx(classes.desktopToggle, classes.desktopCollapse)}
+                  onClick={controls.closeSidebar}
+                  aria-label="Collapse sidebar"
+                  aria-expanded="true"
+                  title="Collapse sidebar"
+                >
+                  <Chevron direction="left" />
+                </SimulatorSidebarIconButton>
+                <div className={classes.sidebarScroller}>
+                  <SidebarWithTools tools={sidebarTools}>{sidebar}</SidebarWithTools>
+                </div>
+              </aside>
+            ) : desktopCollapsedControls ? (
+              <div className={classes.overlayLayer}>{desktopCollapsedControls(controls)}</div>
+            ) : (
+              <SimulatorSidebarIconButton
+                className={cx(classes.desktopToggle, classes.desktopReopen)}
+                onClick={controls.openSidebar}
+                aria-label="Expand sidebar"
+                aria-expanded="false"
+              >
+                <Chevron direction="right" />
+              </SimulatorSidebarIconButton>
+            )}
             <section
               key="tabletop"
               className={cx(classes.tabletop, tabletopClassName)}
@@ -239,95 +353,10 @@ export function SimulatorViewportShell({
             >
               {tabletop}
             </section>
-            <footer className={classes.mobileBottomRail} ref={captureBottomRailHost}>
-              {mobileBottomRail ? renderSlot(mobileBottomRail, controls) : null}
-            </footer>
-            {mobileDrawerOpen ? (
-              <>
-                <button
-                  type="button"
-                  className={classes.backdrop}
-                  aria-label={`Close ${mobilePanelLabel}`}
-                  onClick={controls.closeSidebar}
-                />
-                <aside
-                  ref={drawerRef}
-                  className={classes.drawer}
-                  role="dialog"
-                  aria-modal="true"
-                  aria-label={mobilePanelLabel}
-                >
-                  <button
-                    ref={closeButtonRef}
-                    type="button"
-                    className={classes.closeButton}
-                    onClick={controls.closeSidebar}
-                  >
-                    Close
-                  </button>
-                  <div className={classes.sidebarScroller}>
-                    <SidebarWithTools tools={sidebarTools}>{mobilePanel}</SidebarWithTools>
-                  </div>
-                </aside>
-              </>
-            ) : null}
             {children ? <div className={classes.overlayLayer}>{children}</div> : null}
           </main>
         </ViewportRailContext.Provider>
-      </ViewportLayoutContext.Provider>
-    );
-  }
-
-  return (
-    <ViewportLayoutContext.Provider value={layout}>
-      <ViewportRailContext.Provider value={railHosts}>
-        <main
-          {...rootProps}
-          className={cx(
-            classes.root,
-            classes.desktop,
-            desktopSidebarOpen ? classes.desktopExpanded : classes.desktopCollapsed,
-            className,
-          )}
-          data-active-shell="true"
-          data-layout="desktop"
-          data-sidebar-open={desktopSidebarOpen}
-        >
-          {desktopSidebarOpen ? (
-            <aside className={classes.desktopSidebar} aria-label={sidebarLabel}>
-              <SimulatorSidebarIconButton
-                className={cx(classes.desktopToggle, classes.desktopCollapse)}
-                onClick={controls.closeSidebar}
-                aria-label="Collapse sidebar"
-                aria-expanded="true"
-                title="Collapse sidebar"
-              >
-                <Chevron direction="left" />
-              </SimulatorSidebarIconButton>
-              <div className={classes.sidebarScroller}>
-                <SidebarWithTools tools={sidebarTools}>{sidebar}</SidebarWithTools>
-              </div>
-            </aside>
-          ) : (
-            <SimulatorSidebarIconButton
-              className={cx(classes.desktopToggle, classes.desktopReopen)}
-              onClick={controls.openSidebar}
-              aria-label="Expand sidebar"
-              aria-expanded="false"
-            >
-              <Chevron direction="right" />
-            </SimulatorSidebarIconButton>
-          )}
-          <section
-            key="tabletop"
-            className={cx(classes.tabletop, tabletopClassName)}
-            data-simulator-tabletop="true"
-          >
-            {tabletop}
-          </section>
-          {children ? <div className={classes.overlayLayer}>{children}</div> : null}
-        </main>
-      </ViewportRailContext.Provider>
+      </ViewportControlsContext.Provider>
     </ViewportLayoutContext.Provider>
   );
 }

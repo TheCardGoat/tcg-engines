@@ -1,15 +1,11 @@
-import { definePitchFamily } from "../../authoring/pitch-family.ts";
+import { definePitchFamily, pitchMap } from "../../authoring/pitch-family.ts";
 import { fabPitchFamilies } from "../../generated/card-identities/actions/pour-the-mold.generated.ts";
 import { goAgain } from "../shared/keywords.ts";
 
 export const pourTheMold = definePitchFamily(fabPitchFamilies["pour-the-mold"], {
-  parameters: {
-    red: { value1: 2, value2: 1, value3: 1 },
-    yellow: { value1: 1, value2: 1, value3: 1 },
-    blue: { value1: 0, value2: 1, value3: 1 },
-  },
   keywords: [goAgain],
-  abilities: ({ value1, value2, value3 }) => ({
+  parameters: pitchMap({ red: 2, yellow: 1, blue: 0 }),
+  abilities: (maximumCost) => ({
     moveCard: {
       kind: "resolution",
       effect: {
@@ -38,12 +34,12 @@ export const pourTheMold = definePitchFamily(fabPitchFamilies["pour-the-mold"], 
               {
                 cost: {
                   op: "lte",
-                  value: value1,
+                  value: maximumCost,
                 },
               },
             ],
           },
-          count: value2,
+          count: 1,
         },
         to: {
           zone: "permanent",
@@ -60,9 +56,10 @@ export const pourTheMold = definePitchFamily(fabPitchFamilies["pour-the-mold"], 
           kind: "named",
           name: "steam",
         },
-        count: value3,
+        count: 1,
         target: {
-          selector: "self",
+          selector: "binding",
+          binding: "it",
         },
       },
     },

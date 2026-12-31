@@ -24,11 +24,8 @@ export const amethystAmulet = definePitchFamily(fabPitchFamilies["amethyst-amule
         },
         duration: "this-turn",
         appliesTo: {
-          next: {
-            typeBox: {
-              subtypes: ["Attack"],
-            },
-          },
+          next: {},
+          events: ["attack"],
         },
       },
     },

@@ -1,6 +1,6 @@
 # Section 8: Keywords
 
-**Comprehensive Rules Version 2.0.1** - Rule References 8.1-8.15
+**[Comprehensive Rules 2.3.0](https://files.disneylorcana.com/CRUpdate_EN_Oct-2026.pdf) index** - Rule References 8.1-8.16
 
 ## Overview
 
@@ -22,7 +22,7 @@ This section covers all keyword abilities in Disney Lorcana. Keywords are abilit
 
 - Keywords with +[N] stack with other effects
 - Keywords without +[N] don't stack
-- If card has non-stacking keyword and gets it again, only first applies
+- If card has non-stacking keyword and gets it again, keep the instance with the longest duration
 
 ---
 
@@ -72,7 +72,7 @@ This section covers all keyword abilities in Disney Lorcana. Keywords are abilit
 
 ### Key Points:
 
-- Activated ability with duration (your turn)
+- Sequential effect available at activated-ability timing
 - Facedown card can't be looked at by any player
 - Card under another isn't in play
 - Doesn't count as playing that card
@@ -147,7 +147,7 @@ This section covers all keyword abilities in Disney Lorcana. Keywords are abilit
 - Static ability
 - Damage reduction (not damage counter removal)
 - Stacks (+N ability)
-- If reduced to 0, no damage considered dealt
+- A hit reduced to zero still counts as dealt. No damage is taken (1.9.5)
 - Doesn't affect damage counters put/moved onto card
 
 ---
@@ -171,7 +171,7 @@ This section covers all keyword abilities in Disney Lorcana. Keywords are abilit
 
 ## 8.10 Shift
 
-**Rule refs:** 8.10.1-8.10.8.2
+**Rule refs:** 8.10.1-8.10.9
 
 **Keyword:**
 
@@ -203,10 +203,14 @@ This section covers all keyword abilities in Disney Lorcana. Keywords are abilit
 - All cards in stack move to same zone
 - No longer considered in stack
 
-### Variants (8.10.8.1-8.10.8.2)
+### Variants (8.10.8.1-8.10.9)
 
 - **[Classification] Shift:** Shift onto character with specified classification
-- **Universal Shift:** Shift onto any character
+- **Universal Shift** can use any of your characters.
+- **Duo Shift** uses two characters matching the two names. **Combo Shift** allows the single or double option. Either drying or exerted state carries over from either character.
+- **Temporary Shift** clears damage and returns only the top card at the end of the turn.
+- **Potato Shift** uses a Potato item. Check when it entered play for drying (8.10.4.1).
+- Meet all conditions of a combined variant (8.10.9).
 
 ---
 
@@ -260,7 +264,7 @@ This section covers all keyword abilities in Disney Lorcana. Keywords are abilit
 - Optional choice when questing
 - Adds Ⓒ to another character
 - Lasts until end of turn
-- Multiple Supports can stack
+- Duplicate Support uses the longest duration (8.1.2)
 
 ---
 
@@ -304,7 +308,8 @@ This section covers all keyword abilities in Disney Lorcana. Keywords are abilit
 | ------------------- | --------- | ------------------------------------------------------ | -------- |
 | **Alert**           | Static    | Ignores Evasive challenging restriction                | No       |
 | **Bodyguard**       | Static    | Enter exerted; must be challenged if able              | No       |
-| **Boost +N**        | Activated | Put top card under this (once/turn)                    | Yes (+N) |
+| **Boost N** | Sequential | Pay N to place the top card underneath once per turn | No |
+| **Adventurous** | Static | Cannot challenge or end the turn ready and able to quest | No |
 | **Challenger +N**   | Static    | +N Ⓒ while challenging                                 | Yes (+N) |
 | **Evasive**         | Static    | Can't be challenged except by Evasive                  | No       |
 | **Reckless**        | Static    | Can't quest; can't end turn if ready and can challenge | No       |
@@ -342,3 +347,7 @@ This section covers all keyword abilities in Disney Lorcana. Keywords are abilit
 ---
 
 _See full rules in: `references/disney-lorcana-comprehensive-rules/Disney-Lorcana-Comprehensive-Rules.md`_
+
+## 8.16 Adventurous
+
+The character cannot challenge. Its player cannot declare the end of their turn while the character is ready and able to quest. Singing and exerting for abilities remain legal (8.16.1–4).

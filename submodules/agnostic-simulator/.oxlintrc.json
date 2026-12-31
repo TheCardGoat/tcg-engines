@@ -1,0 +1,7 @@
+{
+  "ignorePatterns": ["**/*.test.ts", "packages/lorcana/fixture-tools/**"],
+  "options": {
+    "typeAware": true,
+    "typeCheck": true
+  }
+}

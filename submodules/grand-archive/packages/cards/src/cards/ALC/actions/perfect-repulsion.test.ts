@@ -1,6 +1,7 @@
+import { damageSpells, dealSpellDamage } from "../../../testing/damage-scenario.ts";
+import { cardScenario, copies } from "../../../testing/card-scenario.ts";
 import { GrandArchiveTestEngine } from "@tcg/grand-archive-engine/testing";
 import { describe, expect, it } from "vitest";
-
 import { createClassBonusTestChampion } from "../../../testing/class-bonus-test-champion.ts";
 import { passEffectsStack } from "../../../testing/decisions.ts";
 import { automatedGardener } from "../allies/automated-gardener.ts";
@@ -79,12 +80,34 @@ describe("Perfect Repulsion — exact snapshotted damage", () => {
 
     opponent.declareAttack(opponent.card(automatedGardener, { zone: "field" }), target);
     game.resolveCombatWithoutRetaliation();
-    expect(game.state.objects[target.objectId]!.damage).toBe(0);
+    expect(game.markedDamage(target.objectId)).toBe(0);
     expect(player.zone("hand")).toHaveLength(1);
 
     opponent.declareAttack(opponent.card(ferventBeastmaster, { zone: "field" }), target);
     game.resolveCombatWithoutRetaliation();
-    expect(game.state.objects[target.objectId]!.damage).toBe(3);
+    expect(game.markedDamage(target.objectId)).toBe(3);
     expect(player.zone("hand")).toHaveLength(1);
   });
+});
+
+it("does not draw on an unpreventable hit even when its size matches memory", () => {
+  const f = cardScenario(perfectRepulsion, {
+    reserve: 6,
+    zones: {
+      hand: [perfectRepulsion, ...damageSpells("unpreventable", 2)],
+      "main-deck": copies(2),
+    },
+  });
+  const { p, game, object, activateFor } = f,
+    hero = p.zone("field")[0]!,
+    top = p.zone("main-deck")[0]!;
+  activateFor(perfectRepulsion, 2, { targets: { "target-1": [hero.objectId] } });
+  passEffectsStack(game);
+  expect(p.zone("memory")).toHaveLength(2);
+  dealSpellDamage(f, hero, "unpreventable");
+  expect(object(top).zone).toBe("main-deck");
+  expect(object(hero).damage).toBe(2);
+  dealSpellDamage(f, hero, 2);
+  expect(object(top).zone).toBe("main-deck");
+  expect(object(hero).damage).toBe(4);
 });

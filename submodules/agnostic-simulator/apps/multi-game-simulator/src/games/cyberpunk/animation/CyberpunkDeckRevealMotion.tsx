@@ -1,6 +1,5 @@
-import { ANIMATION_DURATIONS_MS } from "@tcg/cyberpunk-engine";
 import {
-  animationSpeedScale,
+  cardMotionMs,
   type AnimationPhase,
   type AnimationSpeed,
   type CompiledAnimationPlan,
@@ -9,6 +8,7 @@ import type { SimulatorDeckReveal } from "@tcg/simulator-contract";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 
+import { CyberpunkCardFace, cyberpunkCardEntity } from "../components/GameBoard/CyberpunkCardFace";
 import { CardImage } from "../components/GameBoard/CardImage";
 import { usePendingDeckRevealForSide } from "../components/GameBoard/deckReveal";
 import { useEngine, type Side } from "../engine";
@@ -37,8 +37,6 @@ interface ActiveReveal extends RevealCue {
 
 const SIDES: readonly Side[] = ["player", "opponent"];
 const PAIRED_CUE_OFFSET_PX = 90;
-/** Fly-out and fly-back legs; the hold between them is ANIMATION_DURATIONS_MS.cardReveal. */
-const REVEAL_FLY_MS = 360;
 
 function revealCardWidth(): number {
   return Math.min(150, Math.max(92, window.innerWidth * 0.24));
@@ -74,8 +72,7 @@ function revealSchedule(
   cardTimings: readonly { startAtMs: number; durationMs: number }[],
   speed: AnimationSpeed,
 ): { flyMs: number; returnDelayMs: number } {
-  const scale = animationSpeedScale(speed);
-  const flyMs = REVEAL_FLY_MS * scale;
+  const flyMs = cardMotionMs("transfer", speed);
   const lastStart = Math.max(0, ...cardTimings.map((timing) => timing.startAtMs));
   const lastStepEnd = Math.max(
     0,
@@ -85,10 +82,7 @@ function revealSchedule(
     flyMs,
     // A longer plan stretch keeps the cards up; otherwise the last card still
     // gets its full cardReveal hold before the synchronized return.
-    returnDelayMs: Math.max(
-      lastStart + flyMs + ANIMATION_DURATIONS_MS.cardReveal * scale,
-      lastStepEnd,
-    ),
+    returnDelayMs: Math.max(lastStart + flyMs + cardMotionMs("feedback", speed), lastStepEnd),
   };
 }
 
@@ -196,9 +190,11 @@ export function deckRevealCuesFromPlan(plan: CompiledAnimationPlan | null): Reve
                 title: step.reveal.title ?? "Revealed card",
                 imageUrl: step.reveal.imageUrl,
               }
-            : { entityId: step.id, title: "Revealed card" },
+            : { entityId: step.id },
         ),
-        visibility: "public" as const,
+        visibility: sameDeckSteps.some((step) => step.reveal.kind === "card")
+          ? "public"
+          : "private",
         side,
         cardTimings: sameDeckSteps.map(({ startAtMs, durationMs }) => ({ startAtMs, durationMs })),
         source: sameDeckSteps.map((step) => step.source).find((source) => source !== undefined),
@@ -294,9 +290,9 @@ export function CyberpunkDeckRevealMotion({
               ...(currentProjection.source ? { source: currentProjection.source } : {}),
               ...(currentProjection.actor ? { actor: currentProjection.actor } : {}),
               cardTimings: Array.from({ length: currentProjection.count }, (_, index) => ({
-                startAtMs:
-                  index * ANIMATION_DURATIONS_MS.drawStaggerMs * animationSpeedScale(speed),
-                durationMs: ANIMATION_DURATIONS_MS.cardReveal * animationSpeedScale(speed),
+                // Each identity gets a reading window, unlike a routine deal.
+                startAtMs: index * cardMotionMs("feedback", speed),
+                durationMs: cardMotionMs("feedback", speed),
               })),
             }
           : null;
@@ -324,7 +320,7 @@ export function CyberpunkDeckRevealMotion({
           activeRef.current[side] = null;
           setActive((previous) => ({ ...previous, [side]: null }));
         },
-        reveal.returnDelayMs + reveal.flyMs + 80,
+        reveal.returnDelayMs + reveal.flyMs + cardMotionMs("settle", speed),
       );
     }
   }, [playerReveal, opponentReveal, plan, phase, speed]);
@@ -336,7 +332,12 @@ export function CyberpunkDeckRevealMotion({
     <div
       className={classes.stage}
       data-deck-reveal-motion={visibleSides.join(",")}
-      style={{ "--scrim-out-delay": `${scrimOutDelay}ms` } as CSSProperties}
+      style={
+        {
+          "--scrim-out-delay": `${scrimOutDelay}ms`,
+          "--fly-ms": `${cardMotionMs("transfer", speed)}ms`,
+        } as CSSProperties
+      }
       aria-hidden="true"
     >
       {visibleSides.map((side) => {
@@ -390,7 +391,14 @@ export function CyberpunkDeckRevealMotion({
             style={timingStyle}
           >
             {reveal.source?.imageUrl ? (
-              <img className={classes.captionArt} src={reveal.source.imageUrl} alt="" />
+              <div className={classes.captionArt} aria-hidden="true">
+                <CyberpunkCardFace
+                  entity={cyberpunkCardEntity({
+                    name: reveal.source.title,
+                    imageUrl: reveal.source.imageUrl,
+                  })}
+                />
+              </div>
             ) : null}
             <span className={classes.captionBody}>
               {reveal.source?.title ? (
@@ -444,7 +452,7 @@ export function CyberpunkDeckRevealMotion({
               >
                 <CardImage
                   imageUrl={card?.imageUrl}
-                  faceDown={!card?.imageUrl}
+                  faceDown={!card?.title && !card?.imageUrl}
                   alt={card?.title ?? "Revealed card"}
                   disablePreview
                 />

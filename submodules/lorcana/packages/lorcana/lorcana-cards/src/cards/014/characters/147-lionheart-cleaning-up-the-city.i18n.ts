@@ -10,8 +10,8 @@ export const lionheartCleaningUpTheCityI18n: Record<Languages, I18nProperties> =
         description: "(This character can challenge as if they had Evasive.)",
       },
       {
-        title: "CIVIC DUTY 6",
-        description: "{I} — Remove all damage from chosen character or location.",
+        title: "CIVIC DUTY",
+        description: "6 {I} — Remove all damage from chosen character or location.",
       },
     ],
   },
@@ -64,8 +64,8 @@ export const lionheartCleaningUpTheCityI18n: Record<Languages, I18nProperties> =
         description: "(This character can challenge as if they had Evasive.)",
       },
       {
-        title: "CIVIC DUTY 6",
-        description: "{I} — Remove all damage from chosen character or location.",
+        title: "CIVIC DUTY",
+        description: "6 {I} — Remove all damage from chosen character or location.",
       },
     ],
   },

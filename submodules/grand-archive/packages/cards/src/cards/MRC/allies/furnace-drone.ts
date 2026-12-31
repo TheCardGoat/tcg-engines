@@ -51,7 +51,7 @@ export const furnaceDrone: GrandArchiveCard<GrandArchiveAbilityDefinition, "card
                   amount: 3,
                 },
                 filter: {
-                  kind: "all",
+                  kind: "any",
                   filters: [
                     {
                       kind: "element",

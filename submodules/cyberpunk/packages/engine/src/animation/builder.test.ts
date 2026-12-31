@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
+import { CARD_MOTION } from "@tcg/protocol/animations/timing";
 import { buildAnimationScript } from "./builder.ts";
 import { ANIMATION_DURATIONS_MS } from "./durations.ts";
 import { asCardInstanceId, asPlayerId } from "../types/branded.ts";
@@ -439,7 +440,7 @@ describe("buildAnimationScript", () => {
     const attach = script.steps[0] as CardAttachStep;
     expect(attach.gearId).toBe("gear1");
     expect(attach.hostId).toBe("host1");
-    expect(attach.durationMs).toBe(800);
+    expect(attach.durationMs).toBe(CARD_MOTION.transfer);
   });
 
   it("starts a targeted card move at the effect impact beat", () => {
@@ -539,8 +540,7 @@ describe("buildAnimationScript", () => {
     const script = buildAnimationScript(events);
 
     expect(script.steps).toHaveLength(2);
-    const stagger = ANIMATION_DURATIONS_MS.drawStaggerMs;
-    expect(stagger).toBe(800);
+    const stagger = CARD_MOTION.feedback;
     script.steps.forEach((step, idx) => {
       const reveal = step as CardRevealStep;
       expect(reveal.kind).toBe("cardReveal");
@@ -759,7 +759,7 @@ describe("buildAnimationScript", () => {
     expect(script.steps[1]?.startMs).toBeGreaterThan(move.startMs);
   });
 
-  it("moves all cards from one draw event into hand together", () => {
+  it("staggers a deal without shortening any card flight", () => {
     const events: GameEvent[] = [
       {
         type: "cardsDrawn",
@@ -771,15 +771,26 @@ describe("buildAnimationScript", () => {
 
     const script = buildAnimationScript(events);
     expect(script.steps).toHaveLength(3);
-    const each = ANIMATION_DURATIONS_MS.cardEnter;
-    script.steps.forEach((step) => {
+    const each = CARD_MOTION.transfer;
+    script.steps.forEach((step, index) => {
       const enter = step as CardEnterStep;
       expect(enter.kind).toBe("cardEnter");
       expect(enter.toZone).toBe("hand");
-      expect(enter.startMs).toBe(0);
+      expect(enter.startMs).toBe(index * CARD_MOTION.stagger);
       expect(enter.durationMs).toBe(each);
     });
-    expect(script.totalDurationMs).toBe(each);
+    expect(script.totalDurationMs).toBe(each + 2 * CARD_MOTION.stagger);
+  });
+
+  it("caps long deals and starts the next step after the last landing", () => {
+    const cardIds = Array.from({ length: 10 }, (_, index) => cid(`draw-${index}`));
+    const script = buildAnimationScript([
+      { type: "cardsDrawn", playerId: pid("p1"), count: cardIds.length, cardIds },
+      { type: "deckShuffled", playerId: pid("p1") },
+    ]);
+
+    expect(script.steps.at(-2)?.startMs).toBe(CARD_MOTION.staggerCap);
+    expect(script.steps.at(-1)?.startMs).toBe(CARD_MOTION.staggerCap + CARD_MOTION.transfer);
   });
 
   it("emits no steps for cardsDrawn with empty cardIds", () => {

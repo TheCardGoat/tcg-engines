@@ -8,6 +8,7 @@ export const swuFortressOfTheGreatMothers = {
   id: "7349221421",
   rarity: "common",
   aspects: ["vigilance"],
+  traits: ["peridea"],
   types: ["base"],
   setId: {
     set: "ASH",
@@ -33,6 +34,14 @@ export const swuFortressOfTheGreatMothers = {
       rarity: "common",
       imageUrl:
         "https://cdn.starwarsunlimited.com//08010019_EN_Fortress_of_the_Great_Mothers_Base_88cb8bca99.png",
+    },
+    {
+      id: "2162156764",
+      artId: "swu-db:2162156764",
+      setCode: "ASH",
+      collectorNumber: "283",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/283.png",
     },
   ],
 } satisfies SwuBaseCard;

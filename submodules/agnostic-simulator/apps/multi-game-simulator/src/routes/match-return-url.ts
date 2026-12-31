@@ -1,12 +1,7 @@
-const PRODUCTION_PLATFORM_ORIGIN = "https://tcg.online";
-const STAGING_PLATFORM_ORIGIN = "https://staging.cardgoat.org";
+import { PRODUCTION_PLATFORM_ORIGIN, isPlatformOrigin } from "../runtime/platformOrigin";
 
 function isLocalHostname(hostname: string): boolean {
   return hostname === "localhost" || hostname === "127.0.0.1";
-}
-
-function isPlatformOrigin(origin: string): boolean {
-  return origin === PRODUCTION_PLATFORM_ORIGIN || origin === STAGING_PLATFORM_ORIGIN;
 }
 
 function currentPageOrigin(

@@ -701,7 +701,7 @@
     height: var(--fab-hand-card-height) !important;
     align-items: flex-start !important;
     justify-content: center !important;
-    gap: clamp(0.3rem, 0.7vw, 0.65rem);
+    gap: clamp(0.125rem, 0.3vw, 0.25rem);
   }
 
   .fab-layout-hand .card-fan-item {
@@ -893,7 +893,7 @@
   .fab-inspectable-pile .tabletop-pile-count,
   .fab-inspectable-pile .tabletop-pile-label {
     opacity: 0;
-    transition: opacity 120ms ease-out;
+    transition: opacity var(--tcg-motion-control, 120ms) ease-out;
   }
 
   .fab-inspectable-pile:hover::before,
@@ -908,7 +908,7 @@
   .fab-zone-deck .tabletop-pile-count,
   .fab-zone-deck .tabletop-pile-label {
     opacity: 0;
-    transition: opacity 120ms ease-out;
+    transition: opacity var(--tcg-motion-control, 120ms) ease-out;
   }
 
   .fab-zone-deck:hover .tabletop-pile-count,

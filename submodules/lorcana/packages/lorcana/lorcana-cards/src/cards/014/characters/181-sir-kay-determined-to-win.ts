@@ -29,9 +29,13 @@ export const sirKayDeterminedToWin: CharacterCard = {
   willpower: 6,
   lore: 2,
   inkable: true,
+  externalIds: {
+    lorcast: "crd_16cfba9806214319813f24aed7d78d9c",
+    tcgPlayer: "722531",
+  },
   text: [
     {
-      title: "Competitive Edge",
+      title: "COMPETITIVE EDGE",
       description:
         "While you have an ink drop, this character gains Challenger +3. (They get +3 {S} while challenging.)",
     },

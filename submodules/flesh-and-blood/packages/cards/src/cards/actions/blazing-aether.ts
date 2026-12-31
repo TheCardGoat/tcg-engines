@@ -18,6 +18,7 @@ export const blazingAether = definePitchFamily(fabPitchFamilies["blazing-aether"
         amount: {
           type: "count",
           what: "damage-dealt",
+          recipient: "target-hero",
           per: "turn",
           damageType: "arcane",
         },

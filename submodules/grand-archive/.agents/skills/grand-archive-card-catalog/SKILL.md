@@ -5,7 +5,7 @@ description: Import, validate, and query Grand Archive card metadata from the of
 
 # Grand Archive Card Catalog
 
-The source of record is the official [Index API](https://api.gatcg.com/openapi.json). Fetch raw snapshots with `pnpm run scrape`; normalize a selected snapshot with `pnpm run generate -- --input <path>`. The scraper retains source URL, retrieval time, and SHA-256, while the generated catalog contains only typed metadata.
+The source of record is the official [Index API](https://api.gatcg.com/openapi.json). Follow the [review and release steps](../../../tools/catalog/README.md). Fetch into `tools/catalog/incoming` with `pnpm run scrape`. Inspect a snapshot with `pnpm run preview --input <path>`. The release generator reads the reviewed snapshot directories. The scraper retains source URL, retrieval time, and SHA-256, while the generated catalog contains only typed metadata.
 
 Treat unfamiliar official vocabulary as a type-model gap: add it to the game-native vocabulary deliberately, with a sample from the API. Do not widen closed types to `string` or interpret rules text into engine behavior during ingestion.
 

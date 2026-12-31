@@ -1,19 +1,20 @@
 import { nextAttackActionLatch } from "@tcg/flesh-and-blood-types";
 import { goAgain } from "../shared/keywords.ts";
-import { definePitchFamily } from "../../authoring/pitch-family.ts";
+import { definePitchFamily, pitchMap } from "../../authoring/pitch-family.ts";
 import { fabPitchFamilies } from "../../generated/card-identities/actions/weave-earth.generated.ts";
 
 export const weaveEarth = definePitchFamily(fabPitchFamilies["weave-earth"], {
+  parameters: pitchMap({ red: 3, yellow: 2, blue: 1 }),
   keywords: [goAgain],
 
-  abilities: () => ({
+  abilities: (bonus) => ({
     empowerNextEarthOrElementalAttack: {
       kind: "resolution",
       effect: {
         type: "modify-numeric",
         property: "power",
         op: "add",
-        amount: 3,
+        amount: bonus,
         target: {
           selector: "this-attack",
         },

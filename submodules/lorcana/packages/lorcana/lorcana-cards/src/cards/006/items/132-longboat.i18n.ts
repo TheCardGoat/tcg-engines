@@ -5,9 +5,9 @@ export const longboatI18n: Record<Languages, I18nProperties> = {
     name: "Longboat",
     text: [
       {
-        title: "TAKE IT FOR A SPIN 2",
+        title: "TAKE IT FOR A SPIN",
         description:
-          "{I} — Chosen character of yours gains Evasive until the start of your next turn.",
+          "2 {I} — Chosen character of yours gains Evasive until the start of your next turn.",
       },
     ],
   },

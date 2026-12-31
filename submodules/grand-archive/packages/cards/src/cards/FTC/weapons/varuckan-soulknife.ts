@@ -30,8 +30,10 @@ export const varuckanSoulknife: GrandArchiveCard<GrandArchiveAbilityDefinition, 
       abilities: [
         {
           id: "9ox7u6wzh9-a1",
-          kind: "card-resolution",
+          kind: "static",
+          staticKind: "effects",
           text: "[Class Bonus] [Element Bonus] You may banish three fire element cards from your graveyard to activate this card from your material deck.",
+          functionalZones: ["material-deck"],
           restrictions: [
             {
               kind: "static",
@@ -50,35 +52,34 @@ export const varuckanSoulknife: GrandArchiveCard<GrandArchiveAbilityDefinition, 
               },
             },
           ],
-          effect: {
-            kind: "optional",
-            player: "controller",
-            allOrNothing: true,
-            effect: {
-              kind: "banish",
-              player: "controller",
-              selection: {
-                id: "banished-cards",
-                kind: "choice",
-                declared: "resolution",
-                chooser: "controller",
+          effects: [
+            {
+              kind: "rule-modification",
+              mode: "allow",
+              action: "activate",
+              subject: {
+                kind: "source",
+              },
+              fromZone: "material-deck",
+              cost: {
+                kind: "select-and-move",
+                player: "controller",
+                from: "graveyard",
+                to: "banishment",
                 count: {
                   kind: "exactly",
                   amount: 3,
                 },
-                candidates: {
-                  kind: "card",
-                  zones: ["material-deck"],
-                  relationship: "zone-of",
-                  player: "controller",
-                  filter: {
-                    kind: "element",
-                    oneOf: ["FIRE"],
-                  },
+                filter: {
+                  kind: "element",
+                  oneOf: ["FIRE"],
                 },
               },
+              duration: {
+                kind: "while-source-in-functional-zone",
+              },
             },
-          },
+          ],
         },
         {
           id: "9ox7u6wzh9-a2",

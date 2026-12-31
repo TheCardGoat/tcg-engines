@@ -2,9 +2,15 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vite-plus/test";
 
-import { TESTER_HUB_GAMES, TesterHubPage, loadTesterHub } from "./testingHub";
+import { TESTER_HUB_GAMES, TesterHubPage, loadTesterHub, type TesterHubGame } from "./testingHub";
 
 afterEach(cleanup);
+
+async function renderHub(game: TesterHubGame) {
+  // Load this catalog before querying its controls, even when the case runs alone.
+  await loadTesterHub(game);
+  render(<TesterHubPage game={game} />);
+}
 
 describe("tester hubs", () => {
   it("keeps only real capabilities and routes for every registered simulator", async () => {
@@ -19,9 +25,12 @@ describe("tester hubs", () => {
       );
       for (const fixture of descriptor.fixtures) {
         expect(fixture.href).toMatch(
-          new RegExp(`^/(?:${game.replace("-", "\\-")})/|^/riftbound/matchmaking$`),
+          new RegExp(`^/${game}/|^/simulator-ui-fixtures/game-interactions/${game}$`),
         );
-        expect(descriptor.fixtureGroups.some((group) => group.id === fixture.groupId)).toBe(true);
+        expect(
+          descriptor.fixtureGroups.some((group) => group.id === fixture.groupId),
+          `${game}/${fixture.id}: unknown group "${fixture.groupId}"`,
+        ).toBe(true);
       }
       for (const capability of descriptor.sections.flatMap((section) => section.capabilities)) {
         expect(capability.href).toMatch(
@@ -32,6 +41,15 @@ describe("tester hubs", () => {
     }
   }, 60_000);
 
+  it("lets testers filter Cyberpunk program choice fixtures", async () => {
+    await renderHub("cyberpunk");
+    const filter = await screen.findByRole("combobox", { name: "Filter fixtures by group" });
+    fireEvent.change(filter, { target: { value: "program-choose-effect" } });
+    expect(screen.getByTestId("tester-hub-fixture-progNocturneOp55N1")).not.toBeNull();
+    expect(screen.getByTestId("tester-hub-fixture-progTowerfall")).not.toBeNull();
+    expect(screen.getByText("2 shown")).not.toBeNull();
+  });
+
   it("loads the Cyberpunk hub without evaluating FAB engine scenarios", async () => {
     const descriptor = await loadTesterHub("cyberpunk");
     expect(descriptor.title).toBe("Cyberpunk tester hub");
@@ -39,7 +57,7 @@ describe("tester hubs", () => {
   });
 
   it("documents Naruto handoffs without fabricating a launcher", async () => {
-    render(<TesterHubPage game="naruto" />);
+    await renderHub("naruto");
 
     expect(
       await screen.findByRole("heading", { name: "Naruto Preview tester hub" }),
@@ -60,17 +78,23 @@ describe("tester hubs", () => {
     );
   });
 
-  it("lists the Riftbound private-room flow", async () => {
-    render(<TesterHubPage game="riftbound" />);
+  it("links the Riftbound fixture catalogs and private rooms", async () => {
+    await renderHub("riftbound");
 
     expect(await screen.findByRole("heading", { name: "Riftbound tester hub" })).not.toBeNull();
+    expect(screen.getByTestId("tester-hub-fixture-prompts").getAttribute("href")).toBe(
+      "/riftbound/simulator/tests/prompts",
+    );
+    expect(screen.getByTestId("tester-hub-fixture-interactions").getAttribute("href")).toBe(
+      "/simulator-ui-fixtures/game-interactions/riftbound",
+    );
     expect(screen.getByTestId("tester-hub-riftbound-rooms").getAttribute("href")).toBe(
       "/riftbound/matchmaking",
     );
   });
 
   it("filters direct Naruto fixture links by group", async () => {
-    render(<TesterHubPage game="naruto" />);
+    await renderHub("naruto");
 
     const groupFilter = await screen.findByRole("combobox", { name: "Filter fixtures by group" });
     fireEvent.change(groupFilter, { target: { value: "layout" } });

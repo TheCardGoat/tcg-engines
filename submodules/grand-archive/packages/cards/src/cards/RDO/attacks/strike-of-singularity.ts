@@ -50,15 +50,28 @@ export const strikeOfSingularity: GrandArchiveCard<GrandArchiveAbilityDefinition
               },
               affectedSet: "dynamic",
               condition: {
-                kind: "combat-relation",
-                relation: "attacking",
-                subject: {
-                  kind: "event-attacker",
-                },
-                otherFilter: {
-                  kind: "type",
-                  oneOf: ["ALLY", "CHAMPION"],
-                },
+                kind: "all",
+                conditions: [
+                  {
+                    kind: "combat-relation",
+                    relation: "attacking",
+                    subject: {
+                      kind: "event-attacker",
+                    },
+                    otherFilter: {
+                      kind: "type",
+                      oneOf: ["ALLY", "CHAMPION"],
+                    },
+                  },
+                  {
+                    kind: "player-zone-count",
+                    players: "defending-player",
+                    quantifier: "all",
+                    zone: "hand",
+                    operator: "eq",
+                    value: 0,
+                  },
+                ],
               },
               duration: {
                 kind: "while-source-in-functional-zone",

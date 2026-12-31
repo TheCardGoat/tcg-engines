@@ -4,8 +4,7 @@ import { LocalEngine } from "../transport/local-engine.ts";
 import { AIPlayer } from "./ai-player.ts";
 import type { AIStrategy, StepResult } from "./types.ts";
 import { assertNever } from "./util/assert-never.ts";
-import { createSemanticCycleDetector } from "@tcg/bot-core";
-import { semanticViewHash } from "./public-view-hash.ts";
+import { createAutoMatchCycleDetector, semanticViewHash } from "./public-view-hash.ts";
 
 export interface RunAutoMatchOptions {
   players: [PlayerSetup, PlayerSetup];
@@ -68,21 +67,14 @@ export function runAutoMatch(opts: RunAutoMatchOptions): AutoMatchResult {
 
   const maxSteps = opts.maxSteps ?? 5000;
   const log: AutoMatchLogEntry[] = [];
-  const cycleDetector = createSemanticCycleDetector({
-    // Cyberpunk has short turns with repeated public choice shapes across
-    // normal attack/trigger windows. A low threshold misclassifies those as
-    // deadlocks even though the game is still progressing and will end.
-    repeatThreshold: 8,
-    windowSize: 64,
-  });
+  const hasRepeatedView = createAutoMatchCycleDetector();
 
   const probeView = () => engine.getFilteredView(ais[0]!.playerId);
 
   for (let stepIndex = 0; stepIndex < maxSteps; stepIndex++) {
     const view = probeView();
     if (view.gameEnded) break;
-    const fingerprint = semanticViewHash(view);
-    if (cycleDetector.observe(fingerprint).repeated) {
+    if (hasRepeatedView(view)) {
       return finalize(
         engine,
         log,

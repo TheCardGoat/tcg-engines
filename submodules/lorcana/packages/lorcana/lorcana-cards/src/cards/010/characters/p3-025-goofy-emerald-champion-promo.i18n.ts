@@ -18,49 +18,49 @@ export const goofyEmeraldChampionP3PromoI18n: Record<Languages, I18nProperties> 
   },
   de: {
     name: "Goofy",
-    version: "Emerald Champion",
+    version: "Smaragd-Champion",
     text: [
       {
-        title: "Even the Score",
+        title: "Das Ergebnis ausgleichen",
         description:
-          "Whenever one of your other Emerald characters is challenged and banished, banish the challenging character.",
+          "Jedes Mal, wenn einer deiner anderen Smaragd-Charaktere herausgefordert und verbannt wird, verbanne den herausfordernden Charakter.",
       },
       {
-        title: "Provide Cover",
+        title: "Deckung bieten",
         description:
-          "Your other Emerald characters gain <Ward>. (Opponents can't choose them except to challenge.)",
+          "Deine anderen Smaragd-Charaktere erhalten <Behütet>. (Gegnerische Mitspielende können diese Charaktere nicht auswählen, außer um sie herauszufordern.)",
       },
     ],
   },
   fr: {
-    name: "Goofy",
-    version: "Emerald Champion",
+    name: "Dingo",
+    version: "Champion Émeraude",
     text: [
       {
-        title: "Even the Score",
+        title: "Régler les comptes",
         description:
-          "Whenever one of your other Emerald characters is challenged and banished, banish the challenging character.",
+          "Chaque fois que l'un de vos autres personnages Émeraude est défié et banni, bannissez le personnage l'ayant défié.",
       },
       {
-        title: "Provide Cover",
+        title: "Abriter",
         description:
-          "Your other Emerald characters gain <Ward>. (Opponents can't choose them except to challenge.)",
+          "Vos autres personnages Émeraude gagnent <Hors d'atteinte>. (Les adversaires ne peuvent pas choisir ces personnages, hormis pour un défi.)",
       },
     ],
   },
   it: {
-    name: "Goofy",
-    version: "Emerald Champion",
+    name: "Pippo",
+    version: "Campione di Smeraldo",
     text: [
       {
-        title: "Even the Score",
+        title: "Regolare i Conti",
         description:
-          "Whenever one of your other Emerald characters is challenged and banished, banish the challenging character.",
+          "Ogni volta che uno dei tuoi altri personaggi Smeraldo viene sfidato ed esiliato, esilia il personaggio sfidante.",
       },
       {
-        title: "Provide Cover",
+        title: "Dare Riparo",
         description:
-          "Your other Emerald characters gain <Ward>. (Opponents can't choose them except to challenge.)",
+          "I tuoi altri personaggi Smeraldo ottengono <Protetto>. (Gli avversari non possono sceglierli se non per sfidarli.)",
       },
     ],
   },

@@ -35,7 +35,8 @@ export const nickWildePersistentInvestigatorI18n: Record<Languages, I18nProperti
     version: "Investigateur tenace",
     text: [
       {
-        title: "<Alter> 3 {I}",
+        title:
+          "<Alter> 3 {I} (Vous pouvez payer 3 {I} pour jouer ce personnage sur l'un de vos personnages nommé Nick Wilde.)",
       },
       {
         title: "Affaire classée",
@@ -49,7 +50,8 @@ export const nickWildePersistentInvestigatorI18n: Record<Languages, I18nProperti
     version: "Investigatore Ostinato",
     text: [
       {
-        title: "<Trasformazione> 3 {I}",
+        title:
+          "<Trasformazione> 3 {I} (Puoi pagare 3 {I} per giocare questa carta sopra a uno dei tuoi personaggi chiamato Nick Wilde.)",
       },
       {
         title: "Caso Risolto",

@@ -45,6 +45,7 @@ describe("ARCH-011 package export and dependency lockdown", () => {
     expect(Object.keys(packageJson.exports).sort()).toEqual([
       "./automation",
       "./catalog",
+      "./deck-catalog",
       "./deck-validation",
       "./deck-validation-card",
       "./legal-commands",
@@ -68,6 +69,13 @@ describe("ARCH-011 package export and dependency lockdown", () => {
   }, 120000); // Whole-`submodules`-tree import scan; needs headroom under full-suite load.
 
   it("keeps production engine modules independent from test and practice helpers", () => {
+    // Only the public metadata facade may expose these pure practice helpers.
+    const deckCatalogImports = new Set([
+      "./automation/deck-catalog.ts",
+      "./automation/resolve-text-deck.ts",
+      "./automation/deck-text-fixtures.ts",
+      "./automation/strategy-metadata.ts",
+    ]);
     const forbidden = sourceFiles(engineRoot)
       .filter((path) => {
         const fromRoot = relative(engineRoot, path);
@@ -83,7 +91,14 @@ describe("ARCH-011 package export and dependency lockdown", () => {
       })
       .flatMap((path) =>
         importsOf(path)
-          .filter((specifier) => /(?:^|\/)\.{1,2}\/(?:testing|automation)\//.test(specifier))
+          .filter(
+            (specifier) =>
+              /(?:^|\/)\.{1,2}\/(?:testing|automation)\//.test(specifier) &&
+              !(
+                relative(engineRoot, path) === "deck-catalog.ts" &&
+                deckCatalogImports.has(specifier)
+              ),
+          )
           .map((specifier) => `${relative(engineRoot, path)} -> ${specifier}`),
       );
     expect(forbidden).toEqual([]);

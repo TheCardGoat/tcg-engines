@@ -61,7 +61,7 @@
   color: inherit;
   border-radius: 4px;
   cursor: pointer;
-  transition: background 120ms ease;
+  transition: background var(--tcg-motion-control, 120ms) ease;
 }
 
 .presetChip:hover {
@@ -108,7 +108,7 @@
   color: rgb(var(--simulator-cyan-rgb, 92 246 255));
   border-radius: 2px;
   cursor: pointer;
-  transition: background 120ms ease;
+  transition: background var(--tcg-motion-control, 120ms) ease;
 }
 
 .sendButton:hover:not(:disabled) {
@@ -173,7 +173,7 @@
     0 0 12px rgb(var(--simulator-accent-rgb, 245 230 66) / 18%);
   color: rgb(var(--simulator-accent-rgb, 245 230 66));
   cursor: pointer;
-  transition: background 120ms ease;
+  transition: background var(--tcg-motion-control, 120ms) ease;
 }
 
 .toggle:hover {

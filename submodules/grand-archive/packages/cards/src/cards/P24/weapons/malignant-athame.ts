@@ -60,41 +60,41 @@ export const malignantAthame: GrandArchiveCard<GrandArchiveAbilityDefinition, "c
             },
           ],
           effect: {
-            kind: "optional",
-            player: "controller",
-            allOrNothing: true,
-            effect: {
-              kind: "sequence",
-              effects: [
-                {
+            kind: "sequence",
+            effects: [
+              {
+                kind: "optional",
+                player: "controller",
+                allOrNothing: true,
+                effect: {
                   kind: "swap-zones",
                   player: "event-recipient-controller",
                   zones: ["hand", "memory"],
                 },
-                {
-                  kind: "conditional",
-                  condition: {
-                    kind: "player-zone-count",
-                    players: "event-recipient-controller",
-                    quantifier: "all",
-                    zone: "memory",
-                    operator: "gte",
-                    value: 4,
-                  },
-                  then: {
-                    kind: "deal-damage",
-                    source: {
-                      kind: "source",
-                    },
-                    recipient: {
-                      kind: "event-recipient",
-                    },
-                    amount: 2,
-                    preventable: false,
-                  },
+              },
+              {
+                kind: "conditional",
+                condition: {
+                  kind: "player-zone-count",
+                  players: "event-recipient-controller",
+                  quantifier: "all",
+                  zone: "memory",
+                  operator: "gte",
+                  value: 4,
                 },
-              ],
-            },
+                then: {
+                  kind: "deal-damage",
+                  source: {
+                    kind: "source",
+                  },
+                  recipient: {
+                    kind: "event-recipient",
+                  },
+                  amount: 2,
+                  preventable: false,
+                },
+              },
+            ],
           },
         },
       ],

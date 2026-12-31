@@ -47,12 +47,12 @@ export const heiheiCreatedByTheVineEpicI18n: Record<Languages, I18nProperties> =
   },
   es: {
     name: "Heihei",
-    version: "Created by the Vine",
+    version: "Creado por la vid",
     text: [
       {
-        title: "Botanical Remedy",
+        title: "Remedio Botánico",
         description:
-          "Whenever one of your Floodborn characters quests, you may move 1 damage from chosen character to chosen opposing character.",
+          "Siempre que uno de tus personajes de Floodborn realice una misión, puedes mover 1 daño del personaje elegido al personaje contrario elegido.",
       },
     ],
   },

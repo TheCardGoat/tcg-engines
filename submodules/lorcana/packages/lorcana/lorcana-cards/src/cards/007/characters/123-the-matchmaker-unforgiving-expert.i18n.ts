@@ -6,9 +6,9 @@ export const theMatchmakerUnforgivingExpertI18n: Record<Languages, I18nPropertie
     version: "Unforgiving Expert",
     text: [
       {
-        title: "YOU ARE",
+        title: "YOU ARE A DISGRACE!",
         description:
-          "A DISGRACE! Whenever this character challenges another character, each opponent loses 1 lore.",
+          "Whenever this character challenges another character, each opponent loses 1 lore.",
       },
     ],
   },

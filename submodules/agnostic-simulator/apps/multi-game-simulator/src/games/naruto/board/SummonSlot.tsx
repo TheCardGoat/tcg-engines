@@ -3,7 +3,7 @@
 import type { PlayerId } from "@tcg-engines/naruto-engine";
 import { CardInteractionFrame } from "@tcg/simulator-ui";
 
-import { cardImageUrl, cardName } from "../projection/labels.ts";
+import { cardName } from "../projection/labels.ts";
 import type { SummonView } from "../projection/projectSimulator.ts";
 import cards from "./cards.module.css";
 import { NarutoCardImage } from "./NarutoCardImage.tsx";
@@ -38,13 +38,7 @@ export function SummonSlot({
       onFocus={() => kit.onInspect(summon.uid, "summon", owner)}
     >
       <CardInteractionFrame state={interactionState}>
-        <NarutoCardImage
-          className={cards.sideCardArt}
-          src={cardImageUrl(summon.cardId)}
-          alt=""
-          draggable={false}
-          fallbackLabel={cardName(summon.cardId)}
-        />
+        <NarutoCardImage className={cards.sideCardArt} cardId={summon.cardId} />
       </CardInteractionFrame>
     </button>
   );

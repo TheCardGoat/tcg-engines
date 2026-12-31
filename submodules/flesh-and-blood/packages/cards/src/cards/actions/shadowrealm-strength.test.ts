@@ -10,7 +10,7 @@ import { malice } from "../heroes/malice.ts";
 import { dash } from "../heroes/dash.ts";
 import { nimblismBlue } from "./nimblism.ts";
 import { restlessMagisterRed } from "./restless-magister.ts";
-import { shadowrealmStrengthRed } from "./shadowrealm-strength.ts";
+import { shadowrealmStrengthRed, shadowrealmStrengthBlue } from "./shadowrealm-strength.ts";
 import { snatchRed } from "./snatch.ts";
 
 /**
@@ -22,35 +22,39 @@ import { snatchRed } from "./snatch.ts";
  */
 
 describe("Shadowrealm Strength (AMA012) AAA", () => {
-  it("happy: moving a banished zombie arms the next attack with +3{p}", () => {
-    const game = FabTestEngine.start(
-      {
-        hero: malice,
-        hand: [shadowrealmStrengthRed, snatchRed],
-        banished: [restlessMagisterRed],
-        resourcePoints: 2,
-        actionPoints: 2,
-        deck: 6,
-      },
-      { hero: dash, hand: [], life: 20, deck: 6 },
-      FAB_MANUAL_HARNESS,
-    );
-    const Malice = game.as(malice);
-    const Dash = game.as(dash);
+  for (const [card, power] of [
+    [shadowrealmStrengthRed, 7],
+    [shadowrealmStrengthBlue, 5],
+  ] as const) {
+    it(`${card.slug} boosts the next attack after moving a banished zombie`, () => {
+      const game = FabTestEngine.start(
+        {
+          hero: malice,
+          hand: [card, snatchRed],
+          banished: [restlessMagisterRed],
+          resourcePoints: 2,
+          actionPoints: 2,
+          deck: 6,
+        },
+        { hero: dash, hand: [], life: 20, deck: 6 },
+        FAB_MANUAL_HARNESS,
+      );
+      const Malice = game.as(malice);
+      const Dash = game.as(dash);
 
-    Malice.play(shadowrealmStrengthRed);
-    game.helpers.resolveUntilIdle({ optionalBoolean: true, entityTargets: "minimum" });
+      Malice.play(card);
+      game.helpers.resolveUntilIdle({ optionalBoolean: true, entityTargets: "minimum" });
 
-    expectFabCard(Malice, restlessMagisterRed).toBeIn("graveyard");
+      expectFabCard(Malice, restlessMagisterRed).toBeIn("graveyard");
 
-    Malice.playAttack(snatchRed);
-    expectCombat(game).toBeAtStep("defend").toHaveAttackPower(7);
-    Dash.defendWith();
-    game.closeCombat();
+      Malice.playAttack(snatchRed);
+      expectCombat(game).toBeAtStep("defend").toHaveAttackPower(power);
+      Dash.defendWith();
+      game.closeCombat();
 
-    expectFabPlayer(Dash).toHaveLife(13);
-  });
-
+      expectFabPlayer(Dash).toHaveLife(20 - power);
+    });
+  }
   it("boundary: a moved non-zombie card arms nothing", () => {
     const game = FabTestEngine.start(
       {

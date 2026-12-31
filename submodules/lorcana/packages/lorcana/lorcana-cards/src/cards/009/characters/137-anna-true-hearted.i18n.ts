@@ -19,7 +19,7 @@ export const annaTrueheartedI18n: Record<Languages, I18nProperties> = {
       {
         title: "Lass mich dir helfen",
         description:
-          "Jedes Mal, wenn dieser Charakter erkundet, erhalten deine anderen Heldinnen und Helden in diesem Zug +1 {L}.",
+          "Jedes Mal, wenn dieser Charakter erkundet, erhalten deine anderen Helden in diesem Zug +1 {L}.",
       },
     ],
   },

@@ -51,6 +51,7 @@ import {
   getSetBasePower,
   getInstance,
   getKeywords,
+  getCardAttribute,
   getPlayer,
   donCardsOnField,
   hasFlagModifier,
@@ -2502,6 +2503,19 @@ function resolveActionTargets(
   selectedTargetIds: string[] | undefined,
   previousActionTargetIds?: string[],
 ): string[] | null | "prompt" {
+  if (
+    (action.action === "returnToHand" || action.action === "activateEffect") &&
+    action.previousActionTargets
+  ) {
+    const pool = action.target
+      ? candidatePoolForTarget(state, controller, sourceInstanceId, action.target)
+      : undefined;
+    return (selectedTargetIds ?? previousActionTargetIds ?? []).filter(
+      (id) =>
+        (!pool || (pool.supported && pool.candidateIds.includes(id))) &&
+        delayedTargetIsCurrent(state, action, id),
+    );
+  }
   if (!("target" in action) || !action.target || selectedTargetIds) {
     return (selectedTargetIds ?? []).filter((id) => delayedTargetIsCurrent(state, action, id));
   }
@@ -4093,6 +4107,8 @@ export function processEffectAction(
       if (process && !process.koBasePowers) {
         process.koBasePowers = targetIds.map((instanceId) => ({
           instanceId,
+          keywords: [...getKeywords(state, instanceId)],
+          attributes: getCardAttribute(state, instanceId),
           zoneChangeCounter: getInstance(state, instanceId).zoneChangeCounter,
           value:
             getSetBasePower(state, instanceId) ?? basePower(getCardForInstance(state, instanceId)),
@@ -4561,6 +4577,7 @@ export function processEffectAction(
         sourceInstanceId,
         action,
         selectedTargetIds,
+        previousActionTargetIds,
       );
       if (chosenTargetIds === "prompt" || !chosenTargetIds) {
         return false;
@@ -5819,16 +5836,17 @@ export function processEffectAction(
       return false;
     }
     case "activateEffect": {
-      const targetIds = action.target
-        ? resolveActionTargets(
-            state,
-            controller,
-            sourceInstanceId,
-            action,
-            selectedTargetIds,
-            previousActionTargetIds,
-          )
-        : [sourceInstanceId];
+      const targetIds =
+        action.target || action.previousActionTargets
+          ? resolveActionTargets(
+              state,
+              controller,
+              sourceInstanceId,
+              action,
+              selectedTargetIds,
+              previousActionTargetIds,
+            )
+          : [sourceInstanceId];
       if (targetIds === "prompt" || !targetIds) return false;
       for (const targetId of targetIds) {
         for (const [blockIndex] of effectBlocksForInstance(
@@ -7150,6 +7168,7 @@ export function processEffectAction(
         state,
         {
           kind: "effectDamageContinue",
+          initial: true,
           sourceInstanceId,
           controller,
           targetSeat,
@@ -7812,7 +7831,8 @@ function canPayOrderedCosts(
       // prevent its completion later (8-3-1-7). Do not apply that replacement here.
       const player = getPlayer(preview, controller);
       const bottom = cost.position === "bottom" || selected?.[0] === "bottom";
-      const ids = bottom ? player.life.splice(-cost.amount) : player.life.splice(0, cost.amount);
+      const amount = cost.amount === "all" ? player.life.length : cost.amount;
+      const ids = bottom ? player.life.splice(-amount) : player.life.splice(0, amount);
       for (const id of ids) {
         player.hand.push(id);
         const card = getInstance(preview, id);
@@ -7873,7 +7893,7 @@ export function partiallyPayableCost(
     required = cost.handAmount;
     resize = (handAmount) => ({ ...cost, handAmount });
   } else if ("amount" in cost) {
-    required = cost.amount;
+    required = cost.amount === "all" ? getPlayer(state, controller).life.length : cost.amount;
     resize = (amount) => ({ ...cost, amount });
   } else {
     return null;
@@ -8166,7 +8186,7 @@ export function canPayCosts(
       }
       case "trashLife":
         if (
-          getPlayer(state, controller).life.length < cost.amount ||
+          getPlayer(state, controller).life.length < (cost.amount === "all" ? 1 : cost.amount) ||
           (cost.position === "choice" &&
             getPlayer(state, controller).life.length > 1 &&
             costPaymentIds !== undefined &&
@@ -8279,7 +8299,7 @@ export function canPayCosts(
       case "addLifeToHand": {
         const player = getPlayer(state, controller);
         if (
-          player.life.length < cost.amount ||
+          player.life.length < (cost.amount === "all" ? 1 : cost.amount) ||
           hasFlagModifier(state, player.leaderInstanceId, "cannotAddLifeToHandByOwnEffect")
         ) {
           return false;
@@ -8650,9 +8670,11 @@ export function payCosts(
               : "top"
             : cost.position;
         const selected =
-          position === "bottom"
-            ? player.life.slice(-cost.amount)
-            : player.life.slice(0, cost.amount);
+          cost.amount === "all"
+            ? [...player.life]
+            : position === "bottom"
+              ? player.life.slice(-cost.amount)
+              : player.life.slice(0, cost.amount);
         for (const instanceId of selected) {
           moveCard(state, instanceId, getInstance(state, instanceId).owner, "trash", {
             faceUp: true,
@@ -8850,9 +8872,11 @@ export function payCosts(
         const position =
           cost.position === "choice" ? (costPaymentIds?.[0] ?? "top") : (cost.position ?? "top");
         const selected =
-          position === "bottom"
-            ? player.life.slice(-cost.amount)
-            : player.life.slice(0, cost.amount);
+          cost.amount === "all"
+            ? [...player.life]
+            : position === "bottom"
+              ? player.life.slice(-cost.amount)
+              : player.life.slice(0, cost.amount);
         const replacedIds = replacedLifeToHandIds(state, selected);
         for (const instanceId of selected) {
           moveCard(state, instanceId, controller, "hand", {

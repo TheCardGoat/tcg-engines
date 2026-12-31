@@ -1,29 +1,22 @@
-import { goAgain } from "../shared/keywords.ts";
+import { FAB_PLAYER_OWNED_CARD_ZONES, type FabTarget } from "@tcg/flesh-and-blood-types";
+import { extraPowerWhileAboveBase } from "../../authoring/attack-patterns.ts";
 import { definePitchFamily } from "../../authoring/pitch-family.ts";
 import { fabPitchFamilies } from "../../generated/card-identities/actions/no-tall-tales.generated.ts";
+import { goAgain } from "../shared/keywords.ts";
+
+// Cards the hit hero owns, including ones they play after this hit.
+const theirCards = {
+  selector: "object",
+  declared: "at-resolution",
+  player: "opponent",
+  playerRelation: "owner",
+  zones: FAB_PLAYER_OWNED_CARD_ZONES,
+  count: { type: "all" },
+} satisfies FabTarget;
 
 export const noTallTales = definePitchFamily(fabPitchFamilies["no-tall-tales"], {
   abilities: () => ({
-    powerGreaterThanBaseGets1Power: {
-      kind: "resolution",
-      condition: {
-        type: "object-numeric-comparison",
-        property: "power",
-        left: "current",
-        op: "gt",
-        right: "base",
-      },
-      effect: {
-        type: "modify-numeric",
-        property: "power",
-        op: "add",
-        amount: 1,
-        target: {
-          selector: "self",
-        },
-        duration: "this-turn",
-      },
-    },
+    powerGreaterThanBaseGets1Power: extraPowerWhileAboveBase,
     ability13MorePowerGetsHitsLoseCantGetGoAgainDuringNextActionPhase: {
       kind: "static",
       staticKind: "continuous",
@@ -68,23 +61,16 @@ export const noTallTales = definePitchFamily(fabPitchFamilies["no-tall-tales"], 
                       kind: "keyword",
                       keyword: goAgain,
                     },
-                    target: {
-                      selector: "object",
-                      declared: "at-resolution",
-                      player: "attack-target",
-                      zones: ["permanent", "combat-chain", "stack", "hand", "deck", "arsenal"],
-                      count: {
-                        type: "all",
-                      },
-                    },
-                    duration: "until-end-of-next-turn",
+                    target: theirCards,
+                    duration: "during-their-next-action-phase",
                   },
                   {
                     type: "rule-modification",
                     mode: "restrict",
                     action: "gain-keyword",
                     keyword: "go-again",
-                    duration: "until-end-of-next-turn",
+                    subject: theirCards,
+                    duration: "during-their-next-action-phase",
                   },
                 ],
               },

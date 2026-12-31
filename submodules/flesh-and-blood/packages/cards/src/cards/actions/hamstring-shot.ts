@@ -13,7 +13,8 @@ const abilities = {
           kind: "any",
         },
         observes: {
-          kind: "none",
+          kind: "source",
+          selector: "attack",
         },
         target: {
           kind: "hero",
@@ -28,17 +29,13 @@ const abilities = {
         op: "add",
         amount: 1,
         target: {
-          selector: "this-attack",
+          selector: "attack-target",
         },
-        duration: "until-end-of-next-turn",
+        duration: "until-end-of-their-next-turn",
         appliesTo: {
-          next: {
-            typeBox: {
-              subtypes: ["Attack"],
-            },
-          },
+          next: { hasStatus: "another" },
+          events: ["attack"],
           ordinal: 1,
-          events: ["play", "attack"],
         },
       },
     },

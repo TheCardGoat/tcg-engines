@@ -8,7 +8,7 @@ import {
 } from "@tcg/cyberpunk-cards";
 import { CyberpunkTestEngine, P1, P2 } from "../../testing/index.ts";
 
-function startP1TurnAndGainOnlyFixerDie(engine: CyberpunkTestEngine, rngState: number): void {
+function startP1TurnAndGainOnlyEligibleDie(engine: CyberpunkTestEngine, rngState: number): void {
   engine.getState().ctx.rngState = { state: rngState };
   engine.completeTurn({ as: P2 });
   expect(engine.getState().G.turnMetadata.pendingChoice?.type).not.toBe("gainGig");
@@ -107,13 +107,13 @@ describe("Kerry Eurodyne - Axe, Attitude, Audience", () => {
         legendArea: [
           { card: welcomeToNightCityRetailKerryEurodyneAxeAttitudeAudience, faceDown: false },
         ],
-        fixerDice: ["d4"],
+        fixerDice: ["d4", "d20"],
       },
       { deck: [welcomeToNightCityRetailFieldOperator] },
       { activePlayerId: P2, autoGainGig: false, preserveDeckOrder: true },
     );
 
-    startP1TurnAndGainOnlyFixerDie(engine, 1);
+    startP1TurnAndGainOnlyEligibleDie(engine, 1);
     const prompt = engine.getPrompt(P1);
     expect(prompt.choice?.type).toBe("chooseTarget");
     expect(engine.getState().G.turnMetadata.triggerQueue).toHaveLength(0);
@@ -135,13 +135,13 @@ describe("Kerry Eurodyne - Axe, Attitude, Audience", () => {
         legendArea: [
           { card: welcomeToNightCityRetailKerryEurodyneAxeAttitudeAudience, faceDown: false },
         ],
-        fixerDice: ["d10"],
+        fixerDice: ["d10", "d20"],
       },
       { deck: [welcomeToNightCityRetailFieldOperator] },
       { activePlayerId: P2, autoGainGig: false, preserveDeckOrder: true },
     );
 
-    startP1TurnAndGainOnlyFixerDie(engine, 13);
+    startP1TurnAndGainOnlyEligibleDie(engine, 13);
 
     expect(engine.getGigDice(P1).find((die) => die.dieType === "d10")?.faceValue).toBe(9);
     resolveKerryRollTriggersByDecliningReroll(engine);
@@ -167,7 +167,7 @@ describe("Kerry Eurodyne - Axe, Attitude, Audience", () => {
       { activePlayerId: P2, autoGainGig: false, preserveDeckOrder: true },
     );
 
-    startP1TurnAndGainOnlyFixerDie(engine, 21);
+    startP1TurnAndGainOnlyEligibleDie(engine, 21);
     resolveKerryRollTriggersByDecliningReroll(engine);
 
     expect(engine.getGigDice(P1).find((die) => die.dieType === "d20")?.faceValue).toBe(20);
@@ -198,7 +198,7 @@ describe("Kerry Eurodyne - Axe, Attitude, Audience", () => {
       { activePlayerId: P2, autoGainGig: false, preserveDeckOrder: true },
     );
 
-    startP1TurnAndGainOnlyFixerDie(engine, 4);
+    startP1TurnAndGainOnlyEligibleDie(engine, 4);
     resolveKerryRollTriggersByDecliningReroll(engine);
 
     expect(engine.getGigDice(P1).find((die) => die.dieType === "d20")?.faceValue).toBe(1);
@@ -217,13 +217,13 @@ describe("Kerry Eurodyne - Axe, Attitude, Audience", () => {
         legendArea: [
           { card: welcomeToNightCityRetailKerryEurodyneAxeAttitudeAudience, faceDown: false },
         ],
-        fixerDice: ["d12"],
+        fixerDice: ["d12", "d20"],
       },
       { deck: [welcomeToNightCityRetailFieldOperator] },
       { activePlayerId: P2, autoGainGig: false, preserveDeckOrder: true },
     );
 
-    startP1TurnAndGainOnlyFixerDie(engine, 6);
+    startP1TurnAndGainOnlyEligibleDie(engine, 6);
     const die = engine.getGigDice(P1).find((candidate) => candidate.dieType === "d12");
     if (!die) throw new Error("Expected P1 to have gained the d12.");
     expect(die.faceValue).toBe(10);
@@ -245,13 +245,13 @@ describe("Kerry Eurodyne - Axe, Attitude, Audience", () => {
         legendArea: [
           { card: welcomeToNightCityRetailKerryEurodyneAxeAttitudeAudience, faceDown: false },
         ],
-        fixerDice: ["d4"],
+        fixerDice: ["d4", "d20"],
       },
       { deck: [welcomeToNightCityRetailFieldOperator] },
       { activePlayerId: P2, autoGainGig: false, preserveDeckOrder: true },
     );
 
-    startP1TurnAndGainOnlyFixerDie(engine, 1);
+    startP1TurnAndGainOnlyEligibleDie(engine, 1);
     const die = engine.getGigDice(P1).find((candidate) => candidate.dieType === "d4");
     if (!die) throw new Error("Expected P1 to have gained the d4.");
     expect(die.faceValue).toBe(4);
@@ -272,13 +272,13 @@ describe("Kerry Eurodyne - Axe, Attitude, Audience", () => {
         legendArea: [
           { card: welcomeToNightCityRetailKerryEurodyneAxeAttitudeAudience, faceDown: false },
         ],
-        fixerDice: ["d12"],
+        fixerDice: ["d12", "d20"],
       },
       { deck: [welcomeToNightCityRetailFieldOperator] },
       { activePlayerId: P2, autoGainGig: false, preserveDeckOrder: true },
     );
 
-    startP1TurnAndGainOnlyFixerDie(engine, 13);
+    startP1TurnAndGainOnlyEligibleDie(engine, 13);
     const die = engine.getGigDice(P1).find((candidate) => candidate.dieType === "d12");
     if (!die) throw new Error("Expected P1 to have gained the d12.");
 

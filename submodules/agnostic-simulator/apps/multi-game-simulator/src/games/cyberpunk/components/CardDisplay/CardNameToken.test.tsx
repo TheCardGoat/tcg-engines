@@ -53,9 +53,9 @@ describe("CardNameToken", () => {
   test("opens the card inspector without activating an enclosing choice when tapped", () => {
     const enclosingChoice = vi.fn();
     render(
-      <button type="button" onClick={enclosingChoice}>
+      <div onClick={enclosingChoice}>
         <CardNameToken fallbackName="Caliber: Totentanz's Top Dog" />
-      </button>,
+      </div>,
     );
 
     fireEvent.click(screen.getByRole("button", { name: "Inspect Caliber: Totentanz's Top Dog" }));

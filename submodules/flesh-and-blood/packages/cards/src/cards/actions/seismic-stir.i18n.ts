@@ -4,8 +4,8 @@ import { seismicStir } from "./seismic-stir.ts";
 export const seismicStirI18n = defineFamilyI18n(seismicStir, {
   en: {
     name: "Seismic Stir",
-    text: ({ value1 }) =>
-      `${value1 === 1 ? "Create a Seismic Surge token." : `Create ${value1} Seismic Surge tokens.`}
+    text: ({ count }) =>
+      `${count === 1 ? "Create a Seismic Surge token." : `Create ${count} Seismic Surge tokens.`}
 Go again`,
     typeText: "Guardian Action",
   },

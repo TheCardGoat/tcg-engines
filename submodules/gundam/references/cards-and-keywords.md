@@ -1,101 +1,44 @@
 ---
 official_source:
   publisher: "Bandai"
-  url: "https://www.gundam-gcg.com/en/pdf/comprehensiverules_en.pdf?260917="
+  url: "https://www.gundam-gcg.com/en/pdf/comprehensiverules_en.pdf?261016"
   relation: "current_index"
-  copy_version: "1.5.0"
+  retrieved_at: "2026-12-20"
+  copy_version: "1.10.0"
 ---
 
-# Cards & Keywords
+# Cards and keywords
 
-Reference for card types, keyword effects, timing keywords, pilots, and linking.  
-Source: Gundam Card Game Comprehensive Rules Ver. 1.5.0
+See the [Gundam comprehensive rules, version 1.10.0](https://www.gundam-gcg.com/en/pdf/comprehensiverules_en.pdf?261016), sections 2, 3 and 13.
 
----
+## Card types (section 3)
 
-## Card Types (Section 3)
+- Only a Unit attacks. A newly deployed Unit normally waits until a later turn. A Link Unit can attack on the turn it enters.
+- A Pilot pairs beneath a Unit. Apply its AP and HP bonuses. The Pilot's own traits stay separate. Text below its name normally gives the Unit an effect. Observe any explicit location in that text. The Pilot normally follows the Unit when it leaves play.
+- Play a Command for its effect or pair it as a Pilot if it has the Pilot keyword. A paired Command counts as a Pilot. An effect can explicitly activate its Command text (3-4-6-3-1).
+- A Base occupies the base section. A Resource pays costs. See [deckbuilding and zones](deckbuilding-and-zones.md).
 
-### Unit (3-2)
+## Linking and pairing
 
-- Deployed to the **battle area** (max 6 Units).
-- The only card type that can **attack**.
-- Has **AP** (Attack Points) and **HP** (Hit Points).
-- Cannot attack the turn it enters play unless it enters via a **link** or an effect overrides this.
-- A Unit at 0 HP is **destroyed**.
+A pair is a Link if its Pilot meets the Unit's printed link condition. Distinguish the event that forms the pair or Link from the time the pair or Link exists. Check any level, trait or name requirement on the effect (3-2-6 and 13-2-9 to 13-2-12).
 
-### Pilot (3-3)
+## Keyword effects (section 13)
 
-- Paired **under** a Unit in the battle area.
-- Adds stat bonuses (AP/HP) and effects to the linked Unit.
-- Moves with the Unit whenever the Unit changes zones.
+| Keyword       | What to check                                                                                                                                  |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| Repair        | Recover the specified HP at the end of your own turn.                                                                                          |
+| Breach        | During your turn, destroying an enemy Unit with battle damage can damage the opposing Base or top Shield. Multiple Breach values add together. |
+| Support       | In the main phase, rest the source to increase the AP of one other friendly Unit for the turn.                                                 |
+| Blocker       | Rest an eligible active Unit to make it the attack target.                                                                                     |
+| First Strike  | The attacker can deal battle damage first, including in battles that start at the damage step.                                                 |
+| High-Maneuver | Prevent enemy Blocker activations while attacking.                                                                                             |
+| Suppression   | When damaging Shields, hit the top two together. A single remaining Shield takes one hit.                                                      |
+| Development   | Follow the printed timing and optional payment. The text after the square marker is the resulting effect.                                      |
 
-### Command (3-4)
+## Timing keywords (section 13)
 
-- One-time effect card.
-- Sent to the **trash** after resolution.
-- May have 【Pilot】 (restricted to a named pilot's Unit) or 【Burst】 (activates when flipped from shields).
+Main and Action are distinct windows. Deploy, Attack and Destroyed refer to events. Burst can activate when a Shield is destroyed, immediately before it goes to the trash. Once per Turn applies separately to each copy of an effect (13-2-13).
 
-### Base (3-5)
+## Card properties
 
-- Placed in the **shield area**.
-- Absorbs damage before regular shields.
-- Has HP; destroyed when HP reaches 0.
-
-### Resource (3-6)
-
-- Placed in the **resource area** from the resource deck.
-- Rested to pay card costs.
-- Has no color.
-
----
-
-## Linking & Pairing
-
-- **Pair**: Place a Pilot card under a Unit. The Pilot's AP/HP bonuses apply.
-- **Link**: When a Unit's **link condition** is met by the paired Pilot, the Unit is considered "linked," gaining additional effects and the ability to attack the turn it enters play.
-- **Link Condition** (2-12): Printed requirements specifying which Pilot(s) can link with the Unit (e.g., trait, name, color).
-
----
-
-## Keyword Effects (Section 13)
-
-| Keyword           | Effect                                                    |
-| ----------------- | --------------------------------------------------------- |
-| `<Repair>`        | Heal damage at end of turn                                |
-| `<Breach N>`      | After destroying an enemy Unit, deal N damage to shields  |
-| `<Support>`       | Buff allied Units                                         |
-| `<Blocker>`       | Rest this Unit to redirect an opponent's attack to itself |
-| `<First Strike>`  | Deal damage before the opponent in battle                 |
-| `<High-Maneuver>` | Cannot be blocked                                         |
-| `<Suppression N>` | Hit N shields instead of 1 on a direct attack             |
-
----
-
-## Timing Keywords (Section 13)
-
-| Keyword             | When it fires                                  |
-| ------------------- | ---------------------------------------------- |
-| 【Activate·Main】   | Activated ability: pay cost during Main Phase  |
-| 【Activate·Action】 | Activated ability: pay cost during Action Step |
-| 【Main】            | Command card played during Main Phase          |
-| 【Action】          | Command card played during Action Step         |
-| 【Burst】           | When this card's shield is flipped by damage   |
-| 【Deploy】          | When this card enters the battle area          |
-| 【Attack】          | When this Unit declares an attack              |
-| 【Destroyed】       | When this card is destroyed and sent to trash  |
-| 【When Paired】     | At the moment a Pilot is paired with a Unit    |
-| 【During Pair】     | Continuous while a Unit has a paired Pilot     |
-| 【When Linked】     | At the moment a Unit links with a Pilot        |
-| 【During Link】     | Continuous while a Unit is linked              |
-| 【Once per Turn】   | This effect can only activate once per turn    |
-
----
-
-## Card Properties
-
-- **Card Number** (2-1): Unique identifier. Max 4 copies per deck.
-- **Color** (2-4): Blue, Green, Red, White, Purple. Resources and tokens have no color.
-- **Trait** (2-5): Categorical tags (e.g., group, class). Cards may have multiple.
-- **Level** (2-9): Resource-level requirement to play the card.
-- **Cost** (2-10): Number of resources to rest to pay for the card.
-- **Card text overrides base rules** when they conflict (Rule 1-3).
+Use the card number for copy limits and the printed traits for trait filters. Check level before paying the cost. The applicable card text takes priority over a conflicting general rule (1-3-1). Check publisher corrections as well as the card list.

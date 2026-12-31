@@ -6,8 +6,8 @@ export const merlinGoatI18n: Record<Languages, I18nProperties> = {
     version: "Goat",
     text: [
       {
-        title: "HERE",
-        description: "I COME! When you play this character and when he leaves play, gain 1 lore.",
+        title: "HERE I COME!",
+        description: "When you play this character and when he leaves play, gain 1 lore.",
       },
     ],
   },

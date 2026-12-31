@@ -23,7 +23,7 @@ export const princePhillipVanquisherOfFoesI18n: Record<Languages, I18nProperties
     text: [
       {
         title:
-          "<Gestaltwandel> 6 (Du kannst 6 {I} zahlen, um diesen Charakter auf einen deiner Prinz-Phillip-Charaktere auszuspielen.)",
+          "<Gestaltwandel> 6 {I} (Du kannst 6 {I} zahlen, um diesen Charakter auf einen deiner Prinz-Phillip-Charaktere auszuspielen.)",
       },
       {
         title: "<Wendig>",
@@ -41,7 +41,7 @@ export const princePhillipVanquisherOfFoesI18n: Record<Languages, I18nProperties
     text: [
       {
         title:
-          "<Alter> 6 (Vous pouvez payer 6 {I} pour jouer ce personnage sur l'un de vos personnages Prince Philippe.)",
+          "<Alter> 6 {I} (Vous pouvez payer 6 {I} pour jouer ce personnage sur l'un de vos personnages Prince Philippe.)",
       },
       {
         title: "<Insaisissable>",
@@ -49,7 +49,7 @@ export const princePhillipVanquisherOfFoesI18n: Record<Languages, I18nProperties
       {
         title: "Frappe au cœur",
         description:
-          "Lorsque vous jouez ce personnage, bannissez tous les personnages adverses ayant au moins un jeton Dommage.",
+          "Lorsque vous jouez ce personnage, bannissez tous les personnages adverses ayant au moins un dommage.",
       },
     ],
   },
@@ -59,7 +59,7 @@ export const princePhillipVanquisherOfFoesI18n: Record<Languages, I18nProperties
     text: [
       {
         title:
-          "<Trasformazione> 6 (Puoi pagare 6 {I} per giocare questa carta sopra a uno dei tuoi personaggi chiamato Principe Filippo.)",
+          "<Trasformazione> 6 {I} (Puoi pagare 6 {I} per giocare questa carta sopra a uno dei tuoi personaggi chiamato Principe Filippo.)",
       },
       {
         title: "<Sfuggente>",

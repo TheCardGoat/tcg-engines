@@ -6,16 +6,20 @@ import type { EffectDuration } from "@tcg/gundam-types";
 // ─────────────────────────────────────────────────────────────────────────────
 
 export function cleanHtml(raw: string): string {
-  return raw
-    .replace(/<br\s*\/?>/gi, "\n")
-    .replace(/\r\n?/g, "\n")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/・/g, "·")
-    .replace(/･/g, "·") // normalize middle dots
-    .replace(/•/g, "·")
-    .replace(/\n{2,}/g, "\n")
-    .trim();
+  return (
+    raw
+      .replace(/<br\s*\/?>/gi, "\n")
+      .replace(/\r\n?/g, "\n")
+      .replace(/&lt;/g, "<")
+      .replace(/&gt;/g, ">")
+      // The card list sometimes prints a keyword directly after a verb.
+      .replace(/\b(gains?|has|have|with|without|of)(?=<[a-z][\w -]*>)/gi, "$1 ")
+      .replace(/・/g, "·")
+      .replace(/･/g, "·") // normalize middle dots
+      .replace(/•/g, "·")
+      .replace(/\n{2,}/g, "\n")
+      .trim()
+  );
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

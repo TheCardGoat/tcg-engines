@@ -62,7 +62,6 @@ export const varuckSmolderingSpire: GrandArchiveCard<GrandArchiveAbilityDefiniti
               against: {
                 kind: "each",
                 collection: {
-                  zones: ["field", "effects-stack"],
                   player: "controller",
                   filter: {
                     kind: "element",

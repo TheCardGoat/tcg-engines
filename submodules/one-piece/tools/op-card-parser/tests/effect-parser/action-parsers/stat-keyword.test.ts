@@ -3,6 +3,34 @@ import { parseActions } from "../../../src/effect-parser/index.ts";
 import { buildCardEffects } from "../../../src/effect-parser/index.ts";
 
 describe("parseActions — ModifyPowerAction", () => {
+  test("counts the controller's named cards across the field", () => {
+    const result = buildCardEffects(
+      "[Your Turn] This Character gains +1000 power for each of your [Kung Fu Jugon].",
+    );
+    expect(result?.permanentEffects).toEqual([
+      {
+        conditions: [{ condition: "turn", value: "your" }],
+        actions: [
+          {
+            action: "modifyPower",
+            target: { player: "self", zones: ["character"], count: { amount: 1 }, self: true },
+            value: 1000,
+            valuePerCardGroup: {
+              size: 1,
+              target: {
+                player: "self",
+                zones: ["field"],
+                count: { amount: "all" },
+                filters: [{ filter: "name", value: "Kung Fu Jugon" }],
+              },
+            },
+            duration: "permanent",
+          },
+        ],
+      },
+    ]);
+  });
+
   test("shared named and trait power excludes the named card from the trait action", () => {
     const result = parseActions(
       'your [Edward.Newgate] and all your Characters with a type including "Whitebeard Pirates" gain +2000 power',

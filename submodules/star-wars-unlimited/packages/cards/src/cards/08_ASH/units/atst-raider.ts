@@ -39,6 +39,22 @@ export const swuAtstRaider = {
       rarity: "common",
       imageUrl: "https://cdn.starwarsunlimited.com//08010098_EN_AT_ST_Raider_f5927a4a79.png",
     },
+    {
+      id: "7524293463",
+      artId: "swu-db:7524293463",
+      setCode: "ASH",
+      collectorNumber: "600",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/600.png",
+    },
+    {
+      id: "9574352241",
+      artId: "swu-db:9574352241",
+      setCode: "ASH",
+      collectorNumber: "362",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/362.png",
+    },
   ],
   abilities: [
     {

@@ -74,6 +74,7 @@ export const swuWedgeAntillesLeaderOfRedSquadron = {
       costs: [{ type: "exhaust", target: target.self() }],
       effects: [effect.play(target.card({ controller: "friendly", zones: ["hand"], limit: 1 }))],
     }),
+    ability.deployOrPilot(5),
   ],
 } satisfies SwuLeaderCard;
 

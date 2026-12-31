@@ -24,7 +24,7 @@ export default defineConfig({
         cache: false,
       },
       "full-ready": {
-        command: "vp fmt && vp lint && pnpm exec turbo run test build",
+        command: "bun fmt --no-script && bun lint --no-script && pnpm exec turbo run test build",
         untrackedEnv: ["TURBO_TOKEN", "TURBO_TEAM", "TURBO_REMOTE_CACHE_SIGNATURE_KEY"],
         input: [
           { auto: true },
@@ -38,15 +38,12 @@ export default defineConfig({
       },
     },
   },
-  staged: {
-    "*": "vp check --fix",
-  },
-  lint: {
-    ignorePatterns: ["**/dist/**"],
-    options: { typeAware: true, typeCheck: true },
-  },
   fmt: {
-    ignorePatterns: ["**/dist/**"],
+    ignorePatterns: [
+      "**/dist/**",
+      "generated/tcg-knowledge-cards.json",
+      "packages/cards/src/regulations.generated.json",
+    ],
   },
   resolve: {
     alias: {

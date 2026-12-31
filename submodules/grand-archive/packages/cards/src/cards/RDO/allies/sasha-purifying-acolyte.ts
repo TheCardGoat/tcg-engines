@@ -52,12 +52,12 @@ export const sashaPurifyingAcolyte: GrandArchiveCard<GrandArchiveAbilityDefiniti
           },
           effect: {
             kind: "banish",
-            player: "each-player",
+            player: "controller",
             selection: {
               id: "banished-cards",
               kind: "choice",
               declared: "resolution",
-              chooser: "each-player",
+              chooser: "controller",
               count: {
                 kind: "all",
               },

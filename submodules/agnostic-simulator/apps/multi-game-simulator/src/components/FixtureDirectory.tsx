@@ -1,7 +1,7 @@
 import { buildMountedHref } from "../routes/router-paths";
 import classes from "./FixtureDirectory.module.css";
 
-const groups = [
+const defaultGroups = [
   {
     title: "Opening scenes",
     description: "Fixed-card previews from setup to the first turn.",
@@ -25,8 +25,15 @@ const groups = [
   },
   {
     title: "Animations",
-    description: "Shared visual recipes and game animation inventory.",
-    items: [["Animation inventory", "/animation-fixtures"]],
+    description: "Check motion, action effects and sounds, then open a game fixture.",
+    items: [
+      ["Animation playground", "/animation-fixtures"],
+      ["Action effects", "/animation-fixtures?tab=actions"],
+      ["Interface transitions", "/animation-fixtures?tab=transitions"],
+      ["Sounds", "/animation-fixtures?tab=sounds"],
+      ["Match stress", "/animation-fixtures?tab=stress"],
+      ["Game fixtures", "/animation-fixtures?tab=games"],
+    ],
   },
   {
     title: "Shared UI and interactions",
@@ -40,10 +47,7 @@ const groups = [
         "Grand Archive · native interactions",
         "/simulator-ui-fixtures/game-interactions/grand-archive",
       ],
-      [
-        "Alpha Clash · native interactions",
-        "/simulator-ui-fixtures/game-interactions/alpha-clash",
-      ],
+      ["Alpha Clash · native interactions", "/simulator-ui-fixtures/game-interactions/alpha-clash"],
     ],
   },
   {
@@ -53,7 +57,16 @@ const groups = [
   },
 ] as const;
 
-export default function FixtureDirectory() {
+interface FixtureDirectoryGroup {
+  title: string;
+  description: string;
+  items: readonly (readonly [string, string])[];
+}
+export default function FixtureDirectory({
+  groups = defaultGroups,
+}: {
+  groups?: readonly FixtureDirectoryGroup[];
+}) {
   return (
     <div className={classes.directory}>
       {groups.map((group) => {

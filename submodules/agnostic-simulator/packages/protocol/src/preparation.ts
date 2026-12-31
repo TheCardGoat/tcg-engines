@@ -1,4 +1,4 @@
-import { PresentationEnvelopeSchema } from "./presentation.js";
+import { PresentationCatalogReferenceSchema, PresentationEnvelopeSchema } from "./presentation.js";
 import { z } from "zod";
 export const PregameTurnOrderSchema = z.discriminatedUnion("stage", [
   z.object({ stage: z.literal("choosing"), chooserId: z.string() }),
@@ -29,11 +29,14 @@ export const MatchPreparationSchema = z
   .object({
     object: z.literal("game_pregame"),
     presentation: PresentationEnvelopeSchema.optional(),
+    // A public catalog does not identify which cards were registered by either player.
+    presentationCatalog: PresentationCatalogReferenceSchema.optional(),
     kind: z.string().min(1),
     matchId: z.string().min(1),
     gameId: z.string().min(1),
     status: z.literal("waiting"),
     phase: z.enum(["selecting", "choosing-first-player", "starting", "cancelled"]),
+    selectionStage: z.enum(["initial", "final"]).optional(),
     phaseToken: z.string().min(1),
     serverTime: z.string().datetime(),
     deadlineAt: z.string().datetime(),
@@ -44,6 +47,8 @@ export const MatchPreparationSchema = z
     player: participant,
     opponent: participant,
     locked: z.boolean(),
+    canChangeDeck: z.boolean().optional(),
+    deckVersionId: z.string().optional(),
     selectionOutcome: z.enum(["pending", "confirmed", "timeout", "fixed"]),
     opponentReady: z.boolean(),
   })

@@ -1,0 +1,19 @@
+{
+  "name": "@tcg/hubworld-aidalon-engine",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./catalog": "./src/catalog.ts",
+    "./registration": "./src/registration.ts",
+    "./draft": "./src/draft.ts",
+    "./testing": "./src/testing/test-engine.ts"
+  },
+  "scripts": {
+    "refresh:catalog": "bun scripts/refresh-catalog.ts",
+    "test": "bun test src scripts/catalog-source.test.ts",
+    "test:rulebook": "bun test ./src/rulebook",
+    "typecheck": "bun check --no-script"
+  }
+}

@@ -39,6 +39,22 @@ export const swuNotiNomad = {
       rarity: "common",
       imageUrl: "https://cdn.starwarsunlimited.com//08010069_EN_Noti_Nomad_386e2cec17.png",
     },
+    {
+      id: "9389383702",
+      artId: "swu-db:9389383702",
+      setCode: "ASH",
+      collectorNumber: "333",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/333.png",
+    },
+    {
+      id: "9797659029",
+      artId: "swu-db:9797659029",
+      setCode: "ASH",
+      collectorNumber: "571",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/571.png",
+    },
   ],
   abilities: [
     {

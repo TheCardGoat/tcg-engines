@@ -26,7 +26,7 @@ test("V - Corporate Exile (The Heist) - GO SOLO attacks this turn", async ({ pag
   );
 
   await pom.goSolo(v.instanceId, CYBERPUNK_P1);
-  await pom.expectEddies(CYBERPUNK_P1, 1);
+  await pom.expectEddies(CYBERPUNK_P1, 2);
   await pom.expectFieldCardGrantedRule(CYBERPUNK_P1, v.instanceId, "goSolo", true);
   await pom.attackUnit(v.instanceId, defender.instanceId, CYBERPUNK_P1);
 

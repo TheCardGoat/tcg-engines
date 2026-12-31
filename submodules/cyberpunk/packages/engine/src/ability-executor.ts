@@ -39,7 +39,12 @@ import { privateField } from "./logging/private-field.ts";
 import { effectLogName } from "./logging/effect-name.ts";
 import { buildEffectTargetActionLogDetails } from "./logging/effect-target.ts";
 import { maybeEndAttackIfParticipantsLeft } from "./moves/end-attack.ts";
+import { resolveEndOfTurnDefeats } from "./moves/resolve-attack.ts";
 import { hasValidGigCopyPair } from "./effects/gig-copy-selection.ts";
+import {
+  bottomDeckCardsSimultaneously,
+  topDeckCardsSimultaneously,
+} from "./effects/bottom-deck.ts";
 
 type AbilityCost = NonNullable<Ability["costs"]>[number];
 type AbilityExecutionStatus = "resolved" | "suspended";
@@ -155,16 +160,30 @@ export function enqueueEventTriggers(
       if (
         ability.trigger?.trigger === "event" &&
         ability.limits?.includes("firstTimeEachTurn") &&
-        state.G.turnMetadata.firstTimeEventsThisTurn.some(({ event: earlierEvent, card }) => {
-          if (earlierEvent.type !== matchedEvent.type) return false;
-          const historicalState = card
-            ? {
-                ...state,
-                G: { ...state.G, cardIndex: { ...state.G.cardIndex, [card.instanceId]: card } },
-              }
-            : state;
-          return passesEventFilter(earlierEvent, ability, historicalState, playerId, cardId);
-        })
+        !state.G.turnMetadata.legacyFirstTimeLimitsUntilNextTurn &&
+        state.G.turnMetadata.firstTimeEventsThisTurn.some(
+          ({ event: earlierEvent, card, steal }) => {
+            if (earlierEvent.type !== matchedEvent.type) return false;
+            const historicalState = card
+              ? {
+                  ...state,
+                  G: {
+                    ...state.G,
+                    cardIndex: { ...state.G.cardIndex, [card.instanceId]: card },
+                    gigDice: steal ? { ...state.G.gigDice, ...steal.dice } : state.G.gigDice,
+                  },
+                }
+              : state;
+            return passesEventFilter(
+              earlierEvent,
+              ability,
+              historicalState,
+              playerId,
+              cardId,
+              steal?.sourcePower,
+            );
+          },
+        )
       ) {
         continue;
       }
@@ -176,7 +195,7 @@ export function enqueueEventTriggers(
       // mandatory ability resolves as much as possible when one of several
       // bindings is unavailable (CR 2.4), while optional triggers with no legal
       // choice remain filtered here.
-      if (ability.bindings) {
+      if (ability.bindings && ability.kind !== "triggered") {
         const allSatisfied = ability.bindings.every((binding) => {
           if (isSelectableBinding(binding)) {
             const targets = resolveTarget(binding.target, {
@@ -226,13 +245,17 @@ export function enqueueEventTriggers(
       };
 
       if (
+        ability.kind !== "triggered" &&
         ability.conditions?.length &&
         !ability.conditions.every((c) => evaluateCondition(c, ctx))
       ) {
         continue;
       }
 
-      if (!abilityHasApplicableEffects(ability, ctx, deferEffectConditions)) {
+      if (
+        ability.kind !== "triggered" &&
+        !abilityHasApplicableEffects(ability, ctx, deferEffectConditions)
+      ) {
         continue;
       }
 
@@ -271,12 +294,31 @@ export function enqueueEventTriggers(
   if (
     event.type === "cardDefeated" ||
     event.type === "cardPlayed" ||
-    event.type === "attackDeclared"
+    event.type === "attackDeclared" ||
+    event.type === "gigStolen"
   ) {
-    const id = event.type === "attackDeclared" ? event.attackerId : event.cardId;
-    const card = state.G.cardIndex[id];
+    const id =
+      event.type === "attackDeclared"
+        ? event.attackerId
+        : event.type === "gigStolen"
+          ? event.sourceCardId
+          : event.cardId;
+    const card = id ? state.G.cardIndex[id] : undefined;
+    const steal =
+      event.type === "gigStolen" && card
+        ? {
+            sourcePower: getEffectivePower(state, card.instanceId),
+            dice: Object.fromEntries(
+              (event.dieIds ?? [event.dieId]).map((dieId) => [
+                dieId,
+                { ...state.G.gigDice[dieId]! },
+              ]),
+            ),
+          }
+        : undefined;
     state.G.turnMetadata.firstTimeEventsThisTurn.push({
       event,
+      steal,
       card: card
         ? { ...card, meta: { ...card.meta, attachedGearIds: [...card.meta.attachedGearIds] } }
         : undefined,
@@ -289,6 +331,9 @@ export function continueTriggerResolution(state: MatchState, operations: Operati
 
   while (!state.G.turnMetadata.pendingChoice && !state.G.turnMetadata.currentTrigger) {
     const queue = state.G.turnMetadata.triggerQueue;
+    // A Program is outside game areas until its own play effects finish.
+    // Its destination replacement is applied before unrelated pending effects.
+    finishResolvedPrograms(state, operations, queue);
     if (queue.length === 0) {
       if (resolveAfterTriggerDelayedEffects(state, operations)) {
         continue;
@@ -298,12 +343,23 @@ export function continueTriggerResolution(state: MatchState, operations: Operati
     }
 
     const pendingIds = new Set(queue.map((t) => t.id));
-    const eligibleQueue = queue.filter(
-      (t) => !t.waitForTriggerIds?.some((id) => pendingIds.has(id)),
+    const eligible = queue.filter((t) => !t.waitForTriggerIds?.some((id) => pendingIds.has(id)));
+    // Playing a Program includes resolving its own effects before effects
+    // triggered by its play become eligible (CR 4.14 and 4.14.2).
+    const programEffects = eligible.filter(
+      (trigger) =>
+        trigger.event.type === "cardPlayed" &&
+        trigger.event.cardId === trigger.sourceCardId &&
+        state.G.cardIndex[trigger.sourceCardId]?.zone === "resolving",
     );
+    const eligibleQueue = programEffects.length > 0 ? programEffects : eligible;
     const earliest = [...eligibleQueue].sort((a, b) => a.order - b.order)[0];
     if (!earliest) throw new Error("Trigger dependencies cannot form a cycle");
-    const controllerId = earliest.sourcePlayerId;
+    const controllerId =
+      earliest.event.type === "turnEnded" &&
+      eligibleQueue.some((t) => t.sourcePlayerId === state.G.turnMetadata.activePlayerId)
+        ? state.G.turnMetadata.activePlayerId
+        : earliest.sourcePlayerId;
     const controllerTriggers = eligibleQueue
       .filter((trigger) => trigger.sourcePlayerId === controllerId)
       .sort((a, b) => a.order - b.order);
@@ -380,6 +436,34 @@ export function continueTriggerResolution(state: MatchState, operations: Operati
     }
 
     resolveQueuedTrigger(controllerTriggers[0]!.id, state, operations, { auto: true });
+  }
+}
+
+function finishResolvedPrograms(
+  state: MatchState,
+  operations: Operations,
+  queue: readonly import("./types/match-state.ts").QueuedTrigger[],
+): void {
+  for (const player of Object.values(state.G.players)) {
+    const resolving = player.zones.resolving?.slice() ?? [];
+    for (const cardId of resolving) {
+      const ownPlayPending = queue.some(
+        (trigger) =>
+          trigger.sourceCardId === cardId &&
+          trigger.event.type === "cardPlayed" &&
+          trigger.event.cardId === cardId,
+      );
+      if (ownPlayPending) continue;
+      const card = state.G.cardIndex[cardId as string];
+      if (!card) continue;
+      if (card.meta.programAfterResolve === "deckTop") {
+        topDeckCardsSimultaneously([cardId], state, operations);
+      } else if (card.meta.programAfterResolve === "deckBottom") {
+        bottomDeckCardsSimultaneously([cardId], state, operations);
+      } else {
+        operations.zone.moveCard(cardId, "trash", card.ownerId);
+      }
+    }
   }
 }
 
@@ -544,6 +628,17 @@ export function resumeCurrentTrigger(state: MatchState, operations: Operations):
   }
 
   if (current.kind === "delayed") {
+    if (current.resolution.kind === "endOfTurnDefeat") {
+      // The defeat sequence owns any subsequent replacement choice. Consume
+      // this trigger once, even if a replacement keeps the Unit in play.
+      state.G.turnMetadata.currentTrigger = undefined;
+      const { targetCardId } = current.resolution;
+      if (state.G.cardIndex[targetCardId]?.zone === "field") {
+        resolveEndOfTurnDefeats(state, operations, [targetCardId]);
+      }
+      continueTriggerResolution(state, operations);
+      return;
+    }
     if (current.resolution.kind === "fightProtection") {
       const attack = state.G.attackState;
       if (attack?.step === "fightResult") {
@@ -603,6 +698,20 @@ export function resumeCurrentTrigger(state: MatchState, operations: Operations):
     return;
   }
 
+  // A triggered effect can gain legal targets while it is pending. Preserve
+  // bindings already captured from its event and fill missing ones at resolution.
+  if (ability.kind === "triggered" && !current.conditionsChecked) {
+    const refreshed = resolveBindings(
+      ability,
+      state,
+      current.sourceCardId,
+      current.sourcePlayerId,
+      current.contextTargets,
+    );
+    for (const [id, targets] of Object.entries(refreshed)) {
+      current.boundTargets[id] ??= targets;
+    }
+  }
   const ctx: ResolutionContext = {
     state,
     sourceCardId: current.sourceCardId,
@@ -610,7 +719,32 @@ export function resumeCurrentTrigger(state: MatchState, operations: Operations):
     abilityIndex: current.abilityIndex,
     contextTargets: current.contextTargets,
     boundTargets: current.boundTargets,
+    ...(current.event.type === "cardDefeated" &&
+    current.event.cardId === current.sourceCardId &&
+    ability.trigger?.trigger === "defeated"
+      ? { defeatedSourceSnapshot: current.event.snapshot }
+      : {}),
+    ...(current.event.type === "cardDefeated" &&
+    current.event.cardId === current.sourceCardId &&
+    current.event.hostId &&
+    current.event.hostSnapshot &&
+    ability.trigger?.trigger === "defeated" &&
+    ability.source?.selector === "host"
+      ? { defeatedHostSnapshot: { id: current.event.hostId, snapshot: current.event.hostSnapshot } }
+      : {}),
   };
+
+  // CR 10.16.1.1: conditions outside the trigger are checked only when
+  // the pending effect starts to resolve. Do not recheck after a choice
+  // suspends the same effect.
+  if (ability.kind === "triggered" && !current.conditionsChecked) {
+    current.conditionsChecked = true;
+    if (ability.conditions?.some((condition) => !evaluateCondition(condition, ctx))) {
+      state.G.turnMetadata.currentTrigger = undefined;
+      continueTriggerResolution(state, operations);
+      return;
+    }
+  }
 
   if (!current.costsPaid && !canPayAbilityCosts(ability, ctx)) {
     emitResolutionFailedLog(state, current, "its activation costs could not be paid", operations);
@@ -856,6 +990,7 @@ function passesEventFilter(
   state: MatchState,
   sourcePlayerId: PlayerId,
   abilityCardId?: CardInstanceId,
+  powerAtSteal?: number,
 ): boolean {
   if (!ability.trigger) return false;
 
@@ -1210,7 +1345,7 @@ function passesEventFilter(
     }
     if (filter.valueLessThanSourcePower) {
       if (!event.sourceCardId) return false;
-      const thiefPower = getEffectivePower(state, event.sourceCardId as string);
+      const thiefPower = powerAtSteal ?? getEffectivePower(state, event.sourceCardId as string);
       if (
         !stolenDieIds.some((dieId) => {
           const stolen = state.G.gigDice[dieId as string];
@@ -1549,9 +1684,11 @@ function describeConditionFailure(condition: Condition): string {
       return `${relativePlayerText(condition.controller)} does not control both even and odd Gig values`;
     case "hasGigCount": {
       const gigDescription =
-        condition.minValue === undefined
-          ? "matching Gigs"
-          : `Gigs with value ${condition.minValue} or higher`;
+        condition.maxValue === 1
+          ? "min Gigs"
+          : condition.minValue === undefined
+            ? "matching Gigs"
+            : `Gigs with value ${condition.minValue} or higher`;
       return `${relativePlayerText(condition.controller)} does not control ${comparisonText(
         condition.comparison,
       )} ${condition.value} ${gigDescription}`;

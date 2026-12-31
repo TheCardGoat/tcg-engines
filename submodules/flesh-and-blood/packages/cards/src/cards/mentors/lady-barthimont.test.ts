@@ -32,7 +32,7 @@ describe("Lady Barthimont (FAB045) AAA", () => {
         hero: rhinar,
         arsenal: [ladyBarthimont],
         hand: [brutalAssaultBlue, savageSwingRed, snagBlue, nimblismBlue],
-        deck: [savageFeastRed, savageSwingRed, alphaRampageRed],
+        deck: [alphaRampageRed, nimblismBlue, savageFeastRed, savageSwingRed, savageFeastRed],
       },
       { hero: dash, hand: [], life: 20, deck: 6 },
     );
@@ -44,7 +44,7 @@ describe("Lady Barthimont (FAB045) AAA", () => {
     game.helpers.untilIdle({ optionals: "accept" });
     seedResourcePoints(game, 3, Rhinar);
 
-    // First attack: the deck top (Alpha Rampage, 9{p}) is banished, the
+    // First attack: the deck top (Savage Feast, 6{p}) is banished, the
     // attack gets dominate, and Barthimont takes a lesson counter.
     Rhinar.playAttack(brutalAssaultBlue);
     expectCombat(game).toHaveKeyword("dominate");
@@ -59,11 +59,14 @@ describe("Lady Barthimont (FAB045) AAA", () => {
     game.as(dash).endTurn();
     game.helpers.untilIdle({ optionals: "decline" });
     seedResourcePoints(game, 1, Rhinar);
-    Rhinar.playAttack(savageSwingRed);
+    Rhinar.playAttack(savageSwingRed, { entityTargets: "maximum" });
     game.as(dash).defendWith();
     game.helpers.closeCombat({ optionals: "decline", ordering: "listed" });
 
     expect(Rhinar.cardsIn("banished", ladyBarthimont)).toHaveLength(1);
+    expectFabCard(Rhinar, alphaRampageRed).toBeIn("arsenal").toBeFaceUp();
+    expect(Rhinar.zone("deck")).not.toContain(alphaRampageRed.canonicalId);
+    expect(game.committedEvents().filter((e) => e.name === "shuffle-zone")).toHaveLength(1);
   });
 
   it("boundary: a low-{p} deck top neither dominates the attack nor teaches", () => {

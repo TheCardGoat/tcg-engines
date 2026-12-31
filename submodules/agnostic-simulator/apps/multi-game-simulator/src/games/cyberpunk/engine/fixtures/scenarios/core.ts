@@ -242,6 +242,44 @@ export const coreScenarios: Scenario[] = [
     },
   },
   {
+    id: "paymentLegendSpendAbilityQa",
+    group: "core",
+    label: "Payment · Legend spend-cost ability",
+    description:
+      "Manual-payment QA: Hanako (with Netwatch Netdriver attached) activates her SPEND swap ability and Alt Cunningham has a 1 €$ trash-play ability, with zero pool Eddies so every cost must be paid by a Legend. With 'Choose payment sources' on, Hanako's spend-only ability first asks for confirmation that she will be spent (Netwatch draws when confirmed), and Alt's ability opens payment selection between Hanako and the face-down V.",
+    build: () =>
+      CyberpunkTestEngine.createWithFixture(
+        {
+          hand: [],
+          deck: 5,
+          field: [
+            { card: c.welcomeToNightCityRetailAltCunninghamSoulkillerArchitect, spent: false },
+          ],
+          legendArea: [
+            {
+              card: c.welcomeToNightCityRetailHanakoArasakaDaughterOfTheEmperor,
+              faceDown: false,
+              attachedGears: [c.welcomeToNightCityRetailNetwatchNetdriver],
+            },
+            { card: c.welcomeToNightCityRetailVStreetkid, faceDown: true },
+          ],
+          trash: [
+            c.welcomeToNightCityRetailFloorIt,
+            c.welcomeToNightCityRetailCorporateSurveillance,
+          ],
+          eddies: 0,
+          gigArea: [{ dieType: "d4", faceValue: 2 }],
+        },
+        {
+          field: [{ card: c.welcomeToNightCityRetailCorpoSecurity, spent: true }],
+          legendArea: [c.theHeistRetailStarterDeckJackieWellesPourOneOutForMe],
+          eddies: 0,
+          gigArea: [{ dieType: "d6", faceValue: 3 }],
+        },
+        { seed: scenarioSeed("paymentLegendSpendAbilityQa"), autoGainGig: false },
+      ),
+  },
+  {
     id: "boardTappedResourcesQa",
     group: "core",
     label: "Setup · tapped (spent) legends and eddies",
@@ -1001,9 +1039,9 @@ export const coreScenarios: Scenario[] = [
   {
     id: "endGame",
     group: "core",
-    label: "End game · Fully revealed",
+    label: "End game · Dense board",
     description:
-      "P1 in MAIN on turn 7 with P1 at 4 Gig Dice, P2 at 3 Gig Dice, revealed Legends, and 3-4 Units on each field. Verifies the dense late-board layout.",
+      "P1 is in MAIN with nine cards in hand, four Gigs and one face-down Legend. P2 has three Gigs. Each player has four Units. Pass to choose the order of the two gear effects.",
     build: () => {
       const engine = CyberpunkTestEngine.createWithFixture(endGamePlayer, endGameOpponent, {
         seed: scenarioSeed("endGame"),

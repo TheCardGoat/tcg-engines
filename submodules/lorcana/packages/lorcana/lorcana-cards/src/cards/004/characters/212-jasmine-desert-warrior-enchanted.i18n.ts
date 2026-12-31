@@ -25,7 +25,7 @@ export const jasmineDesertWarriorEnchantedI18n: Record<Languages, I18nProperties
   },
   fr: {
     name: "Jasmine",
-    version: "Combattante du désert",
+    version: "Combattante du Désert",
     text: [
       {
         title: "Manœuvre astucieuse",

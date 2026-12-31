@@ -4,7 +4,8 @@ import { strengthOfSequoia } from "./strength-of-sequoia.ts";
 export const strengthOfSequoiaI18n = defineFamilyI18n(strengthOfSequoia, {
   en: {
     name: "Strength of Sequoia",
-    text: "Earth Fusion\nGo again\nWhen Strength of Sequoia enters the arena, if it was fused, create a Seismic Surge token.\nAt the beginning of your action phase, destroy Strength of Sequoia then the next attack action card you play this turn gains +3{p}.",
+    text: (bonus) =>
+      `Earth Fusion\nGo again\nWhen Strength of Sequoia enters the arena, if it was fused, create a Seismic Surge token.\nAt the beginning of your action phase, destroy Strength of Sequoia then the next attack action card you play this turn gains +${bonus}{p}.`,
     typeText: "Elemental Guardian Action - Aura",
   },
 });

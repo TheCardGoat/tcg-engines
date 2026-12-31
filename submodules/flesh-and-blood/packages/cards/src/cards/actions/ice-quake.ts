@@ -15,7 +15,7 @@ export const iceQuake = definePitchFamily(fabPitchFamilies["ice-quake"], {
         amount,
         target: { selector: "this-attack" },
         duration: "this-turn",
-        appliesTo: { next: { typeBox: { subtypes: ["Attack"] } } },
+        appliesTo: { next: {}, events: ["attack"] },
       },
     },
     frostbite: {

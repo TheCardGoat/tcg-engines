@@ -35,8 +35,8 @@ export const abuWiseSultan: CharacterCard = {
   },
   text: [
     {
-      title: "RULER FOR",
-      description: "A DAY When this character quests, banish him.",
+      title: "RULER FOR A DAY",
+      description: "When this character quests, banish him.",
     },
   ],
   classifications: ["Storyborn", "Ally"],

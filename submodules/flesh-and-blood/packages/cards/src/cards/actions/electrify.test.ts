@@ -11,14 +11,18 @@ import { snatchRed } from "./snatch.ts";
 import { kassaiCintariSellsword } from "../heroes/kassai-cintari-sellsword.ts";
 import { cintariSaber } from "../weapons/cintari-saber.ts";
 import { nimblismBlue } from "./nimblism.ts";
-import { electrifyRed } from "./electrify.ts";
+import { electrifyRed, electrifyYellow, electrifyBlue } from "./electrify.ts";
 
 describe("Electrify family AAA", () => {
-  it("happy: the next AAC hit this turn deals 3 extra damage", () => {
+  it.each([
+    { card: electrifyRed, expected: 13 },
+    { card: electrifyYellow, expected: 14 },
+    { card: electrifyBlue, expected: 15 },
+  ])("$card.slug deals extra damage on an attack action hit", ({ card, expected }) => {
     const game = FabTestEngine.start(
       {
         hero: dash,
-        hand: [electrifyRed, snatchRed],
+        hand: [card, snatchRed],
         resourcePoints: 2,
         actionPoints: 2,
         deck: 6,
@@ -28,12 +32,12 @@ describe("Electrify family AAA", () => {
     );
     const Dash = game.as(dash);
 
-    Dash.play(electrifyRed);
+    Dash.play(card);
     game.untilIdle();
     Dash.playAttack(snatchRed);
     game.closeCombat({ ordering: "listed" });
 
-    expectFabPlayer(game.as(bravo)).toHaveLife(13);
+    expectFabPlayer(game.as(bravo)).toHaveLife(expected);
   });
 
   it("boundary: a weapon hit does not take the extra 3 damage", () => {

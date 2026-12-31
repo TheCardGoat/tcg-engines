@@ -29,8 +29,10 @@ export const regulusBlitz: GrandArchiveCard<GrandArchiveAbilityDefinition, "card
       abilities: [
         {
           id: "y7o97Xbidv-a1",
-          kind: "card-resolution",
+          kind: "activated",
           text: "[Mordred Bonus] Banish a card with floating memory from your graveyard: Negate each card activation you don't control unless its controller pays (2).",
+          activation: "ability",
+          functionalZones: ["intent"],
           restrictions: [
             {
               kind: "static",
@@ -41,33 +43,57 @@ export const regulusBlitz: GrandArchiveCard<GrandArchiveAbilityDefinition, "card
               },
             },
           ],
-          effect: {
-            kind: "unless-paid",
-            player: "event-recipient-controller",
-            cost: {
-              kind: "pay-reserve",
-              amount: 2,
+          cost: {
+            kind: "select-and-move",
+            player: "controller",
+            from: "graveyard",
+            to: "banishment",
+            count: {
+              kind: "exactly",
+              amount: 1,
             },
-            otherwise: {
-              kind: "banish",
-              player: "controller",
-              selection: {
-                id: "banished-cards",
-                kind: "choice",
-                declared: "resolution",
-                chooser: "controller",
-                count: {
-                  kind: "exactly",
-                  amount: 1,
+            filter: {
+              kind: "has-keyword",
+              keyword: "floating-memory",
+            },
+          },
+          effect: {
+            kind: "choose",
+            selection: {
+              id: "opposing-activations",
+              kind: "choice",
+              declared: "resolution",
+              chooser: "controller",
+              count: {
+                kind: "all",
+              },
+              candidates: {
+                kind: "stack-item",
+                itemTypes: ["card-activation"],
+                controller: "opponent",
+              },
+            },
+            effect: {
+              kind: "for-each",
+              collection: {
+                kind: "stack-items",
+                binding: "opposing-activations",
+              },
+              bindEachAs: "opposing-activation",
+              effect: {
+                kind: "unless-paid",
+                player: {
+                  controllerOf: "opposing-activation",
                 },
-                candidates: {
-                  kind: "card",
-                  zones: ["hand"],
-                  relationship: "zone-of",
-                  player: "controller",
-                  filter: {
-                    kind: "has-keyword",
-                    keyword: "floating-memory",
+                cost: {
+                  kind: "pay-reserve",
+                  amount: 2,
+                },
+                otherwise: {
+                  kind: "negate",
+                  subject: {
+                    kind: "bound",
+                    binding: "opposing-activation",
                   },
                 },
               },
@@ -121,6 +147,7 @@ export const regulusBlitz: GrandArchiveCard<GrandArchiveAbilityDefinition, "card
                 },
               ],
             },
+            actor: "controller",
             costComponent: "rest-attacker",
             costOperation: "set",
             amount: 0,

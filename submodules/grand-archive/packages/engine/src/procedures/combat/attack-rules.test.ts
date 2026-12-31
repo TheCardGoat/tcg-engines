@@ -6,7 +6,8 @@ import {
 } from "@tcg/grand-archive-cards";
 import type { GrandArchiveAbilityDefinition, GrandArchiveAnyCard } from "@tcg/grand-archive-types";
 import { describe, expect, it } from "vitest";
-import { grandArchiveObjectPower } from "./combat.ts";
+import { previewGrandArchiveContextualCosts } from "../activation/costs.ts";
+import { grandArchiveObjectPower, planGrandArchiveAttackDeclaration } from "./combat.ts";
 import { grandArchivePlayerId } from "../../game/identity.ts";
 import {
   createGrandArchiveMatchInitialState,
@@ -224,6 +225,48 @@ describe("Grand Archive attack rule modifications", () => {
         [p1]: { ...prepared.players[p1]!, hasTakenFirstTurn: true },
       },
     };
+    const previewPayment = (
+      reservePayment?: readonly { readonly kind: "card"; readonly cardId: typeof attacker.id }[],
+    ) => {
+      const command = {
+        move: "declare-attack",
+        attackerId: attacker.id,
+        targetIds: [protectedTarget.id],
+        ...(reservePayment ? { reservePayment } : {}),
+      } as const;
+      const plan = planGrandArchiveAttackDeclaration(program, ready, p1, command);
+      if (plan.kind !== "attack") throw new Error("Expected an attack against Hailfinch");
+      expect(plan.costs).toHaveLength(1);
+      // Hailfinch's rule belongs to p2, but p1 must pay to attack it.
+      expect(plan.costs[0]?.payerId).toBe(p1);
+      return previewGrandArchiveContextualCosts(
+        plan.costs,
+        command,
+        new Set(paymentCards.map((card) => card.id)),
+      );
+    };
+    const beforePreview = structuredClone(ready);
+    expect(previewPayment()).toMatchObject({
+      status: "incomplete",
+      steps: [
+        {
+          kind: "reserve-payment",
+          amount: 2,
+          startIndex: 0,
+          candidates: paymentCards.map((card) => ({ kind: "card", cardId: card.id })),
+        },
+      ],
+    });
+    expect(
+      previewPayment([
+        { kind: "card", cardId: protectedTarget.id },
+        { kind: "card", cardId: paymentCards[0]!.id },
+      ]).status,
+    ).toBe("invalid");
+    expect(
+      previewPayment(paymentCards.map((card) => ({ kind: "card", cardId: card.id }))),
+    ).toMatchObject({ status: "ready" });
+    expect(ready).toEqual(beforePreview);
     const unpaid = new GrandArchiveMatchRuntime(program, ready).execute(
       { move: "declare-attack", attackerId: attacker.id, targetIds: [protectedTarget.id] },
       { playerId: p1 },

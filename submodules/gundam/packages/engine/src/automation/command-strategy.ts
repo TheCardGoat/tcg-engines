@@ -109,6 +109,7 @@ function scoreAction(
     case "placeResource":
       return 7;
     case "deployToken":
+    case "deployMatchingToken":
     case "deploySelf":
     case "deploySelfAsUnit":
       return 8;
@@ -174,6 +175,7 @@ const TEMPO_ACTIONS = new Set<EffectAction["action"]>([
   "deployFromTrash",
   "deploySelf",
   "deployToken",
+  "deployMatchingToken",
   "destroy",
   "exile",
   "placeInTrash",

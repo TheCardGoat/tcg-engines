@@ -26,7 +26,7 @@ variant; do not rely on a card happy-path test to prove the reusable primitive.
 card behavior tests beside the definitions:
 `src/cards/<set>/<type>/<number>-<slug>.test.ts`.
 
-`packages/lorcana/lorcana-simulator` owns Svelte simulator UI, browser
+`../agnostic-simulator/packages/lorcana/fixture-tools` owns the Svelte fixture board, browser
 fixtures, jsdom POM tests, and Playwright e2e.
 
 ## Card Tests
@@ -47,15 +47,15 @@ chooser behavior, and runtime move semantics.
 
 ## Simulator Tests
 
-Playwright e2e lives under `packages/lorcana/lorcana-simulator/e2e` and uses
+Playwright e2e lives under `../agnostic-simulator/packages/lorcana/fixture-tools/e2e` and uses
 `playwright.config.ts`. Files must match `**/*.e2e.ts`.
 
-jsdom simulator tests live under `packages/lorcana/lorcana-simulator/src/testing`
-and `packages/lorcana/lorcana-simulator/vitest`. Use these for detailed POM,
+jsdom simulator tests live under `../agnostic-simulator/packages/lorcana/fixture-tools/src/testing`
+and `../agnostic-simulator/packages/lorcana/fixture-tools/vitest`. Use these for detailed POM,
 DOM, prompt, and interaction assertions that do not need a real browser.
 
 For player-reported visual/browser regressions, prefer one reusable fixture in
-`src/lib/features/simulator-devtools/fixtures/regressions`, engine assertions
+`packages/lorcana/lorcana-cards/src/simulator-fixtures/catalog/regressions`, engine assertions
 in `src/testing/regressions`, and browser assertions in `e2e/regressions`.
 
 ## Skills
@@ -107,7 +107,7 @@ bun test src/targeting/variants/__tests__/<type>.test.ts
 Simulator examples:
 
 ```sh
-cd submodules/lorcana/packages/lorcana/lorcana-simulator
+cd submodules/agnostic-simulator/packages/lorcana/fixture-tools
 bun run test
 bun run test:simulator-jsdom
 bun run test:e2e:dev
@@ -120,8 +120,10 @@ bun run test:e2e:dev e2e/pre-game/pre-game.e2e.ts
 simulator behavior.
 
 If Playwright reports no tests found, check that the working directory is
-`packages/lorcana/lorcana-simulator`, the file ends with `.e2e.ts`, and support
+`../agnostic-simulator/packages/lorcana/fixture-tools`, the file ends with `.e2e.ts`, and support
 imports resolve from `e2e/support`.
 
-`bun run test:e2e:dev` is preferred locally when raw workspace TypeScript
-package loading is involved.
+`test:e2e` and `test:e2e:dev` use Playwright's TypeScript loader. Additional
+loaders can add helpers that are unavailable in browser callbacks. See the
+[fixture test guide](../agnostic-simulator/packages/lorcana/fixture-tools/e2e/README.md)
+for server setup and interactive runs.

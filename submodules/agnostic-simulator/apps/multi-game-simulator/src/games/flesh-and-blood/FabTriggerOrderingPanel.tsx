@@ -239,20 +239,13 @@ export function FabTriggerOrderingPanel({
               }}
             >
               <span className="fab-trigger-order-art" aria-hidden="true">
-                {entry.imageUrl ? (
-                  <FabCardArtLadderImage
-                    src={entry.imageUrl}
-                    defaultSrc={entry.defaultImageUrl}
-                    fallbackSrcs={entry.fallbackImageUrls}
-                    variant="no-text"
-                    fallback={
-                      <span className="fab-trigger-order-fallback">{entry.sourceName}</span>
-                    }
-                  />
-                ) : null}
-                {!entry.imageUrl ? (
-                  <span className="fab-trigger-order-fallback">{entry.sourceName}</span>
-                ) : null}
+                <FabCardArtLadderImage
+                  title={entry.sourceName}
+                  src={entry.imageUrl}
+                  defaultSrc={entry.defaultImageUrl}
+                  fallbackSrcs={entry.fallbackImageUrls}
+                  variant="no-text"
+                />
               </span>
               <span className="fab-trigger-order-grip" aria-hidden="true">
                 <GripVertical size={16} />

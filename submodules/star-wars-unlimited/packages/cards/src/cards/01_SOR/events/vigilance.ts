@@ -52,6 +52,14 @@ export const swuVigilance = {
       rarity: "legendary",
       imageUrl: "https://cdn.starwarsunlimited.com//0132323en_Vigilance_HYP_Foil_da36c0be58.png",
     },
+    {
+      id: "1350797281",
+      artId: "swu-db:1350797281",
+      setCode: "SOR",
+      collectorNumber: "323",
+      rarity: "legendary",
+      imageUrl: "https://cdn.swu-db.com/images/cards/SOR/323.png",
+    },
   ],
   abilities: [
     {

@@ -44,15 +44,15 @@ export const melodiousFlute: GrandArchiveCard<GrandArchiveAbilityDefinition, "ca
                   zones: ["field"],
                   player: "controller",
                   filter: {
-                    kind: "any",
+                    kind: "all",
                     filters: [
                       {
-                        kind: "subtype",
-                        oneOf: ["ANIMAL"],
+                        kind: "type",
+                        oneOf: ["ALLY"],
                       },
                       {
                         kind: "subtype",
-                        oneOf: ["BEAST"],
+                        oneOf: ["ANIMAL", "BEAST"],
                       },
                     ],
                   },

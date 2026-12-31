@@ -4,7 +4,8 @@ import { weaveLightning } from "./weave-lightning.ts";
 export const weaveLightningI18n = defineFamilyI18n(weaveLightning, {
   en: {
     name: "Weave Lightning",
-    text: "The next Lightning or Elemental attack action card you play this turn gains +3{p}. If it's fused, it gains go again.\nGo again",
+    text: (bonus) =>
+      `The next Lightning or Elemental attack action card you play this turn gains +${bonus}{p}. If it's fused, it gains go again.\nGo again`,
     typeText: "Lightning Action",
   },
 });

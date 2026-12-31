@@ -33,7 +33,8 @@ export const i2iI18n: Record<Languages, I18nProperties> = {
     name: "I2I",
     text: [
       {
-        title: "<À l'unisson> 9",
+        title:
+          "<À l'unisson> 9 (Vous pouvez {E} n'importe quel nombre de vos personnages ou de personnages de vos coéquipiers coûtant au total 9 ou plus pour chanter cette chanson gratuitement.)",
       },
       {
         title:

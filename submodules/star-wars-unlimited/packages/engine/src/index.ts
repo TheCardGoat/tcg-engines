@@ -1,3 +1,4 @@
+export { playPrice } from "./play-cost.ts";
 export { applyCommand } from "./commands.ts";
 export { executeTriggeredAbilities } from "./commands.ts";
 export { executeEffect, executeEffects } from "./effects.ts";
@@ -18,6 +19,7 @@ export type {
   CommandResult,
   MatchState,
   MoveLogEntry,
+  PlayPayment,
   PendingChoice,
   PlayerId,
   RuntimeEvent,

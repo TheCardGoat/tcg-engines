@@ -1,4 +1,9 @@
+import { plusPower, whilePowerExceedsBase } from "@tcg/flesh-and-blood-types";
 import type { FabCardFilter, FabEffect } from "@tcg/flesh-and-blood-types/authoring";
+
+export const extraPowerWhileAboveBase = whilePowerExceedsBase(
+  plusPower(1, { target: { selector: "self" }, duration: "permanent" }),
+);
 
 export function nextAttackPowerWithOnHit(args: {
   amount: number;

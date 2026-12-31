@@ -3,10 +3,12 @@ official_source:
   publisher: "Legend Story Studios"
   url: "https://rules.fabtcg.com/en/trp/03-tournament-logistics/"
   relation: "exact_document"
-  retrieved_at: "2026-09-26"
+  retrieved_at: "2026-12-20"
 ---
 
 # 3 Tournament Logistics
+
+Project notes include a summary of the December 2026 review. Use the linked publisher document for exact wording.
 
 ## 3.1 Round Structure
 
@@ -31,14 +33,15 @@ Feature matches^[3.11] should be given additional time to compensate players for
 ## 3.3 Start-of-Game Procedure
 
 A match officially begins with the players performing the first start-of-game procedure. The start-of-game procedure is as described in-depth by the Comprehensive Rules, but simply are as such:
-- **Step 1:** Each Player places their hero card face up in their hero zone.
-- **Step 2:** A selected Player chooses who the first-turn Player of the game will be.
-- **Step 3:** Each Player selects arena-cards from their card-pool with which they will start the game (e.g. equipment and weapons).
-- **Step 4:** Each Player selects the deck-cards from their card-pool that will become their deck (i.e. cards that start in the deck zone).
-- **Step 5:** All other legal cards that are not selected from a Player's card-pool become that Player's inventory.^[4.10]
-- **Step 6:** Each Player shuffles and then presents their deck to their opponent to be shuffled and/or cut.
-- **Step 7:** Each Player reveals and sets up their arena-cards in their respective zones.
-- **Step 8:** Each Player draws up to their hero's intellect. Once both Players have drawn their cards, the game is considered to have begun, and the first-turn Player may begin their turn.
+- **Step 1** Each Player places their hero card face up in their hero zone.
+- **Step 2** A selected Player chooses who the first-turn Player of the game will be.
+- **Step 3** Each Player selects arena-cards from their card-pool with which they will start the game (e.g. equipment and weapons).
+- **Step 4** Each player equips or presents the selected arena cards. Follow the face-down rules for cloaked equipment.
+- **Step 5** Each Player selects the deck-cards from their card-pool that will become their deck (i.e. cards that start in the deck zone).
+- **Step 6** All other legal cards that are not selected from a Player's card-pool become that Player's inventory.^[4.10]
+- **Step 7** Each Player shuffles and then presents their deck to their opponent to be shuffled and/or cut.
+- **Step 8** Move the deck and the other selected cards into their zones.
+- **Step 9** Each Player draws up to their hero's intellect. Once both Players have drawn their cards, the game is considered to have begun, and the first-turn Player may begin their turn.
 
 For **Step 2**, a Player is selected using a random method (e.g. highest roll, flipping a coin, etc.), and that Player chooses who has the first turn. If it is the first game of a play-off round, the Player with the higher standing chooses who has the first turn. If it is not the first game of a match, the Player who lost the previous game of the match is the Player who chooses; or if the previous game ended in a draw, the same Player as the previous game chooses. If the Player makes no choice before drawing and looking at the their first hand, they must take the first turn.
 
@@ -46,18 +49,18 @@ The maximum time allowed for the start-of-game procedure is 5 minutes for the fi
 
 ## 3.4 End-of-Game Procedure
 
-At the end of a game, players must reveal their cards with hidden information (e.g. cloaked equipment) if their opponent or a tournament official asks.
+When the game ends, an opponent or tournament official may ask to verify the cards that authorized otherwise illegal actions. Show those cards on request. Ordinary hidden information stays private. See 5.1.
 
 At the end of a match, Players must agree on the results of the match and then submit that result to the Scorekeeper.
 
 For timed Swiss rounds, when the time in the round expires and a winner of the current game is yet to be determined the turn player completes their turn, and then 1 additional turn is played. If, at the moment time expires, the turn player has no decisions remaining or has clearly indicated their intention to end their turn, their turn is considered complete and their opponent will begin their turn, followed by the 1 additional turn. When the additional turn is complete, if a winner of the game has not been determined, the current game is a draw. The winner of the match is the Player who has won more games in that match, or the match is a draw if the Players have won the same number of games.
 
 For elimination rounds, where a draw is not an acceptable match result, take the following steps to determine the winner of the match. If the judge determines the current game as a stalemate start with step 2. If the current game has been completed start with step 3.
-- **Step 1:** The Players are warned that if no progress is made, the winner of the current game will be determined by the highest life total. If no Player advances the game state towards a result other than a draw, go to **Step 2**. If play continues, the game is completed, and the outcome would result in a draw for the match, go to **Step 3**.
-- **Step 2:** The winner of the game is the Player whose hero has the highest life total in the current game. If neither hero has a higher life total, go to **Step 3**.
-- **Step 3:** The winner of the match is the Player who has won more games in that match. If neither Player has won more games, Players start a new tiebreaker game with 4 turns total (2 turns per player). After 4 turns, go to **Step 4**.
-- **Step 4:** The tiebreaker game continues until one hero has a higher life total and the winner of the match is that hero's Player. If the tiebreaker game ends in a draw, go to **Step 5**.
-- **Step 5:** The winner of the match is the Player that had the highest standing before the match began.
+- **Step 1** The Players are warned that if no progress is made, the winner of the current game will be determined by the highest life total. If no Player advances the game state towards a result other than a draw, go to **Step 2**. If play continues, the game is completed, and the outcome would result in a draw for the match, go to **Step 3**.
+- **Step 2** The winner of the game is the Player whose hero has the highest life total in the current game. If neither hero has a higher life total, go to **Step 3**.
+- **Step 3** The winner of the match is the Player who has won more games in that match. If neither Player has won more games, Players start a new tiebreaker game with 4 turns total (2 turns per player). After 4 turns, go to **Step 4**.
+- **Step 4** The tiebreaker game continues until one hero has a higher life total and the winner of the match is that hero's Player. If the tiebreaker game ends in a draw, go to **Step 5**.
+- **Step 5** The winner of the match is the Player that had the highest standing before the match began.
 
 ## 3.5 Intentional Draws and Concessions
 

@@ -79,39 +79,36 @@ export const st03Rewloola015: BaseCard = {
   effects: [
     {
       type: "triggered",
-      activation: {
-        timing: ["burst"],
-      },
-      directives: [
-        {
-          action: {
-            action: "deploySelf",
-          },
-        },
-      ],
+      activation: { timing: ["burst"] },
+      directives: [{ action: { action: "deploySelf" } }],
       sourceText: "【Burst】Deploy this card.",
     },
     {
       type: "triggered",
-      activation: {
-        timing: ["deploy"],
-      },
+      activation: { timing: ["deploy"] },
       directives: [
         {
           action: {
-            action: "addShieldToHand",
-            count: 1,
-          },
-        },
-        {
-          action: {
-            action: "dealDamage",
-            amount: 1,
-            target: {
-              owner: "opponent",
-              cardType: "unit",
-              count: 1,
-              attributeFilters: [{ attribute: "ap", comparison: "lte", value: 5 }],
+            action: "resolveThenQueue",
+            first: { action: "addShieldToHand", count: 1 },
+            followUp: {
+              type: "triggered",
+              activation: { timing: [] },
+              directives: [
+                {
+                  action: {
+                    action: "dealDamage",
+                    amount: 1,
+                    target: {
+                      owner: "opponent",
+                      cardType: "unit",
+                      count: 1,
+                      attributeFilters: [{ attribute: "ap", comparison: "lte", value: 5 }],
+                    },
+                  },
+                },
+              ],
+              sourceText: "choose 1 enemy Unit with 5 or less AP. Deal 1 damage to it.",
             },
           },
         },

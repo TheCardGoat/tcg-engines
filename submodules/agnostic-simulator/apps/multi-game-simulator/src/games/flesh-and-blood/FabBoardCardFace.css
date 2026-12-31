@@ -126,7 +126,7 @@
 /* The board uses the same readable treatment as a loading card preview when
    no artwork can be resolved. It remains a card-level fallback, never an
    invented printing or a blank tactical tile. */
-.fab-board-card-face-shell > .fab-card-preview-fallback--board {
+.fab-board-card-face-shell .fab-card-preview-fallback--board {
   position: absolute;
   /* Tactical hand faces use layer 30; fallback artwork must cover them. */
   z-index: 31;
@@ -207,7 +207,7 @@
   }
 
   .fab-layout-single
-    .fab-board-card-face-shell:has(> .fab-card-preview-fallback--board)
+    .fab-board-card-face-shell:has(.fab-card-preview-fallback--board)
     > .sim-card-face {
     width: 100% !important;
     height: 100%;

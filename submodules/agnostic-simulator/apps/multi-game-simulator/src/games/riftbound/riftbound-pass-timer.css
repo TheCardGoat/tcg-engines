@@ -1,0 +1,77 @@
+/* Timed Pass button: a gold fill grows across the face until the auto-pass. */
+.riftbound-primary-button .riftbound-primary-label {
+  position: relative;
+  z-index: 1;
+}
+
+.riftbound-pass-timer-fill {
+  position: absolute;
+  inset: 4px;
+  border-radius: 22px 4px;
+  overflow: hidden;
+  pointer-events: none;
+}
+.riftbound-pass-timer-fill::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: calc(var(--riftbound-pass-progress, 0) * 100%);
+  background: linear-gradient(90deg, #e9c88614, #e9c88640 55%, #ffe6a873 92%, #ffe6a8b8);
+  box-shadow:
+    inset -1px 0 0 #ffe0a199,
+    0 0 14px #dfb8712e;
+  transition: width 1s linear;
+}
+.riftbound-pass-timer-fill[data-urgent]::before {
+  background: linear-gradient(90deg, #f5c4642e, #ffce6e5e 55%, #ffd98ed2 92%, #ffe2a8eb);
+  box-shadow:
+    inset -1px 0 0 #ffdfa0cc,
+    0 0 18px #e8b45f4d;
+}
+
+/* Timer sigil: hourglass over live seconds; one 30s extension per window. */
+.riftbound-pass-timer-sigil {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  place-items: center;
+  padding: 7px 0 6px;
+}
+.riftbound-pass-timer-seconds {
+  font:
+    600 12px Georgia,
+    serif;
+  line-height: 1;
+  color: #f7de9b;
+  font-variant-numeric: tabular-nums;
+}
+.riftbound-pass-timer-sigil[data-urgent] {
+  border-color: #ffd98e;
+  color: #ffe8b8;
+  animation: riftbound-timer-urgent 1s ease-in-out var(--tcg-motion-repeat, infinite);
+}
+.riftbound-pass-timer-sigil:disabled {
+  animation: none;
+}
+
+@keyframes riftbound-timer-urgent {
+  0%,
+  100% {
+    box-shadow:
+      inset 0 0 0 3px #253b3b,
+      0 0 8px #d5b76a18;
+  }
+  50% {
+    box-shadow:
+      inset 0 0 0 3px #253b3b,
+      0 0 16px #f0c9708c;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .riftbound-pass-timer-fill::before {
+    transition: none;
+  }
+  .riftbound-pass-timer-sigil[data-urgent] {
+    animation: none;
+  }
+}

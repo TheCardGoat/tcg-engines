@@ -1,23 +1,16 @@
 import type { SimulatorEntity, SimulatorZone } from "@tcg/simulator-contract";
 
 import { cx } from "../class-names";
-import { AnimatedEntityCollection, AnimatedEntitySlot, SimulatorEntityVisual } from "../animation";
+import { AnimatedEntityCollection, AnimatedEntitySlot } from "../animation";
 import { EmptyZone } from "./EmptyZone";
-import { CardInteractionFrame } from "./CardInteractionFrame";
-import {
-  cardInteractionStateFromFlags,
-  type CardInteractionStateResolver,
-} from "../interactions/card-interaction";
+import { type ZoneCardInput, ZoneCardFace, zoneCardAttributes } from "./ZoneCardFace";
 
-export interface CardRowProps {
+export interface CardRowProps extends ZoneCardInput {
   entities: SimulatorEntity[];
   emptyLabel?: string;
   density?: "mini" | "compact" | "normal" | "large";
   wrap?: boolean;
   ariaLabel?: string;
-  selectedId?: string;
-  interactionStateFor?: CardInteractionStateResolver;
-  onSelect?: (entity: SimulatorEntity) => void;
   zone?: SimulatorZone;
 }
 
@@ -49,9 +42,7 @@ export function CardRow({
       <AnimatedEntityCollection>
         {entities.length > 0 ? (
           entities.map((entity) => {
-            const interactionState =
-              interactionStateFor?.(entity) ??
-              cardInteractionStateFromFlags({ selected: entity.id === selectedId });
+            const visible = entity.face !== "hidden";
             return (
               <AnimatedEntitySlot
                 key={entity.id}
@@ -59,24 +50,17 @@ export function CardRow({
                 zoneRef={zone ? { kind: "zone", id: zone.id, ownerId: zone.ownerId } : undefined}
                 density={density}
                 className="min-w-0 flex-shrink-0"
-                data-card-layout-id={entity.id}
-                data-card-id={entity.id}
-                data-card-states={entity.states.join(" ")}
-                data-entity-id={entity.id}
-                data-sim-entity-id={entity.id}
+                {...zoneCardAttributes(entity)}
                 role={ariaLabel ? "listitem" : undefined}
-                aria-label={ariaLabel ? entity.title : undefined}
+                aria-label={ariaLabel ? (visible ? entity.title : "Hidden card") : undefined}
               >
-                <button
-                  type="button"
-                  aria-pressed={interactionState.kind === "selected"}
-                  onClick={() => onSelect?.(entity)}
-                  className="block"
-                >
-                  <CardInteractionFrame state={interactionState}>
-                    <SimulatorEntityVisual entity={entity} density={density} />
-                  </CardInteractionFrame>
-                </button>
+                <ZoneCardFace
+                  entity={entity}
+                  density={density}
+                  selectedId={selectedId}
+                  interactionStateFor={interactionStateFor}
+                  onSelect={onSelect}
+                />
               </AnimatedEntitySlot>
             );
           })

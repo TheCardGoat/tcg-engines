@@ -108,15 +108,7 @@ export const limitlessDefiance: GrandArchiveCard<GrandArchiveAbilityDefinition, 
                   },
                 },
                 fromZone: "banishment",
-                activationResult: {
-                  afterResolution: {
-                    kind: "wake",
-                    subject: {
-                      kind: "champion",
-                      player: "controller",
-                    },
-                  },
-                },
+                affectedSet: "locked",
                 duration: {
                   kind: "this-turn",
                 },
@@ -149,10 +141,20 @@ export const limitlessDefiance: GrandArchiveCard<GrandArchiveAbilityDefinition, 
                   },
                 },
                 fromZone: "banishment",
+                affectedSet: "locked",
                 costKind: "reserve",
                 cost: {
                   kind: "pay-reserve",
                   amount: 0,
+                },
+                activationResult: {
+                  onActivation: {
+                    kind: "wake",
+                    subject: {
+                      kind: "champion",
+                      player: "controller",
+                    },
+                  },
                 },
                 duration: {
                   kind: "this-turn",

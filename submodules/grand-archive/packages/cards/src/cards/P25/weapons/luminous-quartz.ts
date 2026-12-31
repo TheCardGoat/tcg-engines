@@ -133,8 +133,14 @@ export const luminousQuartz: GrandArchiveCard<GrandArchiveAbilityDefinition, "ca
                 operands: [
                   1,
                   {
-                    kind: "variable",
-                    symbol: "X",
+                    kind: "counter-count",
+                    subject: {
+                      kind: "bound",
+                      binding: "target-1",
+                    },
+                    counter: {
+                      named: "sheen",
+                    },
                   },
                 ],
               },

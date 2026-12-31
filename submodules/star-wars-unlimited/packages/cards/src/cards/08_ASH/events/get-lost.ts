@@ -35,6 +35,22 @@ export const swuGetLost = {
       rarity: "uncommon",
       imageUrl: "https://cdn.starwarsunlimited.com//08010067_EN_Get_Lost_697cd34881.png",
     },
+    {
+      id: "6737678063",
+      artId: "swu-db:6737678063",
+      setCode: "ASH",
+      collectorNumber: "331",
+      rarity: "uncommon",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/331.png",
+    },
+    {
+      id: "7906465613",
+      artId: "swu-db:7906465613",
+      setCode: "ASH",
+      collectorNumber: "569",
+      rarity: "uncommon",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/569.png",
+    },
   ],
   abilities: [
     {

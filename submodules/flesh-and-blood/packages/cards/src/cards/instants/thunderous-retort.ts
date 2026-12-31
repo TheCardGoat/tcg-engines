@@ -48,11 +48,8 @@ export const thunderousRetort = definePitchFamily(fabPitchFamilies["thunderous-r
               },
               duration: "this-turn",
               appliesTo: {
-                next: {
-                  typeBox: {
-                    subtypes: ["Attack"],
-                  },
-                },
+                next: {},
+                events: ["attack"],
               },
             },
           ],

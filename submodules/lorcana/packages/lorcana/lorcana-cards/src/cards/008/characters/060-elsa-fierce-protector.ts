@@ -35,8 +35,8 @@ export const elsaFierceProtector: CharacterCard = {
   },
   text: [
     {
-      title: "ICE OVER 1",
-      description: "{I}, Choose and discard a card — Exert chosen opposing character.",
+      title: "ICE OVER",
+      description: "1 {I}, Choose and discard a card — Exert chosen opposing character.",
     },
   ],
   classifications: ["Storyborn", "Hero", "Queen", "Sorcerer"],

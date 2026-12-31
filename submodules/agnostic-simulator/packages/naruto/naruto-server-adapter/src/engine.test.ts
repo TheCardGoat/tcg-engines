@@ -103,9 +103,10 @@ describe("naruto engine lifecycle", () => {
       const candidate = await createEngine(`naruto-undo-${seed}`);
       resolveMulligan(candidate);
       const state = candidate.getRawState();
-      supportUid = state.players[state.activePlayer].hand.find((card) =>
-        Boolean(getCardById(card.cardId)?.support)
-      )?.uid ?? null;
+      supportUid =
+        state.players[state.activePlayer].hand.find((card) =>
+          Boolean(getCardById(card.cardId)?.support),
+        )?.uid ?? null;
       if (supportUid) engine = candidate;
     }
     if (!engine || !supportUid) throw new Error("No opening support found in seeded decks.");
@@ -118,12 +119,16 @@ describe("naruto engine lifecycle", () => {
     expect(engine.canUndoToTurnStart(actor)).toBe(true);
     const snapshot = narutoSerializeEngine(engine, testCardsMaps());
     const restored = await narutoRestoreEngine(snapshot, {
-      gameSlug: "naruto", player1Id: PLAYER_1, player2Id: PLAYER_2,
+      gameSlug: "naruto",
+      player1Id: PLAYER_1,
+      player2Id: PLAYER_2,
     });
     if (!(restored instanceof NarutoServerEngine)) throw new Error("wrong restored engine type");
     const version = restored.getStateID();
     expect(restored.canUndo(actor)).toBe(true);
-    expect(restored.dispatch("undo", PLAYER_1 === actor ? PLAYER_2 : PLAYER_1, {}, CONTEXT).success).toBe(false);
+    expect(
+      restored.dispatch("undo", PLAYER_1 === actor ? PLAYER_2 : PLAYER_1, {}, CONTEXT).success,
+    ).toBe(false);
     expect(restored.dispatch("undo", actor, {}, CONTEXT).success).toBe(true);
     expect(restored.getRawState()).toEqual(before);
     expect(restored.getStateID()).toBe(version + 1);
@@ -143,7 +148,9 @@ describe("naruto engine lifecycle", () => {
     state.winner = null;
     const actor = engine.getActivePlayerId();
     if (!actor) throw new Error("Expected an active player.");
-    const support = state.players[seat].hand.find((card) => Boolean(getCardById(card.cardId)?.support));
+    const support = state.players[seat].hand.find((card) =>
+      Boolean(getCardById(card.cardId)?.support),
+    );
     if (!support) throw new Error("Expected a support card in the active hand.");
     const set = engine.dispatch("SET_SUPPORT", actor, { handUid: support.uid }, CONTEXT);
     expect(set.success).toBe(true);
@@ -154,12 +161,17 @@ describe("naruto engine lifecycle", () => {
     live.players[seat].deck.unshift({ uid: "top-miss", cardId: "NOT-A-JUGO-MATCH" });
     const deckSize = live.players[seat].deck.length;
     const opponent = seat === "p1" ? "p2" : "p1";
-    const attack = engine.dispatch("DECLARE_ATTACK", actor, {
-      attackerKind: "character",
-      attackerUid: "jugo-1",
-      targetKind: "leader",
-      targetUid: `leader:${opponent}`,
-    }, CONTEXT);
+    const attack = engine.dispatch(
+      "DECLARE_ATTACK",
+      actor,
+      {
+        attackerKind: "character",
+        attackerUid: "jugo-1",
+        targetKind: "leader",
+        targetUid: `leader:${opponent}`,
+      },
+      CONTEXT,
+    );
     expect(attack.success).toBe(true);
     expect(engine.getRawState().players[seat].deck).toHaveLength(deckSize);
     expect(engine.getRawState().log.some((entry) => entry.key === "log.reveal")).toBe(true);

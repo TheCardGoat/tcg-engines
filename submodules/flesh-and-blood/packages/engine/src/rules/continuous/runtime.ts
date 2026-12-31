@@ -1,5 +1,5 @@
 import type { FabActiveContinuousAtom } from "../rules-view.ts";
-import type { FabFutureApplicabilityEvent } from "@tcg/flesh-and-blood-types";
+import type { FabActivatedAbility, FabFutureApplicabilityEvent } from "@tcg/flesh-and-blood-types";
 import type { FabRulesSnapshot } from "../../kernel/transaction-kernel.ts";
 import { isOnCombatChain } from "../zones.ts";
 import type {
@@ -9,6 +9,14 @@ import type {
   FabExactAttackRef,
   FabObjectRef,
 } from "./ir.ts";
+
+export function isAttackActivation(ability: FabActivatedAbility): boolean {
+  return ability.abilityType === "attack" || ability.effect.type === "attack-with";
+}
+
+export function isActionActivation(ability: FabActivatedAbility): boolean {
+  return ability.abilityType === "action" || isAttackActivation(ability);
+}
 
 export function futureApplicabilityIncludesEvent(
   events: readonly FabFutureApplicabilityEvent[] | null,

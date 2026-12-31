@@ -138,39 +138,36 @@ export const changbanHeroicImpasse: GrandArchiveCard<GrandArchiveAbilityDefiniti
             },
           },
           effect: {
-            kind: "conditional",
-            condition: {
-              kind: "not",
-              condition: {
-                kind: "collection-exists",
-                collection: {
-                  zones: ["field"],
-                  player: "controller",
-                  filter: {
-                    kind: "all",
-                    filters: [
-                      {
-                        kind: "type",
-                        oneOf: ["ALLY"],
-                      },
-                      {
-                        kind: "supertype",
-                        oneOf: ["UNIQUE"],
-                      },
-                    ],
-                  },
-                },
-              },
-            },
-            then: {
-              kind: "sacrifice",
-              subject: {
-                kind: "source",
-              },
+            kind: "sacrifice",
+            subject: {
+              kind: "source",
             },
           },
           label: {
             name: "Upkeep",
+          },
+          interveningCondition: {
+            kind: "not",
+            condition: {
+              kind: "collection-exists",
+              collection: {
+                zones: ["field"],
+                player: "controller",
+                filter: {
+                  kind: "all",
+                  filters: [
+                    {
+                      kind: "type",
+                      oneOf: ["ALLY"],
+                    },
+                    {
+                      kind: "supertype",
+                      oneOf: ["UNIQUE"],
+                    },
+                  ],
+                },
+              },
+            },
           },
         },
       ],

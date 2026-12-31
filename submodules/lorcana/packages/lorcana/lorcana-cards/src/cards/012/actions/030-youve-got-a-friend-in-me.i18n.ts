@@ -11,11 +11,29 @@ export const youveGotAFriendInMeI18n: Record<Languages, I18nProperties> = {
   },
   fr: {
     name: "Je suis ton ami",
-    text: "Regardez les 4 cartes du dessus de votre pioche. Vous pouvez révéler jusqu'à 2 cartes Personnage Jouet parmi elles et les ajouter à votre main. Placez les autres cartes sous votre pioche, dans l'ordre de votre choix.",
+    text: [
+      {
+        title:
+          "(Vous pouvez {E} un personnage coûtant 3 ou plus pour chanter cette chanson gratuitement.)",
+      },
+      {
+        title:
+          "Regardez les 4 cartes du dessus de votre pioche. Vous pouvez révéler jusqu'à 2 cartes Personnage Jouet parmi elles et les ajouter à votre main. Placez les autres cartes sous votre pioche, dans l'ordre de votre choix.",
+      },
+    ],
   },
   it: {
     name: "Hai Un Amico In Me",
-    text: "Guarda le prime 4 carte del tuo mazzo. Puoi rivelare fino a 2 carte personaggio Giocattolo e aggiungerle alla tua mano. Metti il resto in fondo al tuo mazzo in qualsiasi ordine.",
+    text: [
+      {
+        title:
+          "(Un personaggio con costo 3 o superiore può {E} per cantare questa canzone gratis.)",
+      },
+      {
+        title:
+          "Guarda le prime 4 carte del tuo mazzo. Puoi rivelare fino a 2 carte personaggio Giocattolo e aggiungerle alla tua mano. Metti il resto in fondo al tuo mazzo in qualsiasi ordine.",
+      },
+    ],
   },
   es: {
     name: "Tienes un amigo en mí",

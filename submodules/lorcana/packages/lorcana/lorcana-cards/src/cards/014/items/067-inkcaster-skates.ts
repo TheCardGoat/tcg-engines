@@ -25,6 +25,17 @@ export const inkcasterSkates: ItemCard = {
   rarity: "rare",
   cost: 3,
   inkable: false,
+  externalIds: {
+    lorcast: "crd_7ce311ebf82c4ff9bb0954189ee398e3",
+    tcgPlayer: "722417",
+  },
+  text: [
+    {
+      title: "THE LATEST TREND",
+      description:
+        "{E} — If a character quested this turn, get 1 ink drop. (You may remove an ink drop to pay 1 {I}.)",
+    },
+  ],
   abilities: [
     {
       id: "XgC-1",
@@ -48,16 +59,6 @@ export const inkcasterSkates: ItemCard = {
         },
       },
       text: "THE LATEST TREND {E} — If a character quested this turn, get 1 ink drop. (You may remove an ink drop to pay 1 {I}.)",
-    },
-  ],
-  externalIds: {
-    lorcast: "crd_7ce311ebf82c4ff9bb0954189ee398e3",
-  },
-  text: [
-    {
-      title: "THE LATEST TREND",
-      description:
-        "{E} — If a character quested this turn, get 1 ink drop. (You may remove an ink drop to pay 1 {I}.)",
     },
   ],
   i18n: inkcasterSkatesI18n,

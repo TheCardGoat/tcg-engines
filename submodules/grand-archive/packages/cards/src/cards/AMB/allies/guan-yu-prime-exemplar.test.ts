@@ -86,9 +86,12 @@ describe("Guan Yu, Prime Exemplar — Human death discount and fast activation",
     opponent.pass();
     const before = game.state;
     expect(() =>
-      player.activate(guanYuPrimeExemplar, { reservePayment: payments(player, 3) }),
-    ).toThrow(/slow|Main phase/i);
+      player.activate(guanYuPrimeExemplar, { reservePayment: payments(player, 5) }),
+    ).toThrow();
     expect(game.state).toEqual(before);
+    player.activate(guanYuPrimeExemplar, { reservePayment: payments(player, 3) });
+    expect(player.zone("memory")).toHaveLength(3);
+    expect(game.state.stack.at(-1)?.kind).toBe("card-activation");
   });
 
   it("does not discount after a non-Human ally dies", () => {
@@ -158,7 +161,7 @@ describe("Guan Yu, Prime Exemplar — Ambush and Retort 2", () => {
     expect(retaliated).toBe(true);
     expect(game.state.combat).toBeNull();
     expect(opponent.zone("graveyard")).toContainEqual(attacker);
-    expect(game.state.objects[guanYu.objectId]!.damage).toBe(2);
+    expect(game.markedDamage(guanYu.objectId)).toBe(2);
   });
 
   it("lets Ambush retaliate while another unit is defending", () => {

@@ -34,6 +34,10 @@ describe("Mutiny on the Battalion Barque (SEA176) AAA", () => {
 
     Puffin.playAttack(snatchRed);
     expectCombat(game).toHaveAttackPower(6);
+    game.closeCombat();
+    Puffin.endTurn();
+    game.untilIdle();
+    expect(Puffin.cardsIn("arena", gold)).toHaveLength(1);
   });
 
   it("boundary: equal Gold does not steal and the next attack stays 4{p}", () => {

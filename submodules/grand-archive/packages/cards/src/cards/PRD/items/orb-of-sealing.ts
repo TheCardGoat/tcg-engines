@@ -47,12 +47,17 @@ export const orbOfSealing: GrandArchiveCard<GrandArchiveAbilityDefinition, "card
                 amount: 2,
               },
               unique: true,
+              singleZoneOwner: true,
               candidates: {
-                kind: "object",
-                zones: ["field"],
+                kind: "card",
+                zones: ["banishment"],
                 filter: {
                   kind: "all",
                   filters: [
+                    {
+                      kind: "facing",
+                      value: "face-up",
+                    },
                     {
                       kind: "not",
                       filter: {
@@ -73,15 +78,28 @@ export const orbOfSealing: GrandArchiveCard<GrandArchiveAbilityDefinition, "card
             },
           ],
           effect: {
-            kind: "add-counter",
-            subject: {
-              kind: "bound",
-              binding: "target-1",
-            },
-            counter: {
-              named: "seal",
-            },
-            amount: 1,
+            kind: "sequence",
+            effects: [
+              {
+                kind: "add-counter",
+                subject: {
+                  kind: "bound",
+                  binding: "target-1",
+                },
+                counter: {
+                  named: "seal",
+                },
+                amount: 1,
+              },
+              {
+                kind: "set-card-facing",
+                subject: {
+                  kind: "bound",
+                  binding: "target-1",
+                },
+                facing: "face-down",
+              },
+            ],
           },
         },
         {
@@ -121,7 +139,7 @@ export const orbOfSealing: GrandArchiveCard<GrandArchiveAbilityDefinition, "card
                 amount: {
                   kind: "all",
                 },
-                bindResultAs: "unsealed-cards",
+                bindAffectedObjectsAs: "unsealed-cards",
               },
               {
                 kind: "set-card-facing",

@@ -12,32 +12,34 @@ export const maleficentMonstrousDragonI18n: Record<Languages, I18nProperties> = 
     ],
   },
   de: {
-    name: "Maleficent",
-    version: "Monstrous Dragon",
+    name: "Malefiz",
+    version: "Monströser Drache",
     text: [
       {
-        title: "Dragon Fire",
-        description: "When you play this character, you may banish chosen character.",
+        title: "Drachenfeuer",
+        description:
+          "Wenn du diesen Charakter ausspielst, darfst du einen Charakter deiner Wahl verbannen.",
       },
     ],
   },
   fr: {
-    name: "Maleficent",
-    version: "Monstrous Dragon",
+    name: "Maléfique",
+    version: "Dragon monstrueux",
     text: [
       {
-        title: "Dragon Fire",
-        description: "When you play this character, you may banish chosen character.",
+        title: "Feu du dragon",
+        description:
+          "Lorsque vous jouez ce personnage, vous pouvez choisir un personnage et le bannir.",
       },
     ],
   },
   it: {
-    name: "Maleficent",
-    version: "Monstrous Dragon",
+    name: "Malefica",
+    version: "Drago Mostruoso",
     text: [
       {
-        title: "Dragon Fire",
-        description: "When you play this character, you may banish chosen character.",
+        title: "Fuoco di Drago",
+        description: "Quando giochi questo personaggio, puoi esiliare un personaggio a tua scelta.",
       },
     ],
   },

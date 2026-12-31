@@ -38,6 +38,22 @@ export const swuMortarTrooper = {
       rarity: "uncommon",
       imageUrl: "https://cdn.starwarsunlimited.com//08010142_EN_Mortar_Trooper_b2ff90f5c4.png",
     },
+    {
+      id: "1473896248",
+      artId: "swu-db:1473896248",
+      setCode: "ASH",
+      collectorNumber: "406",
+      rarity: "uncommon",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/406.png",
+    },
+    {
+      id: "4594213682",
+      artId: "swu-db:4594213682",
+      setCode: "ASH",
+      collectorNumber: "644",
+      rarity: "uncommon",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/644.png",
+    },
   ],
   abilities: [
     {

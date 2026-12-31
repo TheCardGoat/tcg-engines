@@ -6,9 +6,9 @@ export const almaMadrigalHeartOfTheFamilyI18n: Record<Languages, I18nProperties>
     version: "Heart of the Family",
     text: [
       {
-        title: "FIND",
+        title: "FIND A WAY",
         description:
-          "A WAY Whenever this character quests, move up to 1 damage from chosen character of yours to chosen opposing character.",
+          "Whenever this character quests, move up to 1 damage from chosen character of yours to chosen opposing character.",
       },
     ],
   },

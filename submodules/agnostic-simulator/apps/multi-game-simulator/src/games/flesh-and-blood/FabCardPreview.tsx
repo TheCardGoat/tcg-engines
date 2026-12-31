@@ -1,4 +1,5 @@
-import { ViewerSafeCardImage } from "@tcg/simulator-ui";
+import type { CardFaceProps } from "@tcg/simulator-ui/components/CardFace";
+import { CardFace } from "@tcg/simulator-ui";
 import { Button } from "@mantine/core";
 import type { SimulatorEntity } from "@tcg/simulator-contract";
 import { ExternalLink, X } from "lucide-react";
@@ -91,6 +92,35 @@ function fullPreviewEntity(
   };
 }
 
+/** Both the tactical crop and full scan use the same printed FAB face while art loads. */
+export function FabCardFace({
+  variant = "board",
+  missingStatus = "error",
+  onRetry,
+  ...props
+}: CardFaceProps & {
+  variant?: "board" | "preview";
+  missingStatus?: "loading" | "error";
+  onRetry?: () => void;
+}) {
+  return (
+    <CardFace
+      as="div"
+      embedded={variant === "preview"}
+      fullImageChrome="edge-to-edge"
+      {...props}
+      renderTextFace={(printed, status) => (
+        <FabCardPreviewFallback
+          entity={printed}
+          status={status === "none" ? missingStatus : status}
+          variant={variant}
+          onRetry={status === "error" ? onRetry : undefined}
+        />
+      )}
+    />
+  );
+}
+
 /**
  * Reusable card inspection surface. It uses the published full-card asset and
  * never loads catalog-provider image URLs.
@@ -108,18 +138,9 @@ export function FabCardPreviewSurface({
     () => fullPreviewEntity(entity, locale, resolver),
     [entity, locale, resolver],
   );
-  const [loadedImage, setLoadedImage] = useState<string>();
   const imageRef = useRef<HTMLImageElement>(null);
   const [rotatedImage, setRotatedImage] = useState<string>();
   const retry = useFabImageRetry(preview.imageUrl);
-  const imageStatus: PreviewImageStatus = !preview.imageUrl
-    ? "error"
-    : retry.failed
-      ? "error"
-      : loadedImage === retry.key
-        ? "loaded"
-        : "loading";
-
   return (
     <div
       className="fab-card-preview-surface"
@@ -132,12 +153,13 @@ export function FabCardPreviewSurface({
         } as CSSProperties
       }
     >
-      <ViewerSafeCardImage
+      <FabCardFace
+        variant="preview"
+        density="full"
+        fill
         key={retry.key}
         entity={preview}
         imageRef={imageRef}
-        className="fab-card-preview-image"
-        loading="eager"
         onImageLoad={() => {
           const image = imageRef.current;
           setRotatedImage(
@@ -145,17 +167,10 @@ export function FabCardPreviewSurface({
               ? retry.key
               : undefined,
           );
-          setLoadedImage(retry.key);
         }}
         onImageError={retry.fail}
+        onRetry={preview.imageUrl && retry.failed ? retry.retry : undefined}
       />
-      {imageStatus !== "loaded" ? (
-        <FabCardPreviewFallback
-          entity={preview}
-          status={imageStatus}
-          onRetry={preview.imageUrl && retry.failed ? retry.retry : undefined}
-        />
-      ) : null}
       {onClose && preview.imageUrl ? (
         <a
           className="fab-card-preview-original"

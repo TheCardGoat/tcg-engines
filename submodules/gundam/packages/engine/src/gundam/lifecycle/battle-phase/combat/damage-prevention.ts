@@ -5,8 +5,10 @@ import type {
   DamageProtectionArea,
   EffectCondition,
   EffectDirective,
+  TargetFilter,
   Zone,
 } from "@tcg/gundam-types";
+import { markOncePerTurnUse } from "../../../effects/once-per-turn.ts";
 import type { GundamG } from "../../../types.ts";
 import type { CardInstanceId } from "../../../../types/branded.ts";
 import type { RuntimeCard } from "../../../../types/base-card.ts";
@@ -27,6 +29,21 @@ export function getAllBattleAreaRuntimeCards(
     }
   }
   return cards;
+}
+
+function matchesIncomingUnit(
+  unitFilter: TargetFilter,
+  targetCardId: string,
+  sourceCardId: string,
+  g: GundamG,
+  framework: FrameworkReadAPI,
+): boolean {
+  const owner = framework.cards.getOwner(targetCardId);
+  if (!owner) return false;
+  const ctx = buildTargetResolutionContext(g, owner, framework, { sourceCardId: targetCardId });
+  return evaluateTargetFilter(unitFilter, getAllBattleAreaRuntimeCards(g, framework), ctx).includes(
+    sourceCardId as CardInstanceId,
+  );
 }
 
 /**
@@ -74,14 +91,11 @@ export function hasDamagePreventionFor(
       if (!sourceDef || sourceDef.type !== (p.sourceCardType as CardType)) continue;
     }
 
-    if (!p.unitFilter) return true;
-    const targetOwnerId = framework.cards.getOwner(targetCardId) ?? "";
-    const tgtCtx = buildTargetResolutionContext(g, targetOwnerId, framework, {
-      sourceCardId: targetCardId,
-    });
-    const battleCards = getAllBattleAreaRuntimeCards(g, framework);
-    const matches = evaluateTargetFilter(p.unitFilter, battleCards, tgtCtx);
-    if (matches.includes(attackerCardId as CardInstanceId)) return true;
+    if (
+      !p.unitFilter ||
+      matchesIncomingUnit(p.unitFilter, targetCardId, attackerCardId, g, framework)
+    )
+      return true;
   }
 
   // 2. Inline evaluation of `type: "constant"` preventDamage effects on
@@ -94,7 +108,7 @@ export function hasDamagePreventionFor(
       targetCardId,
       attackerCardId,
       g,
-      framework,
+      { phase: "check", framework },
       damageType,
       damageAmount,
     )
@@ -120,9 +134,16 @@ export function applyDamageReduction(
 
   for (const effect of g.continuousEffects) {
     if (remaining <= 0) break;
-    if (effect.targetId !== targetCardId) continue;
     const p = effect.payload;
-    if (p.kind !== "damage-reduction") continue;
+    if (p.kind === "zone-damage-reduction") {
+      if (effect.targetId !== targetOwnerId || damageType !== p.damageType) continue;
+      if (p.source === "enemy" && (!sourceOwnerId || sourceOwnerId === targetOwnerId)) continue;
+      const zone = framework.cards.getZone(targetCardId)?.split(":")[0];
+      if (zone && protectedAreaContainsZone(p.protectedArea, zone))
+        remaining = Math.max(0, remaining - p.amount);
+      continue;
+    }
+    if (effect.targetId !== targetCardId || p.kind !== "damage-reduction") continue;
     if (p.damageType && p.damageType !== damageType) continue;
     if (
       p.source === "enemy" &&
@@ -136,6 +157,12 @@ export function applyDamageReduction(
       if (!sourceDef || sourceDef.type !== (p.sourceCardType as CardType)) continue;
     }
 
+    if (
+      p.unitFilter &&
+      !matchesIncomingUnit(p.unitFilter, targetCardId, sourceCardId, g, framework)
+    )
+      continue;
+
     remaining = Math.max(0, remaining - p.amount);
     if (p.consuming !== false) consumedIds.push(effect.id);
   }
@@ -146,6 +173,21 @@ export function applyDamageReduction(
   }
 
   if (remaining <= 0) return 0;
+  // A face-down Shield can be protected by its area, never by its hidden text.
+  if (framework.cards.getZone(targetCardId)?.split(":")[0] === "shieldArea") return remaining;
+  // Attack preview and strike ordering are read-only. Spend a once-per-turn
+  // prevention only as a positive amount would reach the actual recipient.
+  if (
+    inlineConstantPreventDamage(
+      targetCardId,
+      sourceCardId,
+      g,
+      { phase: "apply", framework },
+      damageType,
+      remaining,
+    )
+  )
+    return 0;
   return Math.max(
     0,
     remaining - inlineConstantDamageReduction(targetCardId, sourceCardId, g, framework, damageType),
@@ -170,6 +212,43 @@ function getAllBattleAreaAndBaseRuntimeCards(
 }
 
 /**
+ * Q503–504. Apply each active modifier once per recipient, before prevention.
+ * Use the real damage source (including Commands) and the target after any
+ * battle damage transfer. No AP or other printed stat changes.
+ */
+export function increasedDamageAmount(
+  amount: number,
+  sourceId: string,
+  targetId: string,
+  g: GundamG,
+  framework: FrameworkReadAPI,
+): number {
+  if (amount <= 0) return 0;
+  const source = framework.cards.get(sourceId),
+    target = framework.cards.get(targetId);
+  if (!source || !target) return amount;
+  let total = amount;
+  for (const card of getAllBattleAreaAndBaseRuntimeCards(g, framework)) {
+    for (const effect of card.definition.effects ?? []) {
+      if (effect.type !== "constant") continue;
+      for (const d of effect.directives) {
+        if (!("action" in d) || d.action.action !== "increaseDamage") continue;
+        const context = buildTargetResolutionContext(g, card.ownerId, framework, {
+          sourceCardId: card.instanceId,
+        });
+        if (effect.activation.conditions?.some((c) => !evaluateCondition(c, context))) continue;
+        if (
+          evaluateTargetFilter(d.action.source, [source], context).length &&
+          evaluateTargetFilter(d.action.target, [target], context).length
+        )
+          total += d.action.amount;
+      }
+    }
+  }
+  return total;
+}
+
+/**
  * Scan in-play cards' constant effects for `preventDamage` directives
  * whose conditions currently hold. This covers constant-type effects
  * that are NOT pre-pushed to `continuousEffects` (the executor only
@@ -184,36 +263,41 @@ function inlineConstantPreventDamage(
   targetCardId: string,
   attackerCardId: string,
   g: GundamG,
-  framework: FrameworkReadAPI,
+  step:
+    | { phase: "check"; framework: FrameworkReadAPI }
+    | { phase: "apply"; framework: FrameworkWriteAPI },
   damageType: "battle" | "effect",
   damageAmount?: number,
 ): boolean {
+  const { framework } = step;
   const targetOwnerId = (framework.cards.getOwner(targetCardId) ?? "") as string;
   const battleCards = getAllBattleAreaAndBaseRuntimeCards(g, framework);
 
-  // Collect source IDs whose constant effects apply to this target:
-  // the card itself + its paired pilot. Also scan base-section cards
-  // owned by the same player (e.g. Argama's "This Base can't receive
-  // enemy effect damage" is a self-targeting constant on the base).
-  const sourceIds = [targetCardId];
-  const pilotId = g.pilotAssignments[targetCardId];
-  if (pilotId) sourceIds.push(pilotId);
-  // Include own bases — a base's constant preventDamage targets itself.
-  const bases = framework.zones.getCards({ zone: "baseSection", playerId: targetOwnerId });
-  for (const baseId of bases) {
-    if (!sourceIds.includes(baseId)) sourceIds.push(baseId);
-  }
-
-  for (const sourceId of sourceIds) {
-    const def = framework.cards.getDefinition(sourceId) as Card | undefined;
-    if (!def?.effects?.length) continue;
+  // Check all friendly sources, including attached Pilots and Units
+  // protecting other cards (Acguy, Duo Maxwell). The source must retain
+  // its own identity when checking "this Unit" and its Link conditions.
+  for (const source of battleCards) {
+    if (source.ownerId !== targetOwnerId) continue;
+    const sourceId = source.instanceId;
+    const def = source.definition as Card;
+    if (
+      !def.effects?.some(
+        (effect) =>
+          effect.type === "constant" &&
+          effect.directives.some((d) => "action" in d && d.action.action === "preventDamage"),
+      )
+    )
+      continue;
 
     const ctx = buildTargetResolutionContext(g, targetOwnerId, framework, {
       sourceCardId: sourceId,
     });
 
-    for (const effect of def.effects as CardEffect[]) {
+    for (const [effectIndex, effect] of (def.effects as CardEffect[]).entries()) {
       if (effect.type !== "constant") continue;
+      const limited =
+        effect.activation.restrictions?.some((r) => r.type === "oncePerTurn") ?? false;
+      if (limited !== (step.phase === "apply")) continue;
 
       // Check activation conditions.
       if (effect.activation.conditions?.length) {
@@ -254,9 +338,18 @@ function inlineConstantPreventDamage(
         if (!matchedTargets.includes(targetCardId as CardInstanceId)) continue;
 
         // Unit filter: if present, the attacker must match.
-        if (!action.unitFilter) return true;
-        const matchedAttackers = evaluateTargetFilter(action.unitFilter, battleCards, ctx);
-        if (matchedAttackers.includes(attackerCardId as CardInstanceId)) return true;
+        if (
+          action.unitFilter &&
+          !evaluateTargetFilter(action.unitFilter, battleCards, ctx).includes(
+            attackerCardId as CardInstanceId,
+          )
+        )
+          continue;
+        if (
+          step.phase === "check" ||
+          markOncePerTurnUse(effect, sourceId, effectIndex, step.framework)
+        )
+          return true;
       }
     }
   }
@@ -310,6 +403,11 @@ function inlineConstantDamageReduction(
         if (!("action" in directive)) continue;
         const action = (directive as EffectDirective).action;
         if (action.action !== "reduceNextDamage") continue;
+        if (
+          action.unitFilter &&
+          !matchesIncomingUnit(action.unitFilter, targetCardId, sourceCardId, g, framework)
+        )
+          continue;
         if (action.damageType && action.damageType !== damageType) continue;
         if (action.source === "enemy" && (!sourceOwnerId || sourceOwnerId === targetOwnerId)) {
           continue;
@@ -317,15 +415,7 @@ function inlineConstantDamageReduction(
 
         const matchedTargets = evaluateTargetFilter(action.target, battleCards, ctx);
         if (!matchedTargets.includes(targetCardId as CardInstanceId)) continue;
-        if (effect.activation.restrictions?.some((r) => r.type === "oncePerTurn")) {
-          const meta = framework.cards.getMeta(sourceId);
-          const uses = (meta?.abilityUsesThisTurn ?? {}) as Record<string, number>;
-          const key = String(effectIndex);
-          if ((uses[key] ?? 0) >= 1) continue;
-          framework.cards.patchMeta(sourceId, {
-            abilityUsesThisTurn: { ...uses, [key]: (uses[key] ?? 0) + 1 },
-          });
-        }
+        if (!markOncePerTurnUse(effect, sourceId, effectIndex, framework)) continue;
         total += action.amount;
       }
     }
@@ -340,18 +430,29 @@ export function hasZoneDamagePreventionFor(
   attackerCardId: string,
   g: GundamG,
   framework: FrameworkReadAPI,
+  damageType: "battle" | "effect" = "battle",
 ): boolean {
   for (const effect of g.continuousEffects) {
     if (effect.targetId !== defenderPlayerId) continue;
     const p = effect.payload;
     if (p.kind !== "prevent-damage-to-zone") continue;
+    if (p.damageType && p.damageType !== damageType) continue;
     if (!protectedAreaContainsZone(p.protectedArea, zone)) continue;
     const tgtCtx = buildTargetResolutionContext(g, defenderPlayerId, framework);
     const battleCards = getAllBattleAreaRuntimeCards(g, framework);
     const matches = evaluateTargetFilter(p.unitFilter, battleCards, tgtCtx);
     if (matches.includes(attackerCardId as CardInstanceId)) return true;
   }
-  if (inlineConstantZoneDamagePrevention(zone, defenderPlayerId, attackerCardId, g, framework)) {
+  if (
+    inlineConstantZoneDamagePrevention(
+      zone,
+      defenderPlayerId,
+      attackerCardId,
+      g,
+      framework,
+      damageType,
+    )
+  ) {
     return true;
   }
   return false;
@@ -364,7 +465,7 @@ export function hasZoneDamagePreventionFor(
  */
 function protectedAreaContainsZone(
   protectedArea: DamageProtectionArea,
-  damagedZone: Zone,
+  damagedZone: string,
 ): boolean {
   if (protectedArea.kind === "zone") return protectedArea.zone === damagedZone;
   return damagedZone === "shieldArea" || damagedZone === "baseSection";
@@ -376,6 +477,7 @@ function inlineConstantZoneDamagePrevention(
   attackerCardId: string,
   g: GundamG,
   framework: FrameworkReadAPI,
+  damageType: "battle" | "effect",
 ): boolean {
   const sourceIds = [
     ...framework.zones.getCards({ zone: "battleArea", playerId: defenderPlayerId }),
@@ -405,6 +507,7 @@ function inlineConstantZoneDamagePrevention(
         if (!("action" in directive)) continue;
         const action = (directive as EffectDirective).action;
         if (action.action !== "preventDamageToZone") continue;
+        if (action.damageType && action.damageType !== damageType) continue;
         if (!protectedAreaContainsZone(action.protectedArea, zone)) continue;
 
         const matches = evaluateTargetFilter(action.unitFilter, battleCards, tgtCtx);

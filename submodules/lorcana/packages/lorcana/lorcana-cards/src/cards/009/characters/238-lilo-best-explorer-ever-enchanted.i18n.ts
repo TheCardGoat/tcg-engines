@@ -40,7 +40,7 @@ export const liloBestExplorerEverEnchantedI18n: Record<Languages, I18nProperties
       {
         title: "Au travail, mes amis, activez-vous",
         description:
-          "Lorsque vous jouez ce personnage, vos autres personnages gagnent <Offensif> +2 pour le reste de ce tour.",
+          "Lorsque vous jouez ce personnage, vos autres personnages gagnent <Offensif> +2 pour le reste de ce tour. (Lorsqu'ils défient, ces personnages gagnent +2 {S}.)",
       },
       {
         title: "Vas-y, attrape-les",

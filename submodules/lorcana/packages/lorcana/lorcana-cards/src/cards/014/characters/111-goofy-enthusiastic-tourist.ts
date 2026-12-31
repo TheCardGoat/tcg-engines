@@ -31,6 +31,7 @@ export const goofyEnthusiasticTourist: CharacterCard = {
   inkable: true,
   externalIds: {
     lorcast: "crd_34c10ff9c954406781cfb194086e4e57",
+    tcgPlayer: "722461",
   },
   text: [
     {

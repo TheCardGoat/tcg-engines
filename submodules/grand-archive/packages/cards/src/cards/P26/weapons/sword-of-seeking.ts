@@ -26,13 +26,13 @@ export const swordOfSeeking: GrandArchiveCard<GrandArchiveAbilityDefinition, "ca
         durability: 2,
       },
       rulesText:
-        "[Class Bonus] True Sight (Attacks using this weapon can target units with stealth. Apply this effect only if your champion's class matches this card's class.) ",
+        "[Class Bonus] True Sight (Attacks while wielding this weapon can target units with stealth. Apply this effect only if your champion's class matches this card's class.) ",
       abilities: [
         {
           id: "Dz8I0eJzaf-a1",
           kind: "static",
           staticKind: "intrinsic",
-          text: "[Class Bonus] True Sight (Attacks using this weapon can target units with stealth. Apply this effect only if your champion's class matches this card's class.)",
+          text: "[Class Bonus] True Sight (Attacks while wielding this weapon can target units with stealth. Apply this effect only if your champion's class matches this card's class.)",
           keyword: {
             name: "true-sight",
           },

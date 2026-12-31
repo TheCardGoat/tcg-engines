@@ -11,7 +11,12 @@ import { dash } from "../heroes/dash.ts";
 import { brutalAssaultBlue } from "./brutal-assault.ts";
 import { nimblismBlue } from "./nimblism.ts";
 import { corruptedCorpse } from "./corrupted-corpse.ts";
-import { commitToCorruptionRed, commitToCorruptionYellow } from "./commit-to-corruption.ts";
+import { rompingClub } from "../weapons/romping-club.ts";
+import {
+  commitToCorruptionBlue,
+  commitToCorruptionRed,
+  commitToCorruptionYellow,
+} from "./commit-to-corruption.ts";
 
 /**
  * Commit to Corruption, Red — Shadow Necromancer Action, cost 0, go again.
@@ -21,6 +26,29 @@ import { commitToCorruptionRed, commitToCorruptionYellow } from "./commit-to-cor
  */
 
 describe("Commit to Corruption AAA", () => {
+  it("grants power and the hit ability to a weapon for the blue pitch", () => {
+    const game = FabTestEngine.start(
+      {
+        hero: malice,
+        weapon1: [rompingClub],
+        hand: [commitToCorruptionBlue],
+        resourcePoints: 2,
+        actionPoints: 1,
+        deck: 6,
+      },
+      { hero: dash, hand: [], life: 20, deck: 6 },
+      FAB_MANUAL_HARNESS,
+    );
+    const Malice = game.as(malice);
+    Malice.play(commitToCorruptionBlue);
+    game.untilIdle();
+    Malice.activateAttack(rompingClub);
+    game.advanceCombatTo("defend");
+    expectCombat(game).toHaveAttackPower(5);
+    game.closeCombat();
+    expectFabCard(Malice, corruptedCorpse).toBeBanished();
+  });
+
   it("happy: the next attack gets +3{p} and creates a Corrupted Corpse on hit", () => {
     const game = FabTestEngine.start(
       {

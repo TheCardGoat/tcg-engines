@@ -1,7 +1,7 @@
 import type { CharacterCard } from "@tcg/lorcana-types";
 import { theMadrigalFamilyEveryGenerationI18n } from "./030-the-madrigal-family-every-generation.i18n";
 
-import { shift } from "../../../helpers/abilities/shift";
+import { classificationShift } from "../../../helpers/abilities/shift";
 
 export const theMadrigalFamilyEveryGeneration: CharacterCard = {
   id: "wAj",
@@ -48,7 +48,7 @@ export const theMadrigalFamilyEveryGeneration: CharacterCard = {
   ],
   classifications: ["Storyborn", "Team", "Madrigal"],
   abilities: [
-    shift(3),
+    classificationShift("Madrigal", 3),
     {
       id: "wAj-2",
       name: "FAMILY BLESSINGS",

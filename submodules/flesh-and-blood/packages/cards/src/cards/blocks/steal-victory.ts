@@ -23,7 +23,7 @@ export const stealVictory = definePitchFamily(fabPitchFamilies["steal-victory"],
       resolution: {
         kind: "effect",
         effect: {
-          type: "gain-control",
+          type: "steal",
           target: {
             selector: "object",
             declared: "at-resolution",
@@ -38,7 +38,6 @@ export const stealVictory = definePitchFamily(fabPitchFamilies["steal-victory"],
             count: 1,
           },
           controller: "controller",
-          duration: "this-turn",
         },
       },
       label: {

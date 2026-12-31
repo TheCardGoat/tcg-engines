@@ -170,12 +170,16 @@ export const maChaoLupineHuntress: GrandArchiveCard<GrandArchiveAbilityDefinitio
             },
             then: {
               kind: "banish",
-              player: "event-actor",
+              player: {
+                binding: "target-opponent",
+              },
               selection: {
                 id: "banished-cards",
                 kind: "choice",
                 declared: "resolution",
-                chooser: "event-actor",
+                chooser: {
+                  binding: "target-opponent",
+                },
                 count: {
                   kind: "exactly",
                   amount: 4,
@@ -184,7 +188,9 @@ export const maChaoLupineHuntress: GrandArchiveCard<GrandArchiveAbilityDefinitio
                   kind: "card",
                   zones: ["graveyard"],
                   relationship: "zone-of",
-                  player: "event-actor",
+                  player: {
+                    binding: "target-opponent",
+                  },
                 },
               },
             },

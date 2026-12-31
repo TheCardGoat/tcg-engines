@@ -35,7 +35,8 @@ export const scenario: FabEngineScenario = {
     const game = engine;
     const Marlynn = game.as(marlynn);
     Marlynn.play(favorableWindsYellow);
-    game.untilIdle({ optionals: "decline" });
+    // Marlynn triggers once per card drawn. This preview declines both arrows.
+    game.untilIdle({ optionals: "decline", ordering: "listed" });
     return matchFromEngine(engine, "usurp-preview-favorable-winds-yellow");
   },
 };

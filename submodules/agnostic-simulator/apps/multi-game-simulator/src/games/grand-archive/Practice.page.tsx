@@ -1,12 +1,16 @@
+import { createModuleWorker } from "../../simulator/bot/module-worker";
+import demoBotWorkerUrl from "./bot-decision.worker.ts?worker&url";
+import { useBackgroundBot } from "../../simulator/bot/use-background-bot";
+import { decideGrandArchiveBot } from "./bot-decision";
+const createBotWorker = () => createModuleWorker(demoBotWorkerUrl);
 import { GrandArchivePreparation } from "./GrandArchivePreparation";
 import {
   practicePreparationPool,
   confirmPracticePreparation,
   restartPracticePreparation,
 } from "./practice-preparation";
-import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
+import { useEffect, useMemo, useReducer, useRef, useState } from "react";
 import {
-  chooseGrandArchiveAutomatedAction,
   DEFAULT_GRAND_ARCHIVE_AUTOMATED_ACTION_STRATEGY_ID,
   getSafeGrandArchiveAutomatedActionStrategyOption,
   GRAND_ARCHIVE_AUTOMATED_ACTION_STRATEGIES,
@@ -58,17 +62,14 @@ function createInitialPractice(): {
   requiresPreparation: boolean;
   practiceMode: PracticeMode;
 } {
-  const practiceMode = practiceModeFromSearch(
-    typeof window === "undefined" ? "" : window.location.search,
-  );
+  const search = new URLSearchParams(window.location.search);
+  const practiceMode = practiceModeFromSearch(search);
   try {
-    const launch = practiceSetupFromSearch(
-      typeof window === "undefined" ? "" : window.location.search,
-    );
+    const launch = practiceSetupFromSearch(window.location.search);
     if (launch)
       return {
         ...launch,
-        requiresPreparation: true,
+        requiresPreparation: search.get("demo") !== "1",
         botPacing: "auto" as const,
         chatMessages: [] as readonly StoredGrandArchivePracticeChatMessage[],
         sessionMessage: null,
@@ -110,6 +111,13 @@ function createInitialPractice(): {
 }
 
 export function GrandArchivePracticePage() {
+  // Saved games, launch options and random turn order belong to the browser.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  return mounted ? <GrandArchivePracticeSession /> : <p role="status">Preparing game…</p>;
+}
+
+function GrandArchivePracticeSession() {
   const [initialPractice, setInitialPractice] = useState(createInitialPractice);
   const [preparing, setPreparing] = useState(initialPractice.requiresPreparation);
   const [firstPlayerId, setFirstPlayerId] = useState(() => (Math.random() < 0.5 ? "p1" : "p2"));
@@ -202,45 +210,47 @@ function GrandArchivePracticeGame({
   const canStepBot =
     !selfPlay && !server.hasGameEnded() && activeActor === botId && !takeoverActive;
 
-  const runBotMove = useCallback(() => {
-    if (selfPlay || server.hasGameEnded() || takeoverActive || server.getActivePlayerId() !== botId)
-      return;
-    const legal = chooseGrandArchiveAutomatedAction(
-      server.program,
-      server.runtime.state,
-      grandArchivePlayerId(botId),
-      strategyOption.strategy,
-    );
-    if (!legal) {
-      setBotError("The selected strategy found no authoritative legal action.");
-      return;
-    }
-    const { move, ...commandPayload } = legal.command;
-    const result = server.dispatch(
-      move,
-      botId,
-      {
-        ...commandPayload,
-        expectedStateVersion: legal.stateVersion,
-        objectIncarnations: grandArchiveCommandIncarnations(server.runtime, legal.command),
-      },
-      { gameId: "grand-archive-local-standard", sourceAuthority: "client" },
-    );
-    if (!result.success) {
-      setBotError(result.error ?? "Grand Archive bot action was rejected.");
-      return;
-    }
-    setBotError(null);
-    refresh();
-  }, [botId, selfPlay, server, strategyOption.strategy, takeoverActive]);
+  const runBotMove = useBackgroundBot({
+    identity: server.runtime.state,
+    getIdentity: () => server.runtime.state,
+    workerKey: server.program,
+    scope: `${strategyId}:${takeoverActive}:${selfPlay}`,
+    enabled: canStepBot,
+    auto: botPacing === "auto" && !botError,
+    delayMs: SIMULATOR_BOT_SPEED_MS.balanced,
+    createWorker: createBotWorker,
+    context: () => server.program,
+    input: () => ({ state: server.runtime.state, player: botId, strategyId }),
+    decide: decideGrandArchiveBot,
+    onError: setBotError,
+    commit: ({ choice: legal }) => {
+      if (!legal) {
+        setBotError("The selected strategy found no authoritative legal action.");
+        return;
+      }
+      const { move, ...commandPayload } = legal.command;
+      const result = server.dispatch(
+        move,
+        botId,
+        {
+          ...commandPayload,
+          expectedStateVersion: legal.stateVersion,
+          objectIncarnations: grandArchiveCommandIncarnations(server.runtime, legal.command),
+        },
+        { gameId: "grand-archive-local-standard", sourceAuthority: "client" },
+      );
+      if (!result.success) {
+        setBotError(result.error ?? "Grand Archive bot action was rejected.");
+        return;
+      }
+      setBotError(null);
+      refresh();
+    },
+  });
 
   useEffect(() => {
-    if (botPacing !== "auto" || !canStepBot) return;
-    const timeout = window.setTimeout(runBotMove, SIMULATOR_BOT_SPEED_MS.balanced);
-    return () => window.clearTimeout(timeout);
-  }, [botPacing, canStepBot, runBotMove, stateVersion]);
-
-  useEffect(() => {
+    // A demo must not replace a player's saved practice match.
+    if (new URLSearchParams(window.location.search).get("demo") === "1") return;
     const saved = persistGrandArchivePracticeSession(server, strategyId, botPacing, chatMessages);
     // Consume a successful launch after saving it so refresh resumes this match.
     if (saved && !sessionMessage && window.location.search.includes("playerDeck=")) {
@@ -418,6 +428,9 @@ function GrandArchivePracticeGame({
         errorMessage={botError ?? undefined}
         canUndo={server.replayJournal.commands.some((command) => command.actorId === humanId)}
         onUndo={undoLastMove}
+        onPreviewProtocolInteraction={async (request) =>
+          server.previewInteraction(seatedViewer, request)
+        }
         onSubmitProtocolInteraction={(submission) => {
           const result = server.submitInteraction(seatedViewer, submission, {
             gameId: "grand-archive-local-standard",
@@ -447,7 +460,8 @@ function GrandArchivePracticeGame({
           onInspectBoard={() => setSummaryOpen(false)}
           onMainMenu={() => window.location.assign("/grand-archive/simulator")}
           onPlayAgain={() => {
-            clearGrandArchivePracticeSession();
+            if (new URLSearchParams(window.location.search).get("demo") !== "1")
+              clearGrandArchivePracticeSession();
             onNewMatch(restartPracticePreparation(server), strategyId);
           }}
         />
@@ -457,7 +471,8 @@ function GrandArchivePracticeGame({
           initialDeck={defaultPracticeDeck.deck}
           onCancel={() => setSetupOpen(false)}
           onStart={(nextServer) => {
-            clearGrandArchivePracticeSession();
+            if (new URLSearchParams(window.location.search).get("demo") !== "1")
+              clearGrandArchivePracticeSession();
             onNewMatch(nextServer, strategyId);
             setChatMessages([]);
             nextChatMessageId.current = 0;

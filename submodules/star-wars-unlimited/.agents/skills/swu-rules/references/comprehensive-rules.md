@@ -6,7 +6,9 @@ official_source:
   copy_version: "2.0"
 ---
 
-# Star Wars: Unlimited Comprehensive Rules v2.0
+# Star Wars: Unlimited Comprehensive Rules v2.0 (archive)
+
+For current play use the [v9.0 rulebook](https://cdn.svc.asmodee.net/production-payload-swu/media/SWH_Comp_Rules_v9_0.pdf) and current topic notes.
 
 Document date/version: 6/21/24 - V 2.0.
 This is extracted text from the official PDF for local rule lookup and citation. Preserve official section numbers when citing.

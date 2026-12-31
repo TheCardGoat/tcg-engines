@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { gd01Gundam001, gd04Encounter105 } from "@tcg/gundam-cards";
+import {
+  gd01Gundam001,
+  gd04Encounter105,
+  gd065thLuna129,
+  st13IMANewtype013,
+} from "@tcg/gundam-cards";
 import {
   GundamTestEngine,
   PLAYER_ONE,
@@ -146,6 +151,109 @@ describe("live and replay viewer engines", () => {
     expect(observedStateIds).toEqual([nextProjection.stateID]);
   });
 
+  it("restores the ST13-013 token and both restrictions in a raw replay", () => {
+    const engine = GundamTestEngine.create({
+      hand: [st13IMANewtype013],
+      resourceArea: activeResources(4),
+    });
+    const player = engine.asPlayer(PLAYER_ONE);
+    expectSuccess(player.playCommand(st13IMANewtype013));
+    expectSuccess(player.resolveEffect({ chooseOneAnswers: { 0: 0 } }));
+    const [instance] = player.getCardsInZone("battleArea");
+    const replay = createReplayViewerEngine(structuredClone(engine.runtime.getState()));
+    const token = replay.staticResources.cardsMaps.instances.get(instance!);
+    expect(token).toBeDefined();
+    expect(replay.staticResources.getDefinition(token!.definitionId)).toMatchObject({
+      name: "Bit / Funnel",
+      cardNumber: "T-029",
+      effects: [
+        {
+          directives: [
+            {
+              action: { action: "restrictUnit", restrictions: ["cannotAttack", "cannotPairPilot"] },
+            },
+          ],
+        },
+      ],
+    });
+  });
+
+  it("preserves cannotBeAttacked on a custom replay token and rejects unknown restrictions", () => {
+    const engine = GundamTestEngine.create({
+      hand: [st13IMANewtype013],
+      resourceArea: activeResources(4),
+    });
+    const player = engine.asPlayer(PLAYER_ONE);
+    expectSuccess(player.playCommand(st13IMANewtype013));
+    expectSuccess(player.resolveEffect({ chooseOneAnswers: { 0: 0 } }));
+    const [instance] = player.getCardsInZone("battleArea");
+    if (!instance) throw new Error("Missing token");
+    // Use the real replay envelope with a synthetic token, leaving T-029 untouched.
+    const state = structuredClone(engine.runtime.getState());
+    state.ctx.zones.private.cardMeta[instance] = {
+      isToken: true,
+      tokenSpec: {
+        name: "Test Unit",
+        ap: 1,
+        hp: 1,
+        traits: [],
+        deployState: "active",
+        restrictions: ["cannotBeAttacked"],
+      },
+    };
+    const restored = createReplayViewerEngine(state);
+    expect(restored.staticResources.cardsMaps.definitions.get(instance)).toMatchObject({
+      name: "Test Unit",
+      effects: [
+        {
+          directives: [{ action: { action: "restrictUnit", restrictions: ["cannotBeAttacked"] } }],
+        },
+      ],
+    });
+    const invalidReplay = JSON.stringify(state).replace(
+      '"cannotBeAttacked"',
+      '"cannotBeAttackedLater"',
+    );
+    expect(
+      createReplayViewerEngine(JSON.parse(invalidReplay)).staticResources.cardsMaps.definitions.has(
+        instance,
+      ),
+    ).toBe(false);
+  });
+
+  it("restores the Axis Base token with its own printing and owner in live and replay views", () => {
+    const attacker = createMockUnit({ ap: 2 });
+    const game = GundamTestEngine.create(
+      { play: [attacker] },
+      {
+        baseSection: [gd065thLuna129],
+        shieldArea: [createMockUnit()],
+      },
+    );
+    const first = game.asPlayer(PLAYER_ONE);
+    const second = game.asPlayer(PLAYER_TWO);
+    expectSuccess(first.enterBattle(attacker, "direct"));
+    expectSuccess(second.passBlock());
+    expectSuccess(second.passBattleAction());
+    expectSuccess(first.passBattleAction());
+    const bases = second.getCardsInZone("baseSection");
+    expect(bases).toHaveLength(1);
+    const view = game.runtime.getFilteredView({ role: "player", playerId: asPlayerId(PLAYER_ONE) });
+    const live = createLiveProjectionViewerEngine(structuredClone(view));
+    const replay = createReplayViewerEngine(structuredClone(game.runtime.getState()));
+    for (const { staticResources } of [live, replay]) {
+      const mapping = staticResources.cardsMaps.instances.get(bases[0]!);
+      expect(mapping?.ownerID).toBe(PLAYER_TWO);
+      expect(staticResources.getDefinition(mapping!.definitionId)).toMatchObject({
+        type: "base",
+        name: "Axis",
+        cardNumber: "T-037",
+        hp: 5,
+        traits: ["neo zeon"],
+      });
+    }
+  });
+
   it("hydrates looked-at deck identities so live deck-look prompts can render faces", () => {
     const pilot = createMockPilot({ name: "Searched Pilot", level: 1, cost: 1 });
     const fillers = Array.from({ length: 4 }, (_, index) =>
@@ -182,11 +290,18 @@ describe("live and replay viewer engines", () => {
       role: "player",
       playerId: asPlayerId(PLAYER_TWO),
     });
-    for (const instanceId of choice.revealedCardIds) {
-      const projected = opponentProjection.zones.zones[`deck:${PLAYER_ONE}`]?.cards.find(
-        (card) => card.instanceId === instanceId,
-      );
+    const hidden = opponentProjection.zones.zones[`deck:${PLAYER_ONE}`]!.cards;
+    expect(hidden).toHaveLength(5);
+    const observer = createLiveProjectionViewerEngine(structuredClone(opponentProjection));
+    for (const projected of hidden) {
       expect(projected).toMatchObject({ faceDown: true, definitionId: null, definition: null });
+      expect(
+        observer.staticResources.cardsMaps.instances.get(projected.instanceId),
+      ).toBeUndefined();
+    }
+    for (const instanceId of choice.revealedCardIds) {
+      expect(JSON.stringify(opponentProjection)).not.toContain(instanceId);
+      expect(observer.staticResources.cardsMaps.instances.get(instanceId)).toBeUndefined();
     }
 
     const live = createLiveProjectionViewerEngine(structuredClone(serverProjection));

@@ -58,16 +58,16 @@ export const tiggerHunnyBarbarianP4PromoI18n: Record<Languages, I18nProperties> 
     ],
   },
   es: {
-    name: "Tigger",
-    version: "Hunny Barbarian",
+    name: "Tigre",
+    version: "Bárbaro cariñoso",
     text: [
       {
-        title: "Reckless",
+        title: "Imprudente",
       },
       {
-        title: "PROTECTIVE CHARGE",
+        title: "CARGA PROTECTORA",
         description:
-          "Once during your turn, whenever this character challenges another character, you may ready chosen Hunny character. If you do, that character can't quest for the rest of this turn.",
+          "Una vez durante tu turno, cada vez que este personaje desafíe a otro personaje, puedes preparar el personaje Hunny elegido. Si lo haces, ese personaje no podrá realizar misiones durante el resto de este turno.",
       },
     ],
   },

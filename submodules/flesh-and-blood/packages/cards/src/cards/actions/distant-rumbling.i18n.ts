@@ -7,7 +7,7 @@ export const distantRumblingI18n = defineFamilyI18n(distantRumbling, {
     text: (
       amount,
     ) => `When this enters the arena, draw a card, then put a card from your hand into your deck fifth from the top.
-At the start of your turn, destroy this, then create ${amount} Seismic Surge tokens.`,
+At the start of your turn, destroy this, then create ${amount === 1 ? "a Seismic Surge token" : `${amount} Seismic Surge tokens`}.`,
     typeText: "Guardian Action - Aura",
   },
 });

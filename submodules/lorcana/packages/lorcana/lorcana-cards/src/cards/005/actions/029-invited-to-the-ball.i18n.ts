@@ -6,16 +6,16 @@ export const invitedToTheBallI18n: Record<Languages, I18nProperties> = {
     text: "Reveal the top 2 cards of your deck. Put revealed character cards into your hand. Put the rest on the bottom of your deck in any order.",
   },
   de: {
-    name: "Invited to the Ball",
-    text: "Reveal the top 2 cards of your deck. Put revealed character cards into your hand. Put the rest on the bottom of your deck in any order.",
+    name: "Zum Ball geladen",
+    text: "Decke die obersten 2 Karten deines Decks auf. Nimm alle aufgedeckten Charakterkarten davon auf deine Hand. Lege die restlichen Karten in beliebiger Reihenfolge unter dein Deck.",
   },
   fr: {
-    name: "Invited to the Ball",
-    text: "Reveal the top 2 cards of your deck. Put revealed character cards into your hand. Put the rest on the bottom of your deck in any order.",
+    name: "Invitation au bal",
+    text: "Révélez les 2 cartes du dessus de votre pioche. Ajoutez toutes les cartes Personnage révélées ainsi dans votre main. Remettez le reste des cartes sous votre pioche, dans l'ordre de votre choix.",
   },
   it: {
-    name: "Invited to the Ball",
-    text: "Reveal the top 2 cards of your deck. Put revealed character cards into your hand. Put the rest on the bottom of your deck in any order.",
+    name: "Invitato al Ballo",
+    text: "Rivela le prime 2 carte del tuo mazzo. Aggiungi le carte personaggio rivelate alla tua mano. Metti il resto in fondo al tuo mazzo in qualsiasi ordine.",
   },
   es: {
     name: "Invitado al baile",

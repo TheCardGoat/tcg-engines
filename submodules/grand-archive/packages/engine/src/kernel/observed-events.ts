@@ -11,7 +11,36 @@ import type {
   GrandArchiveTargetId,
 } from "../game/identity.ts";
 
+/** Destruction 3 and Sacrifice 2.4 follow the action even if its destination is replaced. */
+export function grandArchiveDestructionKind(
+  event: Extract<GrandArchiveProposedEvent, { type: "object-moved" }>,
+): "sacrifice" | "destroy" | undefined {
+  if (event.from !== "field" || event.to === "field" || event.cause?.kind !== "rule") return;
+  const rule = event.cause.rule;
+  if (rule.includes("sacrifice")) return "sacrifice";
+  if (
+    rule.includes("destroy") ||
+    rule === "lethal-damage-state-check" ||
+    rule === "zero-durability-state-check"
+  )
+    return "destroy";
+}
+
+/** Play/Played 1–2. Match the same occurrence without emitting a second event. */
+export function grandArchiveEventNameMatches(
+  requested: GrandArchiveObservableEventName,
+  observed: GrandArchiveObservableEventName,
+): boolean {
+  return (
+    requested === observed ||
+    (requested === "card-played" &&
+      (observed === "card-activated" || observed === "card-materialized"))
+  );
+}
+
 export interface GrandArchiveObservedEvent {
+  /** Distinct results may share one committed random event. */
+  readonly dieIndex?: number;
   readonly name: GrandArchiveObservableEventName;
   readonly committedEvent: GrandArchiveCommittedEvent | GrandArchiveProposedEvent;
   readonly actorId?: GrandArchivePlayerId;
@@ -30,6 +59,8 @@ export interface GrandArchiveObservedEvent {
   readonly phase?: GrandArchivePhase;
   readonly counter?: string;
   readonly stackItemId?: GrandArchiveStackItemId;
+  /** A player can negate an activation controlled by a different player. */
+  readonly stackItemControllerId?: GrandArchivePlayerId;
   readonly stackItemType?: "ability" | "card-activation" | "materialization";
   readonly abilityKind?: "activated" | "triggered";
   readonly abilityId?: string;
@@ -42,6 +73,7 @@ export interface GrandArchiveObservedEvent {
   readonly keywordAction?: "brew" | "empower" | "gather" | "glimpse" | "scavenge" | "suppress";
   readonly combatDamage?: boolean;
   readonly sourceId?: GrandArchiveObjectId;
+  readonly preventionReplacementId?: string;
   /** Objects used as part of the attack that produced this event. */
   readonly usingIds?: readonly GrandArchiveObjectId[];
   readonly state?: string;
@@ -76,6 +108,7 @@ function paymentCostKindForEvent(
     case "pay-reserve-cost-with-kindle":
       return "reserve";
     case "pay-floating-memory":
+    case "pay-active-memory-sacrifice":
     case "pay-card-memory-cost":
     case "pay-ability-memory-cost":
       return "memory";
@@ -89,9 +122,24 @@ function observeGrandArchiveEvent(
 ): readonly GrandArchiveObservedEvent[] {
   const base = {
     committedEvent: event,
+    ...("item" in event ? { stackItemControllerId: event.item.controllerId } : {}),
     ...(event.actorId ? { actorId: event.actorId } : {}),
   };
+  // Link is a reciprocal relationship. Each participant becomes linked
+  // once, independent of which one carries the printed Link ability.
+  const linkObservations = (
+    id: GrandArchiveObjectId,
+    hostId: GrandArchiveObjectId | undefined,
+  ): GrandArchiveObservedEvent[] =>
+    hostId
+      ? [
+          { ...base, name: "object-linked", subjectId: id, hostId },
+          { ...base, name: "object-linked", subjectId: hostId, hostId: id },
+        ]
+      : [];
   switch (event.type) {
+    case "object-link-changed":
+      return linkObservations(event.objectId, event.hostId);
     case "phase-changed":
       return [{ ...base, name: "phase-begins", phase: event.phase }];
     case "cards-recollected":
@@ -126,6 +174,17 @@ function observeGrandArchiveEvent(
           ...(event.hostId ? { hostId: event.hostId } : {}),
         },
       ];
+      if (event.hostBecameLoaded && event.hostId) {
+        observed.push({ ...base, name: "card-loaded", subjectId: event.hostId });
+      }
+      if (event.to === "field" && event.hostId) {
+        observed.push({
+          ...base,
+          name: "object-linked",
+          subjectId: event.objectId,
+          hostId: event.hostId,
+        });
+      }
       if (event.to === "field")
         observed.push({
           ...base,
@@ -134,6 +193,7 @@ function observeGrandArchiveEvent(
           from: event.from,
           to: event.to,
         });
+      if (event.to === "field") observed.push(...linkObservations(event.objectId, event.hostId));
       if (event.from === "field") {
         if (!event.leftFieldAsChampion) {
           observed.push({
@@ -144,13 +204,7 @@ function observeGrandArchiveEvent(
             to: event.to,
           });
         }
-        const rule = event.cause?.kind === "rule" ? event.cause.rule : "";
-        const sacrificed = rule.includes("sacrifice");
-        const destroyed =
-          sacrificed ||
-          rule.includes("destroy") ||
-          rule === "lethal-damage-state-check" ||
-          rule === "zero-durability-state-check";
+        const destroyed = grandArchiveDestructionKind(event);
         if (destroyed) {
           observed.push({
             ...base,
@@ -160,7 +214,7 @@ function observeGrandArchiveEvent(
             to: event.to,
           });
         }
-        if (sacrificed) {
+        if (destroyed === "sacrifice") {
           observed.push({
             ...base,
             name: "object-sacrificed",
@@ -288,12 +342,24 @@ function observeGrandArchiveEvent(
         {
           ...base,
           name: "damage-prevented",
+          ...(event.preventionReplacementId
+            ? { preventionReplacementId: event.preventionReplacementId }
+            : {}),
           recipientId: event.objectId,
           amount: event.amount,
           ...(event.sourceId ? { sourceId: event.sourceId } : {}),
           ...(event.combatDamage !== undefined ? { combatDamage: event.combatDamage } : {}),
         },
       ];
+    case "random-state-changed":
+      return event.result?.kind === "die-roll"
+        ? event.result.results.map((amount, dieIndex) => ({
+            ...base,
+            name: "die-rolled",
+            amount,
+            dieIndex,
+          }))
+        : [];
     case "counter-changed":
       return [
         {
@@ -313,6 +379,17 @@ function observeGrandArchiveEvent(
           actorId: event.playerId,
         },
       ];
+    case "object-controller-changed":
+      return event.previousControllerId === event.controllerId
+        ? []
+        : [
+            {
+              ...base,
+              name: "object-controller-changed",
+              actorId: event.controllerId,
+              subjectId: event.objectId,
+            },
+          ];
     case "object-state-changed":
       return [
         {
@@ -450,6 +527,8 @@ function observeGrandArchiveEvent(
           {
             ...base,
             name: "ability-activated",
+            recipientIds: targetIds,
+            recipientIncarnations,
             subjectId: item.sourceId,
             stackItemId: item.id,
             stackItemType: "ability",
@@ -533,7 +612,10 @@ function observeGrandArchiveEvent(
     }
     case "object-created":
       return event.object.zone === "field"
-        ? [{ ...base, name: "object-entered-field", subjectId: event.object.id, to: "field" }]
+        ? [
+            { ...base, name: "object-entered-field", subjectId: event.object.id, to: "field" },
+            ...linkObservations(event.object.id, event.object.hostId),
+          ]
         : [];
     case "tokens-summoned": {
       const subjectIds = event.objects.map((object) => object.id);
@@ -555,6 +637,7 @@ function observeGrandArchiveEvent(
           from: undefined,
           to: "field" as const,
         })),
+        ...event.objects.flatMap((object) => linkObservations(object.id, object.hostId)),
       ];
     }
     case "object-removed-from-game":
@@ -587,9 +670,9 @@ function observeGrandArchiveEvent(
     case "phase-skip-consumed":
     case "object-ceased":
     case "stack-item-fizzled":
+    case "object-link-ended":
     case "stack-item-targets-invalidated":
     case "champion-deleveled":
-    case "object-controller-changed":
     case "object-facing-changed":
     case "object-characteristic-tracked":
     case "cards-looked-at":
@@ -598,12 +681,13 @@ function observeGrandArchiveEvent(
     case "mastery-changed":
     case "mastery-counter-changed":
     case "cascade-advanced":
-    case "random-state-changed":
     case "combat-step-changed":
     case "combat-retaliators-ordered":
     case "combat-defender-redirected":
     case "combat-ended":
+    case "combat-cleanup-started":
     case "phase-end-requested":
+    case "extra-turn-granted":
     case "turn-end-requested":
     case "termination-cleared":
     case "continuous-effect-created":
@@ -635,6 +719,7 @@ function observeGrandArchiveEvent(
     case "opportunity-opened":
     case "opportunity-passed":
     case "opportunity-closed":
+    case "pregame-decks-shuffled":
     case "pregame-player-advanced":
     case "pregame-starting-cards-entered":
     case "pregame-completed":

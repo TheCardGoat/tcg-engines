@@ -5,8 +5,12 @@ import {
   type StructuredCardDefinition,
 } from "@tcg/cyberpunk-types";
 import { structuredCards } from "./cards/index.ts";
+import { getCyberpunkPrintingImageUrl } from "./project-images.ts";
 import { cyberpunkArtworkManifest } from "./artwork-manifest.ts";
 import { getCyberpunkArtIdForPrinting } from "./artwork.ts";
+import { legacyAccentMangledSlugAliases } from "./slugs.ts";
+
+export { legacyAccentMangledSlugAliases } from "./slugs.ts";
 
 /**
  * The full runtime Cyberpunk card pool before any dedup/merge. Since the
@@ -41,9 +45,7 @@ export interface MergeableCard {
  * multiple sets. Released retail sets win over lower-priority preview-style
  * sets so the released gameplay definition is authoritative.
  *
- * This MUST stay in lockstep with the catalog merge in
- * `platform/apps/general-api/src/modules/cyberpunk/service.ts`. It is exported
- * so the catalog imports it from here instead of re-declaring it.
+ * The catalog service imports this priority to keep both merges in sync.
  */
 export const SET_PRIORITY = CYBERPUNK_CANONICAL_SET_PRIORITY;
 
@@ -55,6 +57,7 @@ export const SET_PRIORITY = CYBERPUNK_CANONICAL_SET_PRIORITY;
 export const RUNTIME_SET_CODES = [
   "promo",
   "PRM01",
+  "edgerunneropens1",
   "boxtoppersretail",
   "theheistretailstarterdeck",
   "embracingpowerretailstarterdeck",
@@ -153,31 +156,19 @@ const mergedCyberpunkCards: CardDefinition[] = mergeDuplicateCards(allStructured
     return {
       ...card,
       canonicalId: card.slug,
+      imageUrl: getCyberpunkPrintingImageUrl(card.set.code, card.printNumber),
       printings: card.printings.map((printing) => {
         const artId = getCyberpunkArtIdForPrinting(printing.id);
         if (!artId) throw new Error(`Missing Cyberpunk art identity for printing ${printing.id}`);
-        return { ...printing, artId };
+        return {
+          ...printing,
+          artId,
+          imageUrl: getCyberpunkPrintingImageUrl(printing.setCode, printing.collectorNumber),
+        };
       }),
     };
   },
 );
-
-/**
- * Legacy catalog slugs that embedded accent-mangling artifacts (a combining
- * mark turned into a stray hyphen by an upstream slugifier, e.g. "Gilded
- * Matón" → `gilded-mato-n`). Catalog slugs are accent-folded since the
- * scraper converged on the canonical slugify, so these map onto the folded
- * canonical slug. Kept as lookup aliases so deck rows, URLs, and snapshots
- * stored under the legacy slugs keep resolving.
- */
-export const legacyAccentMangledSlugAliases: Readonly<Record<string, string>> = {
-  "gilded-mato-n": "gilded-maton",
-  "el-sombrero-n-la-venganza-lenta": "el-sombreron-la-venganza-lenta",
-  "judy-a-lvarez-braindance-maestro": "judy-alvarez-braindance-maestro",
-  "judy-a-lvarez-nothing-to-doubt": "judy-alvarez-nothing-to-doubt",
-  "les-e-le-mens": "les-elemens",
-  "muamar-reyes-el-capita-n": "muamar-reyes-el-capitan",
-};
 
 /**
  * Fold a printed name the way stored deck rows are slugified: decompose

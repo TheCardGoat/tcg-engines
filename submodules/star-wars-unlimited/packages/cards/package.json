@@ -47,12 +47,11 @@
     "build": "vp pack",
     "dev": "vp pack --watch",
     "import:card-data": "node ../../tools/import-card-data/src/import-card-data.mjs",
-    "check-types": "tsc -p tsconfig.json --noEmit",
+    "check-types": "bun check --no-script",
     "test": "vp test run",
     "prepublishOnly": "vp run build"
   },
   "dependencies": {
-    "@tcg/card-model": "link:../../../agnostic-simulator/packages/card-model",
     "@tcg/shared": "link:../../../agnostic-simulator/packages/shared",
     "@tcg/star-wars-unlimited-types": "workspace:*"
   },

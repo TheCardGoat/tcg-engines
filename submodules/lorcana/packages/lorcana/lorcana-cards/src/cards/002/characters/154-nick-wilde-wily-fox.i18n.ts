@@ -6,9 +6,9 @@ export const nickWildeWilyFoxI18n: Record<Languages, I18nProperties> = {
     version: "Wily Fox",
     text: [
       {
-        title: "IT'S CALLED",
+        title: "IT'S CALLED A HUSTLE",
         description:
-          "A HUSTLE When you play this character, you may return an item card named Pawpsicle from your discard to your hand.",
+          "When you play this character, you may return an item card named Pawpsicle from your discard to your hand.",
       },
     ],
   },

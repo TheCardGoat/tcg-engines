@@ -20,7 +20,7 @@ describe("rules provenance boundary", () => {
   it("records the exact reviewed response and keeps the 50-card model provisional", () => {
     expect(NARUTO_RULES_SOURCE).toMatchObject({
       url: "https://www.naruto-cardgame.com/en/welcome/",
-      accessedOn: "2026-08-02",
+      accessedOn: "2026-12-20",
       reviewedContentSha256: "57a0c49dd8b06f9f98067121da7209edbebf4ef0eaeb2ddcaba729ee177c5ec0",
       evidenceManifest: "packages/cards/card-source-manifest.json",
     });

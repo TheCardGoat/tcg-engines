@@ -1,3 +1,4 @@
+import type { ReplayPlaybackV1 } from "@tcg/game-page-contract";
 import { useEffect, useState } from "react";
 import { useParams, useSearchParams } from "react-router-dom";
 import {
@@ -10,7 +11,7 @@ import { playUrl } from "../../runtime/gameRuntimeApi";
 import { parseRiftboundClientSnapshotV1 } from "@tcg/riftbound-tabletop";
 import { RiftboundTabletop } from "./RiftboundTabletop";
 
-export function RiftboundReplayPage() {
+export function RiftboundReplayPage({ recording }: { recording?: ReplayPlaybackV1 } = {}) {
   const { gameId = "" } = useParams<{ gameId: string }>();
   const [search] = useSearchParams();
   const preferredSource = search.get("source") === "device" ? "device" : "cloud";
@@ -22,12 +23,15 @@ export function RiftboundReplayPage() {
     let cancelled = false;
     let active: ReplayPlaybackController | null = null;
     let unsubscribe: (() => void) | null = null;
-    loadReplayWithSource({
-      gameSlug: "riftbound",
-      gameId,
-      cloudUrl: playUrl("riftbound", `/replays/${encodeURIComponent(gameId)}`),
-      preferredSource,
-    })
+    const source = recording
+      ? Promise.resolve({ playback: recording })
+      : loadReplayWithSource({
+          gameSlug: "riftbound",
+          gameId,
+          cloudUrl: playUrl("riftbound", `/replays/${encodeURIComponent(gameId)}`),
+          preferredSource,
+        });
+    source
       .then(({ playback }) => {
         if (playback.replay.gameType !== "riftbound") {
           throw new Error("Replay is not a Riftbound recording.");
@@ -46,7 +50,7 @@ export function RiftboundReplayPage() {
       unsubscribe?.();
       active?.dispose();
     };
-  }, [gameId, preferredSource]);
+  }, [gameId, preferredSource, recording]);
 
   if (error) return <SimulatorRouteStatus title="Replay unavailable" message={error} />;
   if (!controller || !snapshot) return <SimulatorRouteStatus title="Loading replay" />;
@@ -56,12 +60,17 @@ export function RiftboundReplayPage() {
   }
   const state = restored;
   const viewerId = controller.playback.replay.participants[0]?.id ?? state.players[0];
+  const recorded = controller.playback.replay.metadata;
+  const winner = controller.playback.replay.participants.find(
+    (seat) => seat.id === recorded.winnerId,
+  );
   return (
     <RiftboundTabletop
       sessionKey={`riftbound:replay:${gameId}:${viewerId}`}
       state={state}
       viewerId={viewerId}
       readOnly
+      defaultSidebarOpen={Boolean(recording)}
       replayControls={
         <nav className="riftbound-replay-actions" aria-label="Replay navigation">
           <button
@@ -81,6 +90,13 @@ export function RiftboundReplayPage() {
           >
             Next
           </button>
+          {snapshot.cursor === snapshot.totalSteps && (
+            <span role="status">
+              Recorded result:{" "}
+              {recorded.winnerId ? `${winner?.displayName ?? "Player"} won` : "Draw"}
+              {recorded.endReason ? ` · ${recorded.endReason}` : ""}
+            </span>
+          )}
         </nav>
       }
     />

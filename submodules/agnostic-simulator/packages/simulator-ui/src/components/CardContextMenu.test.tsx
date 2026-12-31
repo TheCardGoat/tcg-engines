@@ -4,11 +4,9 @@ import type { SimulatorCardAction, SimulatorEntity } from "@tcg/simulator-contra
 import { act, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, describe, expect, test, vi } from "vite-plus/test";
+import { createPointerEvent } from "../testing/createPointerEvent";
 
 import { CardContextMenuController, type CardContextMenuVisualIdentity } from "./CardContextMenu";
-
-(globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT =
-  true;
 
 const entity: SimulatorEntity = {
   id: "card-1",
@@ -92,6 +90,16 @@ afterEach(() => {
 });
 
 describe("CardContextMenuController", () => {
+  test("shows each public tag once when card traits and states overlap", () => {
+    renderController({
+      mode: "detailed",
+      entity: { ...entity, traits: ["Blocker", "ready", "Blocker", "Unit"] },
+    });
+    openCard();
+    const tags = document.querySelectorAll('[aria-label="Card state and traits"] span');
+    expect(Array.from(tags, (tag) => tag.textContent)).toEqual(["ready", "Blocker"]);
+  });
+
   test("shows all printed rules in full without an expansion control", () => {
     const secondRule = {
       id: "rule-2",
@@ -183,11 +191,11 @@ describe("CardContextMenuController", () => {
     );
   });
 
-  test("exposes passive card faces as a single popup button", () => {
+  test.each(["listitem", "group"])("gives the face one keyboard target inside a %s", (role) => {
     renderController({
       mode: "quick",
       children: (
-        <div role="listitem">
+        <div role={role} data-sim-entity-id={entity.id}>
           <div data-sim-entity-id={entity.id} aria-label="Test Card, unit">
             Test Card
           </div>
@@ -195,7 +203,11 @@ describe("CardContextMenuController", () => {
       ),
     });
 
-    const card = container?.querySelector<HTMLElement>("[data-sim-entity-id]");
+    const wrapper = container?.querySelector<HTMLElement>("[data-sim-entity-id]");
+    expect(wrapper?.getAttribute("role")).toBe(role);
+    expect(wrapper?.getAttribute("tabindex")).toBeNull();
+    expect(wrapper?.querySelectorAll("[tabindex='0']")).toHaveLength(1);
+    const card = wrapper?.querySelector<HTMLElement>("[data-sim-entity-id]");
     expect(card?.getAttribute("role")).toBe("button");
     expect(card?.getAttribute("tabindex")).toBe("0");
     expect(card?.getAttribute("aria-haspopup")).toBe("dialog");
@@ -204,6 +216,33 @@ describe("CardContextMenuController", () => {
       card?.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true })),
     );
     expect(document.querySelector("[data-card-context-menu]")).not.toBeNull();
+  });
+
+  test("leaves a game-owned control in a row as the only keyboard target", () => {
+    renderController({
+      mode: "quick",
+      children: (
+        <div role="listitem" data-sim-entity-id={entity.id}>
+          <button type="button">Play Test Card</button>
+        </div>
+      ),
+    });
+    expect(container?.querySelector("[tabindex]")).toBeNull();
+    expect(container?.querySelector("button")?.tabIndex).toBe(0);
+  });
+
+  test("clears managed keyboard attributes when a face becomes anonymous", async () => {
+    renderController({
+      mode: "quick",
+      children: <div data-sim-entity-id={entity.id}>Test Card</div>,
+    });
+    const face = container!.querySelector<HTMLElement>("[data-sim-entity-id]")!;
+    expect(face.tabIndex).toBe(0);
+    face.removeAttribute("data-sim-entity-id");
+    await new Promise((resolve) => window.setTimeout(resolve, 0));
+    expect(face.getAttribute("tabindex")).toBeNull();
+    expect(face.getAttribute("aria-haspopup")).toBeNull();
+    expect(face.getAttribute("role")).toBeNull();
   });
 
   test("removes its focus stop when a zone-owned card button takes over", async () => {
@@ -359,7 +398,9 @@ describe("CardContextMenuController", () => {
     expect(actionIds()).toEqual(["play", "move", "move-field", "move-trash"]);
     expect(onAction).not.toHaveBeenCalled();
     act(() => {
-      (document.querySelector('[data-action-id="move-field"]') as HTMLButtonElement).click();
+      const move = document.querySelector<HTMLButtonElement>('[data-action-id="move-field"]');
+      expect(move?.dataset.commandRef).toBe("manualMoveCard:field");
+      move?.click();
     });
     expect(onAction).toHaveBeenCalledTimes(1);
     expect(onAction.mock.calls[0]?.[0].id).toBe("move-field");
@@ -476,7 +517,7 @@ describe("CardContextMenuController", () => {
 
       act(() => {
         card.dispatchEvent(
-          new PointerEvent("pointerdown", {
+          createPointerEvent("pointerdown", {
             bubbles: true,
             cancelable: true,
             button: 0,
@@ -499,7 +540,7 @@ describe("CardContextMenuController", () => {
       // The synthetic click that follows a long-press must not auto-activate.
       act(() => {
         card.dispatchEvent(
-          new PointerEvent("pointerup", {
+          createPointerEvent("pointerup", {
             bubbles: true,
             cancelable: true,
             button: 0,
@@ -533,7 +574,7 @@ describe("CardContextMenuController", () => {
 
       act(() => {
         card.dispatchEvent(
-          new PointerEvent("pointerdown", {
+          createPointerEvent("pointerdown", {
             bubbles: true,
             cancelable: true,
             button: 0,
@@ -545,7 +586,7 @@ describe("CardContextMenuController", () => {
         );
         vi.advanceTimersByTime(100);
         card.dispatchEvent(
-          new PointerEvent("pointerup", {
+          createPointerEvent("pointerup", {
             bubbles: true,
             cancelable: true,
             button: 0,
@@ -581,7 +622,7 @@ describe("CardContextMenuController", () => {
 
       act(() => {
         card.dispatchEvent(
-          new PointerEvent("pointerdown", {
+          createPointerEvent("pointerdown", {
             bubbles: true,
             cancelable: true,
             button: 0,
@@ -600,7 +641,7 @@ describe("CardContextMenuController", () => {
       // Second finger must not reset suppressNextClick.
       act(() => {
         card.dispatchEvent(
-          new PointerEvent("pointerdown", {
+          createPointerEvent("pointerdown", {
             bubbles: true,
             cancelable: true,
             button: 0,
@@ -611,7 +652,7 @@ describe("CardContextMenuController", () => {
           }),
         );
         card.dispatchEvent(
-          new PointerEvent("pointerup", {
+          createPointerEvent("pointerup", {
             bubbles: true,
             cancelable: true,
             button: 0,
@@ -645,7 +686,7 @@ describe("CardContextMenuController", () => {
 
       act(() => {
         card.dispatchEvent(
-          new PointerEvent("pointerdown", {
+          createPointerEvent("pointerdown", {
             bubbles: true,
             cancelable: true,
             button: 0,
@@ -664,7 +705,7 @@ describe("CardContextMenuController", () => {
       // Reverse lift order: secondary click first (owner still down), then owner.
       act(() => {
         card.dispatchEvent(
-          new PointerEvent("pointerdown", {
+          createPointerEvent("pointerdown", {
             bubbles: true,
             cancelable: true,
             button: 0,
@@ -675,7 +716,7 @@ describe("CardContextMenuController", () => {
           }),
         );
         card.dispatchEvent(
-          new PointerEvent("pointerup", {
+          createPointerEvent("pointerup", {
             bubbles: true,
             cancelable: true,
             button: 0,
@@ -688,7 +729,7 @@ describe("CardContextMenuController", () => {
         // Synthetic click from secondary release — must not clear suppress.
         card.click();
         card.dispatchEvent(
-          new PointerEvent("pointerup", {
+          createPointerEvent("pointerup", {
             bubbles: true,
             cancelable: true,
             button: 0,
@@ -723,7 +764,7 @@ describe("CardContextMenuController", () => {
 
       act(() => {
         card.dispatchEvent(
-          new PointerEvent("pointerdown", {
+          createPointerEvent("pointerdown", {
             bubbles: true,
             cancelable: true,
             button: 0,
@@ -924,10 +965,24 @@ describe("CardContextMenuController", () => {
   test("custom identity previews on hover and focus, and keeps click-pinned previews", () => {
     const onPreviewEntity = vi.fn();
     const onPreviewEnd = vi.fn();
-    renderController({ mode: "detailed", onPreviewEntity, onPreviewEnd,
-      visualIdentity: { renderIdentity: ({ onInspect, onPreviewStart, onPreviewEnd }) =>
-        <button aria-label="Preview title" onPointerEnter={onPreviewStart} onPointerLeave={onPreviewEnd}
-          onFocus={onPreviewStart} onBlur={onPreviewEnd} onClick={onInspect}>Test Card</button> },
+    renderController({
+      mode: "detailed",
+      onPreviewEntity,
+      onPreviewEnd,
+      visualIdentity: {
+        renderIdentity: ({ onInspect, onPreviewStart, onPreviewEnd }) => (
+          <button
+            aria-label="Preview title"
+            onPointerEnter={onPreviewStart}
+            onPointerLeave={onPreviewEnd}
+            onFocus={onPreviewStart}
+            onBlur={onPreviewEnd}
+            onClick={onInspect}
+          >
+            Test Card
+          </button>
+        ),
+      },
     });
     openCard();
     const title = document.querySelector('button[aria-label="Preview title"]') as HTMLButtonElement;

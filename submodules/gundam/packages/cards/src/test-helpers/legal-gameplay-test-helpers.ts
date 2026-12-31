@@ -1,4 +1,10 @@
-import { GundamTestEngine, PLAYER_ONE, PLAYER_TWO, expectSuccess } from "@tcg/gundam-engine";
+import {
+  createMockUnit,
+  GundamTestEngine,
+  PLAYER_ONE,
+  PLAYER_TWO,
+  expectSuccess,
+} from "@tcg/gundam-engine";
 
 type TestPlayerId = typeof PLAYER_ONE | typeof PLAYER_TWO;
 
@@ -50,4 +56,23 @@ export function resolveUnitBattle(
   expectSuccess(defender.passBlock());
   expectSuccess(defender.passBattleAction());
   expectSuccess(attacker.passBattleAction());
+}
+
+/** A second attack in the same turn distinguishes “when” from “the next”. */
+export function createRepeatAttacker(trait: string) {
+  return createMockUnit({
+    ap: 2,
+    hp: 6,
+    traits: [trait],
+    effects: [
+      {
+        type: "activated",
+        activation: { timing: ["activate:main"], restrictions: [{ type: "oncePerTurn" }] },
+        directives: [
+          { action: { action: "setActive", target: { owner: "self", cardType: "unit" } } },
+        ],
+        sourceText: "【Activate·Main】【Once per Turn】Set this Unit as active.",
+      },
+    ],
+  });
 }

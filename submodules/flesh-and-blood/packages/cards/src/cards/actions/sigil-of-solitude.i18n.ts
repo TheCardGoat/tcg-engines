@@ -5,7 +5,8 @@ export const sigilOfSolitudeI18n = defineFamilyI18n(sigilOfSolitude, {
   en: {
     name: "Sigil of Solitude",
     typeText: "Illusionist Action - Aura",
-    text: "At the start of your turn, if you control another Illusionist aura, destroy this.\nWard 4",
+    text: (wardAmount) =>
+      `At the start of your turn, if you control another Illusionist aura, destroy this.\nWard ${wardAmount}`,
   },
 });
 

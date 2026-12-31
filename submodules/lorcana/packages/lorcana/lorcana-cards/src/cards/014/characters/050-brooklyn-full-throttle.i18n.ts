@@ -6,8 +6,8 @@ export const brooklynFullThrottleI18n: Record<Languages, I18nProperties> = {
     version: "Full Throttle",
     text: [
       {
-        title: "WILD RIDE 6",
-        description: "{I} — Gain 1 lore.",
+        title: "WILD RIDE",
+        description: "6 {I} — Gain 1 lore.",
       },
       {
         title: "STONE BY DAY",
@@ -64,8 +64,8 @@ export const brooklynFullThrottleI18n: Record<Languages, I18nProperties> = {
     version: "Full Throttle",
     text: [
       {
-        title: "WILD RIDE 6",
-        description: "{I} — Gain 1 lore.",
+        title: "WILD RIDE",
+        description: "6 {I} — Gain 1 lore.",
       },
       {
         title: "STONE BY DAY",

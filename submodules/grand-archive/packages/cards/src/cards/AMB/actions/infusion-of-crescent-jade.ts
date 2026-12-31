@@ -77,6 +77,7 @@ export const infusionOfCrescentJade: GrandArchiveCard<GrandArchiveAbilityDefinit
             },
             change: {
               kind: "numeric",
+              amountTiming: "resolution",
               property: "power",
               operation: "add",
               amount: {

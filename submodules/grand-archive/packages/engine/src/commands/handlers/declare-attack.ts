@@ -1,59 +1,11 @@
+import type { GrandArchivePlayerId } from "../../game/identity.ts";
 import { proposeGrandArchiveAttackDeclaration } from "../../procedures/combat/combat.ts";
 import type { GrandArchiveCommandFor } from "../command-router.ts";
 import type { GrandArchiveCommandTransition } from "../../kernel/command-results.ts";
-import {
-  evaluateGrandArchiveCondition,
-  GrandArchiveUnsupportedRuleError,
-  type GrandArchiveEvaluationContext,
-} from "../../procedures/effects/evaluation.ts";
-import type { GrandArchiveObjectId, GrandArchivePlayerId } from "../../game/identity.ts";
-import type { GrandArchiveMatchProgram } from "../../kernel/match-program.ts";
-import type { GrandArchiveMatchState } from "../../game/model.ts";
-import { collectGrandArchiveActionRules } from "../../rules/state/rule-modifications.ts";
+import { GrandArchiveUnsupportedRuleError } from "../../procedures/effects/evaluation.ts";
+import { activeGrandArchiveRequiredAttackRules } from "../../procedures/combat/required-attacks.ts";
 import type { GrandArchiveCommandHandlerContext } from "../handler-context.ts";
 import { grandArchiveActivationFailure } from "./activation-failure.ts";
-
-export function activeGrandArchiveRequiredAttackRules(
-  program: GrandArchiveMatchProgram,
-  state: GrandArchiveMatchState,
-  attackerId: GrandArchiveObjectId,
-  targetIds: readonly GrandArchiveObjectId[],
-  playerId: GrandArchivePlayerId,
-) {
-  const attacker = state.objects[attackerId];
-  if (
-    !attacker ||
-    attacker.zone !== "field" ||
-    attacker.controllerId !== playerId ||
-    state.turn.playerId !== playerId ||
-    state.turn.phase !== "main"
-  ) {
-    return [];
-  }
-  const evaluation: GrandArchiveEvaluationContext = {
-    program,
-    state,
-    controllerId: playerId,
-    sourceId: attacker.id,
-    abilityBearerId: attacker.id,
-    candidateId: attacker.id,
-    bindings: {},
-  };
-  return collectGrandArchiveActionRules({
-    action: "attack",
-    activationKind: "card",
-    playerId,
-    candidateId: attacker.id,
-    fromZone: attacker.zone,
-    againstIds: targetIds,
-    evaluation,
-  }).filter(
-    (rule) =>
-      rule.effect.mode === "require" &&
-      (!rule.effect.condition ||
-        evaluateGrandArchiveCondition(rule.effect.condition, rule.evaluation)),
-  );
-}
 
 export function handleGrandArchiveDeclareAttack(
   context: GrandArchiveCommandHandlerContext,

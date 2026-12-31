@@ -149,6 +149,7 @@ export type QueuedTrigger = TriggerBase &
         sourceAbilityIndex: number;
         resolution:
           | { kind: "effects"; effects: Effect[] }
+          | { kind: "endOfTurnDefeat"; targetCardId: CardInstanceId }
           | { kind: "fightProtection"; protectedCardId: CardInstanceId };
       }
   );
@@ -158,6 +159,8 @@ export type ResolvingTrigger = QueuedTrigger & {
    * Resume index into the main ability `effects` list (not option/nested bodies).
    */
   nextEffectIndex: number;
+  /** Whether the pending triggered effect's conditions were checked at resolution. */
+  conditionsChecked?: boolean;
   costsPaid?: boolean;
   /** Optional player-selected resources for this ability's Eddie costs. */
   paymentSourceIds?: CardInstanceId[];
@@ -196,9 +199,16 @@ export interface TurnMetadata {
   abilityFiredThisTurn: FiredAbilityEntry[];
   /** First-event facts include actions taken before a listening source enters play. */
   firstTimeEventsThisTurn: {
-    event: Extract<GameEvent, { type: "cardDefeated" | "cardPlayed" | "attackDeclared" }>;
+    event: Extract<
+      GameEvent,
+      { type: "cardDefeated" | "cardPlayed" | "attackDeclared" | "gigStolen" }
+    >;
     card: CardInstance | undefined;
+    /** A later listener must compare the original roll with the Unit's power during the steal. */
+    steal?: { sourcePower: number; dice: Record<string, GigDie> };
   }[];
+  /** Migrated pre-history games retain their per-ability limits until the next turn. */
+  legacyFirstTimeLimitsUntilNextTurn?: true;
   triggerQueue: QueuedTrigger[];
   currentTrigger?: ResolvingTrigger;
   nextTriggerId: number;
@@ -297,7 +307,12 @@ export interface ChooseTargetPendingChoice {
     contextTargets?: Record<string, string[]>;
     boundTargets?: Record<string, string[]>;
     selectedBindingId?: string;
-    targetPurpose?: "attachHost" | "gearToPlay" | "playCard";
+    targetPurpose?: "attachHost" | "gearToPlay" | "playCard" | "deckOrder";
+    deckOrder?: {
+      batches: { ownerId: PlayerId; cardIds: CardInstanceId[] }[];
+      ordered: CardInstanceId[][];
+      index: number;
+    };
     availableEddiesAfterCosts?: number;
     effectiveCostsByCardId?: Record<string, number>;
   };
@@ -464,6 +479,7 @@ export interface ChooseCardToPlayPendingChoice {
   payload: {
     cardIds: CardInstanceId[];
     free?: boolean;
+    afterResolve?: "deckTop" | "deckBottom";
     attachTo?: TargetDSL;
     resolvedAttachToId?: string;
     boundTargets?: Record<string, string[]>;
@@ -490,6 +506,7 @@ export interface ChooseCardToMovePendingChoice {
     cardIds: CardInstanceId[];
     resolvedAttachToId?: string;
     destination?: string;
+    order?: "playerChoice";
     boundTargets: Record<string, string[]>;
     sourceCardId: CardInstanceId;
     sourcePlayerId: PlayerId;

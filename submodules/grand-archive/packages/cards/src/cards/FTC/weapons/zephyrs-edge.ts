@@ -56,8 +56,17 @@ export const zephyrsEdge: GrandArchiveCard<GrandArchiveAbilityDefinition, "card"
             condition: {
               kind: "not",
               condition: {
-                kind: "phase",
-                phase: "materialize",
+                kind: "all",
+                conditions: [
+                  {
+                    kind: "phase",
+                    phase: "materialize",
+                  },
+                  {
+                    kind: "turn-player",
+                    player: "controller",
+                  },
+                ],
               },
             },
             then: {

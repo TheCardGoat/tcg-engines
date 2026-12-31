@@ -5,7 +5,49 @@ import { woodlandSquirrels } from "../cards/DOA/allies/woodland-squirrels.ts";
 import { trainingSword } from "../cards/AMB/weapons/training-sword.ts";
 import { curvedDagger } from "../cards/DOA/weapons/curved-dagger.ts";
 import { createClassBonusTestChampion } from "./class-bonus-test-champion.ts";
-import { passEffectsStack } from "./decisions.ts";
+import { advanceToMain, passEffectsStack } from "./decisions.ts";
+import { cardScenario, copies } from "./card-scenario.ts";
+
+/** Sword Craft actions improve damage for the turn and leave any added durability in place. */
+export function proveSwordCraft(
+  card: GrandArchiveAnyCard<GrandArchiveAbilityDefinition>,
+  power: number,
+  durabilityRequiresClass: boolean,
+) {
+  for (const matching of [true, false]) {
+    it(`increases attack damage by ${power} this turn only, class bonus=${matching}`, () => {
+      const { game, p, q, object, pay, stat, activateFor } = cardScenario(card, {
+        matching,
+        reserve: 3,
+        zones: { hand: [card], field: [trainingSword, curvedDagger], "main-deck": copies(5) },
+        opponent: { field: [trainingSword], "main-deck": copies(5) },
+      });
+      const sword = p.card(trainingSword),
+        hero = p.zone("field")[0]!,
+        foe = q.zone("field")[0]!;
+      for (const invalid of [hero, p.card(curvedDagger), q.card(trainingSword)]) {
+        const before = game.state;
+        expect(() =>
+          p.activate(card, { reservePayment: pay(2), targets: { "target-1": [invalid.objectId] } }),
+        ).toThrow();
+        expect(game.state).toEqual(before);
+      }
+      activateFor(card, 2, { targets: { "target-1": [sword.objectId] } });
+      expect(stat(sword, "power")).toBe(1);
+      expect(object(sword).counters.durability).toBe(2);
+      passEffectsStack(game);
+      const durability = matching || !durabilityRequiresClass ? 3 : 2;
+      expect(object(sword).counters.durability).toBe(durability);
+      expect(stat(sword, "power")).toBe(1 + power);
+      p.declareAttack(hero, foe, { weaponIds: [sword.objectId] });
+      game.resolveCombatWithoutRetaliation();
+      expect(object(foe).damage).toBe(1 + power);
+      advanceToMain(game, q.id);
+      expect(stat(sword, "power")).toBe(1);
+      expect(object(sword).counters.durability).toBe(durability - 1);
+    });
+  }
+}
 export function proveWeaponDurabilityAction({
   card,
   cost,

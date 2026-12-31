@@ -44,7 +44,7 @@ export const lumiereFiredUp: CharacterCard = {
       title: "Evasive, Ward",
     },
     {
-      title: "SACREBLEU!:",
+      title: "SACREBLEU!",
       description: "Whenever one of your items is banished, this character gets +1 {L} this turn.",
     },
   ],
@@ -55,7 +55,7 @@ export const lumiereFiredUp: CharacterCard = {
     {
       id: "139-3",
       name: "SACREBLEU!",
-      text: "SACREBLEU!: Whenever one of your items is banished, this character gets +1 {L} this turn.",
+      text: "SACREBLEU! Whenever one of your items is banished, this character gets +1 {L} this turn.",
       trigger: {
         event: "banish",
         on: "YOUR_ITEMS",

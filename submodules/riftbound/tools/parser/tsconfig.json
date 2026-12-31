@@ -5,5 +5,5 @@
     "declaration": true,
     "noUnusedLocals": true
   },
-  "include": ["src", "tests"]
+  "include": ["src", "tests", "review"]
 }

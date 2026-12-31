@@ -60,15 +60,15 @@ export const kronkMeatHutCookEpicI18n: Record<Languages, I18nProperties> = {
   },
   es: {
     name: "Kronk",
-    version: "Meat Hut Cook",
+    version: "Cocinero de choza de carne",
     text: [
       {
-        title: "<Resist> +1",
+        title: "<Resistir> +1",
       },
       {
-        title: "Pickup!",
+        title: "¡Levantar!",
         description:
-          "Once during your turn, you may pay 1 {I} to draw a card, then choose and discard a card.",
+          "Una vez durante tu turno, puedes pagar 1 {I} para robar una carta, luego elegir y descartar una carta.",
       },
     ],
   },

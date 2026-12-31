@@ -35,7 +35,7 @@ export const pocahontasFollowingTheWindD23: CharacterCard = {
   },
   text: [
     {
-      title: "What Is My Path?",
+      title: "WHAT IS MY PATH?",
       description:
         "Whenever this character quests, gain lore equal to another chosen exerted character's {L}.",
     },

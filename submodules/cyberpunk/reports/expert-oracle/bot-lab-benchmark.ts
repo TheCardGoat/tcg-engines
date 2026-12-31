@@ -107,7 +107,7 @@ if (process.argv[2] === "worker") {
     ),
   );
   const codes = await Promise.all(children.map((child) => child.exited));
-  if (codes.some((code) => code !== 0)) throw new Error(`Worker failure: ${codes}`);
+  if (codes.some((code) => code !== 0)) throw new Error(`Worker failure: ${codes.join(", ")}`);
   const results: Result[] = schedule.matches.map((_, index) =>
     JSON.parse(readFileSync(resultPath(index), "utf8")),
   );

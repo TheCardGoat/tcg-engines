@@ -17,7 +17,7 @@ export const op03Kalifa081: CharacterCard = {
     },
     {
       id: "OP03-081_OP04",
-      artId: "OP03-081",
+      artId: "OP03-081_OP04",
       setCode: "OP03",
       collectorNumber: "081",
       rarity: "R",

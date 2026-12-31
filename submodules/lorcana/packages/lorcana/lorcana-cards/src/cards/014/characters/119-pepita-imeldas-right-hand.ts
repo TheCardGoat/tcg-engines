@@ -1,5 +1,6 @@
 import type { CharacterCard } from "@tcg/lorcana-types";
 import { pepitaImeldasRightHandI18n } from "./119-pepita-imeldas-right-hand.i18n";
+
 import { shift } from "../../../helpers/abilities/shift";
 
 export const pepitaImeldasRightHand: CharacterCard = {
@@ -30,12 +31,16 @@ export const pepitaImeldasRightHand: CharacterCard = {
   willpower: 6,
   lore: 1,
   inkable: true,
+  externalIds: {
+    lorcast: "crd_f5a72d9f53114c55ac198d1c63dc86c3",
+    tcgPlayer: "722469",
+  },
   text: [
     {
       title: "Shift 3 {I}",
     },
     {
-      title: "Ancestral Wisdom",
+      title: "ANCESTRAL WISDOM",
       description:
         "While you have 10 or more cards in your discard, this character gets +2 {S} and +2 {L}.",
     },

@@ -6,8 +6,8 @@ export const balooOlIronPawsI18n: Record<Languages, I18nProperties> = {
     version: "Ol' Iron Paws",
     text: [
       {
-        title: "FIGHT LIKE",
-        description: "A BEAR Your characters with 7 {S} or more can't be dealt damage.",
+        title: "FIGHT LIKE A BEAR",
+        description: "Your characters with 7 {S} or more can't be dealt damage.",
       },
     ],
   },

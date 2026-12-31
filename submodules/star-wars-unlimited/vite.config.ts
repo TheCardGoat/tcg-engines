@@ -4,15 +4,13 @@ import { defineConfig } from "vite-plus";
 const isWorkspaceRoot = resolve(process.cwd()) === import.meta.dirname;
 
 export default defineConfig({
-  staged: {
-    "*": "vp check --fix",
-  },
+  fmt: { ignorePatterns: ["generated/tcg-knowledge-cards.json"] },
   run: {
     ...(isWorkspaceRoot ? { cache: { tasks: true, scripts: false } } : {}),
     tasks: {
       "ci:check": {
         command:
-          'vp fmt "**/*.{ts,tsx,css}" --check && vp lint && pnpm exec turbo run check-types test',
+          'bun fmt --no-script "**/*.{ts,tsx,css}" --check && bun lint --no-script && pnpm exec turbo run check-types test',
         cache: false,
       },
       "ci:full": {

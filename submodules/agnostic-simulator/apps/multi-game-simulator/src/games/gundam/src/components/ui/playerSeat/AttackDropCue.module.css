@@ -8,7 +8,7 @@
   pointer-events: none;
   transform: scale(0.985);
   transform-origin: center;
-  transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform var(--tcg-motion-control, 160ms) cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .target::before,
@@ -52,9 +52,9 @@
     0 9px
   );
   transition:
-    border-color 160ms cubic-bezier(0.16, 1, 0.3, 1),
-    background 160ms cubic-bezier(0.16, 1, 0.3, 1),
-    box-shadow 160ms cubic-bezier(0.16, 1, 0.3, 1);
+    border-color var(--tcg-motion-control, 160ms) cubic-bezier(0.16, 1, 0.3, 1),
+    background var(--tcg-motion-control, 160ms) cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow var(--tcg-motion-control, 160ms) cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .target::after {

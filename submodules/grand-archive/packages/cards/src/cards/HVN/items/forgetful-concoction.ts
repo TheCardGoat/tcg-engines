@@ -99,9 +99,7 @@ export const forgetfulConcoction: GrandArchiveCard<GrandArchiveAbilityDefinition
             effects: [
               {
                 kind: "banish",
-                player: {
-                  binding: "target-opponent",
-                },
+                player: "controller",
                 selection: {
                   id: "banished-memory-cards",
                   kind: "choice",

@@ -1,5 +1,8 @@
 import { expect, test } from "@playwright/test";
-import { createPlaywrightCyberpunkSimulatorPom } from "@e2e/poms/CyberpunkPlaywrightHarnessClient";
+import {
+  createPlaywrightCyberpunkSimulatorPom,
+  waitForCyberpunkInput,
+} from "@e2e/poms/CyberpunkPlaywrightHarnessClient";
 import { CYBERPUNK_P1 as P1, CYBERPUNK_P2 as P2 } from "@cyberpunk/testing/cyberpunk-simulator-pom";
 import {
   welcomeToNightCityRetailDetonate as detonate,
@@ -17,8 +20,9 @@ test("successive Detonates remove Gear from the board and power breakdown", asyn
   await page.addInitScript(() => {
     localStorage.setItem("tcg:cyberpunk:payment-selection-discovery:v1", "dismissed");
   });
-  await page.goto("/cyberpunk/simulator/tests/regressionDetonateDetachesGear?ai=off");
-  const pom = await createPlaywrightCyberpunkSimulatorPom(page);
+  const pom = await createPlaywrightCyberpunkSimulatorPom(page, {
+    scenarioId: "regressionDetonateDetachesGear",
+  });
   const host = await pom.getCard(corpo, { player: P2, zone: "field" });
   const jackieCard = await pom.getCard(jackie, { player: P2, zone: "legendArea" });
   const hostElement = page.locator(
@@ -40,12 +44,16 @@ test("successive Detonates remove Gear from the board and power breakdown", asyn
         name: "Play Pay its current Eddie cost and resolve its Play effect.",
       })
       .click();
+    await waitForCyberpunkInput(page);
+    await pom.expectLastDispatch({ type: "playCard", cardId: program.instanceId, as: P1 });
     await hostElement
       .getByRole("button", {
         name: index === 0 ? "Select Mantis Blades" : "Select Kiroshi Optics",
         exact: true,
       })
       .click();
+    await waitForCyberpunkInput(page);
+    await pom.expectLastDispatch({ type: "resolveEffectTarget", as: P1 });
     await expect(page.getByText("Redirect defeat")).toHaveCount(0);
     expect((await pom.getCardsInZone("legendArea", P2)).map((card) => card.instanceId)).toContain(
       jackieCard.instanceId,

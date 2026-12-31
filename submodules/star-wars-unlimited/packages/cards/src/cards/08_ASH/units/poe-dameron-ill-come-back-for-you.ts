@@ -40,6 +40,22 @@ export const swuPoeDameronIllComeBackForYou = {
       rarity: "rare",
       imageUrl: "https://cdn.starwarsunlimited.com//08010040_EN_Poe_Dameron_c8279a93d4.png",
     },
+    {
+      id: "1693234291",
+      artId: "swu-db:1693234291",
+      setCode: "ASH",
+      collectorNumber: "542",
+      rarity: "rare",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/542.png",
+    },
+    {
+      id: "2132069903",
+      artId: "swu-db:2132069903",
+      setCode: "ASH",
+      collectorNumber: "304",
+      rarity: "rare",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/304.png",
+    },
   ],
   abilities: [
     {

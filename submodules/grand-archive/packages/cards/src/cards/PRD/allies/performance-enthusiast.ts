@@ -47,28 +47,25 @@ export const performanceEnthusiast: GrandArchiveCard<GrandArchiveAbilityDefiniti
             },
           },
           effect: {
-            kind: "conditional",
-            condition: {
-              kind: "compare",
-              comparison: {
-                left: {
-                  kind: "counter-count",
-                  subject: {
-                    kind: "source",
-                  },
-                  counter: "buff",
-                },
-                operator: "eq",
-                right: 0,
-              },
+            kind: "add-counter",
+            subject: {
+              kind: "source",
             },
-            then: {
-              kind: "add-counter",
-              subject: {
-                kind: "source",
+            counter: "buff",
+            amount: 1,
+          },
+          interveningCondition: {
+            kind: "compare",
+            comparison: {
+              left: {
+                kind: "counter-count",
+                subject: {
+                  kind: "source",
+                },
+                counter: "buff",
               },
-              counter: "buff",
-              amount: 1,
+              operator: "eq",
+              right: 0,
             },
           },
         },

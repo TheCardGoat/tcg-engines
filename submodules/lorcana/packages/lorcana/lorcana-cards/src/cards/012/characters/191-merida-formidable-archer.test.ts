@@ -7,6 +7,8 @@ import {
 import { cantHoldItBackAnymore } from "../../010/actions/062-cant-hold-it-back-anymore";
 import { meridaFormidableArcher } from "./191-merida-formidable-archer";
 import { threeArrows } from "../actions/197-three-arrows";
+import { windstorm } from "../../013/actions/203-windstorm";
+import { thePrinceNeverGivesUp } from "../../002/characters/195-the-prince-never-gives-up";
 import { tianaCelebratingPrincess } from "../../002/characters/196-tiana-celebrating-princess";
 import { heHurledHisThunderbolt } from "../../010/actions/197-he-hurled-his-thunderbolt";
 import { mosquitoBite } from "../../006/actions/096-mosquito-bite";
@@ -190,7 +192,18 @@ describe("Merida - Formidable Archer", () => {
       expect(testEngine.asPlayerOne().getDamage(ownCharacter)).toBe(2);
     });
 
-    it("does NOT trigger when an action's damage is fully prevented by Resist", () => {
+    it("triggers on damage reduced to zero by Resist (CR 1.9.5)", () => {
+      const game = LorcanaMultiplayerTestEngine.createWithFixture(
+        { play: [meridaFormidableArcher], hand: [windstorm], inkwell: windstorm.cost, deck: 2 },
+        { play: [thePrinceNeverGivesUp], deck: 2 },
+      );
+      expect(game.asPlayerOne().playCard(windstorm)).toBeSuccessfulCommand();
+      // Resist +1 absorbs Windstorm. Steady Aim then deals 2, reduced to 1.
+      expect(game.asPlayerTwo().getDamage(thePrinceNeverGivesUp)).toBe(1);
+      expect(game.asPlayerOne().getBagCount()).toBe(0);
+    });
+
+    it("applies Resist separately to the action and Steady Aim", () => {
       const testEngine = LorcanaMultiplayerTestEngine.createWithFixture(
         {
           play: [meridaFormidableArcher],

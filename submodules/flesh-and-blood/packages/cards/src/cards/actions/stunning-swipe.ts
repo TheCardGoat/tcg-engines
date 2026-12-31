@@ -72,19 +72,12 @@ export const stunningSwipe = definePitchFamily(fabPitchFamilies["stunning-swipe"
             kind: "any",
           },
           observes: {
-            kind: "event-object",
+            kind: "source",
             selector: "damage-source",
-            relationship: {
-              kind: "any",
-            },
-            filter: {
-              typeBox: {
-                supertypes: ["Lightning"],
-              },
-            },
           },
           target: {
             kind: "hero",
+            filter: { typeBox: { supertypes: ["Lightning"] } },
           },
         },
       },

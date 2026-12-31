@@ -4,7 +4,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { SimulatorEntity } from "@tcg/simulator-contract";
 
 import { cx } from "../class-names";
-import { CardFace } from "./CardFace";
+import { GameCardFace } from "../animation/components/SimulatorEntityVisual";
+import { projectSimulatorEntityForFace } from "./entity-visibility";
 import { CARD_PRESENTATION_LAYERS } from "./CardPresentationPlane";
 
 export interface CardInspectorProps {
@@ -12,7 +13,8 @@ export interface CardInspectorProps {
   children: React.ReactNode;
 }
 
-export function CardInspector({ entity, children }: CardInspectorProps) {
+export function CardInspector({ entity: source, children }: CardInspectorProps) {
+  const entity = projectSimulatorEntityForFace(source);
   const [isOpen, setIsOpen] = useState(false);
   const hoverTimeoutRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
@@ -33,10 +35,15 @@ export function CardInspector({ entity, children }: CardInspectorProps) {
 
   useEffect(() => {
     const handleKeydown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setIsOpen(false);
+      if (e.key !== "Escape") return;
+      clearTimeout(hoverTimeoutRef.current);
+      setIsOpen(false);
     };
     window.addEventListener("keydown", handleKeydown);
-    return () => window.removeEventListener("keydown", handleKeydown);
+    return () => {
+      clearTimeout(hoverTimeoutRef.current);
+      window.removeEventListener("keydown", handleKeydown);
+    };
   }, []);
 
   return (
@@ -92,14 +99,17 @@ export function CardInspector({ entity, children }: CardInspectorProps) {
           collisionPadding={12}
           avoidCollisions
           sticky="always"
+          // A preview never takes focus. Returning it to the trigger on close
+          // would run onFocus and immediately open the preview again.
           onOpenAutoFocus={(event) => event.preventDefault()}
+          onCloseAutoFocus={(event) => event.preventDefault()}
         >
-          <CardFace entity={entity} density="large" />
+          <GameCardFace entity={entity} density="large" />
           {entity.traits.length > 0 && (
             <div className="mt-2 flex flex-wrap gap-1">
-              {entity.traits.map((trait) => (
+              {entity.traits.map((trait, index) => (
                 <span
-                  key={trait}
+                  key={`${trait}:${index}`}
                   className="inline-flex min-h-6 items-center rounded-full border border-[var(--pill-border)] bg-[var(--pill-bg)] px-2 py-1 text-[11px] font-extrabold leading-none text-[var(--pill-text)]"
                 >
                   {trait}

@@ -1,6 +1,6 @@
 import { grandArchiveActionSummary, useGrandArchiveCardActions } from "./GrandArchiveCardActions";
 import { Tooltip } from "@mantine/core";
-import { CardFace } from "@tcg/simulator-ui";
+import { GrandArchiveCardFace } from "./GrandArchiveCardFace";
 import { Flag, Sword, Target, Undo2 } from "lucide-react";
 import { useCallback, useRef, type CSSProperties, type ComponentProps } from "react";
 import { GrandArchiveCounters, isGrandArchiveCounter } from "./GrandArchiveCounters";
@@ -25,7 +25,7 @@ export function GrandArchiveRoleCard({
   entity,
   attackRole,
   ...props
-}: ComponentProps<typeof CardFace> & {
+}: ComponentProps<typeof GrandArchiveCardFace> & {
   attackRole?: "source" | "candidate" | "target";
 }) {
   const actions = useGrandArchiveCardActions(entity.id);
@@ -40,7 +40,10 @@ export function GrandArchiveRoleCard({
   const counters =
     entity.face === "public" ? (entity.decorations ?? []).filter(isGrandArchiveCounter) : [];
   const primaryCounter =
-    counters.find((counter) => counter.id === "ga:counter:damage") ?? counters[0];
+    counters.find(
+      (counter) =>
+        counter.id === "ga:counter:damage" || counter.id === "ga:counter:temporary-damage",
+    ) ?? counters[0];
   const badges =
     entity.face === "public"
       ? (entity.decorations ?? []).flatMap((decoration) => {
@@ -60,7 +63,7 @@ export function GrandArchiveRoleCard({
       data-actionable={actionable || undefined}
       data-attack-role={attackRole}
     >
-      <CardFace
+      <GrandArchiveCardFace
         {...props}
         ref={cardRef}
         highlighted={props.highlighted || actionable}
@@ -125,7 +128,6 @@ export function GrandArchiveRoleCard({
           key={`${entity.id}:${entity.dataAttributes?.["data-incarnation"]}:${entity.face}`}
           onUnmountFocus={restoreCardFocus}
           title={entity.title}
-          temporaryDamage={entity.dataAttributes?.["data-damage-lifetime"] === "end-phase"}
           counters={counters}
         />
       ) : null}

@@ -1,5 +1,9 @@
 import type { BaseCardDefinition, Printing } from "@tcg/card-model";
 
+// TRP 4.5 and 7.4. The old T rarity mark was replaced by Basic.
+// It does not mean that a card has the Token type.
+export const FAB_SILVER_AGE_PRINT_RARITIES: readonly string[] = ["B", "C", "R", "T"];
+
 export interface FleshAndBloodFormatLegality {
   legal: boolean;
   banned: boolean;

@@ -1,0 +1,98 @@
+[
+  {
+    "id": "fixture:unit",
+    "kind": "board-pose",
+    "phase": "started",
+    "at": 20732.300000000745
+  },
+  {
+    "id": "fixture:unit",
+    "kind": "board-pose",
+    "phase": "released",
+    "at": 21215.400000000373
+  },
+  {
+    "id": "fixture:unit",
+    "kind": "board-pose",
+    "phase": "settled",
+    "at": 21215.400000000373
+  },
+  {
+    "label": "played",
+    "payload": {
+      "cue": "card.move",
+      "assetUrl": "https://cdn.tcg.online/public/audio/kenney/kenney_casino-audio/Audio/card-slide-1.ogg",
+      "gain": 1
+    },
+    "at": 21215.700000001118
+  },
+  {
+    "label": "started",
+    "payload": {
+      "cue": "card.move",
+      "contextState": "running",
+      "volume": 75
+    },
+    "at": 21237.599999999627
+  },
+  {
+    "id": "impact:1",
+    "kind": "combat-impact",
+    "phase": "started",
+    "at": 21241.200000001118
+  },
+  {
+    "label": "played",
+    "payload": {
+      "cue": "combat.hit",
+      "assetUrl": "https://cdn.tcg.online/public/riftbound/audio/fantasy-deck-builder/v1/combat-hit.6d0b519113b11a62.mp3",
+      "gain": 1
+    },
+    "at": 21432.300000000745
+  },
+  {
+    "label": "started",
+    "payload": {
+      "cue": "combat.hit",
+      "contextState": "running",
+      "volume": 75
+    },
+    "at": 21457.800000000745
+  },
+  {
+    "id": "impact:1",
+    "kind": "combat-impact",
+    "phase": "settled",
+    "at": 22016
+  },
+  {
+    "id": "0:fixture:unit",
+    "kind": "card-transfer",
+    "phase": "started",
+    "at": 22118.300000000745
+  },
+  {
+    "label": "played",
+    "payload": {
+      "cue": "card.destroy",
+      "assetUrl": "https://cdn.tcg.online/public/audio/kenney/kenney_casino-audio/Audio/cards-pack-open-2.ogg",
+      "gain": 1
+    },
+    "at": 22749.099999999627
+  },
+  {
+    "id": "0:fixture:unit",
+    "kind": "card-transfer",
+    "phase": "settled",
+    "at": 22749.200000001118
+  },
+  {
+    "label": "started",
+    "payload": {
+      "cue": "card.destroy",
+      "contextState": "running",
+      "volume": 75
+    },
+    "at": 22779.5
+  }
+]

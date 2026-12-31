@@ -46,7 +46,7 @@ describe("Mama Odie - Solitary Sage", () => {
     expect(mamaOdieSolitarySage.classifications).toEqual(["Storyborn", "Ally", "Sorcerer"]);
   });
 
-  describe("I HAVE TO DO EVERYTHING AROUND HERE - Whenever you play a song, you may move up to 2 damage counters from chosen character to chosen opposing character.", () => {
+  describe("GOT TO DO EVERYTHING AROUND HERE - Whenever you play a song, you may move up to 2 damage counters from chosen character to chosen opposing character.", () => {
     it("triggers when you play a song and moves up to 2 damage from chosen character to chosen opposing character", () => {
       const testEngine = LorcanaMultiplayerTestEngine.createWithFixture(
         {

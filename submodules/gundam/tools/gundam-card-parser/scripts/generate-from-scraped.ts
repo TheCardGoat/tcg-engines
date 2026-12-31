@@ -20,6 +20,7 @@ import {
 } from "./_helpers.ts";
 import { NormalizationError, normalize, normalizeSourceTitle } from "../src/normalizer.ts";
 import type { RawGundamCard } from "../src/types/scraper.ts";
+import { authoredFileNames } from "../src/snapshot.ts";
 import { parseEffect } from "./parseEffect.ts";
 
 const DATA_DIR = join(new URL("..", import.meta.url).pathname, "data/scraped");
@@ -343,7 +344,6 @@ const normalizationErrors: string[] = [];
 
 const rawCards = loadRawCards();
 const knownPrintingsByCardNumber = printingsByCardNumber(rawCards);
-writeSourceTitleIndex(rawCards);
 
 for (const raw of rawCards) {
   try {
@@ -386,13 +386,21 @@ for (const raw of rawCards) {
   }
 }
 
+if (normalizationErrors.length) throw new Error(normalizationErrors.join("\n"));
+writeSourceTitleIndex(rawCards);
 let written = 0;
+let created = 0;
 for (const [setId, byType] of buckets) {
   if (SELECTED_SET_IDS.size > 0 && !SELECTED_SET_IDS.has(setId)) continue;
   for (const [type, cards] of byType) {
     const dir = join(CARDS_DIR, setId, type);
     mkdirSync(dir, { recursive: true });
 
+    const authored = authoredFileNames(
+      readdirSync(dir)
+        .filter((file) => file.endsWith(".ts") && !file.endsWith(".test.ts") && file !== "index.ts")
+        .map((file) => [file, readFileSync(join(dir, file), "utf8")]),
+    );
     const exports: string[] = [];
     for (const card of [...cards.values()].sort((a, b) =>
       a.cardNumber.localeCompare(b.cardNumber, "en", { numeric: true }),
@@ -404,12 +412,16 @@ for (const [setId, byType] of buckets) {
         continue;
       }
       const num = cardNumber(card.cardNumber);
-      const filename = `${num}-${slugify(card.name)}.ts`;
+      const filename = authored.get(card.cardNumber) ?? `${num}-${slugify(card.name)}.ts`;
       const constName = toConstName(card.name, num, setId);
       const filePath = join(dir, filename);
+      const current = existsSync(filePath) ? readFileSync(filePath, "utf8") : undefined;
+      // A token shared with the engine is authored in token-data. Keep the
+      // re-export even if regenerating this set with explicit overwrite.
+      const sharedToken = current?.includes('from "@tcg/gundam-token-data"');
       const src =
-        existsSync(filePath) && !OVERWRITE_EXISTING
-          ? readFileSync(filePath, "utf8")
+        current !== undefined && (!OVERWRITE_EXISTING || sharedToken)
+          ? current
           : addAliases(
               renderCard(card).replace(/export const \w+:/, `export const ${constName}:`),
               constName,
@@ -417,7 +429,10 @@ for (const [setId, byType] of buckets) {
                 (alias) => alias !== constName,
               ),
             );
-      if (!existsSync(filePath) || OVERWRITE_EXISTING) writeFileSync(filePath, src);
+      if (current === undefined || (OVERWRITE_EXISTING && !sharedToken)) {
+        writeFileSync(filePath, src);
+        created++;
+      }
       const exportName = exportedConstNames(src)[0] ?? constName;
       exports.push(`export { ${exportName} } from "./${filename}";`);
       written++;
@@ -429,9 +444,5 @@ for (const [setId, byType] of buckets) {
 updateRootIndex();
 fmtDir(CARDS_DIR);
 
-console.log(`Generated ${written} card file(s) from scraped JSON.`);
+console.log(`Checked ${written} card file(s). Wrote ${created}.`);
 console.log(`Skipped ${skippedReprints} alternate printing(s) with duplicate card numbers.`);
-if (normalizationErrors.length > 0) {
-  console.log(`Skipped ${normalizationErrors.length} card(s) due to normalization errors:`);
-  for (const message of normalizationErrors) console.log(`  ${message}`);
-}

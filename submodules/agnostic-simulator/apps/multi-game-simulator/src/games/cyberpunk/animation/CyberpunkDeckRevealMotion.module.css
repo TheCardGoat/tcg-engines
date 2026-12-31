@@ -25,7 +25,7 @@
   );
   opacity: 0;
   animation-name: scrim-in, scrim-out;
-  animation-duration: 280ms, var(--fly-ms, 360ms);
+  animation-duration: var(--fly-ms), var(--fly-ms);
   animation-timing-function: ease-out, ease-in;
   animation-delay: 0ms, var(--scrim-out-delay, 0ms);
   animation-fill-mode: both, forwards;
@@ -88,9 +88,9 @@
     0 0 22px 4px rgb(var(--owner-accent, 98 213 237) / 35%);
   opacity: 0;
   animation-name: glow-in, glow-breathe, glow-out;
-  animation-duration: var(--fly-ms, 360ms), 1600ms, var(--fly-ms, 360ms);
+  animation-duration: var(--fly-ms), 1600ms, var(--fly-ms);
   animation-timing-function: ease-out, ease-in-out, ease-in;
-  animation-delay: 0ms, var(--fly-ms, 360ms), var(--return-delay, 0ms);
+  animation-delay: 0ms, var(--fly-ms), var(--return-delay, 0ms);
   animation-fill-mode: both, none, forwards;
 }
 
@@ -116,7 +116,7 @@
     0 0 18px rgb(var(--owner-accent, 98 213 237) / 25%);
   opacity: 0;
   animation-name: caption-in, caption-out;
-  animation-duration: var(--fly-ms, 360ms), var(--fly-ms, 360ms);
+  animation-duration: var(--fly-ms), var(--fly-ms);
   animation-timing-function: ease-out, ease-in;
   animation-delay: var(--fly-in-delay, 0ms), var(--return-delay, 0ms);
   animation-fill-mode: both, forwards;
@@ -145,7 +145,7 @@
   box-shadow: 0 8px 26px rgb(0 0 0 / 60%);
   opacity: 0;
   animation-name: caption-in, caption-out;
-  animation-duration: var(--fly-ms, 360ms), var(--fly-ms, 360ms);
+  animation-duration: var(--fly-ms), var(--fly-ms);
   animation-timing-function: ease-out, ease-in;
   animation-delay: var(--fly-in-delay, 0ms), var(--return-delay, 0ms);
   animation-fill-mode: both, forwards;
@@ -308,7 +308,7 @@
   .caption,
   .privateBadge {
     animation-name: caption-in, caption-out;
-    animation-duration: 120ms, var(--fly-ms, 360ms);
+    animation-duration: 120ms, var(--fly-ms);
     animation-timing-function: linear, linear;
     animation-delay: 0ms, var(--return-delay, 0ms);
     animation-fill-mode: both, forwards;

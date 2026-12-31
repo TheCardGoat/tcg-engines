@@ -39,6 +39,22 @@ export const swuWompRat = {
       rarity: "common",
       imageUrl: "https://cdn.starwarsunlimited.com//08010213_EN_Womp_Rat_f24b0e2f25.png",
     },
+    {
+      id: "1403182033",
+      artId: "swu-db:1403182033",
+      setCode: "ASH",
+      collectorNumber: "477",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/477.png",
+    },
+    {
+      id: "4352647838",
+      artId: "swu-db:4352647838",
+      setCode: "ASH",
+      collectorNumber: "715",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/715.png",
+    },
   ],
   abilities: [
     {

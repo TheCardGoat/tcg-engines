@@ -8,6 +8,7 @@ export const swuSpiceMines = {
   id: "6956298674",
   rarity: "common",
   aspects: ["aggression"],
+  traits: ["kessel"],
   types: ["base"],
   setId: {
     set: "SHD",

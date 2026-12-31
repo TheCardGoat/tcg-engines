@@ -33,6 +33,14 @@ export function reduceCountersStatusEvent(
       const object = state.objects[event.data.object.instanceId];
       if (!object) return null;
 
+      // "You've beaten chest this turn" sets the turn fact without paying
+      // an additional cost or creating a new discard/beat-chest event.
+      if (status === "beaten-chest") {
+        const player = state.players[event.controllerId ?? object.ownerId];
+        if (!player) return null;
+        player.history.turn.beatenChest = true;
+        return { state };
+      }
       // Warmonger's Diplomacy: stamp the seat's game-history choice so
       // has-status chose-war / chose-peace reads history.game.diplomacyChoice.
       if (status === "chose-war" || status === "chose-peace") {
@@ -125,18 +133,26 @@ export function reduceCountersStatusEvent(
         return { state };
       }
 
-      if (object.markers.some((marker) => marker.kind === "status" && marker.value === status))
-        return null;
-      state.objects[event.data.object.instanceId] = {
-        ...object,
-        markers: [
-          ...object.markers.filter((marker) => marker.kind !== "status"),
-          { kind: "status", value: status },
-        ],
-      };
       const namedCard = status.startsWith("named-card:")
         ? status.slice("named-card:".length)
         : null;
+      if (
+        !namedCard &&
+        object.markers.some((marker) => marker.kind === "status" && marker.value === status)
+      )
+        return null;
+      // A chosen name is independent of contract and other status markers.
+      state.objects[event.data.object.instanceId] = {
+        ...object,
+        markers: [
+          ...object.markers.filter(
+            (marker) =>
+              marker.kind !== "status" ||
+              marker.value.startsWith("named-card:") !== Boolean(namedCard),
+          ),
+          { kind: "status", value: status },
+        ],
+      };
       return {
         state,
         ...(namedCard && event.controllerId
@@ -315,7 +331,7 @@ export function reduceCountersStatusEvent(
       // CR 8.5.43: flip to permanent (back) face and mark awakened. Idempotent
       // when already on back with the awakened marker.
       const object = state.objects[event.data.object.instanceId];
-      if (!object) return null;
+      if (!object || object.incarnation !== event.data.object.ref.incarnation) return null;
       const definition = state.cardDefinitions[object.canonicalId];
       if (!definition || definition.layout.kind !== "flip") return null;
       const backFaceId = definition.layout.back.faceId;

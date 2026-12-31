@@ -120,6 +120,7 @@ export const fabledAzuriteFatestone: GrandArchiveCard<GrandArchiveAbilityDefinit
               from: "memory",
               subject: {
                 kind: "event-object",
+                owner: "controller",
               },
             },
           },

@@ -602,6 +602,43 @@ describe("Cyberpunk interaction protocol adapter", () => {
     });
   });
 
+  it("projects top-deck ordering as an ordered card selection", () => {
+    const prompt: PlayerPrompt = {
+      status: "choice",
+      availableMoves: [],
+      choice: {
+        type: "chooseTarget",
+        chooserId: "p1",
+        payload: {
+          type: "effectTarget",
+          targetKind: "card",
+          targetPurpose: "deckOrder",
+          min: 2,
+          max: 2,
+          eligibleIds: ["card-a", "card-b"],
+        },
+      },
+    };
+    const view = EngineInteractionView.parse(
+      buildCyberpunkInteractionView({ actorId: "p1", stateVersion: 11, prompt }),
+    );
+    expect(view.actions[0]).toMatchObject({
+      text: { params: { targetPurpose: "deckOrder" } },
+      inputs: [expect.objectContaining({ id: "targetIds", ordered: true })],
+    });
+    const submission = InteractionSubmission.parse({
+      protocolVersion: 2,
+      stateVersion: 11,
+      requestId: view.actions[0]!.requestId,
+      actionId: "resolveEffectTarget",
+      values: { targetIds: ["card-b", "card-a"] },
+    });
+    expect(validateInteractionSubmission(view, submission).ok).toBe(true);
+    expect(cyberpunkSubmissionToPayload(submission)).toMatchObject({
+      payload: { targetIds: ["card-b", "card-a"] },
+    });
+  });
+
   it("projects the native ordered Gig-copy constraint without card-name inference", () => {
     const prompt: PlayerPrompt = {
       status: "choice",

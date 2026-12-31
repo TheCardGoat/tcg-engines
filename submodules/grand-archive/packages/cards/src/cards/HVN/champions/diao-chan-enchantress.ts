@@ -69,88 +69,61 @@ export const diaoChanEnchantress: GrandArchiveCard<GrandArchiveAbilityDefinition
             kind: "turn-player",
             player: "opponent",
           },
-          variables: [
-            {
-              symbol: "X",
-              kind: "derived",
-              amount: {
-                kind: "property",
+          effect: {
+            kind: "sequence",
+            effects: [
+              {
+                kind: "search",
+                player: "controller",
+                zone: "memory",
+                selection: {
+                  id: "reaction-spell",
+                  kind: "choice",
+                  declared: "resolution",
+                  chooser: "controller",
+                  count: {
+                    kind: "exactly",
+                    amount: 1,
+                  },
+                  candidates: {
+                    kind: "card",
+                    zones: ["memory"],
+                    relationship: "zone-of",
+                    player: "controller",
+                    filter: {
+                      kind: "all",
+                      filters: [
+                        {
+                          kind: "subtype",
+                          oneOf: ["REACTION"],
+                        },
+                        {
+                          kind: "subtype",
+                          oneOf: ["SPELL"],
+                        },
+                      ],
+                    },
+                  },
+                },
+              },
+              {
+                kind: "activate-card",
                 subject: {
                   kind: "bound",
                   binding: "reaction-spell",
                 },
-                property: "reserve-cost",
-                basis: "base",
-              },
-            },
-          ],
-          effect: {
-            kind: "choose",
-            selection: {
-              id: "reaction-spell",
-              kind: "choice",
-              declared: "resolution",
-              chooser: "controller",
-              count: {
-                kind: "exactly",
-                amount: 1,
-              },
-              candidates: {
-                kind: "card",
-                zones: ["memory"],
-                relationship: "zone-of",
-                player: "controller",
-                filter: {
-                  kind: "all",
-                  filters: [
-                    {
-                      kind: "subtype",
-                      oneOf: ["REACTION"],
-                    },
-                    {
-                      kind: "subtype",
-                      oneOf: ["SPELL"],
-                    },
-                  ],
-                },
-              },
-            },
-            effect: {
-              kind: "sequence",
-              effects: [
-                {
-                  kind: "pay-cost",
-                  player: "controller",
-                  cost: {
-                    kind: "remove-counter",
-                    subject: {
-                      kind: "ability-bearer",
-                    },
-                    counter: {
-                      named: "glimmer",
-                    },
-                    amount: {
-                      kind: "property",
-                      subject: {
-                        kind: "bound",
-                        binding: "reaction-spell",
-                      },
-                      property: "reserve-cost",
-                      basis: "base",
-                    },
-                  },
-                },
-                {
-                  kind: "activate-card",
+                reservePaymentMethod: {
+                  kind: "remove-counter",
                   subject: {
-                    kind: "bound",
-                    binding: "reaction-spell",
+                    kind: "ability-bearer",
                   },
-                  payCosts: false,
-                  speed: "fast",
+                  counter: {
+                    named: "glimmer",
+                  },
                 },
-              ],
-            },
+                speed: "fast",
+              },
+            ],
           },
         },
       ],

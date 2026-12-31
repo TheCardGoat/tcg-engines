@@ -25,6 +25,20 @@ export const hyperiaCityExpress: ItemCard = {
   rarity: "uncommon",
   cost: 1,
   inkable: true,
+  externalIds: {
+    lorcast: "crd_72af6d90932844239513539d4ed3f705",
+    tcgPlayer: "722551",
+  },
+  text: [
+    {
+      title: "EASY COMMUTE",
+      description: "{E} — Move a character of yours to a location for free.",
+    },
+    {
+      title: "STYLISH CONVENIENCE",
+      description: "Your Hyperia City locations get +2 {W}.",
+    },
+  ],
   abilities: [
     {
       id: "lTH-1",
@@ -70,19 +84,6 @@ export const hyperiaCityExpress: ItemCard = {
         },
       },
       text: "STYLISH CONVENIENCE Your Hyperia City locations get +2 {W}.",
-    },
-  ],
-  externalIds: {
-    lorcast: "crd_72af6d90932844239513539d4ed3f705",
-  },
-  text: [
-    {
-      title: "EASY COMMUTE",
-      description: "{E} — Move a character of yours to a location for free.",
-    },
-    {
-      title: "STYLISH CONVENIENCE",
-      description: "Your Hyperia City locations get +2 {W}.",
     },
   ],
   i18n: hyperiaCityExpressI18n,

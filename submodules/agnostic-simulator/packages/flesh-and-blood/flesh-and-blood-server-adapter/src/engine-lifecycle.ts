@@ -1,15 +1,13 @@
+import { fleshAndBloodExtractCardsMapsFromSnapshot } from "./snapshot";
+import { resolveFabEngineCardDefinition } from "./card-definitions";
+export { resolveFabEngineCardDefinition } from "./card-definitions";
 import { readFabUndoState } from "./undo.ts";
 import { createFabClock, readFabClock } from "./clock.ts";
 import {
-  allFleshAndBloodCards,
   fleshAndBloodPublicCardIdentities,
   getFleshAndBloodCard,
-  getFleshAndBloodPhysicalCanonicalId,
-} from "@tcg/flesh-and-blood-cards/catalog";
-import {
-  PHYSICAL_STRUCTURED_CARDS_BY_CANONICAL_ID,
-  loadFleshAndBloodStructuredCards,
-} from "@tcg/flesh-and-blood-cards/runtime-registry";
+} from "@tcg/flesh-and-blood-cards/catalog-lookup";
+import { loadFleshAndBloodStructuredCards } from "@tcg/flesh-and-blood-cards/server-runtime";
 import {
   FabMatchRuntime,
   createFabMatchContext,
@@ -26,39 +24,6 @@ import type {
   ServerGameEngine,
 } from "@tcg/shared/game-engine";
 import { FleshAndBloodServerEngine } from "./server-engine.ts";
-
-/** Lazy slug → canonicalId index (catalog + structured modules). */
-let slugToCanonical: Map<string, string> | null = null;
-
-function getSlugToCanonicalIndex(): Map<string, string> {
-  if (slugToCanonical) return slugToCanonical;
-  const index = new Map<string, string>();
-  for (const card of allFleshAndBloodCards) {
-    if (card.slug && !index.has(card.slug)) index.set(card.slug, card.canonicalId);
-  }
-  slugToCanonical = index;
-  return index;
-}
-
-/**
- * Resolve an engine-native definition for a deck/instance card id.
- * Prefers structured modules (abilities/keywords) over the display catalog.
- * Accepts canonical ids, printing ids, or slugs.
- */
-export function resolveFabEngineCardDefinition(
-  cardId: string,
-): FabRegisteredCardDefinition | undefined {
-  const catalog = getFleshAndBloodCard(cardId);
-  const canonicalId =
-    getFleshAndBloodPhysicalCanonicalId(cardId) ??
-    (catalog ? getFleshAndBloodPhysicalCanonicalId(catalog.canonicalId) : undefined) ??
-    getSlugToCanonicalIndex().get(cardId);
-
-  if (!canonicalId) return undefined;
-
-  const structured = PHYSICAL_STRUCTURED_CARDS_BY_CANONICAL_ID.get(canonicalId);
-  return structured ? toFabCardDefinition(structured) : undefined;
-}
 
 /**
  * Build the match-scoped definition registry from the cards present in the
@@ -418,9 +383,7 @@ export async function fleshAndBloodRestoreEngine(
 }
 
 /** Flesh and Blood implementation of `extractCardsMapsFromSnapshot`. */
-export function fleshAndBloodExtractCardsMapsFromSnapshot(snapshot: EngineSnapshot): CardsMaps {
-  return snapshot.cardsMaps ?? { cardInstances: {}, owners: {} };
-}
+export { fleshAndBloodExtractCardsMapsFromSnapshot } from "./snapshot";
 
 function unwrap(engine: ServerGameEngine): FleshAndBloodServerEngine {
   if (engine instanceof FleshAndBloodServerEngine) return engine;

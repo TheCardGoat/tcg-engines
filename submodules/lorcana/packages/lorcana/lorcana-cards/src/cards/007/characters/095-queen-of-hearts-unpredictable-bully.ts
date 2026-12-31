@@ -40,9 +40,8 @@ export const queenOfHeartsUnpredictableBully: CharacterCard = {
       title: "Shift 3",
     },
     {
-      title: "IF",
-      description:
-        "I LOSE MY TEMPER... Whenever another character is played, put a damage counter on them.",
+      title: "IF I LOSE MY TEMPER...",
+      description: "Whenever another character is played, put a damage counter on them.",
     },
   ],
   classifications: ["Floodborn", "Villain", "Queen"],

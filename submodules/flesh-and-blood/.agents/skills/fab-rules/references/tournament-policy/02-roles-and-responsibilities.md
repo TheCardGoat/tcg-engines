@@ -3,7 +3,7 @@ official_source:
   publisher: "Legend Story Studios"
   url: "https://rules.fabtcg.com/en/trp/02-roles-and-responsibilities/"
   relation: "exact_document"
-  retrieved_at: "2026-09-26"
+  retrieved_at: "2026-12-20"
 ---
 
 # 2 Roles and Responsibilities
@@ -36,7 +36,7 @@ A Player is an individual who is participating in the tournament. A Player is re
 - Complying with announced start times and time limits, and being physically present for games.
 - Acting in a respectful way and refraining from unsporting conduct at all times.
 - Maintaining a clear and legal game state, and good communication with other Players.
-- Calling a judge to rule an infraction or to settle a disupute between Players.
+- Calling a judge to rule an infraction or to settle a dispute between Players.
 - Informing Judges or Scorekeepers of any discrepancies in their tournament record.
 
 ## 2.3 Spectator

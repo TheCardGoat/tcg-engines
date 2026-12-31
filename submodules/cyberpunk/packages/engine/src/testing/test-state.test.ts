@@ -159,7 +159,7 @@ describe("createWithFixture turn sync", () => {
   it("honors explicit fixer dice fixtures", () => {
     const engine = CyberpunkTestEngine.createWithFixture(
       { fixerDice: [] },
-      { fixerDice: ["d4", "d6"] },
+      { fixerDice: ["d4", "d6", "d20"] },
     );
 
     expect(engine.getFixerDice(P1)).toHaveLength(0);
@@ -171,8 +171,8 @@ describe("createWithFixture turn sync", () => {
       "d6",
       "d4",
     ]);
-    expect(engine.getFixerDice(P2).map((die) => die.dieType)).toEqual(["d4", "d6"]);
-    expect(engine.getGigDice(P2).map((die) => die.dieType)).toEqual(["d20", "d12", "d10", "d8"]);
+    expect(engine.getFixerDice(P2).map((die) => die.dieType)).toEqual(["d4", "d6", "d20"]);
+    expect(engine.getGigDice(P2).map((die) => die.dieType)).toEqual(["d12", "d10", "d8"]);
   });
 
   it("uses authored gig and fixer dice as-is when both are present", () => {

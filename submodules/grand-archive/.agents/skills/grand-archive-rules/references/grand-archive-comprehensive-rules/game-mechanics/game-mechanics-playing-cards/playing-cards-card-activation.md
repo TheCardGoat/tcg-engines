@@ -4,7 +4,6 @@ official_source:
   url: "https://rules.gatcg.com/game-mechanics/game-mechanics-playing-cards/playing-cards-card-activation"
   relation: "current_index"
 ---
-
 # Playing Cards - Card Activation
 
 #### General Rules
@@ -38,17 +37,18 @@ Innervate Fury cannot choose 8 allies to split damage among and select one of th
 
 **1.6 Checking Legality**: Then, the game performs a legality check for card activation and, if any part of the activation is not legal, the activation is canceled, and the game will revert to the point before the card activation was declared. No action will be considered to have been taken nor will event triggers be generated.
 
-**1.7 Calculating Reserve Cost**: Next, the player calculates the reserve cost of the card with the following steps:
+**1.7 Calculating Cost**: Next, the player calculates the cost of the card with the following steps:
 
-1. First, the starting reserve cost of the card is determined.
-2. Second, effects that set a reserve cost are applied.
-3. Third, effects that add or subtract to or from the reserve cost are applied simultaneously.
-4. Fourth, effects that remove reserve costs are applied. This would cause reserve cost to become 0. Effects can’t cause the reserve cost to be less than 0.
+1. First, the starting cost of the card is determined.
+2. Second, effects that set a cost are applied.
+3. Third, effects that add or subtract to or from the cost are applied simultaneously.
+4. Fourth, effects that remove costs are applied. This would cause cost to become 0. Effects can’t cause the reserve cost to be less than 0.
 
-**1.8 Paying Costs**: Next, the player pays the reserve cost and any additional or alternative costs of the card. If the costs cannot be paid, then the activation is illegal and the game state is reversed before activation was initiated. Costs can be paid in any order so long as they are fulfilled.
+**1.8 Paying Costs**: Next, the player pays the card cost and any additional or alternative costs of the card. If the costs cannot be paid, then the activation is illegal, and the game state is reversed before activation was initiated. Each part of the total cost can be paid in any order so long as they are fulfilled, but if an idividual cost can be paid through random and non-random means, the non-random payment must be first.
 
 1. Costs may be paid through replacement effects.
 2. If the payment of costs results in any modifications or additional modes being added to an activation, step 4 will be repeated for any new unselected modes or options. The same will be true for step 5 and 6, however, step 7 will not be repeated. Previously chosen targets and modes that were not modified or added in this step cannot be changed.
+3. Some abilities let a card's reserve cost be paid by multiple players. Players will pay the cost starting with the next player in turn order, ending with the controller of the card being activated.
 
 {% hint style="info" %}
 E.g., For 1.8, Cordelia gives your tokens Reservable. You would be able to rest four Powercell tokens to pay for the reserve cost of Overlord before sacrificing the Powercells for the additional cost.

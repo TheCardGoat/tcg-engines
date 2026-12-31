@@ -17,6 +17,7 @@ import type { GrandArchiveMatchState } from "../../game/model.ts";
 import { grandArchiveOpportunityIsSuppressed } from "./opportunity.ts";
 import { collectGrandArchiveStateBasedEvents } from "../../rules/state/state-based.ts";
 import { resolveTopGrandArchiveStackItem } from "../effects/stack-resolution.ts";
+import { proposeGrandArchiveEndCombatStepCleanup } from "../combat/combat.ts";
 import {
   collectGrandArchivePendingTriggerProgressEvents,
   collectGrandArchiveTriggeredAbilityEvents,
@@ -30,8 +31,11 @@ import {
   readGrandArchiveWaitState,
   type GrandArchiveWaitState,
 } from "../../projection/wait-state.ts";
+import { continueGrandArchiveLostPlayerWait } from "./player-loss.ts";
 import {
   completeGrandArchiveAutomaticPhaseIfReady,
+  grandArchiveDrawPhaseEvents,
+  grandArchiveMainPhaseEvents,
   completeGrandArchiveCombatDamageTransition,
   continueGrandArchiveEndCleanup,
   grandArchiveEndPhaseEvents,
@@ -165,7 +169,21 @@ export class GrandArchiveMatchRuntime {
     playerId: GrandArchivePlayerId,
   ): GrandArchiveCommandTransition {
     const context = this.#commandHandlerContext();
-    return routeGrandArchiveCommand(createGrandArchiveCommandHandlers(context), playerId, command);
+    let result = routeGrandArchiveCommand(
+      createGrandArchiveCommandHandlers(context),
+      playerId,
+      command,
+    );
+    // Completing a pending effect can ask another departed player to act.
+    // Include all automatic continuations in this command's rollback boundary.
+    for (let pass = 0; pass < GRAND_ARCHIVE_STABILIZATION_PASS_LIMIT; pass++) {
+      if (!result.ok || result.state.status === "finished") return result;
+      const advanced = continueGrandArchiveLostPlayerWait(context);
+      if (!advanced) return result;
+      if (!advanced.ok) return advanced;
+      result = { ...advanced, events: [...result.events, ...advanced.events] };
+    }
+    throw new Error("Grand Archive player loss did not stabilize");
   }
 
   #commandHandlerContext(): GrandArchiveCommandHandlerContext {
@@ -481,6 +499,23 @@ export class GrandArchiveMatchRuntime {
       const stateBasedEvents = collectGrandArchiveStateBasedEvents(this.#program, this.#state);
       if (stateBasedEvents.length === 0) {
         if (
+          this.#state.status === "playing" &&
+          this.#state.combat?.step === "end" &&
+          !this.#state.combat.cleanupStarted &&
+          this.#state.pendingTriggers.length === 0 &&
+          !this.#state.resolution
+        ) {
+          const cleanup = this.#kernel.transact(
+            this.#state,
+            proposeGrandArchiveEndCombatStepCleanup(this.#state),
+          );
+          this.#state = cleanup.state;
+          committed.push(...cleanup.result.events);
+          if (this.#state.decision) return { ok: true, state: this.#state, events: committed };
+          triggerEvents = cleanup.result.events;
+          continue;
+        }
+        if (
           this.#state.status !== "finished" &&
           !this.#state.opportunity &&
           this.#state.stack.length > 0 &&
@@ -708,28 +743,21 @@ export class GrandArchiveMatchRuntime {
         cause: { kind: "rule", rule: "starting-abilities-resolved" },
       },
     ];
-    if (this.#state.mode === "pantheon") {
-      const topCard = this.#state.zones[playerId]["main-deck"][0];
-      if (topCard) {
-        events.push({
-          type: "object-moved",
-          objectId: topCard,
-          from: "main-deck",
-          to: "hand",
-          cause: { kind: "rule", rule: "pantheon-first-turn-draw" },
-        });
-      }
-    }
-    events.push({
-      type: "opportunity-opened",
-      window: {
-        holderId: playerId,
-        startedById: playerId,
-        passedPlayerIds: [],
-        reason: "phase-begin",
-      },
-      cause: { kind: "rule", rule: "first-main-phase-opportunity" },
-    });
+    const context = this.#commandHandlerContext();
+    const projected = this.#kernel.transact(this.#state, events).state;
+    // Starting the Game 5 and Ending the Game 2, 5: finish opening
+    // triggers, then let the loss checks run before the first Opportunity.
+    if (
+      projected.pendingGameOutcome?.kind === "draw" ||
+      projected.players[playerId]?.lost ||
+      projected.turnOrder.filter((id) => !projected.players[id]?.lost).length <= 1
+    )
+      return events;
+    events.push(
+      ...(this.#state.mode === "pantheon"
+        ? grandArchiveDrawPhaseEvents(context, playerId, projected)
+        : grandArchiveMainPhaseEvents(context, projected, playerId)),
+    );
     return events;
   }
 

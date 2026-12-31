@@ -16,7 +16,7 @@ The reveal does not move the card. Gear attached beneath the Legend stays attach
 
 The engine emits payment events before `legendFlipped` and `legendCalled`. The animation builder converts the selected Legend's combined face and orientation delta into one `legendReveal` step. It suppresses a simultaneous `cardSpent` step for the same entity so two clones cannot compete for the same card.
 
-The adapter projects `legendReveal` as a face state change with explicit start and end rotations. The browser runs that state change for 460 ms. The Three.js clone flips between back and front at the board slot while the source host face is hidden. Attached Gear siblings remain in the DOM. CALL-trigger consequences start after the reveal cursor.
+The adapter projects `legendReveal` as a face state change with explicit start and end rotations. The browser uses the shared `flip` duration of 500 ms at normal speed. The Three.js clone flips between back and front at the board slot while the source host face is hidden. Attached Gear siblings remain in the DOM. CALL-trigger consequences start after the reveal cursor.
 
 ## Cases covered
 

@@ -1,11 +1,12 @@
 import { goAgain } from "../shared/keywords.ts";
-import { definePitchFamily } from "../../authoring/pitch-family.ts";
+import { definePitchFamily, pitchMap } from "../../authoring/pitch-family.ts";
 import { fabPitchFamilies } from "../../generated/card-identities/actions/strong-yield.generated.ts";
 
 export const strongYield = definePitchFamily(fabPitchFamilies["strong-yield"], {
+  parameters: pitchMap({ red: 3, yellow: 2, blue: 1 }),
   keywords: [goAgain],
 
-  abilities: () => ({
+  abilities: (bonus) => ({
     createMightAtActionPhaseStart: {
       kind: "static",
       staticKind: "triggered",
@@ -37,17 +38,14 @@ export const strongYield = definePitchFamily(fabPitchFamilies["strong-yield"], {
               type: "modify-numeric",
               property: "power",
               op: "add",
-              amount: 3,
+              amount: bonus,
               target: {
                 selector: "this-attack",
               },
               duration: "this-turn",
               appliesTo: {
-                next: {
-                  typeBox: {
-                    subtypes: ["Attack"],
-                  },
-                },
+                next: {},
+                events: ["attack"],
               },
             },
           ],

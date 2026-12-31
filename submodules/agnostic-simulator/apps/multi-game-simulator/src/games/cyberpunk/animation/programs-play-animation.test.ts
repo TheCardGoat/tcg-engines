@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
+import { CARD_MOTION } from "@tcg/protocol/animations/timing";
 import { programCards } from "@tcg/cyberpunk-cards";
 import type { MatchState } from "@tcg/cyberpunk-engine";
 
@@ -6,12 +7,10 @@ import { CyberpunkTestEngine, P1, P2, c } from "../engine/fixtures/scenarios/sha
 import { cyberpunkAnimationScriptToAnimationPlans } from "./sharedEvents";
 
 /**
- * Every program in the catalog must produce its own physical motion on play
- * (the hand → trash settle, plus any reveal steps its effect stages), and the
- * full script must project into a valid V2 plan for both seats. This is the
- * catalog-wide gate behind the per-program fixture benches.
+ * A program must reach the resolving area before a choice. Only a completed
+ * resolution can show the final move to trash. Both seats see public motion.
  */
-function playProgram(program: { id: string }): {
+function playProgram(program: (typeof programCards)[number]): {
   engine: CyberpunkTestEngine;
   instanceId: string;
   script: ReturnType<CyberpunkTestEngine["playCard"]>["animationScript"];
@@ -82,18 +81,28 @@ describe("program play animation catalog sweep", () => {
     it(`${program.slug}: play animates the card and projects a valid plan`, () => {
       const { engine, instanceId, script } = playProgram(program);
 
-      const ownMotion = script.steps.filter(
-        (step) =>
-          (step.kind === "cardMove" || step.kind === "cardReveal" || step.kind === "cardExit") &&
-          "cardId" in step &&
-          step.cardId === instanceId,
-      );
-      expect(ownMotion.length).toBeGreaterThan(0);
-      expect(
-        ownMotion.some(
-          (step) => step.kind === "cardMove" && step.fromZone === "hand" && step.toZone === "trash",
-        ),
-      ).toBe(true);
+      const moves = script.steps
+        .filter((step) => step.kind === "cardMove")
+        .filter((step) => step.cardId === instanceId);
+      const state = engine.getState();
+      const awaitingChoice = Boolean(state.G.turnMetadata.pendingChoice);
+      const destination = awaitingChoice ? "resolving" : "trash";
+      expect(state.G.cardIndex[instanceId]?.zone).toBe(destination);
+      expect(moves).toHaveLength(awaitingChoice ? 1 : 2);
+      expect(moves[0]).toMatchObject({
+        fromZone: "hand",
+        toZone: "resolving",
+        presentation: "resolving-effect",
+        durationMs: CARD_MOTION.transfer,
+      });
+      if (!awaitingChoice) {
+        expect(moves[1]).toMatchObject({
+          toZone: "trash",
+          presentation: "resolved-effect",
+          durationMs: CARD_MOTION.transfer,
+        });
+        expect(moves[1]!.startMs).toBeGreaterThan(moves[0]!.startMs + moves[0]!.durationMs);
+      }
       for (const step of script.steps) {
         expect(step.startMs).toBeGreaterThanOrEqual(0);
         expect(step.durationMs).toBeGreaterThanOrEqual(0);
@@ -101,7 +110,7 @@ describe("program play animation catalog sweep", () => {
       }
 
       for (const viewerSeatId of [P1, P2]) {
-        const plan = planFor(script, viewerSeatId, program.slug, engine.getState());
+        const plan = planFor(script, viewerSeatId, program.slug, state);
         expect(plan.steps.length).toBeGreaterThan(0);
         const ownTransfer = plan.steps.find(
           (step) => step.type === "entityTransfer" && step.entity.id === instanceId,

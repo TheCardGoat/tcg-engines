@@ -4,7 +4,8 @@ import { overswing } from "./overswing.ts";
 export const overswingI18n = defineFamilyI18n(overswing, {
   en: {
     name: "Overswing",
-    text: "The next Guardian attack action card you play this turn gets +3{p}.\nGo again\nHeave 2",
+    text: (bonus) =>
+      `The next Guardian attack action card you play this turn gets +${bonus}{p}.\nGo again\nHeave 2`,
     typeText: "Guardian Action",
   },
 });

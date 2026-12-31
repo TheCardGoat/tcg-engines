@@ -5,7 +5,7 @@ export const corruptAndConquerRedI18n: FleshAndBloodCardI18n = {
   locales: {
     en: {
       name: "Corrupt and Conquer",
-      text: "If this was played from your banished zone, it gets \"Defense reaction cards can't be played this chain link.\nWhen this hits a hero, banish all cards in their arsenal.\nBlood Debt",
+      text: 'If this was played from your banished zone, it gets "Defense reaction cards can\'t be played this chain link."\nWhen this hits a hero, banish all cards in their arsenal.\nBlood Debt',
       typeText: "Shadow Action - Attack",
     },
   },

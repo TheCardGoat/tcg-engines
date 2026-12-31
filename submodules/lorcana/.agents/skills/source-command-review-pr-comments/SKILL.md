@@ -5,8 +5,8 @@ description: Compatibility router for the migrated review-pr-comments source com
 
 # Review Comments Compatibility Router
 
-Read and follow the repository's canonical
-[`review-pr-comments` command](../../../../../.agents/commands/review-pr-comments.md).
+Use the root command `.agents/commands/review-pr-comments.md` in the private checkout.
+In the public mirror, follow the [Lorcana command](../../commands/review-pr-comments.md).
 
 Do not duplicate GitHub workflows, response templates, or validation commands
 here.

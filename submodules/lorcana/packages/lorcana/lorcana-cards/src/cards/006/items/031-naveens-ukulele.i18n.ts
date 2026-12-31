@@ -5,9 +5,9 @@ export const naveensUkuleleI18n: Record<Languages, I18nProperties> = {
     name: "Naveen's Ukulele",
     text: [
       {
-        title: "MAKE IT SING 1",
+        title: "MAKE IT SING",
         description:
-          "{I}, Banish this item — Chosen character counts as having +3 cost to sing songs this turn.",
+          "1 {I}, Banish this item — Chosen character counts as having +3 cost to sing songs this turn.",
       },
     ],
   },

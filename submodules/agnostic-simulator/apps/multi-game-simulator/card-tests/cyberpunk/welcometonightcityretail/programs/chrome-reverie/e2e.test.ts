@@ -24,10 +24,8 @@ test("Chrome Reverie (Retail) - play grants cantAttack then calls legend for fre
   );
 
   const legendBefore = await pom.getCardsInZone("legendArea", CYBERPUNK_P1);
-  const faceDownLegend = legendBefore.find(
-    (c) => c.definitionId === welcomeToNightCityRetailRiverWardDetectiveOnTheHunt.id,
-  );
-  expectEqual("Face-down legend exists", faceDownLegend !== undefined, true);
+  const faceDownLegend = legendBefore.find((c) => c.faceDown);
+  if (!faceDownLegend) throw new Error("Missing face-down legend for the free call.");
 
   await pom.playCardFromHand(chrome.instanceId, CYBERPUNK_P1);
 
@@ -39,7 +37,18 @@ test("Chrome Reverie (Retail) - play grants cantAttack then calls legend for fre
   await pom.expectPendingChoiceType(CYBERPUNK_P1, "chooseTarget");
   const eligible2 = await pom.getEligibleTargetIds(CYBERPUNK_P1);
   expectEqual("Chrome Reverie second eligible count", eligible2.length, 1);
-  await pom.resolveEffectTarget([eligible2[0]!], CYBERPUNK_P1);
+  expectEqual("Free call target", eligible2[0], faceDownLegend.instanceId);
+  await pom.resolveEffectTarget([faceDownLegend.instanceId], CYBERPUNK_P1);
+  const called = await pom.getCardInZoneByInstanceId(
+    "legendArea",
+    CYBERPUNK_P1,
+    faceDownLegend.instanceId,
+  );
+  expectEqual(
+    "Free call revealed River",
+    called.definitionId,
+    welcomeToNightCityRetailRiverWardDetectiveOnTheHunt.id,
+  );
 
   await pom.expectPendingChoiceType(CYBERPUNK_P1, null);
   await pom.expectEddies(CYBERPUNK_P1, eddiesBefore - 3);

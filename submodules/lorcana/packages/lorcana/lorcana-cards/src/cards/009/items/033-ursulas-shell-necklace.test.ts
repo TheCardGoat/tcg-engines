@@ -21,7 +21,7 @@ describe("Ursula's Shell Necklace", () => {
       hand: [oneJumpAhead],
       inkwell: oneJumpAhead.cost + 1,
       play: [ursulasShellNecklace],
-      deck: [inkedCard, drawnCard],
+      deck: [drawnCard, inkedCard],
     });
 
     expect(testEngine.asPlayerOne().playCard(oneJumpAhead)).toBeSuccessfulCommand();
@@ -44,7 +44,7 @@ describe("Ursula's Shell Necklace", () => {
       hand: [oneJumpAhead],
       inkwell: oneJumpAhead.cost,
       play: [ursulasShellNecklace],
-      deck: [inkedCard, drawnCard],
+      deck: [drawnCard, inkedCard],
     });
 
     expect(testEngine.asPlayerOne().playCard(oneJumpAhead)).toBeSuccessfulCommand();

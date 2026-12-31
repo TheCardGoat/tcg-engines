@@ -104,9 +104,9 @@ export function isGundamZoneId(id: string): id is GundamZoneId {
 }
 
 /**
- * Build the zone key for a player-scoped zone.
+ * Use the same key as the runtime for both shared and player-scoped zones.
  * e.g. zoneKey("battleArea", "player_one") => "battleArea:player_one"
  */
 export function zoneKey(zoneId: GundamZoneId, playerId: string): string {
-  return `${zoneId}:${playerId}`;
+  return gundamZones[zoneId].ownerScoped ? `${zoneId}:${playerId}` : zoneId;
 }

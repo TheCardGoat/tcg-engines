@@ -7,21 +7,15 @@
  * UI-free. Fallback is the raw key so missing keys are visible, not silent.
  */
 
-import { getCardById } from "@tcg-engines/naruto-cards";
+import { getCardById, narutoCardImageUrl } from "@tcg-engines/naruto-cards";
 import type { BlockReason, DeckIssue, LogEntry, Phase, Step } from "@tcg-engines/naruto-engine";
 
 export function cardName(cardId: string): string {
   return getCardById(cardId)?.nameEn ?? cardId;
 }
 
-/** Community-preview artwork is deliberately isolated in the Assets CDN. */
-const NARUTO_CARD_CDN_BASE = "https://cdn.tcg.online/public/naruto/cards";
-
-export function cardImageUrl(cardId: string): string {
-  return `${NARUTO_CARD_CDN_BASE}/${encodeURIComponent(cardId)}.webp`;
-}
-
-export const CARD_BACK_URL = `${NARUTO_CARD_CDN_BASE}/card-back.webp`;
+export { narutoCardImageUrl as cardImageUrl };
+export const CARD_BACK_URL = narutoCardImageUrl("card-back");
 
 const LOG_TEMPLATES: Record<string, string> = {
   "log.gameStart": "The game begins.",

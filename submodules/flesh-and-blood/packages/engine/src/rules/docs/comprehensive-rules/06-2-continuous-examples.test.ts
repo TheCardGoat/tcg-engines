@@ -1,33 +1,51 @@
 /**
  * CR §6.2 / §6.3 — continuous-effect named-example cards, driven end-to-end.
  *
- * Test-backfill: the §6.2/§6.3 staging engine is the MOST faithful subsystem
- * (prior audit confirmed the 8-stage / 7-substage / timestamp model, dependency
- * hoisting, and dynamic eligibility recomputation — proven synthetically in
- * `rules-evaluator.test.ts`). These tests drive the REAL named example cards
- * through the full pipeline and assert CR-observable outcomes (damage = attack
- * power − block → defender life delta; action-point grants; block legality).
- * The staged {p}/{d} values flow through to those observables, so the tests
- * stay robust without reaching into the rules view.
- *
- * Per the task decision tree, each example is either GREEN (the real card
- * produces the CR outcome) or `it.fails`:
- *   - `it.fails`-edge: the named scenario needs setup the harness cannot
- *     provide (a mid-link base/subtype change, a reaction-step multi-mod, a
- *     simultaneous-ordering window, a random-discard gate, or a talent-locked
- *     hero/aura/equipment chain). Each points to the synthetic proof in
- *     `rules-evaluator.test.ts` that already covers the mechanism.
- *   - `it.fails`-defect: the real card exposes an engine wiring gap; the test
- *     asserts the CR-correct (currently-false) observable and names the gap.
- *
- * NOTE on class legality: this harness does NOT reject a hero for playing a
- * card outside its printed class/talent (e.g. Bravo, a Guardian, resolves Brute
- * /Warrior/Earth actions). "Wrong hero" is therefore never the failure reason
- * for these specs; every `it.fails` below fails for a real setup/wiring reason
- * documented in its comment.
+ * Use the real cards from the rules examples. The play harness allows
+ * cross-class examples independently of tournament deck registration.
  */
 import { describe, expect, it } from "vite-plus/test";
-import { FabTestEngine, buildFabRulesView } from "../../../index.ts";
+import {
+  FAB_MANUAL_HARNESS,
+  FabTestEngine,
+  buildFabRulesView,
+  expectCombat,
+  expectFabCard,
+  expectFabPlayer,
+} from "../../../testing/index.ts";
+import { kayoBerserkerRunt } from "../../../../../cards/src/cards/heroes/kayo-berserker-runt.ts";
+import { woundingBlowBlue } from "../../../../../cards/src/cards/actions/wounding-blow.ts";
+import { lyathGoldmane } from "../../../../../cards/src/cards/heroes/lyath-goldmane.ts";
+import { brutalAssaultRed } from "../../../../../cards/src/cards/actions/brutal-assault.ts";
+import { infectBlue } from "../../../../../cards/src/cards/actions/infect.ts";
+import { razorReflexBlue } from "../../../../../cards/src/cards/attack-reactions/razor-reflex.ts";
+import {
+  dragDownBlue,
+  dragDownRed,
+} from "../../../../../cards/src/cards/defense-reactions/drag-down.ts";
+import { azalea } from "../../../../../cards/src/cards/heroes/azalea.ts";
+import { arakni } from "../../../../../cards/src/cards/heroes/arakni.ts";
+import { enigma } from "../../../../../cards/src/cards/heroes/enigma.ts";
+import { deathDealer } from "../../../../../cards/src/cards/weapons/death-dealer.ts";
+import { fatigueShotRed } from "../../../../../cards/src/cards/actions/fatigue-shot.ts";
+import { kissOfDeathRed } from "../../../../../cards/src/cards/actions/kiss-of-death.ts";
+import { malignRed } from "../../../../../cards/src/cards/actions/malign.ts";
+import { takeUpTheMantleYellow } from "../../../../../cards/src/cards/attack-reactions/take-up-the-mantle.ts";
+import { smallProblemYellow } from "../../../../../cards/src/cards/actions/small-problem.ts";
+import { cutOffAtTheKneesYellow } from "../../../../../cards/src/cards/actions/cut-off-at-the-knees.ts";
+import { walkInMyShoesYellow } from "../../../../../cards/src/cards/actions/walk-in-my-shoes.ts";
+import { shortShriftYellow } from "../../../../../cards/src/cards/actions/short-shrift.ts";
+import {
+  overTheTopRed,
+  overTheTopYellow,
+  overTheTopBlue,
+} from "../../../../../cards/src/cards/actions/over-the-top.ts";
+import { cutALongStoryShortYellow } from "../../../../../cards/src/cards/actions/cut-a-long-story-short.ts";
+import { cutTheSmallTalkYellow } from "../../../../../cards/src/cards/actions/cut-the-small-talk.ts";
+import { noTallTalesYellow } from "../../../../../cards/src/cards/actions/no-tall-tales.ts";
+import { weeWreckingBallYellow } from "../../../../../cards/src/cards/actions/wee-wrecking-ball.ts";
+import { lungingPressBlue } from "../../../../../cards/src/cards/attack-reactions/lunging-press.ts";
+import { denseBlueMistBlue } from "../../../../../cards/src/cards/instants/dense-blue-mist.ts";
 import { bravo, dash, nimbleStrikeRed, hypothermiaBlue, threadbareTunic } from "../../fixtures.ts";
 import { tearLimbFromLimbBlue } from "../../../../../cards/src/cards/actions/tear-limb-from-limb.ts";
 import { bareSwingRed } from "../../../../../cards/src/cards/actions/bare-swing.ts";
@@ -35,12 +53,19 @@ import { cutDeepYellow } from "../../../../../cards/src/cards/actions/cut-deep.t
 import { stasisCellBlue } from "../../../../../cards/src/cards/actions/stasis-cell.ts";
 import { tempestAuroraYellow } from "../../../../../cards/src/cards/actions/tempest-aurora.ts";
 import { aetherFlareYellow } from "../../../../../cards/src/cards/actions/aether-flare.ts";
-import { comeToFightRed } from "../../../../../cards/src/cards/actions/come-to-fight.ts";
+import {
+  comeToFightBlue,
+  comeToFightRed,
+} from "../../../../../cards/src/cards/actions/come-to-fight.ts";
 import { luminaris } from "../../../../../cards/src/cards/weapons/luminaris.ts";
 import { prismSculptorOfArcLight } from "../../../../../cards/src/cards/heroes/prism-sculptor-of-arc-light.ts";
 import { miragingMetamorphRed } from "../../../../../cards/src/cards/actions/miraging-metamorph.ts";
-import { minnowismRed } from "../../../../../cards/src/cards/actions/minnowism.ts";
-import { thumpBlue } from "../../../../../cards/src/cards/actions/thump.ts";
+import {
+  minnowismBlue,
+  minnowismRed,
+  minnowismYellow,
+} from "../../../../../cards/src/cards/actions/minnowism.ts";
+import { thumpBlue, thumpRed } from "../../../../../cards/src/cards/actions/thump.ts";
 import { vigorRushYellow } from "../../../../../cards/src/cards/actions/vigor-rush.ts";
 import { headJabYellow } from "../../../../../cards/src/cards/actions/head-jab.ts";
 import { eraseFaceRed } from "../../../../../cards/src/cards/actions/erase-face.ts";
@@ -56,11 +81,8 @@ import { fangStrike } from "../../../../../cards/src/cards/attack-reactions/fang
  * attack gets +X{p}" modifiers (base 3 is small enough to clear a ≤3 gate) and
  * for the Hypothermia base-go-again case.
  *
- * Nerve Scalpel is the workhorse DAGGER: Assassin 1H Dagger weapon, base {p}=1,
- * "Once per Turn Action - {r}{r}: Attack. Go again". A weapon attack carries the
- * weapon's subtypes onto the combat chain, so it is what a "next dagger attack
- * gets +X{p}" modifier (Cut Deep) latches onto — there are no Dagger ATTACK
- * ACTION cards in the catalog (Daggers are weapons).
+ * Nerve Scalpel covers a weapon attack. Kiss of Death covers an attack
+ * action card that starts as a Dagger and changes its type during combat.
  */
 
 describe("CR 6.2 / 6.3 — continuous-effect named examples", () => {
@@ -147,42 +169,71 @@ describe("CR 6.2 / 6.3 — continuous-effect named examples", () => {
     expect(Dash.life()).toBe(16);
   });
 
-  it.fails("CR 6.2.2c (edge) — Cut Deep +3 survives a mid-link Dagger subtype removal", () => {
-    // CR 6.2.2c edge: once the +3 has latched onto the dagger object it keeps
-    // applying EVEN IF the Dagger subtype is removed from that object mid-link
-    // (e.g. Take Up the Mantle) — the modifier latches the object, not the
-    // eligibility predicate. The positive +3-dagger path is GREEN just above.
-    //
-    // Why this is `it.fails`: the harness cannot remove an object's Dagger
-    // subtype mid-link (no clean Take-Up-the-Mantle setup over a weapon
-    // attack). vigor-rush here STANDS IN for a former dagger whose Dagger
-    // subtype was removed: per CR 6.2.2c the latched +3 would still apply to
-    // it (Dash 14), but because the mid-link subtype removal is undrivable the
-    // +3 cannot attach to a non-dagger (Dash 17). The subtype-latching /
-    // changed-eligibility model is proven synthetically in
-    // `rules-evaluator.test.ts` ("uses changed eligibility in the current
-    // dependent substage and future stages").
+  it("CR 6.2.2c — Cut Deep stays on Kiss of Death when it becomes a non-Dagger", () => {
     const game = FabTestEngine.start(
       {
-        hero: bravo,
-        hand: [cutDeepYellow, vigorRushYellow],
-        actionPoints: 2,
-        resourcePoints: 1,
-        deck: 4,
+        hero: arakni,
+        hand: [cutDeepYellow, kissOfDeathRed, takeUpTheMantleYellow],
+        graveyard: [infectBlue],
+        actionPoints: 1,
+        deck: 6,
       },
-      { hero: dash, life: 20, deck: 4 },
-      { autoPassPriority: false, autoPitch: false, pitchStack: "manual" },
+      { hero: dash, marked: true, life: 20, hand: [], deck: 6 },
+      FAB_MANUAL_HARNESS,
     );
-    const Bravo = game.as(bravo);
+    const Arakni = game.as(arakni);
     const Dash = game.as(dash);
+    Arakni.must.play(cutDeepYellow);
+    game.untilIdle();
+    Arakni.must.playAttack(kissOfDeathRed);
+    game.toReaction();
+    expectCombat(game).toHaveAttackPower(6);
 
-    Bravo.play(cutDeepYellow);
-    game.helpers.resolveUntilIdle();
-    Bravo.attackWith(vigorRushYellow);
-    game.helpers.resolveRestOfCombat();
-    // Would be 14 (power 6) only if the +3 persisted onto a former dagger
-    // whose Dagger subtype was removed mid-link; the real outcome is 17.
-    expect(Dash.life()).toBe(14);
+    Arakni.must.playReaction(takeUpTheMantleYellow);
+    Arakni.pass();
+    Dash.pass();
+    Arakni.accept();
+    Arakni.target(infectBlue);
+
+    // Infect's base 1 plus 3 each from Cut Deep and Take Up the Mantle.
+    expectFabCard(Arakni, infectBlue).toBeBanished();
+    expectCombat(game).toHaveAttackPower(7);
+    game.closeCombat();
+    expectFabPlayer(Dash).toHaveLife(13).toHaveTokenCount("bloodrot-pox", 1);
+  });
+
+  it("CR 6.2.2c — Cut Deep stays on Kiss of Death after it copies a non-Dagger", () => {
+    const game = FabTestEngine.start(
+      {
+        hero: arakni,
+        hand: [cutDeepYellow, kissOfDeathRed, takeUpTheMantleYellow],
+        graveyard: [malignRed],
+        actionPoints: 1,
+        resourcePoints: 2,
+        deck: 6,
+      },
+      { hero: dash, hand: [], life: 20, marked: true, deck: 6 },
+      FAB_MANUAL_HARNESS,
+    );
+    const Arakni = game.as(arakni);
+
+    Arakni.play(cutDeepYellow);
+    game.passBoth();
+    Arakni.playAttack(kissOfDeathRed);
+    expectCombat(game).toHaveAttackPower(6);
+
+    game.advanceCombatTo("reaction");
+    Arakni.must.playReaction(takeUpTheMantleYellow);
+    game.passBoth();
+    Arakni.accept();
+    expectFabCard(Arakni, kissOfDeathRed).toHaveName("Malign");
+    expectCombat(game).toHaveAttackPower(9);
+    game.closeCombat();
+
+    // Malign (3), Cut Deep (+3) and Take Up the Mantle (+3). The copy
+    // also loses Kiss of Death's additional life loss on hit.
+    expectFabCard(Arakni, malignRed).toBeBanished();
+    expectFabPlayer(game.as(dash)).toHaveLife(11);
   });
 
   // ── 6.2.2a — duration fixed at generation (Stasis Cell) ──────────────────
@@ -408,38 +459,79 @@ describe("CR 6.2 / 6.3 — continuous-effect named examples", () => {
     expect(Dash.life()).toBe(14);
   });
 
-  it.fails("CR 6.3.5a (edge) — Minnowism eligibility is recomputed after a stage-7 base reduction", () => {
-    // CR 6.3.5a edge: a 6-base attack reduced to ≤3 in stage 7 becomes
-    // Minnowism-eligible in stage 8 (+3{p} lands). The harness cannot apply a
-    // stage-7 base reduction mid-link, so this spec is left failing.
-    //
-    // The eligibility-recompute-after-base-change mechanism is proven
-    // synthetically in `rules-evaluator.test.ts` ("uses stage-7 base changes
-    // when deciding stage-8 eligibility"). Here a 4-base attack (Nimble
-    // Strike) is NOT eligible at face value, so Minnowism does NOT apply and
-    // the +3 outcome (Dash 13) fails against the real 4-damage outcome.
-    const game = FabTestEngine.start(
-      {
-        hero: bravo,
-        hand: [minnowismRed, nimbleStrikeRed],
-        actionPoints: 2,
-        resourcePoints: 1,
-        deck: 4,
-      },
-      { hero: dash, life: 20, deck: 4 },
-      { autoPassPriority: false, autoPitch: false, pitchStack: "manual" },
-    );
-    const Bravo = game.as(bravo);
-    const Dash = game.as(dash);
+  it.each([
+    { seed: "kayo-minnowism-2", roll: 1, base: 3, power: 6, next: 2 },
+    { seed: "kayo-minnowism-1", roll: 6, base: 12, power: 12, next: 5 },
+  ])(
+    "CR 6.3.5a — Minnowism checks Brutal Assault after Kayo changes its base to $base",
+    ({ seed, roll, power, next }) => {
+      const game = FabTestEngine.start(
+        {
+          hero: kayoBerserkerRunt,
+          hand: [minnowismRed, brutalAssaultRed, woundingBlowBlue],
+          actionPoints: 2,
+          resourcePoints: 2,
+          deck: 6,
+        },
+        { hero: dash, life: 20, hand: [], deck: 6 },
+        { ...FAB_MANUAL_HARNESS, seed },
+      );
+      const Kayo = game.as(kayoBerserkerRunt);
+      Kayo.must.play(minnowismRed);
+      game.untilIdle();
+      Kayo.playAttack(brutalAssaultRed);
+      expect(game.lastDieFace()).toBe(roll);
 
-    Bravo.play(minnowismRed);
-    game.helpers.resolveUntilIdle();
-    Bravo.attackWith(nimbleStrikeRed);
-    game.helpers.resolveRestOfCombat();
-    // Without a stage-7 reduction Nimble Strike (base 4) is NOT eligible;
-    // would be Dash 13 (power 7) only if a stage-7 reduction to ≤3 applied.
-    expect(Dash.life()).toBe(13);
-  });
+      expectCombat(game).toHaveAttackPower(power);
+      game.closeCombat();
+      expectFabPlayer(game.as(dash)).toHaveLife(20 - power);
+      // When Kayo doubled the first attack, the bonus is still available.
+      Kayo.playAttack(woundingBlowBlue);
+      expectCombat(game).toHaveAttackPower(next);
+      game.closeCombat();
+      expectFabPlayer(game.as(dash)).toHaveLife(20 - power - next);
+    },
+  );
+
+  it.each([
+    { boost: minnowismRed, bonus: 3 },
+    { boost: minnowismYellow, bonus: 2 },
+    { boost: minnowismBlue, bonus: 1 },
+  ])(
+    "CR 6.3.5a — Fatigue Shot makes Thump eligible for Minnowism (+$bonus)",
+    ({ boost, bonus }) => {
+      const game = FabTestEngine.start(
+        {
+          hero: azalea,
+          weapon1: [deathDealer],
+          arsenal: [{ card: fatigueShotRed, state: { faceDown: false } }],
+          hand: [],
+          actionPoints: 1,
+          deck: 6,
+        },
+        { hero: bravo, hand: [boost, thumpRed, thumpBlue, thumpBlue], life: 20, deck: 6 },
+        FAB_MANUAL_HARNESS,
+      );
+      const Azalea = game.as(azalea);
+      const Bravo = game.as(bravo);
+
+      Azalea.playAttack(fatigueShotRed, { from: "arsenal" });
+      game.closeCombat();
+      expectFabPlayer(Bravo).toHaveLife(15);
+      Azalea.endTurn();
+      game.untilIdle();
+
+      Bravo.play(boost);
+      game.passBoth();
+      Bravo.playAttack(thumpRed, { pitch: [thumpBlue, thumpBlue] });
+      // Fatigue Shot halves the base to 3 in stage 7. Minnowism applies
+      // in stage 8. Dominate proves power now exceeds the reduced base,
+      // even when the final power equals Thump’s printed 6.
+      expectCombat(game)
+        .toHaveAttackPower(3 + bonus)
+        .toHaveKeyword("dominate");
+    },
+  );
 
   // ── 6.3.2a — dependency hoisting / current-vs-base (Thump) ───────────────
 
@@ -472,35 +564,191 @@ describe("CR 6.2 / 6.3 — continuous-effect named examples", () => {
     expect(Dash.expectBlockRejected([nimbleStrikeRed, nimbleStrikeRed]).accepted).toBe(false);
   });
 
-  it.fails("CR 6.3.2a (edge) — Thump's dominate is recomputed away when its pump is removed mid-link", () => {
-    // CR 6.3.2a edge: dominate is a dependent current>base grant, so it must
-    // be recomputed away if the raising pump is removed mid-link. The harness
-    // cannot remove a continuous +{p} pump mid-link, so this spec is left
-    // failing. The current-versus-base conditional recomputation is proven
-    // synthetically in `rules-evaluator.test.ts` ("evaluates current-versus-
-    // base conditions in dependent stage 8"). An UNPUMPED Thump (base 4) has
-    // current == base → no dominate → a two-card block is allowed; the
-    // assertion (block rejected) therefore fails, pinning the untested
-    // dynamic crossing of the base boundary.
+  it("CR 6.3.2a — Lyath halves the base before Thump compares its current power", () => {
+    const game = FabTestEngine.start(
+      {
+        hero: lyathGoldmane,
+        hand: [comeToFightBlue, thumpBlue],
+        actionPoints: 1,
+        resourcePoints: 5,
+        deck: 6,
+      },
+      { hero: dash, hand: [nimbleStrikeRed], life: 20, deck: 6 },
+      FAB_MANUAL_HARNESS,
+    );
+    const Lyath = game.as(lyathGoldmane);
+    Lyath.play(comeToFightBlue);
+    game.untilIdle();
+    Lyath.playAttack(thumpBlue);
+
+    // Current 3 exceeds the adjusted base of 2 even though printed power is 4.
+    expectCombat(game).toHaveAttackPower(3).toHaveKeyword("dominate");
+    game.closeCombat();
+    expectFabPlayer(game.as(dash)).toHaveLife(17).toHaveHandCount(0);
+  });
+
+  it.each([
+    ["short-shrift", shortShriftYellow],
+    ["small-problem", smallProblemYellow],
+    ["wee-wrecking-ball", weeWreckingBallYellow],
+    ["cut-a-long-story-short", cutALongStoryShortYellow],
+    ["cut-off-at-the-knees", cutOffAtTheKneesYellow],
+    ["cut-the-small-talk", cutTheSmallTalkYellow],
+    ["no-tall-tales", noTallTalesYellow],
+    ["walk-in-my-shoes", walkInMyShoesYellow],
+  ] as const)(
+    "CR 6.3.2a — %s gains and loses its conditional power as reactions resolve",
+    (_name, attack) => {
+      const game = FabTestEngine.start(
+        {
+          hero: bravo,
+          hand: [attack, razorReflexBlue],
+          resourcePoints: 1,
+          actionPoints: 1,
+          deck: 6,
+        },
+        { hero: dash, hand: [dragDownBlue], life: 20, deck: 6 },
+        FAB_MANUAL_HARNESS,
+      );
+      const Bravo = game.as(bravo);
+      Bravo.playAttack(attack);
+      game.toReaction("attacker");
+      expectCombat(game).toHaveAttackPower(3);
+      Bravo.must.playReaction(razorReflexBlue, {
+        modeIds: [`${razorReflexBlue.canonicalId}:chooseMode:attackAction`],
+      });
+      game.passBoth();
+      // +1 from Razor Reflex enables the attack's own +1. Once both
+      // reactions cancel out the attack cannot sustain its own bonus.
+      expectCombat(game).toHaveAttackPower(5);
+      game.toReaction("defender");
+      game.as(dash).must.playReaction(dragDownBlue);
+      game.passBoth(); // Drag Down starts defending.
+      game.passBoth(); // Its triggered effect reduces power.
+      expectCombat(game).toHaveAttackPower(3);
+      game.closeCombat();
+      expectFabPlayer(game.as(dash)).toHaveLife(17);
+    },
+  );
+
+  it("CR 6.3.2a — Thump loses dominate and the hit discard when Drag Down restores base power", () => {
     const game = FabTestEngine.start(
       {
         hero: bravo,
-        hand: [thumpBlue],
+        hand: [comeToFightRed, thumpBlue],
         actionPoints: 1,
-        resourcePoints: 4,
-        deck: 4,
+        resourcePoints: 5,
+        deck: 6,
       },
-      { hero: dash, life: 20, hand: [nimbleStrikeRed, nimbleStrikeRed], deck: 4 },
-      { autoPassPriority: false, autoPitch: false, pitchStack: "manual" },
+      { hero: dash, life: 20, hand: [dragDownRed, nimbleStrikeRed], deck: 6 },
+      FAB_MANUAL_HARNESS,
     );
     const Bravo = game.as(bravo);
     const Dash = game.as(dash);
+    Bravo.must.play(comeToFightRed);
+    game.untilIdle();
+    Bravo.playAttack(thumpBlue);
+    expectCombat(game).toHaveAttackPower(7).toHaveKeyword("dominate");
 
-    Bravo.attackWith(thumpBlue);
+    game.toReaction("defender");
+    Dash.must.playReaction(dragDownRed);
+    // Resolve the defense reaction first, then its power reduction trigger.
+    Dash.pass();
+    Bravo.pass();
+    Bravo.pass();
+    Dash.pass();
 
-    // Unpumped: current == base → no dominate → two-card block is allowed.
-    expect(Dash.expectBlockRejected([nimbleStrikeRed, nimbleStrikeRed]).accepted).toBe(false);
+    expectCombat(game).toHaveAttackPower(4).notToHaveKeyword("dominate");
+    game.closeCombat();
+    expectFabPlayer(Dash).toHaveLife(16).toHaveHandCount(1);
+    expectFabCard(Dash, nimbleStrikeRed).toBeIn("hand");
   });
+
+  it("CR 6.3.2a — Thump loses dominate and the hit trigger when its power returns to base", () => {
+    const game = FabTestEngine.start(
+      {
+        hero: bravo,
+        hand: [comeToFightBlue, thumpBlue],
+        actionPoints: 1,
+        resourcePoints: 5,
+        deck: 6,
+      },
+      {
+        hero: enigma,
+        hand: [denseBlueMistBlue, nimbleStrikeRed],
+        life: 20,
+        resourcePoints: 1,
+        deck: 6,
+      },
+      FAB_MANUAL_HARNESS,
+    );
+    const Bravo = game.as(bravo);
+    const Enigma = game.as(enigma);
+
+    Bravo.play(comeToFightBlue);
+    game.passBoth();
+    Bravo.playAttack(thumpBlue);
+    expectCombat(game).toHaveAttackPower(5).toHaveKeyword("dominate");
+
+    game.advanceCombatTo("reaction");
+    Bravo.pass();
+    Enigma.play(denseBlueMistBlue);
+    game.passBoth();
+    expectCombat(game).toHaveAttackPower(4).notToHaveKeyword("dominate");
+    game.closeCombat();
+
+    expectFabPlayer(Enigma).toHaveLife(16).toHaveHandCount(1);
+    expectFabCard(Enigma, nimbleStrikeRed).toBeIn("hand");
+  });
+
+  it.each([
+    { attack: smallProblemYellow, initial: 3, overpower: false },
+    { attack: cutOffAtTheKneesYellow, initial: 3, overpower: false },
+    { attack: walkInMyShoesYellow, initial: 3, overpower: false },
+    { attack: shortShriftYellow, initial: 3, overpower: false },
+    { attack: overTheTopRed, initial: 6, overpower: true },
+    { attack: overTheTopYellow, initial: 5, overpower: true },
+    { attack: overTheTopBlue, initial: 4, overpower: true },
+    { attack: cutALongStoryShortYellow, initial: 3, overpower: false },
+    { attack: cutTheSmallTalkYellow, initial: 3, overpower: false },
+    { attack: noTallTalesYellow, initial: 3, overpower: false },
+    { attack: weeWreckingBallYellow, initial: 3, overpower: false },
+  ])(
+    "CR 6.3.2a — $attack.slug recalculates its ability after both reactions",
+    ({ attack, initial, overpower }) => {
+      const game = FabTestEngine.start(
+        {
+          hero: bravo,
+          hand: [attack, lungingPressBlue],
+          resourcePoints: 4,
+          actionPoints: 1,
+          deck: 6,
+        },
+        { hero: enigma, hand: [denseBlueMistBlue], resourcePoints: 1, deck: 6 },
+        FAB_MANUAL_HARNESS,
+      );
+      const Bravo = game.as(bravo);
+      const Enigma = game.as(enigma);
+
+      Bravo.playAttack(attack);
+      game.advanceCombatTo("reaction");
+      expectCombat(game).toHaveAttackPower(initial).notToHaveKeyword("overpower");
+      Bravo.must.playReaction(lungingPressBlue);
+      game.passBoth();
+      if (overpower) {
+        expectCombat(game)
+          .toHaveAttackPower(initial + 1)
+          .toHaveKeyword("overpower");
+      } else {
+        expectCombat(game).toHaveAttackPower(initial + 2);
+      }
+
+      Bravo.pass();
+      Enigma.play(denseBlueMistBlue);
+      game.passBoth();
+      expectCombat(game).toHaveAttackPower(initial).notToHaveKeyword("overpower");
+    },
+  );
 
   // ── 6.3.6 — remove ≠ delete another effect's add (Erase Face) ────────────
 

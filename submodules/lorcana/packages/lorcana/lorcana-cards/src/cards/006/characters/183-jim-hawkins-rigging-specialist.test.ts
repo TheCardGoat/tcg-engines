@@ -34,7 +34,7 @@ describe("Jim Hawkins - Rigging Specialist", () => {
     expect(cardUnderTest.shiftInkCost).toBe(3);
   });
 
-  describe("BATTLE STATION - When you play this character, you may deal 1 damage to chosen character or location.", () => {
+  describe("BATTLE STATIONS - When you play this character, you may deal 1 damage to chosen character or location.", () => {
     it("creates an optional bag effect when played", () => {
       const testEngine = LorcanaMultiplayerTestEngine.createWithFixture(
         {

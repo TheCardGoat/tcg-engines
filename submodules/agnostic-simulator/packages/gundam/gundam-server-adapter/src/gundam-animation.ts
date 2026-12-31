@@ -1,5 +1,7 @@
 import {
+  CARD_MOTION,
   consecutiveAnimationStaggerMs,
+  resolveDurationMs,
   type AnimationAnchorRef,
   type AnimationEntityRef,
   type AnimationZoneRef,
@@ -20,17 +22,9 @@ export type GundamAnimationRecord =
 
 export const GUNDAM_COMMAND_FOCUS_ANCHOR_ID = "gundam-command-focus";
 export const GUNDAM_ANIMATION_DURATION_MS = {
-  layout: 200,
-  transfer: 800,
-  stateChange: 450,
   combat: 1400,
-  commandEntry: 800,
   commandEffect: 1400,
-  commandCleanup: 800,
-  effectHold: 1400,
   readingPause: 350,
-  stagger: 120,
-  maxStagger: 600,
 } as const;
 
 function findCardByInstanceId(view: GundamAnimationView, id: string) {
@@ -88,8 +82,7 @@ export function gundamPacketAnimationToAnimationPlans(
           subject: { kind: "anchor", id: `resourceArea:${ownerId}` },
           delta: 1,
           label: "RES",
-          startAtMs: 120,
-          audioCue: "resource.gain",
+          startAtMs: CARD_MOTION.stagger,
         }),
       );
     }
@@ -106,6 +99,7 @@ export function gundamPacketAnimationToAnimationPlans(
         change: "face",
         sourceFace: data.faceDown ? "public" : "hidden",
         destinationFace: data.faceDown ? "hidden" : "public",
+        audioCue: data.faceDown ? "card.move" : "card.reveal",
       }),
     ];
   }
@@ -165,7 +159,7 @@ export function gundamPacketAnimationToAnimationPlans(
         reason: "blocked",
         attackKind: "fight",
         label: "REDIRECTED",
-        audioCue: "combat.start",
+        audioCue: "combat.block",
       }),
     ];
   }
@@ -182,7 +176,7 @@ export function gundamPacketAnimationToAnimationPlans(
       to: commandFocusRef(),
       sourceFace: gundamFaceForZone("hand", ownerId, viewerSeatId),
       destinationFace: "public",
-      durationMs: GUNDAM_ANIMATION_DURATION_MS.commandEntry,
+      durationMs: CARD_MOTION.entrance,
       audioCue: "card.play",
     });
     return params.awaitsResolution === true
@@ -193,7 +187,7 @@ export function gundamPacketAnimationToAnimationPlans(
             `${animation.id}:command:auto`,
             cardId,
             ownerId,
-            GUNDAM_ANIMATION_DURATION_MS.commandEntry,
+            CARD_MOTION.entrance,
           ),
         ];
   }
@@ -225,14 +219,14 @@ export function gundamPacketAnimationToAnimationPlans(
               source,
               targets,
               label: "EFFECT",
-              durationMs: GUNDAM_ANIMATION_DURATION_MS.effectHold,
+              durationMs: CARD_MOTION.feedback,
             }
           : {
               type: "emphasize" as const,
               at: source,
               style: "spotlight" as const,
               label: "EFFECT",
-              durationMs: GUNDAM_ANIMATION_DURATION_MS.effectHold,
+              durationMs: CARD_MOTION.feedback,
             }),
         audioCue: "effect.trigger",
       }),
@@ -271,7 +265,7 @@ export function gundamPacketAnimationToAnimationPlans(
             at: card,
             style: "spotlight",
             label: "RECOVER",
-            durationMs: GUNDAM_ANIMATION_DURATION_MS.effectHold,
+            durationMs: CARD_MOTION.feedback,
             audioCue: "effect.trigger",
           },
           {
@@ -281,8 +275,8 @@ export function gundamPacketAnimationToAnimationPlans(
             delta: amount,
             label: "HP",
             tone: "positive",
-            startAtMs: 100,
-            durationMs: GUNDAM_ANIMATION_DURATION_MS.effectHold,
+            startAtMs: CARD_MOTION.stagger,
+            durationMs: CARD_MOTION.feedback,
           },
         ],
       },
@@ -302,7 +296,7 @@ export function gundamPacketAnimationToAnimationPlans(
         delta: amount,
         label: stat.toUpperCase(),
         tone: amount < 0 ? "negative" : "positive",
-        audioCue: "effect.trigger",
+        audioCue: amount < 0 ? "stat.decrease" : amount > 0 ? "stat.increase" : "effect.trigger",
       }),
     ];
   }
@@ -322,7 +316,8 @@ export function gundamPacketAnimationToAnimationPlans(
         destinationFace: "public",
         fromRotationDeg: state === "rested" ? 0 : 20,
         toRotationDeg: state === "rested" ? 20 : 0,
-        durationMs: GUNDAM_ANIMATION_DURATION_MS.stateChange,
+        durationMs: CARD_MOTION.tap,
+        audioCue: state === "rested" ? "card.exhaust" : "card.ready",
       }),
     ];
   }
@@ -442,13 +437,7 @@ export function prepareGundamSharedAnimationSteps(
     .map<AnimationStepV2>((step) => ({
       ...step,
       durationMs:
-        step.type === "entityTransfer"
-          ? GUNDAM_ANIMATION_DURATION_MS.transfer
-          : step.type === "entityStateChange"
-            ? GUNDAM_ANIMATION_DURATION_MS.stateChange
-            : step.type === "hold"
-              ? step.durationMs
-              : GUNDAM_ANIMATION_DURATION_MS.effectHold,
+        step.type === "combat" ? DEFAULT_COMBAT_PRESENTATION_DURATION_MS : resolveDurationMs(step),
     }));
   const singleOwnerSteps = staggerGundamCardTransfers(timedSteps).map((step): AnimationStepV2 => {
     if (step.type !== "combat" || (step.reason !== "declared" && step.reason !== "blocked")) {
@@ -501,7 +490,18 @@ export function prepareGundamSharedAnimationSteps(
 }
 
 function withReadingPause(steps: readonly AnimationStepV2[]): AnimationStepV2[] {
-  if (!steps.length) return [];
+  // Reserve reading time for effects and combat. Routine card movement uses
+  // the shared reflow and a phase banner must never lock the controls.
+  if (
+    steps.every(
+      (step) =>
+        step.type === "entityTransfer" ||
+        step.type === "entityStateChange" ||
+        step.type === "valueDelta" ||
+        step.type === "phaseChange",
+    )
+  )
+    return [...steps];
   const end = Math.max(...steps.map((step) => (step.startAtMs ?? 0) + (step.durationMs ?? 0)));
   return [
     ...steps,
@@ -517,13 +517,9 @@ function withReadingPause(steps: readonly AnimationStepV2[]): AnimationStepV2[] 
 export function staggerGundamCardTransfers(steps: readonly AnimationStepV2[]): AnimationStepV2[] {
   return steps.map((step, index) => {
     const staggerMs = Math.min(
-      GUNDAM_ANIMATION_DURATION_MS.maxStagger,
-      consecutiveAnimationStaggerMs(
-        steps,
-        index,
-        (candidate) =>
-          candidate.type === "entityTransfer" ? gundamTransferRoute(candidate) : null,
-        GUNDAM_ANIMATION_DURATION_MS.stagger,
+      CARD_MOTION.staggerCap,
+      consecutiveAnimationStaggerMs(steps, index, (candidate) =>
+        candidate.type === "entityTransfer" ? gundamTransferRoute(candidate) : null,
       ),
     );
     if (staggerMs === 0 || step.type !== "entityTransfer" || step.startAtMs !== undefined) {
@@ -577,6 +573,11 @@ function gundamCardMoveAudioCue(
   if (baseZoneId(toZoneId) === "resourceArea") {
     return "resource.gain";
   }
+  if (
+    baseZoneId(fromZoneId) === "hand" &&
+    (baseZoneId(toZoneId) === "battleArea" || baseZoneId(toZoneId) === "baseSection")
+  )
+    return "card.play";
   return "card.move";
 }
 
@@ -671,12 +672,12 @@ function commandResolutionPlan(
                 to: gundamZoneRef("trash", ownerId),
                 sourceFace: "public",
                 destinationFace: "public",
-                durationMs: GUNDAM_ANIMATION_DURATION_MS.commandCleanup,
+                durationMs: CARD_MOTION.transfer,
                 audioCue: "card.discard",
               },
             ]
           : [],
-        durationMs: GUNDAM_ANIMATION_DURATION_MS.commandCleanup,
+        durationMs: CARD_MOTION.transfer,
       },
     ]),
   };
@@ -785,16 +786,15 @@ export function buildMulliganRedrawPlan({
 
   const hand = { kind: "zone" as const, id: handZoneId, ownerId: playerId };
   const deck = { kind: "zone" as const, id: `deck:${playerId}`, ownerId: playerId };
-  const returnStaggerMs = GUNDAM_ANIMATION_DURATION_MS.stagger;
-  const returnDurationMs = GUNDAM_ANIMATION_DURATION_MS.transfer;
+  const stagger = (index: number) => Math.min(index * CARD_MOTION.stagger, CARD_MOTION.staggerCap);
+  const returnDurationMs = CARD_MOTION.transfer;
   const returnEndMs =
-    returnedIds.length === 0 ? 0 : (returnedIds.length - 1) * returnStaggerMs + returnDurationMs;
-  const shuffleDurationMs = GUNDAM_ANIMATION_DURATION_MS.effectHold;
+    returnedIds.length === 0 ? 0 : stagger(returnedIds.length - 1) + returnDurationMs;
   const drawStartMs = returnEndMs;
   const drawEndMs =
     replacementIds.length === 0
       ? drawStartMs
-      : drawStartMs + (replacementIds.length - 1) * returnStaggerMs + returnDurationMs;
+      : drawStartMs + stagger(replacementIds.length - 1) + returnDurationMs;
 
   return {
     id: `gundam:mulligan-redraw:${stateID}:${playerId}`,
@@ -808,7 +808,7 @@ export function buildMulliganRedrawPlan({
         to: deck,
         sourceFace: "public" as const,
         destinationFace: "hidden" as const,
-        startAtMs: index * returnStaggerMs,
+        startAtMs: stagger(index),
         durationMs: returnDurationMs,
         audioCue: "card.move" as const,
       })),
@@ -820,7 +820,7 @@ export function buildMulliganRedrawPlan({
         to: hand,
         sourceFace: "hidden" as const,
         destinationFace: "public" as const,
-        startAtMs: drawStartMs + index * returnStaggerMs,
+        startAtMs: drawStartMs + stagger(index),
         durationMs: returnDurationMs,
         audioCue: "card.draw" as const,
       })),
@@ -830,7 +830,7 @@ export function buildMulliganRedrawPlan({
         at: deck,
         kind: "shuffle" as const,
         startAtMs: drawEndMs,
-        durationMs: shuffleDurationMs,
+        durationMs: CARD_MOTION.feedback,
         audioCue: "deck.shuffle" as const,
       },
     ],
@@ -876,7 +876,7 @@ export function gundamLifecycleAnimationSteps(
           to: gundamZoneRef(zoneId, card.ownerId),
           sourceFace: gundamFaceForZone(sourceZone, card.ownerId, viewerSeatId),
           destinationFace: gundamFaceForZone(zoneId, card.ownerId, viewerSeatId),
-          durationMs: GUNDAM_ANIMATION_DURATION_MS.transfer,
+          durationMs: CARD_MOTION.transfer,
           audioCue: gundamCardMoveAudioCue(sourceZone, zoneId),
         });
       } else if (
@@ -900,7 +900,7 @@ export function gundamLifecycleAnimationSteps(
               subject: { kind: "anchor", id: `resourceArea:${card.ownerId}` },
               label: "READY",
               delta: count,
-              durationMs: GUNDAM_ANIMATION_DURATION_MS.effectHold,
+              durationMs: CARD_MOTION.feedback,
             });
           }
           continue;
@@ -915,7 +915,8 @@ export function gundamLifecycleAnimationSteps(
           destinationFace: gundamFaceForZone(zoneId, card.ownerId, viewerSeatId),
           fromRotationDeg: old.card.meta?.exhausted ? 20 : 0,
           toRotationDeg: card.meta?.exhausted ? 20 : 0,
-          durationMs: GUNDAM_ANIMATION_DURATION_MS.stateChange,
+          durationMs: CARD_MOTION.tap,
+          audioCue: card.meta?.exhausted ? "card.exhaust" : "card.ready",
         });
       }
     }

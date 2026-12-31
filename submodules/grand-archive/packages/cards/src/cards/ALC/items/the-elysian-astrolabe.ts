@@ -106,7 +106,7 @@ export const theElysianAstrolabe: GrandArchiveCard<GrandArchiveAbilityDefinition
               amount: 0,
             },
             activationResult: {
-              afterResolution: {
+              onActivation: {
                 kind: "keyword-action",
                 action: "glimpse",
                 amount: 5,

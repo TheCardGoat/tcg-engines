@@ -37,6 +37,22 @@ export const swuDdcDefender = {
       rarity: "uncommon",
       imageUrl: "https://cdn.starwarsunlimited.com//08010210_EN_DDC_Defender_23141b14ba.png",
     },
+    {
+      id: "3446730921",
+      artId: "swu-db:3446730921",
+      setCode: "ASH",
+      collectorNumber: "712",
+      rarity: "uncommon",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/712.png",
+    },
+    {
+      id: "5914850151",
+      artId: "swu-db:5914850151",
+      setCode: "ASH",
+      collectorNumber: "474",
+      rarity: "uncommon",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/474.png",
+    },
   ],
   abilities: [
     {

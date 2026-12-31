@@ -10,7 +10,7 @@ import { dash } from "../heroes/dash.ts";
 import { brutalAssaultBlue } from "../shared/test-recipients.ts";
 import { snatchRed } from "./snatch.ts";
 import { kayoUnderhandedCheat } from "../heroes/kayo-underhanded-cheat.ts";
-import { villainousPoseRed } from "./villainous-pose.ts";
+import { villainousPoseRed, villainousPoseYellow, villainousPoseBlue } from "./villainous-pose.ts";
 
 /**
  * Villainous Pose (SUP120) — Reviled Action, cost 2, 2{d}, go again.
@@ -19,11 +19,15 @@ import { villainousPoseRed } from "./villainous-pose.ts";
  */
 
 describe("Villainous Pose family AAA", () => {
-  it("happy: next attack this turn gets +4{p} and the crowd boos (Vigor)", () => {
+  it.each([
+    { card: villainousPoseRed, expected: 8 },
+    { card: villainousPoseYellow, expected: 7 },
+    { card: villainousPoseBlue, expected: 6 },
+  ])("$card.slug increases the next attack and boos the hero", ({ card, expected }) => {
     const game = FabTestEngine.start(
       {
         hero: kayoUnderhandedCheat,
-        hand: [villainousPoseRed, brutalAssaultBlue],
+        hand: [card, brutalAssaultBlue],
         resourcePoints: 4,
         actionPoints: 1,
         deck: 6,
@@ -33,13 +37,13 @@ describe("Villainous Pose family AAA", () => {
     );
     const Kayo = game.as(kayoUnderhandedCheat);
 
-    Kayo.play(villainousPoseRed);
+    Kayo.play(card);
     game.helpers.resolveUntilIdle({ ordering: "listed" });
     expectFabPlayer(Kayo).toHaveTokenCount("vigor", 1);
 
     Kayo.playAttack(brutalAssaultBlue);
     game.advanceCombatTo("defend");
-    expectCombat(game).toHaveAttackPower(8);
+    expectCombat(game).toHaveAttackPower(expected);
   });
 
   it("boundary: a second attack this turn stays at printed 4{p}", () => {

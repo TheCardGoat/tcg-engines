@@ -144,6 +144,7 @@ export {
   type CardRef,
 } from "./testing/test-engine.ts";
 export { createTestMatchState } from "./testing/test-state.ts";
+export { fullGigArea } from "./testing/test-fixtures.ts";
 export {
   createMockUnit,
   createMockProgram,
@@ -245,6 +246,7 @@ export {
 export {
   AIPlayer,
   type AIPlayerOptions,
+  type AIPlayerDecision,
   type AIStrategy,
   type ChoiceResolver,
   type ChoiceResolverMap,
@@ -259,6 +261,7 @@ export {
   type TurnResult,
   buildDecisionContext,
   createExpertOracleStrategy,
+  choombattlerTunedOracleStrategy,
   expertOracleStrategy,
   type ExpertOracleOptions,
   defaultChoiceResolvers,
@@ -325,6 +328,50 @@ export {
   type AutoMatchResult,
   type AutoMatchLogEntry,
   assertNever,
+  ACTION_SPACE_SIZE,
+  type ActionEncodingVersion,
+  OBSERVATION_LAYOUT,
+  OBSERVATION_SHAPE,
+  OBSERVATION_SIZE,
+  LEGACY_OBSERVATION_PREFIX_SIZE,
+  isOrdinaryActionObservation,
+  encodeObservation,
+  encodeObservationString,
+  fnv1a,
+  canonicalSlot,
+  assignSlots,
+  cardIdent,
+  gigIdent,
+  canonicalAction,
+  describeAction,
+  type SlotAssignment,
+  policyExponentials,
+  policyTemperature,
+  validateOrdinaryActionTemperature,
 } from "./automation/index.ts";
+export {
+  chooseLearnedPolicyCommand,
+  createLearnedPolicyStrategy,
+  decodeLearnedPolicy,
+  encodeLearnedPolicyWeights,
+  isLearnedPolicySpec,
+  learnedPolicyExponentials,
+  learnedPolicyScores,
+  quantizedObservation,
+  enumerateScryActions,
+  isAtomicAdjustGigChoice,
+  enumerateCandidateDecisions,
+  materializeLegalActions,
+  type LegalAction,
+  type LegalActionSource,
+  type LearnedPolicy,
+  type LearnedPolicyChoice,
+  type LearnedPolicySpec,
+  type LearnedPolicyStrategyOptions,
+} from "./learned/index.ts";
 
 export { COMBAT_STATE_VERSION, restoreCombatState } from "./state/combat-state-version.ts";
+export {
+  CYBERPUNK_SNAPSHOT_SCHEMA_VERSION,
+  migrateCyberpunkSnapshotState,
+} from "./state/snapshot-migration.ts";

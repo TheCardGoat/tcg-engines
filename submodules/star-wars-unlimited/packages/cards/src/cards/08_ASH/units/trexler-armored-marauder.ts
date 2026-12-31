@@ -40,6 +40,22 @@ export const swuTrexlerArmoredMarauder = {
       imageUrl:
         "https://cdn.starwarsunlimited.com//08010082_EN_Trexler_Armored_Marauder_281e1ae76f.png",
     },
+    {
+      id: "5411267943",
+      artId: "swu-db:5411267943",
+      setCode: "ASH",
+      collectorNumber: "346",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/346.png",
+    },
+    {
+      id: "5472856395",
+      artId: "swu-db:5472856395",
+      setCode: "ASH",
+      collectorNumber: "584",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/584.png",
+    },
   ],
   abilities: [
     {

@@ -84,7 +84,7 @@ export const aegisOfDawn: GrandArchiveCard<GrandArchiveAbilityDefinition, "card"
           },
           effect: {
             kind: "summon",
-            object: "Automaton Drone Drone",
+            object: "Automaton Drone",
             controller: "controller",
             bindResultAs: "summoned-token",
           },

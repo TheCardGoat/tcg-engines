@@ -1,6 +1,7 @@
 import type { CharacterCard } from "@tcg/lorcana-types";
-import { shift } from "../../../helpers/abilities";
 import { cinderellaUnintentionalIconI18n } from "./157-cinderella-unintentional-icon.i18n";
+
+import { shift } from "../../../helpers/abilities";
 
 export const cinderellaUnintentionalIcon: CharacterCard = {
   id: "aqW",
@@ -32,6 +33,7 @@ export const cinderellaUnintentionalIcon: CharacterCard = {
   inkable: true,
   externalIds: {
     lorcast: "crd_6a6e3f2df2d448bc99d1492d3d6585e6",
+    tcgPlayer: "722507",
   },
   text: [
     {

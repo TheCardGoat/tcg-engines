@@ -87,6 +87,11 @@ human.
 - Focused tests on the primitive and converted AAA members. Gate on
   captured output (`passed` and not `fail`); `vp test run` can exit 0 on
   suite-load errors.
+- Read each member's assertions before resolving. Check the `testReview`
+  entries from `packages/cards/scripts/check-card-release-audit-consistency.mjs
+  --queue-json`. A passing test that expects an engine error or the wrong
+  result still needs a regression for the printed behavior. Track unrelated
+  limitations separately. Record the actual proof and date in the ledger.
 - Resolve each family:
 
 ```bash
@@ -110,7 +115,7 @@ Append one line to `references/primitive-owners.md` (merge duplicates):
 
 - Add a `CONDITION_STATUS_HANDLERS` entry and leave modules on a this-way /
   this-turn / N-or-more slug.
-- Fold `conditional.instead` in the engine (`docs/fab-instead-migration-ledger.md`).
+- Fold `conditional.instead` in the engine. Follow the [self-replacement examples](../../../packages/engine/src/rules/docs/comprehensive-rules/06-4-replacement-examples.test.ts).
 - Fail-close unknown `has-status` markers.
 - Half-fix one card so a throw goes away.
 - Invent a card-text parser or a trainer card.

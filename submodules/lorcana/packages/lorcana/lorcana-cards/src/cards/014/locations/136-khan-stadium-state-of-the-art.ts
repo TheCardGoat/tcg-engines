@@ -29,12 +29,17 @@ export const khanStadiumStateOfTheArt: LocationCard = {
   moveCost: 1,
   lore: 1,
   inkable: true,
+  externalIds: {
+    lorcast: "crd_9478ec2f75624dc7a733eb3b0cda99fa",
+    tcgPlayer: "722486",
+  },
   text: [
     {
-      title: "Big Show",
+      title: "BIG SHOW",
       description: "Characters get +2 {S} while here.",
     },
   ],
+  classifications: ["Hyperia City"],
   abilities: [
     {
       id: "mjT-1",
@@ -60,6 +65,5 @@ export const khanStadiumStateOfTheArt: LocationCard = {
       },
     },
   ],
-  classifications: ["Hyperia City"],
   i18n: khanStadiumStateOfTheArtI18n,
 };

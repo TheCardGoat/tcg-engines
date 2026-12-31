@@ -35,6 +35,22 @@ export const swuKeepThemTalking = {
       rarity: "common",
       imageUrl: "https://cdn.starwarsunlimited.com//08010233_EN_Keep_Them_Talking_aef931c0a8.png",
     },
+    {
+      id: "7192465205",
+      artId: "swu-db:7192465205",
+      setCode: "ASH",
+      collectorNumber: "497",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/497.png",
+    },
+    {
+      id: "9959428548",
+      artId: "swu-db:9959428548",
+      setCode: "ASH",
+      collectorNumber: "735",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/735.png",
+    },
   ],
   abilities: [
     {

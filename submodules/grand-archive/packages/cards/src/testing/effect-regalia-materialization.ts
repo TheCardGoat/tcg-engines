@@ -80,6 +80,19 @@ export function proveEffectRegaliaMaterialization(
                       .map((c) => ({ kind: "reservable" as const, objectId: c.objectId }));
               p.activate(sourceRef, { reservePayment });
               passEffectsStack(game);
+              const memory = p.zone("memory");
+              const affordable = memory.length + (funding.floating ? 1 : 0) >= entry.cost;
+              if (!affordable) {
+                expect(game.state.decision).toBeNull();
+                expect(game.state.stack).toHaveLength(0);
+                expect(p.card(entry.card, { zone: origin })).toEqual(chosen);
+                expect(p.zone("memory")).toHaveLength(0);
+                expect(p.card(source, { zone: "graveyard" })).toEqual(sourceRef);
+                expect(q.card(entry.card, { zone: "material-deck" })).toBeDefined();
+                expect(q.card(entry.card, { zone: "banishment" })).toBeDefined();
+                expect(game.state.turn.phase).toBe("main");
+                return;
+              }
               const atChoice = game.state;
               const invalid = [
                 sourceRef,
@@ -95,9 +108,21 @@ export function proveEffectRegaliaMaterialization(
                 ).toThrow();
                 expect(game.state).toEqual(atChoice);
               }
-              for (const bad of [[], [chosen.objectId, chosen.objectId]]) {
+              for (const bad of [
+                ...(origin === "banishment" ? [[]] : []),
+                [chosen.objectId, chosen.objectId],
+              ]) {
                 expect(() => answerDecision(game, "resolve-effect-choice", bad)).toThrow();
                 expect(game.state).toEqual(atChoice);
+              }
+              if (origin === "material-deck") {
+                const declined = GrandArchiveTestEngine.fromState(
+                  game.program,
+                  structuredClone(game.state),
+                );
+                answerDecision(declined, "resolve-effect-choice", []);
+                expect(declined.state.decision).toBeNull();
+                expect(declined.state.objects[chosen.objectId]?.zone).toBe(origin);
               }
               answerDecision(game, "resolve-effect-choice", [chosen.objectId]);
               passEffectsStack(game);
@@ -107,19 +132,28 @@ export function proveEffectRegaliaMaterialization(
                 cardId: chosen.objectId,
                 payCosts: true,
               });
-              const memory = p.zone("memory");
               const banished = p.zone("banishment").filter((c) => c.objectId !== chosen.objectId);
-              const affordable = memory.length + (funding.floating ? 1 : 0) >= entry.cost;
               const floatingPayment =
                 funding.floating && memory.length < entry.cost
                   ? p.cards(fastCure, { zone: "graveyard" })
                   : [];
-              if (affordable) {
+              {
                 const before = game.state;
-                expect(() =>
-                  answerDecision(game, "announce-effect-materialization", false),
-                ).toThrow();
-                expect(game.state).toEqual(before);
+                if (origin === "banishment") {
+                  expect(() =>
+                    answerDecision(game, "announce-effect-materialization", false),
+                  ).toThrow();
+                  expect(game.state).toEqual(before);
+                } else {
+                  const declined = GrandArchiveTestEngine.fromState(
+                    game.program,
+                    structuredClone(game.state),
+                  );
+                  answerDecision(declined, "announce-effect-materialization", false);
+                  expect(declined.state.decision).toBeNull();
+                  expect(declined.state.objects[chosen.objectId]?.zone).toBe(origin);
+                  expect(declined.player(p.id).zone("memory")).toHaveLength(memory.length);
+                }
                 answerDecision(game, "announce-effect-materialization", {
                   floatingMemoryCardIds: floatingPayment.map((c) => c.objectId),
                 });
@@ -142,22 +176,6 @@ export function proveEffectRegaliaMaterialization(
                 ]);
                 passEffectsStack(game);
                 expect(p.card(entry.card, { zone: "field" })).toEqual(chosen);
-              } else {
-                const before = game.state;
-                expect(() => answerDecision(game, "announce-effect-materialization", {})).toThrow();
-                expect(game.state).toEqual(before);
-                expect(
-                  game
-                    .legalCommands(p.id)
-                    .some(
-                      ({ command }) =>
-                        command.move === "answer-decision" && command.answer === false,
-                    ),
-                ).toBe(true);
-                answerDecision(game, "announce-effect-materialization", false);
-                passEffectsStack(game);
-                expect(p.card(entry.card, { zone: origin })).toEqual(chosen);
-                expect(p.zone("memory")).toHaveLength(0);
               }
               expect(game.state.decision).toBeNull();
               expect(game.state.stack).toHaveLength(0);

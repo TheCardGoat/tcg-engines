@@ -23,6 +23,24 @@ import { endlessWinterRed } from "./endless-winter.ts";
  */
 
 describe("Endless Winter (ELE004) AAA", () => {
+  it("fused, gives two Frostbites when two defending cards are added together", () => {
+    const game = FabTestEngine.start(
+      {
+        hero: oldhim,
+        hand: [endlessWinterRed, blizzardBlue],
+        resourcePoints: 4,
+        actionPoints: 1,
+        deck: 6,
+      },
+      { hero: dash, hand: [nimblismBlue, nimblismBlue], life: 20, deck: 6 },
+      FAB_MANUAL_HARNESS,
+    );
+    game.as(oldhim).playAttack(endlessWinterRed, { fuse: true, fuseCards: [blizzardBlue] });
+    game.as(dash).defendWith([nimblismBlue, nimblismBlue]);
+    game.closeCombat({ optionals: "decline", ordering: "listed" });
+    expectFabPlayer(game.as(dash)).toHaveTokenCount("frostbite", 2);
+  });
+
   it("happy: an unfused hit still deals 8 and then an activation on their next turn creates a Frostbite", () => {
     const game = FabTestEngine.start(
       {

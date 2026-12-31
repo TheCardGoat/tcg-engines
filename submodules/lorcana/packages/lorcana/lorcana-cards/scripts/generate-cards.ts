@@ -39,6 +39,7 @@
 
 import fs from "node:fs";
 import path from "node:path";
+import { lorcanaConstructedLegalities } from "../src/utils/constructed-legality";
 import { generateCanonicalCardsFromPrintings } from "./generators/canonical-generator";
 import {
   generateCardFiles,
@@ -112,6 +113,7 @@ interface IdentityRegistryEntry {
   canonicalId: string;
   shortId: string;
   status: "active" | "retired";
+  firstSeen: { source: string; set: string; cardNumber: number };
 }
 
 /** Match the top-level `id: "..."` line in a card TypeScript file. */
@@ -120,7 +122,7 @@ const CANONICAL_ID_RE = /^\s{0,4}canonicalId:\s*"([^"]+)"/m;
 
 /**
  * Scan existing TypeScript card source files and extract their `id` values,
- * keyed by printingId (derived from `reprints[0]` or from the file path).
+ * keyed by the physical printing ID (reprints may list another edition first).
  * Used to cross-check against the newly-generated canonical-cards.json.
  */
 function readSourceCardIds(cardsDir: string): Record<string, string> {
@@ -152,13 +154,8 @@ function readSourceCardIds(cardsDir: string): Record<string, string> {
       if (!idMatch?.[1]) continue;
       const sourceId = idMatch[1];
 
-      // Extract reprints field to find the printingId
-      const reprintsMatch = content.match(/reprints:\s*\[([^\]]+)\]/);
-      if (!reprintsMatch?.[1]) continue;
-      const firstReprint = reprintsMatch[1].match(/"([^"]+)"/)?.[1];
-      if (!firstReprint) continue;
-
-      result[firstReprint] = sourceId;
+      const id = content.match(/printings:\s*\[\s*\{\s*id:\s*"([^"]+)"/)?.[1];
+      if (id) result[id] = sourceId;
     }
   }
 
@@ -238,7 +235,12 @@ function validateIdentityRegistryCanonicalIds(
   const registryCanonicalIds = readIdentityRegistryCanonicalIds();
   for (const [printingId, registryCanonicalId] of Object.entries(registryCanonicalIds)) {
     const generatedCanonicalId = canonicalCards[printingId]?.canonicalId;
-    if (!generatedCanonicalId) continue;
+    if (!generatedCanonicalId) {
+      errors.push(
+        printingId + ": active printing missing from input. Review removal before regeneration.",
+      );
+      continue;
+    }
     if (generatedCanonicalId !== registryCanonicalId) {
       errors.push(
         `${printingId}: registry canonicalId ${registryCanonicalId} would become ${generatedCanonicalId}`,
@@ -275,12 +277,8 @@ function readSourceCanonicalIds(cardsDir: string): Record<string, string> {
       const canonicalId = content.match(CANONICAL_ID_RE)?.[1];
       if (!canonicalId?.startsWith("ci_")) continue;
 
-      const reprintsMatch = content.match(/reprints:\s*\[([^\]]+)\]/);
-      if (!reprintsMatch?.[1]) continue;
-      const firstReprint = reprintsMatch[1].match(/"([^"]+)"/)?.[1];
-      if (!firstReprint) continue;
-
-      result[firstReprint] = canonicalId;
+      const id = content.match(/printings:\s*\[\s*\{\s*id:\s*"([^"]+)"/)?.[1];
+      if (id) result[id] = canonicalId;
     }
   }
 
@@ -368,6 +366,13 @@ function buildIdMappingAndPrintings(
 
   console.log("🔑 Assigning unique 3-char id per printing (from existing cards when valid)...");
   const printingIdsInOrder = computePrintingIdsInOrder(printingItems);
+  const missing = printingItems.filter((_, index) => !printingIdsInOrder[index]);
+  if (missing.length) {
+    throw new Error(
+      "Unrecognized expansion identifiers: " +
+        missing.map(({ card }) => card.card_identifier).join(", "),
+    );
+  }
   const existingCanonicalCards = loadExistingCanonicalCards();
   const existingSourceCardIds = readSourceCardIds(CARDS_OUTPUT_DIR);
   const existingPrintingMetadataCardIds = readExistingPrintingMetadataCardIds();
@@ -383,6 +388,14 @@ function buildIdMappingAndPrintings(
     (card) => getFullNameFromCard(card as InputCard),
     existingCanonicalCards,
     existingCardIdsByPrintingId,
+    [
+      ...Object.values(readIdentityRegistry()).map((entry) => entry.shortId),
+      ...Object.keys(
+        JSON.parse(
+          fs.readFileSync(path.join(DATA_OUTPUT_DIR, "cards.legacy-short-id-aliases.json"), "utf8"),
+        ),
+      ),
+    ],
   );
   const registryShortIdErrors = validateIdentityRegistryShortIds(
     printingIdsInOrder,
@@ -444,6 +457,13 @@ function buildCanonicalAndValidate(
   lorcastFullIndex: LorcastFullIndex,
 ): Record<string, CanonicalCard> {
   console.log("🃏 Generating canonical cards (one per printing)...");
+  const missing = printingItems.filter((_, index) => !printingIdsInOrder[index]);
+  if (missing.length) {
+    throw new Error(
+      "Unrecognized expansion identifiers: " +
+        missing.map(({ card }) => card.card_identifier).join(", "),
+    );
+  }
   const existingCanonicalCards = loadExistingCanonicalCards();
   const canonicalCards = generateCanonicalCardsFromPrintings(
     printingItems,
@@ -499,6 +519,7 @@ function toPrintingMetadata(printing: CardPrinting): CardPrintingMetadata {
     gameCardId: printing.gameCardId,
     set: printing.set,
     cardNumber: printing.cardNumber,
+    ...(printing.collectorNumber ? { collectorNumber: printing.collectorNumber } : {}),
     rarity: printing.rarity,
   };
 
@@ -529,7 +550,25 @@ function writeOutput(
   printings: Record<string, CardPrinting>,
   canonicalCards: Record<string, CanonicalCard>,
 ): void {
+  const registry = readIdentityRegistry();
+  for (const [printingId, printing] of Object.entries(printings)) {
+    if (registry[printingId]?.status === "retired") {
+      throw new Error("Review retired printing before restoring " + printingId);
+    }
+    registry[printingId] ??= {
+      printingId,
+      canonicalId: canonicalCards[printingId].canonicalId,
+      shortId: printing.gameCardId,
+      status: "active",
+      firstSeen: {
+        source: "cards.aux.printing-metadata.json",
+        set: printing.set,
+        cardNumber: printing.cardNumber,
+      },
+    };
+  }
   console.log("📝 Writing JSON reference files...");
+  writeJson(IDENTITY_REGISTRY_PATH, registry);
   writeJson(path.join(DATA_OUTPUT_DIR, "sets.json"), sets);
   console.log("  ✅ sets.json");
 
@@ -640,6 +679,10 @@ async function main() {
     lorcastFullIndex,
   );
 
+  const statuses = lorcanaConstructedLegalities(canonicalCards, printings, sets);
+  for (const [id, card] of Object.entries(canonicalCards)) {
+    card.legalities = { ...card.legalities, ...statuses[id] };
+  }
   writeOutput(sets, printings, canonicalCards);
 
   generateCardFilesPhase(canonicalCards, sets, printings);

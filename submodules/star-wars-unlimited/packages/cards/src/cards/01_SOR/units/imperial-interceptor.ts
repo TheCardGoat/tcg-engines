@@ -56,6 +56,14 @@ export const swuImperialInterceptor = {
       imageUrl:
         "https://cdn.starwarsunlimited.com//0132396en_Imperial_Interceptor_HYP_Foil_a05a1927e0.png",
     },
+    {
+      id: "3338735880",
+      artId: "swu-db:3338735880",
+      setCode: "SOR",
+      collectorNumber: "396",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/SOR/396.png",
+    },
   ],
   abilities: [
     {

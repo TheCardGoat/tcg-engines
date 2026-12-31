@@ -67,6 +67,7 @@ export type MoveOptionAbility = {
   kind: "ability";
   abilityIndex: number;
   abilityLabel: string;
+  inkCost?: number;
   selectableCosts?: MoveOptionSelectableCost[];
 };
 

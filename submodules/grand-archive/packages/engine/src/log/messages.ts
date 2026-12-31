@@ -39,6 +39,7 @@ export const GRAND_ARCHIVE_LOG_KEYS = [
   "grand-archive.phase.skip",
   "grand-archive.opportunity.passed",
   "grand-archive.phase.started",
+  "grand-archive.turn.granted",
   "grand-archive.turn.started",
   "grand-archive.player.lost",
   "grand-archive.match.finished",
@@ -179,6 +180,7 @@ export interface GrandArchiveLogValuesByKey {
     readonly playerId: string;
     readonly phase: string;
   };
+  readonly "grand-archive.turn.granted": { readonly playerId: string };
   readonly "grand-archive.turn.started": {
     readonly playerId: string;
     readonly turnNumber: number;
@@ -231,6 +233,7 @@ export const GRAND_ARCHIVE_LOG_CATEGORIES = {
   "grand-archive.phase.skip": "rules",
   "grand-archive.opportunity.passed": "rules",
   "grand-archive.phase.started": "system",
+  "grand-archive.turn.granted": "rules",
   "grand-archive.turn.started": "system",
   "grand-archive.player.lost": "system",
   "grand-archive.match.finished": "system",
@@ -275,6 +278,7 @@ export const GRAND_ARCHIVE_LOG_TEMPLATES = {
   "grand-archive.phase.skip": "{playerId}'s {phase} phase skip was {action}.",
   "grand-archive.opportunity.passed": "{playerId} passed Opportunity.",
   "grand-archive.phase.started": "{playerId} entered the {phase} phase.",
+  "grand-archive.turn.granted": "{playerId} gained an extra turn.",
   "grand-archive.turn.started": "{playerId} started turn {turnNumber}.",
   "grand-archive.player.lost": "{playerId} lost the game: {reason}.",
   "grand-archive.match.finished": "The match ended. Winner(s): {winnerIds}.",
@@ -318,6 +322,7 @@ export const GRAND_ARCHIVE_LOG_VALUE_KEYS = {
   "grand-archive.phase.skip": ["playerId", "phase", "action"],
   "grand-archive.opportunity.passed": ["playerId"],
   "grand-archive.phase.started": ["playerId", "phase"],
+  "grand-archive.turn.granted": ["playerId"],
   "grand-archive.turn.started": ["playerId", "turnNumber"],
   "grand-archive.player.lost": ["playerId", "reason"],
   "grand-archive.match.finished": ["winnerIds"],

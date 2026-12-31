@@ -16,7 +16,6 @@ export const fabPitchFamilies: FabPitchFamilyCatalog = {
         types: ["Action"],
         subtypes: ["Attack"],
       },
-      traits: ["Rhinar Specialization"],
       cost: 3,
       power: 6,
       defense: 0,

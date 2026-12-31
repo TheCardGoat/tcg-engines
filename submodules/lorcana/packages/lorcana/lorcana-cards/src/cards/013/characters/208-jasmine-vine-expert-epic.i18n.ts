@@ -42,12 +42,12 @@ export const jasmineVineExpertEpicI18n: Record<Languages, I18nProperties> = {
     ],
   },
   es: {
-    name: "Jasmine",
-    version: "Vine Expert",
+    name: "Jazmín",
+    version: "Experto en vid",
     text: [
       {
-        title: "SHARED RESOURCES",
-        description: "When you play this character, each player draws a card.",
+        title: "RECURSOS COMPARTIDOS",
+        description: "Cuando juegas con este personaje, cada jugador roba una carta.",
       },
     ],
   },

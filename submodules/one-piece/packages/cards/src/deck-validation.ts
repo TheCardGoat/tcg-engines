@@ -1,5 +1,6 @@
-import type { OPCard, TargetFilter } from "@tcg/op-types";
-import { getAllCards, getCard, hasCard } from "./index.ts";
+import type { DeckBuildingRule, OPCard, TargetFilter } from "@tcg/op-types";
+import { getCard, hasCard } from "./index.ts";
+import regulations from "./regulations.generated.json" with { type: "json" };
 
 /**
  * Deck-construction validation for the One Piece Card Game (Comprehensive
@@ -41,23 +42,46 @@ const SEALED_MAIN_DECK_SIZE = 40;
 const STANDARD_DON_DECK_SIZE = 10;
 const MAIN_DECK_CARD_TYPES: ReadonlySet<string> = new Set(["character", "event", "stage"]);
 
-// Built lazily on first use: this module is re-exported from ./index.ts, so
-// the catalog is only guaranteed to be registered by call time, not at module
-// evaluation time.
-let canonicalByPublicId: ReadonlyMap<string, string> | null = null;
+// The tournament lists apply to card numbers, including earlier artwork and
+// public printing aliases. Sealed and historical practice use separate pools.
+const outsideStandard = new Set(regulations.outsideStandard);
 
-function getCanonicalByPublicId(): ReadonlyMap<string, string> {
-  if (canonicalByPublicId === null) {
-    const map = new Map<string, string>();
-    for (const card of getAllCards()) {
-      map.set(card.id, card.canonicalId);
-      for (const printing of card.printings) {
-        map.set(printing.id, card.canonicalId);
-      }
-    }
-    canonicalByPublicId = map;
+function tournamentRules(
+  formatId: string,
+  ids: ReadonlyMap<string, number>,
+): DeckValidationRuleResult[] {
+  if (formatId !== "standard" && formatId !== "extra") return [];
+  const rules: DeckValidationRuleResult[] = [];
+  if (formatId === "standard") {
+    const rotated = [...ids.keys()].filter((id) => outsideStandard.has(id));
+    rules.push({
+      kind: "standard-blocks",
+      passed: rotated.length === 0,
+      message: rotated.length
+        ? `Outside Standard through ${regulations.season.through}: ${rotated.join(", ")}`
+        : `All cards are in Standard blocks ${regulations.season.first}–${regulations.season.last} or exempt`,
+      details: rotated,
+    });
   }
-  return canonicalByPublicId;
+  const banned = regulations.banned.filter((id) => ids.has(id));
+  const pairs = regulations.bannedPairs.filter((pair) => pair.every((id) => ids.has(id)));
+  rules.push(
+    {
+      kind: "banned-cards",
+      passed: banned.length === 0,
+      message: banned.length ? `Banned cards: ${banned.join(", ")}` : "No banned cards",
+      details: banned,
+    },
+    {
+      kind: "banned-pairs",
+      passed: pairs.length === 0,
+      message: pairs.length
+        ? `Banned pairs: ${pairs.map((pair) => pair.join(" + ")).join(", ")}`
+        : "No banned pairs",
+      details: pairs,
+    },
+  );
+  return rules;
 }
 
 /** Static deck restrictions have no game state; unsupported runtime filters fail closed. */
@@ -95,6 +119,19 @@ function matchesDeckFilter(card: OPCard, filter: TargetFilter): boolean | null {
   }
 }
 
+/** Printed Leader restrictions apply during construction (CR 5-1-2-4). */
+export function isOnePieceCardAllowedByDeckRules(
+  card: OPCard,
+  rules: readonly DeckBuildingRule[],
+): boolean {
+  if (!MAIN_DECK_CARD_TYPES.has(card.cardType)) return true;
+  return !rules.some(
+    (rule) =>
+      rule.rule === "cannotInclude" &&
+      rule.filters.every((filter) => matchesDeckFilter(card, filter) !== false),
+  );
+}
+
 /**
  * Validate a deck against a format. Returns the per-rule breakdown; throws
  * when the format id is unknown.
@@ -104,10 +141,25 @@ export function validateDeckForFormat(
   deck: ReadonlyArray<DeckValidationEntry>,
   options: DeckValidationOptions = {},
 ): DeckValidationResult {
-  if (formatId !== "standard" && formatId !== "sealed") {
+  if (formatId !== "standard" && formatId !== "extra" && formatId !== "sealed") {
     throw new Error(`Unknown One Piece format: ${formatId}`);
   }
+  return validateDeck(formatId, deck, options);
+}
 
+/** CR 5-1-2 construction only. This is for historic practice lists, never
+ * a format accepted by the server's tournament validation entry point. */
+export function validateOnePiecePracticeDeck(
+  deck: ReadonlyArray<DeckValidationEntry>,
+): DeckValidationResult {
+  return validateDeck("practice", deck, {});
+}
+
+function validateDeck(
+  formatId: "standard" | "extra" | "practice" | "sealed",
+  deck: ReadonlyArray<DeckValidationEntry>,
+  options: DeckValidationOptions,
+): DeckValidationResult {
   const sealed = formatId === "sealed";
   const mainDeckSize = sealed ? SEALED_MAIN_DECK_SIZE : STANDARD_MAIN_DECK_SIZE;
 
@@ -120,9 +172,8 @@ export function validateDeckForFormat(
   // validation can rely on the runtime catalog. The original entries are kept
   // only for the unknown-card-pool details.
   const canonicalDeck = deck.map((entry) => {
-    if (hasCard(entry.cardId)) return entry;
-    const canonicalId = getCanonicalByPublicId().get(entry.cardId);
-    return canonicalId ? { ...entry, cardId: canonicalId } : entry;
+    if (!hasCard(entry.cardId)) return entry;
+    return { ...entry, cardId: getCard(entry.cardId).canonicalId };
   });
 
   // Unknown card ids must be rejected before any other rule is evaluated; they
@@ -154,12 +205,7 @@ export function validateDeckForFormat(
   const restrictedCards = canonicalDeck.filter((entry) => {
     if (!hasCard(entry.cardId)) return false;
     const card = getCard(entry.cardId);
-    if (!MAIN_DECK_CARD_TYPES.has(card.cardType)) return false;
-    return leaderRules.some(
-      (rule) =>
-        rule.rule === "cannotInclude" &&
-        rule.filters.every((filter) => matchesDeckFilter(card, filter) !== false),
-    );
+    return !isOnePieceCardAllowedByDeckRules(card, leaderRules);
   });
   const unsupportedRestrictions = leaderRules.some(
     (rule) =>
@@ -183,7 +229,7 @@ export function validateDeckForFormat(
   const copiesByCanonicalId = new Map<string, number>();
   for (const entry of canonicalDeck) {
     if (!hasCard(entry.cardId) || getCard(entry.cardId).cardType === "don") continue;
-    const canonicalId = getCanonicalByPublicId().get(entry.cardId) ?? entry.cardId;
+    const canonicalId = entry.cardId;
     copiesByCanonicalId.set(
       canonicalId,
       (copiesByCanonicalId.get(canonicalId) ?? 0) + entry.quantity,
@@ -226,10 +272,13 @@ export function validateDeckForFormat(
           return !card.color.some((color) => leaderColors.includes(color));
         });
   const colorLegalityPassed = offColorCards.length === 0;
+  const regulationRules = tournamentRules(formatId, copiesByCanonicalId);
 
   return {
     formatId,
-    label: sealed ? "Sealed" : "Standard",
+    label: { standard: "Standard", sealed: "Sealed", extra: "Extra", practice: "Practice" }[
+      formatId
+    ],
     valid:
       quantitiesPassed &&
       cardPoolPassed &&
@@ -240,7 +289,8 @@ export function validateDeckForFormat(
       colorLegalityPassed &&
       leaderRestrictionsPassed &&
       leaderCount === 1 &&
-      copyLimitPassed,
+      copyLimitPassed &&
+      regulationRules.every((rule) => rule.passed),
     rules: [
       {
         kind: "card-quantities",
@@ -331,6 +381,7 @@ export function validateDeckForFormat(
               .join(", ")}`,
         details: overCopyLimit.map(([canonicalId, quantity]) => ({ canonicalId, quantity })),
       },
+      ...regulationRules,
     ],
   };
 }

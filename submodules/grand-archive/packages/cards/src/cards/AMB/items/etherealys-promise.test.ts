@@ -50,6 +50,7 @@ describe("Etherealys' Promise — refinement on ally death", () => {
         passEffectsStack(game);
         if (game.state.decision?.kind === "resolve-optional-effect") {
           answerDecision(game, "resolve-optional-effect", true);
+          expect(game.state.objects[top.objectId]?.zone).toBe("hand");
           passEffectsStack(game);
         }
       }

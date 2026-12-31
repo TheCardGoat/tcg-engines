@@ -97,11 +97,15 @@ export const CYBERPUNK_CARD_CONTEXT_VISUAL_IDENTITY: CardContextMenuVisualIdenti
             type="button"
             className={styles.inspectTitle}
             onClick={onInspect}
-            onPointerEnter={(event) => { if (event.pointerType !== "touch") onPreviewStart?.(); }}
+            onPointerEnter={(event) => {
+              if (event.pointerType !== "touch") onPreviewStart?.();
+            }}
             onPointerLeave={onPreviewEnd}
             onFocus={onPreviewStart}
             onBlur={onPreviewEnd}
-            style={{ color: `color-mix(in srgb, ${entity.frameStyle?.color ?? "#9bc5d0"} 72%, white)` }}
+            style={{
+              color: `color-mix(in srgb, ${entity.frameStyle?.color ?? "#9bc5d0"} 72%, white)`,
+            }}
             aria-label={`Inspect ${entity.title}`}
             title={`Inspect ${entity.title}`}
           >

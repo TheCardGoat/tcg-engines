@@ -5,7 +5,7 @@ import type {
   RiftboundClientCardV1,
   RiftboundClientMatchActionV1,
   RiftboundClientMatchStateV1,
-  RiftboundZone,
+  RiftboundTableZone,
 } from "@tcg/riftbound-tabletop";
 
 export const riftboundAnimationAdapter: GameAnimationAdapter<
@@ -153,7 +153,7 @@ export function riftboundActionToAnimationPlan(input: {
 }
 
 function faceFor(card: RiftboundClientCardV1, viewerId: string | null): "public" | "hidden" {
-  if (card.face === "down" || card.zone === "deck" || card.zone === "runes") return "hidden";
+  if (card.face === "down" || card.zone === "deck" || card.zone === "runeDeck") return "hidden";
   if (card.zone === "hand" && card.ownerId !== viewerId) return "hidden";
   return "public";
 }
@@ -166,8 +166,8 @@ function playerRef(id: string) {
   return { kind: "player" as const, id };
 }
 
-function zoneRef(ownerId: string, zone: RiftboundZone) {
-  const renderedOwnerId = zone === "play" ? "shared" : ownerId;
+function zoneRef(ownerId: string, zone: RiftboundTableZone) {
+  const renderedOwnerId = zone === "play" || zone === "battlefieldTwo" ? "shared" : ownerId;
   return {
     kind: "zone" as const,
     id: `${renderedOwnerId}:${zone}`,

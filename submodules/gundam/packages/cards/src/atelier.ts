@@ -259,7 +259,8 @@ export function isGundamPrintingOfCanonical(printingId: string, canonicalId: str
 
 /**
  * The free default printing for a canonical card: the lowest-rarity
- * standard-finish (non-parallel) printing. If every printing is parallel
+ * standard-finish (non-parallel) printing. On ties, keep the card's selected
+ * standard artwork ahead of the other variants. If every printing is parallel
  * (rare), the lowest-rarity printing is returned anyway so the caller never
  * gets `null` for a valid canonical. Returns `null` only for an unknown
  * canonical id or a card with no printings.
@@ -270,11 +271,20 @@ export function defaultGundamPrintingId(canonicalId: string): string | null {
 
   const standard = printings.filter((p) => p.finish !== "parallel");
   const candidates = standard.length > 0 ? standard : printings;
+  // Adding a standard reprint must not replace the authored free token art.
+  // EXB-001 and EXR-001 both designate their booster printing for setup.
+  const selected =
+    standard.length > 1
+      ? allGundamCards.find(
+          (card) => card.cardNumber === canonicalId && card.canonicalId === canonicalId,
+        )?.selectedPrintingId
+      : null;
 
   const sorted = candidates.toSorted((a, b) => {
     const rarityDiff = GUNDAM_RARITY_RANK[a.rarity] - GUNDAM_RARITY_RANK[b.rarity];
     if (rarityDiff !== 0) return rarityDiff;
-    return a.collectorNumber.localeCompare(b.collectorNumber);
+    const selectedDiff = Number(b.printingId === selected) - Number(a.printingId === selected);
+    return selectedDiff || a.collectorNumber.localeCompare(b.collectorNumber);
   });
   return sorted[0]?.printingId ?? null;
 }

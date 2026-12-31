@@ -1,0 +1,236 @@
+.riftbound-readable-card {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  container-type: inline-size;
+}
+.riftbound-readable-card:has(.riftbound-card-text) {
+  background: #000;
+  border-radius: 7px;
+}
+.riftbound-readable-card > .sim-card-face {
+  width: 100%;
+  height: 100%;
+}
+.riftbound-card-text {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3%;
+  overflow: hidden;
+  padding: 5%;
+  border: 3px double #b69a55;
+  border-radius: 7px;
+  background: #000;
+  color: #f5efdc;
+  font:
+    500 clamp(10px, 5cqi, 18px)/1.4 Arial,
+    sans-serif;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 3px #000;
+}
+.riftbound-text-costs {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 5%;
+  min-height: 18cqi;
+  flex-shrink: 0;
+}
+.riftbound-text-energy {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 18cqi;
+  height: 18cqi;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #c7ac68 url("https://cdn.tcg.online/public/riftbound/icons/v1/energy_0.svg") center /
+    contain no-repeat;
+  clip-path: circle(47%);
+}
+.riftbound-text-energy b {
+  display: grid;
+  place-items: center;
+  width: 11cqi;
+  height: 11cqi;
+  border-radius: 50%;
+  background: #fff;
+  color: #080808;
+  font:
+    bold 9cqi/1 Arial,
+    sans-serif;
+}
+.riftbound-text-power {
+  font-size: 0.8em;
+}
+.riftbound-text-might {
+  position: relative;
+  margin-left: auto;
+  width: 34cqi;
+  aspect-ratio: 150/90;
+  background: #12100b;
+}
+.riftbound-text-might img {
+  width: 100%;
+  height: 100%;
+}
+.riftbound-text-might b {
+  position: absolute;
+  inset: 10% 1% 8% 55%;
+  display: grid;
+  place-items: center;
+  font:
+    400 11cqi/1 "Riftbound Printed Numerals",
+    sans-serif;
+  color: white;
+}
+.riftbound-card-text > strong {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  flex-shrink: 0;
+  padding: 4% 5%;
+  margin: 0 -2%;
+  font-size: 1.3em;
+  line-height: 1.15;
+  text-shadow: 0 1px 2px #000;
+  border-top: 1px solid #dbc789;
+  border-bottom: 1px solid #dbc789;
+}
+.riftbound-text-types {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  flex-shrink: 0;
+}
+.riftbound-text-types span {
+  padding: 1px 5px;
+  border: 1px solid #9d8b5a;
+  border-radius: 3px;
+  background: #080d12;
+  font-size: 0.7em;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.riftbound-card-text small {
+  font-size: 0.8em;
+}
+.riftbound-card-text p {
+  margin: 0;
+  padding: 6%;
+  flex: 1;
+  min-height: 0;
+  white-space: pre-line;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 9;
+  overflow: hidden;
+  background: linear-gradient(120deg, #f0eee4, #cdd4ce);
+  color: #172126;
+  border-radius: 2px;
+}
+.riftbound-inspection-face:has(.riftbound-card-text) {
+  aspect-ratio: auto;
+}
+.riftbound-inspection-face .riftbound-readable-card:has(.riftbound-card-text) {
+  height: auto;
+  min-height: 320px;
+  aspect-ratio: auto !important;
+}
+.riftbound-inspection-face .riftbound-card-text {
+  position: relative;
+  min-height: 320px;
+  font-size: 16px;
+  gap: 12px;
+}
+.riftbound-inspection-face .riftbound-card-text p {
+  display: block;
+  overflow: visible;
+}
+.riftbound-inspection-face .riftbound-readable-card {
+  height: auto;
+}
+.riftbound-inspection-face:has(.riftbound-card-text) > .riftbound-might-badge {
+  display: none;
+}
+/* The fallback owns its stat header; avoid a second floating badge over it. */
+.riftbound-readable-card:has(.riftbound-card-text) ~ .riftbound-might-badge {
+  display: none;
+}
+
+.riftbound-text-costs {
+  align-items: flex-start;
+}
+.riftbound-text-cost-column {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.riftbound-text-power {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 2px 3px;
+  border: 1px solid #d7b75c;
+  border-radius: 0 0 8px 8px;
+  margin-top: -2cqi;
+  padding-top: 2cqi;
+  min-width: 7cqi;
+}
+.riftbound-text-power img {
+  width: 5cqi;
+  height: 5cqi;
+}
+.riftbound-text-types {
+  gap: 2px;
+  margin-bottom: -3%;
+  position: relative;
+  z-index: 1;
+}
+.riftbound-text-types span {
+  border-radius: 0;
+  font-style: italic;
+  padding: 2px 7px 2px 4px;
+  clip-path: polygon(0 0, 100% 0, 90% 100%, 0 100%);
+}
+.riftbound-text-types span:first-child {
+  background: #b99131;
+  color: #fff;
+}
+.riftbound-inspection-face .riftbound-text-types {
+  margin-bottom: -12px;
+}
+
+.riftbound-text-types {
+  flex-wrap: nowrap;
+  overflow: hidden;
+  min-width: 0;
+  max-height: 1.8em;
+}
+.riftbound-text-types span {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.riftbound-text-types span:first-child {
+  flex-shrink: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.riftbound-inspection-face .riftbound-text-types {
+  flex-wrap: wrap;
+  max-height: none;
+  overflow: visible;
+}
+
+.riftbound-inspection-face .sim-card-face:has(.riftbound-card-text),
+.riftbound-inspection-face .sim-card-face > :has(> .riftbound-card-text) {
+  position: relative;
+  height: auto;
+  aspect-ratio: auto !important;
+}

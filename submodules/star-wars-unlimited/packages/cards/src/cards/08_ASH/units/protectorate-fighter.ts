@@ -40,6 +40,22 @@ export const swuProtectorateFighter = {
       imageUrl:
         "https://cdn.starwarsunlimited.com//08010124_EN_Protectorate_Fighter_3610d2471e.png",
     },
+    {
+      id: "1832567902",
+      artId: "swu-db:1832567902",
+      setCode: "ASH",
+      collectorNumber: "626",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/626.png",
+    },
+    {
+      id: "7260959918",
+      artId: "swu-db:7260959918",
+      setCode: "ASH",
+      collectorNumber: "388",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/388.png",
+    },
   ],
   abilities: [
     ability.whenPlayed({

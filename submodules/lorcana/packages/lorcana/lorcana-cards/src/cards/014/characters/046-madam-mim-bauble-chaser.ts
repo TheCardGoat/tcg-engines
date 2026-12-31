@@ -31,6 +31,7 @@ export const madamMimBaubleChaser: CharacterCard = {
   inkable: true,
   externalIds: {
     lorcast: "crd_97732480c67243eea104065b21c61544",
+    tcgPlayer: "722396",
   },
   text: [
     {

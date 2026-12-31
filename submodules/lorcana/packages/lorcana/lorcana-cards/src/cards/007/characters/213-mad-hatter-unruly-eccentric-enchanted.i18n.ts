@@ -13,35 +13,35 @@ export const madHatterUnrulyEccentricEnchantedI18n: Record<Languages, I18nProper
     ],
   },
   de: {
-    name: "Mad Hatter",
-    version: "Unruly Eccentric",
+    name: "Der verrückte Hutmacher",
+    version: "Unbändiger Exzentriker",
     text: [
       {
-        title: "Unbirthday Present",
+        title: "Nichtgeburtstagsgeschenk",
         description:
-          "Whenever a damaged character challenges another character, you may draw a card.",
+          "Jedes Mal, wenn ein beschädigter Charakter einen anderen Charakter herausfordert, darfst du 1 Karte ziehen.",
       },
     ],
   },
   fr: {
-    name: "Mad Hatter",
-    version: "Unruly Eccentric",
+    name: "Le Chapelier Fou",
+    version: "Excentrique turbulent",
     text: [
       {
-        title: "Unbirthday Present",
+        title: "Cadeau de non-anniversaire",
         description:
-          "Whenever a damaged character challenges another character, you may draw a card.",
+          "Chaque fois qu'un personnage avec au moins un dommage défie un autre personnage, vous pouvez piocher une carte.",
       },
     ],
   },
   it: {
-    name: "Mad Hatter",
-    version: "Unruly Eccentric",
+    name: "Il Cappellaio Matto",
+    version: "Eccentrico Ribelle",
     text: [
       {
-        title: "Unbirthday Present",
+        title: "Regalo di Non Compleanno",
         description:
-          "Whenever a damaged character challenges another character, you may draw a card.",
+          "Ogni volta che un personaggio danneggiato sfida un altro personaggio, puoi pescare una carta.",
       },
     ],
   },

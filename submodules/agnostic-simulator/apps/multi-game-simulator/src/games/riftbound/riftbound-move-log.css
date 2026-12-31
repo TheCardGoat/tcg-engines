@@ -1,0 +1,150 @@
+.riftbound-menu-log {
+  border-top: 1px solid rgba(184, 155, 88, 0.25);
+  display: grid;
+}
+.riftbound-menu-log summary {
+  align-items: center;
+  color: #eeeae0;
+  cursor: pointer;
+  display: flex;
+  gap: 12px;
+  list-style: none;
+  min-height: 44px;
+  padding: 8px 16px;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  user-select: none;
+}
+.riftbound-menu-log summary::-webkit-details-marker {
+  display: none;
+}
+.riftbound-menu-log summary:hover {
+  color: #fff1cd;
+}
+.riftbound-menu-log[open] summary {
+  border-bottom: 1px solid rgba(184, 155, 88, 0.2);
+}
+.riftbound-menu-log-badge {
+  align-items: center;
+  background: #b89b58;
+  border-radius: 999px;
+  color: #10201f;
+  display: inline-grid;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  margin-left: auto;
+  min-width: 18px;
+  padding: 2px 6px;
+  place-items: center;
+}
+.riftbound-menu-log summary > svg:last-of-type {
+  color: #a9babc;
+  transition: transform var(--tcg-motion-control, 0.15s) ease;
+}
+.riftbound-menu-log[open] summary > svg:last-of-type {
+  transform: rotate(90deg);
+}
+.riftbound-menu-log .riftbound-statements-log {
+  max-height: 320px;
+  overflow: auto;
+  padding: 4px 8px 10px;
+}
+.riftbound-log-speaker {
+  color: #e8d7a7;
+}
+.riftbound-move-log-message {
+  white-space: normal;
+}
+.riftbound-move-log-private {
+  margin-left: 7px;
+  padding: 1px 7px;
+  border-radius: 5px;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: #b89b58;
+  border: 1px solid rgba(184, 155, 88, 0.4);
+  vertical-align: 1px;
+}
+.riftbound-menu-dialog .riftbound-menu-log {
+  order: 6;
+}
+.riftbound-menu-dialog .riftbound-menu-log summary {
+  border: 0;
+  color: #a9babc;
+  font-size: 12px;
+  min-height: 32px;
+  padding: 6px 16px;
+}
+.riftbound-menu-dialog .riftbound-menu-log summary:hover {
+  color: #fff1cd;
+}
+.riftbound-menu-dialog .riftbound-menu-log[open] summary {
+  color: #eeeae0;
+}
+
+.riftbound-last-reveal {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding-left: 7px;
+  border-left: 1px solid #b89b5866;
+}
+.riftbound-last-reveal > .riftbound-reveal-face {
+  flex: none;
+  width: 22px;
+  aspect-ratio: 744 / 1039;
+  object-fit: contain;
+}
+.riftbound-last-reveal > span {
+  display: grid;
+  min-width: 0;
+  text-align: left;
+}
+.riftbound-last-reveal small {
+  font: 10px/1.2 system-ui;
+  color: #c2c9c8;
+}
+.riftbound-last-reveal > span > strong {
+  max-width: 15ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+}
+.riftbound-log-reveal {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin: 0 0 8px;
+  padding: 6px;
+  color: #eeeae0;
+  border-bottom: 1px solid #b89b5840;
+}
+.riftbound-log-reveal > .riftbound-reveal-face {
+  flex: none;
+  width: min(34%, 108px);
+  aspect-ratio: 744 / 1039;
+  object-fit: contain;
+}
+.riftbound-log-reveal figcaption {
+  min-width: 0;
+}
+.riftbound-log-reveal figcaption > strong,
+.riftbound-log-reveal figcaption > small {
+  display: block;
+}
+.riftbound-log-reveal figcaption > strong {
+  color: #e8d7a7;
+  font-size: 14px;
+}
+.riftbound-log-reveal figcaption > small {
+  text-transform: capitalize;
+}
+.riftbound-log-reveal figcaption p {
+  margin: 4px 0 0;
+}

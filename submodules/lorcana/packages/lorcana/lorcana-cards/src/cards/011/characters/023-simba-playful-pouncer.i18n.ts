@@ -6,9 +6,9 @@ export const simbaPlayfulPouncerI18n: Record<Languages, I18nProperties> = {
     version: "Playful Pouncer",
     text: [
       {
-        title: "YOU DON'T STAND",
+        title: "YOU DON'T STAND A CHANCE",
         description:
-          "A CHANCE When you play this character, chosen opposing character gets -2 {S} until the start of your next turn.",
+          "When you play this character, chosen opposing character gets -2 {S} until the start of your next turn.",
       },
     ],
   },

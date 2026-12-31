@@ -39,6 +39,22 @@ export const swuStolenEtaShuttle = {
       rarity: "uncommon",
       imageUrl: "https://cdn.starwarsunlimited.com//08010125_EN_Stolen_Eta_Shuttle_01b8cf8b00.png",
     },
+    {
+      id: "0610059307",
+      artId: "swu-db:0610059307",
+      setCode: "ASH",
+      collectorNumber: "389",
+      rarity: "uncommon",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/389.png",
+    },
+    {
+      id: "7859457053",
+      artId: "swu-db:7859457053",
+      setCode: "ASH",
+      collectorNumber: "627",
+      rarity: "uncommon",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/627.png",
+    },
   ],
   abilities: [
     {

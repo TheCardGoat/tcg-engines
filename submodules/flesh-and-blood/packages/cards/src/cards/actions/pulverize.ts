@@ -16,7 +16,8 @@ export const pulverize = definePitchFamily(fabPitchFamilies["pulverize"], {
             kind: "any",
           },
           observes: {
-            kind: "none",
+            kind: "source",
+            selector: "attack",
           },
           target: {
             kind: "hero",
@@ -31,15 +32,12 @@ export const pulverize = definePitchFamily(fabPitchFamilies["pulverize"], {
           op: "subtract",
           amount: 4,
           target: {
-            selector: "this-attack",
+            selector: "attack-target",
           },
-          duration: "until-end-of-next-turn",
+          duration: "until-end-of-their-next-turn",
           appliesTo: {
-            next: {
-              typeBox: {
-                subtypes: ["Attack"],
-              },
-            },
+            next: { hasStatus: "another" },
+            events: ["attack"],
             ordinal: 1,
           },
         },

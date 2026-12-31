@@ -15,7 +15,12 @@
       "@tcg/riftbound-cards": ["../../../../riftbound/packages/cards/src/index.ts"],
       "@tcg/riftbound-decks": ["../../../../riftbound/packages/decks/src/index.ts"],
       "@tcg/riftbound-types": ["../../../../riftbound/packages/types/src/index.ts"],
-      "@tcg/shared/*": ["../../shared/src/*"]
-    }
+      "@tcg/shared/*": ["../../shared/src/*"],
+      "@tcg/riftbound-engine": ["../../../../riftbound/packages/engine/src/index.ts"],
+      "@tcg/riftbound-cards/gameplay": [
+        "../../../../riftbound/packages/cards/src/gameplay/index.ts"
+      ]
+    },
+    "types": ["node"]
   }
 }

@@ -19,7 +19,7 @@ export const judyHoppsOptimisticOfficerI18n: Record<Languages, I18nProperties> =
       {
         title: "Nennen Sie mich nicht niedlich!",
         description:
-          "Wenn du diesen Charakter ausspielst, darfst du einen Gegenstand deiner Wahl verbannen. Wer den Gegenstand im Spiel hatte, zieht 1 Karte.",
+          "Wenn du diesen Charakter ausspielst, darfst du einen Gegenstand deiner Wahl verbannen. Wenn du dies tust, zieht die Person, die den Gegenstand im Spiel hatte, 1 Karte.",
       },
     ],
   },
@@ -30,18 +30,18 @@ export const judyHoppsOptimisticOfficerI18n: Record<Languages, I18nProperties> =
       {
         title: "Me traitez pas de mignon",
         description:
-          "Lorsque vous jouez ce personnage, vous pouvez choisir un objet et le bannir. Son propriétaire pioche une carte.",
+          "Lorsque vous jouez ce personnage, vous pouvez choisir un objet et le bannir. Si vous le faites, son propriétaire pioche une carte.",
       },
     ],
   },
   it: {
     name: "Judy Hopps",
-    version: "Optimistic Officer",
+    version: "Agente Ottimista",
     text: [
       {
-        title: "Don't Call Me Cute",
+        title: "Non Chiamarmi Tenera",
         description:
-          "When you play this character, you may banish chosen item. Its player draws a card.",
+          "Quando giochi questo personaggio, puoi esiliare un oggetto a tua scelta. Se lo fai, il suo giocatore pesca una carta.",
       },
     ],
   },

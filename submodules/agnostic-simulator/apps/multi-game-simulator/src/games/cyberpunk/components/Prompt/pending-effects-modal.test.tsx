@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { fireEvent, waitFor } from "@testing-library/react";
+import { fireEvent, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, test } from "vite-plus/test";
 import { defOf } from "@tcg/cyberpunk-engine";
 import { CYBERPUNK_P1, CYBERPUNK_P2 } from "../../testing/cyberpunk-simulator-pom";
@@ -209,8 +209,10 @@ describe("pending effects modal", () => {
         "Kerry Eurodyne: Axe, Attitude, Audience",
       );
       expect(
-        prompt.querySelector('[data-testid="prompt-banner-title"] [role="button"]'),
-      ).not.toBeNull();
+        within(
+          requiredElement<HTMLElement>(prompt, '[data-testid="prompt-banner-title"]'),
+        ).getByRole("button", { name: /Kerry Eurodyne/ }),
+      ).toBeTruthy();
       expect(prompt.textContent).toContain("D12 rolled 6");
       expect(prompt.textContent).toContain("Reroll");
       expect(prompt.textContent).not.toContain("Choose the next effect");

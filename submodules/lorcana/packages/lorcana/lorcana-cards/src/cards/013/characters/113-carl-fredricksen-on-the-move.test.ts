@@ -115,7 +115,7 @@ describe("Carl Fredricksen - On the Move", () => {
       .getRuntime()
       .getMoveLogHistory()
       .flatMap((log) => log.public.map((message) => message.key));
-    expect(publicLogKeys).toContain("lorcana.effect.resolve.optionalSelection.rejected");
+    expect(publicLogKeys).toContain("lorcana.effect.resolve.optionalSelection.rejected.named");
   });
 
   it("can move only Carl to the location you play for free", () => {

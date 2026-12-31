@@ -150,7 +150,7 @@ export function MobileActionBarContainer() {
   return (
     <MobilePlayerRail
       side="player"
-      className="gd-dark-surface h-[var(--mobile-menubar-height)] border-t border-hud-border bg-hud-deep"
+      className="gd-dark-surface h-full border-t border-hud-border bg-hud-deep"
       style={
         {
           "--mobile-portrait-surface": "var(--color-hud-deep)",

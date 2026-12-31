@@ -1,6 +1,7 @@
 import type { CharacterCard } from "@tcg/lorcana-types";
-import { shift } from "../../../helpers/abilities/shift";
 import { donKarnageDebonairPirateI18n } from "./088-don-karnage-debonair-pirate.i18n";
+
+import { shift } from "../../../helpers/abilities/shift";
 
 export const donKarnageDebonairPirate: CharacterCard = {
   id: "957",
@@ -30,17 +31,21 @@ export const donKarnageDebonairPirate: CharacterCard = {
   willpower: 6,
   lore: 2,
   inkable: false,
+  externalIds: {
+    lorcast: "crd_b79bf29bf61a47aa90a8caab6a510fd9",
+    tcgPlayer: "722438",
+  },
   text: [
     {
       title: "Shift 4 {I}",
     },
     {
-      title: "Lasting Impression",
+      title: "LASTING IMPRESSION",
       description:
         "When you play this character, deal 1 damage to each opposing character. This damage can't be reduced by Resist.",
     },
     {
-      title: "So Suave",
+      title: "SO SUAVE",
       description: "While this character is exerted, each opposing damaged character gets -1 {L}.",
     },
   ],

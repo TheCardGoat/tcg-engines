@@ -10,8 +10,11 @@ owned by [`lorcana-cards`](../lorcana-cards/SKILL.md).
 
 ## Required Context
 
-1. Read [`memory/schema.md`](memory/schema.md).
-2. Read the Guardrails and Promoted Rules in [`memory/bank.md`](memory/bank.md).
+The private checkout includes the skill memory files. In the public mirror,
+skip the memory reads and updates. All other steps still apply.
+
+1. Read `memory/schema.md`.
+2. Read the Guardrails and Promoted Rules in `memory/bank.md`.
 3. Read the current card definition, printed text, and active sibling test.
 4. Use [`lorcana-find-card`](../lorcana-find-card/SKILL.md) with
    `requireActiveTest: true` to find a small set of current examples.

@@ -13,7 +13,7 @@ export const commitToCorruption = definePitchFamily(fabPitchFamilies["commit-to-
   abilities: ({ powerBonus }) => ({
     nextAttackPowerWithOnHit: nextAttackPowerWithOnHit({
       amount: powerBonus,
-      filter: { typeBox: { subtypes: ["Attack"] } },
+      filter: {},
       effect: {
         type: "create-card",
         name: "Corrupted Corpse",

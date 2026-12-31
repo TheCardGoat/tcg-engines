@@ -32,6 +32,7 @@ export const ticktockCanalCroc: CharacterCard = {
   vanilla: true,
   externalIds: {
     lorcast: "crd_a60684a0d1ce41dcb69db19d9bec01c7",
+    tcgPlayer: "722525",
   },
   classifications: ["Storyborn"],
   i18n: ticktockCanalCrocI18n,

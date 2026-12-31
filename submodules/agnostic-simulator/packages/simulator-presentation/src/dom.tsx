@@ -66,3 +66,4 @@ export function ResolutionValue({ value, x, y }: { value: string; x: number; y: 
     </span>
   );
 }
+export { DecisionOwnerMarker } from "./DecisionOwnerMarker";

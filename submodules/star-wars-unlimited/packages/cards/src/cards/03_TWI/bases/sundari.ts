@@ -8,6 +8,7 @@ export const swuSundari = {
   id: "6672139274",
   rarity: "common",
   aspects: ["vigilance"],
+  traits: ["mandalore"],
   types: ["base"],
   setId: {
     set: "TWI",

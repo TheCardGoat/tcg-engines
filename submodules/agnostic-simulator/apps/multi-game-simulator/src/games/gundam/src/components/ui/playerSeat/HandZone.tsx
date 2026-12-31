@@ -28,8 +28,8 @@ const HOVER_SIBLING_OPACITY = 0.85;
 const HOVER_SIBLING_BRIGHTNESS = 0.9;
 const MAX_VISIBLE_HIDDEN_DESKTOP = 8;
 const MAX_VISIBLE_HIDDEN_MOBILE = 6;
-const DESKTOP_HAND_HORIZONTAL_PADDING_PX = 36;
-const DESKTOP_HAND_PREFERRED_GAP_PX = 8;
+const DESKTOP_HAND_HORIZONTAL_PADDING_PX = 12;
+const DESKTOP_HAND_PREFERRED_GAP_PX = 2;
 const MOBILE_HAND_HORIZONTAL_PADDING_PX = 16;
 
 interface HandCardDragProps extends Omit<HTMLAttributes<HTMLDivElement>, "children"> {
@@ -301,7 +301,7 @@ export function HandZone({
   // Desktop hands occupy a complete, clipped band. Reserving the full card
   // footprint prevents the old fan from escaping into resources, controls,
   // or the browser edge while preserving enough room for a subtle lift.
-  const desktopRowH = desktopCardH + 24;
+  const desktopRowH = desktopCardH + 8;
 
   const cardVars = isMobile
     ? ({
@@ -530,8 +530,8 @@ export function HandZone({
               ? // The opponent hand mirrors the bottom hand's viewport crop:
                 // it tucks toward the outer edge of the board rather than
                 // spilling down into the resource rail.
-                "h-full -translate-y-3 justify-center overflow-hidden px-hud-md py-3"
-              : "h-full justify-center overflow-visible px-hud-md py-3",
+                "h-full -translate-y-1 justify-center overflow-hidden px-1.5 py-1"
+              : "h-full justify-center overflow-visible px-1.5 py-1",
           isMobile ? (showMobileControls ? "mx-11 w-[calc(100%_-_88px)]" : "w-full") : "",
         ].join(" ")}
         style={cardVars}

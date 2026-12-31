@@ -231,39 +231,32 @@ describe("Grand Archive card-resolution activation rules", () => {
     ).toBe(true);
   });
 
-  it("applies Resonating Fugue's discount only while its Class Bonus paragraph is active", () => {
+  it("Resonating Fugue always needs an Animal or Beast, but only Tamers get the discount", () => {
     const animal = supportCard("resonating-fugue-target", "ALLY", {
       classes: ["TAMER"],
       subtypes: ["ANIMAL"],
       elements: ["WATER"],
     });
-    const active = setup(resonatingFugue, {
-      championClasses: ["TAMER"],
-      championElements: ["WATER"],
-      extras: [{ card: animal, count: 1 }],
-    });
-    const animalObject = active.objects(active.state, active.p1, animal.canonicalId)[0]!;
-    const activeState = new GrandArchiveTransactionKernel().transact(active.state, [
-      { type: "object-moved", objectId: animalObject.id, from: animalObject.zone, to: "field" },
-    ]).state;
-    const activeRuntime = new GrandArchiveMatchRuntime(active.program, activeState);
-    expect(
-      activate(activeRuntime, active.p1, active.actionId, active.paymentIds.slice(0, 2), {
-        "target-1": [animalObject.id],
-      }).ok,
-    ).toBe(true);
-
-    const inactive = setup(resonatingFugue, {
-      championClasses: ["MAGE"],
-      championElements: ["WATER"],
-    });
-    const inactiveRuntime = new GrandArchiveMatchRuntime(inactive.program, inactive.state);
-    expect(
-      activate(inactiveRuntime, inactive.p1, inactive.actionId, inactive.paymentIds.slice(0, 2)).ok,
-    ).toBe(false);
-    expect(
-      activate(inactiveRuntime, inactive.p1, inactive.actionId, inactive.paymentIds.slice(0, 4)).ok,
-    ).toBe(true);
+    for (const matching of [true, false]) {
+      const fixture = setup(resonatingFugue, {
+        championClasses: [matching ? "TAMER" : "MAGE"],
+        championElements: ["WATER"],
+        extras: [{ card: animal, count: 1 }],
+      });
+      const { state, p1, program, actionId, paymentIds } = fixture;
+      const target = fixture.objects(state, p1, animal.canonicalId)[0]!;
+      const prepared = new GrandArchiveTransactionKernel().transact(state, [
+        { type: "object-moved", objectId: target.id, from: target.zone, to: "field" },
+      ]).state;
+      const runtime = new GrandArchiveMatchRuntime(program, prepared);
+      const targets = { "target-1": [target.id] };
+      const payment = paymentIds.slice(0, matching ? 2 : 4);
+      expect(activate(runtime, p1, actionId, payment).ok).toBe(false);
+      expect(
+        activate(runtime, p1, actionId, paymentIds.slice(0, matching ? 4 : 2), targets).ok,
+      ).toBe(false);
+      expect(activate(runtime, p1, actionId, payment, targets).ok).toBe(true);
+    }
   });
 
   it("applies Sleety Retreat's Deluge discount from four Water cards in graveyard", () => {

@@ -1,3 +1,4 @@
+import { playFromBanished, playedFromBanished } from "../../authoring/banished-patterns.ts";
 import { definePitchFamily } from "../../authoring/pitch-family.ts";
 
 import { fabPitchFamilies } from "../../generated/card-identities/actions/chains-of-mephetis.generated.ts";
@@ -7,33 +8,22 @@ import { bloodDebt } from "../shared/keywords.ts";
 export const chainsOfMephetis = definePitchFamily(fabPitchFamilies["chains-of-mephetis"], {
   keywords: [bloodDebt],
   abilities: () => ({
-    mayPlayFromBanishedZoneIfDoEntersArena: {
+    ...playFromBanished,
+    entersWithDoomFromBanished: {
       kind: "static",
-      staticKind: "play",
-      playEffect: {
-        role: "permission",
-        fromZones: ["banished"],
-        optional: true,
-        then: {
-          type: "replacement",
-          replacementKind: "standard",
-          replaces: {
-            name: "enter-arena",
-            subject: "self",
-          },
-          modification: {
-            type: "add-counter",
-            counter: {
-              kind: "named",
-              name: "doom",
-            },
-            count: 1,
-            target: {
-              selector: "self",
-            },
-          },
-          duration: "while-in-arena",
+      staticKind: "continuous",
+      condition: playedFromBanished,
+      effect: {
+        type: "replacement",
+        replacementKind: "standard",
+        replaces: { name: "enter-arena", subject: "self" },
+        modification: {
+          type: "add-counter",
+          counter: { kind: "named", name: "doom" },
+          count: 1,
+          target: { selector: "self" },
         },
+        duration: "while-in-arena",
       },
     },
     atStartTurnDestroyUnlessRemoveDoomCounterFrom: {
@@ -76,7 +66,8 @@ export const chainsOfMephetis = definePitchFamily(fabPitchFamilies["chains-of-me
         },
       },
     },
-    ifHeroWouldDrawDuringActionPhaseInsteadThey: {
+    replaceActionPhaseDraw: {
+      condition: { type: "phase-is", phase: "action" },
       kind: "static",
       staticKind: "continuous",
       effect: {
@@ -93,6 +84,7 @@ export const chainsOfMephetis = definePitchFamily(fabPitchFamilies["chains-of-me
               target: {
                 selector: "object",
                 declared: "at-resolution",
+                player: "target-controller",
                 zones: ["deck"],
                 position: "top",
                 count: 1,
@@ -100,16 +92,10 @@ export const chainsOfMephetis = definePitchFamily(fabPitchFamilies["chains-of-me
               outputBinding: "it",
             },
             {
-              type: "optional",
-              effect: {
-                type: "play-card",
-                fromZones: ["banished"],
-                source: {
-                  selector: "binding",
-                  binding: "it",
-                },
-                duration: "this-turn",
-              },
+              type: "play-card",
+              fromZones: ["banished"],
+              source: { selector: "binding", binding: "it" },
+              duration: "this-turn",
             },
           ],
         },

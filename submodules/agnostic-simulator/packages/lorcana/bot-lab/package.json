@@ -1,0 +1,27 @@
+{
+  "name": "@tcg/lorcana-bot-lab",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./strategy-iteration": "./src/testing/ai-strategy/strategy-iteration.ts",
+    "./strategy-suite": "./src/testing/ai-strategy/strategy-suite.ts"
+  },
+  "scripts": {
+    "test": "sh -c 'bun test ./src/*.test.ts'",
+    "test:strategy": "AGENT=1 bun test --silent src/testing/ai-strategy/*.test.ts",
+    "test:strategy:quick": "RUN_STRATEGY_LAB=1 STRATEGY_PRESET=quick AGENT=1 bun test --silent src/testing/ai-strategy/*.test.ts",
+    "test:strategy:candidate": "RUN_STRATEGY_LAB=1 STRATEGY_PRESET=candidate AGENT=1 bun test --silent src/testing/ai-strategy/*.test.ts",
+    "test:strategy:promotion": "RUN_STRATEGY_LAB=1 STRATEGY_PRESET=promotion AGENT=1 bun test --silent src/testing/ai-strategy/*.test.ts",
+    "test:strategy:lab": "RUN_STRATEGY_LAB=1 AGENT=1 bun test --silent src/testing/ai-strategy/*.test.ts",
+    "test:strategy:quick-replay": "RUN_STRATEGY_QUICK_REPLAY=1 AGENT=1 bun test --silent src/testing/ai-strategy/simulate-game.test.ts",
+    "test:strategy:replay": "RUN_STRATEGY_REPLAY=1 AGENT=1 bun test --silent src/testing/ai-strategy/simulate-game.test.ts",
+    "test:strategy:benchmark": "RUN_STRATEGY_BENCHMARK=1 STRATEGY_GAME_COUNT=100 AGENT=1 bun test --silent src/testing/ai-strategy/*.test.ts"
+  },
+  "dependencies": {
+    "@logtape/logtape": "^2.0.4",
+    "@tcg/lorcana-cards": "link:../../../../lorcana/packages/lorcana/lorcana-cards",
+    "@tcg/lorcana-engine": "link:../../../../lorcana/packages/lorcana/lorcana-engine"
+  }
+}

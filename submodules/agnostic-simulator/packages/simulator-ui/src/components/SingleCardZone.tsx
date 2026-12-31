@@ -2,32 +2,22 @@ import type { SimulatorEntity, SimulatorZone } from "@tcg/simulator-contract";
 import type { CSSProperties } from "react";
 
 import { cx } from "../class-names";
-import {
-  AnimatedEntityCollection,
-  AnimatedEntitySlot,
-  AnimatedZoneSlot,
-  SimulatorEntityVisual,
-} from "../animation";
+import { AnimatedEntityCollection, AnimatedEntitySlot, AnimatedZoneSlot } from "../animation";
 import { EmptyZone } from "./EmptyZone";
-import { CardInteractionFrame } from "./CardInteractionFrame";
-import {
-  cardInteractionStateFromFlags,
-  type CardInteractionStateResolver,
-} from "../interactions/card-interaction";
+import { type ZoneCardInput, ZoneCardFace } from "./ZoneCardFace";
 
-export interface SingleCardZoneProps {
+export interface SingleCardZoneProps extends ZoneCardInput {
   zone: SimulatorZone | undefined;
   entities: SimulatorEntity[];
   entityCount: number;
   label?: string;
   emptyLabel?: string;
   density?: "mini" | "compact" | "normal";
-  selectedId?: string;
-  interactionStateFor?: CardInteractionStateResolver;
   showCount?: boolean;
+  /** Stretch through the animation anchors into a slot sized by the game. */
+  fill?: boolean;
   className?: string;
   style?: CSSProperties;
-  onSelect?: (entity: SimulatorEntity) => void;
 }
 
 export function SingleCardZone({
@@ -40,22 +30,20 @@ export function SingleCardZone({
   selectedId,
   interactionStateFor,
   showCount = false,
+  fill,
   className,
   style,
   onSelect,
 }: SingleCardZoneProps) {
-  const entity = entities[0];
+  const entity = entityCount > 0 ? entities[0] : undefined;
+  const visible = entity?.face === "hidden" ? undefined : entity;
   const resolvedLabel = label ?? zone?.label ?? "Card slot";
   const resolvedEmptyLabel = emptyLabel ?? resolvedLabel;
-  const interactionState = entity
-    ? (interactionStateFor?.(entity) ??
-      cardInteractionStateFromFlags({ selected: entity.id === selectedId }))
-    : null;
-
   const contents = (
     <div
       className={cx(
-        "single-card-zone relative grid min-h-[106px] w-[76px] place-items-center overflow-hidden rounded-lg border border-[var(--board-border)] bg-[var(--board-surface-soft)] p-2 text-[var(--board-text)]",
+        "single-card-zone relative grid place-items-center overflow-hidden rounded-lg border border-[var(--board-border)] bg-[var(--board-surface-soft)] p-2 text-[var(--board-text)]",
+        fill ? "size-full min-h-0 min-w-0 grid-rows-[minmax(0,1fr)]" : "min-h-[106px] w-[76px]",
         className,
       )}
       style={style}
@@ -63,10 +51,11 @@ export function SingleCardZone({
       data-zone-id={zone?.id}
       data-sim-zone-id={zone?.id}
       data-zone-layout="single-card"
-      data-card-id={entity?.id}
-      data-sim-entity-id={entity?.id}
-      data-card-states={entity?.states.join(" ")}
+      data-card-id={visible?.id}
+      data-sim-entity-id={visible?.id}
+      data-card-states={entity?.face === "hidden" ? "hidden" : visible?.states.join(" ")}
       data-count={entityCount}
+      role="group"
       aria-label={`${resolvedLabel}, ${entityCount} ${entityCount === 1 ? "card" : "cards"}`}
     >
       <AnimatedEntityCollection>
@@ -75,17 +64,16 @@ export function SingleCardZone({
             entity={entity}
             density={density}
             zoneRef={zone ? { kind: "zone", id: zone.id, ownerId: zone.ownerId } : undefined}
+            className={fill ? "size-full min-h-0 min-w-0" : undefined}
           >
-            <button
-              type="button"
-              aria-pressed={interactionState?.kind === "selected"}
-              onClick={() => onSelect?.(entity)}
-              className={cx("block", entity.id === selectedId && "is-selected")}
-            >
-              <CardInteractionFrame state={interactionState ?? undefined}>
-                <SimulatorEntityVisual entity={entity} density={density} />
-              </CardInteractionFrame>
-            </button>
+            <ZoneCardFace
+              entity={entity}
+              density={density}
+              fill={fill}
+              interactionStateFor={interactionStateFor}
+              selectedId={selectedId}
+              onSelect={onSelect}
+            />
           </AnimatedEntitySlot>
         ) : (
           <EmptyZone
@@ -103,7 +91,10 @@ export function SingleCardZone({
   );
 
   return zone ? (
-    <AnimatedZoneSlot animationRef={{ kind: "zone", id: zone.id, ownerId: zone.ownerId }}>
+    <AnimatedZoneSlot
+      className={fill ? "size-full min-h-0 min-w-0" : undefined}
+      animationRef={{ kind: "zone", id: zone.id, ownerId: zone.ownerId }}
+    >
       {contents}
     </AnimatedZoneSlot>
   ) : (

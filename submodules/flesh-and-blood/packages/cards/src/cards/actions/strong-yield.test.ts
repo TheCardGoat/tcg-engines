@@ -3,15 +3,19 @@ import { FabTestEngine, expectCombat, expectFabCard } from "@tcg/flesh-and-blood
 import { dash } from "../heroes/dash.ts";
 import { briar } from "../heroes/briar.ts";
 import { snatchRed } from "./snatch.ts";
-import { strongYieldRed } from "./strong-yield.ts";
+import { strongYieldRed, strongYieldYellow, strongYieldBlue } from "./strong-yield.ts";
 
 describe("Strong Yield family AAA", () => {
-  it("happy: your action-phase start destroys this then your next attack gets +3{p}", () => {
+  it.each([
+    { card: strongYieldRed, expected: 7 },
+    { card: strongYieldYellow, expected: 6 },
+    { card: strongYieldBlue, expected: 5 },
+  ])("$card.slug increases the next attack after its start phase trigger", ({ card, expected }) => {
     const game = FabTestEngine.start(
       { hero: dash, hand: [], deck: 6 },
       {
         hero: briar,
-        arena: [strongYieldRed],
+        arena: [card],
         hand: [snatchRed],
         resourcePoints: 0,
         actionPoints: 1,
@@ -23,10 +27,10 @@ describe("Strong Yield family AAA", () => {
     game.as(dash).endTurn();
     game.untilIdle();
 
-    expectFabCard(Briar, strongYieldRed).toBeIn("graveyard");
+    expectFabCard(Briar, card).toBeIn("graveyard");
 
     Briar.playAttack(snatchRed);
-    expectCombat(game).toHaveAttackPower(7);
+    expectCombat(game).toHaveAttackPower(expected);
   });
 
   it("boundary: attacking before your action-phase start does not get +3{p}", () => {

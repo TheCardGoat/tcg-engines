@@ -2,7 +2,7 @@ import type { FabZoneKind } from "../../state.ts";
 import type { FabRulesView } from "../rules-view.ts";
 import { buildFabRulesView } from "../state-rules-view.ts";
 import type { FabRulesSnapshot } from "../../kernel/transaction-kernel.ts";
-import { fabPrimaryDefenders } from "../../game/combat.ts";
+import { fabAttackedHero, fabAllDefenders } from "../../game/combat.ts";
 import { isHeroAttackTarget } from "../combat-target.ts";
 import type {
   FabDefenseDenialReason,
@@ -81,21 +81,12 @@ function quoteDefenseSelection(
     return denied("not_defend_step", "Defenders cannot be declared now.");
   if (new Set(request.instanceIds).size !== request.instanceIds.length)
     return denied("invalid_defenders", "Choose each defending card at most once.");
-  if (!isHeroAttackTarget(state, link.attackTargetRef)) {
-    const allProtect = request.instanceIds.every((instanceId) => {
-      const record = state.objects[instanceId];
-      if (!record) return false;
-      return (
-        view
-          .object({ instanceId: record.instanceId, incarnation: record.incarnation })
-          ?.current.keywords.some((keyword) => keyword.name === "protect") ?? false
-      );
-    });
-    if (!allProtect)
-      return denied(
-        "ally_target_no_defend",
-        "Defending cards need protect when an ally or permanent is attacked.",
-      );
+  // CR 7.3.2a and 8.3.31. Protect permits another hero, never an ally.
+  if (
+    !isHeroAttackTarget(state, fabAttackedHero(link) ?? link.attackTargetRef) &&
+    request.instanceIds.length > 0
+  ) {
+    return denied("ally_target_no_defend", "These defenders must defend an attacked hero.");
   }
   if (resolved.length !== request.instanceIds.length) {
     // CR 8.3.28 ambush: arsenal cards may defend only when they have ambush.
@@ -119,7 +110,13 @@ function quoteDefenseSelection(
       "A selected card is not in a zone from which it can defend.",
     );
   }
-  for (const { object } of resolved) {
+  for (const { object, origin } of resolved) {
+    if (origin !== "hand" && origin !== "arsenal" && object.visibility !== "public") {
+      return denied(
+        "illegal_defense_origin",
+        "Only public equipment may be declared as a defender.",
+      );
+    }
     if (object.current.typeBox.types.includes("Defense Reaction"))
       return denied(
         "defense_reaction_not_defend",
@@ -159,6 +156,46 @@ function quoteDefenseSelection(
                   subject.incarnation === attack.ref.incarnation,
               )
             : true;
+        // An exact rule can be latched to the defender instead of the
+        // attack. It applies only to attacks by the rule's controller.
+        // A missing, already defending or otherwise ineligible object
+        // cannot force another card to defend in its place.
+        if (
+          !appliesToThisAttack &&
+          selection === "complete" &&
+          rule.scope.kind === "objects" &&
+          rule.scope.selection === "latched" &&
+          link.attackingPlayerId === rule.controllerId
+        ) {
+          const zones = state.containers.zonesByPlayerId[request.actorId]!;
+          for (const ref of rule.scope.subjects) {
+            const defender = view.object(ref);
+            if (
+              !defender ||
+              !EQUIPMENT_DEFENSE_ZONES.some((slot) => zones[slot].includes(ref.instanceId))
+            )
+              continue;
+            const origin = defenseOrigin(zones, defender.current.keywords, ref.instanceId);
+            if (
+              origin &&
+              defenderMatchesDefendFilter(
+                defender,
+                origin,
+                rule.filter,
+                view,
+                request.actorId,
+                rule.controllerId,
+              ) &&
+              !request.instanceIds.includes(ref.instanceId) &&
+              isFabDefenseCandidate(state, request.actorId, ref.instanceId, view)
+            ) {
+              return denied(
+                "restricted_by_rule",
+                "The chosen equipment must defend this attack if able.",
+              );
+            }
+          }
+        }
         if (appliesToThisAttack && selection === "complete") {
           const requiredCount = rule.limit?.count ?? 1;
           const able = countLegalMatchingEquipmentDefenders(
@@ -168,7 +205,10 @@ function quoteDefenseSelection(
             rule.filter,
             rule.controllerId,
           );
-          if (able >= requiredCount) {
+          // "If able" requires all legal equipment when fewer than the
+          // instructed number can defend (Bright Lights, EVO059).
+          const minimum = Math.min(able, requiredCount);
+          if (minimum > 0) {
             const included = resolved.filter(({ object, origin }) =>
               defenderMatchesDefendFilter(
                 object,
@@ -179,7 +219,7 @@ function quoteDefenseSelection(
                 rule.controllerId,
               ),
             ).length;
-            if (included < requiredCount) {
+            if (included < minimum) {
               return denied(
                 "restricted_by_rule",
                 "The defending hero must defend with a matching card they control if able.",
@@ -347,7 +387,7 @@ function quoteDefenseSelection(
           request.actorId,
           cap.controllerId,
         );
-      const existing = fabPrimaryDefenders(link).filter((instanceId) => {
+      const existing = fabAllDefenders(link).filter((instanceId) => {
         const rec = state.objects[instanceId];
         if (!rec) return false;
         const obj = view.object({ instanceId: rec.instanceId, incarnation: rec.incarnation });
@@ -390,8 +430,12 @@ function countLegalMatchingEquipmentDefenders(
         instanceId: record.instanceId,
         incarnation: record.incarnation,
       });
-      if (!object || object.current.numeric.defense === undefined) continue;
-      if (defenderMatchesDefendFilter(object, origin, filter, view, actorId, seatControllerId))
+      if (!object || object.visibility !== "public" || object.current.numeric.defense === undefined)
+        continue;
+      if (
+        defenderMatchesDefendFilter(object, origin, filter, view, actorId, seatControllerId) &&
+        isFabDefenseCandidate(state, actorId, instanceId, view)
+      )
         count += 1;
     }
   }

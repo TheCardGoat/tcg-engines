@@ -171,7 +171,7 @@
 
 .pillThinking {
   color: rgb(var(--simulator-accent-rgb, 245 230 66));
-  animation: pulse 1.4s ease-in-out infinite;
+  animation: pulse 1.4s ease-in-out var(--tcg-motion-repeat, infinite);
 }
 
 .pillPaused {
@@ -226,8 +226,8 @@
   padding: 8px 9px;
   cursor: pointer;
   transition:
-    background-color 120ms ease,
-    border-color 120ms ease;
+    background-color var(--tcg-motion-control, 120ms) ease,
+    border-color var(--tcg-motion-control, 120ms) ease;
 }
 
 .panelCompact .btn {

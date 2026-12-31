@@ -70,27 +70,24 @@ export const forgelightScepter: GrandArchiveCard<GrandArchiveAbilityDefinition, 
             },
           },
           effect: {
-            kind: "conditional",
-            condition: {
-              kind: "collection-count-parity",
-              collection: {
-                zones: ["memory"],
-                player: "event-actor",
-              },
-              value: "odd",
+            kind: "deal-damage",
+            source: {
+              kind: "source",
             },
-            then: {
-              kind: "deal-damage",
-              source: {
-                kind: "source",
-              },
-              recipient: {
-                kind: "champion",
-                player: "event-actor",
-              },
-              amount: 2,
-              preventable: false,
+            recipient: {
+              kind: "champion",
+              player: "event-actor",
             },
+            amount: 2,
+            preventable: false,
+          },
+          interveningCondition: {
+            kind: "collection-count-parity",
+            collection: {
+              zones: ["memory"],
+              player: "event-actor",
+            },
+            value: "odd",
           },
         },
       ],

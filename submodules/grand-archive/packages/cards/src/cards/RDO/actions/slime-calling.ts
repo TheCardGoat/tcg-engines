@@ -151,26 +151,30 @@ export const slimeCalling: GrandArchiveCard<GrandArchiveAbilityDefinition, "card
                       },
                       bindEachAs: "activated-card",
                       effect: {
-                        kind: "activate-card",
-                        subject: {
-                          kind: "bound",
-                          binding: "activated-card",
-                        },
-                        payCosts: true,
-                        costModifiers: [
-                          {
-                            operation: "subtract",
-                            amount: 1,
+                        kind: "optional",
+                        player: "controller",
+                        allOrNothing: true,
+                        effect: {
+                          kind: "activate-card",
+                          subject: {
+                            kind: "bound",
+                            binding: "activated-card",
                           },
-                        ],
+                          payCosts: true,
+                          costModifiers: [
+                            {
+                              operation: "subtract",
+                              amount: 1,
+                            },
+                          ],
+                        },
                       },
                     },
                     {
                       kind: "move",
                       subject: {
-                        kind: "binding-remainder",
+                        kind: "bound",
                         binding: "looked-cards",
-                        excluding: "activated-cards",
                       },
                       from: "main-deck",
                       destination: {

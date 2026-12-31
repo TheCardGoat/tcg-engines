@@ -9,9 +9,9 @@ export const tukTukLivelyPartnerI18n: Record<Languages, I18nProperties> = {
         title: "Evasive",
       },
       {
-        title: "ON",
+        title: "ON A ROLL",
         description:
-          "A ROLL When you play this character, you may move him and one of your other characters to the same location for free. If you do, the other character gets +2 {S} this turn.",
+          "When you play this character, you may move him and one of your other characters to the same location for free. If you do, the other character gets +2 {S} this turn.",
       },
     ],
   },
@@ -25,7 +25,7 @@ export const tukTukLivelyPartnerI18n: Record<Languages, I18nProperties> = {
       {
         title: "Aufgedreht",
         description:
-          "Wenn du diesen Charakter ausspielst, darfst du ihn und einen deiner anderen Charaktere kostenlos zu dem selben Ort bewegen. Der andere Charakter erhält in diesem Zug +2 {S}.",
+          "Wenn du diesen Charakter ausspielst, darfst du ihn und einen deiner anderen Charaktere kostenlos zu demselben Ort bewegen. Wenn du dies tust, erhält der andere Charakter in diesem Zug +2 {S}.",
       },
     ],
   },
@@ -39,7 +39,7 @@ export const tukTukLivelyPartnerI18n: Record<Languages, I18nProperties> = {
       {
         title: "Ça roule",
         description:
-          "Lorsque vous jouez ce personnage, vous pouvez choisir un autre personnage et les déplacer tous les deux gratuitement sur un même lieu. Le personnage choisi gagne +2 {S} pour le reste de ce tour.",
+          "Lorsque vous jouez ce personnage, vous pouvez le déplacer ainsi qu'un autre de vos personnages sur le même lieu gratuitement. Si vous le faites, l'autre personnage gagne +2 {S} pour le reste de ce tour.",
       },
     ],
   },
@@ -53,7 +53,7 @@ export const tukTukLivelyPartnerI18n: Record<Languages, I18nProperties> = {
       {
         title: "Rotolamento",
         description:
-          "Quando giochi questo personaggio, puoi spostare lui e uno dei tuoi altri personaggi in uno stesso luogo, gratis. L'altro personaggio riceve +2 {S} per questo turno.",
+          "Quando giochi questo personaggio, puoi spostare lui e uno dei tuoi altri personaggi nello stesso luogo, gratis. Se lo fai, l'altro personaggio riceve +2 {S} per questo turno.",
       },
     ],
   },

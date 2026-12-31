@@ -1,4 +1,4 @@
-import { tabletopFanSlot } from "@tcg/simulator-presentation";
+import { edgeHandLayout, tabletopFanSlot } from "@tcg/simulator-presentation";
 import { V2_SPENT_ANGLE } from "../../animation/v2-card-orientation";
 import type { Side, SideZoneViews, ZoneCardView } from "../../engine";
 import { CARD_BACK, LEGEND_CARD_BACK } from "../GameBoard/CardImage";
@@ -24,9 +24,27 @@ export interface PlacedCard {
   overlapped?: boolean;
 }
 export type WorldCard = PlacedCard & { lane: "hand" | "field" };
+/** The mesh and the HTML hit target must agree on every visible attachment. */
+export function visibleGear(card: WorldCard) {
+  return !card.hidden && card.lane === "field" ? card.card.attachedGear : [];
+}
+
+/** The DOM owns the whole stack while any visible face is unavailable. */
+export function isStackReady(card: WorldCard, assets?: { ready: ReadonlySet<string> }) {
+  return (
+    !!assets?.ready.has(card.url) &&
+    visibleGear(card).every((gear) => assets.ready.has(gear.imageUrl))
+  );
+}
+
 export const TABLE_WIDTH = 1600;
 export const TABLE_HEIGHT = 900;
 export const HAND_HOVER_LIFT = 24;
+export const HAND_HOVER_SCALE = 1.12;
+/** Lift the entire upright card above the viewport edge, including the fan's drop. */
+export function handHoverLift(rect: Rect): number {
+  return Math.max(0, rect[1] + (rect[3] * (1 + HAND_HOVER_SCALE)) / 2 - TABLE_HEIGHT + 8);
+}
 export function tableSize() {
   return { width: TABLE_WIDTH, height: TABLE_HEIGHT };
 }
@@ -183,7 +201,8 @@ export function placeSeat(
           HAND_FAN_ROTATION,
         );
         x = TABLE_WIDTH / 2 - width / 2 + fan.x;
-        y = rival ? -(height * 2) / 3 - fan.drop : TABLE_HEIGHT - height * 0.84 + fan.drop;
+        const edge = edgeHandLayout(height, rival);
+        y = rival ? -edge.clipped - fan.drop : TABLE_HEIGHT - edge.visible + fan.drop;
         angle = fan.angle * (rival ? -1 : 1);
       }
       if (lane === "legendArea") {
@@ -240,11 +259,10 @@ const LOCAL_PILES_Y = LOCAL_FIXER_Y - 28 - PILE_HEIGHT;
 /* The match-utilities cluster owns the board's top-right corner, so the rival
    instrument column starts below it. The cluster is fixed screen pixels while
    the world scales down on narrow windows, so callers convert its height into
-   world units from the current table scale — a fixed inset would collide.
-   `zoom` is the scale the Board shrinks the cluster to on small tables. */
-export function rivalTopInset(scale: number, zoom = 1): number {
+   world units from the current table scale — a fixed inset would collide. */
+export function rivalTopInset(scale: number): number {
   // 10px edge inset + 44px plates + the "Sending action…" chip row below.
-  return Math.ceil((85 * zoom) / Math.max(scale, 0.3)) + 8;
+  return Math.ceil(85 / Math.max(scale, 0.3)) + 8;
 }
 const RIVAL_TOP_INSET = rivalTopInset(1);
 
@@ -264,7 +282,9 @@ export function fixerRect(
   if (compact)
     return [
       rival ? TABLE_WIDTH - COMPACT_INSET - CONTROL_WIDTH : COMPACT_INSET,
-      rival ? 244 : COMPACT_LOCAL_FIXER_Y,
+      rival
+        ? Math.max(COMPACT_RIVAL_NAMEPLATE_Y, rivalInset) + PILE_HEIGHT + 28
+        : COMPACT_LOCAL_FIXER_Y,
       CONTROL_WIDTH,
       FIXER_HEIGHT,
     ];
@@ -284,7 +304,7 @@ export function pilesRect(
   if (compact)
     return [
       rival ? TABLE_WIDTH - COMPACT_INSET - PILE_WIDTH : COMPACT_INSET,
-      rival ? COMPACT_RIVAL_NAMEPLATE_Y : COMPACT_LOCAL_NAMEPLATE_Y,
+      rival ? Math.max(COMPACT_RIVAL_NAMEPLATE_Y, rivalInset) : COMPACT_LOCAL_NAMEPLATE_Y,
       PILE_WIDTH,
       PILE_HEIGHT,
     ];
@@ -304,7 +324,7 @@ export function identityRect(
   if (compact)
     return [
       rival ? TABLE_WIDTH - COMPACT_INSET - CONTROL_WIDTH : COMPACT_INSET + PILE_WIDTH + HUD_GAP,
-      rival ? COMPACT_RIVAL_NAMEPLATE_Y : COMPACT_LOCAL_NAMEPLATE_Y,
+      rival ? Math.max(COMPACT_RIVAL_NAMEPLATE_Y, rivalInset) : COMPACT_LOCAL_NAMEPLATE_Y,
       CONTROL_WIDTH - PILE_WIDTH - HUD_GAP,
       PILE_HEIGHT,
     ];
@@ -333,7 +353,7 @@ export function actionRect(compact = false): Rect {
 }
 
 export function clockRect(compact = false): Rect {
-  if (compact) return [COMPACT_INSET, 340, CONTROL_WIDTH, 112];
+  if (compact) return [COMPACT_INSET, 440, 320, 128];
   return [HUD_INSET, TABLE_HEIGHT / 2 - 56, CONTROL_WIDTH, 112];
 }
 

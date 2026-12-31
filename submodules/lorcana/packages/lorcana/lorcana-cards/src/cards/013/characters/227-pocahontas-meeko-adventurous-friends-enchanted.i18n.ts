@@ -41,7 +41,8 @@ export const pocahontasMeekoAdventurousFriendsEnchantedI18n: Record<Languages, I
     version: "Amis aventureux",
     text: [
       {
-        title: "<Alter> 2 {I}",
+        title:
+          "<Alter> 2 {I} (Vous pouvez payer 2 {I} pour jouer ce personnage sur l'un de vos personnages nommé Pocahontas ou Meeko.)",
       },
       {
         title: "<Insaisissable>",

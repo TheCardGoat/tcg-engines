@@ -19,6 +19,7 @@ import type { LucideIcon } from "lucide-react";
 import {
   Anchor,
   Ban,
+  Bandage,
   BadgeAlert,
   Blend,
   Blocks,
@@ -64,6 +65,7 @@ import {
   Swords,
   Timer,
   Unplug,
+  VenetianMask,
   Waves,
   Wind,
   Wrench,
@@ -245,6 +247,15 @@ export const FAB_KEYWORD_ICONS: Readonly<Record<string, FabKeywordIconDef>> = {
     chainPriority: 30,
     combatRelevant: true,
   },
+  veil: keywordIcon(
+    "veil",
+    "Veil",
+    "VEI",
+    VenetianMask,
+    35,
+    true,
+    "At most one card of each color can defend this attack.",
+  ),
   phantasm: {
     id: "phantasm",
     label: "Phantasm",
@@ -299,6 +310,7 @@ export const FAB_KEYWORD_ICONS: Readonly<Record<string, FabKeywordIconDef>> = {
     true,
     "Ambush: this card can be declared as a defender from arsenal",
   ),
+  cure: keywordIcon("cure", "Cure", "CUR", Bandage, 212, false, "Destroy the specified disease."),
   specialization: {
     id: "specialization",
     label: "Specialization",

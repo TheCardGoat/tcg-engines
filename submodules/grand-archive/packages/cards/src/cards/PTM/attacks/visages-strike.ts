@@ -68,11 +68,13 @@ export const visagesStrike: GrandArchiveCard<GrandArchiveAbilityDefinition, "car
                   subject: {
                     kind: "source",
                   },
+                  bindResultAs: "banished-source-omen",
                 },
                 {
                   kind: "add-counter",
                   subject: {
-                    kind: "source",
+                    kind: "bound",
+                    binding: "banished-source-omen",
                   },
                   counter: "omen",
                   amount: 1,

@@ -427,6 +427,7 @@ describe("Grand Archive special legal-command discovery", () => {
             contribution.ruleId === `static:${sourceId}:YGz8gN8M69-a1:0` &&
             contribution.costSelections?.some(
               (selection) =>
+                Array.isArray(selection) &&
                 selection.length === sacrificeIds.length &&
                 sacrificeIds.every((objectId) => selection.includes(objectId)),
             ),

@@ -34,11 +34,13 @@ export const peterPanTinkerBellFastFriendsI18n: Record<Languages, I18nProperties
     version: "Amis rapides",
     text: [
       {
-        title: "<Alter> 4 {I}",
+        title:
+          "<Alter> 4 {I} (Vous pouvez payer 4 {I} pour jouer ce personnage sur l'un de vos personnages Peter Pan ou La Fée Clochette.)",
       },
       {
         title: "Tu t'envoles!",
-        description: "Vos personnages gagnent <Insaisissable>.",
+        description:
+          "Vos personnages gagnent <Insaisissable>. (Seuls les personnages avec Insaisissable peuvent défier ces personnages.)",
       },
     ],
   },

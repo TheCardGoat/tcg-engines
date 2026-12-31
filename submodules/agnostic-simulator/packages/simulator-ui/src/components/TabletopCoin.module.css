@@ -1,0 +1,25 @@
+.coin {
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  box-sizing: border-box;
+  width: var(--tabletop-coin-size, 48px);
+  aspect-ratio: 1;
+  border: 1px solid #fff3ad;
+  border-radius: 50%;
+  background: linear-gradient(140deg, #f8de8d, #d7ae53 65%, #a8792a);
+  box-shadow:
+    0 0.06em 0 #805f28,
+    0 4px 10px #0005;
+  color: #fff7ce;
+}
+
+.coin::after {
+  content: "";
+  position: absolute;
+  inset: 9%;
+  border-radius: inherit;
+  border: 1px solid currentColor;
+  pointer-events: none;
+}

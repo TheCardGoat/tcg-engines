@@ -31,6 +31,8 @@ export {
   isFabEquipmentSelectionLegal,
   proposeFabEquipmentSelection,
   resolveFabEquipmentSelection,
+  presentFabEquipment,
+  type FabPresentedEquipment,
   fabHeroDeckbuildingAccess,
   fabRequiredDeckCount,
   isFabArenaCardDefinition,

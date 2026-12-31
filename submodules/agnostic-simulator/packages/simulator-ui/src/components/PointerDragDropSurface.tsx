@@ -46,6 +46,8 @@ export interface PointerDragDropSurfaceProps<TSource> {
   readonly activationDistance?: number;
   /** Optional touch threshold for scrollable surfaces; mouse keeps the normal distance. */
   readonly touchActivationConstraint?: PointerActivationConstraint;
+  /** Recheck a pointer-based collision policy at finger release on a touch board. */
+  readonly resolveTouchRelease?: boolean;
   readonly overlayClassName?: string;
   readonly dropAnimation?: DropAnimation | null;
   readonly onDragStart?: (source: TSource | null, event: DragStartEvent) => void;
@@ -75,6 +77,7 @@ export function PointerDragDropSurface<TSource>({
   collisionDetection,
   activationDistance = 4,
   touchActivationConstraint,
+  resolveTouchRelease = false,
   overlayClassName,
   dropAnimation = DEFAULT_DROP_ANIMATION,
   onDragStart,
@@ -83,6 +86,7 @@ export function PointerDragDropSurface<TSource>({
 }: PointerDragDropSurfaceProps<TSource>) {
   const [activeSource, setActiveSource] = useState<TSource | null>(null);
   const acceptedDropRef = useRef(false);
+  const release = useRef<Pick<DragEndEvent, "over" | "collisions"> | null>(null);
   const previousCancelKey = useRef(cancelKey);
   useLayoutEffect(() => {
     if (previousCancelKey.current === cancelKey) return;
@@ -102,6 +106,7 @@ export function PointerDragDropSurface<TSource>({
   const sensors = useSensors(mouseSensor, touchSensor, keyboardSensor);
 
   const handleDragStart = (event: DragStartEvent) => {
+    release.current = null;
     acceptedDropRef.current = false;
     const source = decodeSource(String(event.active.id));
     setActiveSource(source);
@@ -109,12 +114,15 @@ export function PointerDragDropSurface<TSource>({
   };
 
   const handleDragCancel = () => {
+    release.current = null;
     setActiveSource(null);
     motion?.returnToSource();
     onDragCancel?.();
   };
 
-  const handleDragEnd = (event: DragEndEvent) => {
+  const handleDragEnd = (lastFrame: DragEndEvent) => {
+    const event = release.current ? { ...lastFrame, ...release.current } : lastFrame;
+    release.current = null;
     const source = decodeSource(String(event.active.id));
     const overId = event.over ? String(event.over.id) : null;
     motion?.move(event.delta.x, event.delta.y);
@@ -135,6 +143,9 @@ export function PointerDragDropSurface<TSource>({
       onDragEnd={handleDragEnd}
     >
       {motion && <MotionCapture motion={motion} source={activeSource} />}
+      {resolveTouchRelease && collisionDetection && (
+        <TouchReleaseCapture collisionDetection={collisionDetection} release={release} />
+      )}
       {children}
       {presentation === "overlay" && (
         <VelocityTiltOverlay
@@ -147,6 +158,56 @@ export function PointerDragDropSurface<TSource>({
       )}
     </DndContext>
   );
+}
+
+/** A fast touch can end before dnd-kit publishes its last hover. Use the same
+ * targets and game-supplied policy as hover, including a miss outside the mat. */
+function TouchReleaseCapture({
+  collisionDetection,
+  release,
+}: {
+  collisionDetection: CollisionDetection;
+  release: RefObject<Pick<DragEndEvent, "over" | "collisions"> | null>;
+}) {
+  const { active, activatorEvent, activeNodeRect, droppableContainers, droppableRects } =
+    useDndContext();
+  useLayoutEffect(() => {
+    if (!active || typeof TouchEvent === "undefined" || !(activatorEvent instanceof TouchEvent))
+      return;
+    const finger = activatorEvent.changedTouches[0]?.identifier;
+    const capture = (event: TouchEvent) => {
+      const touch = Array.from(event.changedTouches).find((t) => t.identifier === finger);
+      const collisionRect = active.rect.current.translated ?? activeNodeRect;
+      if (!touch || !collisionRect) return;
+      const collisions = collisionDetection({
+        active,
+        collisionRect,
+        droppableContainers: droppableContainers.getEnabled(),
+        droppableRects,
+        pointerCoordinates: { x: touch.clientX, y: touch.clientY },
+      });
+      const hit = droppableContainers.get(collisions[0]?.id);
+      const rect = hit && droppableRects.get(hit.id);
+      release.current = {
+        collisions,
+        over:
+          hit && rect && !hit.disabled
+            ? { id: hit.id, rect, data: hit.data, disabled: false }
+            : null,
+      };
+    };
+    window.addEventListener("touchend", capture, true);
+    return () => window.removeEventListener("touchend", capture, true);
+  }, [
+    active,
+    activatorEvent,
+    activeNodeRect,
+    collisionDetection,
+    droppableContainers,
+    droppableRects,
+    release,
+  ]);
+  return null;
 }
 
 interface VelocityTiltOverlayProps<TSource> {
@@ -250,7 +311,10 @@ function cssTransform(transform: {
 function MotionCapture<T>({ motion, source }: { motion: DragMotion<T>; source: T | null }) {
   const { activeNodeRect } = useDndContext();
   useLayoutEffect(() => {
-    if (!source || !activeNodeRect || motion.getSnapshot()?.source === source) return;
+    if (!source || !activeNodeRect) return;
+    const session = motion.getSnapshot();
+    // A new grab interrupts the return animation, including for the same card.
+    if (session?.source === source && session.phase === "dragging") return;
     const { left, top, width, height } = activeNodeRect;
     motion.begin(source, { left, top, width, height });
   }, [motion, source, activeNodeRect]);

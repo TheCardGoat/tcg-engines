@@ -345,6 +345,7 @@ export const generatedCatalogTestCards = {
             kind: "event-and-state",
             event: {
               name: "draw",
+              grouping: "individual",
               actor: {
                 kind: "player",
                 player: "ability-controller",
@@ -765,7 +766,7 @@ export const generatedCatalogTestCards = {
               {
                 type: "modify-numeric",
                 property: "power",
-                op: "divide",
+                op: "divide-base",
                 amount: 2,
                 rounding: "up",
                 target: {
@@ -790,7 +791,7 @@ export const generatedCatalogTestCards = {
               {
                 type: "modify-numeric",
                 property: "defense",
-                op: "divide",
+                op: "divide-base",
                 amount: 2,
                 rounding: "up",
                 target: {
@@ -4080,7 +4081,7 @@ export const generatedCatalogTestCards = {
           effect: {
             type: "modify-numeric",
             property: "power",
-            op: "multiply",
+            op: "multiply-base",
             amount: 2,
             target: {
               selector: "self",
@@ -4160,12 +4161,8 @@ export const generatedCatalogTestCards = {
               amount: 5,
               duration: "this-turn",
               appliesTo: {
-                next: {
-                  typeBox: {
-                    subtypes: ["Attack"],
-                  },
-                },
-                events: ["play", "attack"],
+                next: {},
+                events: ["attack"],
               },
             },
           },
@@ -4727,7 +4724,8 @@ export const generatedCatalogTestCards = {
                 kind: "any",
               },
               observes: {
-                kind: "none",
+                kind: "source",
+                selector: "object",
               },
             },
           },
@@ -5581,7 +5579,8 @@ export const generatedCatalogTestCards = {
       ],
       abilities: [
         {
-          kind: "resolution",
+          kind: "static",
+          staticKind: "while",
           condition: {
             type: "played-this",
             per: "chain-link",
@@ -5603,9 +5602,9 @@ export const generatedCatalogTestCards = {
             target: {
               selector: "self",
             },
-            duration: "this-turn",
+            duration: "permanent",
           },
-          id: "mLQbHGnCHtLpmJh6LWLbP:resolutionModifyNumeric",
+          id: "mLQbHGnCHtLpmJh6LWLbP:whileInstantPlayedThisChainLink",
           text: "If you've played an instant card this chain link, this gets +3{p}.\nWhen this hits, create a Lightning Flow token.\nGo again",
         },
         {
@@ -5687,7 +5686,7 @@ export const generatedCatalogTestCards = {
             },
           },
           id: "dzMffTNHqjw8q8jkDjGwD:resolutionDealDamageArcane",
-          text: "Deal 2 arcane damage to any target.\nIf this deals damage, you may {t} your hero. If you do, create a Lightning Flow token.",
+          text: "Deal 3 arcane damage to any target.\nIf this deals damage, you may {t} your hero. If you do, create a Lightning Flow token.",
         },
         {
           kind: "resolution",
@@ -5710,7 +5709,7 @@ export const generatedCatalogTestCards = {
             },
           },
           id: "dzMffTNHqjw8q8jkDjGwD:resolutionHasStatusDealtDamageOptionalTapCreateTokenLightning",
-          text: "Deal 2 arcane damage to any target.\nIf this deals damage, you may {t} your hero. If you do, create a Lightning Flow token.",
+          text: "Deal 3 arcane damage to any target.\nIf this deals damage, you may {t} your hero. If you do, create a Lightning Flow token.",
         },
       ],
     },
@@ -6451,7 +6450,6 @@ export const generatedCatalogTestCards = {
                 type: "search",
                 zones: ["deck"],
                 filter: {},
-                mayFail: true,
                 to: {
                   zone: "hand",
                 },
@@ -8182,7 +8180,8 @@ export const generatedCatalogTestCards = {
       ],
       abilities: [
         {
-          kind: "resolution",
+          kind: "static",
+          staticKind: "while",
           condition: {
             type: "played-this",
             per: "chain-link",
@@ -8204,9 +8203,9 @@ export const generatedCatalogTestCards = {
             target: {
               selector: "self",
             },
-            duration: "this-turn",
+            duration: "permanent",
           },
-          id: "mLQbHGnCHtLpmJh6LWLbP:resolutionModifyNumeric",
+          id: "mLQbHGnCHtLpmJh6LWLbP:whileInstantPlayedThisChainLink",
           text: "If you've played an instant card this chain link, this gets +3{p}.\nWhen this hits, create a Lightning Flow token.\nGo again",
         },
         {
@@ -10531,7 +10530,7 @@ export const generatedCatalogTestCards = {
             duration: "this-turn",
           },
           id: "cz8FPm7Rjjndfgb8jQBcT:actionResourceTapEndTurnPlayTargetZombieGraveyardGoAgain",
-          text: "Action - {r}, {t}: Until end of turn, you may play target zombie from your graveyard. Go again\nWhenever a zombie you control dies, banish it face-down and create a Corrupted Corpse in your banished Zone.",
+          text: "Action - {r}, {t}: Until end of turn, you may play target zombie from your graveyard. Go again\nWhenever a zombie you control dies, banish it face-down and create a Corrupted Corpse in your banished zone.",
         },
         {
           kind: "static",
@@ -10560,7 +10559,7 @@ export const generatedCatalogTestCards = {
             },
           },
           id: "cz8FPm7Rjjndfgb8jQBcT:wheneverZombieDiesBanishFaceDownCreateCorruptedCorpseBanishedZone",
-          text: "Action - {r}, {t}: Until end of turn, you may play target zombie from your graveyard. Go again\nWhenever a zombie you control dies, banish it face-down and create a Corrupted Corpse in your banished Zone.",
+          text: "Action - {r}, {t}: Until end of turn, you may play target zombie from your graveyard. Go again\nWhenever a zombie you control dies, banish it face-down and create a Corrupted Corpse in your banished zone.",
           resolution: {
             kind: "effect",
             effect: {
@@ -10837,7 +10836,7 @@ export const generatedCatalogTestCards = {
               ability: {
                 id: "PjHzdFtkjKpqTrDkwkJGK:zombiesGetActionResourceTapAttack:attack",
                 kind: "activated",
-                text: 'During your action phase, zombies you\'ve played from a graveyard or banished zone enter the arena tapped and get "When this enteres the arena, attack with it."\nZombies you control get "Action - {r}, {t}: Attack"',
+                text: 'During your action phase, zombies you\'ve played from a graveyard or banished zone enter the arena tapped and get "When this enters the arena, attack with it."\nZombies you control get "Action - {r}, {t}: Attack"',
                 abilityType: "attack",
                 cost: {
                   class: "mixed",
@@ -10879,7 +10878,7 @@ export const generatedCatalogTestCards = {
             duration: "while-in-arena",
           },
           id: "PjHzdFtkjKpqTrDkwkJGK:zombiesGetActionResourceTapAttack",
-          text: 'During your action phase, zombies you\'ve played from a graveyard or banished zone enter the arena tapped and get "When this enteres the arena, attack with it."\nZombies you control get "Action - {r}, {t}: Attack"',
+          text: 'During your action phase, zombies you\'ve played from a graveyard or banished zone enter the arena tapped and get "When this enters the arena, attack with it."\nZombies you control get "Action - {r}, {t}: Attack"',
         },
         {
           kind: "static",
@@ -10919,7 +10918,7 @@ export const generatedCatalogTestCards = {
             duration: "while-in-arena",
           },
           id: "PjHzdFtkjKpqTrDkwkJGK:duringActionPhaseZombiePlayedGraveyardBanishedZoneEntersArenaTapped",
-          text: 'During your action phase, zombies you\'ve played from a graveyard or banished zone enter the arena tapped and get "When this enteres the arena, attack with it."\nZombies you control get "Action - {r}, {t}: Attack"',
+          text: 'During your action phase, zombies you\'ve played from a graveyard or banished zone enter the arena tapped and get "When this enters the arena, attack with it."\nZombies you control get "Action - {r}, {t}: Attack"',
         },
         {
           kind: "static",
@@ -10967,7 +10966,7 @@ export const generatedCatalogTestCards = {
                     },
                   },
                 },
-                text: 'During your action phase, zombies you\'ve played from a graveyard or banished zone enter the arena tapped and get "When this enteres the arena, attack with it."\nZombies you control get "Action - {r}, {t}: Attack"',
+                text: 'During your action phase, zombies you\'ve played from a graveyard or banished zone enter the arena tapped and get "When this enters the arena, attack with it."\nZombies you control get "Action - {r}, {t}: Attack"',
               },
             },
             target: {
@@ -10988,7 +10987,7 @@ export const generatedCatalogTestCards = {
             duration: "while-in-arena",
           },
           id: "PjHzdFtkjKpqTrDkwkJGK:duringActionPhaseZombiePlayedGraveyardBanishedZoneGetsEnterArenaAttack",
-          text: 'During your action phase, zombies you\'ve played from a graveyard or banished zone enter the arena tapped and get "When this enteres the arena, attack with it."\nZombies you control get "Action - {r}, {t}: Attack"',
+          text: 'During your action phase, zombies you\'ve played from a graveyard or banished zone enter the arena tapped and get "When this enters the arena, attack with it."\nZombies you control get "Action - {r}, {t}: Attack"',
         },
       ],
     },
@@ -11226,7 +11225,6 @@ export const generatedCatalogTestCards = {
                 type: "search",
                 zones: ["deck"],
                 filter: {},
-                mayFail: true,
                 to: {
                   zone: "graveyard",
                 },
@@ -11269,8 +11267,10 @@ export const generatedCatalogTestCards = {
       },
       traits: [],
       textBoxIds: ["fgpQGzdLPhq6J6JJtczPm"],
+      costXMultiplier: 1,
       numeric: {
         pitch: 1,
+        cost: 0,
         defense: 3,
       },
       keywords: [
@@ -11448,7 +11448,7 @@ export const generatedCatalogTestCards = {
             optional: true,
           },
           id: "KPRGBpDBpzj8zNn9r7qMh:discardAllyRatherThanPay",
-          text: "You may discard an ally rather than pay this card's {r} cost.\nYour next ally attack this turn gets +3{p} and go again.\nGo again",
+          text: "You may discard an ally rather than pay this card's {r} cost.\nYour next ally attack this turn gets +1{p} and go again.\nGo again",
         },
         {
           kind: "resolution",
@@ -11491,7 +11491,7 @@ export const generatedCatalogTestCards = {
             ],
           },
           id: "KPRGBpDBpzj8zNn9r7qMh:nextAllyAttackGetsPlusPowerAndGoAgain",
-          text: "You may discard an ally rather than pay this card's {r} cost.\nYour next ally attack this turn gets +3{p} and go again.\nGo again",
+          text: "You may discard an ally rather than pay this card's {r} cost.\nYour next ally attack this turn gets +1{p} and go again.\nGo again",
         },
       ],
     },
@@ -11828,12 +11828,8 @@ export const generatedCatalogTestCards = {
                 amount: 3,
                 duration: "this-turn",
                 appliesTo: {
-                  next: {
-                    typeBox: {
-                      subtypes: ["Attack"],
-                    },
-                  },
-                  events: ["play", "attack"],
+                  next: {},
+                  events: ["attack"],
                 },
               },
             },

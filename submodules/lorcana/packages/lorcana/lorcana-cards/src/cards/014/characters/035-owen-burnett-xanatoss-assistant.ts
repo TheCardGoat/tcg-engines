@@ -31,6 +31,7 @@ export const owenBurnettXanatossAssistant: CharacterCard = {
   inkable: true,
   externalIds: {
     lorcast: "crd_cafb43eabd50438f9248ff55a7dd8850",
+    tcgPlayer: "722385",
   },
   text: [
     {

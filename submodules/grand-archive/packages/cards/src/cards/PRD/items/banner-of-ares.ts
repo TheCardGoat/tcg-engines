@@ -44,32 +44,29 @@ export const bannerOfAres: GrandArchiveCard<GrandArchiveAbilityDefinition, "card
             },
           },
           effect: {
-            kind: "conditional",
-            condition: {
-              kind: "compare",
-              comparison: {
-                left: {
-                  kind: "counter-count",
-                  subject: {
-                    kind: "source",
-                  },
-                  counter: {
-                    named: "refinement",
-                  },
-                },
-                operator: "lt",
-                right: 4,
-              },
+            kind: "add-counter",
+            subject: {
+              kind: "source",
             },
-            then: {
-              kind: "add-counter",
-              subject: {
-                kind: "source",
+            counter: {
+              named: "refinement",
+            },
+            amount: 1,
+          },
+          interveningCondition: {
+            kind: "compare",
+            comparison: {
+              left: {
+                kind: "counter-count",
+                subject: {
+                  kind: "source",
+                },
+                counter: {
+                  named: "refinement",
+                },
               },
-              counter: {
-                named: "refinement",
-              },
-              amount: 1,
+              operator: "lt",
+              right: 4,
             },
           },
         },

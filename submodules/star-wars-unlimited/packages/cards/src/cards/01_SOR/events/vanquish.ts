@@ -40,14 +40,6 @@ export const swuVanquish = {
       imageUrl: "https://cdn.starwarsunlimited.com/SWH_01_078_Vanquish_ce5f5c8e38.png",
     },
     {
-      id: "TWI_077",
-      artId: "90",
-      setCode: "TWI",
-      collectorNumber: "77",
-      rarity: "common",
-      imageUrl: "https://cdn.starwarsunlimited.com/SWH_01_078_Vanquish_ce5f5c8e38.png",
-    },
-    {
       id: "1437831278",
       artId: "90",
       setCode: "SOR",
@@ -62,6 +54,14 @@ export const swuVanquish = {
       collectorNumber: "343",
       rarity: "common",
       imageUrl: "https://cdn.starwarsunlimited.com//0132343en_Vanquish_HYP_Foil_6a901e9e52.png",
+    },
+    {
+      id: "9675568897",
+      artId: "swu-db:9675568897",
+      setCode: "SOR",
+      collectorNumber: "343",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/SOR/343.png",
     },
   ],
   abilities: [

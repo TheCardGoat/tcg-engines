@@ -42,6 +42,22 @@ export const swuTheArmorerSteelShapesUs = {
       rarity: "rare",
       imageUrl: "https://cdn.starwarsunlimited.com//08010001_EN_The_Armorer_Leader_7f473bab82.png",
     },
+    {
+      id: "2876105421",
+      artId: "swu-db:2876105421",
+      setCode: "ASH",
+      collectorNumber: "767",
+      rarity: "rare",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/767.png",
+    },
+    {
+      id: "4068735858",
+      artId: "swu-db:4068735858",
+      setCode: "ASH",
+      collectorNumber: "265",
+      rarity: "rare",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/265.png",
+    },
   ],
   abilities: [
     {

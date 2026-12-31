@@ -42,6 +42,22 @@ export const swuGrandMoffTarkinOversectorGovernor = {
       imageUrl:
         "https://cdn.starwarsunlimited.com/SWH_01_007_Grand_Moff_Tarkin_Leader_c48bb1fb15.png",
     },
+    {
+      id: "9075060299",
+      artId: "swu-db:9075060299",
+      setCode: "SOR",
+      collectorNumber: "258",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/SOR/258.png",
+    },
+    {
+      id: "9132115094",
+      artId: "swu-db:9132115094",
+      setCode: "SOR",
+      collectorNumber: "274",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/SOR/274.png",
+    },
   ],
   abilities: [
     {

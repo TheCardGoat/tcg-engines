@@ -1,5 +1,5 @@
 import { GUNDAM_CARDS_RUNTIME } from "@tcg/gundam-cards";
-import { GUNDAM_ENGINE_RUNTIME } from "@tcg/gundam-engine";
+import { GUNDAM_ENGINE_RUNTIME } from "@tcg/gundam-engine/runtime-fingerprint";
 import type { GameRuntimeFingerprint } from "@tcg/shared/game-adapter";
 
 export const GUNDAM_RUNTIME_FINGERPRINT: GameRuntimeFingerprint = {

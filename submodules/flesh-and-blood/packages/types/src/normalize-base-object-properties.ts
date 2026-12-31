@@ -24,6 +24,7 @@ export interface FabBaseObjectPropertiesInput {
   readonly color?: string;
   readonly pitch?: string | number;
   readonly cost?: number;
+  readonly costXMultiplier?: number;
   readonly power?: number;
   readonly defense?: number;
   readonly health?: number;
@@ -44,6 +45,17 @@ export function normalizeBaseObjectProperties(
   const numeric: Partial<Record<keyof FabBaseObjectProperties["numeric"], number>> = {};
   const pitch = numericValue(card.pitch);
   if (pitch !== undefined) numeric.pitch = pitch;
+  if (
+    card.costXMultiplier !== undefined &&
+    (!Number.isSafeInteger(card.costXMultiplier) ||
+      card.costXMultiplier < 1 ||
+      card.cost === undefined ||
+      !Number.isSafeInteger(card.cost) ||
+      card.cost < 0)
+  )
+    throw new Error(
+      "A variable cost requires a positive whole X multiplier and a nonnegative constant",
+    );
   if (card.cost !== undefined) numeric.cost = card.cost;
   if (card.power !== undefined) numeric.power = card.power;
   if (card.defense !== undefined) numeric.defense = card.defense;
@@ -59,6 +71,7 @@ export function normalizeBaseObjectProperties(
     typeBox,
     traits: collectTraits(card.traits ?? []),
     textBoxIds: [card.textBoxId ?? card.canonicalId],
+    ...(card.costXMultiplier === undefined ? {} : { costXMultiplier: card.costXMultiplier }),
     numeric,
     keywords: (card.keywords ?? []).filter(
       (keyword): keyword is FabKeyword => typeof keyword !== "string",

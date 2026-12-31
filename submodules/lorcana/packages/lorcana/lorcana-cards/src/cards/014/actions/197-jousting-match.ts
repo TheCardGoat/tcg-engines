@@ -27,6 +27,7 @@ export const joustingMatch: ActionCard = {
   inkable: true,
   externalIds: {
     lorcast: "crd_839bde73fef04b0f8d4934ed3516a92b",
+    tcgPlayer: "722547",
   },
   text: "Deal 2 damage to chosen character. If you removed an ink drop to play this action, deal 5 damage instead.",
   abilities: [

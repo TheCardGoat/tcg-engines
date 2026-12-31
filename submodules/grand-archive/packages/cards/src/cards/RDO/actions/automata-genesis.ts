@@ -42,38 +42,6 @@ export const automataGenesis: GrandArchiveCard<GrandArchiveAbilityDefinition, "c
           id: "0L0AUYTwqU-a2",
           kind: "card-resolution",
           text: "[Tonoris Bonus] Put X buff counters on each token ally you control, where X is the amount of tokens you control.",
-          targets: [
-            {
-              id: "target-1",
-              kind: "target",
-              declared: "announcement",
-              chooser: "controller",
-              count: {
-                kind: "exactly",
-                amount: 1,
-              },
-              unique: true,
-              candidates: {
-                kind: "object",
-                zones: ["field"],
-                relationship: "controlled-by",
-                player: "controller",
-                filter: {
-                  kind: "all",
-                  filters: [
-                    {
-                      kind: "token",
-                      value: true,
-                    },
-                    {
-                      kind: "type",
-                      oneOf: ["ALLY"],
-                    },
-                  ],
-                },
-              },
-            },
-          ],
           variables: [
             {
               symbol: "X",
@@ -104,8 +72,24 @@ export const automataGenesis: GrandArchiveCard<GrandArchiveAbilityDefinition, "c
           effect: {
             kind: "add-counter",
             subject: {
-              kind: "bound",
-              binding: "target-1",
+              kind: "each",
+              collection: {
+                zones: ["field"],
+                player: "controller",
+                filter: {
+                  kind: "all",
+                  filters: [
+                    {
+                      kind: "type",
+                      oneOf: ["ALLY"],
+                    },
+                    {
+                      kind: "token",
+                      value: true,
+                    },
+                  ],
+                },
+              },
             },
             counter: "buff",
             amount: {

@@ -8,6 +8,7 @@ export const swuTheedPalace = {
   id: "1055085019",
   rarity: "common",
   aspects: ["command"],
+  traits: ["naboo"],
   types: ["base"],
   setId: {
     set: "JTL",

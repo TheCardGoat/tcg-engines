@@ -19,13 +19,40 @@ import { blazingAetherRed } from "./blazing-aether.ts";
  * considered to have dealt the damage; CR 8.5.3b arcane damage is effect
  * damage; X counts only prior arcane damage dealt TO the chosen hero THIS turn.
  *
- * NOTE: the "to that hero" target-scoping boundary (arcane damage dealt to a
- * different hero must not count toward X) is BLOCKED on a card-definition gap —
- * see card-implementation-plan.md §5 (ARC118 row). The module's damage-dealt
- * count is not target-scoped, so that boundary is not yet assertable green.
  */
 
 describe("Blazing Aether (ARC118) AAA", () => {
+  it.each([
+    { first: "self", next: "self", selfLife: 12, opponentLife: 20 },
+    { first: "self", next: "opponent", selfLife: 16, opponentLife: 20 },
+    { first: "opponent", next: "self", selfLife: 20, opponentLife: 16 },
+  ])(
+    "counts only arcane damage dealt to the chosen hero ($first then $next)",
+    ({ first, next, selfLife, opponentLife }) => {
+      const game = FabTestEngine.start(
+        {
+          hero: kano,
+          life: 20,
+          hand: [scaldingRainRed, blazingAetherRed],
+          resourcePoints: 1,
+          actionPoints: 2,
+          deck: 6,
+        },
+        { hero: dash, life: 20, hand: [], deck: 6 },
+        FAB_MANUAL_HARNESS,
+      );
+      const Kano = game.as(kano);
+      const Dash = game.as(dash);
+      Kano.play(scaldingRainRed, { target: first === "self" ? Kano : Dash });
+      game.passBoth();
+      Kano.play(blazingAetherRed, { target: next === "self" ? Kano : Dash });
+      game.passBoth();
+      expectFabPlayer(Kano).toHaveLife(selfLife);
+      expectFabPlayer(Dash).toHaveLife(opponentLife);
+      expectFabCard(Kano, blazingAetherRed).toBeIn("graveyard");
+    },
+  );
+
   it("happy: X equals the arcane damage already dealt to that hero this turn", () => {
     const game = FabTestEngine.start(
       {

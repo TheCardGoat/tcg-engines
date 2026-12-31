@@ -1,4 +1,5 @@
 import { cyberpunkArtworkManifest, type CyberpunkArtCategory } from "./artwork-manifest.ts";
+import { CYBERPUNK_CATALOG_ONLY_SLUGS } from "./slugs.ts";
 
 interface PrintingArtworkIdentity {
   canonicalId: string;
@@ -9,6 +10,7 @@ interface PrintingArtworkIdentity {
 const artworkByPrintingId = new Map<string, PrintingArtworkIdentity>();
 const categoryByArtId = new Map<string, CyberpunkArtCategory>();
 const freeArtIdByCanonicalId = new Map<string, string>();
+const defaultPrintingByCanonicalId = new Map<string, string>();
 const legacyArtIdToArtId: Record<string, string> = {};
 const legacyArtIdToCanonicalId: Record<string, string> = {};
 
@@ -18,6 +20,12 @@ for (const [canonicalId, card] of Object.entries(cyberpunkArtworkManifest)) {
     throw new Error(`Cyberpunk canonical ${canonicalId} must have a standard free art`);
   }
   freeArtIdByCanonicalId.set(canonicalId, card.freeArtId);
+  // The reviewed manifest lists equivalent printings in merged catalog order.
+  // Catalog-only cards have no playable default for the deck builder.
+  const [firstPrinting] = freeArtwork.printingIds;
+  if (firstPrinting && !CYBERPUNK_CATALOG_ONLY_SLUGS.has(canonicalId)) {
+    defaultPrintingByCanonicalId.set(canonicalId, firstPrinting);
+  }
 
   for (const artwork of card.artworks) {
     if (categoryByArtId.has(artwork.artId)) {
@@ -62,6 +70,11 @@ export function getCyberpunkArtIdForPrinting(printingId: string): string | null 
 export function getCyberpunkFreeArtIdsForCanonical(canonicalId: string): string[] {
   const artId = freeArtIdByCanonicalId.get(canonicalId);
   return artId ? [artId] : [];
+}
+
+/** Resolve the free printing without loading the game definitions in the browser. */
+export function defaultCyberpunkPrintingId(canonicalId: string): string | null {
+  return defaultPrintingByCanonicalId.get(canonicalId) ?? null;
 }
 
 /** Returns whether this known art identity requires an Atelier unlock. */

@@ -5,7 +5,8 @@ export const tranquilPassingI18n = defineFamilyI18n(tranquilPassing, {
   en: {
     name: "Tranquil Passing",
     typeText: "Illusionist Action - Aura",
-    text: "When Tranquil Passing enters the arena, you may banish target aura token or aura permanent with cost 3 or less controlled by an opponent until Tranquil Passing leaves the arena.\nWard 1",
+    text: (maximumCost) =>
+      `When Tranquil Passing enters the arena, you may banish target aura token or aura permanent with cost ${maximumCost} or less controlled by an opponent until Tranquil Passing leaves the arena.\nWard 1`,
   },
 });
 

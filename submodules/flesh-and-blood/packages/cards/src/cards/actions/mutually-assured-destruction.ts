@@ -20,7 +20,11 @@ export const mutuallyAssuredDestruction = definePitchFamily(
         staticKind: "triggered",
         trigger: {
           kind: "event",
-          event: { name: "complete-contract", actor: { kind: "any" }, observes: { kind: "none" } },
+          event: {
+            name: "complete-contract",
+            actor: { kind: "any" },
+            observes: { kind: "source", selector: "object" },
+          },
         },
         resolution: {
           kind: "effect",

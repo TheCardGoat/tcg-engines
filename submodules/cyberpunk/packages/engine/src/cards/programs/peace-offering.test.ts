@@ -2,6 +2,7 @@ import { describe, expect, it } from "vite-plus/test";
 import {
   welcomeToNightCityRetailCorpoSecurity,
   welcomeToNightCityRetailPeaceOffering,
+  welcomeToNightCityRetailMeredithStoutStoneColdCorpo,
 } from "@tcg/cyberpunk-cards";
 import { CyberpunkTestEngine, P1, P2 } from "../../testing/index.ts";
 
@@ -65,6 +66,25 @@ describe("Peace Offering", () => {
         ],
       },
     ]);
+  });
+
+  it("does not trigger an adjust ability when a rival sets a Gig (CR 6.4–6.5)", () => {
+    const engine = CyberpunkTestEngine.createWithFixture(
+      { hand: [peaceOffering], eddies: 1, gigArea: [{ dieType: "d6", faceValue: 4 }] },
+      {
+        field: [{ card: welcomeToNightCityRetailMeredithStoutStoneColdCorpo }],
+        trash: [welcomeToNightCityRetailCorpoSecurity],
+        gigArea: [{ dieType: "d8", faceValue: 2 }],
+      },
+    );
+    engine.playCard(peaceOffering, { as: P1 });
+    engine.resolveEffectTargetIds(
+      [engine.findGigIdByType(P1, "d6"), engine.findGigIdByType(P2, "d8")],
+      { as: P1 },
+    );
+    expect(engine.getGigDice(P2)[0]?.faceValue).toBe(4);
+    expect(engine.getState().G.turnMetadata.pendingChoice).toBeUndefined();
+    expect(engine.getCardsInZone("trash", P2)).toHaveLength(1);
   });
 
   it("offers every Gig in an exact, declineable, ordered two-Gig choice", () => {
@@ -195,7 +215,7 @@ describe("Peace Offering", () => {
     expect(engine.getState().G.turnMetadata.pendingChoice).toBeUndefined();
   });
 
-  it("allows selecting Gigs with the same value, lets the set fail, then draws from the pair", () => {
+  it("sets a Gig to its existing value and draws from the pair", () => {
     const engine = CyberpunkTestEngine.createWithFixture(
       {
         hand: [peaceOffering],
@@ -219,6 +239,13 @@ describe("Peace Offering", () => {
 
     expect(engine.getState().G.turnMetadata.pendingChoice).toBeUndefined();
     expect(engine.getGigDice(P1).map((die) => die.faceValue)).toEqual([3, 3]);
+    expect(engine.getEvents("actionLog").map((event) => event.messageKey)).toContain(
+      "trigger.copyGigValue",
+    );
+    expect(engine.getEvents("actionLog").map((event) => event.messageKey)).not.toContain(
+      "trigger.copyGigValueFailed",
+    );
+    expect(engine.getEvents("gigValueChanged")).toHaveLength(0);
     expect(engine.getHandCount(P1)).toBe(1);
   });
 

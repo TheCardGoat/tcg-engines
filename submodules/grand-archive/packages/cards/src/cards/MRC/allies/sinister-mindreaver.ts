@@ -82,7 +82,7 @@ export const sinisterMindreaver: GrandArchiveCard<GrandArchiveAbilityDefinition,
             effects: [
               {
                 kind: "look-at",
-                player: "event-recipient-controller",
+                player: "controller",
                 selection: {
                   id: "looked-memory",
                   kind: "choice",
@@ -100,7 +100,8 @@ export const sinisterMindreaver: GrandArchiveCard<GrandArchiveAbilityDefinition,
                 },
               },
               {
-                kind: "choose",
+                kind: "discard",
+                player: "controller",
                 selection: {
                   id: "discarded-cards",
                   kind: "choice",
@@ -116,32 +117,15 @@ export const sinisterMindreaver: GrandArchiveCard<GrandArchiveAbilityDefinition,
                     binding: "looked-memory",
                   },
                 },
-                effect: {
-                  kind: "sequence",
-                  effects: [
-                    {
-                      kind: "move",
-                      subject: {
-                        kind: "bound",
-                        binding: "discarded-cards",
-                      },
-                      from: "memory",
-                      destination: {
-                        zone: "graveyard",
-                      },
-                      bindResultAs: "discarded-card-count",
-                    },
-                    {
-                      kind: "draw",
-                      player: "event-recipient-controller",
-                      amount: {
-                        kind: "binding-count",
-                        binding: "discarded-card-count",
-                      },
-                      to: "memory",
-                    },
-                  ],
+              },
+              {
+                kind: "draw",
+                player: "event-recipient-controller",
+                amount: {
+                  kind: "modified-ability-result-amount",
+                  metric: "cards-moved",
                 },
+                to: "memory",
               },
             ],
           },

@@ -1,5 +1,6 @@
 import type { CharacterCard } from "@tcg/lorcana-types";
 import { dougLyingInWaitI18n } from "./161-doug-lying-in-wait.i18n";
+
 import { ward } from "../../../helpers/abilities/ward";
 
 export const dougLyingInWait: CharacterCard = {
@@ -32,6 +33,7 @@ export const dougLyingInWait: CharacterCard = {
   inkable: true,
   externalIds: {
     lorcast: "crd_aa87b77fe87746c591ca72bd326b4a63",
+    tcgPlayer: "722511",
   },
   text: "Ward",
   classifications: ["Storyborn", "Ally"],

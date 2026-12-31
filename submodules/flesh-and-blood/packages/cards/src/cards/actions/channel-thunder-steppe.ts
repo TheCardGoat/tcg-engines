@@ -52,10 +52,8 @@ export const channelThunderSteppe = definePitchFamily(fabPitchFamilies["channel-
               kind: "keyword",
               keyword: goAgain,
             },
-            target: {
-              selector: "self",
-            },
-            duration: "permanent",
+            target: { selector: "binding", binding: "it" },
+            duration: "this-turn",
           },
         },
       },

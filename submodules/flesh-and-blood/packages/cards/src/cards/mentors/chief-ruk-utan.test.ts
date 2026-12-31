@@ -70,6 +70,8 @@ describe("Chief Ruk'utan (LGS145) AAA", () => {
     expect(Rhinar.cardsIn("banished", chiefRukUtan)).toHaveLength(1);
     expectFabCard(Rhinar, alphaRampageRed).toBeIn("arsenal");
     expectFabCard(Rhinar, alphaRampageRed).toBeFaceUp();
+    expect(game.committedEvents().filter((e) => e.name === "shuffle-zone")).toHaveLength(1);
+    expect(game.committedEvents().filter((e) => e.name === "reveal")).toHaveLength(0);
     expect(Rhinar.cardsIn("deck", alphaRampageRed)).toHaveLength(0);
   });
 
@@ -101,6 +103,9 @@ describe("Chief Ruk'utan (LGS145) AAA", () => {
     expectFabCard(Rhinar, chiefRukUtan).toBeIn("arsenal");
     expectFabCard(Rhinar, chiefRukUtan).toHaveCounters(0, "lesson");
     expect(Dash.zone("banished").length).toBe(0);
+    expect(
+      game.committedEvents().filter((e) => e.name === "search" || e.name === "shuffle-zone"),
+    ).toHaveLength(0);
     expectFabPlayer(Dash).toHaveLife(13);
   });
 });

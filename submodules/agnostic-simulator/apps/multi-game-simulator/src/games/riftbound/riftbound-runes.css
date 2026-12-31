@@ -1,0 +1,602 @@
+@import "@tcg/simulator-presentation/layers.css";
+.riftbound-rune-area {
+  --rune-width: clamp(40px, 4.2vw, 58px);
+  --rune-deck-gap: clamp(10px, 1.2vw, 18px);
+  position: absolute;
+  left: 20px;
+  bottom: 24px;
+  width: min(32%, 420px);
+  pointer-events: auto;
+  color: #d4e0df;
+}
+.riftbound-rune-area.is-rival {
+  left: auto;
+  right: 20px;
+  bottom: auto;
+  top: 28px;
+}
+.riftbound-rune-row {
+  display: flex;
+  align-items: center;
+  gap: var(--rune-deck-gap);
+}
+.is-rival .riftbound-rune-row {
+  flex-direction: row-reverse;
+}
+.riftbound-rune-deck-target {
+  flex: 0 0 var(--rune-width);
+  margin-bottom: 0;
+}
+.riftbound-rune-deck {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  position: relative;
+  cursor: pointer;
+}
+.riftbound-rune-deck img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 744/1039;
+  border-radius: 5px;
+  box-shadow:
+    -2px 2px #182832,
+    -4px 4px #53636466;
+}
+.riftbound-rune-deck:disabled {
+  cursor: default;
+}
+.riftbound-rune-deck span {
+  position: absolute;
+  right: -3px;
+  bottom: -2px;
+  background: #10252e;
+  color: #e3c17c;
+  border: 1px solid #617b7955;
+  border-radius: 4px;
+  padding: 2px 5px;
+  font-size: 12px;
+}
+.riftbound-rune-bank-target {
+  min-width: 0;
+  flex: 1;
+}
+.riftbound-rune-bank {
+  /* Reserve the rotated footprint too. Dense banks use two complete rows,
+     rather than hiding runes behind a scrollbar. */
+  display: grid;
+  grid-template-columns: repeat(var(--rune-columns), minmax(0, 1fr));
+  align-items: center;
+  gap: 4px 0;
+  overflow: visible;
+  padding: 2px 3px;
+  min-height: calc(var(--rune-width) * 1.4 + 4px);
+}
+.is-rival .riftbound-rune-bank {
+  direction: rtl;
+}
+.riftbound-rune-slot {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  aspect-ratio: 1;
+  max-height: calc(var(--rune-width) * 1.4 + 4px);
+  direction: ltr;
+}
+.riftbound-rune-anchor {
+  width: min(var(--rune-width), calc(100% / 1.4));
+  aspect-ratio: 744/1039;
+}
+.riftbound-rune-hit {
+  width: 100%;
+  aspect-ratio: 744/1039;
+  position: relative;
+  cursor: pointer;
+  outline-offset: 3px;
+}
+.riftbound-rune-face {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 2px 3px #0008);
+}
+.riftbound-rune-face > * {
+  width: 100%;
+  height: 100%;
+}
+.riftbound-rune-hit:focus-visible {
+  outline: 2px solid #e3c17c;
+  z-index: 3;
+}
+.riftbound-rune-empty {
+  display: block;
+  width: var(--rune-width);
+  height: calc(var(--rune-width) * 1.4);
+  border-bottom: 1px solid #89a9a933;
+}
+/* The deck count and floating pool share one resource breakdown control. */
+.riftbound-rune-pool {
+  position: relative;
+  min-width: 0;
+  flex: 1;
+}
+/* Only the badges receive pointer input; rune cards remain interactive. */
+.riftbound-resource-widget {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #e3e9e4;
+  cursor: pointer;
+  pointer-events: none;
+  font-variant-numeric: tabular-nums;
+}
+.riftbound-resource-widget > span {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+}
+.riftbound-resource-widget .riftbound-resource-crest {
+  /* Anchor the badge to the deck midpoint, independent of its text width. */
+  left: calc(-1 * (var(--rune-deck-gap) + var(--rune-width) / 2));
+  transform: translate(-50%, -50%);
+  width: max-content;
+  max-width: none;
+}
+.is-rival .riftbound-resource-widget .riftbound-resource-crest {
+  left: auto;
+  right: calc(-1 * (var(--rune-deck-gap) + var(--rune-width) / 2));
+  transform: translate(50%, -50%);
+}
+.riftbound-resource-widget .riftbound-resource-floating {
+  left: 50%;
+  top: 0;
+  transform: translate(-50%, -100%);
+  width: max-content;
+  margin: 0;
+}
+.is-rival .riftbound-resource-widget .riftbound-resource-floating {
+  top: 100%;
+  transform: translate(-50%, 0);
+}
+.riftbound-resource-crest {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 3px 7px;
+  max-width: 100%;
+  border: 1px solid #ad9562;
+  border-radius: 28px;
+  background: linear-gradient(#29424a, #10232c);
+  box-shadow:
+    0 3px 6px #0008,
+    inset 0 1px #ead4a644;
+}
+.riftbound-resource-energy {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.riftbound-resource-energy b,
+.riftbound-resource-energy-pip {
+  display: grid;
+  place-items: center;
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #e7d9b4;
+  color: #192730;
+  box-shadow:
+    0 0 0 2px #746142,
+    inset 0 0 0 2px #fff4;
+  font:
+    700 25px/1 Georgia,
+    serif;
+}
+.riftbound-resource-widget small {
+  font-size: 10px;
+  line-height: 1.15;
+  color: #b9c9c9;
+}
+.riftbound-resource-runes {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+.riftbound-resource-domain-counts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 3px 7px;
+  max-width: 126px;
+}
+.riftbound-resource-domain-counts > span,
+.riftbound-resource-floating > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.riftbound-resource-icon {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  object-fit: contain;
+}
+.riftbound-resource-symbol {
+  display: inline-grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #e6d8b6;
+}
+.riftbound-resource-icon.is-universal {
+  /* Riot's 24px glyph includes more transparent padding than the domain marks. */
+  transform: scale(1.5);
+}
+.riftbound-resource-domain-counts b {
+  font-size: 13px;
+}
+.riftbound-resource-floating {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 7px;
+  padding: 3px 8px;
+  margin-top: -1px;
+  max-width: 100%;
+  border: 1px solid #a68d5c88;
+  border-radius: 0 0 12px 12px;
+  background: #132831f5;
+  box-shadow: 0 2px 5px #0005;
+  font-size: 12px;
+  color: #edcf8d;
+}
+.riftbound-resource-floating .riftbound-resource-icon {
+  width: 15px;
+  height: 15px;
+}
+.riftbound-resource-widget:focus-visible {
+  outline: none;
+}
+.riftbound-resource-widget:focus-visible .riftbound-resource-crest {
+  outline: 2px solid #e3c17c;
+  outline-offset: 3px;
+  border-radius: 22px;
+}
+.riftbound-resource-detail {
+  width: min(340px, calc(100vw - 24px));
+  max-height: min(620px, calc(100dvh - 32px));
+  overflow-y: auto;
+}
+.riftbound-resource-domain-detail {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 7px 0;
+}
+.riftbound-resource-domain-detail > div {
+  flex: 1;
+}
+.riftbound-resource-effect summary {
+  cursor: pointer;
+  font-size: 12px;
+  color: #e3c17c;
+}
+.riftbound-rune-bank::-webkit-scrollbar {
+  display: none;
+}
+.riftbound-rune-area [data-over] {
+  outline: 2px solid #e3c17c;
+  border-radius: 5px;
+}
+.riftbound-arena[data-compact] .riftbound-rune-area {
+  --rune-width: 30px;
+  left: 8px;
+  bottom: 116px;
+  width: calc(100% - 184px);
+}
+.riftbound-arena[data-compact] .riftbound-rune-area.is-rival {
+  left: auto;
+  right: 8px;
+  bottom: auto;
+  top: 84px;
+}
+.riftbound-arena[data-compact] .riftbound-rune-row {
+  gap: var(--rune-deck-gap);
+}
+.riftbound-arena[data-compact] .riftbound-resource-crest {
+  gap: 6px;
+  padding-right: 8px;
+}
+.riftbound-arena[data-compact] .riftbound-resource-energy {
+  gap: 3px;
+}
+.riftbound-arena[data-compact] .riftbound-resource-energy b {
+  width: 28px;
+  height: 28px;
+  flex-basis: 28px;
+  font-size: 22px;
+}
+.riftbound-arena[data-compact] .riftbound-resource-domain-counts {
+  max-width: 86px;
+  gap: 2px 4px;
+  font-size: 11px;
+  line-height: 1;
+}
+.riftbound-arena[data-compact] .riftbound-resource-icon {
+  width: 13px;
+  height: 13px;
+}
+.riftbound-arena[data-compact] .riftbound-resource-energy {
+  flex-direction: column;
+  gap: 0;
+}
+.riftbound-arena[data-compact] .riftbound-resource-floating {
+  max-width: 178px;
+  gap: 2px 5px;
+  padding: 2px 6px;
+  font-size: 11px;
+  line-height: 1;
+}
+.riftbound-arena[data-portrait-tablet] .riftbound-rune-area {
+  --rune-width: 50px;
+  width: 40%;
+  bottom: 162px;
+}
+.riftbound-arena[data-portrait-tablet] .riftbound-rune-area.is-rival {
+  top: 34px;
+  bottom: auto;
+}
+.riftbound-rune-flights {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: var(--tcg-layer-transition);
+  perspective: 900px;
+}
+.riftbound-rune-transfer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  perspective: 900px;
+}
+.riftbound-rune-flight {
+  position: absolute;
+  pointer-events: none;
+  filter: drop-shadow(0 8px 6px #0007);
+}
+.riftbound-rune-flip {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+}
+.riftbound-rune-flight-front,
+.riftbound-rune-flight-back {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  backface-visibility: hidden;
+  border-radius: 4px;
+}
+.riftbound-rune-flight-front > * {
+  width: 100%;
+  height: 100%;
+}
+.riftbound-rune-flight-back {
+  transform: rotateY(180deg);
+}
+.riftbound-rune-bank {
+  touch-action: pan-x;
+}
+.riftbound-rune-hit {
+  touch-action: pan-x;
+}
+@media (max-width: 680px) {
+  .riftbound-rune-menu button {
+    min-height: 44px;
+  }
+}
+.riftbound-rune-deck[data-empty] {
+  outline: 1px dashed #89a9a94d;
+  border-radius: 5px;
+}
+.riftbound-rune-deck[data-empty] img {
+  opacity: 0;
+  box-shadow: none;
+}
+
+/* Same printed Energy-cost visual, scaled down inside the unspent pool. */
+.riftbound-resource-floating .riftbound-resource-energy-pip {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+  font-size: 15px;
+}
+
+.riftbound-resource-ratio {
+  white-space: nowrap;
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  padding: 1px 2px;
+  font-size: 12px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: #a9bec0;
+}
+.riftbound-resource-ratio b {
+  font-size: 18px;
+  color: #f0dfb7;
+}
+
+/* Resource names precede their values, with separate groups. */
+.riftbound-resource-floating .riftbound-resource-pool-group {
+  gap: 5px;
+}
+.riftbound-resource-pool-group + .riftbound-resource-pool-group {
+  border-inline-start: 1px solid #a68d5c66;
+  padding-inline-start: 8px;
+}
+.riftbound-resource-power-values,
+.riftbound-resource-power-values > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.riftbound-resource-power-values {
+  flex-wrap: wrap;
+  gap: 4px 8px;
+}
+.riftbound-resource-printed-energy {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 30px;
+  width: 30px;
+  height: 30px;
+  background: #c7ac68 url("https://cdn.tcg.online/public/riftbound/icons/v1/energy_0.svg") center /
+    contain no-repeat;
+  clip-path: circle(47% at 50% 50%);
+}
+.riftbound-resource-printed-energy b {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  color: #090909;
+  font:
+    700 16px/18px Arial,
+    sans-serif;
+  text-align: center;
+}
+
+/* Compact pool strip: the distinct Energy frame and domain marks carry the labels. */
+.riftbound-resource-floating {
+  border-radius: 12px;
+  padding: 1px 6px;
+  gap: 5px;
+}
+.riftbound-resource-pool-group + .riftbound-resource-pool-group {
+  padding-inline-start: 6px;
+}
+.riftbound-resource-floating .riftbound-resource-power-values {
+  gap: 3px 6px;
+}
+.riftbound-arena[data-compact] .riftbound-resource-floating {
+  max-width: 178px;
+  padding: 1px 5px;
+}
+
+/* Match the storage piles and mirror the same gaps on either side. */
+.riftbound-arena:is([data-compact], [data-portrait-tablet], *) .riftbound-rune-area {
+  --rune-width: var(--resource-card-width);
+  left: var(--resource-edge);
+  bottom: var(--resource-local-offset);
+}
+.riftbound-arena:is([data-compact], [data-portrait-tablet], *) .riftbound-rune-area.is-rival {
+  left: auto;
+  right: var(--resource-rival-edge, var(--resource-edge));
+  top: var(--resource-rival-offset);
+  bottom: auto;
+}
+.riftbound-arena .riftbound-rune-row {
+  gap: var(--rune-deck-gap);
+}
+.riftbound-rune-bank {
+  /* Keep the full-width edge cards clear of the deck/badge column. */
+  padding-inline: calc(var(--rune-width) * 0.1 + 3px);
+}
+
+/* All three pile counts share one badge and face the nearest board edge. */
+.riftbound-resource-piles .riftbound-zone-count,
+.riftbound-rune-deck span {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  min-width: 24px;
+  height: 24px;
+  padding: 2px 4px;
+  border: 1px solid #617b7955;
+  border-radius: 4px;
+  background: #10252e;
+  color: #e3c17c;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  bottom: -2px;
+  left: -3px;
+  right: auto;
+}
+.riftbound-resource-piles.is-rival .riftbound-zone-count,
+.is-rival .riftbound-rune-deck span {
+  left: auto;
+  right: -3px;
+}
+
+/* Compact, lightly overlapping runes while retaining each card's exposed edge. */
+.riftbound-rune-bank {
+  max-width: calc(var(--rune-columns) * var(--rune-width) * 0.82);
+}
+.riftbound-rune-anchor {
+  width: var(--rune-width);
+  max-width: none;
+}
+.riftbound-rune-slot:hover,
+.riftbound-rune-slot:focus-within {
+  z-index: 4;
+}
+
+.is-rival .riftbound-rune-bank {
+  margin-left: auto;
+}
+
+/* Deck size is secondary information. Keep the slot and accessible name stable. */
+.riftbound-rune-deck > span {
+  opacity: 0;
+  pointer-events: none;
+}
+.riftbound-rune-area:has(.riftbound-rune-deck:is(:hover, :focus-visible))
+  .riftbound-rune-deck
+  > span,
+.riftbound-rune-area:has(.riftbound-resource-widget:is(:hover, :focus-visible))
+  .riftbound-rune-deck
+  > span,
+.riftbound-rune-area:has(.riftbound-rune-deck[aria-expanded="true"]) .riftbound-rune-deck > span,
+.riftbound-rune-area:has(.riftbound-resource-widget[aria-expanded="true"])
+  .riftbound-rune-deck
+  > span {
+  opacity: 1;
+}
+@media (hover: none) {
+  .riftbound-rune-deck > span {
+    opacity: 1;
+  }
+}
+
+@media (max-width: 600px) {
+  /* The ratio is wider than a phone-sized deck: put it below the row so it
+     cannot cover the neighboring rune cards. */
+  .riftbound-resource-widget .riftbound-resource-crest {
+    top: calc(100% + 4px);
+    transform: translateX(-50%);
+  }
+  .is-rival .riftbound-resource-widget .riftbound-resource-crest {
+    transform: translateX(50%);
+  }
+}

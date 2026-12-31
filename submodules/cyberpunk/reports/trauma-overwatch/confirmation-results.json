@@ -1,0 +1,1790 @@
+{
+  "options": {
+    "candidates": [
+      {
+        "id": "trauma-answers-curve",
+        "title": "Trauma Overwatch — curve-early-answers",
+        "archetype": "gear-control",
+        "legends": [
+          "jackie-welles-mama-s-favorite",
+          "panam-palmer-nomad-cavalry",
+          "river-ward-detective-on-the-hunt"
+        ],
+        "mainDeck": [
+          "corpo-security",
+          "corpo-security",
+          "dexter-deshawn-one-last-chance",
+          "dexter-deshawn-one-last-chance",
+          "pepe-najarro-working-doubles",
+          "pepe-najarro-working-doubles",
+          "pepe-najarro-working-doubles",
+          "trauma-team-operatives",
+          "trauma-team-operatives",
+          "trauma-team-operatives",
+          "valentino-street-racer",
+          "mandibular-upgrade",
+          "overwatch-panam-s-gift",
+          "overwatch-panam-s-gift",
+          "overwatch-panam-s-gift",
+          "riot-shield",
+          "riot-shield",
+          "riot-shield",
+          "zetatech-faceplate",
+          "zetatech-faceplate",
+          "zetatech-faceplate",
+          "don-t-fear-the-reaper",
+          "don-t-fear-the-reaper",
+          "don-t-fear-the-reaper",
+          "fool-on-the-hill",
+          "fool-on-the-hill",
+          "fool-on-the-hill",
+          "peace-offering",
+          "afterparty-at-lizzie-s",
+          "afterparty-at-lizzie-s",
+          "afterparty-at-lizzie-s",
+          "maxtac-squadron",
+          "maxtac-squadron",
+          "corpo-security",
+          "valentino-street-racer",
+          "valentino-street-racer",
+          "maxtac-squadron",
+          "corporate-surveillance",
+          "corporate-surveillance",
+          "corporate-surveillance"
+        ],
+        "coveredSlugs": [
+          "afterparty-at-lizzie-s",
+          "corpo-security",
+          "corporate-surveillance",
+          "dexter-deshawn-one-last-chance",
+          "don-t-fear-the-reaper",
+          "fool-on-the-hill",
+          "mandibular-upgrade",
+          "maxtac-squadron",
+          "overwatch-panam-s-gift",
+          "peace-offering",
+          "pepe-najarro-working-doubles",
+          "riot-shield",
+          "trauma-team-operatives",
+          "valentino-street-racer",
+          "zetatech-faceplate"
+        ],
+        "pilotId": "trauma-overwatch-curve"
+      }
+    ],
+    "rivals": [
+      {
+        "id": "authored-rry-detonate-gear-curve",
+        "archetype": "authored-botlab",
+        "title": "RRY — Detonate gear curve",
+        "legends": ["v-streetkid", "dexter-deshawn-off-the-grid", "muamar-reyes-el-capitan"],
+        "mainDeck": [
+          "dexter-deshawn-one-last-chance",
+          "dexter-deshawn-one-last-chance",
+          "la-llorona-ghost-of-the-past",
+          "la-llorona-ghost-of-the-past",
+          "6th-street-recruits",
+          "6th-street-recruits",
+          "6th-street-recruits",
+          "meredith-stout-stone-cold-corpo",
+          "meredith-stout-stone-cold-corpo",
+          "meredith-stout-stone-cold-corpo",
+          "trauma-team-operatives",
+          "trauma-team-operatives",
+          "trauma-team-operatives",
+          "yorinobu-arasaka-steel-dragon",
+          "yorinobu-arasaka-steel-dragon",
+          "yorinobu-arasaka-steel-dragon",
+          "mantis-blades",
+          "mantis-blades",
+          "mantis-blades",
+          "satori-sword-of-saburo",
+          "satori-sword-of-saburo",
+          "zetatech-faceplate",
+          "zetatech-faceplate",
+          "zetatech-faceplate",
+          "all-is-lost",
+          "all-is-lost",
+          "detonate",
+          "detonate",
+          "industrial-assembly",
+          "industrial-assembly",
+          "industrial-assembly",
+          "the-heist",
+          "the-heist",
+          "bonnie-and-clyde",
+          "bonnie-and-clyde",
+          "bonnie-and-clyde",
+          "over-the-edge",
+          "over-the-edge",
+          "carnage-at-the-colosseum",
+          "carnage-at-the-colosseum"
+        ],
+        "coveredSlugs": [
+          "6th-street-recruits",
+          "all-is-lost",
+          "bonnie-and-clyde",
+          "carnage-at-the-colosseum",
+          "detonate",
+          "dexter-deshawn-one-last-chance",
+          "industrial-assembly",
+          "la-llorona-ghost-of-the-past",
+          "mantis-blades",
+          "meredith-stout-stone-cold-corpo",
+          "over-the-edge",
+          "satori-sword-of-saburo",
+          "the-heist",
+          "trauma-team-operatives",
+          "yorinobu-arasaka-steel-dragon",
+          "zetatech-faceplate"
+        ],
+        "pilotId": "authored-rry-detonate-gear-curve"
+      },
+      {
+        "id": "meta-4b2g-towerfall-control",
+        "archetype": "authored-botlab",
+        "title": "Meta — 4 Blue / 2 Green Towerfall control",
+        "legends": [
+          "alt-cunningham-soulkiller-architect",
+          "hanako-arasaka-daughter-of-the-emperor",
+          "jackie-welles-pour-one-out-for-me"
+        ],
+        "mainDeck": [
+          "jacked-in-voodoo-boy",
+          "jacked-in-voodoo-boy",
+          "jacked-in-voodoo-boy",
+          "lizzy-wizzy-delicate-weapon",
+          "lizzy-wizzy-delicate-weapon",
+          "maman-brigitte-spirit-of-death",
+          "maman-brigitte-spirit-of-death",
+          "pepe-najarro-working-doubles",
+          "pepe-najarro-working-doubles",
+          "placide-voodoo-sentinel",
+          "psycho-squad",
+          "valentino-street-racer",
+          "riot-shield",
+          "chrome-reverie",
+          "chrome-reverie",
+          "chrome-reverie",
+          "floor-it",
+          "les-elemens",
+          "les-elemens",
+          "les-elemens",
+          "memory-relapse",
+          "nocturne-op55-n1",
+          "nocturne-op55-n1",
+          "nocturne-op55-n1",
+          "peace-offering",
+          "peace-offering",
+          "peace-offering",
+          "pyramid-song",
+          "pyramid-song",
+          "pyramid-song",
+          "take-control",
+          "three-mouths-one-desire",
+          "three-mouths-one-desire",
+          "three-mouths-one-desire",
+          "towerfall",
+          "towerfall",
+          "towerfall",
+          "trust-no-one",
+          "trust-no-one",
+          "trust-no-one"
+        ],
+        "coveredSlugs": [
+          "chrome-reverie",
+          "floor-it",
+          "jacked-in-voodoo-boy",
+          "les-elemens",
+          "lizzy-wizzy-delicate-weapon",
+          "maman-brigitte-spirit-of-death",
+          "memory-relapse",
+          "nocturne-op55-n1",
+          "peace-offering",
+          "pepe-najarro-working-doubles",
+          "placide-voodoo-sentinel",
+          "psycho-squad",
+          "pyramid-song",
+          "riot-shield",
+          "take-control",
+          "three-mouths-one-desire",
+          "towerfall",
+          "trust-no-one",
+          "valentino-street-racer"
+        ],
+        "pilotId": "meta-4b2g-towerfall-control"
+      },
+      {
+        "id": "meta-4r2g-smasher-steel-dragon",
+        "archetype": "authored-botlab",
+        "title": "Meta — 4 Red / 2 Green Smasher Steel Dragon",
+        "legends": ["adam-smasher-ender-of-legends", "padre-man-of-the-cross", "v-streetkid"],
+        "mainDeck": [
+          "6th-street-recruits",
+          "6th-street-recruits",
+          "animals-wrecker",
+          "animals-wrecker",
+          "field-operator",
+          "maelstrom-zealots",
+          "maxtac-av",
+          "meredith-stout-stone-cold-corpo",
+          "meredith-stout-stone-cold-corpo",
+          "pepe-najarro-working-doubles",
+          "pepe-najarro-working-doubles",
+          "pepe-najarro-working-doubles",
+          "valentino-street-racer",
+          "yorinobu-arasaka-steel-dragon",
+          "yorinobu-arasaka-steel-dragon",
+          "yorinobu-arasaka-steel-dragon",
+          "mantis-blades",
+          "mantis-blades",
+          "mantis-blades",
+          "riot-shield",
+          "satori-sword-of-saburo",
+          "satori-sword-of-saburo",
+          "satori-sword-of-saburo",
+          "bonnie-and-clyde",
+          "bonnie-and-clyde",
+          "carnage-at-the-colosseum",
+          "carnage-at-the-colosseum",
+          "carnage-at-the-colosseum",
+          "detonate",
+          "detonate",
+          "industrial-assembly",
+          "industrial-assembly",
+          "memory-relapse",
+          "memory-relapse",
+          "memory-relapse",
+          "over-the-edge",
+          "peace-offering",
+          "peace-offering",
+          "synapse-burnout",
+          "synapse-burnout"
+        ],
+        "coveredSlugs": [
+          "6th-street-recruits",
+          "animals-wrecker",
+          "bonnie-and-clyde",
+          "carnage-at-the-colosseum",
+          "detonate",
+          "field-operator",
+          "industrial-assembly",
+          "maelstrom-zealots",
+          "mantis-blades",
+          "maxtac-av",
+          "memory-relapse",
+          "meredith-stout-stone-cold-corpo",
+          "over-the-edge",
+          "peace-offering",
+          "pepe-najarro-working-doubles",
+          "riot-shield",
+          "satori-sword-of-saburo",
+          "synapse-burnout",
+          "valentino-street-racer",
+          "yorinobu-arasaka-steel-dragon"
+        ],
+        "pilotId": "meta-4r2g-smasher-steel-dragon"
+      }
+    ],
+    "seed": "trauma-overwatch/updated-list/confirmation-1",
+    "pairs": [96, 96, 96],
+    "pilot": "tactical",
+    "workers": 8,
+    "chunkSize": 4
+  },
+  "ranks": [
+    {
+      "id": "trauma-answers-curve",
+      "score": 0.5572916666666666,
+      "worst": 0.4010416666666667,
+      "invalid": 0,
+      "matchup": [
+        {
+          "rival": "authored-rry-detonate-gear-curve",
+          "wins": 77,
+          "games": 192,
+          "invalid": 0,
+          "winsFirst": 45,
+          "winsSecond": 32
+        },
+        {
+          "rival": "meta-4b2g-towerfall-control",
+          "wins": 146,
+          "games": 192,
+          "invalid": 0,
+          "winsFirst": 75,
+          "winsSecond": 71
+        },
+        {
+          "rival": "meta-4r2g-smasher-steel-dragon",
+          "wins": 98,
+          "games": 192,
+          "invalid": 0,
+          "winsFirst": 50,
+          "winsSecond": 48
+        }
+      ]
+    }
+  ],
+  "comparisons": [],
+  "cells": [
+    {
+      "candidate": "trauma-answers-curve",
+      "rival": "authored-rry-detonate-gear-curve",
+      "results": [
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        }
+      ]
+    },
+    {
+      "candidate": "trauma-answers-curve",
+      "rival": "meta-4b2g-towerfall-control",
+      "results": [
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "win",
+          "failures": []
+        }
+      ]
+    },
+    {
+      "candidate": "trauma-answers-curve",
+      "rival": "meta-4r2g-smasher-steel-dragon",
+      "results": [
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "loss",
+          "failures": []
+        },
+        {
+          "first": "win",
+          "second": "win",
+          "failures": []
+        },
+        {
+          "first": "loss",
+          "second": "win",
+          "failures": []
+        }
+      ]
+    }
+  ]
+}

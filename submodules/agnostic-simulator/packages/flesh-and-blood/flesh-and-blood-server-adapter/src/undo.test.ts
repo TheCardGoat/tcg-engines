@@ -6,6 +6,8 @@ import { createFabClock, readFabClock, fabRemainingMs } from "./clock.ts";
 import { FleshAndBloodServerEngine } from "./server-engine.ts";
 import { fleshAndBloodRestoreEngine, fleshAndBloodSerializeEngine } from "./engine-lifecycle.ts";
 
+// These adapter contract tests own undo snapshots, persistence, and clock accounting.
+// Death Dealer supplies the real payment and optional arrow-selection flow.
 function card(slug: string) {
   const found = [...fleshAndBloodStructuredCardsByCanonicalId.values()].find(
     (c) => c.slug === slug,
@@ -40,9 +42,10 @@ function setup() {
   const engine = new FleshAndBloodServerEngine(fixture.getRuntime());
   const weapon = fixture.findCardInZone(actor, "weapon1", deathDealer.canonicalId);
   const pitched = fixture.findCardInZone(actor, "hand", pitch.canonicalId);
-  return { engine, actor, opponent, weapon, pitched };
+  const arrowInHand = fixture.findCardInZone(actor, "hand", arrow.canonicalId);
+  return { engine, actor, opponent, weapon, pitched, arrowInHand };
 }
-function answer(engine: FleshAndBloodServerEngine, actor: string, value: boolean | string[]) {
+function answer(engine: FleshAndBloodServerEngine, actor: string, value: string[]) {
   const view = engine.getInteractionView(actor);
   const action = view.actions.find((a) => a.inputs.length > 0);
   if (!action) throw new Error(`No decision: ${JSON.stringify(view)}`);
@@ -54,14 +57,14 @@ function answer(engine: FleshAndBloodServerEngine, actor: string, value: boolean
   expect(result).toMatchObject({ success: true });
   return result;
 }
-function resolveToOptional(engine: FleshAndBloodServerEngine, actor: string) {
+function resolveToArrowChoice(engine: FleshAndBloodServerEngine, actor: string) {
   for (let i = 0; i < 4 && !engine.runtime.getState().decision; i++) {
     const priority = engine.runtime.getPriorityPlayerId();
     expect(engine.dispatch("pass", priority ?? actor, {}, context)).toMatchObject({
       success: true,
     });
   }
-  expect(engine.runtime.getState().decision?.kind).toBe("boolean");
+  expect(engine.runtime.getState().decision?.kind).toBe("entity-target");
 }
 
 describe("hosted FAB undo", () => {
@@ -80,10 +83,16 @@ describe("hosted FAB undo", () => {
     const opponent = fixture.as(dash).id;
     const engine = new FleshAndBloodServerEngine(fixture.getRuntime());
     const attack = fixture.findCardInZone(actor, "hand", dabbleInDarkness.canonicalId);
-    expect(engine.dispatch("begin-play", actor, { instanceId: attack, target: opponent }, context)).toMatchObject({
+    expect(
+      engine.dispatch("begin-play", actor, { instanceId: attack, target: opponent }, context),
+    ).toMatchObject({
       success: true,
     });
-    for (let i = 0; i < 6 && engine.runtime.getState().containers.zonesByPlayerId[actor]!.deck.length === 6; i++) {
+    for (
+      let i = 0;
+      i < 6 && engine.runtime.getState().containers.zonesByPlayerId[actor]!.deck.length === 6;
+      i++
+    ) {
       const priority = engine.runtime.getPriorityPlayerId();
       if (!priority) throw new Error("Priority holder is missing");
       expect(engine.dispatch("pass", priority, {}, context)).toMatchObject({ success: true });
@@ -223,8 +232,8 @@ describe("hosted FAB undo", () => {
         true,
       );
       answer(engine, actor, [pitched]);
-      resolveToOptional(engine, actor);
-      answer(engine, actor, false);
+      resolveToArrowChoice(engine, actor);
+      answer(engine, actor, []);
       time.mockReturnValue(11_000);
       expect(engine.undo(actor, context, engine.getStateID() - 1).success).toBe(false);
       expect(engine.undo(actor, context, engine.getStateID()).success).toBe(true);
@@ -242,8 +251,8 @@ describe("hosted FAB undo", () => {
       success: true,
     });
     answer(engine, actor, [pitched]);
-    resolveToOptional(engine, actor);
-    answer(engine, actor, false);
+    resolveToArrowChoice(engine, actor);
+    answer(engine, actor, []);
     expect(engine.canUndo(actor)).toBe(true);
     expect(engine.canUndo(opponent)).toBe(false);
     const version = engine.getStateID();
@@ -279,14 +288,16 @@ describe("hosted FAB undo", () => {
   });
 
   it("clears undo after Death Dealer reveals a new card by drawing", () => {
-    const { engine, actor, opponent, weapon, pitched } = setup();
+    const { engine, actor, weapon, pitched, arrowInHand } = setup();
     expect(engine.dispatch("activate", actor, { instanceId: weapon }, context)).toMatchObject({
       success: true,
     });
     answer(engine, actor, [pitched]);
-    resolveToOptional(engine, actor);
-    answer(engine, actor, true);
+    resolveToArrowChoice(engine, actor);
+    answer(engine, actor, [arrowInHand]);
     expect(engine.runtime.getState().containers.zonesByPlayerId[actor]!.arsenal).toHaveLength(1);
+    expect(engine.runtime.getState().containers.zonesByPlayerId[actor]!.hand).toHaveLength(1);
+    expect(engine.runtime.getState().containers.zonesByPlayerId[actor]!.deck).toHaveLength(1);
     expect(engine.canUndo(actor)).toBe(false);
     expect(engine.dispatch("undo", actor, {}, context)).toMatchObject({ success: false });
   });

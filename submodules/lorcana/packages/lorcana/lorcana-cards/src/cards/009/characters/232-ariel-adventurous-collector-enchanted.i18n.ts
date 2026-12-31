@@ -25,7 +25,7 @@ export const arielAdventurousCollectorEnchantedI18n: Record<Languages, I18nPrope
       {
         title: "Begeisternde Stimme",
         description:
-          "Jedes Mal, wenn du ein Lied ausspielst, wähle einen deiner Charaktere, er erhält bis zu Beginn deines nächsten Zuges <Wendig>.",
+          "Jedes Mal, wenn du ein Lied ausspielst, wähle einen deiner Charaktere. Jener erhält bis zu Beginn deines nächsten Zuges <Wendig>.",
       },
     ],
   },

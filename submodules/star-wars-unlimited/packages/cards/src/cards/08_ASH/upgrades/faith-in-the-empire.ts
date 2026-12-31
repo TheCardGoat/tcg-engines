@@ -37,6 +37,22 @@ export const swuFaithInTheEmpire = {
       rarity: "common",
       imageUrl: "https://cdn.starwarsunlimited.com//08010262_EN_Faith_in_the_Empire_34327a7011.png",
     },
+    {
+      id: "6286094214",
+      artId: "swu-db:6286094214",
+      setCode: "ASH",
+      collectorNumber: "764",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/764.png",
+    },
+    {
+      id: "9423510034",
+      artId: "swu-db:9423510034",
+      setCode: "ASH",
+      collectorNumber: "526",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/526.png",
+    },
   ],
   abilities: [
     ability.constant({

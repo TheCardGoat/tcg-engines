@@ -55,7 +55,7 @@ describe("CR real-card: golden rules, sell effects, activation", () => {
   });
 
   it("lets a preventing effect stop ADRENALINE from attacking on the played turn", () => {
-    cover("2.6", "11.22");
+    cover("2.6", "11.26");
     const engine = CyberpunkTestEngine.createWithFixture(
       {
         field: [
@@ -76,8 +76,8 @@ describe("CR real-card: golden rules, sell effects, activation", () => {
     expectNotAttackCandidate(engine, welcomeToNightCityRetailRidingNomad, { as: P2 });
   });
 
-  it("sells a deck card without a Sell Tag, in order, as the Sell action", () => {
-    cover("2.3", "11.9.2.1", "11.9.2.2");
+  it("sells a deck card without a Sell Tag, in order, preserving Sell for Turn", () => {
+    cover("2.3", "11.12.1", "11.12.2.1", "11.12.2.2");
     const engine = CyberpunkTestEngine.createWithFixture(
       {
         hand: [welcomeToNightCityRetailBootlegBlackSapphireShow, welcomeToNightCityRetailFloorIt],
@@ -116,15 +116,28 @@ describe("CR real-card: golden rules, sell effects, activation", () => {
         .getCardsInZone("hand", P1)
         .some((c) => c.definitionId === welcomeToNightCityRetailFieldOperator.id),
     ).toBe(false);
+    for (const viewer of [P1, P2]) {
+      const eddies = engine.getFilteredView(viewer).players[P1]!.zones.eddieArea;
+      expect(eddies).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            instanceId: sold.instanceId,
+            definitionId: "",
+            cardName: null,
+            faceDown: true,
+          }),
+        ]),
+      );
+    }
     expect(welcomeToNightCityRetailFieldOperator.hasSellTag).toBe(false);
-    const blocked = engine.expectFailure(() =>
-      engine.sellCard(welcomeToNightCityRetailFloorIt, { as: P1 }),
-    );
-    expect(blocked.errorCode).toBe("ALREADY_SOLD");
+    expect(engine.getState().G.players[P1]?.soldThisTurn).toBe(false);
+    engine.sellCard(welcomeToNightCityRetailFloorIt, { as: P1 });
+    expect(engine.getEddies(P1)).toBe(2);
+    expect(engine.getState().G.players[P1]?.soldThisTurn).toBe(true);
   });
 
   it("loses when Draw X tries to draw past the last remaining card", () => {
-    cover("11.5.2.3", "1.9");
+    cover("11.8.2.3", "1.9");
     const engine = CyberpunkTestEngine.createWithFixture({
       hand: [welcomeToNightCityRetailBootlegBlackSapphireShow],
       deck: 3,

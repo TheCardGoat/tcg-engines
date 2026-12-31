@@ -87,7 +87,8 @@ export const propheticQuickstep = definePitchFamily(fabPitchFamilies["prophetic-
             kind: "any",
           },
           observes: {
-            kind: "none",
+            kind: "source",
+            selector: "damage-source",
           },
           target: {
             kind: "hero",

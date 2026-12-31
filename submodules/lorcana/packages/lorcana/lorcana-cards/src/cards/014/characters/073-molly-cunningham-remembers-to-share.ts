@@ -31,6 +31,7 @@ export const mollyCunninghamRemembersToShare: CharacterCard = {
   inkable: true,
   externalIds: {
     lorcast: "crd_998f0f99449b4903983d5f12f7eb3fde",
+    tcgPlayer: "722423",
   },
   text: [
     {

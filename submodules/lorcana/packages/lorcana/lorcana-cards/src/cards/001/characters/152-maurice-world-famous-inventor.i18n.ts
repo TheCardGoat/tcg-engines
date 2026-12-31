@@ -6,9 +6,9 @@ export const mauriceWorldfamousInventorI18n: Record<Languages, I18nProperties> =
     version: "World-Famous Inventor",
     text: [
       {
-        title: "GIVE IT",
+        title: "GIVE IT A TRY",
         description:
-          "A TRY Whenever this character quests, you pay 2 {I} less for the next item you play this turn.",
+          "Whenever this character quests, you pay 2 {I} less for the next item you play this turn.",
       },
       {
         title: "IT WORKS!",

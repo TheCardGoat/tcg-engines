@@ -5,6 +5,7 @@ import { getFabEngineScenario } from "./engineScenarios";
 import { presentRuntime } from "./projection";
 import { FleshAndBloodTabletop } from "./FleshAndBloodTabletop";
 import { useFabCardArt } from "./FabPresentationCatalog";
+import { definitionsForFabMatchPresentation } from "./cardArt";
 import type { FabCardDefinition } from "./state";
 
 // Explicit variants from the review sample; never infer pitch from a name in production.
@@ -146,7 +147,7 @@ export function FabHistoryFixture() {
   const [match] = useState(() => getFabEngineScenario("opening")!.boot());
   const definitions = useMemo(
     () => [
-      ...Object.values(match.runtime.getState().cardDefinitions),
+      ...definitionsForFabMatchPresentation(match.runtime.getState()),
       ...Object.entries(historyDefinitions).map(([canonicalId, definition]) => ({
         canonicalId,
         name: definition.name,

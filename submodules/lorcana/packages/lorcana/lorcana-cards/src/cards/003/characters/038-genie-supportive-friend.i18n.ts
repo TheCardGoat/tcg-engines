@@ -30,7 +30,7 @@ export const genieSupportiveFriendI18n: Record<Languages, I18nProperties> = {
       {
         title: "Trois vœux",
         description:
-          "Chaque fois que ce personnage est envoyé à l'aventure, vous pouvez le remélanger dans votre pioche, puis piocher 3 cartes.",
+          "Chaque fois que ce personnage est envoyé à l'aventure, vous pouvez le remélanger dans votre pioche pour piocher 3 cartes.",
       },
     ],
   },

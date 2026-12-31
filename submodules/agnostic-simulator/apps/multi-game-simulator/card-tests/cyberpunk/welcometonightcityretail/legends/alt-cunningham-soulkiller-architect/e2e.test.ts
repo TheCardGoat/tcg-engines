@@ -24,12 +24,22 @@ test("Alt Cunningham (Retail) - spends to play a Program from trash", async ({ p
 
   await pom.activateAbility(alt.instanceId, 1, CYBERPUNK_P1);
 
-  await pom.expectPendingChoiceType(CYBERPUNK_P1, "chooseCardToPlay");
-  const playChoices = await pom.getChoiceCardIds(CYBERPUNK_P1);
-  expectEqual("Alt Cunningham play choices count", playChoices.length, 1);
-  await pom.resolveCardToPlay(playChoices[0]!, CYBERPUNK_P1);
+  await pom.expectPendingChoiceType(CYBERPUNK_P1, "chooseTarget");
+  const program = await pom.getCardInZoneByDefinitionId(
+    "trash",
+    CYBERPUNK_P1,
+    welcomeToNightCityRetailCorporateSurveillance.id,
+  );
+  const playChoices = await pom.getEligibleTargetIds(CYBERPUNK_P1);
+  expectEqual("Alt has two Programs to choose from", playChoices.length, 2);
+  expectEqual(
+    "Corporate Surveillance is affordable",
+    playChoices.includes(program.instanceId),
+    true,
+  );
+  const deckBefore = await pom.getDeckSize(CYBERPUNK_P1);
+  await pom.resolveEffectTarget([program.instanceId], CYBERPUNK_P1);
 
-  // Corporate Surveillance PLAY trigger: spend a rival unit with cost 3 or less
   await pom.expectPendingChoiceType(CYBERPUNK_P1, "chooseTarget");
   const spendEligible = await pom.getEligibleTargetIds(CYBERPUNK_P1);
   expectEqual("Corporate Surveillance eligible spend targets", spendEligible.length, 1);
@@ -37,10 +47,11 @@ test("Alt Cunningham (Retail) - spends to play a Program from trash", async ({ p
 
   await pom.expectPendingChoiceType(CYBERPUNK_P1, null);
   await pom.expectEddies(CYBERPUNK_P1, 5); // 8 - 1 (Alt) - 2 (Corporate Surveillance)
-  await pom.getCardInZoneByDefinitionId(
-    "trash",
-    CYBERPUNK_P1,
-    welcomeToNightCityRetailCorporateSurveillance.id,
+  expectEqual(
+    "Alt bottom-decks the Program after play",
+    await pom.getDeckSize(CYBERPUNK_P1),
+    deckBefore + 1,
   );
+  await pom.expectTrashSize(CYBERPUNK_P1, 1);
   await pom.expectStructuralState();
 });

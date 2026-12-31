@@ -1,3 +1,4 @@
+import { isCyberpunkConstructedLegal } from "@tcg/shared/cyberpunk/deck-validation";
 import { describe, expect, it } from "vite-plus/test";
 import { cards, getMergedCyberpunkCards } from "@tcg/cyberpunk-cards";
 import type { CardDefinition } from "@tcg/cyberpunk-types";
@@ -242,15 +243,12 @@ function buildLegalConstructedDeck(): {
   unusedLegends: CardDefinition[];
   overRam: CardDefinition[];
 } {
-  const pool = getMergedCyberpunkCards().filter((card) => card.set.code !== "alpha");
+  const pool = getMergedCyberpunkCards().filter(isCyberpunkConstructedLegal);
   const legends: CardDefinition[] = [];
   const seenNames = new Set<string>();
   for (const card of pool.filter((candidate) => candidate.type === "legend")) {
     const name = card.name.trim().toLowerCase();
     if (seenNames.has(name)) continue;
-    if (name === "rebecca" && card.subname?.trim().toLowerCase() === "having a moment") continue;
-    if (!card.rulesText?.trim() && card.subname?.trim().toLowerCase() === "having a moment")
-      continue;
     seenNames.add(name);
     legends.push(card);
     if (legends.length === 3) break;
@@ -274,11 +272,13 @@ function buildLegalConstructedDeck(): {
   const main = takeCopies(playable, 40, used);
   const sidePool = playable.filter((card) => (used.get(identityKey(card)) ?? 0) < 3);
   const side = takeCopies(sidePool, 7, used);
-  const legendEntries = legends.map((card): DeckCard => ({
-    cardId: card.canonicalId,
-    quantity: 1,
-    sectionId: "legend",
-  }));
+  const legendEntries = legends.map(
+    (card): DeckCard => ({
+      cardId: card.canonicalId,
+      quantity: 1,
+      sectionId: "legend",
+    }),
+  );
   const mainEntries = tag(main, "main");
   const sideEntries = tag(side, "side");
   return {

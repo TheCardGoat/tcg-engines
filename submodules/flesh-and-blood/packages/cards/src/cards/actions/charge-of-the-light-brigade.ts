@@ -1,12 +1,13 @@
 import { goAgain } from "../shared/keywords.ts";
-import { definePitchFamily } from "../../authoring/pitch-family.ts";
+import { definePitchFamily, pitchMap } from "../../authoring/pitch-family.ts";
 import { fabPitchFamilies } from "../../generated/card-identities/actions/charge-of-the-light-brigade.generated.ts";
 
 export const chargeOfTheLightBrigade = definePitchFamily(
   fabPitchFamilies["charge-of-the-light-brigade"],
   {
+    parameters: pitchMap({ red: 3, yellow: 2, blue: 1 }),
     keywords: [goAgain],
-    abilities: () => ({
+    abilities: (bonus) => ({
       modifyNumericPower: {
         kind: "resolution",
 
@@ -14,7 +15,7 @@ export const chargeOfTheLightBrigade = definePitchFamily(
           type: "modify-numeric",
           property: "power",
           op: "add",
-          amount: 3,
+          amount: bonus,
           target: {
             selector: "this-attack",
           },

@@ -160,6 +160,69 @@ const drawOrDiscardChooseOneEffect: CardEffect = {
 };
 
 describe("composeStrategy: chooseOne ranking via directive-intent", () => {
+  it("keeps the original option index when the first mode has no legal enemy", () => {
+    const engine = GundamTestEngine.create({ hand: [createMockUnit()], deck: 3 }, {});
+    const player = engine.asPlayer(PLAYER_ONE);
+    engine.getG().pendingEffects.push({
+      id: "pe_sparse_modes",
+      controllerId: PLAYER_ONE,
+      sourceCardId: "unused",
+      effect: {
+        type: "command",
+        activation: { timing: ["main"] },
+        directives: [
+          {
+            kind: "chooseOne",
+            options: [
+              {
+                label: "Destroy",
+                directives: [
+                  {
+                    action: {
+                      action: "destroy",
+                      target: { owner: "opponent", cardType: "unit", count: 1 },
+                    },
+                  },
+                ],
+              },
+              { label: "Discard", directives: [{ action: { action: "discard", count: 1 } }] },
+              { label: "Draw", directives: [{ action: { action: "draw", count: 2 } }] },
+            ],
+          },
+        ],
+        sourceText: "Choose an enemy Unit and destroy it, discard 1 or draw 2.",
+      },
+      effectIndex: 0,
+      kind: "command",
+    });
+    expect(player.getBoardView().pendingChoice).toMatchObject({
+      kind: "chooseOne",
+      options: [{ index: 1 }, { index: 2 }],
+    });
+
+    const candidates = enumerateGundamBotCandidates(
+      engine.runtime.getState(),
+      PLAYER_ONE as PlayerId,
+      engine.runtime.getStaticResources(),
+    );
+    expect(
+      candidates.flatMap((c) => (c.family === "resolveEffect" ? [c.chooseOneAnswers?.[0]] : [])),
+    ).toEqual([1, 2]);
+    const result = takeAutomatedActionWithFallback(
+      engine.runtime,
+      PLAYER_ONE as PlayerId,
+      greedyLegalStrategy,
+      engine.runtime.getStaticResources(),
+    );
+
+    expect(result.outcome).toBe("candidate-succeeded");
+    expect(result.selectedCandidate).toMatchObject({
+      family: "resolveEffect",
+      chooseOneAnswers: { 0: 2 },
+    });
+    expect(player.getCardsInZone("hand")).toHaveLength(3);
+  });
+
   it("picks the highest-ranked option (accept > decline) regardless of option order", () => {
     // Default `defaultResolveEffect` policy must rank chooseOne options
     // by `classifyDirectiveIntent` on each option's first action and

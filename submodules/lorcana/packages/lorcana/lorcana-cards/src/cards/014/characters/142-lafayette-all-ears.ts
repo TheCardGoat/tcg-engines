@@ -1,6 +1,7 @@
 import type { CharacterCard } from "@tcg/lorcana-types";
-import { alert } from "../../../helpers/abilities";
 import { lafayetteAllEarsI18n } from "./142-lafayette-all-ears.i18n";
+
+import { alert } from "../../../helpers/abilities";
 
 export const lafayetteAllEars: CharacterCard = {
   id: "xtK",
@@ -30,6 +31,10 @@ export const lafayetteAllEars: CharacterCard = {
   willpower: 4,
   lore: 1,
   inkable: true,
+  externalIds: {
+    lorcast: "crd_f5cd18de69194fdfb5dadd66bf0f3553",
+    tcgPlayer: "722492",
+  },
   text: [
     {
       title: "Alert",

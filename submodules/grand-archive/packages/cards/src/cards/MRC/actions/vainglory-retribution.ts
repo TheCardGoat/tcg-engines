@@ -82,16 +82,6 @@ export const vaingloryRetribution: GrandArchiveCard<GrandArchiveAbilityDefinitio
           id: "qtzsekkjn3-a2",
           kind: "card-resolution",
           text: "The next time your champion would take 4 or less combat damage this turn, prevent it. Your champion’s first attack without a weapon during your next turn gets +X POWER, where X is the amount of damage prevented this way.",
-          variables: [
-            {
-              symbol: "X",
-              kind: "derived",
-              amount: {
-                kind: "binding",
-                binding: "prevented-damage",
-              },
-            },
-          ],
           effect: {
             kind: "replacement",
             event: {
@@ -128,55 +118,36 @@ export const vaingloryRetribution: GrandArchiveCard<GrandArchiveAbilityDefinitio
               },
               bindAs: "prevented-damage",
               effect: {
-                kind: "create-delayed-trigger",
-                trigger: {
-                  kind: "event",
-                  event: {
-                    name: "attack-declared",
-                    subject: {
-                      kind: "event-object",
-                      controller: "controller",
-                      filter: {
-                        kind: "type",
-                        oneOf: ["CHAMPION"],
-                      },
-                    },
-                    usingAbsent: {
-                      kind: "any",
-                    },
+                kind: "continuous",
+                subjects: {
+                  kind: "attacks-by",
+                  attacker: {
+                    kind: "champion",
+                    player: "controller",
                   },
                 },
-                starts: {
-                  kind: "next-turn",
+                affectedSet: "dynamic",
+                duration: {
+                  kind: "first-attack-next-turn",
                   whose: "controller",
+                  attacker: {
+                    kind: "champion",
+                    player: "controller",
+                  },
+                  wielding: "none",
                 },
-                expires: {
-                  kind: "until-end-of-next-turn",
-                  whose: "controller",
+                layer: {
+                  layer: "E",
+                  modifies: "stat",
+                  sublayer: "modifier",
                 },
-                limit: 1,
-                effect: {
-                  kind: "continuous",
-                  subjects: {
-                    kind: "current-attack",
-                  },
-                  affectedSet: "locked",
-                  duration: {
-                    kind: "this-attack",
-                  },
-                  layer: {
-                    layer: "E",
-                    modifies: "stat",
-                    sublayer: "modifier",
-                  },
-                  change: {
-                    kind: "numeric",
-                    property: "power",
-                    operation: "add",
-                    amount: {
-                      kind: "binding",
-                      binding: "prevented-damage",
-                    },
+                change: {
+                  kind: "numeric",
+                  property: "power",
+                  operation: "add",
+                  amount: {
+                    kind: "binding",
+                    binding: "prevented-damage",
                   },
                 },
               },

@@ -59,3 +59,27 @@ describe("Kudelia Aina Bernstein & Isaribi (EB01-085)", () => {
     expect(p1.getBoardView().players[PLAYER_ONE]?.shieldCount).toBe(0);
   });
 });
+
+it("declines the joint rest without offering a separate enemy target", () => {
+  const friendly = createMockUnit({ color: "blue", traits: ["g generation"] }),
+    enemy = createMockUnit();
+  const game = GundamTestEngine.create(
+    {
+      hand: [eb01KudeliaAinaBernsteinIsaribi085],
+      play: [friendly],
+      shieldArea: [createMockUnit()],
+      resourceArea: activeResources(5),
+    },
+    { play: [enemy] },
+  );
+  const p = game.asPlayer(PLAYER_ONE),
+    op = game.asPlayer(PLAYER_TWO);
+  expectSuccess(p.deployBase(eb01KudeliaAinaBernsteinIsaribi085));
+  const choice = p.getBoardView().pendingChoice;
+  if (choice?.kind !== "optional") throw new Error("Missing optional pair");
+  expectSuccess(p.resolveEffect({ optionalAnswers: { [choice.directiveIndex]: false } }));
+  expect(p.getBoardView().pendingChoice).toBeUndefined();
+  expect(p.getHand()).toHaveLength(1);
+  expect(p.isExhausted(friendly)).toBe(false);
+  expect(op.isExhausted(enemy)).toBe(false);
+});

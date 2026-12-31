@@ -1,10 +1,11 @@
 import { goAgain } from "../shared/keywords.ts";
-import { definePitchFamily } from "../../authoring/pitch-family.ts";
+import { definePitchFamily, pitchMap } from "../../authoring/pitch-family.ts";
 import { fabPitchFamilies } from "../../generated/card-identities/actions/heroic-pose.generated.ts";
 
 export const heroicPose = definePitchFamily(fabPitchFamilies["heroic-pose"], {
+  parameters: pitchMap({ red: 3, yellow: 2, blue: 1 }),
   keywords: [goAgain],
-  abilities: () => ({
+  abilities: (bonus) => ({
     modifyNumericPowerThisTurnTheCrowdCheers: {
       kind: "resolution",
 
@@ -12,17 +13,14 @@ export const heroicPose = definePitchFamily(fabPitchFamilies["heroic-pose"], {
         type: "modify-numeric",
         property: "power",
         op: "add",
-        amount: 3,
+        amount: bonus,
         target: {
           selector: "this-attack",
         },
         duration: "this-turn",
         appliesTo: {
-          next: {
-            typeBox: {
-              subtypes: ["Attack"],
-            },
-          },
+          events: ["attack"],
+          next: {},
         },
       },
       label: {

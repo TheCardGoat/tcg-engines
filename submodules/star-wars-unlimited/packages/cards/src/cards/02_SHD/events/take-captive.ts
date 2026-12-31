@@ -40,14 +40,6 @@ export const swuTakeCaptive = {
       imageUrl: "https://cdn.starwarsunlimited.com//0201131_EN_Take_Captive_0e5dc1cee8.png",
     },
     {
-      id: "TWI_128",
-      artId: "5961",
-      setCode: "TWI",
-      collectorNumber: "128",
-      rarity: "common",
-      imageUrl: "https://cdn.starwarsunlimited.com//0201131_EN_Take_Captive_0e5dc1cee8.png",
-    },
-    {
       id: "6012397579",
       artId: "5961",
       setCode: "SHD",

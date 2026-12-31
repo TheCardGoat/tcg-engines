@@ -21,17 +21,14 @@ export const byTheBook = definePitchFamily(fabPitchFamilies["by-the-book"], {
       },
     },
     heroesCanTDrawDuringActionPhases: {
-      kind: "resolution",
+      kind: "static",
+      staticKind: "continuous",
+      condition: { type: "phase-is", phase: "action" },
       effect: {
         type: "rule-modification",
         mode: "restrict",
         action: "draw",
-        filter: {
-          typeBox: {
-            types: ["Hero"],
-          },
-        },
-        duration: "while-condition",
+        duration: "while-in-arena",
       },
     },
     atBeginningActionPhaseDestroy: {

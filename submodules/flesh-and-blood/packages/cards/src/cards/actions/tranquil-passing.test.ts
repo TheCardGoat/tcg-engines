@@ -1,44 +1,47 @@
-import { describe, expect, it } from "vitest";
+import { describe, it } from "vitest";
 import {
   expectFabCard,
   FAB_MANUAL_HARNESS,
   FabTestEngine,
 } from "@tcg/flesh-and-blood-engine/testing";
+import { woundingBlowRed } from "./wounding-blow.ts";
 import { prism } from "../heroes/prism.ts";
+import { blessingOfSpiritsRed } from "./blessing-of-spirits.ts";
+import { hauntingSpecterRed } from "./haunting-specter.ts";
+import { threeVisitsRed } from "../instants/three-visits.ts";
 import { dash } from "../heroes/dash.ts";
 import { hypothermiaBlue } from "./hypothermia.ts";
-import { tranquilPassingRed } from "./tranquil-passing.ts";
+import {
+  tranquilPassingRed,
+  tranquilPassingYellow,
+  tranquilPassingBlue,
+} from "./tranquil-passing.ts";
 
-/**
- * Tranquil Passing, Red (DYN221) — Illusionist Action - Aura, cost 2.
- * Printed: "When Tranquil Passing enters the arena, you may banish target
- * aura token or aura permanent with cost 3 or less controlled by an
- * opponent until Tranquil Passing leaves the arena."
- * Engine status: the while-in-arena banish is LIVE (gate widened +
- * leave-arena watcher registers and pattern-matches). The return step
- * (banished card re-entering when this leaves) is pinned — the watcher's
- * resolution binding does not survive to the fire-time layer
- * (engine/banish-until-source-leaves-return-binding).
- */
-
-describe("Tranquil Passing, Red (DYN221) AAA", () => {
-  it("happy: entering the arena banishes the opposing aura", () => {
+// CR 8.3.20. Ward destroys the source before combat damage. The tracked
+// opposing aura then returns under its original controller.
+describe("Tranquil Passing (DYN221–223) AAA", () => {
+  it.each([
+    { card: tranquilPassingRed, aura: threeVisitsRed, legal: true },
+    { card: tranquilPassingYellow, aura: threeVisitsRed, legal: false },
+    { card: tranquilPassingYellow, aura: hauntingSpecterRed, legal: true },
+    { card: tranquilPassingBlue, aura: hauntingSpecterRed, legal: false },
+    { card: tranquilPassingBlue, aura: blessingOfSpiritsRed, legal: true },
+  ])("$card.slug tests the printed cost of opposing $aura.slug", ({ card, aura, legal }) => {
     const game = FabTestEngine.start(
-      { hero: prism, hand: [tranquilPassingRed], resourcePoints: 2, actionPoints: 1, deck: 6 },
-      { hero: dash, hand: [], arena: [hypothermiaBlue], life: 20, deck: 6 },
+      { hero: prism, hand: [card], resourcePoints: 1, actionPoints: 1, deck: 6 },
+      { hero: dash, hand: [], arena: [aura], life: 20, deck: 6 },
       FAB_MANUAL_HARNESS,
     );
     const Prism = game.as(prism);
-
-    Prism.play(tranquilPassingRed);
+    Prism.play(card);
     game.helpers.resolveUntilIdle({
       optionalBoolean: true,
-      entityTargetCanonicalId: hypothermiaBlue.canonicalId,
+      entityTargetCanonicalId: aura.canonicalId,
       ordering: "listed",
     });
-
-    expectFabCard(game.as(dash), hypothermiaBlue).toBeBanished();
-    expectFabCard(Prism, tranquilPassingRed).toBeIn("arena");
+    expectFabCard(Prism, card).toBeIn("arena");
+    if (legal) expectFabCard(game.as(dash), aura).toBeBanished();
+    else expectFabCard(game.as(dash), aura).toBeIn("arena");
   });
 
   it("boundary: declining the optional leaves the aura seated", () => {
@@ -56,18 +59,30 @@ describe("Tranquil Passing, Red (DYN221) AAA", () => {
     expectFabCard(Prism, tranquilPassingRed).toBeIn("arena");
   });
 
-  it("timing: this itself seats in the arena either way", () => {
-    const game = FabTestEngine.start(
-      { hero: prism, hand: [tranquilPassingRed], resourcePoints: 2, actionPoints: 1, deck: 6 },
-      { hero: dash, hand: [], life: 20, deck: 6 },
-      FAB_MANUAL_HARNESS,
-    );
-    const Prism = game.as(prism);
-
-    Prism.play(tranquilPassingRed);
-    game.helpers.resolveUntilIdle({ optionalBoolean: false, ordering: "listed" });
-
-    expectFabCard(Prism, tranquilPassingRed).toBeIn("arena");
-    expect(Prism.zone("arena")).toHaveLength(1);
-  });
+  it.each([tranquilPassingRed, tranquilPassingYellow, tranquilPassingBlue])(
+    "$slug returns the aura when Ward destroys the source",
+    (card) => {
+      const game = FabTestEngine.start(
+        { hero: prism, hand: [card], life: 20, resourcePoints: 1, actionPoints: 1, deck: 6 },
+        { hero: dash, hand: [woundingBlowRed], arena: [hypothermiaBlue], life: 20, deck: 6 },
+        FAB_MANUAL_HARNESS,
+      );
+      const Prism = game.as(prism);
+      const Dash = game.as(dash);
+      Prism.play(card);
+      game.helpers.resolveUntilIdle({
+        optionalBoolean: true,
+        entityTargetCanonicalId: hypothermiaBlue.canonicalId,
+      });
+      expectFabCard(Dash, hypothermiaBlue).toBeBanished();
+      Prism.endTurn();
+      game.untilIdle();
+      Dash.playAttack(woundingBlowRed);
+      Prism.defendWith();
+      game.closeCombat({ optionals: "accept", ordering: "listed" });
+      game.untilIdle({ optionals: "accept", ordering: "listed" });
+      expectFabCard(Prism, card).toBeIn("graveyard");
+      expectFabCard(Dash, hypothermiaBlue).toBeIn("arena");
+    },
+  );
 });

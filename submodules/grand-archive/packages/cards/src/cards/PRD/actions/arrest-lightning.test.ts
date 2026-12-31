@@ -75,3 +75,53 @@ describe("Arrest Lightning", () => {
         }
       });
 });
+
+import { requireSingleFace } from "../../../testing/class-bonus-test-champion.ts";
+import { fulguriteCoordinator } from "../allies/fulgurite-coordinator.ts";
+import { proveGraveyardLinkedCounters } from "../../../testing/graveyard-linked-counters.ts";
+
+/** @covers 9e3B8EHQak-a2 */
+proveGraveyardLinkedCounters(arrestLightning, "9e3B8EHQak-a2", true, true);
+
+import { compileGrandArchiveAbilities } from "../../../../scripts/compile-card-abilities.ts";
+import { inductionStrike } from "../attacks/induction-strike.ts";
+for (const card of [arrestLightning, fulguriteCoordinator, inductionStrike])
+  it(`${card.slug}: regeneration retains linked-object counters`, () => {
+    const face = requireSingleFace(card);
+    const compiled = compileGrandArchiveAbilities({
+      canonicalId: card.canonicalId,
+      name: face.name,
+      rulesText: face.rulesText,
+      types: face.typeLine.types,
+    });
+    expect(compiled.unparsedParagraphs).toBe(0);
+    expect(compiled.abilities.find((a) => a.kind === "activated")).toEqual(
+      face.abilities.find((a) => a.kind === "activated"),
+    );
+    expect(compiled.abilities.find((a) => a.kind === "activated")).toMatchObject({
+      effect: {
+        kind: "sequence",
+        effects: [
+          {
+            kind: "add-counter",
+            subject: { kind: "bound", binding: "target-1" },
+            counter: "static",
+            amount: 1,
+          },
+          {
+            kind: "add-counter",
+            subject: {
+              kind: "each",
+              collection: {
+                zones: ["field"],
+                host: { kind: "bound", binding: "target-1" },
+                relationship: "linked-to",
+              },
+            },
+            counter: "static",
+            amount: 1,
+          },
+        ],
+      },
+    });
+  });

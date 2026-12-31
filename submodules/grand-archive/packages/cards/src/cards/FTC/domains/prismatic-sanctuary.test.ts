@@ -79,3 +79,47 @@ describe("Prismatic Sanctuary — enabled elements", () => {
       reject(p.id);
     });
 });
+
+import { advanceToRecollection } from "../../../testing/aging-potion.ts";
+import { restoreImbuedEntry } from "../../../testing/imbued-entry.ts";
+/** @covers 9w0ejcyuvu-a1 */
+describe("Prismatic Sanctuary — Upkeep reveal and sacrifice", () => {
+  for (const [memory, survives] of [
+    [woodlandSquirrels, false],
+    [blitzMage, true],
+    [giantTortoise, true],
+    [windriderMage, true],
+    [spirelleSchwartzQueen, false],
+  ] as const)
+    it(`reveals ${memory.slug} and survives=${survives}`, () => {
+      const champion = lineageTestChampion("Sanctuary", 0);
+      const game = GrandArchiveTestEngine.startFixture({
+        firstPlayer: "playerTwo",
+        playerOne: {
+          champion,
+          zones: {
+            field: [prismaticSanctuary],
+            memory: [memory],
+            "main-deck": [woodlandSquirrels, woodlandSquirrels],
+          },
+        },
+        playerTwo: { champion, zones: { "main-deck": [woodlandSquirrels, woodlandSquirrels] } },
+      });
+      const p = game.player("player-one"),
+        source = p.card(prismaticSanctuary),
+        revealed = p.card(memory, { zone: "memory" });
+      advanceToRecollection(game, p.id);
+      expect(game.state.stack).toMatchObject([
+        { kind: "triggered-ability", ability: { label: { name: "Upkeep" } } },
+      ]);
+      expect(game.state.objects[source.objectId]?.zone).toBe("field");
+      const copy = restoreImbuedEntry(game);
+      for (const current of [game, copy]) {
+        passEffectsStack(current);
+        expect(current.state.objects[source.objectId]?.zone).toBe(survives ? "field" : "graveyard");
+        expect(current.state.objects[revealed.objectId]?.zone).toBe("memory");
+        expect(current.state.stack).toHaveLength(0);
+      }
+      expect(copy.state).toEqual(game.state);
+    });
+});

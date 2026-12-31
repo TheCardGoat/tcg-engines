@@ -45,6 +45,13 @@ export const christopherRobinHunnySage: CharacterCard = {
     },
   ],
   classifications: ["Dreamborn", "Hero", "Hunny"],
+  deckConstructionRules: [
+    {
+      type: "ignore-ink-types",
+      filter: { cardType: "character", classification: "Hunny" },
+      excludeSourceCard: true,
+    },
+  ],
   abilities: [
     {
       type: "triggered",

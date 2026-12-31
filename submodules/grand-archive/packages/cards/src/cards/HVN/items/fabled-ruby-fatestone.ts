@@ -84,6 +84,7 @@ export const fabledRubyFatestone: GrandArchiveCard<GrandArchiveAbilityDefinition
           text: "[Guo Jia Bonus] Whenever non-combat damage is dealt to one or more units by a fire element source you control, put a quest counter on your champion.",
           trigger: {
             kind: "event",
+            cardinality: "one-or-more",
             event: {
               name: "damage-dealt",
               subject: {

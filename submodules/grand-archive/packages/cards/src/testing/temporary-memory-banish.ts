@@ -58,6 +58,15 @@ export function proveTemporaryMemoryBanish({
       const banished = q.zone("banishment").map((c) => c.objectId);
       expect(banished).toHaveLength(Math.min(amount, count));
       for (const id of banished) expect(memory).toContain(id);
+      for (const id of banished) {
+        expect(
+          game.state.eventHistory.findLast(
+            (event) =>
+              event.type === "object-moved" && event.objectId === id && event.to === "banishment",
+          ),
+        ).toMatchObject({ actorId: p.id });
+      }
+
       expect(q.zone("memory")).toHaveLength(count - banished.length);
       expect(p.zone("banishment")).toHaveLength(0);
       advanceToMain(game, q.id);

@@ -19,6 +19,7 @@ export function proveAllyCombatStats({
   hand = 0,
   memory = 0,
   graveyard = [],
+  definitions = [],
   attackReserveCost = 0,
 }: {
   card: Card;
@@ -30,6 +31,7 @@ export function proveAllyCombatStats({
   hand?: number;
   memory?: number;
   graveyard?: readonly Card[];
+  definitions?: readonly Card[];
   attackReserveCost?: number;
 }): void {
   it(`deals ${power} and survives until ${life} damage (class=${classBonus}, level=${level}, allies=${allies.length}, hand=${hand}, memory=${memory}, graveyard=${graveyard.length})`, () => {
@@ -38,6 +40,7 @@ export function proveAllyCombatStats({
       level,
     );
     const game = GrandArchiveTestEngine.startFixture({
+      definitions,
       playerOne: {
         champion,
         zones: {

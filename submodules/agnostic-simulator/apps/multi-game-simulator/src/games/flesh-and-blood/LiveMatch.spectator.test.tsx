@@ -98,6 +98,16 @@ function spectatorRoute(userId?: string) {
   };
 }
 
+function concealedHandCards(hand: HTMLElement) {
+  const cards = within(hand).getAllByLabelText("Hidden card");
+  expect(within(hand).queryByRole("button")).toBeNull();
+  expect(
+    hand.querySelector("[data-sim-entity-id], [data-definition-id], [data-card-id]"),
+  ).toBeNull();
+  expect(cards.every((card) => card.tabIndex === -1 && card.dataset.face === "hidden")).toBe(true);
+  return cards;
+}
+
 function renderMatch() {
   return render(
     <MantineProvider>
@@ -145,7 +155,7 @@ describe("FAB public live spectating", () => {
       expect(screen.getByTestId("fab-sidebar-opponent").textContent).toContain("Bob");
       for (const label of [/Your hand, \d+ cards/, /Opponent hand, \d+ cards/]) {
         const hand = screen.getByLabelText(label);
-        const cards = within(hand).getAllByRole("button", { name: /Hidden card/ });
+        const cards = concealedHandCards(hand);
         expect(cards.length).toBeGreaterThan(0);
         expect(hand.textContent).not.toContain("Image unavailable");
         expect(hand.textContent).not.toContain("visible only to you");
@@ -247,7 +257,7 @@ describe("FAB public live spectating", () => {
     );
     const hand = screen.getByLabelText(/Your hand, \d+ cards/);
     expect(within(hand).queryByRole("button", { name: /Alpha Rampage/ })).toBeNull();
-    expect(within(hand).getAllByRole("button", { name: /Hidden card/ })).toHaveLength(4);
+    expect(concealedHandCards(hand)).toHaveLength(4);
     expect(screen.queryByRole("alert")).toBeNull();
   });
 });

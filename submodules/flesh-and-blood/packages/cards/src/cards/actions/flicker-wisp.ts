@@ -19,6 +19,7 @@ export const flickerWisp = definePitchFamily(fabPitchFamilies["flicker-wisp"], {
         replacementKind: "standard",
         replaces: {
           name: "damage",
+          occurrences: "every",
           damageType: "arcane",
           filter: {
             typeBox: {

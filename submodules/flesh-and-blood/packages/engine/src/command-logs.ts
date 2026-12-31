@@ -280,10 +280,8 @@ export const FAB_LOG_FACT_EMITTERS = {
 
   // --- Search / look / opt / reveal ----------------------------------------
 
-  // The search event commits before the picker binds: interactive searches
-  // carry an empty `found`, and each pick arrives as a later `move-zone`
-  // (reason "search") that owns the found-identity fact below. The public
-  // line therefore never claims a count it cannot know (CR 3.0.4b).
+  // Keep the search public without disclosing its result. Only a printed
+  // reveal or a move to a public zone can expose a chosen card (CR 3.0.4b).
   search: (event) => [
     {
       key: "flesh-and-blood.search",
@@ -303,6 +301,9 @@ export const FAB_LOG_FACT_EMITTERS = {
       },
     ];
   },
+  cut: (event) => [
+    { key: "flesh-and-blood.cut", values: { playerId: event.data.playerId }, category: "action" },
+  ],
   opt: (event, context) => {
     const playerId = event.data.playerId;
     const namesFor = (instanceIds: readonly string[]): string =>
@@ -1664,6 +1665,8 @@ export const FAB_LOG_INTENTIONALLY_UNLOGGED = [
   "intimidate",
   // CR 1.8.5f retarget is observed as the subsequent combat damage / hit line.
   "retarget-attack",
+  // The new recipient is shown by the resolving effect's damage event.
+  "retarget-layer",
 ] as const satisfies readonly FabGameEventName[];
 
 // Compile-time coverage: every event name is emitted or explicitly unlogged.

@@ -27,6 +27,7 @@ export const airDrop: ActionCard = {
   inkable: true,
   externalIds: {
     lorcast: "crd_03f2c8b1d6614b70a9bbe2d1092351aa",
+    tcgPlayer: "722444",
   },
   text: "Deal 3 damage to chosen character. If that character has damage, deal 5 damage instead.",
   abilities: [

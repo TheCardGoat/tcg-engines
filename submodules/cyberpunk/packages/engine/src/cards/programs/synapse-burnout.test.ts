@@ -101,6 +101,10 @@ describe("Synapse Burnout (registration)", () => {
     engine.resolveAttack({ as: P2 });
     engine.playCard(welcomeToNightCityRetailSynapseBurnout, { as: P1 });
     engine.resolveEffectTarget(welcomeToNightCityRetailOffdutyMalfini, { as: P1 });
+    expect(getEffectivePower(engine.getState(), defender.instanceId)).toBe(
+      welcomeToNightCityRetailOffdutyMalfini.power,
+    );
+    engine.resolveAttack({ as: P1, pass: true });
 
     expect(engine.getEddies(P1)).toBe(0);
     expect(getEffectivePower(engine.getState(), defender.instanceId)).toBe(
@@ -159,6 +163,8 @@ describe("Synapse Burnout — +1 power per friendly face-up Legend while fightin
         as: P1,
       },
     );
+    engine.resolveAttack({ as: P1 });
+    engine.resolveAttack({ as: P2, pass: true });
 
     expect(getEffectivePower(engine.getState(), host.instanceId)).toBe(
       welcomeToNightCityRetailOffdutyMalfini.power + 2,
@@ -192,6 +198,8 @@ describe("Synapse Burnout — +1 power per friendly face-up Legend while fightin
         as: P1,
       },
     );
+    engine.resolveAttack({ as: P1 });
+    engine.resolveAttack({ as: P2, pass: true });
 
     expect(getEffectivePower(engine.getState(), host.instanceId)).toBe(
       welcomeToNightCityRetailOffdutyMalfini.power + 3,
@@ -226,6 +234,8 @@ describe("Synapse Burnout — +1 power per friendly face-up Legend while fightin
       welcomeToNightCityRetailCorpoSecurity,
       { as: P1 },
     );
+    engine.resolveAttack({ as: P1 });
+    engine.resolveAttack({ as: P2, pass: true });
 
     expect(getEffectivePower(engine.getState(), host.instanceId)).toBe(
       welcomeToNightCityRetailOffdutyMalfini.power + 2,
@@ -256,6 +266,8 @@ describe("Synapse Burnout — +1 power per friendly face-up Legend while fightin
       welcomeToNightCityRetailCorpoSecurity,
       { as: P1 },
     );
+    engine.resolveAttack({ as: P1 });
+    engine.resolveAttack({ as: P2, pass: true });
 
     expect(getEffectivePower(engine.getState(), soloId as string)).toBe(
       theHeistRetailStarterDeckVCorporateExile.power + 2,
@@ -285,6 +297,8 @@ describe("Synapse Burnout — +1 power per friendly face-up Legend while fightin
       welcomeToNightCityRetailCorpoSecurity,
       { as: P1 },
     );
+    engine.resolveAttack({ as: P1 });
+    engine.resolveAttack({ as: P2, pass: true });
 
     expect(getEffectivePower(engine.getState(), host.instanceId)).toBe(
       welcomeToNightCityRetailOffdutyMalfini.power + 2,
@@ -316,6 +330,8 @@ describe("Synapse Burnout — +1 power per friendly face-up Legend while fightin
       welcomeToNightCityRetailCorpoSecurity,
       { as: P1 },
     );
+    engine.resolveAttack({ as: P1 });
+    engine.resolveAttack({ as: P2, pass: true });
 
     expect(getEffectivePower(engine.getState(), host.instanceId)).toBe(
       welcomeToNightCityRetailOffdutyMalfini.power + 1,
@@ -348,6 +364,8 @@ describe("Synapse Burnout — +1 power per friendly face-up Legend while fightin
         as: P1,
       },
     );
+    engine.resolveAttack({ as: P1 });
+    engine.resolveAttack({ as: P2, pass: true });
 
     expect(getEffectivePower(engine.getState(), host.instanceId)).toBe(
       welcomeToNightCityRetailOffdutyMalfini.power + 1,
@@ -408,6 +426,8 @@ describe("Synapse Burnout — +1 power per friendly face-up Legend while fightin
         as: P1,
       },
     );
+    engine.resolveAttack({ as: P1 });
+    engine.resolveAttack({ as: P2, pass: true });
 
     expect(getEffectivePower(engine.getState(), targeted.instanceId)).toBe(
       welcomeToNightCityRetailOffdutyMalfini.power + 2,

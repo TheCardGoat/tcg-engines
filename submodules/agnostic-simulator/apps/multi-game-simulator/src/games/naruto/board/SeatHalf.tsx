@@ -5,7 +5,6 @@
 
 import type { PlayerId } from "@tcg-engines/naruto-engine";
 
-import { cardImageUrl, cardName } from "../projection/labels.ts";
 import type { SeatView } from "../projection/projectSimulator.ts";
 import { CharacterCard } from "./CharacterCard.tsx";
 import { ChakraPips } from "./ChakraPips.tsx";
@@ -74,16 +73,7 @@ export function TrashStack({
         onMouseLeave={() => kit.onInspect(null, null, null)}
       >
         <span className={classes.mobileTrashFrame}>
-          {topCardId ? (
-            <NarutoCardImage
-              src={cardImageUrl(topCardId)}
-              alt=""
-              draggable={false}
-              fallbackLabel={cardName(topCardId)}
-            />
-          ) : (
-            count
-          )}
+          {topCardId ? <NarutoCardImage cardId={topCardId} /> : count}
         </span>
       </button>
       <span className={cards.stackCount}>trash</span>

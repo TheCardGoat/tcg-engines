@@ -40,6 +40,22 @@ export const swuNinthSisterHulkingInquisitor = {
       rarity: "legendary",
       imageUrl: "https://cdn.starwarsunlimited.com//08010148_EN_Ninth_Sister_9b6a35fcb7.png",
     },
+    {
+      id: "2425862882",
+      artId: "swu-db:2425862882",
+      setCode: "ASH",
+      collectorNumber: "412",
+      rarity: "legendary",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/412.png",
+    },
+    {
+      id: "6069566202",
+      artId: "swu-db:6069566202",
+      setCode: "ASH",
+      collectorNumber: "650",
+      rarity: "legendary",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/650.png",
+    },
   ],
   abilities: [
     {

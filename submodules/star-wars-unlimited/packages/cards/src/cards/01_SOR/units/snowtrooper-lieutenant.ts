@@ -45,15 +45,6 @@ export const swuSnowtrooperLieutenant = {
         "https://cdn.starwarsunlimited.com/SWH_01_227_Snowtrooper_Lieutenant_85680a8a33.png",
     },
     {
-      id: "SHD_236",
-      artId: "150",
-      setCode: "SHD",
-      collectorNumber: "236",
-      rarity: "common",
-      imageUrl:
-        "https://cdn.starwarsunlimited.com/SWH_01_227_Snowtrooper_Lieutenant_85680a8a33.png",
-    },
-    {
       id: "9172540780",
       artId: "150",
       setCode: "SOR",
@@ -70,6 +61,14 @@ export const swuSnowtrooperLieutenant = {
       rarity: "common",
       imageUrl:
         "https://cdn.starwarsunlimited.com//0132488en_Snowtrooper_Lieutenant_HYP_Foil_2ec0faf9d7.png",
+    },
+    {
+      id: "5439918533",
+      artId: "swu-db:5439918533",
+      setCode: "SOR",
+      collectorNumber: "488",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/SOR/488.png",
     },
   ],
   abilities: [

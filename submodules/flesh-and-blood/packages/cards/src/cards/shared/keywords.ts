@@ -25,6 +25,8 @@ export const wateryGrave: FabKeyword = { name: "watery-grave" };
 export const suspense: FabKeyword = { name: "suspense" };
 export const crank: FabKeyword = { name: "crank" };
 export const stealth: FabKeyword = { name: "stealth" };
+/** Outbreak preview. Defined on cards, no CR keyword procedure yet. */
+export const veil: FabKeyword = { name: "veil" };
 export const universal: FabKeyword = { name: "universal" };
 export const cloaked: FabKeyword = { name: "cloaked" };
 export const protect: FabKeyword = { name: "protect" };

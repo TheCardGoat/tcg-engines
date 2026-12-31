@@ -1,3 +1,4 @@
+import { NarutoCardFace } from "../../games/naruto/board/NarutoCardImage";
 import { useMemo } from "react";
 import { getNarutoFixture } from "../../games/naruto/stories/fixtures";
 import { projectSimulator } from "../../games/naruto/projection/projectSimulator";
@@ -6,8 +7,6 @@ import { LeaderZone } from "../../games/naruto/board/LeaderZone";
 import { SupportSlot } from "../../games/naruto/board/SupportSlot";
 import { SeamPrompt } from "../../games/naruto/board/SeamPrompt";
 import { ChakraPips } from "../../games/naruto/board/ChakraPips";
-import { NarutoCardImage } from "../../games/naruto/board/NarutoCardImage";
-import { CARD_BACK_URL } from "../../games/naruto/projection/labels";
 import type { BoardKit } from "../../games/naruto/board/types";
 import Workbench, { Specimen } from "./Workbench";
 export default function NarutoCatalog({ category }: { category: string }) {
@@ -27,6 +26,7 @@ export default function NarutoCatalog({ category }: { category: string }) {
   return (
     <div style={{ "--card-w": "150px", "--card-h": "210px" } as React.CSSProperties}>
       <Workbench
+        visualRenderer={NarutoCardFace}
         category={category}
         game="naruto"
         source="CharacterCard · LeaderZone · SupportSlot · ChakraPips"
@@ -61,13 +61,7 @@ export default function NarutoCatalog({ category }: { category: string }) {
         supported={["rested", "hidden", "selected", "damage", "bonus"]}
         renderCard={(entity, knobs) => {
           if (knobs.hidden)
-            return (
-              <NarutoCardImage
-                src={CARD_BACK_URL}
-                fallbackLabel="Hidden card"
-                style={{ width: 150 }}
-              />
-            );
+            return <NarutoCardFace entity={{ ...entity, face: "hidden" }} density="large" />;
           const character = [...projection.bottom.characters, ...projection.top.characters].find(
             (card) => card?.uid === entity.id,
           );
@@ -104,13 +98,7 @@ export default function NarutoCatalog({ category }: { category: string }) {
             );
           const support = projection.bottom.supports.find((card) => card?.uid === entity.id);
           if (support) return <SupportSlot support={support} owner="p1" kit={kit} />;
-          return (
-            <NarutoCardImage
-              src={entity.imageUrl}
-              fallbackLabel={entity.title}
-              style={{ width: 150 }}
-            />
-          );
+          return <NarutoCardFace entity={entity} density="large" />;
         }}
         extra={
           <Specimen title="Chakra and Summon" source="ChakraPips · SummonSlot">

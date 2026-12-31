@@ -196,3 +196,28 @@ describe("classifyDirectiveIntent: move-level substitutions", () => {
     ).toBe("neutral");
   });
 });
+
+it("recognizes protection from attacks and keeps the owner's private order neutral", () => {
+  expect(
+    classifyDirectiveIntent({
+      action: "restrictUnit",
+      target: { owner: "self" },
+      restrictions: ["cannotBeAttacked"],
+    }),
+  ).toBe("accept");
+  expect(
+    classifyDirectiveIntent({
+      action: "returnOrderedPair",
+      position: "bottom",
+      unitId: "id",
+      outermost: "unit",
+    }),
+  ).toBe("neutral");
+  expect(
+    classifyDirectiveIntent({
+      action: "deployToken",
+      recipient: "destroyedUnitOwner",
+      token: { name: "Other", traits: [], ap: 2, hp: 3, deployState: "active" },
+    }),
+  ).toBe("neutral");
+});

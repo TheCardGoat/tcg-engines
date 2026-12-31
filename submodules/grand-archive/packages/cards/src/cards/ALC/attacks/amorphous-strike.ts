@@ -98,6 +98,7 @@ export const amorphousStrike: GrandArchiveCard<GrandArchiveAbilityDefinition, "c
                   },
                   change: {
                     kind: "numeric",
+                    amountTiming: "resolution",
                     property: "power",
                     operation: "add",
                     amount: {

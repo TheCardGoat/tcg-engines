@@ -156,10 +156,28 @@ export class FabMatchRuntime {
         publicCardIdentities: program.publicCardIdentities,
       } as FabMatchState; // The detached clone is now owned and mutable by this runtime.
     }
-    this.state = stabilizeFabRulesStateAtBoundary(
-      this.state,
-      fabRulesTransactionOptions((events) => this.publishCommittedEvents(events)),
-    );
+    const options = fabRulesTransactionOptions((events) => this.publishCommittedEvents(events));
+    this.state = stabilizeFabRulesStateAtBoundary(this.state, options);
+    // Initial seating can generate a turn-one trigger before the first
+    // command exists. Use the same pass cycle and stop for the same decisions
+    // as on later turns. Seating must not consume a player command version.
+    if (
+      this.state.phase === "start" &&
+      this.state.rulesStack.length > 0 &&
+      !this.state.decision &&
+      !this.state.gameEnded
+    ) {
+      const version = this.state.stateID;
+      this.state = mutateCommandState(this.state, (draft) => {
+        const actions = drainFabCommandAutomation(
+          draft,
+          this.commandHandlersForDraft(draft, options),
+          options,
+        );
+        finalizeFabCommandStateVersion(draft, version);
+        return actions;
+      }).state;
+    }
   }
 
   getState(): FabRulesSnapshot {
@@ -392,7 +410,7 @@ export class FabMatchRuntime {
         const automaticPasses =
           routed.outcome.kind === "rules-action-reversed"
             ? []
-            : drainFabCommandAutomation(draft, handlers);
+            : drainFabCommandAutomation(draft, handlers, options);
         finalizeFabCommandStateVersion(draft, beforeStateID + 1);
         return { routed, automaticPasses, stackAfterCommand } as const;
       });

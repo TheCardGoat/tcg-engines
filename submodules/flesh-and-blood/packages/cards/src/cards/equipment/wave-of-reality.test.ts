@@ -11,20 +11,16 @@ import { arcanicCrackleBlue } from "../actions/arcanic-crackle.ts";
 import { snatchRed } from "../actions/snatch.ts";
 import { nimblismBlue } from "../actions/nimblism.ts";
 import { waveOfReality } from "./wave-of-reality.ts";
-import { spectralShield } from "../tokens/spectral-shield.ts";
 
 /**
  * Wave of Reality (DYN214) — Illusionist Equipment - Arms, ward(1).
  * Printed: "When Wave of Reality is destroyed, create a Spectral Shield
  * token."
- * Engine gap: ward's prevention destroys the source on ANY hero damage,
- * not arcane only (engine/ward-destroys-on-non-arcane-damage).
+ * CR 8.3.20 applies to both arcane and physical damage.
  */
 
-void spectralShield;
-
 describe("Wave of Reality (DYN214) AAA", () => {
-  it("pin: ward-negating an arcane hit destroys this but the token never lands", () => {
+  it("the shield from preventing arcane damage can stop the later physical damage", () => {
     const game = FabTestEngine.start(
       { hero: chane, hand: [arcanicCrackleBlue], actionPoints: 1, deck: 6 },
       { hero: dash, hand: [], arms: [waveOfReality], life: 20, deck: 6 },
@@ -34,19 +30,15 @@ describe("Wave of Reality (DYN214) AAA", () => {
 
     Chane.playAttack(arcanicCrackleBlue, { stopAt: "on-attack" });
     Chane.target(game.as(dash));
-    game.helpers.resolveRestOfCombat();
-
+    game.advanceUntil({ stopAt: "defend", ordering: "listed" });
     expectFabCard(game.as(dash), waveOfReality).toBeIn("graveyard");
-    // Printed: a Spectral Shield token is created. PIN: the trigger fires
-    // on combat-path destroys (see pin below) but the prevention-pipeline
-    // destroy publishes no event this trigger observes — identical
-    // PEN silken triggers DO fire on both paths
-    // (engine/ward-prevention-destroy-eventless).
+    expectFabPlayer(game.as(dash)).toHaveTokenCount("spectral-shield", 1);
+    game.helpers.resolveRestOfCombat();
     expectFabPlayer(game.as(dash)).toHaveTokenCount("spectral-shield", 0);
     expectFabPlayer(game.as(dash)).toHaveLife(20);
   });
 
-  it("pin: a non-arcane attack should spare this, but ward destroys on any damage", () => {
+  it("Ward prevents one physical damage. The new shield cannot prevent that same packet", () => {
     const game = FabTestEngine.start(
       { hero: chane, hand: [snatchRed], resourcePoints: 1, actionPoints: 1, deck: 6 },
       { hero: dash, hand: [], arms: [waveOfReality], life: 20, deck: 6 },
@@ -57,14 +49,12 @@ describe("Wave of Reality (DYN214) AAA", () => {
     Chane.playAttack(snatchRed);
     game.helpers.resolveRestOfCombat();
 
-    // Printed: ward prevents ARCANE damage only. PIN: the ward prevention
-    // destroys its source on any hero damage
-    // (engine/ward-destroys-on-non-arcane-damage).
+    expectFabPlayer(game.as(dash)).toHaveLife(17);
     expectFabCard(game.as(dash), waveOfReality).toBeIn("graveyard");
     expectFabPlayer(game.as(dash)).toHaveTokenCount("spectral-shield", 1);
   });
 
-  it("timing: a fully blocked arcane attack still trips the ward destroy", () => {
+  it("blocking the physical attack leaves the new shield in play", () => {
     const game = FabTestEngine.start(
       { hero: chane, hand: [arcanicCrackleBlue], actionPoints: 1, deck: 6 },
       { hero: dash, hand: [nimblismBlue], arms: [waveOfReality], life: 20, deck: 6 },

@@ -1,7 +1,9 @@
 import type { Scenario } from "./types";
 import {
   c,
+  cardScenario,
   CyberpunkTestEngine,
+  fullGigArea,
   P1,
   P2,
   powerThreeMockUnit,
@@ -10,6 +12,155 @@ import {
 } from "./shared";
 
 export const unitScenarios: Scenario[] = [
+  cardScenario({
+    id: "unitAnimalsWrecker",
+    group: "unit-vanilla",
+    label: "Animals Wrecker · printed power",
+    description:
+      "Play Animals Wrecker with exactly 6 Eddies. Check that the Unit enters with 10 power and no Play prompt.",
+    player: { hand: [c.welcomeToNightCityRetailAnimalsWrecker], eddies: 6 },
+  }),
+  cardScenario({
+    id: "unitHackedCorpo",
+    group: "unit-play-trigger",
+    label: "Hacked Corpo · recover a Program",
+    description:
+      "Play Hacked Corpo to trash three cards. Floor It is the only Program you can add to your hand.",
+    player: {
+      hand: [c.welcomeToNightCityRetailHackedCorpo],
+      eddies: 4,
+      deck: [
+        c.welcomeToNightCityRetailFloorIt,
+        c.welcomeToNightCityRetailSwordwiseHuscle,
+        c.welcomeToNightCityRetailFieldOperator,
+        c.welcomeToNightCityRetailMoxInciters,
+      ],
+    },
+  }),
+  cardScenario({
+    id: "unitJapantownJonin",
+    group: "unit-play-trigger",
+    label: "Japantown Jonin · power bonus",
+    description:
+      "Play Japantown Jonin and give Swordwise Huscle +2 power. Attack with the 5-power Huscle to draw a card.",
+    player: {
+      hand: [c.welcomeToNightCityRetailJapantownJonin],
+      eddies: 2,
+      field: [{ card: c.welcomeToNightCityRetailSwordwiseHuscle, hasLag: false }],
+    },
+    rival: { gigArea: [{ dieType: "d6", faceValue: 2 }] },
+  }),
+  cardScenario({
+    id: "unitJohnnySilverhandCorpoFight",
+    group: "unit-fight-trigger",
+    label: "Johnny Silverhand · fight a CORPO",
+    description:
+      "Attack the spent 9-power Yorinobu with Johnny. Johnny wins despite the power difference and readies after his first win.",
+    player: {
+      field: [{ card: c.welcomeToNightCityRetailJohnnySilverhandNeverStopFighting, hasLag: false }],
+    },
+    rival: { field: [{ card: c.welcomeToNightCityRetailYorinobuArasakaSteelDragon, spent: true }] },
+  }),
+  cardScenario({
+    id: "unitMaxtacHeavy",
+    group: "unit-play-trigger",
+    label: "MaxTac Heavy · rival Unit discount",
+    description:
+      "Two rival Units reduce the cost from 7 to 5. Play MaxTac Heavy with exactly 5 Eddies.",
+    player: { hand: [c.welcomeToNightCityRetailMaxtacHeavy], eddies: 5 },
+    rival: {
+      field: [c.welcomeToNightCityRetailFieldOperator, c.welcomeToNightCityRetailSwordwiseHuscle],
+    },
+  }),
+  {
+    id: "unitMaxtacSquadron",
+    group: "unit-turn-trigger",
+    label: "MaxTac Squadron · ready a Legend",
+    description:
+      "End your turn with MaxTac Squadron spent. Choose the spent face-up Goro Takemura to ready him.",
+    build: () => {
+      const engine = CyberpunkTestEngine.createWithFixture(
+        {
+          field: [{ card: c.welcomeToNightCityRetailMaxtacSquadron, spent: true, hasLag: false }],
+          legendArea: [
+            { card: c.welcomeToNightCityRetailGoroTakemuraVengefulBodyguard, faceDown: false },
+          ],
+        },
+        { legendArea: [] },
+        { seed: scenarioSeed("unitMaxtacSquadron"), autoGainGig: false },
+      );
+      // The opening refresh readies Legends before the first Main Phase.
+      engine.judgeSpendCard(c.welcomeToNightCityRetailGoroTakemuraVengefulBodyguard, { as: P1 });
+      return engine;
+    },
+  },
+  cardScenario({
+    id: "unitRitaWheelerFirstSpend",
+    group: "unit-attack-trigger",
+    label: "Rita Wheeler · first spend",
+    description:
+      "Attack with Rita to spend her for the first time this turn. Draw Floor It and choose one of the two cards to discard.",
+    player: {
+      field: [{ card: c.welcomeToNightCityRetailRitaWheelerNoStupidQuestions, hasLag: false }],
+      hand: [c.welcomeToNightCityRetailFieldOperator],
+      deck: [c.welcomeToNightCityRetailFloorIt, c.welcomeToNightCityRetailSwordwiseHuscle],
+    },
+    rival: { gigArea: [{ dieType: "d6", faceValue: 2 }] },
+  }),
+  cardScenario({
+    id: "unitRocknRockerboy",
+    group: "unit-vanilla",
+    label: "Rockn' Rockerboy · printed power",
+    description:
+      "Play Rockn' Rockerboy with exactly 5 Eddies. Check that the Unit enters with 8 power and no Play prompt.",
+    player: { hand: [c.welcomeToNightCityRetailRocknRockerboy], eddies: 5 },
+  }),
+  cardScenario({
+    id: "unitTygersWhisper",
+    group: "unit-play-trigger",
+    label: "Tyger's Whisper · free Call",
+    description:
+      "Spend your last 2 Eddies to play Tyger's Whisper. Accept the free Call and choose the face-down Legend.",
+    player: {
+      hand: [c.welcomeToNightCityRetailTygerSWhisper],
+      eddies: 2,
+      legendArea: [
+        { card: c.welcomeToNightCityRetailGoroTakemuraVengefulBodyguard, faceDown: true },
+      ],
+    },
+  }),
+  cardScenario({
+    id: "unitValentinoStreetRacer",
+    group: "unit-rush",
+    label: "Valentino Street Racer · Adrenaline",
+    description:
+      "Play Valentino Street Racer. Give Adrenaline to the lagged Swordwise Huscle and attack this turn. Animals Wrecker costs too much to qualify.",
+    player: {
+      hand: [c.welcomeToNightCityRetailValentinoStreetRacer],
+      eddies: 3,
+      field: [
+        { card: c.welcomeToNightCityRetailSwordwiseHuscle, hasLag: true },
+        { card: c.welcomeToNightCityRetailAnimalsWrecker, hasLag: true },
+      ],
+    },
+    rival: { gigArea: [{ dieType: "d6", faceValue: 2 }] },
+  }),
+  cardScenario({
+    id: "unitWestbrookNetrunner",
+    group: "unit-gig-prevention",
+    label: "Westbrook Netrunner · protect small Gigs",
+    description:
+      "Play Westbrook Netrunner. On the rival turn, attack with the 6-power Legend. Choose the 3 to see the theft fail. Reset and choose the 7 to steal it.",
+    player: {
+      hand: [c.welcomeToNightCityRetailWestbrookNetrunner],
+      eddies: 4,
+      gigArea: [
+        { dieType: "d6", faceValue: 3 },
+        { dieType: "d8", faceValue: 7 },
+      ],
+    },
+    rival: { field: [{ card: c.welcomeToNightCityRetailVStreetkid, hasLag: false }] },
+  }),
   {
     id: "pepeReadyLegendsPrompt",
     group: "unit-play-trigger",
@@ -151,11 +302,7 @@ export const unitScenarios: Scenario[] = [
             },
           ],
           eddies: 8,
-          gigArea: [
-            { dieType: "d20", faceValue: 3 },
-            { dieType: "d8", faceValue: 5 },
-            { dieType: "d6", faceValue: 5 },
-          ],
+          gigArea: fullGigArea({ d4: 1, d6: 5, d8: 5, d10: 2, d12: 4, d20: 3 }),
         },
         {
           hand: [c.welcomeToNightCityRetailRebootOptics],
@@ -947,6 +1094,7 @@ export const unitScenarios: Scenario[] = [
           ],
         },
         {
+          hand: [c.welcomeToNightCityRetailAfterpartyAtLizzieS],
           field: [{ card: c.welcomeToNightCityRetailCorpoSecurity, spent: true }],
           legendArea: [c.welcomeToNightCityRetailEvelynParkerBeautifulEnigma],
           eddies: 5,
@@ -1791,7 +1939,7 @@ export const unitScenarios: Scenario[] = [
           trash: [c.welcomeToNightCityRetailRebootOptics],
           legendArea: [c.theHeistRetailStarterDeckVCorporateExile],
           eddies: 6,
-          gigArea: [{ dieType: "d20", faceValue: 7 }],
+          gigArea: fullGigArea({ d20: 7 }),
         },
         {
           field: [

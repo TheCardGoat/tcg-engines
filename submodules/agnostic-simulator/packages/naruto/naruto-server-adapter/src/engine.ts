@@ -42,7 +42,11 @@ import {
   type InteractionSubmission,
 } from "@tcg/protocol";
 import type { CardsMaps } from "@tcg/shared/game-adapter";
-import { capUndoCheckpoints, createCanonicalEngineMoveLog, createEngineLogMessage } from "@tcg/shared/game-engine";
+import {
+  capUndoCheckpoints,
+  createCanonicalEngineMoveLog,
+  createEngineLogMessage,
+} from "@tcg/shared/game-engine";
 import type {
   BotActionOptions,
   BotActionResult,
@@ -85,7 +89,12 @@ export class NarutoServerEngine implements ServerGameEngine {
   #undoState: NarutoUndoState;
   readonly seats: NarutoSeatMap;
 
-  constructor(args: { state: GameState; seats: NarutoSeatMap; stateVersion?: number; undoState?: NarutoUndoState }) {
+  constructor(args: {
+    state: GameState;
+    seats: NarutoSeatMap;
+    stateVersion?: number;
+    undoState?: NarutoUndoState;
+  }) {
     this.#state = args.state;
     this.seats = { ...args.seats };
     this.#stateVersion = args.stateVersion ?? 0;
@@ -140,23 +149,38 @@ export class NarutoServerEngine implements ServerGameEngine {
   canUndo(actorId: string): boolean {
     const checkpoint = this.#undoState.checkpoints.at(-1);
     return Boolean(
-      checkpoint && checkpoint.actorId === actorId && isMainTurn(this.#state) &&
+      checkpoint &&
+      checkpoint.actorId === actorId &&
+      isMainTurn(this.#state) &&
       checkpoint.state.turn === this.#state.turn &&
       actorIdForPlayer(this.seats, this.#state.activePlayer) === actorId,
     );
   }
 
   canUndoToTurnStart(actorId: string): boolean {
-    return this.canUndo(actorId) && this.#undoState.turnStart?.actorId === actorId &&
-      this.#undoState.turnStart.state.turn === this.#state.turn;
+    return (
+      this.canUndo(actorId) &&
+      this.#undoState.turnStart?.actorId === actorId &&
+      this.#undoState.turnStart.state.turn === this.#state.turn
+    );
   }
 
-  #restoreUndo(actorId: string, context: DispatchContext, scope: "last_move" | "turn_start"): DispatchResult {
-    const checkpoint = scope === "last_move"
-      ? this.#undoState.checkpoints.at(-1) : this.#undoState.turnStart;
-    const allowed = scope === "last_move" ? this.canUndo(actorId) : this.canUndoToTurnStart(actorId);
+  #restoreUndo(
+    actorId: string,
+    context: DispatchContext,
+    scope: "last_move" | "turn_start",
+  ): DispatchResult {
+    const checkpoint =
+      scope === "last_move" ? this.#undoState.checkpoints.at(-1) : this.#undoState.turnStart;
+    const allowed =
+      scope === "last_move" ? this.canUndo(actorId) : this.canUndoToTurnStart(actorId);
     if (!allowed || !checkpoint) {
-      return { success: false, error: "No action is available to undo.", errorCode: "undo_unavailable", stateID: this.#stateVersion };
+      return {
+        success: false,
+        error: "No action is available to undo.",
+        errorCode: "undo_unavailable",
+        stateID: this.#stateVersion,
+      };
     }
     const previousStateID = this.#stateVersion;
     const restoredTurnStart = checkpoint.stateVersion === this.#undoState.turnStart?.stateVersion;
@@ -197,22 +221,27 @@ export class NarutoServerEngine implements ServerGameEngine {
         restoredCheckpointStateID: checkpoint.stateVersion,
         ...(scope === "last_move" ? { undoneMoveId: checkpoint.moveId } : {}),
       },
-      engineLogRecords: [{
-        gameId: context.gameId,
-        stateVersion: this.#stateVersion,
-        timestamp,
-        sourceAuthority: context.sourceAuthority,
-        log: createCanonicalEngineMoveLog({
-          moveType: moveId,
-          playerId: actorId,
+      engineLogRecords: [
+        {
+          gameId: context.gameId,
+          stateVersion: this.#stateVersion,
           timestamp,
-          turnNumber: this.#state.turn,
-          messages: [createEngineLogMessage({
-            key: "naruto.undo",
-            defaultMessage: scope === "turn_start" ? "Undid the turn." : "Undid the last action.",
-          })],
-        }),
-      }],
+          sourceAuthority: context.sourceAuthority,
+          log: createCanonicalEngineMoveLog({
+            moveType: moveId,
+            playerId: actorId,
+            timestamp,
+            turnNumber: this.#state.turn,
+            messages: [
+              createEngineLogMessage({
+                key: "naruto.undo",
+                defaultMessage:
+                  scope === "turn_start" ? "Undid the turn." : "Undid the last action.",
+              }),
+            ],
+          }),
+        },
+      ],
     };
   }
 
@@ -370,13 +399,22 @@ export class NarutoServerEngine implements ServerGameEngine {
     this.#stateVersion += 1;
     const stateVersion = this.#stateVersion;
     if (hasNarutoUndoBarrier(previous, next, action) || !isMainTurn(next)) {
-      this.#undoState = emptyNarutoUndoState(next, stateVersion,
-        previous.turn !== next.turn || previous.awaitingMulligan !== null);
+      this.#undoState = emptyNarutoUndoState(
+        next,
+        stateVersion,
+        previous.turn !== next.turn || previous.awaitingMulligan !== null,
+      );
     } else {
       const checkpoint: NarutoUndoCheckpoint = {
-        actorId, moveId: moveType, stateVersion: stateVersion - 1, state: structuredClone(previous),
+        actorId,
+        moveId: moveType,
+        stateVersion: stateVersion - 1,
+        state: structuredClone(previous),
       };
-      if (this.#undoState.turnStartStateVersion === stateVersion - 1 && !this.#undoState.turnStart) {
+      if (
+        this.#undoState.turnStartStateVersion === stateVersion - 1 &&
+        !this.#undoState.turnStart
+      ) {
         this.#undoState.turnStart = checkpoint;
       }
       this.#undoState.checkpoints = capUndoCheckpoints([
@@ -753,9 +791,7 @@ export async function narutoRestoreEngine(
 }
 
 /** Naruto implementation of {@link import("@tcg/shared/game-adapter").GameAdapter.extractCardsMapsFromSnapshot}. */
-export function narutoExtractCardsMapsFromSnapshot(snapshot: EngineSnapshot): CardsMaps {
-  return snapshot.cardsMaps ?? { cardInstances: {}, owners: {} };
-}
+export { narutoExtractCardsMapsFromSnapshot } from "./snapshot";
 
 function unwrap(engine: ServerGameEngine): NarutoServerEngine {
   if (engine instanceof NarutoServerEngine) return engine;

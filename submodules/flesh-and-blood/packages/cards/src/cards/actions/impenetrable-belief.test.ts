@@ -1,4 +1,4 @@
-import { describe, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import {
   expectCombat,
   expectFabCard,
@@ -9,6 +9,8 @@ import {
 import { boltyn } from "../heroes/boltyn.ts";
 import { dash } from "../heroes/dash.ts";
 
+import { boneyardMarauderRed } from "./boneyard-marauder.ts";
+import { nimblismBlue } from "./nimblism.ts";
 import { snatchRed } from "./snatch.ts";
 import { impenetrableBeliefRed } from "./impenetrable-belief.ts";
 
@@ -17,12 +19,31 @@ import { impenetrableBeliefRed } from "./impenetrable-belief.ts";
  * Printed: "If 3 or more cards have been put into an opposing hero's
  * banished zone this turn, Impenetrable Belief gains +2{d} while defending."
  *
- * ENGINE GAP: `3-or-more-cards-put-into-opposing-banished-this-turn` is
- * declared but unhandled. Declaring the attack throws in both directions
- * (AZL015). Pin the trapdoor; the printed 2{d} block remains public.
  */
 
 describe("Impenetrable Belief (MON075) AAA", () => {
+  it("defends for four after three opposing cards are banished to pay for Boneyard Marauder", () => {
+    const game = FabTestEngine.start(
+      {
+        hero: dash,
+        hand: [boneyardMarauderRed],
+        graveyard: [nimblismBlue, nimblismBlue, nimblismBlue],
+        resourcePoints: 1,
+        actionPoints: 1,
+        deck: 6,
+      },
+      { hero: boltyn, hand: [impenetrableBeliefRed], life: 20, deck: 6 },
+      FAB_MANUAL_HARNESS,
+    );
+    const Dash = game.as(dash);
+    const Boltyn = game.as(boltyn);
+    Dash.playAttack(boneyardMarauderRed);
+    expect(Dash.zone("banished")).toHaveLength(3);
+    Boltyn.defendWith(impenetrableBeliefRed);
+    game.closeCombat();
+    expectFabPlayer(Boltyn).toHaveLife(18);
+  });
+
   it("happy: attacks at printed 5{p} when the defending clause is off", () => {
     const game = FabTestEngine.start(
       {

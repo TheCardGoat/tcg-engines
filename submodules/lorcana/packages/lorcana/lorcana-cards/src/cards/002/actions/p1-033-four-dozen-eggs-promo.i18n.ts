@@ -6,32 +6,32 @@ export const fourDozenEggsP1PromoI18n: Record<Languages, I18nProperties> = {
     text: "Your characters gain Resist +2 until the start of your next turn.",
   },
   de: {
-    name: "Four Dozen Eggs",
-    text: [
-      {
-        title: "(A character with cost 4 or more can {E} to sing this song for free.)",
-      },
-      {
-        title:
-          "Your characters gain <Resist> +2 until the start of your next turn. (Damage dealt to them is reduced by 2.)",
-      },
-    ],
+    name: "Vier Dutzend Eier",
+    text: "Deine Charaktere erhalten bis zu Beginn deines nächsten Zuges <Robust> +2. (Reduziere jeglichen Schaden, der den Charakteren zugefügt wird, um 2.)",
   },
   fr: {
-    name: "Four Dozen Eggs",
+    name: "Quatre douzaines d'œufs",
     text: [
       {
-        title: "(A character with cost 4 or more can {E} to sing this song for free.)",
+        title:
+          "(Vous pouvez {E} un personnage coûtant 4 ou plus pour chanter cette chanson gratuitement.)",
       },
       {
-        title:
-          "Your characters gain <Resist> +2 until the start of your next turn. (Damage dealt to them is reduced by 2.)",
+        title: "Vos personnages gagnent <Résistance> +2 jusqu'au début de votre prochain tour.",
       },
     ],
   },
   it: {
-    name: "Four Dozen Eggs",
-    text: "Your characters gain <Resist> +2 until the start of your next turn. (Damage dealt to them is reduced by 2.)",
+    name: "Quattro Dozzine di Uova",
+    text: [
+      {
+        title:
+          "(Un personaggio con costo 4 o superiore può {E} per cantare questa canzone gratis.)",
+      },
+      {
+        title: "I tuoi personaggi ottengono <Resistere> +2 fino all'inizio del tuo prossimo turno.",
+      },
+    ],
   },
   es: {
     name: "Cuatro docenas de huevos",

@@ -24,8 +24,8 @@
     }
   },
   "scripts": {
-    "typecheck": "tsc --noEmit",
-    "check-types": "tsc --noEmit",
+    "typecheck": "bun check --no-script",
+    "check-types": "bun check --no-script",
     "test": "vp test run --configLoader runner --passWithNoTests"
   },
   "dependencies": {

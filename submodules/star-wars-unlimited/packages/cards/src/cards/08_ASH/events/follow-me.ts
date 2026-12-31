@@ -35,6 +35,22 @@ export const swuFollowMe = {
       rarity: "common",
       imageUrl: "https://cdn.starwarsunlimited.com//08010184_EN_Follow_Me_eb5f7e3901.png",
     },
+    {
+      id: "3627306467",
+      artId: "swu-db:3627306467",
+      setCode: "ASH",
+      collectorNumber: "686",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/686.png",
+    },
+    {
+      id: "5102047037",
+      artId: "swu-db:5102047037",
+      setCode: "ASH",
+      collectorNumber: "448",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/448.png",
+    },
   ],
   abilities: [
     {

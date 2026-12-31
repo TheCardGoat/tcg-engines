@@ -2,14 +2,19 @@
 set -euo pipefail
 
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-repo_root="$(cd "$script_dir/../../.." && pwd)"
+repo_root="$(cd "$script_dir/../../../../.." && pwd)"
+dockerfile="$repo_root/submodules/agnostic-simulator/apps/multi-game-simulator/Dockerfile"
+if [[ ! -f "$dockerfile" ]]; then
+  echo "This checkout has no simulator Dockerfile. Start the local simulator and run vp run ui-bench instead." >&2
+  exit 1
+fi
 image_name="${BOT_BENCH_UI_IMAGE:-gundam-simulator:bot-bench-ui}"
 host_port="${BOT_BENCH_UI_PORT:-3000}"
 base_url="${BOT_BENCH_BASE_URL:-http://127.0.0.1:${host_port}/gundam/simulator}"
 
 docker build \
   --build-arg VITE_BOT_BENCH_UI_ENABLED=1 \
-  -f "$repo_root/Dockerfile" \
+  -f "$dockerfile" \
   -t "$image_name" \
   "$repo_root"
 
@@ -17,7 +22,6 @@ container_id="$(
   docker run \
     --rm \
     -d \
-    -e BOT_BENCH_UI_ENABLED=1 \
     -e PORT=3000 \
     -p "127.0.0.1:${host_port}:3000" \
     "$image_name"

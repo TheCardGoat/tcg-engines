@@ -20,7 +20,8 @@ export const syndromeOutForRevengeI18n: Record<Languages, I18nProperties> = {
     version: "Auf Rache aus",
     text: [
       {
-        title: "<Gestaltwandel> 4 {I}",
+        title:
+          "<Gestaltwandel> 4 {I} (Du kannst 4 {I} zahlen, um diesen Charakter auf einen deiner Syndrom-Charaktere auszuspielen.)",
       },
       {
         title: "Du bringst mich zum Reden!",
@@ -34,7 +35,8 @@ export const syndromeOutForRevengeI18n: Record<Languages, I18nProperties> = {
     version: "En quête de vengeance",
     text: [
       {
-        title: "<Alter> 4 {I}",
+        title:
+          "<Alter> 4 {I} (Vous pouvez payer 4 {I} pour jouer ce personnage sur l'un de vos personnages nommé Syndrome.)",
       },
       {
         title: "Faire un monologue!",
@@ -48,7 +50,8 @@ export const syndromeOutForRevengeI18n: Record<Languages, I18nProperties> = {
     version: "In Cerca di Vendetta",
     text: [
       {
-        title: "<Trasformazione> 4 {I}",
+        title:
+          "<Trasformazione> 4 {I} (Puoi pagare 4 {I} per giocare questa carta sopra a uno dei tuoi personaggi chiamato Sindrome.)",
       },
       {
         title: "Mi Hai Fatto Fare un Monologo!",

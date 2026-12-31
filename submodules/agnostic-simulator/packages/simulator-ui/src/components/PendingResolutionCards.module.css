@@ -1,0 +1,171 @@
+.stack {
+  --stack-step-x: clamp(16px, 2.6vw, 39px);
+  --stack-step-y: clamp(27px, 5.2vh, 43px);
+  --stack-title-height: clamp(32px, 5.5vh, 42px);
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.local {
+  --stack-accent: #88e2d5;
+}
+
+.opponent {
+  --stack-accent: #ffab9d;
+}
+
+.count,
+.status {
+  border: 1px solid #bb9758;
+  color: #ffe6ac;
+  background: linear-gradient(172deg, #3b3221, #171e20 57%, #101719);
+  box-shadow: inset 0 1px #ffe1a22b;
+  border-radius: 6px 6px 0 0;
+  font:
+    600 clamp(10px, 1vw, 13px) / 1.15 Georgia,
+    serif;
+  white-space: nowrap;
+}
+
+.count {
+  position: absolute;
+  z-index: 14;
+  right: calc(
+    100% - var(--resolution-card-right-rail) - var(--resolution-card-width) / 2 +
+      var(--visible-depth) * var(--stack-step-x)
+  );
+  bottom: calc(
+    100% - var(--resolution-card-top) + var(--resolution-card-width) * 0.7 + 28px +
+      var(--visible-depth) * var(--stack-step-y)
+  );
+}
+
+.count > span,
+.count > button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px;
+}
+
+.count button {
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.extra {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  width: min(210px, 55vw);
+  max-height: 40vh;
+  margin: 5px 0 0;
+  padding: 5px 9px 5px 24px;
+  overflow: auto;
+  border: 1px solid #aa884d;
+  border-radius: 8px;
+  background: linear-gradient(155deg, #233238, #102127 70%);
+  box-shadow:
+    0 8px 20px #000a,
+    inset 0 1px #fff0be21;
+  font-style: normal;
+  list-style: decimal;
+  pointer-events: auto;
+}
+
+.extra button {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 4px;
+  text-align: left;
+  white-space: normal;
+}
+
+.extra li + li {
+  border-top: 1px solid #b58e5340;
+}
+
+.extra button:hover,
+.extra button:focus-visible {
+  background: #ffe0a312;
+}
+
+.extra small {
+  color: #e3ccad;
+}
+
+.stack .status {
+  position: absolute;
+  z-index: 2;
+  inset: calc(100% - 3px) 0 auto;
+  width: 100%;
+  height: auto;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 5px 8px;
+  border-color: var(--stack-accent, #bb9758);
+  border-top: 0;
+  border-radius: 0 0 8px 8px;
+  background: linear-gradient(180deg, #101b20, #192b2e);
+  pointer-events: none;
+}
+
+.count {
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.stack .status {
+  inset: calc(100% + 7px) 0 auto;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  text-shadow:
+    0 1px 3px #000,
+    0 0 6px #000;
+}
+
+/* Align the caption with the source and keep the surrounding board interactive. */
+.stack .status[data-source-caption] {
+  inset: calc(100% + 4px) 0 auto auto;
+  width: max(100%, 182px);
+  justify-content: flex-start;
+  gap: 7px;
+  padding: 5px 8px;
+  border: 1px solid var(--stack-accent);
+  border-radius: 4px;
+  background: #102127;
+  color: #c7e4df;
+  font:
+    500 11px / 1.3 system-ui,
+    sans-serif;
+  text-align: left;
+  white-space: normal;
+}
+
+.stack:not(:has([data-stack-count])) .status[data-source-caption] {
+  inset: auto 0 calc(100% + 4px) auto;
+}
+
+.status[data-source-caption] svg {
+  flex: none;
+}
+
+.status[data-source-caption] strong {
+  display: block;
+  color: #ffe6ac;
+  font:
+    600 14px / 1.2 Georgia,
+    serif;
+}

@@ -1,0 +1,91 @@
+import type { CardEffect, UnitCard } from "@tcg/gundam-types";
+
+export const gd06AltronGundamEw064: UnitCard = {
+  cardNumber: "GD06-064",
+  name: "Altron Gundam (EW)",
+  type: "unit",
+  color: "white",
+  traits: ["g team", "mariemaia army"],
+  id: "GD06-064",
+  canonicalId: "GD06-064",
+  externalIds: { bandai: "gundam:gd06-064" },
+  slug: "altron-gundam-ew-gd06-064",
+  displayName: "Altron Gundam (EW)",
+  rulesText:
+    "<Blocker> (Rest this Unit to change the attack target to it.)\nWhile an enemy Unit that is Lv.5 or higher is in play, this Unit gets AP+3.",
+  set: { code: "GD06", name: "Stardust Trails [GD06]", packageId: "616106" },
+  printNumber: "GD06-064",
+  printings: [
+    {
+      id: "GD06-064",
+      artId: "GD06-064",
+      setCode: "GD06",
+      collectorNumber: "GD06-064",
+      cardNumber: "GD06-064",
+      set: { code: "GD06", name: "Stardust Trails [GD06]", packageId: "616106" },
+      rarity: "legendRare",
+      finish: "standard",
+      imageUrl: "",
+      sourceImageUrl: "https://www.gundam-gcg.com/en/images/cards/card/GD06-064.webp?261016",
+      productName: "Stardust Trails [GD06]",
+    },
+    {
+      id: "GD06-064-p1",
+      artId: "GD06-064_p1",
+      setCode: "GD06",
+      collectorNumber: "GD06-064-p1",
+      cardNumber: "GD06-064",
+      set: { code: "GD06", name: "Stardust Trails [GD06]", packageId: "616106" },
+      rarity: "legendRare",
+      finish: "parallel",
+      imageUrl: "",
+      sourceImageUrl: "https://www.gundam-gcg.com/en/images/cards/card/GD06-064_p1.webp?261016",
+      productName: "Stardust Trails [GD06]",
+    },
+  ],
+  selectedPrintingId: "GD06-064",
+  imageUrl: "",
+  sourceImageUrl: "https://www.gundam-gcg.com/en/images/cards/card/GD06-064.webp?261016",
+  legality: "legal",
+  sourceTitle: "Mobile Suit Gundam Wing: Endless Waltz",
+  level: 3,
+  cost: 3,
+  ap: 3,
+  hp: 4,
+  linkCondition: "[Chang Wufei]",
+  battlefieldZones: ["space", "earth"],
+  effect:
+    "<Blocker> (Rest this Unit to change the attack target to it.)\nWhile an enemy Unit that is Lv.5 or higher is in play, this Unit gets AP+3.",
+  effects: [
+    {
+      type: "constant",
+      activation: {
+        conditions: [
+          {
+            type: "cardInZone",
+            owner: "opponent",
+            zone: "battleArea",
+            cardType: "unit",
+            comparison: "gte",
+            count: 1,
+            attributeFilters: [{ attribute: "level", comparison: "gte", value: 5 }],
+          },
+        ],
+      },
+      directives: [
+        {
+          action: {
+            action: "statModifier",
+            stat: "ap",
+            amount: 3,
+            duration: "permanent",
+            target: { owner: "self", cardType: "unit" },
+          },
+        },
+      ],
+      sourceText: "While an enemy Unit that is Lv.5 or higher is in play, this Unit gets AP+3.",
+    },
+  ] as CardEffect[],
+  keywordEffects: [{ keyword: "Blocker" }],
+  rarity: "legendRare",
+};

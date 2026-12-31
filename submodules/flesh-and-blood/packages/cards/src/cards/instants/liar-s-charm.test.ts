@@ -37,6 +37,9 @@ describe("Liar's Charm, Yellow (SUP076) AAA", () => {
 
     expectFabPlayer(Bravo).toHaveTokenCount("vigor", 1);
     expect(Dash.zone("arena")).toHaveLength(0);
+    Bravo.endTurn();
+    game.untilIdle();
+    expectFabPlayer(Bravo).toHaveTokenCount("vigor", 1);
   });
 
   it("happy: the boo mode boos Bravo's own crowd", () => {

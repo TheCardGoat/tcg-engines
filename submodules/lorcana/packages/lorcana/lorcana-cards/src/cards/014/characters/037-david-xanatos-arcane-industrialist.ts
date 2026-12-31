@@ -32,6 +32,7 @@ export const davidXanatosArcaneIndustrialist: CharacterCard = {
   vanilla: true,
   externalIds: {
     lorcast: "crd_050a926ae1604a0dbbbb9d5b9621ec8e",
+    tcgPlayer: "722387",
   },
   classifications: ["Dreamborn", "Villain"],
   i18n: davidXanatosArcaneIndustrialistI18n,

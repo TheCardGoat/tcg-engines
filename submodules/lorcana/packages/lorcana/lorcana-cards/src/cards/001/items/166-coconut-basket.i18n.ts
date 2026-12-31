@@ -22,22 +22,22 @@ export const coconutBasketI18n: Record<Languages, I18nProperties> = {
     ],
   },
   fr: {
-    name: "PANIER DE NOIX DE COCO",
+    name: "Panier de Noix de Coco",
     text: [
       {
-        title: "NOUS AVONS LA NOIX DE COCO",
+        title: "Nous avons la noix de coco",
         description:
-          "Lorsque vous jouez un personnage, vous pouvez choisir un personnage et lui retirer jusqu'à 2 jetons Dommage.",
+          "Chaque fois que vous jouez un personnage, vous pouvez choisir un personnage et lui retirer jusqu'à 2 dommages.",
       },
     ],
   },
   it: {
-    name: "Coconut Basket",
+    name: "Cesta di Cocco",
     text: [
       {
-        title: "Consider the Coconut",
+        title: "Lo Utilizziamo Per Tutto",
         description:
-          "Whenever you play a character, you may remove up to 2 damage from chosen character.",
+          "Ogni volta che giochi un personaggio, puoi rimuovere fino a 2 danni da un personaggio a tua scelta.",
       },
     ],
   },

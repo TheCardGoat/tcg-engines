@@ -5,8 +5,8 @@ description: Compatibility router for the migrated review-pull-request source co
 
 # Pull Request Review Compatibility Router
 
-Read and follow the repository's canonical read-only
-[`review-pull-request` command](../../../../../.agents/commands/review-pull-request.md).
+Use the read-only root command `.agents/commands/review-pull-request.md` in the private checkout.
+In the public mirror, follow the [Lorcana command](../../commands/review-pull-request.md).
 
 Do not modify code or external PR state unless the user separately asks for
 those actions.

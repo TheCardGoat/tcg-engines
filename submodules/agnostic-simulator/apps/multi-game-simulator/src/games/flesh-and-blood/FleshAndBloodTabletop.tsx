@@ -1,13 +1,17 @@
+import { FabTransferAnchors } from "./FabTransferAnchors";
 import { fabBoardTransfers } from "./transfers";
 import { FabActionNotice } from "./FabActionNotice";
 import { fabInteractionActorId } from "./interaction-actor";
 import settingsClasses from "../../simulator/participant-actions/SimulatorParticipantActions.module.css";
-import { useFabCardArt, useFabPresentationRegistry } from "./FabPresentationCatalog";
+import {
+  useFabCardArt,
+  useFabPresentationRegistry,
+  useFabPresentationSnapshot,
+} from "./FabPresentationCatalog";
 import { fabInteractionControl } from "@tcg/flesh-and-blood-server-adapter";
 import {
   AnimationInteractionBoundary,
   AnimationAnchor,
-  AnimatedZoneSlot,
   CardContextMenuController,
   CardImage,
   createSimulatorAnimationScope,
@@ -25,13 +29,13 @@ import {
   type CardInteractionStateResolver,
   type SimulatorMatchAutomation,
   type SimulatorMatchActivity,
-  type SimulatorEntityVisualProps,
   type SimulatorTransitionSettledEvent,
   type TargetFilterDuplicateFilter,
   type TargetFilterModalClassNames,
   TargetFilterModal,
 } from "@tcg/simulator-ui";
 import {
+  CARD_MOTION,
   buildInteractionSubmission,
   type AnimationPlanV2,
   type EngineInteractionView,
@@ -104,7 +108,11 @@ import {
   projectFabCardActions,
   sourceCardIds,
 } from "./cardInteractions";
-import { FabBoardCardFace, FabBoardHighlightProvider } from "./FabBoardCardFace";
+import {
+  FabTabletopCardFace,
+  FabBoardCardFace,
+  FabBoardHighlightProvider,
+} from "./FabBoardCardFace";
 import {
   FabActiveEffectsInspector,
   FabActiveEffectsRail,
@@ -130,7 +138,6 @@ import { FabPitchStackOrderingPanel } from "./FabPitchStackOrderingPanel";
 import { FabPrioritySignal } from "./FabPrioritySignal";
 import { FabSymbolText } from "./FabSymbolText";
 import { FabTriggerOrderingPanel } from "./FabTriggerOrderingPanel";
-import { FabCardArtLadderImage } from "./useFabCardArtFallback";
 import { FabInstantYieldAutomationProvider } from "./FabInstantYieldAutomation";
 import type { FabOpponentTriggerYieldAction } from "./FabOpponentTriggerYield";
 import {
@@ -673,30 +680,6 @@ export function MobileAssetPills({
           <strong>{actionPoints}</strong>
         </span>
       ) : null}
-    </div>
-  );
-}
-
-function FabTabletopCardFace({
-  entity,
-  density,
-  className,
-  presentation,
-}: SimulatorEntityVisualProps) {
-  const transfer = presentation === "transfer";
-  const preview = presentation === undefined || presentation === "default";
-  return (
-    <div
-      className={className}
-      data-fab-card-surface="tabletop"
-      data-fab-card-presentation={presentation ?? "default"}
-    >
-      <FabBoardCardFace
-        entity={entity}
-        density={density}
-        frameBadges={transfer ? "hide" : "show"}
-        preview={preview}
-      />
     </div>
   );
 }
@@ -1377,6 +1360,7 @@ export function FleshAndBloodTabletop({
 }: FleshAndBloodTabletopProps) {
   const art = useFabCardArt();
   const { cancelScheduledCues, scheduleAnimationSteps } = useSimulatorAudio();
+  const { settings } = useSimulatorSettings();
   const animationSessionKey = `${
     sessionKey ?? `flesh-and-blood:${state.players.join(":")}`
   }:${viewerId}`;
@@ -1471,10 +1455,9 @@ export function FleshAndBloodTabletop({
           entityRenderer={FabTabletopCardFace}
           valueDeltaRenderer={FabValueDeltaVisual}
           viewerSeatId={viewerId}
-          animationSpeed="normal"
+          animationSpeed={settings.animationSpeed}
           transferFaceChange="flip"
-          layoutDurationMs={200}
-          reducedMotionTransferDurationMs={140}
+          reducedMotionTransferDurationMs={CARD_MOTION.control}
           onScheduleAudio={scheduleAnimationSteps}
           onCancelAudio={cancelScheduledCues}
           onTransitionSettled={props.onTransitionSettled}
@@ -1776,7 +1759,8 @@ function FleshAndBloodTabletopContent({
     return byInstance;
   }, [cardMetadata, state.cardDefinitions, state.cards]);
   const locale = useFabCardLocale();
-  const art = useFabCardArt();
+  // Practice and replay have their own catalog, separate from the route.
+  const { resolver: art, status: presentationStatus } = useFabPresentationSnapshot();
   const { resolveFabCardArt, nameForFabCardIdentity } = art;
   const presentationRegistry = useFabPresentationRegistry();
   const interactionCandidateMetadataByDefinitionId = useMemo(() => {
@@ -4101,13 +4085,7 @@ function FleshAndBloodTabletopContent({
         className="fab-animation-board-center"
       />
       {[opponentId, viewerId].map((playerId) => (
-        <AnimatedZoneSlot
-          key={`stack-anchor:${playerId}`}
-          animationRef={{ kind: "zone", id: `${playerId}:stack`, ownerId: playerId }}
-          className="fab-animation-stack-anchor"
-        >
-          <span aria-hidden />
-        </AnimatedZoneSlot>
+        <FabTransferAnchors key={playerId} playerId={playerId} />
       ))}
       <FabTabletopHand
         player={opponentPlayer}
@@ -4501,28 +4479,6 @@ function FleshAndBloodTabletopContent({
                   })
                 : undefined);
             if (!metadata) return undefined;
-            if (
-              input.kind === "entity-partition" &&
-              input.routes.length === 1 &&
-              input.routes[0]?.orderDirection !== undefined
-            ) {
-              const art = resolveFabCardArt({
-                locale,
-                canonicalId: candidateDefinitionId ?? metadata.canonicalId,
-                name: candidateName,
-              });
-              const candidates = [art.boardImageUrl].filter((url): url is string => Boolean(url));
-              const [src, defaultSrc, ...fallbackSrcs] = [...new Set(candidates)];
-              return (
-                <FabCardArtLadderImage
-                  src={src}
-                  defaultSrc={defaultSrc}
-                  fallbackSrcs={fallbackSrcs}
-                  variant="no-text"
-                  fallback={<span>{candidateName.slice(0, 2)}</span>}
-                />
-              );
-            }
             return (
               <FabBoardCardFace
                 entity={
@@ -4742,6 +4698,7 @@ function FleshAndBloodTabletopContent({
           <SimulatorViewportShell
             className="fab-tabletop"
             data-testid="fab-tabletop"
+            data-fab-presentation-state={presentationStatus}
             data-action-attention-target
             tabIndex={-1}
             data-fab-layout={isMobile ? "mobile" : "desktop"}

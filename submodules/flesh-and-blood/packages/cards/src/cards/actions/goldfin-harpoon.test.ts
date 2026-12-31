@@ -37,10 +37,8 @@ describe("Goldfin Harpoon (SEA093) AAA", () => {
     game.closeCombat();
 
     expectFabPlayer(Dash).toHaveLife(18); // 20 - 2
-    // The engine encodes "remove it from the game" as the banished-zone
-    // representation; the printed guarantee under test is that it never
-    // reaches a graveyard.
+    expect(Riptide.zone("arsenal")).not.toContain(goldfinHarpoonYellow.canonicalId);
     expect(Riptide.zone("graveyard")).not.toContain(goldfinHarpoonYellow.canonicalId);
-    expect(Riptide.zone("banished")).toContain(goldfinHarpoonYellow.canonicalId);
+    expect(Riptide.zone("banished")).not.toContain(goldfinHarpoonYellow.canonicalId);
   });
 });

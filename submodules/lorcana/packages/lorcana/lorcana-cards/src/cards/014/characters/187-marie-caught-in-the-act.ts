@@ -31,6 +31,7 @@ export const marieCaughtInTheAct: CharacterCard = {
   inkable: true,
   externalIds: {
     lorcast: "crd_2b2dd9a7d04d4a4c9c9f9b256d560671",
+    tcgPlayer: "722537",
   },
   text: [
     {

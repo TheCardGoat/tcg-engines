@@ -25,6 +25,10 @@ export const ifSheDoesntScareYou: ActionCard = {
   rarity: "uncommon",
   cost: 4,
   inkable: true,
+  externalIds: {
+    lorcast: "crd_00e1c34974a942bbbff49c7fbb2cf2e0",
+    tcgPlayer: "722480",
+  },
   text: "Banish chosen character of yours to banish chosen character.",
   actionSubtype: "song",
   abilities: [

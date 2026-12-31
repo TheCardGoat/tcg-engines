@@ -30,6 +30,10 @@ export const scuttleDirectingTraffic: CharacterCard = {
   lore: 2,
   inkable: true,
   vanilla: true,
+  externalIds: {
+    lorcast: "crd_c53d3e4dad40438f8b368075b39da119",
+    tcgPlayer: "722386",
+  },
   classifications: ["Storyborn", "Ally"],
   i18n: scuttleDirectingTrafficI18n,
 };

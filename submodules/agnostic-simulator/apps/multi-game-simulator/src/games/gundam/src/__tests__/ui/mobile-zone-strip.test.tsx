@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
+import { GundamSimulatorEntityVisual } from "../../animation/gundamAnimationVisual.tsx";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { act, cleanup, render, screen, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import type { ReactNode } from "react";
-import { DefaultSimulatorEntityVisual, SimulatorEntityVisualProvider } from "@tcg/simulator-ui";
+import { SimulatorEntityVisualProvider } from "@tcg/simulator-ui";
 
 import { ResourceAreaRow } from "../../components/ui/playerSeat/ResourceAreaRow.tsx";
 import type { GameCardData, PlayerInfo } from "../../components/ui/types.ts";
@@ -187,7 +188,7 @@ describe("ResourceAreaRow · mobile zone strip", () => {
 
 function renderWithEntityVisual(node: ReactNode) {
   return render(
-    <SimulatorEntityVisualProvider renderer={DefaultSimulatorEntityVisual}>
+    <SimulatorEntityVisualProvider renderer={GundamSimulatorEntityVisual}>
       {node}
     </SimulatorEntityVisualProvider>,
   );

@@ -74,12 +74,12 @@ test("uses reviewed translation only while its English source still matches", ()
   });
 });
 
-test("loads scraped FAQs and reviewed text for the requested cards", () => {
+test("loads scraped FAQs and falls back to English when the source changes", () => {
   expect(getCardRulingsBySlug("6th-street-recruits", "fr")).toMatchObject([
     {
       id: "ed0b637f-567a-418c-a759-ab8deb631ce4",
-      languageCode: "fr",
-      answer: "Oui, l'effet se déclenche pour chaque d6 volé.",
+      languageCode: "en",
+      answer: "Yes.",
     },
   ]);
   expect(getCardRulingsBySlug("la-llorona-ghost-of-the-past", "de")).toHaveLength(3);

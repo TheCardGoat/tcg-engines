@@ -23,7 +23,7 @@ export const annaSoothingSisterI18n: Record<Languages, I18nProperties> = {
       {
         title: "Ungewöhnliche Transformation",
         description:
-          "Falls in diesem Zug eine Karte einen Ablagestapel verlassen hat, erhält diese Karte <Gestaltwandel> 0 {I}",
+          "Falls in diesem Zug eine Karte einen Ablagestapel verlassen hat, erhält diese Karte <Gestaltwandel> 0 {I} (Du kannst 0 {I} zahlen, um diesen Charakter auf einen deiner Anna-Charaktere auszuspielen.)",
       },
       {
         title: "Warmes Herz",
@@ -39,7 +39,7 @@ export const annaSoothingSisterI18n: Record<Languages, I18nProperties> = {
       {
         title: "Transformation atypique",
         description:
-          "Si une carte a quitté la défausse d'un joueur ce tour-ci, cette carte-ci gagne <Alter> 0 {I}.",
+          "Si une carte a quitté la défausse d'un joueur ce tour-ci, cette carte-ci gagne <Alter> 0 {I}. (Vous pouvez payer 0 {I} pour jouer ce personnage sur l'un de vos personnages Anna.)",
       },
       {
         title: "Cœur chaleureux",
@@ -55,7 +55,7 @@ export const annaSoothingSisterI18n: Record<Languages, I18nProperties> = {
       {
         title: "Trasformazione Inusuale",
         description:
-          "Se una carta ha lasciato gli scarti di un giocatore in questo turno, questa carta ottiene <Trasformazione> 0 {I}.",
+          "Se una carta ha lasciato gli scarti di un giocatore in questo turno, questa carta ottiene <Trasformazione> 0 {I}. (Puoi pagare 0 {I} per giocare questa carta sopra a uno dei tuoi personaggi chiamato Anna.)",
       },
       {
         title: "Buon Cuore",

@@ -1,29 +1,11 @@
+import { extraPowerWhileAboveBase } from "../../authoring/attack-patterns.ts";
 import { definePitchFamily } from "../../authoring/pitch-family.ts";
 
 import { fabPitchFamilies } from "../../generated/card-identities/actions/cut-the-small-talk.generated.ts";
 
 export const cutTheSmallTalk = definePitchFamily(fabPitchFamilies["cut-the-small-talk"], {
   abilities: () => ({
-    ifHasGreaterThanBaseGets1: {
-      kind: "resolution",
-      condition: {
-        type: "object-numeric-comparison",
-        property: "power",
-        left: "current",
-        op: "gt",
-        right: "base",
-      },
-      effect: {
-        type: "modify-numeric",
-        property: "power",
-        op: "add",
-        amount: 1,
-        target: {
-          selector: "self",
-        },
-        duration: "this-turn",
-      },
-    },
+    ifHasGreaterThanBaseGets1: extraPowerWhileAboveBase,
     ifHas13MoreGetsWhenHitsHeroDestroy: {
       kind: "static",
       staticKind: "continuous",

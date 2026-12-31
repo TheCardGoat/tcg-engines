@@ -10,8 +10,8 @@ export const mauiWhaleI18n: Record<Languages, I18nProperties> = {
         description: "This character can't ready at the start of your turn.",
       },
       {
-        title: "I GOT YOUR BACK 2",
-        description: "{I} — Ready this character. He can't quest for the rest of this turn.",
+        title: "I GOT YOUR BACK",
+        description: "2 {I} — Ready this character. He can't quest for the rest of this turn.",
       },
     ],
   },
@@ -41,7 +41,7 @@ export const mauiWhaleI18n: Record<Languages, I18nProperties> = {
       {
         title: "Ne t'inquiète pas, je suis là",
         description:
-          "2 {I} — Redressez ce personnage, il ne peut pas être envoyé à l'aventure pour le reste de ce tour.",
+          "2 {I} — Redressez ce personnage. Il ne peut pas être envoyé à l'aventure pour le reste de ce tour.",
       },
     ],
   },

@@ -11,7 +11,8 @@ import { dash } from "../heroes/dash.ts";
 import { heavenSClawsRed } from "./heaven-s-claws.ts";
 import { auroraEmissaryOfLightning } from "../heroes/aurora-emissary-of-lightning.ts";
 import { brutalAssaultBlue } from "../shared/test-recipients.ts";
-import { mercurialSkiesRed } from "./mercurial-skies.ts";
+import { zapRed } from "./zap.ts";
+import { mercurialSkiesYellow, mercurialSkiesBlue, mercurialSkiesRed } from "./mercurial-skies.ts";
 
 /**
  * Mercurial Skies (OMN059) — Lightning Runeblade Action, cost 0, go again.
@@ -66,6 +67,34 @@ describe("Mercurial Skies family AAA", () => {
 
     expectCombat(game).notToHaveKeyword("go-again");
     expectCombat(game).toHaveAttackPower(4);
+  });
+
+  it.each([
+    [mercurialSkiesRed, 3],
+    [mercurialSkiesYellow, 2],
+    [mercurialSkiesBlue, 1],
+  ] as const)("only counts the granted attack's own first damage (%#)", (card, damage) => {
+    const game = FabTestEngine.start(
+      {
+        hero: auroraEmissaryOfLightning,
+        hand: [zapRed, card, heavenSClawsRed],
+        arena: [fabToken("lightning-flow")],
+        resourcePoints: 1,
+        actionPoints: 2,
+        deck: 6,
+      },
+      { hero: dash, hand: [], life: 20, deck: 6 },
+      FAB_MANUAL_HARNESS,
+    );
+    const Aurora = game.as(auroraEmissaryOfLightning);
+    Aurora.play(zapRed, { target: game.as(dash).id });
+    game.untilIdle({ optionals: "decline" });
+    Aurora.play(card);
+    game.untilIdle({ optionals: "decline" });
+    Aurora.playAttack(heavenSClawsRed);
+    game.closeCombat({ optionals: "accept", entityTargets: "minimum", ordering: "listed" });
+    expectFabPlayer(game.as(dash)).toHaveLife(12 - damage);
+    expectFabPlayer(Aurora).toHaveTokenCount("lightning-flow", 0);
   });
 
   it("timing: first damage may destroy a Lightning Flow to deal 3 arcane", () => {

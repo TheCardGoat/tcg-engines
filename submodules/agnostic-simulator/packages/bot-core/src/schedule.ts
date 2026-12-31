@@ -1,4 +1,4 @@
-import { stableBotHash } from "./hash.js";
+import { stableBotHash } from "#bot-core/hash";
 
 export interface BotDeckPair {
   readonly id: string;

@@ -1,5 +1,8 @@
 import type { GrandArchiveAbilityDefinition, GrandArchiveAnyCard } from "@tcg/grand-archive-types";
-import { GrandArchiveTestEngine } from "@tcg/grand-archive-engine/testing";
+import {
+  GrandArchiveTestEngine,
+  type GrandArchiveTestPlayerFixture,
+} from "@tcg/grand-archive-engine/testing";
 import { expect, it } from "vitest";
 import { woodlandSquirrels } from "../cards/DOA/allies/woodland-squirrels.ts";
 import { giantTortoise } from "../cards/DOA/allies/giant-tortoise.ts";
@@ -20,6 +23,9 @@ export function proveAttackPower({
   allyTarget = false,
   cleave = false,
   retaliationAllowed,
+  zones,
+  opposingZones,
+  defendingAlly = giantTortoise,
 }: {
   card: GrandArchiveAnyCard<GrandArchiveAbilityDefinition>;
   cost: number;
@@ -30,6 +36,9 @@ export function proveAttackPower({
   allyTarget?: boolean;
   cleave?: boolean;
   retaliationAllowed?: boolean;
+  zones?: Omit<NonNullable<GrandArchiveTestPlayerFixture["zones"]>, "hand">;
+  opposingZones?: GrandArchiveTestPlayerFixture["zones"];
+  defendingAlly?: GrandArchiveAnyCard<GrandArchiveAbilityDefinition>;
 }): void {
   it(`deals ${power}, class=${classBonus}, level=${level}, rested=${restedTarget}`, () => {
     const base = grantTestChampionLevel(
@@ -57,6 +66,7 @@ export function proveAttackPower({
       playerOne: {
         champion,
         zones: {
+          ...zones,
           hand: [
             card,
             ...(restedTarget ? [glacialGuidance] : []),
@@ -64,11 +74,11 @@ export function proveAttackPower({
           ],
         },
       },
-      playerTwo: { champion: opponent, zones: { field: [giantTortoise] } },
+      playerTwo: { champion: opponent, zones: { field: [defendingAlly], ...opposingZones } },
     });
     const p = game.player("player-one"),
       q = game.player("player-two"),
-      target = q.card(allyTarget ? giantTortoise : opponent);
+      target = q.card(allyTarget ? defendingAlly : opponent);
     if (restedTarget) {
       p.activate(glacialGuidance, {
         reservePayment: [
@@ -129,13 +139,11 @@ export function proveAttackPower({
       }
     }
     expect(game.state.combat).toBeNull();
-    expect(game.state.objects[target.objectId]!.damage).toBe(power);
-    if (cleave) expect(game.state.objects[q.card(giantTortoise).objectId]!.damage).toBe(power);
+    expect(game.markedDamage(target.objectId)).toBe(power);
+    if (cleave) expect(game.markedDamage(q.card(defendingAlly).objectId)).toBe(power);
     if (retaliationAllowed !== undefined) {
       expect(offered).toBe(retaliationAllowed);
-      expect(game.state.objects[p.card(champion).objectId]!.damage).toBe(
-        retaliationAllowed ? 1 : 0,
-      );
+      expect(game.markedDamage(p.card(champion).objectId)).toBe(retaliationAllowed ? 1 : 0);
     }
   });
 }

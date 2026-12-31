@@ -1,4 +1,6 @@
+import { isBaseNumericOperation } from "../../rules/numeric-operations.ts";
 import type { FabZone } from "@tcg/flesh-and-blood-types";
+import { compileFabContinuousEffect } from "../../rules/continuous/compiler.ts";
 import { basePropertiesOf } from "../../cards.ts";
 import { fabPlayerId } from "../../game/identity.ts";
 import type { ProposedEvent } from "../../rules/events.ts";
@@ -32,9 +34,9 @@ import {
   createExtraAmount,
   damageAmountBoostAmount,
   drawCountBoostExtra,
+  drawBanishPermission,
   isDrawToTokenReplacement,
   isAdditionalSharpenReplacement,
-  isBanishFromSoulCost,
   isBloodDebtLoseLifeToTopDeckBanishReplacement,
   isCreateExtraReplacement,
   isDamageAmountBoostReplacement,
@@ -44,6 +46,7 @@ import {
   isOpponentDrawMinusOneDestroySelfReplacement,
   isOpponentDrawRedirectToControllerReplacement,
   isGraveyardToBanishReplacement,
+  isSelfGraveyardRemoval,
   isGraveyardToDeckBottomReplacement,
   isNamedCounterRemovalCost,
   isOptionalDestroySelfCreateReplacement,
@@ -54,6 +57,7 @@ import {
   isGainLifeToLoseLifeReplacement,
   isEnterArenaTappedReplacement,
   isPitchResourceBoostReplacement,
+  singleUsePitchBonus,
   isPowerGainAmountReplacement,
   isWagerLossOptionalDiscardWinReplacement,
   optionalDestroyRerollSides,
@@ -64,6 +68,7 @@ import {
 import {
   canonicalZone,
   isGraveyardDestinationEvent,
+  sourceCounterPayment,
   isHeroTarget,
   replacementApplies,
   replacementAppliesToNextFilter,
@@ -114,6 +119,59 @@ function applyReplacement(
   readonly continuationEvents?: readonly ProposedEvent[];
 } {
   const effect = candidate.effect;
+  if (effect.type === "replacement" && event.name === "draw") {
+    const grant = drawBanishPermission(effect);
+    if (grant) {
+      // A grouped draw already has one distinct destination reference per
+      // card. Reuse it for the banish so the permission cannot migrate to a
+      // different card or survive a later zone change (CR 6.4 and 5.1).
+      const { object, playerId, destinationRef } = event.data;
+      const effectId = `${candidate.replacementId}:play:${object.instanceId}#${destinationRef.incarnation}`;
+      const compiled = compileFabContinuousEffect({ effectId, effect: grant });
+      if (!compiled.ok) throw new Error(compiled.error.mechanic);
+      const common = {
+        processId: event.processId,
+        actorId: playerId,
+        controllerId: playerId,
+        source: candidate.source,
+        cause: {
+          kind: "effect" as const,
+          abilityId: candidate.replacementId,
+          source: candidate.source,
+          controllerId: candidate.controllerId,
+        },
+        affected: [object],
+        bindings: {},
+      };
+      return {
+        event: null,
+        subEvents: [
+          {
+            ...common,
+            name: "banish",
+            data: { object, destinationRef, from: "deck", to: "banished", reason: "banish" },
+          },
+          {
+            ...common,
+            name: "continuous-effect-generated",
+            data: {
+              effectId,
+              controllerId: playerId,
+              source: candidate.source,
+              origin: { kind: "layer" },
+              effectPath: ["draw", "banish", "play"],
+              simultaneousGroupId: null,
+              atoms: compiled.atoms,
+              duration: "this-turn",
+              expiresAt: { kind: "turn", turnNumber: state.turnNumber },
+              initialSubjects: [destinationRef],
+              futureApplicability: null,
+            },
+          },
+        ],
+      };
+    }
+  }
   if (
     effect.type === "replacement" &&
     event.name === "draw" &&
@@ -243,7 +301,7 @@ function applyReplacement(
     (event.name === "continuous-effect-applied" || event.name === "continuous-effect-changed") &&
     effect.modification.type === "modify-numeric" &&
     effect.modification.property === "count" &&
-    effect.modification.op !== "set-base" &&
+    !isBaseNumericOperation(effect.modification.op) &&
     typeof effect.modification.amount === "number"
   ) {
     const application = event.data.application;
@@ -316,10 +374,7 @@ function applyReplacement(
     isAdmissibleCanonicalAmount(effect.amount)
   ) {
     const staticPreventionApplication = candidate.staticPreventionApplication;
-    const persistedCost =
-      candidate.persistedApplicationPolicy?.kind === "may-apply"
-        ? candidate.persistedApplicationPolicy.cost
-        : undefined;
+    const persistedCost = candidate.persistedApplicationPolicy?.cost;
     if (
       persistedCost &&
       persistedCost.kind !== "banish-source" &&
@@ -344,12 +399,10 @@ function applyReplacement(
     // clamped non-negative so a pathological negative can never increase the
     // damage (`resultingDamage = amount − negative`), mirroring the boost
     // path's `extra <= 0` guard and resolvePreventionKeywordAmount's `> 0`.
-    const resolvedPreventionAmount = resolveCanonicalAmount(
-      state,
-      candidate,
-      effect.amount,
-      damageEvent.data.amount,
-    );
+    const payment = sourceCounterPayment(state, candidate, effect, damageEvent.data.amount);
+    const resolvedPreventionAmount = payment?.perCounter
+      ? payment.spend
+      : resolveCanonicalAmount(state, candidate, effect.amount, damageEvent.data.amount);
     let preventionAmount = Math.max(0, resolvedPreventionAmount ?? damageEvent.data.amount);
     // CR 6.4.10j: a shielding prevention applies as much of its REMAINING
     // budget as the event allows — the registered record's live numeric
@@ -379,6 +432,14 @@ function applyReplacement(
       data: { ...damageEvent.data, preventedAmount },
     };
     const subEvents: ProposedEvent[] = [preventEvent];
+    if (payment && payment.spend > 0) {
+      subEvents.push({
+        ...preventEvent,
+        name: "counter-removed",
+        affected: [candidate.source],
+        data: { object: candidate.source, counter: payment.name, amount: payment.spend },
+      });
+    }
     // CR 8.3.15 / 8.3.20 / 8.3.37: spellvoid, ward, arcane-shelter destroy the
     // source as the cost of prevention.
     if (staticPreventionApplication?.cost === "destroy-source") {
@@ -638,12 +699,20 @@ function applyReplacement(
         });
       }
     }
-    // Solray Plating: banish the explicitly selected soul card as the cost of
-    // the accepted prevention.
-    if (effect.type === "prevention" && isBanishFromSoulCost(effect.optionalCost)) {
-      const soulId = validPersistedCostTargetId(state, candidate);
-      if (soulId) {
-        const banished = snapshotObject(state, soulId, candidate.controllerId, "soul");
+    // Validate the actual zone and incarnation at payment, including
+    // when the same name is present in multiple eligible zones.
+    if (
+      persistedCost?.kind === "banish-soul-card" ||
+      persistedCost?.kind === "banish-hand-or-arsenal-card"
+    ) {
+      const id = validPersistedCostTargetId(state, candidate);
+      const zones = state.containers.zonesByPlayerId[candidate.controllerId];
+      const from =
+        id &&
+        zones &&
+        (["soul", "hand", "arsenal"] as const).find((zone) => zones[zone].includes(id));
+      if (id && from) {
+        const banished = snapshotObject(state, id, candidate.controllerId, from);
         subEvents.push({
           ...damageEvent,
           name: "banish",
@@ -659,7 +728,7 @@ function applyReplacement(
           data: {
             object: banished,
             destinationRef: nextFabDestinationRef(state, banished, destinationOffset),
-            from: "soul" as FabZone,
+            from,
             to: "banished",
             reason: "banish",
           },
@@ -1056,22 +1125,15 @@ function applyReplacement(
       },
     };
   }
-  if (
-    effect.type === "replacement" &&
-    event.name === "pitch" &&
-    event.data.resourcesGenerated === 1 &&
-    effect.modification.type === "sequence" &&
-    effect.modification.steps[0]?.type === "destroy" &&
-    effect.modification.steps[1]?.type === "gain-resources" &&
-    typeof effect.modification.steps[1].amount === "number"
-  ) {
+  const singleUse = event.name === "pitch" ? singleUsePitchBonus(effect) : null;
+  if (event.name === "pitch" && event.data.resourcesGenerated === 1 && singleUse !== null) {
     return {
       event: {
         ...event,
         data: {
           ...event.data,
           destinationRef: nextFabDestinationRef(state, event.data.object, destinationOffset + 1),
-          resourcesGenerated: event.data.resourcesGenerated + effect.modification.steps[1].amount,
+          resourcesGenerated: event.data.resourcesGenerated + singleUse,
         },
       },
       subEvents: [
@@ -1181,6 +1243,21 @@ function applyReplacement(
       },
     };
     return { event: rewritten };
+  }
+  // Keep the discard/attack cost and its history, but suppress the zone change
+  // and its resulting events. Bind the exact object, as bindings can be inherited.
+  if (
+    effect.type === "replacement" &&
+    isSelfGraveyardRemoval(effect) &&
+    isGraveyardDestinationEvent(event) &&
+    "object" in event.data
+  ) {
+    return {
+      event: {
+        ...event,
+        bindings: { ...event.bindings, removedInsteadOfGraveyard: event.data.object.instanceId },
+      },
+    };
   }
   // Destination rewrite: put into banished instead of the graveyard.
   // Keep the primary event name (move-zone / destroy) so combat-close and
@@ -1369,9 +1446,6 @@ function applyReplacement(
     event.name === "deal-damage" &&
     "amount" in event.data
   ) {
-    // CR 8.5.47: only arcane damage dealt by a source the amp controller
-    // controls can consume and receive this one-shot replacement.
-    if (event.controllerId !== candidate.controllerId) return { event };
     // CR 6.4.10: resolve the boost extra via evaluateAmount — a literal N
     // (Metacarpus Node) or a live FabAmount (Aether Flare's count of arcane
     // damage dealt this turn) both settle against the deal-damage event.

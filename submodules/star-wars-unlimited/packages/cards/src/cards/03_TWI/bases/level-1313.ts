@@ -8,6 +8,7 @@ export const swuLevel1313 = {
   id: "1023625185",
   rarity: "common",
   aspects: ["cunning"],
+  traits: ["coruscant"],
   types: ["base"],
   setId: {
     set: "TWI",

@@ -40,6 +40,22 @@ export const swuKelleranBeqWhereAreTheOthers = {
       rarity: "legendary",
       imageUrl: "https://cdn.starwarsunlimited.com//08010206_EN_Kelleran_Beq_1f3ab3634d.png",
     },
+    {
+      id: "5264590446",
+      artId: "swu-db:5264590446",
+      setCode: "ASH",
+      collectorNumber: "708",
+      rarity: "legendary",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/708.png",
+    },
+    {
+      id: "8683817764",
+      artId: "swu-db:8683817764",
+      setCode: "ASH",
+      collectorNumber: "470",
+      rarity: "legendary",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/470.png",
+    },
   ],
   abilities: [
     {

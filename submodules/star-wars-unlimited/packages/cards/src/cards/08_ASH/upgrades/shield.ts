@@ -30,6 +30,14 @@ export const swuShield = {
       rarity: "common",
       imageUrl: "https://cdn.starwarsunlimited.com//08010_T03_EN_Shield_d6ba150c8c.png",
     },
+    {
+      id: "7622451789",
+      artId: "swu-db:7622451789",
+      setCode: "ASH",
+      collectorNumber: "T06",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/T06.png",
+    },
   ],
   abilities: [
     ability.constant({

@@ -46,13 +46,13 @@ export const winnieThePoohHunnyArchmageEpicI18n: Record<Languages, I18nPropertie
     ],
   },
   es: {
-    name: "Winnie the Pooh",
-    version: "Hunny Archmage",
+    name: "Winnie el pooh",
+    version: "Archimago cariñoso",
     text: [
       {
-        title: "STICK TOGETHER",
+        title: "PEGARSE",
         description:
-          "While you have 2 or more other Hunny characters in play, this character gets +2 {L}.",
+          "Mientras tengas 2 o más personajes de Hunny en juego, este personaje obtiene +2 {L}.",
       },
     ],
   },

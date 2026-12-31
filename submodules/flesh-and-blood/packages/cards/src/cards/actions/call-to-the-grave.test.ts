@@ -8,6 +8,7 @@ import {
 import { briar } from "../heroes/briar.ts";
 import { dash } from "../heroes/dash.ts";
 import { brutalAssaultBlue } from "./brutal-assault.ts";
+import { nimblismBlue } from "./nimblism.ts";
 import { callToTheGraveBlue } from "./call-to-the-grave.ts";
 
 describe("Call to the Grave (ROS218) AAA", () => {
@@ -16,7 +17,7 @@ describe("Call to the Grave (ROS218) AAA", () => {
       {
         hero: briar,
         hand: [callToTheGraveBlue],
-        deck: [brutalAssaultBlue, brutalAssaultBlue, brutalAssaultBlue, brutalAssaultBlue],
+        deck: [nimblismBlue, brutalAssaultBlue, nimblismBlue, nimblismBlue],
         actionPoints: 1,
       },
       { hero: dash, deck: 6 },
@@ -25,7 +26,12 @@ describe("Call to the Grave (ROS218) AAA", () => {
     const Briar = game.as(briar);
 
     Briar.play(callToTheGraveBlue);
-    game.helpers.resolveUntilIdle({ entityTargetCanonicalId: brutalAssaultBlue.canonicalId });
+    game.advanceToDecision(Briar, "entity-target");
+    expect(Briar.expectDecision("entity-target").min).toBe(1);
+    Briar.targetRequired(brutalAssaultBlue);
+    game.untilIdle();
+    expect(game.committedEvents().filter((e) => e.name === "shuffle-zone")).toHaveLength(1);
+    expect(game.committedEvents().filter((e) => e.name === "reveal")).toHaveLength(0);
 
     expectFabCard(Briar, brutalAssaultBlue).toBeIn("graveyard");
     expectFabCard(Briar, callToTheGraveBlue).toBeIn("graveyard");
@@ -42,6 +48,8 @@ describe("Call to the Grave (ROS218) AAA", () => {
 
     Briar.play(callToTheGraveBlue);
     game.helpers.resolveUntilIdle();
+    expect(game.committedEvents().filter((e) => e.name === "shuffle-zone")).toHaveLength(1);
+    expect(game.committedEvents().filter((e) => e.name === "reveal")).toHaveLength(0);
 
     expectFabCard(Briar, callToTheGraveBlue).toBeIn("graveyard");
     expect(Briar.zone("graveyard")).toHaveLength(1);

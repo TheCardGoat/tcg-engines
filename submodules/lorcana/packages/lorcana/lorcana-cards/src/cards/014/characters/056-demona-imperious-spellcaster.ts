@@ -1,5 +1,6 @@
 import type { CharacterCard } from "@tcg/lorcana-types";
 import { demonaImperiousSpellcasterI18n } from "./056-demona-imperious-spellcaster.i18n";
+
 import { stoneByDay } from "../../../helpers/abilities/stoneByDay";
 
 export const demonaImperiousSpellcaster: CharacterCard = {
@@ -30,14 +31,18 @@ export const demonaImperiousSpellcaster: CharacterCard = {
   willpower: 3,
   lore: 1,
   inkable: true,
+  externalIds: {
+    lorcast: "crd_6f1045b525e1410d8b86572ee368510b",
+    tcgPlayer: "722406",
+  },
   text: [
     {
-      title: "Impetus Improvisus",
+      title: "IMPETUS IMPROVISUS",
       description:
         "Choose and discard a card — Chosen Gargoyle character gains Rush and Evasive until the start of your next turn. (They can challenge the turn they're played. Only characters with Evasive can challenge them.)",
     },
     {
-      title: "Stone by Day",
+      title: "STONE BY DAY",
       description: "If you have 3 or more cards in your hand, this character can't ready.",
     },
   ],

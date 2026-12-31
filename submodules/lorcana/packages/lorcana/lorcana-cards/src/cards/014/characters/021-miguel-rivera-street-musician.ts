@@ -29,9 +29,13 @@ export const miguelRiveraStreetMusician: CharacterCard = {
   willpower: 2,
   lore: 1,
   inkable: true,
+  externalIds: {
+    lorcast: "crd_f77a65594da643c69cccfa25052a10c6",
+    tcgPlayer: "722371",
+  },
   text: [
     {
-      title: "Share the Music",
+      title: "SHARE THE MUSIC",
       description:
         "While you have a song card in your discard, this character gets +1 {L} and gains Singer 3. (They count as cost 3 to sing songs.)",
     },

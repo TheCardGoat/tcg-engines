@@ -72,20 +72,28 @@ describe("native Gundam moves through the interaction protocol", () => {
       .zones.zones[`hand:${dev.p1Id}`]!.cards.find(
         (card) => card.definition?.cardNumber === "GD05-127",
       )!.instanceId;
-    const shieldsBefore = adapter
-      .view()
-      .zones.zones[`shieldArea:${dev.p1Id}`]!.cards.map((card) => card.instanceId);
-    const topShieldId = shieldsBefore[0]!;
+    const shieldZone = `shieldArea:${dev.p1Id}`;
+    // Rule 4-6-4-1. Only the fixture can identify the top Shield before it moves.
+    const shieldsBefore = [...dev.runtime.getState().ctx.zones.private.zoneCards[shieldZone]!];
+    expect(shieldsBefore.length).toBeGreaterThan(1);
+    const hiddenSlots = shieldsBefore.map((_, slot) => ({
+      instanceId: `hidden:${shieldZone}:${slot}`,
+      definition: null,
+      definitionId: null,
+      faceDown: true,
+    }));
+    expect(adapter.view().zones.zones[shieldZone]!.cards).toMatchObject(hiddenSlots);
 
     expect(adapter.submit(asMoveName("deployBase"), { cardId: girtyId }).ok).toBe(true);
 
     expect(protocolTargetIds(adapter.interactionView())).toBeNull();
     expect(
       adapter.view().zones.zones[`hand:${dev.p1Id}`]!.cards.map((c) => c.instanceId),
-    ).toContain(topShieldId);
-    expect(
-      adapter.view().zones.zones[`shieldArea:${dev.p1Id}`]!.cards.map((c) => c.instanceId),
-    ).toEqual(shieldsBefore.slice(1));
+    ).toContain(shieldsBefore[0]);
+    expect(dev.runtime.getState().ctx.zones.private.zoneCards[shieldZone]).toEqual(
+      shieldsBefore.slice(1),
+    );
+    expect(adapter.view().zones.zones[shieldZone]!.cards).toMatchObject(hiddenSlots.slice(0, -1));
   });
 
   it("carries no-valid-action automation metadata through every safe priority pass", () => {

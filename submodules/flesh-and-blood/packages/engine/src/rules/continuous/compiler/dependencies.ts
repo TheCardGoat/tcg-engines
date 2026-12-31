@@ -17,7 +17,17 @@ export function dependencyStages(input: {
     input.condition ? conditionDependencies(input.condition) : okDependencies(),
     input.filter ? filterDependencies(input.filter) : okDependencies(),
     input.amount !== undefined ? amountDependencies(input.amount) : okDependencies(),
-    input.target ? targetDependencies(input.target) : okDependencies(),
+    // CR 6.2.2c and 6.3.2a. Target legality was checked on resolution.
+    // The chosen objects stay fixed. A cost limit on a declared target
+    // must not delay a stage 6 keyword until after changes to power.
+    input.target &&
+    !(
+      input.target.selector === "object" &&
+      input.target.declared === "on-stack" &&
+      typeof input.target.count === "number"
+    )
+      ? targetDependencies(input.target)
+      : okDependencies(),
   ]) {
     if (!result.ok) return result;
     for (const stage of result.stages) stages.add(stage);

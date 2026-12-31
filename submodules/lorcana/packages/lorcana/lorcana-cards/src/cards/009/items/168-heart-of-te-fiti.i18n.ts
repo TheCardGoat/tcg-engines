@@ -22,12 +22,12 @@ export const heartOfTeFitiI18n: Record<Languages, I18nProperties> = {
     ],
   },
   fr: {
-    name: "Le cœur de Te Fiti",
+    name: "Le Cœur de Te Fiti",
     text: [
       {
         title: "Engendrer la vie",
         description:
-          "{E}, 2 {I} — Placez la première carte de votre pioche dans votre réserve d'encre, face cachée et épuisée.",
+          "{E}, 2 {I} — Placez la carte du dessus de votre pioche dans votre réserve d'encre, face cachée et épuisée.",
       },
     ],
   },

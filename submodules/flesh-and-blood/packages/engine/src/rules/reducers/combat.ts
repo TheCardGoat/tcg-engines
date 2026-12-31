@@ -4,7 +4,13 @@ import type { ProposedEvent } from "../events.ts";
 import type { FabEventReduction } from "../../kernel/transaction-kernel.ts";
 import { nextFabDestinationRef } from "../snapshots.ts";
 import { buildFabRulesView } from "../state-rules-view.ts";
-import { endGameForLoser, moveKnownObject, validAttackTarget } from "./shared.ts";
+import {
+  beginFabAttackLayer,
+  endGameForLoser,
+  moveKnownObject,
+  setFaceDownMarker,
+  validAttackTarget,
+} from "./shared.ts";
 import { closeFabPriority, openFabPriority } from "../../priority.ts";
 import {
   fabAttackProxyId,
@@ -13,6 +19,7 @@ import {
   type FabObjectInstanceId,
 } from "../../game/identity.ts";
 import {
+  fabAttackedHero,
   fabAttackTargetKey,
   fabAttackTargetRefsEqual,
   fabAllDefenders,
@@ -60,35 +67,18 @@ export function reduceCombatEvent(
         )
       )
         return null;
-      // CR 7.2.2c (C) / 7.7.2b: validAttackTarget deliberately accepts a
-      // spectra/permanent target that was destroyed during finalizePlay (it
-      // still exists in state.objects, now in the graveyard). "legal
-      // attack-targets" here means THIS attack's declared target(s), not every
-      // attackable object in the arena — the opponent hero is NOT a fallback
-      // target. So when the attack's declared spectra/permanent target was
-      // destroyed before the Attack Step and no other declared target survives,
-      // the attack has no legal attack-target: it is cleared and the combat
-      // chain closes. The active link is still formed (so the standard close
-      // procedure can retire the attack card to the graveyard), but the link
-      // jumps straight to Resolution, skipping the Defend/Damage steps — the
-      // destroyed aura is never treated as a live, defendable target. This
-      // mirrors activeAttackDestroyedBeforeDamage (zone-moves/helpers.ts).
-      const defendingArena =
-        state.containers.zonesByPlayerId[event.data.defendingPlayerId]?.arena ?? [];
-      const declaredTarget = event.data.target;
-      const declaredTargetDestroyed =
-        (declaredTarget.kind === "spectra" || declaredTarget.kind === "permanent") &&
-        !defendingArena.includes(declaredTarget.ref.instanceId);
-      // A surviving declared target is any hero, or any object still in its
-      // controller's arena. The destroyed primary does not count.
-      const survivingAdditionalTarget = (event.data.additionalTargets ?? []).some((target) =>
-        target.kind === "hero"
-          ? true
-          : (state.containers.zonesByPlayerId[target.controllerId]?.arena ?? []).includes(
-              target.ref.instanceId,
-            ),
+      // CR 7.2.2c. A Spectra may already have left during declaration.
+      // Keep the remaining targets in their declared order and only clear
+      // the attack if none remains. Never fall back to an undeclared hero.
+      const declaredTargets = [event.data.target, ...(event.data.additionalTargets ?? [])];
+      const noTargetsRemain = !declaredTargets.some(
+        (target) =>
+          target.kind === "hero" ||
+          (state.containers.zonesByPlayerId[target.controllerId]?.arena.includes(
+            target.ref.instanceId,
+          ) &&
+            state.objects[target.ref.instanceId]?.incarnation === target.ref.incarnation),
       );
-      const soleDeclaredTargetDestroyed = declaredTargetDestroyed && !survivingAdditionalTarget;
       const attackTargetRef = targetRefForAttack(state, event.data.target);
       const additionalAttackTargetRefs = (event.data.additionalTargets ?? [])
         .map((target) => targetRefForAttack(state, target))
@@ -142,18 +132,8 @@ export function reduceCombatEvent(
       }
       const closedLinks = [...(state.combat?.closedLinks ?? []), ...(previous ? [previous] : [])];
       const chainLinkNumber = (state.combat?.chainLinkNumber ?? 0) + 1;
-      if (!state.combat) {
-        for (const participant of Object.values(state.players)) {
-          participant.history.combatChain.combatNumber =
-            (participant.history.combatChain.combatNumber ?? 0) + 1;
-          participant.history.combatChain.draconicChainLinks = 0;
-          participant.history.combatChain.wagered = false;
-          participant.history.combatChain.lastAttackNames = [];
-          participant.history.combatChain.lastAttackDidHit = false;
-          participant.history.combatChain.boostsThisCombatChain = 0;
-          participant.history.combatChain.cardsBanishedFromSoulThisCombatChain = 0;
-        }
-      }
+      // Direct attack events can bypass the card and ability layers.
+      if (!state.combat?.open) beginFabAttackLayer(state);
       for (const participant of Object.values(state.players)) {
         participant.history.chainLink.chainLinkNumber = chainLinkNumber;
         participant.history.chainLink.playedInstant = false;
@@ -190,7 +170,7 @@ export function reduceCombatEvent(
       }
       state.combat = {
         open: true,
-        step: soleDeclaredTargetDestroyed ? "resolution" : "attack",
+        step: noTargetsRemain ? "resolution" : "attack",
         activeLink: {
           activeAttack: attackProxyId
             ? {
@@ -206,7 +186,12 @@ export function reduceCombatEvent(
           defendingPlayerId: fabPlayerId(event.data.defendingPlayerId),
           attackTargetRef,
           ...(additionalAttackTargetRefs.length > 0 ? { additionalAttackTargetRefs } : {}),
-          defendingInstanceIdsByTarget: { [fabAttackTargetKey(attackTargetRef)]: [] },
+          defendingInstanceIdsByTarget: Object.fromEntries(
+            [attackTargetRef, ...additionalAttackTargetRefs].map((target) => [
+              fabAttackTargetKey(target),
+              [],
+            ]),
+          ),
           defendingOrigins: {},
           damage: {
             status: "pending",
@@ -223,15 +208,12 @@ export function reduceCombatEvent(
         chainLinkNumber,
         closedLinks,
       };
-      // CR 7.2.2c (C) / 7.7.2b: when the sole declared target was destroyed
-      // before the Attack Step, open straight at Resolution so the next pass
-      // drives the standard close procedure (no Defend/Damage window against
-      // the destroyed aura). Otherwise open the normal Attack step.
+      // If every target has left, skip Defend and Damage to close the link.
       openFabPriority(
         state,
         state.activePlayerId,
         "combat",
-        soleDeclaredTargetDestroyed ? "resolution" : "attack",
+        noTargetsRemain ? "resolution" : "attack",
         { kind: "own-action", sourceInstanceId: event.data.object.instanceId },
       );
       state.lastClosedCombat = null;
@@ -299,8 +281,17 @@ export function reduceCombatEvent(
       )
         return null;
       if (!link.attackTargetRef) return null;
-      const defenders = link.defendingInstanceIdsByTarget[fabAttackTargetKey(link.attackTargetRef)];
+      const defendTarget = fabAttackedHero(link) ?? link.attackTargetRef;
+      const defenders = link.defendingInstanceIdsByTarget[fabAttackTargetKey(defendTarget)];
       if (!defenders) return null;
+      // CR 7.3.2d, 8.3.28: an arsenal card becomes public when added
+      // as a defender. A later turn-face-down effect is a separate event.
+      if (
+        (event.data.from === "arsenal" || event.data.from === "deck") &&
+        event.data.object.faceDown
+      ) {
+        setFaceDownMarker(state, event.data.object.instanceId, false);
+      }
       defenders.push(fabObjectInstanceId(event.data.object.instanceId));
       link.defendingOrigins[event.data.object.instanceId] =
         event.data.origin === "arsenal"
@@ -408,7 +399,9 @@ export function reduceCombatEvent(
       // is a weapon that dealt damage via effect, not the chain attack.
       const link = state.combat?.activeLink;
       const isActiveAttack =
-        Boolean(link) && link!.activeAttack.sourceObjectId === event.data.object.instanceId;
+        link &&
+        !event.data.effectHit &&
+        link.activeAttack.sourceObjectId === event.data.object.instanceId;
       if (event.data.damage <= 0) return null;
       if (isActiveAttack) {
         const attacker = state.players[event.data.actorId];
@@ -438,10 +431,11 @@ export function reduceCombatEvent(
         }
       }
       if (!isActiveAttack) {
-        // Off-chain hit: still stamp turn/weapon hit history for printed
-        // "if a dagger has hit" / "you've hit this turn" readers.
+        // The Hunted (Flicking): count each hit, and count its link once.
+        // Leave the active attack and its damage outcomes untouched.
         const attacker = state.players[event.data.actorId];
         if (!attacker) return null;
+        if (link) link.effectHit = true;
         const targetRef = targetRefForDamageEvent(state, event.data.target);
         attacker.history.turn.hitOutcomes.push({
           sourceObjectId: event.data.object.instanceId,
@@ -449,7 +443,8 @@ export function reduceCombatEvent(
           sourceWasWeapon: isWeaponAttackObject(event.data.object),
           sourceWasDagger: isDaggerHitSource(state, event.data.object),
           sourceWasSword: isSwordHitSource(state, event.data.object),
-          combatNumber: null,
+          sourceWasClub: event.data.object.current.typeBox.subtypes.includes("Club"),
+          combatNumber: link ? attacker.history.combatChain.combatNumber : null,
         });
         return { state };
       }
@@ -459,15 +454,13 @@ export function reduceCombatEvent(
       // physical damage after prevention/replacement effects resolved.
       const targetRef = targetRefForDamageEvent(state, event.data.target);
       if (!targetRef || fabCombatDamageForTarget(link!, targetRef) <= 0) return null;
-      if (attacker.history.combatChain.combatNumber === null) {
-        attacker.history.combatChain.combatNumber = 1;
-      }
       attacker.history.turn.hitOutcomes.push({
         sourceObjectId: event.data.object.instanceId,
         targetObjectId: targetObjectId(state, targetRef),
         sourceWasWeapon: isWeaponAttackObject(event.data.object),
         sourceWasDagger: isDaggerHitSource(state, event.data.object),
         sourceWasSword: isSwordHitSource(state, event.data.object),
+        sourceWasClub: event.data.object.current.typeBox.subtypes.includes("Club"),
         combatNumber: attacker.history.combatChain.combatNumber,
       });
       return { state };
@@ -581,6 +574,7 @@ export function reduceCombatEvent(
       // chain link retains its regular immutable object LKI independently.
       state.attackProxies = {};
       for (const player of Object.values(state.players)) {
+        player.activeContract = null;
         player.history.combatChain.draconicChainLinks = 0;
         player.history.combatChain.boostsThisCombatChain = 0;
         player.history.combatChain.cardsBanishedFromSoulThisCombatChain = 0;
@@ -621,6 +615,7 @@ export function reduceCombatEvent(
         activeLink &&
         activeLink.damage.status === "pending" &&
         event.data.damageType === "physical" &&
+        !event.data.sourceHitsIfDealt &&
         event.data.source?.instanceId === activeLink.activeAttack.sourceObjectId
       ) {
         const targetRef = targetRefForDamageEvent(state, event.data.target);
@@ -639,6 +634,33 @@ export function reduceCombatEvent(
           data: event.data,
         },
       ];
+      // An explicit non-combat hit follows its damage. Earlier
+      // replacements can remove the packet or change its recipient.
+      // Read Marked now so a second source sees the first hit's cleanup.
+      if (event.data.sourceHitsIfDealt && event.data.source) {
+        const { source, target, amount } = event.data;
+        const actorId = source.controllerId ?? source.ownerId;
+        const recipient =
+          "playerId" in target ? target.playerId : (target.controllerId ?? target.ownerId);
+        followUpEvents.push({
+          ...event,
+          name: "hit",
+          source,
+          affected: [source],
+          data: {
+            actorId,
+            object: source,
+            target,
+            damage: amount,
+            effectHit: true,
+            attackingPlayerId: actorId,
+            defendingPlayerId: recipient,
+            ...("playerId" in target && state.players[recipient]?.marked
+              ? { targetWasMarked: true }
+              : {}),
+          },
+        });
+      }
       if ("instanceId" in event.data.target) {
         if (targetRecord && targetLife !== undefined && targetLife <= event.data.amount) {
           followUpEvents.push({
@@ -659,21 +681,16 @@ export function reduceCombatEvent(
     }
     case "dealt-damage": {
       if (event.data.amount <= 0) return null;
-      const sourceIsAlly = event.data.source?.current.typeBox.subtypes.includes("Ally") ?? false;
       // Dealer (controller of the damage source / deal-damage event).
       const dealer = event.controllerId ? state.players[event.controllerId] : undefined;
       if (dealer) {
-        // CR 8.2.8e: an Ally is the damage dealer. Its controller and hero are
-        // not considered to have dealt that damage, while the chain-link total
-        // still records the damage needed by hit and combat resolution.
-        if (!sourceIsAlly) {
-          dealer.history.turn.dealtDamage = true;
-          dealer.history.turn.damageDealtByType[event.data.damageType] += event.data.amount;
-        }
+        // CR 8.5.3a credits the damage source and its controller, including
+        // an ally's controller. Count the event once in the player's totals.
+        dealer.history.turn.dealtDamage = true;
+        dealer.history.turn.damageDealtByType[event.data.damageType] += event.data.amount;
         dealer.history.chainLink.damageDealtByType[event.data.damageType] += event.data.amount;
         // Damage to self or an ally is not damage to an opposing hero.
         if (
-          !sourceIsAlly &&
           "kind" in event.data.target &&
           event.data.target.kind === "hero" &&
           event.data.target.playerId !== event.controllerId
@@ -682,10 +699,12 @@ export function reduceCombatEvent(
             event.data.amount;
           dealer.history.chainLink.damageDealtToOpposingHeroesByType[event.data.damageType] +=
             event.data.amount;
+        } else if ("kind" in event.data.target && event.data.target.kind === "hero") {
+          dealer.history.turn.damageDealtToOwnHeroByType[event.data.damageType] +=
+            event.data.amount;
         }
         // Per-source damage (Surge CR 8.4.8 "If this deals N damage"). Keyed by
-        // the dealing object's instanceId on both scopes; recorded regardless of
-        // the ally-dealer exclusion because the source object itself dealt it.
+        // the dealing object's instanceId on both scopes.
         const sourceInstanceId = event.data.source?.instanceId;
         if (sourceInstanceId) {
           dealer.history.turn.damageDealtBySource[sourceInstanceId] =
@@ -709,7 +728,7 @@ export function reduceCombatEvent(
         "instanceId" in event.data.target &&
         event.data.target.current.typeBox.subtypes.includes("Ally");
       // Victim hero (or controller of a damaged non-Ally permanent) for
-      // "been dealt damage". CR 8.2.8f excludes an Ally's controller and hero.
+      // "been dealt damage". CR 8.2.8e excludes an Ally's controller and hero.
       const victimId =
         "kind" in event.data.target && event.data.target.kind === "hero"
           ? event.data.target.playerId
@@ -721,14 +740,24 @@ export function reduceCombatEvent(
         if (victim) {
           victim.history.turn.beenDealtDamage = true;
           victim.history.turn.damageTakenByType[event.data.damageType] += event.data.amount;
+          // Record the source type at the time of damage. A later transform
+          // or zone change must not change what hit this particular hero.
+          if (
+            "kind" in event.data.target &&
+            event.data.target.kind === "hero" &&
+            event.data.source?.current.typeBox.subtypes.includes("Club")
+          ) {
+            victim.history.turn.damageTakenFromClubs =
+              (victim.history.turn.damageTakenFromClubs ?? 0) + event.data.amount;
+          }
           const damageSourceId = event.data.source?.instanceId;
           if (damageSourceId) {
             victim.history.turn.damageTakenBySource[damageSourceId] =
               (victim.history.turn.damageTakenBySource[damageSourceId] ?? 0) + event.data.amount;
           }
-          // CR 8.2.8e hero attribution: a non-ally source's damage counts as
-          // the dealer hero's own (HNT016 "hero ... that has dealt damage").
-          if (dealer && !sourceIsAlly) {
+          // CR 1.1.2b and 8.5.3a. "You" includes the hero. An effect such as
+          // Anaphylactic Shock can find both a living ally and its controller.
+          if (dealer) {
             const dealerHeroId = state.containers.zonesByPlayerId[dealer.playerId]?.heroZone[0];
             if (dealerHeroId && dealerHeroId !== damageSourceId) {
               victim.history.turn.damageTakenBySource[dealerHeroId] =

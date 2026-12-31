@@ -1,0 +1,679 @@
+/* All combat UI is an overlay. No phase changes the measured board or hand bounds. */
+.riftbound-arena[data-showdown-ui="true"] {
+  --showdown-mint: #9ce7da;
+  --showdown-gold: #e2c489;
+  --showdown-muted: #b5c6ca;
+}
+.riftbound-showdown-hud {
+  position: absolute;
+  inset: 0;
+  z-index: 16;
+  pointer-events: none;
+  color: #f2dfb1;
+}
+.riftbound-showdown-action {
+  position: absolute;
+  right: 20px;
+  bottom: 34px;
+  width: 160px;
+  text-align: center;
+}
+.riftbound-showdown-caption {
+  height: 30px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  white-space: nowrap;
+  font:
+    italic 16px Georgia,
+    serif;
+  color: var(--showdown-gold);
+  text-shadow: 0 2px 5px #000;
+}
+.riftbound-showdown-caption {
+  justify-content: flex-end;
+}
+.riftbound-showdown-tools {
+  display: flex;
+  gap: 8px;
+}
+.riftbound-damage-order-disclosure {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 4px);
+  pointer-events: auto;
+}
+.riftbound-damage-order-disclosure > summary {
+  width: max-content;
+  margin-left: auto;
+  padding: 4px 8px;
+  border: 1px solid #d1b16f80;
+  border-radius: 5px;
+  background: #102630;
+  cursor: pointer;
+  font-size: 12px;
+}
+.riftbound-damage-order-disclosure[open] {
+  padding-bottom: 34px;
+}
+.riftbound-damage-order-disclosure[open] > summary {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+}
+.riftbound-damage-order-editor {
+  width: min(560px, calc(100vw - 32px));
+  max-height: min(350px, 45vh);
+  overflow: auto;
+  padding: 8px;
+  border: 1px solid #d1b16f80;
+  border-radius: 5px;
+  background: #102630;
+}
+.riftbound-showdown-action:has(.riftbound-damage-order-disclosure[open])
+  .riftbound-showdown-primary {
+  visibility: hidden;
+}
+
+.riftbound-outcome-shade {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  border-radius: 5px;
+  background:
+    linear-gradient(135deg, transparent 49.5%, #e59878 49.8%, #e59878 50.2%, transparent 50.5%),
+    #08141966;
+}
+.riftbound-arena-card-target[data-damage-changeable="true"] {
+  cursor: pointer;
+  border-radius: 5px;
+  box-shadow:
+    0 0 10px 2px #9ce7da88,
+    inset 0 0 7px #9ce7da55;
+  transition: box-shadow var(--tcg-motion-control, 160ms) ease;
+}
+.riftbound-arena-card-target[data-damage-changeable="true"]:hover {
+  filter: brightness(1.08);
+  box-shadow:
+    0 0 14px 3px #9ce7dabb,
+    inset 0 0 9px #9ce7da77;
+}
+.riftbound-arena-card-target[data-damage-lethal="true"]:hover {
+  filter: saturate(0.6) brightness(0.85);
+}
+/* Order grips sit above units; status markers occupy the lower left. Keep
+   incoming damage on the opposite corner, just above the printed name. */
+.riftbound-card-drop-target:has(> .riftbound-outcome-label) {
+  container: damage-card / inline-size;
+}
+.riftbound-outcome-label {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+.riftbound-outcome-damage {
+  position: absolute;
+  right: 3%;
+  bottom: 17%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.1em;
+  padding: 2px 3px 3px;
+  box-sizing: border-box;
+  border: 1px solid #ba9d68;
+  border-radius: 3px 3px 6px 6px;
+  background: #122028;
+  box-shadow: 0 1px 3px #071218a8;
+  color: #ffe6ae;
+  font:
+    bold clamp(12px, 20cqw, 22px)/1 Georgia,
+    serif;
+  font-variant-numeric: tabular-nums;
+}
+.riftbound-outcome-damage svg {
+  width: clamp(9px, 13cqw, 13px);
+  height: auto;
+}
+.riftbound-outcome-label[data-zero] .riftbound-outcome-damage {
+  color: #c2d0d1;
+  border-color: #718489;
+}
+.riftbound-outcome-status {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  width: 100%;
+  color: #c8d5d7;
+  font:
+    italic 11px/1.1 Georgia,
+    serif;
+  text-shadow: 0 1px 3px #071218;
+  text-align: center;
+}
+/* Keep the compact damage ribbon below the printed Might corner. */
+@container damage-card (max-width: 60px) {
+  .riftbound-outcome-damage {
+    right: 1px;
+    bottom: 10%;
+    padding: 0 2px 1px;
+  }
+  .riftbound-outcome-damage svg {
+    width: 8px;
+  }
+}
+@container damage-card (max-width: 42px) {
+  .riftbound-outcome-status {
+    display: none;
+  }
+  .riftbound-outcome-label[data-defeat="yes"] .riftbound-outcome-damage {
+    color: #ffbf9c;
+    border-color: #d58868;
+  }
+}
+@container damage-card (max-width: 38px) {
+  .riftbound-outcome-damage {
+    bottom: 1px;
+    min-width: 0;
+    padding: 0 1px;
+    font-size: 11px;
+  }
+  .riftbound-outcome-damage svg {
+    width: 7px;
+  }
+}
+@container damage-card (max-width: 22px) {
+  .riftbound-outcome-damage svg {
+    display: none;
+  }
+}
+.riftbound-combat-log > .riftbound-statements-log {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  margin: 0;
+  padding: 8px;
+  width: min(360px, calc(100vw - 116px));
+  max-height: min(50dvh, 420px);
+  overflow: auto;
+  background: #10252ef5;
+  border: 1px solid #b79b6355;
+  border-radius: 7px;
+  font: 12px/1.6 system-ui;
+}
+.riftbound-showdown-buttons {
+  position: relative;
+  height: 48px;
+}
+.riftbound-sigil-button:focus-visible {
+  outline: 2px solid var(--showdown-mint);
+  outline-offset: 4px;
+}
+.riftbound-showdown-tools {
+  position: absolute;
+  right: calc(100% + 12px);
+  top: 0;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  pointer-events: auto;
+}
+.riftbound-sigil-button {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid #bfa665;
+  background: #10242de8;
+  color: #e9ca86;
+  cursor: pointer;
+  box-shadow:
+    inset 0 0 0 3px #253b3b,
+    0 0 8px #d5b76a18;
+}
+.riftbound-sigil-button:hover:not(:disabled) {
+  border-color: #ffdf99;
+  background: #1d353b;
+}
+.riftbound-sigil-button:disabled {
+  opacity: 0.5;
+}
+.riftbound-showdown-warning {
+  display: block;
+  font:
+    11px system-ui,
+    sans-serif;
+  color: #ffc195;
+}
+/* Actual cards form the chain, in the existing space between hand and battlefield. */
+.riftbound-spell-chain {
+  position: absolute;
+  top: calc(var(--opponent-band) + 4px);
+  left: 50%;
+  translate: -50% 0;
+  display: flex;
+  flex-direction: row-reverse;
+  gap: 10px;
+  max-width: 36%;
+  margin: 0;
+  padding: 0 8px 8px;
+  list-style: none;
+  overflow: auto;
+  scrollbar-width: thin;
+  pointer-events: auto;
+}
+.riftbound-spell-chain li {
+  position: relative;
+  flex: 0 0 auto;
+  width: clamp(42px, 8dvh, 68px);
+  aspect-ratio: 5/7;
+  border-radius: 5px;
+  border: 1px solid #bd9e5f;
+  background: #152a2f;
+  box-shadow: 0 3px 9px #0008;
+}
+.riftbound-spell-chain li[data-next="true"] {
+  border-color: #9fe3d1;
+  box-shadow:
+    0 0 7px #79d7c266,
+    0 3px 9px #0008;
+}
+.riftbound-spell-chain img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  border-radius: 4px;
+}
+.riftbound-chain-order {
+  position: absolute;
+  right: -5px;
+  top: 0;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid #ddbb70;
+  color: #f6db9b;
+  background: #152a2f;
+  font:
+    12px Georgia,
+    serif;
+}
+.riftbound-focus-sigil {
+  position: absolute;
+  left: calc(50% - 100px);
+  color: #e3c587;
+  filter: drop-shadow(0 0 4px #c8a75966);
+}
+.riftbound-focus-sigil[data-owner="p2"] {
+  top: 12px;
+}
+.riftbound-focus-sigil[data-owner="p1"] {
+  bottom: 12px;
+}
+.riftbound-arena[data-showdown-ui="true"] .riftbound-manual-overlays path {
+  stroke-width: 1.8px;
+  opacity: 0.65;
+}
+/* Required choices share a bounded, screen-anchored tray. No modal or reflow. */
+.riftbound-showdown-choices {
+  position: absolute;
+  right: 18px;
+  bottom: calc(var(--local-band) + 8px);
+  width: min(310px, 31%);
+  max-height: min(190px, 28dvh);
+  overflow: auto;
+  scrollbar-width: thin;
+  pointer-events: auto;
+}
+.riftbound-showdown-choices:has(.riftbound-card-action-surface) {
+  background: #0b202bf5;
+  border: 1px solid #bc9d5c66;
+  border-radius: 8px;
+  padding: 10px;
+  box-shadow: 0 3px 12px #0005;
+}
+.riftbound-showdown-hud .riftbound-card-action-surface,
+.riftbound-showdown-hud .riftbound-card-action-surface[data-prompt="true"] {
+  position: static;
+  width: 100%;
+  max-height: none;
+  translate: none;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  overflow: visible;
+}
+.riftbound-showdown-hud .riftbound-card-action-surface > header strong {
+  font:
+    600 12px system-ui,
+    sans-serif;
+}
+.riftbound-showdown-hud .riftbound-card-action-surface > header {
+  margin-bottom: 6px;
+}
+.riftbound-showdown-hud .riftbound-card-action-surface .choice-chip {
+  padding: 7px;
+  min-height: 36px;
+  font-size: 11px;
+}
+.riftbound-showdown-hud .riftbound-card-action-surface .choice-chip:hover {
+  transform: none;
+}
+.riftbound-showdown-hud .riftbound-action-hint {
+  font-size: 11px;
+}
+.riftbound-showdown-fixture-tools {
+  position: fixed;
+  z-index: 1000;
+  top: 4px;
+  left: 64px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px;
+  border-radius: 5px;
+  background: #10222bef;
+  color: #ddd7c8;
+  font-size: 11px;
+}
+.riftbound-showdown-fixture-tools select,
+.riftbound-showdown-fixture-tools button {
+  color: inherit;
+  background: #21353c;
+  border: 1px solid #81989566;
+  border-radius: 3px;
+  padding: 5px;
+  font: inherit;
+}
+.riftbound-showdown-fixture-tools button:disabled {
+  opacity: 0.4;
+}
+@media (max-width: 760px) {
+  .riftbound-showdown-action {
+    width: 124px;
+    right: 12px;
+    bottom: 18px;
+  }
+  .riftbound-showdown-primary {
+    font-size: 17px;
+    padding: 0 10px;
+  }
+  .riftbound-showdown-caption {
+    font-size: 13px;
+  }
+  .riftbound-showdown-tools {
+    right: 0;
+    top: -72px;
+  }
+  .riftbound-showdown-choices {
+    width: min(280px, 64%);
+    right: 8px;
+    bottom: calc(var(--local-band) + 10px);
+    max-height: 140px;
+  }
+  .riftbound-spell-chain {
+    gap: 6px;
+    max-width: 40%;
+  }
+  .riftbound-showdown-fixture-tools {
+    left: 45px;
+    gap: 3px;
+    font-size: 9px;
+  }
+  .riftbound-showdown-fixture-tools select {
+    width: 118px;
+  }
+  .riftbound-showdown-fixture-tools > span {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .riftbound-arena-card-target[data-damage-changeable="true"],
+  .riftbound-showdown-hud *,
+  .riftbound-landscape-frame[data-combat-active] {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+.riftbound-arena[data-motion="off"] .riftbound-showdown-hud *,
+.riftbound-arena[data-motion="off"] .riftbound-arena-card-target[data-damage-changeable="true"],
+.riftbound-arena[data-motion="off"] .riftbound-landscape-frame[data-combat-active] {
+  transition: none !important;
+  animation: none !important;
+}
+/* Portrait keeps a small, permanent control lane below the hand, never over cards. */
+@media (max-width: 600px) and (orientation: portrait) {
+  .riftbound-arena[data-showdown-ui="true"] .riftbound-board {
+    bottom: calc(var(--local-band) + 112px);
+  }
+  .riftbound-arena[data-showdown-ui="true"] .riftbound-player-band.is-local {
+    bottom: 112px;
+  }
+  .riftbound-showdown-action {
+    bottom: 10px;
+    width: 140px;
+  }
+  .riftbound-showdown-caption {
+    height: 24px;
+  }
+  .riftbound-showdown-tools {
+    right: calc(100% + 12px);
+    top: 0;
+  }
+  .riftbound-showdown-choices {
+    bottom: 90px;
+    width: min(280px, 72%);
+  }
+  .riftbound-focus-sigil[data-owner="p1"] {
+    bottom: 124px;
+  }
+}
+
+.riftbound-spell-chain[data-choice="true"] {
+  overflow: visible;
+}
+.riftbound-spell-chain[data-choice="true"] li {
+  border-color: #9ce7da;
+  box-shadow: 0 0 8px #79d7c255;
+}
+.riftbound-spell-chain li > button {
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #f0dbab;
+  cursor: pointer;
+  border-radius: inherit;
+}
+.riftbound-spell-chain li > button:focus-visible {
+  outline: 2px solid #e8cc8c;
+  outline-offset: 4px;
+}
+.riftbound-spell-chain li:has(> button:hover:not(:disabled)) {
+  box-shadow: 0 0 12px #a8e8d988;
+}
+
+/* Secondary controls enlarge without changing the primary action size. */
+.riftbound-showdown-tools .riftbound-priority-token {
+  transform: scale(0.9);
+  transition: transform var(--tcg-motion-control, 150ms) ease;
+}
+.riftbound-showdown-tools
+  .riftbound-priority-target:is(:hover, :focus-visible):not(:disabled)
+  .riftbound-priority-token {
+  transform: scale(1.1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .riftbound-showdown-tools .riftbound-priority-token {
+    transition: none;
+  }
+}
+
+/* Overlap secondary controls at rest; spread them outside the hand on intent. */
+.riftbound-showdown-action .riftbound-showdown-tools {
+  right: 100%;
+  gap: 0;
+  transition: gap var(--tcg-motion-panel, 160ms) ease;
+}
+.riftbound-showdown-tools > * + * {
+  margin-left: -20px;
+  transition: margin-left var(--tcg-motion-panel, 160ms) ease;
+}
+.riftbound-showdown-action .riftbound-showdown-tools:is(:hover, :focus-within) {
+  gap: 6px;
+}
+.riftbound-showdown-action .riftbound-showdown-tools:is(:hover, :focus-within) > * + * {
+  margin-left: 0;
+}
+@media (hover: none) {
+  /* Touch targets stay separate beside the action, clear of its caption. */
+  .riftbound-showdown-action .riftbound-showdown-tools {
+    right: calc(100% + 12px);
+    top: 0;
+    gap: 6px;
+  }
+  .riftbound-showdown-tools > * + * {
+    margin-left: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .riftbound-showdown-action .riftbound-showdown-tools,
+  .riftbound-showdown-tools > * + * {
+    transition: none;
+  }
+}
+
+.riftbound-damage-priorities {
+  display: grid;
+  gap: 8px;
+  text-align: start;
+}
+.riftbound-damage-budget,
+.riftbound-fixed-heading {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.riftbound-damage-budget {
+  color: #f0d69d;
+  font: 600 13px/1.2 var(--mantine-font-family, system-ui);
+}
+.riftbound-priority-options {
+  display: grid;
+  gap: 4px;
+}
+.riftbound-priority-option {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 3px 9px;
+  color: #e3ebe7;
+  border: 1px solid #58736f;
+  border-radius: 3px 10px;
+  background: linear-gradient(100deg, #203e41, #142a31);
+  cursor: pointer;
+}
+.riftbound-priority-option:not(:has(img)) {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+.riftbound-priority-option[data-first] {
+  border-color: #ddbf75;
+  background: linear-gradient(100deg, #3b4235, #202e2a);
+}
+.riftbound-priority-option:has(input:focus-visible) {
+  outline: 2px solid #abf1e9;
+  outline-offset: 1px;
+}
+.riftbound-priority-option:has(input:disabled) {
+  cursor: default;
+}
+.riftbound-priority-option input {
+  appearance: none;
+  margin: 0;
+  width: 14px;
+  height: 14px;
+  border: 1px solid #8ba9a0;
+  border-radius: 50%;
+  background: #12262a;
+  cursor: inherit;
+}
+.riftbound-priority-option input:checked {
+  background: #f0cf7c;
+  border-color: #eccc89;
+  box-shadow: inset 0 0 0 3px #29332c;
+}
+.riftbound-priority-portrait {
+  width: 34px;
+  height: 34px;
+  border-radius: 3px 7px;
+}
+.riftbound-priority-identity strong,
+.riftbound-priority-identity small,
+.riftbound-priority-amount small {
+  display: block;
+}
+.riftbound-priority-identity strong {
+  font-size: 13px;
+  line-height: 1.12;
+}
+.riftbound-priority-identity small,
+.riftbound-fixed-damage small {
+  font-size: 11px;
+  color: #bccdc7;
+}
+.riftbound-priority-option[data-damage-outcome="Defeated"] .riftbound-priority-identity small {
+  color: #f2bc99;
+}
+.riftbound-priority-amount {
+  text-align: center;
+  color: #f4d7a6;
+  font:
+    700 21px/1 Georgia,
+    serif;
+}
+.riftbound-priority-amount small {
+  font:
+    500 10px/1.1 system-ui,
+    sans-serif;
+}
+.riftbound-fixed-heading {
+  justify-content: space-between;
+  padding-bottom: 3px;
+  border-bottom: 1px solid #677b754d;
+  color: #d4dfd8;
+  font-size: 12px;
+}
+.riftbound-fixed-damage ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.riftbound-fixed-damage li {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  padding-block: 2px;
+  color: #c0cfca;
+  font-size: 12px;
+  line-height: 1.2;
+}
+.riftbound-fixed-damage li > span:first-child {
+  flex: 1;
+}
+.riftbound-fixed-damage li b {
+  color: #e8d4ad;
+  font-variant-numeric: tabular-nums;
+}

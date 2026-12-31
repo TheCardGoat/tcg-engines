@@ -79,6 +79,7 @@ export const swuLukeSkywalkerHeroOfYavin = {
       optional: true,
       effects: [effect.damage(target.unit({ controller: "any", limit: 1 }), 3)],
     }),
+    ability.deployOrPilot(6),
   ],
 } satisfies SwuLeaderCard;
 

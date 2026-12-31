@@ -4,30 +4,34 @@ import { fabPitchFamilies } from "../../generated/card-identities/actions/blood-
 
 import { goAgain } from "../shared/keywords.ts";
 
+// These are subjects at resolution, not targets at declaration (HNT057).
+const daggers = {
+  selector: "object",
+  declared: "at-resolution",
+  player: "controller",
+  zones: ["weapon", "permanent", "combat-chain"],
+  filter: { typeBox: { subtypes: ["Dagger"] } },
+  count: { type: "all" },
+} as const;
+
 export const bloodRunsDeep = definePitchFamily(fabPitchFamilies["blood-runs-deep"], {
   keywords: [goAgain],
   abilities: () => ({
     costsLessPlayEachDraconicChainLinkControl: {
       kind: "static",
-      staticKind: "continuous",
-      effect: {
-        type: "modify-numeric",
-        property: "cost",
-        op: "subtract",
-        amount: {
-          type: "count",
-          what: "chain-links",
-          player: "controller",
-          filter: {
-            typeBox: {
-              supertypes: ["Draconic"],
-            },
+      staticKind: "play",
+      playEffect: {
+        role: "cost-reduction",
+        cost: {
+          class: "asset",
+          type: "resources",
+          amount: {
+            type: "count",
+            what: "chain-links",
+            player: "controller",
+            filter: { typeBox: { supertypes: ["Draconic"] } },
           },
         },
-        target: {
-          selector: "self",
-        },
-        duration: "while-in-arena",
       },
     },
     whenAttacksHeroEachDaggerControlDeals1Damage: {
@@ -56,49 +60,23 @@ export const bloodRunsDeep = definePitchFamily(fabPitchFamilies["blood-runs-deep
           type: "sequence",
           steps: [
             {
-              type: "deal-damage",
-              damageType: "generic",
-              amount: 1,
-              target: {
-                selector: "attack-target",
-              },
-              source: {
-                selector: "object",
-                declared: "at-resolution",
-                zones: ["combat-chain", "weapon", "permanent"],
-                filter: {
-                  typeBox: {
-                    subtypes: ["Dagger"],
+              type: "for-each",
+              target: { ...daggers, chooser: "controller" },
+              effect: {
+                type: "sequence",
+                steps: [
+                  {
+                    type: "deal-damage",
+                    sourceHitsIfDealt: true,
+                    damageType: "generic",
+                    amount: 1,
+                    target: { selector: "attack-target" },
+                    source: { selector: "binding", binding: "iteration-subject" },
                   },
-                },
-                count: {
-                  type: "all",
-                },
+                ],
               },
             },
-            {
-              type: "conditional",
-              condition: {
-                type: "binding-numeric",
-                binding: "damage-dealt-this-way",
-                comparison: { op: "gt", value: 0 },
-              },
-              then: {
-                type: "set-status",
-                status: "hit",
-                target: {
-                  selector: "binding",
-                  binding: "it",
-                },
-              },
-            },
-            {
-              type: "destroy",
-              target: {
-                selector: "binding",
-                binding: "them",
-              },
-            },
+            { type: "destroy", target: daggers },
           ],
         },
       },

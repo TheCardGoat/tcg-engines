@@ -6,7 +6,7 @@ export const loyaltyBeyondTheGraveRedI18n: FleshAndBloodCardI18n = {
     en: {
       name: "Loyalty Beyond the Grave",
       text: "While this is in your graveyard, at the start of your turn, you may banish 2 cards named Loyalty Beyond the Grave from your graveyard. If you do, draw a card.",
-      typeText: "Draconic, Defense Reaction",
+      typeText: "Draconic Defense Reaction",
     },
   },
 };

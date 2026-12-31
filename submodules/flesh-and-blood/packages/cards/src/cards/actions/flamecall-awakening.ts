@@ -44,6 +44,7 @@ export const flamecallAwakening = definePitchFamily(fabPitchFamilies["flamecall-
               type: "optional",
               effect: {
                 type: "search",
+                reveal: true,
                 zones: ["deck"],
                 filter: {
                   name: "Phoenix Flame",

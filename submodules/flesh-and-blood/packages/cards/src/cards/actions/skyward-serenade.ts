@@ -66,11 +66,8 @@ export const skywardSerenade = definePitchFamily(fabPitchFamilies["skyward-seren
             },
             duration: "this-turn",
             appliesTo: {
-              next: {
-                typeBox: {
-                  subtypes: ["Attack"],
-                },
-              },
+              next: {},
+              events: ["attack"],
             },
           },
         },

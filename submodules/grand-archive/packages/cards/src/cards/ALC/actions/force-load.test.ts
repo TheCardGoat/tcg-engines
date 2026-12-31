@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { GrandArchiveTestEngine } from "@tcg/grand-archive-engine/testing";
+import {
+  GrandArchiveTestEngine,
+  restoreGrandArchiveMatchSnapshot,
+  serializeGrandArchiveMatchSnapshot,
+} from "@tcg/grand-archive-engine/testing";
 
 import { createClassBonusTestChampion } from "../../../testing/class-bonus-test-champion.ts";
 import { answerDecision, passEffectsStack } from "../../../testing/decisions.ts";
@@ -69,8 +73,24 @@ describe("Force Load — choose an eligible Bullet and load a controlled Gun", (
     passEffectsStack(game);
     expect(game.state.decision?.kind).toBe("resolve-effect-choice");
 
+    // Searching and Finding 2–4: characteristic-based private moves may
+    // fail to find even when the owner could legally load a Bullet.
+    const decline = GrandArchiveTestEngine.fromState(
+      game.program,
+      restoreGrandArchiveMatchSnapshot(
+        game.program,
+        JSON.parse(JSON.stringify(serializeGrandArchiveMatchSnapshot(game.state))),
+      ),
+    );
+    answerDecision(decline, "resolve-effect-choice", []);
+    passEffectsStack(decline);
+    expect(decline.state.decision).toBeNull();
+    expect(decline.state.stack).toHaveLength(0);
+    expect(decline.player(player.id).cards(platedBullet, { zone: "material-deck" })).toHaveLength(
+      1,
+    );
+    expect(decline.player(player.id).zone("memory")).toHaveLength(2);
     for (const invalid of [
-      [],
       [player.card(cascadingRound, { zone: "material-deck" }).objectId],
       [player.card(slateWhetstone, { zone: "material-deck" }).objectId],
       [opponent.card(platedBullet, { zone: "material-deck" }).objectId],

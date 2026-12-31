@@ -13,6 +13,7 @@ import type {
   ResourceCard,
   UnitCard,
 } from "@tcg/gundam-types";
+import { reviewedUnitEffect, reviewedUnitTraits } from "./errata.ts";
 import { cleanHtml } from "../scripts/effect-parser/helpers.ts";
 import { extractPrintedKeyword, splitIntoSegments } from "../scripts/effect-parser/segments.ts";
 import { slugify } from "../scripts/_helpers.ts";
@@ -180,7 +181,8 @@ function normalizePrinting(raw: RawGundamCard, rarity: CardRarity): CardPrinting
     set,
     rarity,
     finish: raw.rarity.includes("+") || /-p\d+$/i.test(id) ? "parallel" : "standard",
-    imageUrl: sourceImageUrl ?? "",
+    // Source references do not establish an available display image.
+    imageUrl: "",
     ...(sourceImageUrl ? { sourceImageUrl } : {}),
     ...(raw.getIt && raw.getIt !== "-" ? { productName: raw.getIt } : {}),
   };
@@ -209,7 +211,8 @@ function catalogMetadata(raw: RawGundamCard, rarity: CardRarity) {
     ...(printing
       ? { printings: [printing], selectedPrintingId: printing.id }
       : { printings: [] as CardPrinting[] }),
-    ...(sourceImageUrl ? { imageUrl: sourceImageUrl, sourceImageUrl } : {}),
+    imageUrl: "",
+    ...(sourceImageUrl ? { sourceImageUrl } : {}),
     legality: "legal" as const,
   };
 }
@@ -295,7 +298,7 @@ function parsePilotName(effect: string | null): string | undefined {
     ?.trim();
 }
 
-function parseAlternateNames(effect: string | null): string[] | undefined {
+export function parseAlternateNames(effect: string | null): string[] | undefined {
   if (!effect) return undefined;
   const names = Array.from(
     cleanHtml(effect).matchAll(/This card['’]s name is also treated as \[([^\]]+)\]\.?/gi),
@@ -306,16 +309,20 @@ function parseAlternateNames(effect: string | null): string[] | undefined {
 
 // ── Normalizers ───────────────────────────────────────────────────────────────
 
-export function normalizeUnit(raw: RawGundamCard): UnitCard {
+export function normalizeUnit(input: RawGundamCard): UnitCard {
+  const cardNumber = input.code || input.id;
+  const raw = input.effect
+    ? { ...input, effect: reviewedUnitEffect(cardNumber, input.effect) }
+    : input;
   const battlefieldZones = parseBattlefieldZones(raw.zone);
   const rarity = parseRarity(raw.rarity, raw.id);
   return {
-    cardNumber: raw.code || raw.id,
+    cardNumber,
     ...catalogMetadata(raw, rarity),
     name: raw.name,
     type: "unit",
     color: parseColor(raw.color, raw.id),
-    traits: parseTraits(raw.trait),
+    traits: reviewedUnitTraits(cardNumber, parseTraits(raw.trait)),
     ...sourceTitleProperties(raw),
     level: parseLevel(raw.level),
     cost: parseCost(raw.cost),

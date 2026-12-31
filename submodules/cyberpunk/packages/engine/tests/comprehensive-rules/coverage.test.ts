@@ -2,7 +2,13 @@ import { readFileSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vite-plus/test";
-import { EDITORIAL_RULES, PHYSICAL_RULES, UNTESTABLE_RULES, ruleKind } from "./classify.ts";
+import {
+  EDITORIAL_RULES,
+  PHYSICAL_RULES,
+  SYNTHETIC_RULE_PROOFS,
+  UNTESTABLE_RULES,
+  ruleKind,
+} from "./classify.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const crPath = join(
@@ -38,11 +44,16 @@ function coveredFromSuite(): Set<string> {
   return covered;
 }
 
-describe("CR real-card coverage", () => {
-  it("classifies every numbered CR entry and covers every playable entry with catalog-card tests", () => {
+describe("CR behavior coverage", () => {
+  it("classifies every numbered CR entry and links each playable rule to a focused test", () => {
     const numbers = crNumbers();
     expect(numbers.length).toBeGreaterThan(600);
     const covered = coveredFromSuite();
+    for (const [rule, proof] of Object.entries(SYNTHETIC_RULE_PROOFS)) {
+      expect(numbers, `Synthetic proof refers to obsolete rule ${rule}`).toContain(rule);
+      expect(readFileSync(join(here, proof.file), "utf8")).toContain(proof.test);
+      covered.add(rule);
+    }
     const missing: string[] = [];
     const unclassifiedEditorial = [...EDITORIAL_RULES].filter((n) => !numbers.includes(n));
     const unclassifiedPhysical = [...PHYSICAL_RULES].filter((n) => !numbers.includes(n));

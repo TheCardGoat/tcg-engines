@@ -16,44 +16,44 @@ export const kuzcoTemperamentalEmperorC1ChallengeI18n: Record<Languages, I18nPro
     ],
   },
   de: {
-    name: "Kuzco",
-    version: "Temperamental Emperor",
+    name: "Kusco",
+    version: "Temperamentvoller König",
     text: [
       {
-        title: "<Ward> (Opponents can't choose this character except to challenge.)",
+        title: "<Behütet>",
       },
       {
-        title: "No Touchy!",
+        title: "Nicht Anfassen!",
         description:
-          "When this character is challenged and banished, you may banish the challenging character.",
+          "Wenn dieser Charakter herausgefordert und verbannt wird, darfst du den herausfordernden Charakter verbannen.",
       },
     ],
   },
   fr: {
     name: "Kuzco",
-    version: "Temperamental Emperor",
+    version: "Empereur pourri gâté",
     text: [
       {
-        title: "<Ward> (Opponents can't choose this character except to challenge.)",
+        title: "<Hors d'atteinte>",
       },
       {
-        title: "No Touchy!",
+        title: "Pas toucher!",
         description:
-          "When this character is challenged and banished, you may banish the challenging character.",
+          "Si ce personnage est défié et banni, vous pouvez bannir le personnage qui l'a défié.",
       },
     ],
   },
   it: {
     name: "Kuzco",
-    version: "Temperamental Emperor",
+    version: "Imperatore Lunatico",
     text: [
       {
-        title: "<Ward> (Opponents can't choose this character except to challenge.)",
+        title: "<Protetto>",
       },
       {
-        title: "No Touchy!",
+        title: "Non si Tocca!",
         description:
-          "When this character is challenged and banished, you may banish the challenging character.",
+          "Quando questo personaggio viene sfidato ed esiliato, puoi esiliare il personaggio sfidante.",
       },
     ],
   },

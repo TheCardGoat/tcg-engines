@@ -1,5 +1,5 @@
 import type { BaseCard } from "@tcg/gundam-types";
-import { expect } from "vite-plus/test";
+import { describe, expect, it } from "vite-plus/test";
 import {
   activeResources,
   createMockUnit,
@@ -9,38 +9,23 @@ import {
   PLAYER_TWO,
 } from "@tcg/gundam-engine";
 
-function resolvePendingTargetAndOptionalChoices(
-  player: ReturnType<GundamTestEngine["asPlayer"]>,
-): void {
-  for (let index = 0; index < 10; index += 1) {
-    const choice = player.getBoardView().pendingChoice;
-    if (!choice) return;
-    if (choice.kind === "optional") {
-      expectSuccess(player.resolveEffect({ optionalAnswers: { [choice.directiveIndex]: true } }));
-      continue;
-    }
-    if (choice.kind === "targetSelection") {
-      const targets =
-        choice.groups.length > 0
-          ? choice.groups.flatMap((group) => group.legalTargetIds.slice(0, group.minTargets))
-          : choice.legalTargetIds.slice(0, choice.minTargets);
-      expectSuccess(
-        player.resolveEffect({
-          ...(choice.optionalDirectiveIndex === undefined
-            ? {}
-            : { optionalAnswers: { [choice.optionalDirectiveIndex]: true } }),
-          targets,
-        }),
-      );
-      continue;
-    }
-    throw new Error(`Unexpected ${choice.kind} choice while resolving a Base ability`);
-  }
-  throw new Error("Base ability did not finish after ten public choice moves");
-}
+import { chooseSingleTarget } from "./target-choice-test-helpers.ts";
 
-export function expectBaseBurstAndDeployAbilities(card: BaseCard): void {
-  const attacker = createMockUnit({ name: "Attacker", ap: 1, hp: 4 });
+export function expectBaseBurstAndDeployAbilities(
+  card: BaseCard,
+  deployTarget?: "enemyUnit",
+): void {
+  function verifyDeployChoice(
+    player: ReturnType<GundamTestEngine["asPlayer"]>,
+    opponent: ReturnType<GundamTestEngine["asPlayer"]>,
+  ) {
+    if (deployTarget === "enemyUnit") {
+      const legal = opponent.getCardsInZone("battleArea");
+      chooseSingleTarget(player, opponent, legal, legal[0]!, player.getCardsInZone("battleArea"));
+    }
+    expect(player.getBoardView().pendingChoice).toBeFalsy();
+  }
+  const attacker = createMockUnit({ name: "Attacker", level: 1, ap: 1, hp: 4 });
   const friendlyBlueUnit = createMockUnit({
     name: "Friendly Blue G Generation Unit",
     color: "blue",
@@ -55,6 +40,7 @@ export function expectBaseBurstAndDeployAbilities(card: BaseCard): void {
   });
   const enemyUnit = createMockUnit({
     name: "Enemy G Generation Unit",
+    level: 2,
     color: "blue",
     traits: ["g generation"],
     hp: 4,
@@ -87,7 +73,7 @@ export function expectBaseBurstAndDeployAbilities(card: BaseCard): void {
   expectSuccess(
     defendingPlayer.resolveEffect({ optionalAnswers: { [burst.directiveIndex]: true } }),
   );
-  resolvePendingTargetAndOptionalChoices(defendingPlayer);
+  verifyDeployChoice(defendingPlayer, attackerPlayer);
 
   expect(defendingPlayer.getCardZone(revealedId)).toBe(`baseSection:${PLAYER_TWO}`);
   expect(defendingPlayer.getBoardView().players[PLAYER_TWO]?.shieldCount).toBe(0);
@@ -109,9 +95,39 @@ export function expectBaseBurstAndDeployAbilities(card: BaseCard): void {
   const baseId = deployingPlayer.getHand()[0]!;
 
   expectSuccess(deployingPlayer.deployBase(baseId));
-  resolvePendingTargetAndOptionalChoices(deployingPlayer);
+  verifyDeployChoice(deployingPlayer, deployEngine.asPlayer(PLAYER_TWO));
 
   expect(deployingPlayer.getCardZone(baseId)).toBe(`baseSection:${PLAYER_ONE}`);
   expect(deployingPlayer.getBoardView().players[PLAYER_ONE]?.shieldCount).toBe(1);
   expect(deployingPlayer.getHand()).toHaveLength(1);
+}
+
+// Use this group for Bases whose Burst deploys the card and takes a Shield.
+// Owners test any further Deploy instructions in their own scenarios.
+export function describeBaseShield(card: BaseCard, deployTarget?: "enemyUnit") {
+  describe("【Burst】Deploy this card.", () => {
+    it("deploys on Burst and takes a Shield on both the owner's and the opponent's turn", () =>
+      expectBaseBurstAndDeployAbilities(card, deployTarget));
+    it("leaves the second Shield untouched if the owner declines", () => {
+      const attacker = createMockUnit({ ap: 1 });
+      const engine = GundamTestEngine.create(
+        { play: [attacker] },
+        { shieldArea: [card, createMockUnit()] },
+      );
+      const p1 = engine.asPlayer(PLAYER_ONE),
+        p2 = engine.asPlayer(PLAYER_TWO);
+      expectSuccess(p1.enterBattle(attacker, "direct"));
+      expectSuccess(p2.passBlock());
+      expectSuccess(p2.passBattleAction());
+      expectSuccess(p1.passBattleAction());
+      const choice = p2.getBoardView().pendingChoice;
+      if (choice?.kind !== "optional") throw new Error("Missing Burst");
+      expect(choice.controllerId).toBe(PLAYER_TWO);
+      expectSuccess(p2.resolveEffect({ optionalAnswers: { [choice.directiveIndex]: false } }));
+      expect(p2.getCardZone(choice.sourceCardId)).toBe(`trash:${PLAYER_TWO}`);
+      expect(p2.shieldCount()).toBe(1);
+      expect(p2.getHand()).toHaveLength(0);
+      expect(p2.getBoardView().pendingChoice).toBeUndefined();
+    });
+  });
 }

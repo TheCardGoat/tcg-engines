@@ -9,6 +9,7 @@ export interface ScheduledSimulatorAudioCue {
 export function collectScheduledSimulatorAudioCues(
   steps: readonly CompiledAudioCue[],
   seenStepKeys: Set<string>,
+  outputLatencyMs = 0,
 ): ScheduledSimulatorAudioCue[] {
   const cues: ScheduledSimulatorAudioCue[] = [];
   for (const step of steps) {
@@ -18,7 +19,8 @@ export function collectScheduledSimulatorAudioCues(
       continue;
     }
     seenStepKeys.add(key);
-    cues.push({ cue, delayMs: step.startAtMs });
+    const lead = Math.min(step.maxOutputLeadMs ?? 0, outputLatencyMs);
+    cues.push({ cue, delayMs: Math.max(0, step.startAtMs - lead) });
   }
   return cues;
 }

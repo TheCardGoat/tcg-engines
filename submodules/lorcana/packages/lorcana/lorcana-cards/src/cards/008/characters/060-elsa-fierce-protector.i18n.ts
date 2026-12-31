@@ -6,8 +6,8 @@ export const elsaFierceProtectorI18n: Record<Languages, I18nProperties> = {
     version: "Fierce Protector",
     text: [
       {
-        title: "ICE OVER 1",
-        description: "{I}, Choose and discard a card — Exert chosen opposing character.",
+        title: "ICE OVER",
+        description: "1 {I}, Choose and discard a card — Exert chosen opposing character.",
       },
     ],
   },

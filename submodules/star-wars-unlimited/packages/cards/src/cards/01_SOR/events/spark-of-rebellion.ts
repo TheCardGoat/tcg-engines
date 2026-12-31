@@ -53,6 +53,14 @@ export const swuSparkOfRebellion = {
       imageUrl:
         "https://cdn.starwarsunlimited.com//0132462en_Spark_Of_Rebellion_HYP_Foil_54f607a2a3.png",
     },
+    {
+      id: "4527912964",
+      artId: "swu-db:4527912964",
+      setCode: "SOR",
+      collectorNumber: "462",
+      rarity: "rare",
+      imageUrl: "https://cdn.swu-db.com/images/cards/SOR/462.png",
+    },
   ],
   abilities: [
     {

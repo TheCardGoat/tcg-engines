@@ -43,6 +43,7 @@ export const beaconKnight: GrandArchiveCard<GrandArchiveAbilityDefinition, "card
           text: "[Class Bonus] Whenever one or more regalia enter the field under your control, put a buff counter on Beacon Knight.",
           trigger: {
             kind: "event",
+            cardinality: "one-or-more",
             event: {
               name: "object-entered-field",
               subject: {

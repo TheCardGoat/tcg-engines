@@ -11,7 +11,11 @@ import { boltyn } from "../heroes/boltyn.ts";
 import { crossTheLineRed } from "./cross-the-line.ts";
 import { nimblismBlue } from "./nimblism.ts";
 import { snatchRed } from "./snatch.ts";
-import { chargeOfTheLightBrigadeRed } from "./charge-of-the-light-brigade.ts";
+import {
+  chargeOfTheLightBrigadeRed,
+  chargeOfTheLightBrigadeYellow,
+  chargeOfTheLightBrigadeBlue,
+} from "./charge-of-the-light-brigade.ts";
 
 /**
  * Charge of the Light Brigade, Red (DTD072) — Light Warrior Action, cost 0,
@@ -41,11 +45,15 @@ describe("charge-of-the-light-brigade family AAA", () => {
     expectFabCard(Boltyn, chargeOfTheLightBrigadeRed).toBeIn("graveyard");
   });
 
-  it("happy: charging the next attack grants +3{p}", () => {
+  it.each([
+    { card: chargeOfTheLightBrigadeRed, expected: 8 },
+    { card: chargeOfTheLightBrigadeYellow, expected: 7 },
+    { card: chargeOfTheLightBrigadeBlue, expected: 6 },
+  ])("$card.slug increases the next charged attack", ({ card, expected }) => {
     const game = FabTestEngine.start(
       {
         hero: boltyn,
-        hand: [chargeOfTheLightBrigadeRed, crossTheLineRed, nimblismBlue],
+        hand: [card, crossTheLineRed, nimblismBlue],
         resourcePoints: 1,
         actionPoints: 2,
         deck: 6,
@@ -55,12 +63,12 @@ describe("charge-of-the-light-brigade family AAA", () => {
     );
     const Boltyn = game.as(boltyn);
 
-    Boltyn.play(chargeOfTheLightBrigadeRed);
+    Boltyn.play(card);
     game.helpers.resolveUntilIdle();
     Boltyn.attackWith(crossTheLineRed, { charge: true, chargeCard: nimblismBlue });
     game.advanceCombatTo("defend");
 
-    expectCombat(game).toHaveAttackPower(8);
+    expectCombat(game).toHaveAttackPower(expected);
     expectFabCard(Boltyn, nimblismBlue).toBeIn("soul");
   });
 

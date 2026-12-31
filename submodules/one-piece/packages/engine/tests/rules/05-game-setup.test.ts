@@ -10,7 +10,7 @@ import {
   type MatchConfig,
   type MatchState,
 } from "../../src/index.ts";
-// Deck-construction validation (5-1-2 family, "standard" format) is owned by
+// Deck-construction validation (5-1-2 family, Extra permits the ST01 and OP01 fixtures) is owned by
 // the game workspace: validateDeckForFormat from @tcg/op-cards.
 import { getAllCards, getCard, validateDeckForFormat } from "@tcg/op-cards";
 
@@ -39,7 +39,7 @@ function toDeckEntries(cardIds: readonly string[]): DeckEntry[] {
 }
 
 function validateDeck(deck: readonly DeckEntry[]) {
-  return validateDeckForFormat("standard", deck);
+  return validateDeckForFormat("extra", deck);
 }
 
 function rule(result: ReturnType<typeof validateDeck>, kind: string) {

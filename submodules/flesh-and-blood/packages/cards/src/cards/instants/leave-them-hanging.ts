@@ -75,11 +75,8 @@ export const leaveThemHanging = definePitchFamily(fabPitchFamilies["leave-them-h
           },
           duration: "this-turn",
           appliesTo: {
-            next: {
-              typeBox: {
-                subtypes: ["Attack"],
-              },
-            },
+            next: {},
+            events: ["attack"],
           },
         },
       },

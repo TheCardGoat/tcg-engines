@@ -42,6 +42,22 @@ export const swuShinHatiEagerAdversary = {
       rarity: "common",
       imageUrl: "https://cdn.starwarsunlimited.com//08010016_EN_Shin_Hati_Leader_3c9c7d1db0.png",
     },
+    {
+      id: "6165775094",
+      artId: "swu-db:6165775094",
+      setCode: "ASH",
+      collectorNumber: "280",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/280.png",
+    },
+    {
+      id: "9543548292",
+      artId: "swu-db:9543548292",
+      setCode: "ASH",
+      collectorNumber: "782",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/782.png",
+    },
   ],
   abilities: [
     {

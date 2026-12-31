@@ -17,31 +17,31 @@ export const donaldDuckMusketeerI18n: Record<Languages, I18nProperties> = {
   },
   de: {
     name: "Donald Duck",
-    version: "Musketeer",
+    version: "Musketier",
     text: [
       {
         title:
-          "<Bodyguard> (This character may enter play exerted. An opposing character who challenges one of your characters must choose one with Bodyguard if able.)",
+          "<Beschützen> (Du darfst diesen Charakter erschöpft ausspielen. Gegnerische Charaktere müssen beim Herausfordern deiner Charaktere zuerst deine Charaktere mit Beschützen wählen, wenn möglich.)",
       },
       {
-        title: "Stay Alert!",
+        title: "Bleib auf der Hut!",
         description:
-          "During your turn, your Musketeer characters gain <Evasive>. (They can challenge characters with Evasive.)",
+          "Deine Musketiere erhalten in deinem Zug Wendig. (Sie können Charaktere mit Wendig herausfordern.)",
       },
     ],
   },
   fr: {
-    name: "Donald Duck",
-    version: "Musketeer",
+    name: "DONALD",
+    version: "Mousquetaire",
     text: [
       {
         title:
-          "<Bodyguard> (This character may enter play exerted. An opposing character who challenges one of your characters must choose one with Bodyguard if able.)",
+          "<Rempart> (Ce personnage peut entrer en jeu épuisé. Lorsqu'il vous défie, un personnage adverse doit, si possible, choisir l'un de vos personnages avec Rempart.)",
       },
       {
-        title: "Stay Alert!",
+        title: "RESTEZ SUR VOS GARDES!",
         description:
-          "During your turn, your Musketeer characters gain <Evasive>. (They can challenge characters with Evasive.)",
+          "Durant votre tour, vos personnages Mousquetaires gagnent Insaisissable. (Ils peuvent défier les personnages avec Insaisissable.)",
       },
     ],
   },

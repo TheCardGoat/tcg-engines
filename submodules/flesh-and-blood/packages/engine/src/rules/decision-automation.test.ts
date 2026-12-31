@@ -236,6 +236,36 @@ function createSingletonTargetRuntime(autoSelect: boolean): FabMatchRuntime {
   return new FabMatchRuntime(state);
 }
 
+// CR 4.4.1–4.4.2: no response window follows the ordering. Observe
+// both layers through their distinct manual choices in resolution order.
+function checkBothOptionalEffects(runtime: FabMatchRuntime, actorId: string): void {
+  const life = runtime.getState().players[actorId]!.life;
+  const ids = new Set<string>();
+  for (const accept of [false, true]) {
+    const decision = runtime.getState().decision;
+    expect(decision).toMatchObject({
+      kind: "boolean",
+      actorId,
+      continuation: { kind: "optional-effect" },
+    });
+    if (!decision) throw new Error("Missing optional effect.");
+    ids.add(decision.decisionId);
+    expect(runtime.getState().players[actorId]!.life).toBe(life);
+    expect(
+      dispatchTestCommand(runtime, "answer-decision", actorId, {
+        decisionId: decision.decisionId,
+        stateVersion: decision.stateVersion,
+        answer: { kind: "boolean", value: accept },
+      }),
+    ).toMatchObject({ accepted: true });
+  }
+  expect(ids.size).toBe(2);
+  expect(runtime.getState().players[actorId]!.life).toBe(life + 1);
+  expect(runtime.getState().decision).toBeNull();
+  expect(runtime.getState().rulesStack).toHaveLength(0);
+  expect(runtime.getState().turnNumber).toBe(2);
+}
+
 describe("trigger-order auto-answer", () => {
   it("auto-answers the controller's simultaneous-trigger ordering with entry order", () => {
     const runtime = createWatcherMatch({
@@ -247,9 +277,7 @@ describe("trigger-order auto-answer", () => {
     const result = dispatchTestCommand(runtime, "end-turn", PLAYER_1, {});
     expect(result).toMatchObject({ accepted: true });
     // PLAYER_2's ordering decision was answered inside the receipt.
-    expect(runtime.getState().decision).toBeNull();
-    expect(runtime.getState().rulesStack).toHaveLength(2);
-    expect(runtime.getState().rulesStack.every((layer) => layer.kind === "triggered")).toBe(true);
+    checkBothOptionalEffects(runtime, PLAYER_2);
     const logs = result.accepted ? result.moveLogs : [];
     expect(automaticDecisionLogs(logs)).toHaveLength(1);
   });
@@ -283,7 +311,7 @@ describe("trigger-order auto-answer", () => {
     });
     expect(result).toMatchObject({ accepted: true });
     expect(runtime.getState().automationPreferences[PLAYER_2]?.autoOrderTriggers).toBe(true);
-    expect(runtime.getState().decision).toBeNull();
+    checkBothOptionalEffects(runtime, PLAYER_2);
     expect(automaticDecisionLogs(result.accepted ? result.moveLogs : [])).toHaveLength(1);
   });
 
@@ -299,7 +327,10 @@ describe("trigger-order auto-answer", () => {
       expect(result).toMatchObject({ accepted: true });
       // Both the first-player selection (actor PLAYER_1, autoOrder on) and
       // any per-controller ordering were answered inside the same receipt.
-      expect(runtime.getState().decision).toBeNull();
+      expect(runtime.getState().decision).toMatchObject({
+        kind: "boolean",
+        continuation: { kind: "optional-effect" },
+      });
       const logs = result.accepted ? result.moveLogs : [];
       expect(automaticDecisionLogs(logs).length).toBeGreaterThanOrEqual(1);
     }
@@ -313,10 +344,7 @@ describe("trigger-order auto-answer", () => {
     });
     const result = dispatchTestCommand(runtime, "end-turn", PLAYER_1, {});
     expect(result).toMatchObject({ accepted: true });
-    expect(runtime.getState().decision).toBeNull();
-    // Both triggered layers entered the stack in pending order.
-    expect(runtime.getState().rulesStack).toHaveLength(2);
-    expect(runtime.getState().rulesStack.every((layer) => layer.kind === "triggered")).toBe(true);
+    checkBothOptionalEffects(runtime, PLAYER_1);
     const logs = result.accepted ? result.moveLogs : [];
     expect(automaticDecisionLogs(logs)).toHaveLength(1);
   });
@@ -327,20 +355,15 @@ describe("trigger-order auto-answer", () => {
       p2Watchers: [],
       p1AutoOrder: true,
     });
-    // Single trigger: no ordering decision exists. Both manual passes resolve
-    // the layer, whose optional accept decision (boolean continuation) must
-    // surface even though PLAYER_1 has autoOrder on.
+    // Auto-order must stop at a single boolean choice in the same receipt.
     expect(dispatchTestCommand(runtime, "end-turn", PLAYER_1, {})).toMatchObject({
       accepted: true,
     });
-    expect(runtime.getState().decision).toBeNull();
-    expect(dispatchTestCommand(runtime, "pass", PLAYER_1, {})).toMatchObject({ accepted: true });
-    expect(dispatchTestCommand(runtime, "pass", PLAYER_2, {})).toMatchObject({ accepted: true });
-    const state = runtime.getState();
-    if (state.decision) {
-      expect(state.decision.continuation.kind).not.toBe("trigger-order");
-      expect(state.decision.continuation.kind).not.toBe("trigger-first-player");
-    }
+    expect(runtime.getState().decision).toMatchObject({
+      actorId: PLAYER_1,
+      kind: "boolean",
+      continuation: { kind: "optional-effect" },
+    });
   });
 });
 

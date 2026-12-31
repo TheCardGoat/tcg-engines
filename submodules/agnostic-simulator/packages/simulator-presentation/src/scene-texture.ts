@@ -1,33 +1,50 @@
 import { Texture } from "three";
 
-/** Explicit recovery of a failed public asset, retaining its canonical CDN URL. */
-export async function loadSceneTexture(url: string, signal: AbortSignal): Promise<Texture> {
-  const response = await fetch(url, { mode: "cors", credentials: "omit", cache: "reload", signal });
-  if (!response.ok) throw new Error(`Asset request failed (${response.status})`);
-  const blob = await response.blob();
+export type SceneArtworkLoader = (url: string) => Promise<HTMLImageElement>;
+
+function textureFromImage(image: HTMLImageElement) {
+  const texture = new Texture(image);
+  texture.needsUpdate = true;
+  return texture;
+}
+
+/** Let ordinary loads share the browser cache. Explicit retries can bypass stale entries. */
+export async function loadSceneTexture(
+  url: string,
+  signal: AbortSignal,
+  retry = false,
+  loadArtwork?: SceneArtworkLoader,
+): Promise<Texture> {
   signal.throwIfAborted();
-  const objectUrl = URL.createObjectURL(blob);
+  if (loadArtwork && !retry) {
+    const image = await loadArtwork(url);
+    signal.throwIfAborted();
+    return textureFromImage(image);
+  }
   const image = new Image();
-  let revoked = false;
-  const revoke = () => {
-    if (revoked) return;
-    revoked = true;
-    URL.revokeObjectURL(objectUrl);
-  };
-  const abort = () => {
-    image.src = "";
-    revoke();
-  };
+  image.crossOrigin = "anonymous";
+  let objectUrl: string | undefined;
+  if (retry) {
+    const response = await fetch(url, {
+      mode: "cors",
+      credentials: "omit",
+      cache: "reload",
+      signal,
+    });
+    if (!response.ok) throw new Error(`Asset request failed (${response.status})`);
+    const blob = await response.blob();
+    signal.throwIfAborted();
+    objectUrl = URL.createObjectURL(blob);
+  }
+  const abort = () => image.removeAttribute("src");
   signal.addEventListener("abort", abort, { once: true });
   try {
-    image.src = objectUrl;
+    image.src = objectUrl ?? url;
     await image.decode();
     signal.throwIfAborted();
-    const texture = new Texture(image);
-    texture.needsUpdate = true;
-    return texture;
+    return textureFromImage(image);
   } finally {
     signal.removeEventListener("abort", abort);
-    revoke();
+    if (objectUrl) URL.revokeObjectURL(objectUrl);
   }
 }

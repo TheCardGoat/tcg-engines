@@ -1,0 +1,66 @@
+[
+  {
+    "id": "0:p2:hand:4",
+    "kind": "card-flip",
+    "phase": "started",
+    "at": 22842
+  },
+  {
+    "label": "played",
+    "payload": {
+      "cue": "card.move",
+      "assetUrl": "https://cdn.tcg.online/public/audio/kenney/kenney_casino-audio/Audio/card-slide-1.ogg",
+      "gain": 1
+    },
+    "at": 23185.400000002235
+  },
+  {
+    "id": "0:p2:hand:4",
+    "kind": "card-flip",
+    "phase": "settled",
+    "at": 23185.60000000149
+  },
+  {
+    "label": "started",
+    "payload": {
+      "cue": "card.move",
+      "playbackId": 1063,
+      "timingSource": "howler-callback",
+      "contextState": "running",
+      "volume": 75
+    },
+    "at": 23211.10000000149
+  },
+  {
+    "id": "impact:1",
+    "kind": "combat-impact",
+    "phase": "started",
+    "at": 23214.400000002235
+  },
+  {
+    "label": "played",
+    "payload": {
+      "cue": "combat.hit",
+      "assetUrl": "https://cdn.tcg.online/public/riftbound/audio/fantasy-deck-builder/v1/combat-hit.6d0b519113b11a62.mp3",
+      "gain": 1
+    },
+    "at": 23335.10000000149
+  },
+  {
+    "label": "started",
+    "payload": {
+      "cue": "combat.hit",
+      "playbackId": 1064,
+      "timingSource": "howler-callback",
+      "contextState": "running",
+      "volume": 75
+    },
+    "at": 23358.699999999255
+  },
+  {
+    "id": "impact:1",
+    "kind": "combat-impact",
+    "phase": "settled",
+    "at": 23702.199999999255
+  }
+]

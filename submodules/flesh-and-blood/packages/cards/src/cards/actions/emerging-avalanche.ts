@@ -1,13 +1,14 @@
 import { nextAttackActionLatch } from "@tcg/flesh-and-blood-types";
 import { fusion } from "../shared/keywords.ts";
 import { goAgain } from "../shared/keywords.ts";
-import { definePitchFamily } from "../../authoring/pitch-family.ts";
+import { definePitchFamily, pitchMap } from "../../authoring/pitch-family.ts";
 import { fabPitchFamilies } from "../../generated/card-identities/actions/emerging-avalanche.generated.ts";
 
 export const emergingAvalanche = definePitchFamily(fabPitchFamilies["emerging-avalanche"], {
+  parameters: pitchMap({ red: 3, yellow: 2, blue: 1 }),
   keywords: [fusion("Ice"), goAgain],
 
-  abilities: () => ({
+  abilities: (bonus) => ({
     onEnterArenaCreateTokenFrostbite: {
       kind: "static",
       staticKind: "triggered",
@@ -70,7 +71,7 @@ export const emergingAvalanche = definePitchFamily(fabPitchFamilies["emerging-av
               type: "modify-numeric",
               property: "power",
               op: "add",
-              amount: 3,
+              amount: bonus,
               target: {
                 selector: "this-attack",
               },

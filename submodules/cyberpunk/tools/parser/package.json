@@ -25,6 +25,7 @@
   },
   "scripts": {
     "dev": "vp pack --watch",
+    "prepare:cards": "node --experimental-transform-types ./src/cli-authoring.ts",
     "generate:engine-tests": "node --experimental-transform-types ./src/cli-engine-tests.ts",
     "prepublishOnly": "vp run build"
   },

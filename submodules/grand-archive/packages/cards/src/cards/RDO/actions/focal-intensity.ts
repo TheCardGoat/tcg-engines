@@ -78,28 +78,34 @@ export const focalIntensity: GrandArchiveCard<GrandArchiveAbilityDefinition, "ca
             },
           ],
           effect: {
-            kind: "pay",
+            kind: "optional",
             player: "controller",
-            cost: {
-              kind: "remove-counter",
-              subject: {
-                kind: "mastery",
-                player: "controller",
-                name: "Fractured Memories",
-              },
-              counter: {
-                named: "sheen",
-              },
-              amount: 2,
-            },
-            then: {
-              kind: "add-counter",
-              subject: {
-                kind: "champion",
-                player: "controller",
-              },
-              counter: "preparation",
-              amount: 2,
+            allOrNothing: true,
+            effect: {
+              kind: "sequence",
+              effects: [
+                {
+                  kind: "remove-counter",
+                  subject: {
+                    kind: "mastery",
+                    player: "controller",
+                    name: "Fractured Memories",
+                  },
+                  counter: {
+                    named: "sheen",
+                  },
+                  amount: 2,
+                },
+                {
+                  kind: "add-counter",
+                  subject: {
+                    kind: "champion",
+                    player: "controller",
+                  },
+                  counter: "preparation",
+                  amount: 2,
+                },
+              ],
             },
           },
         },

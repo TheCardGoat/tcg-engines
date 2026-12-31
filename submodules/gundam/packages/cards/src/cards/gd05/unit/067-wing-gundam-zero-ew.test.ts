@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 import {
   createMockUnit,
+  activeResources,
   expectCard,
   expectPlayer,
   expectPublicLog,
@@ -10,15 +11,17 @@ import {
 } from "@tcg/gundam-engine";
 import { gd05WingGundamZeroEw067 } from "./067-wing-gundam-zero-ew.ts";
 
+/** @behavioral-proof complete */
 describe("Wing Gundam Zero (EW) (GD05-067)", () => {
   describe("While a rested enemy Unit is in play, this Unit gains <Suppression>.", () => {
     it("does not show Suppression while every enemy Unit is active", () => {
       const activeEnemy = createMockUnit({ name: "Active Enemy" });
       const engine = GundamTestEngine.create(
-        { play: [gd05WingGundamZeroEw067] },
+        { hand: [gd05WingGundamZeroEw067], resourceArea: activeResources(6) },
         { play: [activeEnemy] },
       );
       const p1 = engine.asPlayer(PLAYER_ONE);
+      p1.must.deployUnit(gd05WingGundamZeroEw067);
 
       expect(
         p1.getVisibleCard(p1.unit(gd05WingGundamZeroEw067).instanceId)?.keywords,
@@ -28,10 +31,11 @@ describe("Wing Gundam Zero (EW) (GD05-067)", () => {
     it("gains Suppression while a rested enemy Unit is in play", () => {
       const restedEnemy = createMockUnit({ name: "Rested Enemy" });
       const engine = GundamTestEngine.create(
-        { play: [gd05WingGundamZeroEw067] },
+        { hand: [gd05WingGundamZeroEw067], resourceArea: activeResources(6) },
         { play: [{ card: restedEnemy, exhausted: true }] },
       );
       const p1 = engine.asPlayer(PLAYER_ONE);
+      p1.must.deployUnit(gd05WingGundamZeroEw067);
 
       expectCard(p1, gd05WingGundamZeroEw067).toShowKeyword("Suppression");
     });

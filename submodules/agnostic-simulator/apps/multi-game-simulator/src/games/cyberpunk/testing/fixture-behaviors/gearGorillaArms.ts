@@ -31,17 +31,21 @@ export const gearGorillaArmsBehavior: CyberpunkFixtureBehavior = {
     await pom.resolveAttack(CYBERPUNK_P2, { pass: true });
     await pom.resolveAttack(CYBERPUNK_P1, { gigIdsToSteal: [firstD4.id] });
 
-    expectEqual("Gorilla Arms attack cleared", await pom.getAttackState(), null);
-    const extraD4 = expectDefined(
-      "Gorilla Arms extra rival d4",
-      (await pom.getGigDice(CYBERPUNK_P2)).find((die) => die.dieType === "d4"),
+    await pom.expectPendingChoiceType(CYBERPUNK_P1, "chooseTarget");
+    const heldValues = new Set((await pom.getGigDice(CYBERPUNK_P1)).map((die) => die.faceValue));
+    const extra = expectDefined(
+      "Gorilla Arms extra Gig",
+      (await pom.getGigDice(CYBERPUNK_P2)).find((die) => !heldValues.has(die.faceValue)),
     );
-    await pom.resolveEffectTarget([extraD4.id], CYBERPUNK_P1);
+    const eligible = await pom.getEligibleTargetIds(CYBERPUNK_P1);
+    if (!eligible.includes(extra.id)) throw new Error("The unshared Gig should be eligible.");
+    await pom.resolveEffectTarget([extra.id], CYBERPUNK_P1);
+    expectEqual("Gorilla Arms attack cleared", await pom.getAttackState(), null);
     await pom.expectGigCount(CYBERPUNK_P1, 3);
     await pom.expectGigCount(CYBERPUNK_P2, 1);
-    const remainingRivalD4s = (await pom.getGigDice(CYBERPUNK_P2)).filter(
-      (die) => die.dieType === "d4",
-    );
-    expectEqual("Gorilla Arms remaining rival d4 count", remainingRivalD4s.length, 0);
+    const stolen = await pom.getGigDice(CYBERPUNK_P1);
+    for (const gig of [firstD4, extra]) {
+      if (!stolen.some((die) => die.id === gig.id)) throw new Error(`Expected to steal ${gig.id}.`);
+    }
   },
 };

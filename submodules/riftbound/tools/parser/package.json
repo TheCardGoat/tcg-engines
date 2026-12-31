@@ -10,10 +10,11 @@
   },
   "scripts": {
     "build": "vp pack",
-    "check-types": "tsc -p tsconfig.json --noEmit",
+    "check-types": "bun check --no-script",
     "test": "vp test run",
     "generate": "node --experimental-transform-types src/cli.ts generate",
-    "verify:catalog": "node --experimental-transform-types src/cli.ts verify"
+    "verify:catalog": "node --experimental-transform-types src/cli.ts verify",
+    "generate:gameplay": "node --experimental-transform-types src/gameplay-reference.ts"
   },
   "dependencies": {
     "@tcg/riftbound-types": "workspace:*",

@@ -838,7 +838,7 @@ function deckLookAction(
       },
       kind: "extract",
       ordered: false,
-      min: 0,
+      min: choice.tutorRequired ? 1 : 0,
       max: 1,
       candidateIds: [...choice.legalTutorCardIds],
     });
@@ -900,7 +900,10 @@ function deckLookAction(
   ]);
 }
 
-function deckLookTutorLabel(destination: "hand" | "battleArea" | "deckTop"): string {
+function deckLookTutorLabel(
+  destination: Extract<PendingChoicePrompt, { kind: "deckLook" }>["tutorDestination"],
+): string {
+  if (destination === "pair") return "Pair with this Unit";
   if (destination === "battleArea") return "Deploy";
   if (destination === "deckTop") return "Top of Deck";
   return "Add to Hand";
@@ -916,6 +919,7 @@ function deckLookDestinations(
   choice: Extract<PendingChoicePrompt, { kind: "deckLook" }>,
 ): readonly ("toTop" | "toBottom" | "toTrash")[] {
   if (choice.randomizeRemainingToBottom) return [];
+  if (choice.returnMode === "trash") return ["toTrash"];
   if (choice.returnMode === "topOrTrash") return ["toTop", "toTrash"];
   if (choice.returnMode === "topAndBottom") return ["toTop", "toBottom"];
   if (choice.remainingDestination === "trash") return ["toTop", "toTrash"];

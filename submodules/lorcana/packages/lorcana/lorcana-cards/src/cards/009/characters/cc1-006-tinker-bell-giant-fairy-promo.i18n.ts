@@ -25,7 +25,7 @@ export const tinkerBellGiantFairyCC1PromoI18n: Record<Languages, I18nProperties>
     text: [
       {
         title:
-          "<Gestaltwandel> 4 (Du kannst 4 {I} zahlen, um diesen Charakter auf einen deiner Naseweis-Charaktere auszuspielen.)",
+          "<Gestaltwandel> 4 {I} (Du kannst 4 {I} zahlen, um diesen Charakter auf einen deiner Naseweis-Charaktere auszuspielen.)",
       },
       {
         title: "Flutwelle",
@@ -40,59 +40,60 @@ export const tinkerBellGiantFairyCC1PromoI18n: Record<Languages, I18nProperties>
     ],
   },
   fr: {
-    name: "LA FÉE CLOCHETTE",
+    name: "La Fée Clochette",
     version: "Fée géante",
     text: [
       {
         title:
-          "<Alter> 4 (Vous pouvez payer 4 {I} pour jouer ce personnage sur un autre personnage Clochette)",
+          "<Alter> 4 {I} (Vous pouvez payer 4 {I} pour jouer ce personnage sur l'un de vos personnages La Fée Clochette.)",
       },
       {
-        title: "SECOUE LE BATEAU",
+        title: "Secoue le bateau",
         description:
           "Lorsque vous jouez ce personnage, infligez 1 dommage à chaque personnage adverse.",
       },
       {
-        title: "PETIT PIRATE!",
+        title: "Petit pirate!",
         description:
-          "Lorsque ce personnage en bannit un autre via un défi durant votre tour, vous pouvez choisir un personnage adverse et lui infliger 2 dommages.",
+          "Durant votre tour, chaque fois que ce personnage en bannit un autre via un défi, vous pouvez choisir un personnage adverse et lui infliger 2 dommages.",
       },
     ],
   },
   it: {
-    name: "Tinker Bell",
-    version: "Giant Fairy",
+    name: "Trilli",
+    version: "Fata Gigante",
     text: [
       {
         title:
-          "<Shift> 4 (You may pay 4 {I} to play this on top of one of your characters named Tinker Bell.)",
+          "<Trasformazione> 4 {I} (Puoi pagare 4 {I} per giocare questa carta sopra a uno dei tuoi personaggi chiamato Trilli.)",
       },
       {
-        title: "Rock the Boat",
-        description: "When you play this character, deal 1 damage to each opposing character.",
-      },
-      {
-        title: "Puny Pirate!",
+        title: "Agitare le Acque",
         description:
-          "During your turn, whenever this character banishes another character in a challenge, you may deal 2 damage to chosen opposing character.",
+          "Quando giochi questo personaggio, infliggi 1 danno a ogni personaggio avversario.",
+      },
+      {
+        title: "Minuscolo Piratino!",
+        description:
+          "Durante il tuo turno, ogni volta che questo personaggio esilia un altro personaggio in una sfida, puoi infliggere 2 danni a un personaggio avversario a tua scelta.",
       },
     ],
   },
   es: {
-    name: "Tinker Bell",
-    version: "Giant Fairy",
+    name: "Campanita",
+    version: "Hada gigante",
     text: [
       {
-        title: "Shift 4 {I}",
+        title: "Cambio 4 {I}",
       },
       {
-        title: "ROCK THE BOAT",
-        description: "When you play this character, deal 1 damage to each opposing character.",
+        title: "OSCILAR EL BARCO",
+        description: "Cuando juegas con este personaje, inflige 1 daño a cada personaje contrario.",
       },
       {
-        title: "PUNY PIRATE!",
+        title: "¡PIRATA PEQUEÑO!",
         description:
-          "During your turn, whenever this character banishes another character in a challenge, you may deal 2 damage to chosen opposing character.",
+          "Durante tu turno, cada vez que este personaje destierre a otro personaje en un desafío, puedes causar 2 daños al personaje contrario elegido.",
       },
     ],
   },

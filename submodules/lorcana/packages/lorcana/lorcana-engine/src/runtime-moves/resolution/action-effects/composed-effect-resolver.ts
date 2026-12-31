@@ -1,3 +1,8 @@
+import {
+  getRevealedPlayPayments,
+  isPaidRevealedPlay,
+  resolvePaidRevealedPlay,
+} from "./paid-revealed-play";
 import type {
   ActionEffectResolutionOptions,
   ActionResolutionInput,
@@ -3465,6 +3470,8 @@ const actionEffectResolvers: Record<SupportedActionEffectType, ActionEffectResol
       return RESOLVED_ACTION_EFFECT;
     }
 
+    if (isPaidRevealedPlay(effect))
+      return resolvePaidRevealedPlay(ctx, cardPlayed, effect, resolutionInput, options);
     resolvePlayCardEffect(ctx, cardPlayed, effect as PlayCardEffect, resolutionInput, options);
     return RESOLVED_ACTION_EFFECT;
   },
@@ -3760,6 +3767,10 @@ function isEffectCurrentlyLegal(
 ): boolean {
   if (!effect || typeof effect !== "object") {
     return false;
+  }
+
+  if (isPlayCardEffect(effect) && isPaidRevealedPlay(effect)) {
+    return getRevealedPlayPayments(ctx, cardPlayed, effect, resolutionInput, true).length > 0;
   }
 
   if (isSequenceLikeEffect(effect)) {

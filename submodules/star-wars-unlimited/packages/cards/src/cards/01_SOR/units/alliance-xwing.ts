@@ -42,14 +42,6 @@ export const swuAllianceXwing = {
       imageUrl: "https://cdn.starwarsunlimited.com/SWH_01_237_Alliance_X_Wing_ede2b16894.png",
     },
     {
-      id: "LAW_253",
-      artId: "45",
-      setCode: "LAW",
-      collectorNumber: "253",
-      rarity: "common",
-      imageUrl: "https://cdn.starwarsunlimited.com/SWH_01_237_Alliance_X_Wing_ede2b16894.png",
-    },
-    {
       id: "5286317194",
       artId: "45",
       setCode: "SOR",
@@ -65,6 +57,14 @@ export const swuAllianceXwing = {
       rarity: "common",
       imageUrl:
         "https://cdn.starwarsunlimited.com//0132496en_Alliance_X_Wing_HYP_Foil_f18304f5df.png",
+    },
+    {
+      id: "7559953363",
+      artId: "swu-db:7559953363",
+      setCode: "SOR",
+      collectorNumber: "496",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/SOR/496.png",
     },
   ],
 } satisfies SwuUnitCard;

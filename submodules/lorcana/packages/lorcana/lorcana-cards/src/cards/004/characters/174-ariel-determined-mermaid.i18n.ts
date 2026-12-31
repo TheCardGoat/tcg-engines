@@ -30,7 +30,7 @@ export const arielDeterminedMermaidI18n: Record<Languages, I18nProperties> = {
       {
         title: "Je m'ennuie",
         description:
-          "Chaque fois que vous jouez une chanson, vous pouvez piocher une carte puis choisir et défausser une carte.",
+          "Chaque fois que vous jouez une chanson, vous pouvez piocher une carte, puis défausser une carte.",
       },
     ],
   },

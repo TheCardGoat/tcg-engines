@@ -13,31 +13,31 @@ export const robinHoodCapableFighterI18n: Record<Languages, I18nProperties> = {
   },
   de: {
     name: "Robin Hood",
-    version: "Capable Fighter",
+    version: "Kompetenter Kämpfer",
     text: [
       {
-        title: "Skirmish",
-        description: "{E} — Deal 1 damage to chosen character.",
+        title: "Scharmützel",
+        description: "{E} — Füge einem Charakter deiner Wahl 1 Schaden zu.",
       },
     ],
   },
   fr: {
-    name: "Robin Hood",
-    version: "Capable Fighter",
+    name: "Robin des Bois",
+    version: "Habile combattant",
     text: [
       {
-        title: "Skirmish",
-        description: "{E} — Deal 1 damage to chosen character.",
+        title: "Escarmouche",
+        description: "{E} — Choisissez un personnage et infligez-lui 1 dommage.",
       },
     ],
   },
   it: {
     name: "Robin Hood",
-    version: "Capable Fighter",
+    version: "Combattente Capace",
     text: [
       {
-        title: "Skirmish",
-        description: "{E} — Deal 1 damage to chosen character.",
+        title: "Schermaglia",
+        description: "{E} — Infliggi 1 danno a un personaggio a tua scelta.",
       },
     ],
   },

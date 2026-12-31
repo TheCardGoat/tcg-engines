@@ -1,7 +1,7 @@
 {
   "schemaVersion": 3,
   "dataset": {
-    "id": "naruto-preview-card-snapshot-v2",
+    "id": "naruto-preview-card-snapshot-v3",
     "status": "provisional-community-sourced",
     "completeness": "not-asserted"
   },
@@ -9,7 +9,7 @@
     {
       "scope": "confirmed game structure only",
       "url": "https://www.naruto-cardgame.com/en/welcome/",
-      "accessedOn": "2026-08-02",
+      "accessedOn": "2026-12-20",
       "status": "primary-source-reviewed",
       "retrieval": {
         "httpStatus": 200,
@@ -41,7 +41,13 @@
         },
         {
           "field": "cardTypes",
-          "value": ["leader", "character", "ex_character", "chakra", "summon"],
+          "value": [
+            "leader",
+            "character",
+            "ex_character",
+            "chakra",
+            "summon"
+          ],
           "anchor": "#type",
           "support": "The Card Types section says there are five types and labels Leader, Character, EX Character, Chakra, and Summon."
         },
@@ -87,32 +93,32 @@
     },
     {
       "source": "naruto-card-game-simulator",
-      "scope": "35 provisional card records and their printed metadata",
+      "scope": "provisional card records and their printed metadata",
       "url": "https://narutocardgamesimulator.com/en/collection",
-      "accessedOn": "2026-08-02",
+      "accessedOn": "2026-12-20",
       "status": "community-source-scraped",
       "retrieval": {
         "route": "public collection page and its same-origin Next.js card-data chunk",
-        "payloadUrl": "https://narutocardgamesimulator.com/_next/static/chunks/2lwokegtf0ss7.js",
-        "payloadSha256": "f0689e15e42781de6d853a795ab8c8f37f93d6a5e3f587e51992a24764326288",
-        "cardCount": 35,
-        "command": "pnpm run scrape:cards -- --out packages/cards/community-card-source-snapshot.json",
+        "payloadUrl": "https://narutocardgamesimulator.com/_next/static/chunks/3ngw2t-303oy3.js",
+        "payloadSha256": "8bcad87f8fe30a46ed05f33489f5ebcf7e5a053050c18a1d523dd10b4933f9ce",
+        "cardCount": 41,
+        "command": "pnpm run scrape:cards",
         "robotsPolicy": "The public collection route is allowed; /api/ is disallowed and is not requested."
       },
       "note": "This is an unofficial community simulator. Its data is review evidence, not authoritative card text or rules."
     },
     {
       "source": "exburst",
-      "scope": "37 public catalog identities and visible card-detail metadata",
+      "scope": "public catalog identities and visible card-detail metadata",
       "url": "https://exburst.dev/naruto/cardlist",
-      "accessedOn": "2026-08-02",
+      "accessedOn": "2026-12-20",
       "status": "community-source-scraped",
       "retrieval": {
-        "route": "public card list and /naruto/cards/{number} detail pages in a rate-limited headless browser",
-        "payloadSha256": "37ce687ab2ebdbadea9a262ef52144a130099dd0b11430edec515220110adda5",
-        "cardCount": 37,
-        "command": "pnpm run scrape:cards -- --out packages/cards/community-card-source-snapshot.json",
-        "robotsPolicy": "Only public pages are rendered; /api/ is disallowed and is not requested.",
+        "route": "public server-rendered set counts, card links and /naruto/cards/{number} detail pages",
+        "payloadSha256": "8ca47be0b4a458b472ae1c4f35378e28190779df066c95714746bbee9ef38c7a",
+        "cardCount": 56,
+        "command": "pnpm run scrape:cards",
+        "robotsPolicy": "Only public HTML pages are requested. API routes, blocked queries and image requests are excluded.",
         "imagePolicy": "Image URLs are retained for source identification; image bytes are not downloaded or shipped."
       },
       "note": "This is an unofficial community database. It is used to cross-check identities and metadata, not to derive executable behavior."
@@ -121,34 +127,432 @@
       "scope": "all CardDefinition values in src/cards.ts",
       "url": null,
       "status": "community-cross-checked",
-      "note": "The runtime snapshot is reproduced by the Naruto Card Game Simulator data except for one recorded N-sakura damage override retained from ExBurst. Five cross-source conflicts and two ExBurst-only sample cards remain explicit in the checked-in snapshot."
+      "note": "Runtime definitions use the simulator snapshot with the explicitly listed active overrides. Review unresolved conflicts, variants and inferences in the snapshot. Secondary-only cards do not enter the game."
     }
   ],
   "communitySnapshot": {
     "path": "community-card-source-snapshot.json",
-    "sha256": "a58dc2f84969723ab78297afbed30b8349c4bb75bdeb1072e772b1841f1dc726",
+    "sha256": "34e93c483274656c8a2199cea6415cd479cdd3df3a458d535d4f212a572a6f36",
     "sourceCardCounts": {
-      "narutoCardGameSimulator": 35,
-      "exBurst": 37
+      "narutoCardGameSimulator": 41,
+      "exBurst": 56
     },
     "reviewedOverrides": [
       {
-        "cardId": "N-sakura",
+        "cardId": "N-005",
         "field": "damage",
         "outputValue": 2,
-        "sourceValue": 1
+        "sourceValue": 3
+      },
+      {
+        "cardId": "N-005",
+        "field": "skills",
+        "outputValue": [
+          {
+            "labels": [],
+            "text": "Cannot be summoned normally."
+          },
+          {
+            "labels": [
+              "Summon Requirements"
+            ],
+            "text": "Place 1 of your Characters with 10 or more power in your trash."
+          },
+          {
+            "labels": [
+              "On Summon"
+            ],
+            "text": "Summon 1 non-EX [Naruto Uzumaki], [Jiraiya], or [Minato Namikaze] Character from your trash."
+          }
+        ],
+        "sourceValue": [
+          {
+            "labels": [],
+            "text": "Cannot be summoned normally."
+          },
+          {
+            "labels": [
+              "Summon Requirements"
+            ],
+            "text": "Place 1 of your Characters with 10 or more power in your trash."
+          },
+          {
+            "labels": [
+              "On Summon"
+            ],
+            "text": "Summon 1 [Jiraiya] Character from your deck or trash."
+          }
+        ]
+      },
+      {
+        "cardId": "N-007",
+        "field": "traits",
+        "outputValue": [
+          "Wind",
+          "Lightning",
+          "The Five Kage",
+          "Hidden Leaf Village"
+        ],
+        "sourceValue": [
+          "Special",
+          "The Five Kage",
+          "Hidden Leaf Village"
+        ]
+      },
+      {
+        "cardId": "N-010",
+        "field": "number",
+        "outputValue": "N-010",
+        "sourceValue": "N-018"
+      },
+      {
+        "cardId": "N-011",
+        "field": "damage",
+        "outputValue": 2,
+        "sourceValue": 3
+      },
+      {
+        "cardId": "N-011",
+        "field": "power",
+        "outputValue": 5,
+        "sourceValue": 7
+      },
+      {
+        "cardId": "N-011",
+        "field": "health",
+        "outputValue": 8,
+        "sourceValue": 7
+      },
+      {
+        "cardId": "N-011",
+        "field": "skills",
+        "outputValue": [
+          {
+            "labels": [
+              "Activate: Main",
+              "Once Per Turn"
+            ],
+            "text": "If you have [Shikamaru Nara] and [Choji Akimichi] on the field, your [Ino Yamanaka], [Shikamaru Nara], and [Choji Akimichi] all gain [Rush] and +5 power/+1 damage during this turn. (This card can attack on the turn in which it is summoned.)"
+          }
+        ],
+        "sourceValue": []
+      },
+      {
+        "cardId": "N-014",
+        "field": "damage",
+        "outputValue": 3,
+        "sourceValue": 4
+      },
+      {
+        "cardId": "N-014",
+        "field": "skills",
+        "outputValue": [
+          {
+            "labels": [],
+            "text": "Cannot be summoned normally."
+          },
+          {
+            "labels": [
+              "Summon Requirements"
+            ],
+            "text": "Place 1 of your Characters and 1 of your {The Taka} type Characters in your trash."
+          },
+          {
+            "labels": [
+              "Rush"
+            ],
+            "text": "(This card can attack on the turn in which it is summoned.)"
+          },
+          {
+            "labels": [
+              "On Summon"
+            ],
+            "text": "Choose 1 Character: K.O. the chosen card."
+          }
+        ],
+        "sourceValue": [
+          {
+            "labels": [],
+            "text": "Cannot be summoned normally."
+          },
+          {
+            "labels": [
+              "Summon Requirements"
+            ],
+            "text": "Place 2 of your Characters in your trash."
+          },
+          {
+            "labels": [
+              "Rush"
+            ],
+            "text": "(This card can attack on the turn in which it is summoned.)"
+          },
+          {
+            "labels": [
+              "On Summon"
+            ],
+            "text": "Choose 1 Leader or Character: The chosen card cannot attack during your opponent's next turn."
+          }
+        ]
+      },
+      {
+        "cardId": "N-016",
+        "field": "support",
+        "outputValue": {
+          "name": "Koto Amatsukami",
+          "text": "Negate that card. Then, from this turn until the end of your next turn's End Phase, you cannot turn your CHAKRA face-up.",
+          "timing": "Support Activated",
+          "cost": 1
+        },
+        "sourceValue": {
+          "name": "Koto Amatsukami",
+          "text": "Negate that card. Then, reduce your life by 1.",
+          "timing": "Support Activated",
+          "cost": 1
+        }
+      },
+      {
+        "cardId": "N-019",
+        "field": "damage",
+        "outputValue": 2,
+        "sourceValue": 3
+      },
+      {
+        "cardId": "N-019",
+        "field": "power",
+        "outputValue": 9,
+        "sourceValue": 7
+      },
+      {
+        "cardId": "N-019",
+        "field": "skills",
+        "outputValue": [
+          {
+            "labels": [
+              "When Attacking"
+            ],
+            "text": "Reveal the top card of your deck, and if the revealed card is a [Sasuke Uchiha] or {The Taka} type card other than an EX Character, summon that card."
+          }
+        ],
+        "sourceValue": []
+      },
+      {
+        "cardId": "N-021",
+        "field": "support",
+        "outputValue": {
+          "name": "Water Transformation Jutsu",
+          "text": "Choose 1 Character: Summon this card, and the chosen card will not be affected by your opponent's Support effects during this turn.",
+          "timing": "Quick",
+          "cost": 1
+        },
+        "sourceValue": {
+          "name": "Water Transformation Jutsu",
+          "text": "Summon this card. Then, look at the top card of your deck and place it on the top or bottom of your deck.",
+          "timing": "Quick",
+          "cost": 1
+        }
+      },
+      {
+        "cardId": "N-022",
+        "field": "damage",
+        "outputValue": 2,
+        "sourceValue": 3
+      },
+      {
+        "cardId": "K-039",
+        "field": "number",
+        "outputValue": "K-039",
+        "sourceValue": "N-009"
+      },
+      {
+        "cardId": "K-039",
+        "field": "support",
+        "outputValue": {
+          "name": "Lightning Blade",
+          "text": "Negate that card. Then, reduce your life by 2.",
+          "timing": "Support Activated",
+          "cost": 1
+        },
+        "sourceValue": {
+          "name": "Lightning Blade",
+          "text": "Negate that card. Then, reduce your life by 1.",
+          "timing": "Support Activated",
+          "cost": 1
+        }
+      },
+      {
+        "cardId": "N-naruto-ex",
+        "field": "damage",
+        "outputValue": 3,
+        "sourceValue": 4
+      },
+      {
+        "cardId": "N-naruto-ex",
+        "field": "skills",
+        "outputValue": [
+          {
+            "labels": [],
+            "text": "Cannot be summoned normally."
+          },
+          {
+            "labels": [
+              "Summon Requirements"
+            ],
+            "text": "Place 1 of your Characters and 1 of your Characters with 10 or more power in your trash."
+          },
+          {
+            "labels": [
+              "Rush"
+            ],
+            "text": "(This card can attack on the turn in which it is played.)"
+          },
+          {
+            "labels": [
+              "On Summon"
+            ],
+            "text": "Summon up to 1 [Naruto Uzumaki] from your deck or trash with its effects negated."
+          }
+        ],
+        "sourceValue": [
+          {
+            "labels": [],
+            "text": "Cannot be summoned normally."
+          },
+          {
+            "labels": [
+              "Summon Requirements"
+            ],
+            "text": "Place 2 of your Characters with 10 or more power in your trash."
+          },
+          {
+            "labels": [
+              "Rush"
+            ],
+            "text": "(This card can attack on the turn in which it is played.)"
+          },
+          {
+            "labels": [
+              "On Summon"
+            ],
+            "text": "Summon up to 1 [Naruto Uzumaki] from your deck or trash with its effects negated."
+          }
+        ]
       }
     ],
     "limitations": [
       "Both card catalogs are unofficial community sources.",
       "Cross-source conflicts are not silently resolved into engine behavior.",
       "The checked-in data does not establish catalog completeness or authoritative wording."
+    ],
+    "history": [
+      {
+        "date": "2026-12-16",
+        "priorSnapshotSha256": "a58dc2f84969723ab78297afbed30b8349c4bb75bdeb1072e772b1841f1dc726",
+        "retiredOverrides": [
+          {
+            "cardId": "N-sakura",
+            "field": "damage",
+            "outputValue": 2,
+            "sourceValue": 1
+          }
+        ],
+        "priorConflicts": [
+          {
+            "simulatorId": "N-006",
+            "exBurstNumber": "N-006",
+            "fields": [
+              "rarity"
+            ]
+          },
+          {
+            "simulatorId": "N-019",
+            "exBurstNumber": "N-019",
+            "fields": [
+              "rarity"
+            ]
+          },
+          {
+            "simulatorId": "K-039",
+            "exBurstNumber": "N-009",
+            "fields": [
+              "rarity"
+            ]
+          },
+          {
+            "simulatorId": "N-naruto-ex",
+            "exBurstNumber": "N-003",
+            "fields": [
+              "rarity"
+            ]
+          },
+          {
+            "simulatorId": "N-sakura",
+            "exBurstNumber": "N-020",
+            "fields": [
+              "damage"
+            ]
+          }
+        ],
+        "decision": "Both sources and the supplied N-sakura.webp now show DMG 1. Retire the damage 2 override. All 16 inferred identities remain unchanged. Two CP-001 names require review because the secondary site describes the Gen Con promo, while the simulator also tracks a Yankees printing."
+      },
+      {
+        "date": "2026-12-20",
+        "priorSnapshotSha256": "84d092900fe1fa47b7ed34160b2d2a249a15d3c221cd689f09b5c52ccab1950c",
+        "priorConflicts": [
+          {
+            "simulatorId": "N-006",
+            "exBurstNumber": "N-006",
+            "fields": [
+              "rarity"
+            ]
+          },
+          {
+            "simulatorId": "N-019",
+            "exBurstNumber": "N-019",
+            "fields": [
+              "rarity"
+            ]
+          },
+          {
+            "simulatorId": "CP-001",
+            "exBurstNumber": "CP-001",
+            "fields": [
+              "name"
+            ]
+          },
+          {
+            "simulatorId": "CP-001-yankees",
+            "exBurstNumber": "CP-001",
+            "fields": [
+              "name"
+            ]
+          },
+          {
+            "simulatorId": "K-039",
+            "exBurstNumber": "N-009",
+            "fields": [
+              "rarity"
+            ]
+          },
+          {
+            "simulatorId": "N-naruto-ex",
+            "exBurstNumber": "N-003",
+            "fields": [
+              "rarity"
+            ]
+          }
+        ],
+        "decision": "The feeds describe revised demos. Retain the supplied Preview faces and their rules, including Ino and Jugo, the printed N-010 for Karin, and K-039 for Kakashi. The secondary feed now assigns N-010 to Hinata and N-018 to Karin. Keep stable game IDs. Accept the N-003 catalog number for the previously unnumbered Naruto EX and the primary feed's new rarity and Japanese name metadata. Keep ST01, ST02, ST03 and PCC0 detail records in the secondary catalog only. The new promo links use full printing keys.",
+        "assetRevision": "9e9b697ce50b07d396b67120dc01203c09951e86",
+        "evidence": "public/naruto/cards/{cardId}.webp",
+        "reviewedEdition": "Preview"
+      }
     ]
   },
   "output": {
     "path": "src/cards.ts",
-    "sha256": "d3a597168b652cfcab062b0732e6540da2e71321f33c5703b78be95463ec3d3e",
-    "cardCount": 35,
+    "sha256": "f81c6877e6f83e9221a182e93e4cf2206bb7771070af0cdd007acfd56cca2071",
+    "cardCount": 41,
     "cardIds": [
       "N-001",
       "N-004",
@@ -184,7 +588,13 @@
       "N-reveal-10",
       "C-001",
       "CP-001",
-      "S-001"
+      "S-001",
+      "C-002",
+      "C-003",
+      "C-004",
+      "C-005",
+      "CP-001-yankees",
+      "S-001-illustrated"
     ]
   },
   "verification": {
@@ -198,6 +608,6 @@
       "top-level card count",
       "top-level card ids and order"
     ],
-    "reproduction": "Run the opt-in live scraper to refresh the checked-in community snapshot, review every reported conflict and identity inference, then run pnpm run verify-provenance. A primary-source importer still does not exist."
+    "reproduction": "Scrape a candidate, compare all conflicts and inferred identities, run refresh:cards with --input and --update, verify the manifest and rerun --check. Both card sources are unofficial."
   }
 }

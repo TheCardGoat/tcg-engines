@@ -12,7 +12,6 @@ catalog:
   vite: "npm:@voidzero-dev/vite-plus-core@0.2.4"
   vite-plus: 0.2.4
   vitest: "npm:@voidzero-dev/vite-plus-test@0.1.24"
-  zod: ^4.4.3
 
 catalogMode: prefer
 overrides:

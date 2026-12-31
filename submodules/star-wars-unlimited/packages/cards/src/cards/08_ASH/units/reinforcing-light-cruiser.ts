@@ -40,6 +40,22 @@ export const swuReinforcingLightCruiser = {
       imageUrl:
         "https://cdn.starwarsunlimited.com//08010051_EN_Reinforcing_Light_Cruiser_e8edcbb208.png",
     },
+    {
+      id: "1188748564",
+      artId: "swu-db:1188748564",
+      setCode: "ASH",
+      collectorNumber: "315",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/315.png",
+    },
+    {
+      id: "9958031679",
+      artId: "swu-db:9958031679",
+      setCode: "ASH",
+      collectorNumber: "553",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/553.png",
+    },
   ],
   abilities: [
     {

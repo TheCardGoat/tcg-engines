@@ -9,7 +9,7 @@ import {
 import { dash } from "../heroes/dash.ts";
 import { leviaShadowbornAbomination } from "../heroes/levia-shadowborn-abomination.ts";
 import { nimblismBlue } from "./nimblism.ts";
-import { shadenSwingRed } from "./shaden-swing.ts";
+import { shadenSwingRed, shadenSwingYellow, shadenSwingBlue } from "./shaden-swing.ts";
 
 /**
  * Shaden Swing, Red (DTD124) — Shadow Brute Attack Action.
@@ -32,21 +32,18 @@ import { shadenSwingRed } from "./shaden-swing.ts";
  *     - A copy still in the banished zone at the owner's end phase drains
  *     1 life (Blood Debt).
  *
- * ENGINE GAP (§5 row appended; denial pin below): the effect-cost whitelist
- * `isPayablePlayCost` (procedures/play-card/effect-costs.ts) admits banish
- * additional costs only from the GRAVEYARD, so the REQUIRED
- * banish-random-card-from-HAND cost is denied as an "unmigrated effect-cost
- * declaration" even with a payable second hand card — the 7{p} attack is
- * unreachable. The Blood Debt keyword IS provable and pinned green below.
- * The denial pin asserts CURRENT misbehavior so the whitelist fix flips it.
  */
 
 describe("Shaden Swing family AAA", () => {
-  it("happy: random hand-banish is paid and the attack is printed 7{p}", () => {
+  it.each([
+    { card: shadenSwingRed, power: 7 },
+    { card: shadenSwingYellow, power: 6 },
+    { card: shadenSwingBlue, power: 5 },
+  ])("$card.slug banishes the only other hand card and attacks for $power", ({ card, power }) => {
     const game = FabTestEngine.start(
       {
         hero: leviaShadowbornAbomination,
-        hand: [shadenSwingRed, nimblismBlue],
+        hand: [card, nimblismBlue],
         resourcePoints: 1,
         actionPoints: 1,
         deck: 6,
@@ -56,10 +53,10 @@ describe("Shaden Swing family AAA", () => {
     );
     const Levia = game.as(leviaShadowbornAbomination);
 
-    Levia.attackWith(shadenSwingRed);
+    Levia.attackWith(card);
     expectFabCard(Levia, nimblismBlue).toBeIn("banished");
     game.advanceCombatTo("defend");
-    expect(game.combat()?.activeLink?.attackPower).toBe(7);
+    expect(game.combat()?.activeLink?.attackPower).toBe(power);
   });
 
   it("boundary: with no other card in hand the required banish cost cannot be paid — the play is rejected", () => {

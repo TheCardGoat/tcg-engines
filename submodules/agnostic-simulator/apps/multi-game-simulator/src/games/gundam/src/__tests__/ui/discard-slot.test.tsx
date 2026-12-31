@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
+import { GundamSimulatorEntityVisual } from "../../animation/gundamAnimationVisual.tsx";
 import { afterEach, describe, expect, it } from "vite-plus/test";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
-import { DefaultSimulatorEntityVisual, SimulatorEntityVisualProvider } from "@tcg/simulator-ui";
+import { SimulatorEntityVisualProvider } from "@tcg/simulator-ui";
 
 import { DiscardSlot } from "../../components/ui/playerSeat/DiscardSlot.tsx";
 import type { GameCardData } from "../../components/ui/types.ts";
@@ -74,7 +75,7 @@ describe("DiscardSlot", () => {
 
 function renderWithEntityVisual(node: ReactNode) {
   return render(
-    <SimulatorEntityVisualProvider renderer={DefaultSimulatorEntityVisual}>
+    <SimulatorEntityVisualProvider renderer={GundamSimulatorEntityVisual}>
       {node}
     </SimulatorEntityVisualProvider>,
   );

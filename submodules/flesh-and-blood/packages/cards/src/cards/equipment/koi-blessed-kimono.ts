@@ -81,6 +81,7 @@ export const koiBlessedKimono = defineCard(
               },
               {
                 type: "search",
+                reveal: true,
                 zones: ["deck"],
                 filter: {
                   name: "Inner Chi",

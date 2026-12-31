@@ -47,15 +47,6 @@ export const swuGuardianOfTheWhills = {
         "https://cdn.starwarsunlimited.com/SWH_01_061_Guardian_Of_The_Whills_1f3ca9d6e7.png",
     },
     {
-      id: "LOF_058",
-      artId: "1309",
-      setCode: "LOF",
-      collectorNumber: "58",
-      rarity: "common",
-      imageUrl:
-        "https://cdn.starwarsunlimited.com/SWH_01_061_Guardian_Of_The_Whills_1f3ca9d6e7.png",
-    },
-    {
       id: "3023984377",
       artId: "1309",
       setCode: "SOR",

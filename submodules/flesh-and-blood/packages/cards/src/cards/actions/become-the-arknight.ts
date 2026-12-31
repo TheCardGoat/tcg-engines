@@ -55,6 +55,7 @@ export const becomeTheArknight = definePitchFamily(fabPitchFamilies["become-the-
                   },
                   then: {
                     type: "search",
+                    reveal: true,
                     zones: ["deck"],
                     filter: {
                       typeBox: {
@@ -92,6 +93,7 @@ export const becomeTheArknight = definePitchFamily(fabPitchFamilies["become-the-
                   },
                   then: {
                     type: "search",
+                    reveal: true,
                     zones: ["deck"],
                     filter: {
                       typeBox: {

@@ -39,6 +39,22 @@ export const swuRebelInfiltrators = {
       rarity: "common",
       imageUrl: "https://cdn.starwarsunlimited.com//08010256_EN_Rebel_Infiltrators_4a928026f2.png",
     },
+    {
+      id: "4609034230",
+      artId: "swu-db:4609034230",
+      setCode: "ASH",
+      collectorNumber: "758",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/758.png",
+    },
+    {
+      id: "5580394845",
+      artId: "swu-db:5580394845",
+      setCode: "ASH",
+      collectorNumber: "520",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/520.png",
+    },
   ],
   abilities: [
     {

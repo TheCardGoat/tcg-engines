@@ -38,7 +38,7 @@ beforeAll(() => {
 
 describe("CR real-card: play restrictions, prevent-defeat, cost min, start of turn", () => {
   it("prevents a fight defeat but still records the protected Unit as the loser", () => {
-    cover("9.19.3");
+    cover("11.4.2.3.4");
     const engine = CyberpunkTestEngine.createWithFixture(
       {
         hand: [welcomeToNightCityRetailRebootOptics],
@@ -84,7 +84,7 @@ describe("CR real-card: play restrictions, prevent-defeat, cost min, start of tu
   });
 
   it("plays a Unit from trash for free but only grants that attack permission", () => {
-    cover("11.4.2", "11.4.3", "9.3.2.3.1");
+    cover("11.7.2", "11.7.3", "9.3.2.3.1");
     const engine = CyberpunkTestEngine.createWithFixture(
       {
         hand: [welcomeToNightCityRetailYorinobuArasakaSteelDragon],
@@ -181,7 +181,7 @@ describe("CR real-card: play restrictions, prevent-defeat, cost min, start of tu
   });
 
   it("reduces what you pay without changing printed cost, and not below 1 €$", () => {
-    cover("11.8.2", "11.8.3", "11.1.2", "11.4.1.1", "3.11.1.2");
+    cover("11.11.2", "11.11.3", "11.1.2", "11.7.1.1", "3.11.1.2");
     const engine = CyberpunkTestEngine.createWithFixture({
       field: [{ card: welcomeToNightCityRetailViktorVektorDropYourIllusions, spent: false }],
       hand: [welcomeToNightCityRetailSandevistan, welcomeToNightCityRetailFloorIt],
@@ -235,7 +235,7 @@ describe("CR real-card: play restrictions, prevent-defeat, cost min, start of tu
   });
 
   it("steals every remaining Gig when the attacker would steal more than are present", () => {
-    cover("9.23.3.3", "5.12.4.1");
+    cover("9.20.1.3", "5.12.4.1");
     const engine = CyberpunkTestEngine.createWithFixture(
       {
         field: [
@@ -257,7 +257,7 @@ describe("CR real-card: play restrictions, prevent-defeat, cost min, start of tu
   });
 
   it("applies steal restrictions after Gigs are chosen", () => {
-    cover("9.23.4");
+    cover("11.5.1.5");
     const engine = CyberpunkTestEngine.createWithFixture(
       {
         hand: [welcomeToNightCityRetailWestbrookNetrunner],
@@ -283,7 +283,7 @@ describe("CR real-card: play restrictions, prevent-defeat, cost min, start of tu
   });
 
   it("sets a Gig to another Gig's value", () => {
-    cover("6.4.3", "10.31.2");
+    cover("6.5", "10.31.2");
     const engine = CyberpunkTestEngine.createWithFixture(
       {
         hand: [welcomeToNightCityRetailPeaceOffering],

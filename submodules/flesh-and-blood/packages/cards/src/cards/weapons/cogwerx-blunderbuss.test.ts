@@ -1,3 +1,5 @@
+import { snatchRed } from "../actions/snatch.ts";
+import { goldenCog } from "../tokens/golden-cog.ts";
 import { describe, it } from "vitest";
 import {
   expectCombat,
@@ -13,6 +15,7 @@ import { cogwerxBlunderbuss } from "./cogwerx-blunderbuss.ts";
  * Cogwerx Blunderbuss (SEA006) — Mechanologist Weapon Gun 2H, power 2.
  *
  * Printed: Action - {r}{r}, {t}: Attack
+ * Instant - Tap a Cog you control: This card’s next attack this turn gets go again.
  */
 
 describe("Cogwerx Blunderbuss (SEA006) AAA", () => {
@@ -69,5 +72,32 @@ describe("Cogwerx Blunderbuss (SEA006) AAA", () => {
     game.closeCombat({ optionals: "decline" });
     expectFabCard(Dash, cogwerxBlunderbuss).toBeTapped();
     Dash.expectActivationRejected(cogwerxBlunderbuss);
+  });
+
+  it("timing: tapping a Cog grants go again only to the gun's next attack", () => {
+    const game = FabTestEngine.start(
+      {
+        hero: dash,
+        weapon1: [cogwerxBlunderbuss],
+        arena: [goldenCog],
+        hand: [snatchRed],
+        resourcePoints: 2,
+        actionPoints: 2,
+        deck: 6,
+      },
+      { hero: bravo, life: 40, deck: 6 },
+      FAB_MANUAL_HARNESS,
+    );
+    const Dash = game.as(dash);
+    Dash.activate(cogwerxBlunderbuss, {
+      abilityId: `${cogwerxBlunderbuss.canonicalId}:instantTapCogNextAttackTurnGetsGoAgain`,
+    });
+    game.untilIdle();
+    expectFabCard(Dash, goldenCog).toBeTapped();
+    Dash.playAttack(snatchRed);
+    expectCombat(game).notToHaveKeyword("go-again");
+    game.closeCombat();
+    Dash.activateAttack(cogwerxBlunderbuss);
+    expectCombat(game).toHaveKeyword("go-again");
   });
 });

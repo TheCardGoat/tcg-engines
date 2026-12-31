@@ -234,6 +234,38 @@ export const GUNDAM_EN_US_PRODUCT_RELEASES = {
     editorialCycleRole: "companion",
     sourceUrl: "https://www.gundam-gcg.com/en/products/deck-build-box.html",
   }),
+  ST11: productRelease({
+    setCode: "ST11",
+    title: "Aquatic Assault",
+    productType: "starter_deck",
+    releaseDate: "2026-09-25",
+  }),
+  ST12: productRelease({
+    setCode: "ST12",
+    title: "Raging Onslaught",
+    productType: "starter_deck",
+    releaseDate: "2026-09-25",
+  }),
+  ST13: productRelease({
+    setCode: "ST13",
+    title: "Silent Barrage",
+    productType: "starter_deck",
+    releaseDate: "2026-09-25",
+  }),
+  ST14: productRelease({
+    setCode: "ST14",
+    title: "Heavy Dominion",
+    productType: "starter_deck",
+    releaseDate: "2026-09-25",
+  }),
+  GD06: productRelease({
+    setCode: "GD06",
+    title: "Stardust Trails",
+    productType: "booster_pack",
+    releaseDate: "2026-10-30",
+    editorialCycleAnchor: "GD06",
+    editorialCycleRole: "anchor",
+  }),
 } as const satisfies Record<string, GundamProductRelease>;
 
 function buildEditorialReleaseCycles(): readonly GundamEditorialReleaseCycle[] {

@@ -1,6 +1,8 @@
 import type { FixtureName } from "./index.ts";
 import {
   RELEASE_REVIEW_ENTRIES,
+  RELEASE_REVIEW_SETS,
+  type ReleaseReviewSet,
   reviewFixtureId,
   reviewInstructions,
   type ReviewTiming,
@@ -10,8 +12,7 @@ export type GundamFixtureGroup =
   | "Setup"
   | "Main Phase"
   | "ST10 · Generation Pulse"
-  | "ST10 · Release review"
-  | "GD05 · Release review"
+  | `${ReleaseReviewSet} · Release review`
   | "Battle"
   | "Effects and prompts"
   | "End Phase"
@@ -37,12 +38,10 @@ export interface GundamFixtureScenario {
 }
 
 const RELEASE_REVIEW_SCENARIOS: readonly GundamFixtureScenario[] = RELEASE_REVIEW_ENTRIES.flatMap(
-  ({ card, timings }) =>
+  ({ card, timings, setCode }) =>
     timings.map((timing) => ({
       id: reviewFixtureId(card.cardNumber, timing) as IndexedGundamFixtureName,
-      group: `${card.cardNumber.startsWith("ST10-") ? "ST10" : "GD05"} · Release review` as
-        | "ST10 · Release review"
-        | "GD05 · Release review",
+      group: `${setCode} · Release review` as const,
       label: `${card.cardNumber} · ${card.name} · ${reviewTimingLabel(timing)}`,
       description:
         "Single-card release review route using the card's real definition in its required visible zone with legal Resources, hosts, targets, and battle state.",
@@ -491,8 +490,7 @@ export const GUNDAM_FIXTURE_GROUPS = [
   "Setup",
   "Main Phase",
   "ST10 · Generation Pulse",
-  "ST10 · Release review",
-  "GD05 · Release review",
+  ...RELEASE_REVIEW_SETS.map((code) => `${code} · Release review` as const),
   "Battle",
   "Effects and prompts",
   "End Phase",

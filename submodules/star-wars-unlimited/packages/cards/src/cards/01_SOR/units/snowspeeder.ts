@@ -57,6 +57,14 @@ export const swuSnowspeeder = {
       rarity: "common",
       imageUrl: "https://cdn.starwarsunlimited.com//0132502en_Snowspeeder_HYP_Foil_cfe63eec9b.png",
     },
+    {
+      id: "3668464972",
+      artId: "swu-db:3668464972",
+      setCode: "SOR",
+      collectorNumber: "502",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/SOR/502.png",
+    },
   ],
   abilities: [
     {

@@ -9,7 +9,7 @@ export const mauiHalfsharkI18n: Record<Languages, I18nProperties> = {
         title: "Evasive",
       },
       {
-        title: "CHEEEEOHOOOO!",
+        title: "CHEEEEHOOOO!",
         description:
           "Whenever this character challenges another character, you may return an action card from your discard to your hand.",
       },
@@ -81,7 +81,7 @@ export const mauiHalfsharkI18n: Record<Languages, I18nProperties> = {
         title: "Evasivo",
       },
       {
-        title: "¡CHEEEEEOHOOOO!",
+        title: "¡CHEEEEHOOOO!",
         description:
           "Siempre que este personaje desafíe a otro personaje, puedes devolver una carta de acción de tu descarte a tu mano.",
       },

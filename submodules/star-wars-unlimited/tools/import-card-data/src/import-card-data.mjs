@@ -2,14 +2,19 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { parseArgs } from "node:util";
+import { format } from "vite-plus/fmt";
+import { printedAbilities, printedModes } from "./printed-abilities.mjs";
+import { normalizeRulesText, abilityReview } from "./ability-review.mjs";
+import { reviewMetadata, withPublisherStats } from "./metadata-review.mjs";
+import { readExisting, signGenerated, unchangedGenerated } from "./existing.mjs";
+import { fetchSets, asCard, asPrinting } from "./swu-db.mjs";
+
 const toolDir = path.dirname(fileURLToPath(import.meta.url));
 const workspaceRoot = path.resolve(toolDir, "../../..");
 const cardsPackageRoot = path.join(workspaceRoot, "packages/cards/src");
 const cardDefinitionsRoot = path.join(cardsPackageRoot, "cards");
-const apiBase = "https://admin.starwarsunlimited.com/api/cards";
 
-const promoPrefixes = ["C", "G", "J", "P", "MV"];
-const promoRegex = new RegExp(`^(${promoPrefixes.join("|")})\\d\\d$`);
 const setNumber = new Map([
   ["SOR", 1],
   ["SHD", 2],
@@ -21,6 +26,8 @@ const setNumber = new Map([
   ["LAW", 7],
   ["TS26", 7.5],
   ["ASH", 8],
+  ["HMW", 9],
+  ["IC27", 9.5],
 ]);
 const setDirectoryPrefix = new Map([
   ["SOR", "01"],
@@ -33,498 +40,12 @@ const setDirectoryPrefix = new Map([
   ["LAW", "07"],
   ["TS26", "07"],
   ["ASH", "08"],
+  ["HMW", "09"],
+  ["IC27", "09"],
 ]);
-
-function isPromoSetCode(setCode) {
-  if (promoRegex.test(setCode)) return true;
-  if (setCode === "GG") return true;
-  return /^\w{2,3}O?P$/.test(setCode);
-}
-
-function attributeNames(attributeList) {
-  if (!attributeList?.data) return [];
-  if (Array.isArray(attributeList.data)) {
-    return attributeList.data.map((attr) => attr.attributes.name.toLowerCase());
-  }
-  return attributeList.data.attributes.name.toLowerCase();
-}
-
-function asArray(value) {
-  if (value == null) return [];
-  return Array.isArray(value) ? value : [value];
-}
-
-function buildSetCodeList(card) {
-  if (!card.reprints?.data?.length) return [card.setId];
-  const reprintSetIds = card.reprints.data
-    .map((reprint) => ({
-      set: reprint.attributes.expansion.data.attributes.code,
-      number: reprint.attributes.cardNumber,
-    }))
-    .filter((setId) => !isPromoSetCode(setId.set));
-  return [card.setId].concat(reprintSetIds);
-}
 
 function makeSetCodeString(setCode) {
   return `${setCode.set}_${String(setCode.number).padStart(3, "0")}`;
-}
-
-/**
- * Extract a CDN image URL from a Strapi media field (e.g. `artFront`).
- * Strapi wraps media as `{ data: { attributes: { url } } }`; handle missing data.
- */
-function extractArtUrl(mediaField) {
-  const data = mediaField?.data;
-  if (!data) return "";
-  return data.attributes?.url ?? "";
-}
-
-/**
- * Stable printing id for a `{ set, number? }` set-code entry. Falls back to the
- * card's own id for entries without a collector number (e.g. tokens).
- */
-function printingIdForSetCode(setCode, fallbackId) {
-  if (setCode.number != null) {
-    return `${setCode.set}_${String(setCode.number).padStart(3, "0")}`;
-  }
-  return fallbackId;
-}
-
-/**
- * Build the cross-game `printings[]` array (RFC §7 / ADR-3) for a canonical card.
- *
- * Each `SwuSetCode` entry (reprint or primary `setId`) becomes one printing.
- * Each merged variant (linked via upstream `variantOf`) becomes an additional
- * printing — this is where `variantOf` is exposed as `artId` (RFC §4 SWU row,
- * §10 SWU step 4). All printings of one canonical card share the same `artId`
- * (the canonical card's Strapi entry id, which is the value `variantOf.data.id`
- * points at) because SWU variants are treatment variants (Hyperspace / Showcase
- * / Foil) that reuse the canonical illustration.
- */
-function buildPrintingsForCard(card, variants) {
-  const printings = [];
-  const canonicalArtId = String(card._strapiId);
-  const setCodes = card.setCodes ?? (card.setId ? [card.setId] : []);
-
-  for (const setCode of setCodes) {
-    printings.push({
-      id: printingIdForSetCode(setCode, card.id),
-      artId: canonicalArtId,
-      setCode: setCode.set,
-      collectorNumber: setCode.number != null ? String(setCode.number) : "",
-      rarity: card.rarity ?? "",
-      imageUrl: card._artFront ?? "",
-    });
-  }
-
-  for (const variant of variants) {
-    printings.push({
-      id: variant.id,
-      artId: String(variant._variantOfParent),
-      setCode: variant.setId?.set ?? "",
-      collectorNumber: variant.setId?.number != null ? String(variant.setId.number) : "",
-      rarity: variant.rarity ?? "",
-      imageUrl: variant._artFront ?? "",
-    });
-  }
-
-  return printings;
-}
-
-/**
- * Derive a URL-safe `slug` (RFC §7 / ADR-5) from `internalName`.
- *
- * `internalName` is already lowercased and ASCII-normalized by `normalizeCard`,
- * but it preserves the upstream `title#subtitle` separator (`#`) because
- * `canonicalId` is an opaque id where `#` is allowed. A `#` is a URL fragment
- * delimiter, so it must not appear in a URL-facing `slug`; replace it with `-`
- * (the same separator the surrounding slug-style code uses for whitespace, and
- * the same transformation `safeFileSegment` applies to card-definition paths).
- */
-function slugFromInternalName(internalName) {
-  return internalName.replaceAll("#", "-");
-}
-
-/**
- * Enrich normalized cards with cross-game identity fields (`canonicalId`,
- * `slug`, `name`, `printings`) per RFC §7 / §10 SWU.
- *
- * Variants (cards whose upstream `variantOf.data` is set) are merged into their
- * canonical parent's `printings[]` rather than emitted as separate card files,
- * keeping `(gameSlug, canonicalId)` unique (RFC ADR-1 / ADR-7). `canonicalId`
- * and `slug` are both seeded from `internalName` (stable, ASCII,
- * language-independent — RFC §10 SWU step 2 / Open Q4); `slug` is then
- * sanitized via {@link slugFromInternalName} so it stays URL-safe (ADR-5).
- *
- * Orphaned variants (whose canonical parent was filtered, e.g. a promo-set
- * parent) are emitted as standalone cards so no variant data is silently lost.
- */
-function enrichWithPrintings(cards) {
-  const variantsByParent = new Map();
-  const canonicals = [];
-  const variants = [];
-
-  for (const card of cards) {
-    if (card._variantOfParent) {
-      variants.push(card);
-    } else {
-      canonicals.push(card);
-    }
-  }
-
-  for (const variant of variants) {
-    const siblings = variantsByParent.get(variant._variantOfParent) ?? [];
-    siblings.push(variant);
-    variantsByParent.set(variant._variantOfParent, siblings);
-  }
-
-  const canonicalStrapiIds = new Set(canonicals.map((card) => card._strapiId));
-  const enriched = canonicals.map((card) => ({
-    ...card,
-    canonicalId: card.internalName,
-    slug: slugFromInternalName(card.internalName),
-    name: card.title,
-    printings: buildPrintingsForCard(card, variantsByParent.get(card._strapiId) ?? []),
-  }));
-
-  for (const variant of variants) {
-    if (canonicalStrapiIds.has(variant._variantOfParent)) continue;
-    enriched.push({
-      ...variant,
-      canonicalId: variant.internalName,
-      slug: slugFromInternalName(variant.internalName),
-      name: variant.title,
-      printings: buildPrintingsForCard(variant, []),
-    });
-  }
-
-  return enriched;
-}
-
-function populateMissingData(attributes, id) {
-  switch (id) {
-    case "3941784506":
-    case "3463348370":
-      attributes.type = { data: { attributes: { name: "token unit" } } };
-      break;
-    case "8752877738":
-      attributes.upgradeHp = 0;
-      attributes.upgradePower = 0;
-      break;
-    case "5844562972":
-      attributes.upgradeHp = 0;
-      attributes.upgradePower = 1;
-      break;
-    case "8015500527":
-    case "4571900905":
-      attributes.cost = 0;
-      attributes.type = { data: { attributes: { name: "token" } } };
-      break;
-    case "8777351722":
-      attributes.keywords = { data: [{ attributes: { name: "Overwhelm" } }] };
-      break;
-    case "0026166404":
-      attributes.aspects = {
-        data: [{ attributes: { name: "Cunning" } }, { attributes: { name: "Heroism" } }],
-      };
-      attributes.backSideTraits = {
-        data: [
-          { attributes: { name: "Force" } },
-          { attributes: { name: "Separatist" } },
-          { attributes: { name: "Sith" } },
-        ],
-      };
-      attributes.backSideAspects = {
-        data: [{ attributes: { name: "Cunning" } }, { attributes: { name: "Villainy" } }],
-      };
-      attributes.backSideTitle = "Darth Sidious";
-      break;
-    case "8862896760":
-      attributes.text =
-        "Ambush\nOverwhelm\nOn Attack: You may choose another friendly Underworld unit. If you do, all combat damage that would be dealt to this unit during this attack is dealt to the chosen unit instead.";
-      break;
-    case "0011262813":
-      attributes.keywords = { data: [] };
-      break;
-    case "5683908835":
-      attributes.keywords = {
-        data: [{ attributes: { name: "Overwhelm" } }, { attributes: { name: "Exploit" } }],
-      };
-      break;
-    case "0754286363":
-      attributes.unique = true;
-      break;
-    case "6190335038":
-      attributes.traits = {
-        data: [
-          { attributes: { name: "Force" } },
-          { attributes: { name: "Jedi" } },
-          { attributes: { name: "Republic" } },
-          { attributes: { name: "Twi'lek" } },
-        ],
-      };
-      break;
-    case "6658095148":
-    case "2157679168":
-      attributes.title = "Zeb Orrelios";
-      break;
-    case "9349017358":
-      attributes.title = "C-3PO";
-      break;
-  }
-
-  switch (id) {
-    case "3796991604":
-      attributes.keywords = {
-        data: [{ attributes: { name: "Plot" } }, { attributes: { name: "Sentinel" } }],
-      };
-      break;
-    case "8826807979":
-    case "7394847809":
-      attributes.keywords = {
-        data: [{ attributes: { name: "Plot" } }, { attributes: { name: "Ambush" } }],
-      };
-      break;
-    case "7069246970":
-    case "8365930807":
-    case "3612601170":
-    case "0024944513":
-    case "7936097828":
-    case "7365023470":
-    case "2919204327":
-    case "9985741271":
-    case "2877797132":
-    case "3776423866":
-    case "8845103653":
-    case "0602708575":
-    case "7482343383":
-    case "2785395871":
-    case "8401985446":
-    case "1369084772":
-    case "6015383018":
-    case "8796918121":
-    case "7248761207":
-    case "5736131351":
-    case "2276001210":
-    case "1970175552":
-    case "2792329893":
-    case "3206848209":
-    case "1501441701":
-    case "9755584844":
-      attributes.keywords = { data: [{ attributes: { name: "Plot" } }] };
-      break;
-  }
-}
-
-function normalizeCard(apiCard) {
-  const attributes = structuredClone(apiCard.attributes);
-  // Variants (variantOf.data !== null) are no longer discarded — they are merged
-  // into their canonical parent's `printings[]` by `enrichWithPrintings`, and
-  // their `variantOf` value is exposed as `artId` (RFC §10 SWU step 4).
-  if (isPromoSetCode(attributes.expansion.data.attributes.code)) return null;
-
-  const id = attributes.cardId || attributes.cardUid;
-  populateMissingData(attributes, id);
-
-  const card = {
-    title: attributes.title,
-    backSideTitle: attributes.backSideTitle,
-    subtitle: attributes.subtitle,
-    cost: attributes.cost,
-    hp: attributes.hp,
-    power: attributes.power,
-    text: attributes.text,
-    deployBox: attributes.deployBox,
-    epicAction: attributes.epicAction,
-    unique: attributes.unique,
-    rules: attributes.rules,
-    upgradePower: attributes.upgradePower,
-    upgradeHp: attributes.upgradeHp,
-    id,
-    rarity: attributes.rarity?.data?.attributes?.name?.toLowerCase(),
-    aspects: asArray(attributeNames(attributes.aspects)).concat(
-      asArray(attributeNames(attributes.aspectDuplicates)),
-    ),
-    traits: asArray(attributeNames(attributes.traits)),
-    arena: asArray(attributeNames(attributes.arenas))[0] ?? null,
-    keywords: asArray(attributeNames(attributes.keywords)),
-    types: asArray(attributeNames(attributes.type)).flatMap((type) => String(type).split(" ")),
-    setId: { set: attributes.expansion.data.attributes.code },
-  };
-
-  // Put the native card type first so generated files satisfy the per-type
-  // tuple refinements (e.g. SwuUpgradeCard expects "upgrade" first, even when
-  // the card is also a token).
-  const primaryType = card.types.includes("leader")
-    ? "leader"
-    : card.types.includes("base")
-      ? "base"
-      : card.types.includes("event")
-        ? "event"
-        : card.types.includes("upgrade")
-          ? "upgrade"
-          : card.types.includes("token")
-            ? "token"
-            : "unit";
-  card.types = [primaryType, ...card.types.filter((type) => type !== primaryType)];
-
-  if (attributes.backSideAspects)
-    card.backSideAspects = asArray(attributeNames(attributes.backSideAspects));
-  if (attributes.backSideTitle) card.backSideTitle = attributes.backSideTitle;
-  if (attributes.backSideTraits)
-    card.backSideTraits = asArray(attributeNames(attributes.backSideTraits));
-
-  if (!card.types.includes("token")) {
-    card.setId.number = attributes.cardNumber;
-    card.setCodes = buildSetCodeList({ ...card, reprints: attributes.reprints });
-  }
-
-  if (card.keywords.includes("piloting")) {
-    card.pilotText = card.epicAction;
-    card.epicAction = null;
-  }
-
-  // Upgrades always have upgrade stats; default missing values to 0. They do
-  // not have printed power/hp/arena, so strip any API values that leak through
-  // from token/unit hybrid records.
-  if (card.types.includes("upgrade")) {
-    card.upgradePower ??= 0;
-    card.upgradeHp ??= 0;
-    delete card.hp;
-    delete card.power;
-    delete card.arena;
-  }
-
-  let internalName = card.title;
-  internalName += card.subtitle ? `#${card.subtitle}` : "";
-  internalName = internalName.normalize("NFKD").replace(/\p{M}/gu, "");
-  card.internalName = internalName
-    .toLowerCase()
-    .replace(/[^\w\s#]|_/g, "")
-    .replace(/\s/g, "-");
-  card.title = card.title.replace(/“|”/g, '"').replace(/‘|’/g, "'");
-
-  // Internal fields consumed by `enrichWithPrintings` (stripped before output).
-  // `_strapiId` is the upstream entry id used to match variants to their parent
-  // and as the canonical `artId`. `_variantOfParent` is non-null only on variant
-  // cards (the parent's Strapi id). `_artFront` is the front-art CDN URL.
-  card._strapiId = String(apiCard.id);
-  card._variantOfParent = attributes.variantOf?.data?.id
-    ? String(attributes.variantOf.data.id)
-    : null;
-  card._artFront = extractArtUrl(attributes.artFront);
-
-  return card;
-}
-
-async function fetchAllCards() {
-  const first = await fetch(apiBase);
-  if (!first.ok)
-    throw new Error(`Failed to fetch card page metadata: ${first.status} ${first.statusText}`);
-  const firstJson = await first.json();
-  const pageCount = firstJson.meta.pagination.pageCount;
-
-  const pages = await Promise.all(
-    Array.from({ length: pageCount }, async (_, index) => {
-      const page = index + 1;
-      const response = await fetch(`${apiBase}?pagination[page]=${page}`);
-      if (!response.ok)
-        throw new Error(
-          `Failed to fetch card page ${page}: ${response.status} ${response.statusText}`,
-        );
-      const json = await response.json();
-      return json.data;
-    }),
-  );
-
-  return pages.flat().map(normalizeCard).filter(Boolean);
-}
-
-async function walkFiles(root) {
-  const entries = await fs.readdir(root, { withFileTypes: true });
-  const files = [];
-  for (const entry of entries) {
-    const fullPath = path.join(root, entry.name);
-    if (entry.isDirectory()) {
-      if (entry.name !== "common") files.push(...(await walkFiles(fullPath)));
-    } else if (entry.isFile() && entry.name.endsWith(".ts") && entry.name !== "Index.ts") {
-      files.push(fullPath);
-    }
-  }
-  return files;
-}
-
-function extractAbilitiesSource(source) {
-  const start = source.indexOf("abilities:");
-  if (start === -1) return undefined;
-  let bracketStart = source.indexOf("[", start);
-  if (bracketStart === -1) return undefined;
-  let depth = 1;
-  let index = bracketStart + 1;
-  while (index < source.length && depth > 0) {
-    const char = source[index];
-    if (char === "[") depth++;
-    else if (char === "]") depth--;
-    index++;
-  }
-  return source.slice(start, index).trim();
-}
-
-function extractPreamble(source) {
-  const exportStart = source.search(/\nexport const \w+\s*=/);
-  if (exportStart === -1) return undefined;
-  const beforeExport = source.slice(0, exportStart);
-  const lines = beforeExport.split("\n");
-  const lastImportIndex = lines.findLastIndex((line) => /^import\b/.test(line));
-  const preamble = lines
-    .slice(lastImportIndex + 1)
-    .join("\n")
-    .trim();
-  return preamble || undefined;
-}
-
-async function readExistingDefinitions() {
-  try {
-    await fs.access(cardDefinitionsRoot);
-  } catch (error) {
-    if (error.code === "ENOENT") return new Map();
-    throw error;
-  }
-
-  const files = await walkFiles(cardDefinitionsRoot);
-  const definitions = new Map();
-  for (const file of files.sort()) {
-    if (path.basename(file) === "index.ts") continue;
-    const source = await fs.readFile(file, "utf8");
-    const definitionJson = source.match(
-      /export const \w+ = ([\s\S]+?) satisfies (?:SwuCardDefinition|Swu(?:Base|Event|Leader|Token|Unit|Upgrade)Card);/,
-    )?.[1];
-    if (!definitionJson) {
-      throw new Error(`Could not read card definition from ${file}`);
-    }
-    const definition = {
-      id: readStringProperty(definitionJson, "id"),
-      internalName: readStringProperty(definitionJson, "internalName"),
-      cardType: readStringProperty(definitionJson, "cardType"),
-    };
-    if (!definition.id || !definition.internalName) {
-      throw new Error(`Could not read card id/internalName from ${file}`);
-    }
-    const helperImports = source.match(/^import \{[^}]+\} from [^;]+;$/gm) ?? [];
-    const preamble = extractPreamble(source);
-    definitions.set(definition.id, {
-      definition,
-      relativePath: path.relative(cardDefinitionsRoot, file).replaceAll(path.sep, "/"),
-      abilitiesSource: extractAbilitiesSource(source),
-      helperImports,
-      preamble,
-    });
-  }
-  return definitions;
-}
-
-function readStringProperty(source, property) {
-  return source.match(new RegExp(`(?:"${property}"|${property}):\\s*"([^"]+)"`))?.[1];
 }
 
 function buildCardLists(cards) {
@@ -590,7 +111,12 @@ function stripEmptyProperties(value) {
   if (value !== null && typeof value === "object") {
     const result = {};
     for (const [key, val] of Object.entries(value)) {
-      if (isEmptyValue(val)) continue;
+      // An empty true branch can encode an exception to a required effect.
+      if (
+        isEmptyValue(val) &&
+        !(key === "ifTrue" && value.type === "conditional" && Array.isArray(val))
+      )
+        continue;
       result[key] = stripEmptyProperties(val);
     }
     return result;
@@ -622,6 +148,7 @@ function cardExportName(card) {
 }
 
 function collectorSuffix(card) {
+  if (card.types.includes("token")) return card.setId.set + card.printings[0].collectorNumber;
   const set = pascalCase(card.setId?.set ?? "UnknownSet");
   const number = card.setId?.number == null ? "" : String(card.setId.number).replace(/\D/g, "");
   return `${set}${number}`;
@@ -632,6 +159,7 @@ const keywordText = {
   bounty: "Bounty",
   coordinate: "Coordinate",
   exploit: "Exploit",
+  fortify: "Fortify",
   grit: "Grit",
   hidden: "Hidden",
   overwhelm: "Overwhelm",
@@ -664,8 +192,18 @@ function nativeCardType(card) {
   return "unit";
 }
 
-function nativeAbilities(card) {
-  return [...nativeKeywordAbilities(card), ...nativeTextAbilities(card)];
+export function nativeAbilities(card, drafts = []) {
+  const abilities = [...nativeKeywordAbilities(card), ...nativeTextAbilities(card)];
+  // The legacy parser can recognize a prefix and silently drop a condition,
+  // selector or second instruction. Its suggestions never enter the engine.
+  for (const row of abilityReview([{ ...card, abilities }]).rows) {
+    for (const source of row.unaligned) {
+      const [field, line] = source.split("/");
+      const text = normalizeRulesText(card[field].split(/\r?\n/)[Number(line) - 1]);
+      drafts.push({ id: card.id, source, suggestion: suggestFromLine(card, text) ?? [] });
+    }
+  }
+  return abilities;
 }
 
 function nativeKeywordAbilities(card) {
@@ -677,16 +215,6 @@ function nativeKeywordAbilities(card) {
       keyword,
       effects: [],
     }));
-}
-
-function normalizeRulesText(text) {
-  return String(text ?? "")
-    .replaceAll("–", "-")
-    .replaceAll("—", "-")
-    .replaceAll("−", "-")
-    .replaceAll("‑", "-")
-    .replace(/\s+/g, " ")
-    .trim();
 }
 
 function numberFromText(value) {
@@ -763,8 +291,11 @@ function attachTargetFromText(rawText) {
   if (!match) return null;
   const phrase = match[1].toLowerCase();
   if (!phrase.includes("unit")) return null;
+  const power = phrase.match(/with (\d+) or less power$/);
   return unitTarget(phrase.includes("friendly") ? "friendly" : "any", undefined, {
     limit: 1,
+    ...(phrase.includes("non-leader") ? {} : { cardTypes: ["unit", "token", "leader"] }),
+    ...(power ? { power: { operator: "lte", value: Number(power[1]) } } : {}),
     ...(phrase.includes("force") ? { traits: ["Force"] } : {}),
     ...(phrase.includes("vehicle") && !phrase.includes("non-") ? { traits: ["Vehicle"] } : {}),
     ...(phrase.includes("non-vehicle") ? { withoutTraits: ["Vehicle"] } : {}),
@@ -806,8 +337,12 @@ function targetFromPhrase(rawPhrase) {
     return {
       type: "card",
       controller: lower.includes("enemy") ? "opponent" : "any",
-      zones: ["groundArena", "spaceArena"],
+      zones: lower.includes("on a base") ? ["base"] : ["groundArena", "spaceArena", "base"],
       cardTypes: ["upgrade"],
+      ...(lower.includes("non-unique") ? { unique: false } : {}),
+      ...(lower.includes("condition upgrade") ? { traits: ["condition"] } : {}),
+      ...(lower.includes("on a base") ? { select: true } : {}),
+      ...(lower.includes("costs 3 or less") ? { cost: { operator: "lte", value: 3 } } : {}),
       limit: lower.startsWith("all ") ? undefined : 1,
     };
   }
@@ -871,7 +406,7 @@ function targetFromPhrase(rawPhrase) {
     };
   }
 
-  if (lower.includes("leader unit")) {
+  if (lower.includes("leader unit") && !lower.includes("non-leader unit")) {
     return {
       type: "card",
       controller:
@@ -915,9 +450,38 @@ function targetFromPhrase(rawPhrase) {
       : undefined;
   const hpMatch = lower.match(/(?:hp|remaining hp).*?(\d+)|(\d+)\s+or less remaining hp/i);
   const costMatch = lower.match(/costs? (\d+) or (less|more)/i);
-  const traits = traitsFromUnitPhrase(lower);
+  const traits = traitsFromUnitPhrase(lower.replace(/\bnon-\w+/g, ""));
+  const withoutTraits = [...unitTraitPhraseMap]
+    .filter(([name]) => lower.includes("non-" + name))
+    .map(([, trait]) => trait);
+  const powerMatch = lower.match(/(\d+) or (less|more) power/);
+  const remainingMatch = lower.match(/(\d+) or (less|more) remaining hp/);
+  const nonLeader = lower.includes("non-leader");
+  const single = !lower.startsWith("all ");
   return unitTarget(controller, arena, {
     excludeSelf: lower.includes("other"),
+    ...(!nonLeader ? { cardTypes: ["unit", "token", "leader"] } : {}),
+    ...(withoutTraits.length ? { withoutTraits } : {}),
+    ...(lower.includes("with a weakness token") ? { hasWeakness: true } : {}),
+    ...(single && (nonLeader || powerMatch || remainingMatch || withoutTraits.length)
+      ? { select: true }
+      : {}),
+    ...(powerMatch
+      ? {
+          power: {
+            operator: powerMatch[2] === "less" ? "lte" : "gte",
+            value: Number(powerMatch[1]),
+          },
+        }
+      : {}),
+    ...(remainingMatch
+      ? {
+          remainingHp: {
+            operator: remainingMatch[2] === "less" ? "lte" : "gte",
+            value: Number(remainingMatch[1]),
+          },
+        }
+      : {}),
     limit: lower.startsWith("all ") ? undefined : 1,
     ...(traits.length > 0 ? { traits } : {}),
     ...(costMatch
@@ -928,7 +492,7 @@ function targetFromPhrase(rawPhrase) {
           },
         }
       : {}),
-    ...(hpMatch
+    ...(hpMatch && !remainingMatch
       ? { hp: { operator: "lte", value: Number.parseInt(hpMatch[1] ?? hpMatch[2], 10) } }
       : {}),
   });
@@ -936,6 +500,17 @@ function targetFromPhrase(rawPhrase) {
 
 function parseSimpleEffects(rawText) {
   const normalizedText = normalizeRulesText(rawText);
+  if (/^create a beast token$/i.test(normalizedText))
+    return [{ type: "createToken", token: "beast", amount: 1 }];
+  if (/^an opponent creates a beast token$/i.test(normalizedText))
+    return [
+      {
+        type: "createToken",
+        token: "beast",
+        amount: 1,
+        target: { type: "player", controller: "opponent" },
+      },
+    ];
   const text = normalizedText.replace(/^you may /i, "").replace(/^choose (?:a|an|one) /i, "");
 
   const deployLeaderMatch = text.match(
@@ -2403,7 +1978,159 @@ function constantAbilityFromLine(normalizedLine) {
 
 function abilityFromLine(card, line) {
   const normalizedLine = normalizeRulesText(line);
-  const attachTarget = card.cardType === "upgrade" ? attachTargetFromText(normalizedLine) : null;
+  const parsed = printedAbilities(card, normalizedLine);
+  if (parsed) return parsed;
+  const deployment = normalizedLine.match(
+    /^Epic Action: If you control (\d+) or more resources, deploy this leader\.(?: \(Flip (him|her|it), ready \2, and move \2 to the (?:ground|space) arena\.\))?$/i,
+  );
+  if (card.cardType === "leader" && deployment)
+    return [
+      {
+        kind: "action",
+        trigger: { event: "epicAction" },
+        text: normalizedLine,
+        conditions: [
+          {
+            type: "resources",
+            controller: "friendly",
+            comparison: { operator: "gte", value: Number(deployment[1]) },
+          },
+        ],
+        effects: [
+          {
+            type: "move",
+            target: { type: "self" },
+            to: card.arena === "space" ? "spaceArena" : "groundArena",
+          },
+        ],
+      },
+    ];
+  // Multi-sentence effects must keep their selected instance through resolution.
+  const played = (effects, optional = false) => [
+    parsedAbility("triggered", "played", normalizedLine, effects, optional),
+  ];
+  const chosen = (controller, arena, extras = {}) =>
+    unitTarget(controller, arena, { select: true, limit: 1, ...extras });
+  if (
+    /^When Played: Choose an enemy ground unit\. While this unit is in play, the chosen unit gets -3\/-0\.$/i.test(
+      normalizedLine,
+    )
+  ) {
+    return played([
+      {
+        type: "modifyStats",
+        target: chosen("opponent", "ground", { cardTypes: ["unit", "token", "leader"] }),
+        power: -3,
+        hp: 0,
+        duration: "whileSourceInPlay",
+      },
+    ]);
+  }
+  if (
+    /^Defeat a non-leader unit\. Deal damage to your base equal to that unit's power\.$/i.test(
+      normalizedLine,
+    )
+  ) {
+    return played([{ type: "defeat", target: chosen("any"), damageOwnBaseByPower: true }]);
+  }
+  if (
+    /^When Played: You may take control of an enemy non-leader unit that costs 3 or less\. If you do, give 2 Weakness tokens to it\.$/i.test(
+      normalizedLine,
+    )
+  ) {
+    return played(
+      [
+        {
+          type: "takeControl",
+          target: chosen("opponent", undefined, { cost: { operator: "lte", value: 3 } }),
+          weakness: 2,
+        },
+      ],
+      true,
+    );
+  }
+  if (
+    /^When Played: Take control of an enemy non-leader unit with a Weakness token on it\. At the start of the next regroup phase, its owner takes control of it\.$/i.test(
+      normalizedLine,
+    )
+  ) {
+    return played([
+      {
+        type: "takeControl",
+        target: chosen("opponent", undefined, { hasWeakness: true }),
+        untilRegroup: true,
+      },
+    ]);
+  }
+  const beast = { type: "createToken", token: "beast", amount: 1 };
+  if (/^Create 2 Beast tokens and ready 1 of them\.$/i.test(normalizedLine)) {
+    return played([{ ...beast, amount: 2, ready: 1 }]);
+  }
+  if (/^On Attack: Create a Beast token and ready it\.$/i.test(normalizedLine)) {
+    return [parsedAbility("triggered", "attack", normalizedLine, [{ ...beast, ready: 1 }])];
+  }
+  if (
+    /^When Played: Create a Beast token and heal 2 damage from your base\.$/i.test(normalizedLine)
+  ) {
+    return played([
+      beast,
+      { type: "heal", target: { type: "base", controller: "friendly" }, amount: 2 },
+    ]);
+  }
+  if (
+    /^When Played: Create a Beast token and deal 1 damage to an enemy unit\.$/i.test(normalizedLine)
+  ) {
+    return played([
+      beast,
+      {
+        type: "damage",
+        target: chosen("opponent", undefined, { cardTypes: ["unit", "token", "leader"] }),
+        amount: 1,
+      },
+    ]);
+  }
+  if (
+    /^When Played: Create a Beast token\. Then, give a Weakness token to a friendly unit\.$/i.test(
+      normalizedLine,
+    )
+  ) {
+    return played([
+      beast,
+      {
+        type: "createToken",
+        token: "weakness",
+        target: chosen("friendly", undefined, { cardTypes: ["unit", "token", "leader"] }),
+      },
+    ]);
+  }
+  const weakness = normalizedLine.match(
+    /^When (Played|Defeated): You may give a Weakness token to a unit\.$/i,
+  );
+  if (weakness) {
+    return [
+      parsedAbility(
+        "triggered",
+        weakness[1].toLowerCase(),
+        normalizedLine,
+        [
+          {
+            type: "createToken",
+            token: "weakness",
+            target: chosen("any", undefined, { cardTypes: ["unit", "token", "leader"] }),
+          },
+        ],
+        true,
+      ),
+    ];
+  }
+
+  const attachTarget =
+    card.cardType === "upgrade" &&
+    /^Attach to a (?:(?:non-Vehicle|non-leader) )?unit(?: with \d+ or less power)?\.$/i.test(
+      normalizedLine,
+    )
+      ? attachTargetFromText(normalizedLine)
+      : null;
   if (attachTarget) {
     return [
       {
@@ -2414,8 +2141,6 @@ function abilityFromLine(card, line) {
       },
     ];
   }
-  const constantAbility = constantAbilityFromLine(normalizedLine);
-  if (constantAbility) return constantAbility;
   const shieldReplacementMatch = normalizedLine.match(
     /^If damage would be dealt to attached unit, prevent that damage\.? If you do, defeat a Shield token on it\.?$/i,
   );
@@ -2435,6 +2160,12 @@ function abilityFromLine(card, line) {
       },
     ];
   }
+  return undefined;
+}
+
+function suggestFromLine(card, normalizedLine) {
+  const constantAbility = constantAbilityFromLine(normalizedLine);
+  if (constantAbility) return constantAbility;
   const combinedPlayedAttackMatch = normalizedLine.match(/^When Played\/On Attack:\s*(.+)$/i);
   const combinedPlayedDefeatedMatch = normalizedLine.match(/^When Played\/When Defeated:\s*(.+)$/i);
   const combinedAttackDefeatedMatch = normalizedLine.match(/^On Attack\/When Defeated:\s*(.+)$/i);
@@ -2516,6 +2247,10 @@ function abilityFromLine(card, line) {
   }
   if (effects.length === 0) return null;
 
+  if (card.cardType === "leader" && actionMatch?.[1] === "Epic Action" && card.arena === "space") {
+    for (const effect of effects)
+      if (effect.type === "move" && effect.target.type === "self") effect.to = "spaceArena";
+  }
   if (deployLeaderMatch) {
     return [parsedAbility("triggered", "deployed", normalizedLine, effects, optional)];
   }
@@ -2573,37 +2308,29 @@ function abilityFromLine(card, line) {
 }
 
 function nativeTextAbilities(card) {
-  const textParts = [card.text, card.deployBox, card.epicAction].filter(Boolean);
+  const textParts = [card.text, card.deployBox, card.epicAction];
   const abilities = [];
   const seen = new Set();
-  for (const textPart of textParts) {
+  for (const [part, textPart] of textParts.entries()) {
+    if (!textPart) continue;
+    const face = card.cardType === "leader" ? (part === 1 ? "leaderUnit" : "leader") : undefined;
+    const modes = printedModes(textPart);
+    if (modes) {
+      abilities.push(...modes.map((ability) => (face ? { ...ability, face } : ability)));
+      continue;
+    }
     for (const line of String(textPart).split(/\n+/)) {
       const lineAbilities = abilityFromLine(card, line);
       if (!lineAbilities) continue;
       for (const ability of lineAbilities) {
-        const key = `${ability.trigger?.event ?? ability.kind}:${ability.text}`;
+        const key = `${face}:${ability.trigger?.event ?? ability.kind}:${ability.text}`;
         if (seen.has(key)) continue;
         seen.add(key);
-        abilities.push(ability);
+        abilities.push(face ? { ...ability, face } : ability);
       }
     }
   }
   return abilities;
-}
-
-function hasAuthoredBehavior(definition) {
-  return (definition.abilities ?? []).some((ability) => {
-    if (ability.kind !== "keyword") return true;
-    if ((ability.effects ?? []).length > 0) return true;
-    if ((ability.costs ?? []).length > 0) return true;
-    if ((ability.conditions ?? []).length > 0) return true;
-    if (ability.target || ability.trigger || ability.optional || ability.limit) return true;
-    return false;
-  });
-}
-
-function behaviorForCard(card, _existingDefinition) {
-  return nativeAbilities(card);
 }
 
 function safeFileSegment(value) {
@@ -2617,56 +2344,7 @@ function baseCardDefinitionRelativePath(card) {
       ? `${setDirectoryPrefix.get(card.setId.set) ?? "00"}_${card.setId.set}`
       : "unmapped-set";
   const type = card.cardType === "token" ? "tokens" : `${card.cardType}s`;
-  return `${set}/${type}/${safeFileSegment(card.internalName)}.ts`;
-}
-
-function cardDefinitionPath(card, paths) {
-  return path.join(cardDefinitionsRoot, paths.get(card.id));
-}
-
-function cardDefinitionPaths(cards) {
-  const baseCounts = new Map();
-  for (const card of cards) {
-    const relativePath = baseCardDefinitionRelativePath(card);
-    baseCounts.set(relativePath, (baseCounts.get(relativePath) ?? 0) + 1);
-  }
-
-  const used = new Map();
-  const paths = new Map();
-  for (const card of cards) {
-    const basePath = baseCardDefinitionRelativePath(card);
-    const parsed = path.posix.parse(basePath);
-    const relativePath =
-      baseCounts.get(basePath) === 1
-        ? basePath
-        : path.posix.join(parsed.dir, `${parsed.name}-${collectorSuffix(card).toLowerCase()}.ts`);
-    const previous = used.get(relativePath);
-    if (previous) {
-      throw new Error(`Card path collision: ${relativePath} for ${previous.id} and ${card.id}`);
-    }
-    used.set(relativePath, card);
-    paths.set(card.id, relativePath);
-  }
-  return paths;
-}
-
-function rootExportNames(cards) {
-  const baseCounts = new Map();
-  for (const card of cards) {
-    const exportName = cardExportName(card);
-    baseCounts.set(exportName, (baseCounts.get(exportName) ?? 0) + 1);
-  }
-
-  const used = new Set();
-  const names = new Map();
-  for (const card of cards) {
-    const base = cardExportName(card);
-    let name = baseCounts.get(base) === 1 ? base : `${base}${collectorSuffix(card)}`;
-    if (used.has(name)) name = `${name}${card.id}`;
-    used.add(name);
-    names.set(card.id, name);
-  }
-  return names;
+  return `${set}/${type}/${safeFileSegment(card.internalName)}${card.cardType === "token" ? "-" + card.printings[0].collectorNumber.toLowerCase() : ""}.ts`;
 }
 
 function cardSortValue(card) {
@@ -2687,182 +2365,239 @@ function compareCards(a, b) {
   return 0;
 }
 
-function relativeImportPath(fromFile, toFile) {
-  let importPath = path.relative(path.dirname(fromFile), toFile).replaceAll(path.sep, "/");
-  if (!importPath.startsWith(".")) importPath = `./${importPath}`;
-  return importPath;
+const header = "// Generated by tools/import-card-data. Do not edit manually.";
+async function prepare(files, pathName, source, previous, generated = false) {
+  const { code: formatted, errors } = await format(pathName, source);
+  const code = generated ? signGenerated(formatted) : formatted;
+  if (errors.length)
+    throw new Error("Formatting failed for " + pathName + ": " + JSON.stringify(errors));
+  if (previous === undefined) {
+    try {
+      previous = await fs.readFile(pathName, "utf8");
+    } catch (error) {
+      if (error.code !== "ENOENT") throw error;
+    }
+  }
+  if (code !== previous) files.set(pathName, { code, previous });
 }
 
-async function writeCardDefinitionFiles(cards) {
-  await fs.rm(cardDefinitionsRoot, { recursive: true, force: true });
-  const cardPaths = cardDefinitionPaths(cards);
-  const rootNames = rootExportNames(cards);
+function newDefinition(card, drafts) {
+  const type = cardTypeSatisfiesType[card.cardType];
+  if (!type) throw new Error("Unsupported card type " + card.cardType);
+  const name = cardExportName(card);
+  const data = stripEmptyProperties({ ...card, abilities: nativeAbilities(card, drafts) });
+  return [
+    header,
+    `import type { ${type} } from "@tcg/star-wars-unlimited-types";`,
+    "",
+    `export const ${name} = ${stableStringify(data)} satisfies ${type};`,
+    "",
+    `export default ${name};`,
+  ].join("\n");
+}
 
-  const rootIndexPath = path.join(cardDefinitionsRoot, "index.ts");
-  const rootIndexImports = [
-    "// Generated by tools/import-card-data. Do not edit manually.",
-    'import type { SwuCard } from "@tcg/star-wars-unlimited-types";',
-  ];
-  const rootIndexExports = [];
-  const cardExportNames = [];
-
+function barrel(cards, paths, existing) {
+  const imports = [header, 'import type { SwuCard } from "@tcg/star-wars-unlimited-types";'];
+  const exports = [];
+  const names = [];
+  const used = new Set([...existing.values()].map((e) => e.exportName).filter(Boolean));
   for (const card of cards) {
-    const exportName = cardExportName(card);
-    const rootExportName = rootNames.get(card.id);
-    const cardPath = cardDefinitionPath(card, cardPaths);
-    const satisfiesType = cardTypeSatisfiesType[card.cardType];
-    const {
-      relativePath: _relativePath,
-      abilitiesSource,
-      helperImports,
-      preamble,
-      // Pull `printings` out before stripping so empty-string fields inside each
-      // printing (rarity, imageUrl) are preserved — `Printing` requires them.
-      printings: cardPrintings,
-      // Strip importer-internal fields used by `enrichWithPrintings`.
-      _strapiId: _internalStrapiId,
-      _variantOfParent: _internalVariantOfParent,
-      _artFront: _internalArtFront,
-      ...cardDefinition
-    } = card;
-    const strippedDefinition = stripEmptyProperties(cardDefinition);
-    strippedDefinition.printings = cardPrintings;
-    if (abilitiesSource) {
-      delete strippedDefinition.abilities;
+    let name = existing.get(card.id)?.exportName;
+    if (!name) {
+      name = cardExportName(card);
+      if (used.has(name)) name += collectorSuffix(card);
+      if (used.has(name)) throw new Error("Card export collision: " + name);
+      used.add(name);
     }
-    let definitionString = stableStringify(strippedDefinition);
-    if (abilitiesSource) {
-      const cleanedAbilitiesSource = abilitiesSource.replace(/,\s+effects: \[\],?/g, "");
-      if (!/^abilities:\s*\[\]\s*$/.test(cleanedAbilitiesSource)) {
-        definitionString = definitionString.replace(/\n\}$/, `,\n  ${cleanedAbilitiesSource}\n}`);
-      }
-    }
-    await fs.mkdir(path.dirname(cardPath), { recursive: true });
-    await fs.writeFile(
-      cardPath,
-      [
-        "// Generated by tools/import-card-data. Do not edit manually.",
-        `import type { ${satisfiesType} } from "@tcg/star-wars-unlimited-types";`,
-        ...(helperImports ?? []),
-        ...(preamble ? ["", preamble] : []),
-        "",
-        `export const ${exportName} = ${definitionString} satisfies ${satisfiesType};`,
-        "",
-        `export default ${exportName};`,
-        "",
-      ].join("\n"),
-    );
-
-    rootIndexImports.push(
-      `import ${rootExportName} from "${relativeImportPath(rootIndexPath, cardPath)}";`,
-    );
-    rootIndexExports.push(
-      `export { default as ${rootExportName} } from "${relativeImportPath(rootIndexPath, cardPath)}";`,
-    );
-    cardExportNames.push(rootExportName);
+    names.push(name);
+    const file = "./" + paths.get(card.id);
+    imports.push(`import ${name} from "${file}";`);
+    exports.push(`export { default as ${name} } from "${file}";`);
   }
+  return [
+    ...imports,
+    "",
+    "// A rest parameter checks each definition without inferring an unrepresentable union.",
+    "function defineCards(...cards: SwuCard[]): readonly SwuCard[] { return cards; }",
+    `export const allCardDefinitions = defineCards(${names.join(", ")});`,
+    "",
+    ...exports,
+  ].join("\n");
+}
 
-  await fs.writeFile(
-    rootIndexPath,
-    [
-      ...rootIndexImports,
-      "",
-      `export const allCardDefinitions: readonly SwuCard[] = [${cardExportNames.map((name) => `${name} as SwuCard`).join(", ")}];`,
-      "",
-      ...rootIndexExports,
-      "",
-    ].join("\n"),
-  );
+function catalog(cards) {
+  const lists = buildCardLists(cards);
+  return [
+    header,
+    'import type { SwuCardCatalog } from "@tcg/star-wars-unlimited-types";',
+    'import { allCardDefinitions } from "./cards/index.ts";',
+    "",
+    `export const cardCatalogData = {
+      cards: allCardDefinitions,
+      cardMap: ${stableStringify(lists.cardMap)},
+      allNonLeaderCardTitles: ${stableStringify(lists.allNonLeaderCardTitles)},
+      playableCardTitles: ${stableStringify(lists.playableCardTitles)},
+      setCodeMap: ${stableStringify(lists.setCodeMap)},
+      leaderNames: ${stableStringify(lists.leaderNames)},
+    } as const satisfies SwuCardCatalog;`,
+    "",
+    "export const allCards = cardCatalogData.cards;",
+    ...Object.keys(lists).map((key) => `export const ${key} = cardCatalogData.${key};`),
+    "",
+  ].join("\n");
 }
 
 async function main() {
-  const [downloadedCards, existingDefinitions] = await Promise.all([
-    fetchAllCards(),
-    readExistingDefinitions(),
-  ]);
-  const downloadedCardsById = new Map();
-  for (const card of downloadedCards) {
-    if (!downloadedCardsById.has(card.id)) downloadedCardsById.set(card.id, card);
-  }
-
-  const processedCards = [...downloadedCardsById.values()]
-    .map((card) => {
-      const existing = existingDefinitions.get(card.id);
-      if (
-        existing?.definition.internalName &&
-        existing.definition.internalName !== card.internalName
-      ) {
-        console.warn(
-          `Card ${card.id} internalName changed: ${existing.definition.internalName} -> ${card.internalName}; regenerating path.`,
-        );
-      }
-      const cardType = nativeCardType(card);
-      const cardWithType = {
-        ...card,
-        relativePath:
-          existing?.definition.internalName === card.internalName &&
-          existing.definition.cardType === cardType
-            ? existing.relativePath
-            : undefined,
-        cardType,
-        ...(existing?.abilitiesSource ? { abilitiesSource: existing.abilitiesSource } : {}),
-        ...(existing?.helperImports?.length ? { helperImports: existing.helperImports } : {}),
-        ...(existing?.preamble ? { preamble: existing.preamble } : {}),
-      };
-      return { ...cardWithType, abilities: behaviorForCard(cardWithType, existing?.definition) };
-    })
-    .sort(compareCards);
-
-  // Merge variants into their canonical parent's `printings[]` and add the
-  // cross-game identity fields (`canonicalId`, `slug`, `name`, `printings`).
-  // Variants are not emitted as separate card files (RFC ADR-1 / ADR-7).
-  const cards = enrichWithPrintings(processedCards);
-
-  const lists = buildCardLists(cards);
-  const strippedLists = {
-    ...lists,
-    cardMap: lists.cardMap.map((entry) => stripEmptyProperties(entry)),
-    leaderNames: lists.leaderNames.map((entry) => stripEmptyProperties(entry)),
+  const { values: options } = parseArgs({
+    args: process.argv.slice(2).filter((arg) => arg !== "--"),
+    options: {
+      check: { type: "boolean" },
+      input: { type: "string" },
+      snapshot: { type: "string" },
+      report: { type: "string" },
+    },
+  });
+  if (options.input && options.snapshot) throw new Error("Use either --input or --snapshot");
+  const sets = await fetchSets(options);
+  const existing = await readExisting(cardDefinitionsRoot);
+  const incoming = new Map(sets.flatMap((s) => [...s.parents]));
+  const removed = [...existing.keys()].filter((id) => !incoming.has(id));
+  if (removed.length) throw new Error("Refusing to remove existing cards: " + removed.join(", "));
+  const paths = new Map();
+  const files = new Map();
+  const rows = [];
+  const report = {
+    abilityDrafts: [],
+    created: [],
+    addedVariants: [],
+    metadataDifferences: [],
+    equivalentNotation: [],
+    publisherChecks: [],
+    retainedVariants: [],
   };
-
-  await fs.mkdir(cardsPackageRoot, { recursive: true });
-  await writeCardDefinitionFiles(cards);
-  await fs.writeFile(
-    path.join(cardsPackageRoot, "generated.ts"),
-    [
-      "// Generated by tools/import-card-data. Do not edit manually.",
-      'import type { SwuCardCatalog } from "@tcg/star-wars-unlimited-types";',
-      'import { allCardDefinitions } from "./cards/index.ts";',
-      "",
-      `export const cardCatalogData = {
-  cards: allCardDefinitions,
-  cardMap: ${stableStringify(strippedLists.cardMap)},
-  allNonLeaderCardTitles: ${stableStringify(strippedLists.allNonLeaderCardTitles)},
-  playableCardTitles: ${stableStringify(strippedLists.playableCardTitles)},
-  setCodeMap: ${stableStringify(strippedLists.setCodeMap)},
-  leaderNames: ${stableStringify(strippedLists.leaderNames)},
-} as const satisfies SwuCardCatalog;`,
-      "",
-      "export const allCards = cardCatalogData.cards;",
-      "export const cardMap = cardCatalogData.cardMap;",
-      "export const allNonLeaderCardTitles = cardCatalogData.allNonLeaderCardTitles;",
-      "export const playableCardTitles = cardCatalogData.playableCardTitles;",
-      "export const setCodeMap = cardCatalogData.setCodeMap;",
-      "export const leaderNames = cardCatalogData.leaderNames;",
-      "",
-    ].join("\n"),
+  const owned = new Map([...incoming.values()].map(({ row }) => [asPrinting(row).id, row.cid]));
+  const sourceIds = new Set(
+    [...incoming.values()].flatMap(({ row, variants }) => [
+      asPrinting(row).id,
+      ...variants.map((v) => v.cid),
+    ]),
   );
-
-  const newCardCount = cards.filter((card) => !existingDefinitions.has(card.id)).length;
-  const removedCardCount = [...existingDefinitions.keys()].filter(
-    (id) => !downloadedCardsById.has(id),
-  ).length;
+  const seen = new Set();
+  for (const [id, { row, variants }] of incoming) {
+    const current = existing.get(id);
+    const card = current?.card ?? asCard(row);
+    const managed = !current || unchangedGenerated(current.source);
+    const metadata = managed ? withPublisherStats(asCard(row), row) : card;
+    if (
+      managed &&
+      (metadata.internalName !== card.internalName || metadata.cardType !== card.cardType)
+    )
+      throw new Error("Identity change requires review: " + id);
+    const token = card.types.includes("token");
+    if (
+      card.setId.set !== row.Set ||
+      (!token && card.setId.number !== Number(row.Number)) ||
+      token !== row.Number.startsWith("T") ||
+      !card.printings.some((p) => p.id === asPrinting(row).id)
+    )
+      throw new Error("Changed primary printing for " + id);
+    if (!current) report.created.push(id);
+    {
+      const { fields, notation, reviewed } = reviewMetadata(current ? card : metadata, row);
+      const printing = { id, set: row.Set, number: row.Number };
+      if (fields.length) report.metadataDifferences.push({ ...printing, fields });
+      if (notation.length) report.equivalentNotation.push({ ...printing, fields: notation });
+      if (reviewed) report.publisherChecks.push({ ...printing, ...reviewed });
+    }
+    // Older Strapi exports repeated some reprints under two cards with
+    // different art. Keep the primary record for each physical printing.
+    const printings = card.printings.filter((p) => !owned.has(p.id) || owned.get(p.id) === id);
+    if (managed) {
+      const byId = new Map(
+        [row, ...variants].map((r) => {
+          const p = asPrinting(r);
+          return [p.id, p];
+        }),
+      );
+      for (const [i, p] of printings.entries()) printings[i] = byId.get(p.id) ?? p;
+    }
+    const currentIds = new Set(printings.map((p) => p.id));
+    for (const variant of variants) {
+      if (currentIds.has(variant.cid)) continue;
+      printings.push(asPrinting(variant));
+      report.addedVariants.push(variant.cid);
+    }
+    for (const p of printings) {
+      if (seen.has(p.id)) throw new Error("Duplicate printing ID " + p.id);
+      if (!sourceIds.has(p.id)) report.retainedVariants.push(p.id);
+      seen.add(p.id);
+    }
+    const next = { ...metadata, printings };
+    const relativePath = current?.relativePath ?? baseCardDefinitionRelativePath(next);
+    if (paths.has(id)) throw new Error("Duplicate card ID " + id);
+    paths.set(id, relativePath);
+    rows.push(next);
+    const file = path.join(cardDefinitionsRoot, relativePath);
+    if (managed)
+      await prepare(
+        files,
+        file,
+        newDefinition(next, report.abilityDrafts),
+        current?.source ?? null,
+        true,
+      );
+    else if (JSON.stringify(card.printings) !== JSON.stringify(printings))
+      await prepare(files, file, current.withPrintings(printings), current.source);
+  }
+  if (new Set(paths.values()).size !== rows.length) throw new Error("Card path collision");
+  for (const id of sourceIds) if (!seen.has(id)) throw new Error("Missing printing " + id);
+  rows.sort(compareCards);
+  await prepare(files, path.join(cardDefinitionsRoot, "index.ts"), barrel(rows, paths, existing));
+  await prepare(files, path.join(cardsPackageRoot, "generated.ts"), catalog(rows));
+  await prepare(
+    files,
+    path.join(toolDir, "../sources.json"),
+    stableStringify(
+      sets.map(({ code, parents, count, metadataSha256 }) => ({
+        code,
+        definitions: parents.size,
+        printings: count,
+        metadataSha256,
+      })),
+    ),
+  );
   console.log(
-    `Imported ${cards.length} cards from ${downloadedCards.length} normalized API records (${newCardCount} new, ${removedCardCount} removed).`,
+    `${rows.length} definitions (${report.created.length} new), ${seen.size} printings (${report.addedVariants.length} new variants, ${report.retainedVariants.length} retained from prior source), ${files.size} files changed.`,
   );
+  console.log(
+    `${report.metadataDifferences.length} existing definitions differ from secondary metadata. Preserved local data and authored abilities. See --report for fields.`,
+  );
+  if (report.abilityDrafts.length)
+    console.warn(
+      report.abilityDrafts.length +
+        " ability lines need review. Draft suggestions are excluded from play.",
+    );
+  if (options.report) await fs.writeFile(options.report, stableStringify(report) + "\n");
+  if (options.check) {
+    if (files.size)
+      throw new Error("Catalog changes pending: " + [...files.keys()].slice(0, 4).join(", "));
+    return;
+  }
+  for (const [file, { previous }] of files) {
+    const source = await fs.readFile(file, "utf8").catch((e) => {
+      if (e.code !== "ENOENT") throw e;
+      return undefined;
+    });
+    if (source !== (previous ?? undefined)) throw new Error("Concurrent change to " + file);
+  }
+  for (const [file, { code }] of files) {
+    await fs.mkdir(path.dirname(file), { recursive: true });
+    await fs.writeFile(file, code);
+  }
 }
 
-main().catch((error) => {
-  console.error(error);
-  process.exitCode = 1;
-});
+if (import.meta.main)
+  main().catch((error) => {
+    console.error(error);
+    process.exitCode = 1;
+  });

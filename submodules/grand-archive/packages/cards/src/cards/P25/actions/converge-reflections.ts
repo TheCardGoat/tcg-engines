@@ -52,7 +52,7 @@ export const convergeReflections: GrandArchiveCard<GrandArchiveAbilityDefinition
                   filters: [
                     {
                       kind: "type",
-                      oneOf: ["ITEM"],
+                      oneOf: ["ITEM", "WEAPON"],
                     },
                     {
                       kind: "token",

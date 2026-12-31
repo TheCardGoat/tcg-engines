@@ -15,15 +15,18 @@ import {
   type FabPregameCardPool,
   type FabPregameIssue,
   type FabPregameSelection,
+  type FabPresentedEquipment,
+  presentFabEquipment,
 } from "@tcg/flesh-and-blood-engine/simulator";
 import type { SimulatorEntity } from "@tcg/simulator-contract";
-import { CardImage } from "@tcg/simulator-ui";
+import { FabCardArtLadderImage } from "./useFabCardArtFallback";
 import { Badge, Button, Group, Modal, Text } from "@mantine/core";
 import { Check, ChevronDown, Clock3, Eye, Swords } from "lucide-react";
 import { SupporterPlayerName } from "../../components/SupporterPlayerName";
 import {
   FAB_CARD_IMAGE_ASPECT_RATIOS,
   EMPTY_FAB_CARD_ART,
+  FAB_CARD_BACK_URL,
   type FabCardArtResolver,
   type FabPresentationDefinition,
 } from "./cardArt";
@@ -38,6 +41,8 @@ export interface FabPregameParticipant {
   readonly subscriptionTier?: string;
   readonly profileHref?: string;
   readonly heroName?: string;
+  readonly heroId?: string;
+  readonly presented?: { readonly equipment: readonly FabPresentedEquipment[] };
 }
 
 type EquipmentSlot = Exclude<FabEquipmentSlot, "weapon2">;
@@ -175,32 +180,21 @@ function groupPregameIssues(
 function CompactCardImage({
   label,
   canonicalId,
-  alt,
   loading,
 }: {
   readonly label: string;
   readonly canonicalId?: string;
-  readonly alt: string;
   readonly loading?: "eager" | "lazy";
 }) {
   const locale = useFabCardLocale();
   const { resolveFabCardArt } = useFabCardArt();
   const art = resolveFabCardArt({ canonicalId, name: label, locale });
-  const [boardImageFailed, setBoardImageFailed] = useState(false);
-  useEffect(() => setBoardImageFailed(false), [art.boardImageUrl]);
-
-  const imageUrl = art.boardImageUrl && !boardImageFailed ? art.boardImageUrl : undefined;
-  if (!imageUrl) return <span aria-hidden="true">{label.slice(0, 1)}</span>;
-
   return (
-    <CardImage
-      src={imageUrl}
-      alt={alt}
-      width={546}
-      height={546}
-      loading={loading ?? "eager"}
-      data-art-variant="no-text"
-      onImageError={() => setBoardImageFailed(true)}
+    <FabCardArtLadderImage
+      title={label}
+      src={art.boardImageUrl}
+      variant="no-text"
+      loading={loading}
     />
   );
 }
@@ -219,6 +213,7 @@ export function HeroPanel({
   const locale = useFabCardLocale();
   const { resolveFabCardArt } = useFabCardArt();
   const { boardImageUrl: noTextArt, printedImageUrl: art } = resolveFabCardArt({
+    canonicalId: participant.heroId,
     name: participant.heroName,
     locale,
   });
@@ -243,12 +238,12 @@ export function HeroPanel({
     >
       <div className="fab-sideboard-hero-copy">
         {noTextArt ? (
-          <CardImage
+          <FabCardArtLadderImage
+            entity={heroPreview}
+            title={heroPreview.title}
             className="fab-sideboard-hero-card-art"
             src={noTextArt}
-            alt=""
-            loading="eager"
-            data-art-variant="no-text"
+            variant="no-text"
           />
         ) : null}
         <h2>
@@ -266,7 +261,9 @@ export function HeroPanel({
           className="fab-sideboard-hero-card-link"
           {...previewTarget.previewProps}
         >
-          {participant.heroName ? <CompactCardImage label={participant.heroName} alt="" /> : null}
+          {participant.heroName ? (
+            <CompactCardImage label={participant.heroName} canonicalId={participant.heroId} />
+          ) : null}
           <span>{participant.heroName ?? "Hero pending"}</span>
           <Eye size={15} strokeWidth={2.2} aria-hidden="true" />
         </button>
@@ -342,6 +339,8 @@ function CardTile({
   quantity,
   selected,
   onMove,
+  arena = false,
+  locked = false,
 }: {
   readonly pool: FabPregameCardPool;
   readonly cardId: string;
@@ -349,14 +348,19 @@ function CardTile({
   readonly quantity: number;
   readonly selected: boolean;
   readonly onMove: (next: number) => void;
+  readonly arena?: boolean;
+  readonly locked?: boolean;
 }) {
   const resolver = useFabCardArt();
   const definition = pool.cardDefinitions[cardId];
   const label = fabPregameDefinitionName(definition, cardId, resolver);
   const types = definition ? fabPregameDefinitionTypes(definition) : [];
   const locale = useFabCardLocale();
-  const { resolveFabCardArt } = useFabCardArt();
-  const art = resolveFabCardArt({ canonicalId: cardId, name: label, locale }).printedImageUrl;
+  const art = resolver.resolveFabCardArt({
+    canonicalId: cardId,
+    name: label,
+    locale,
+  }).printedImageUrl;
   const preview: SimulatorEntity = {
     id: `pregame:${cardId}`,
     title: label,
@@ -373,7 +377,9 @@ function CardTile({
   const previewTarget = useFabPreviewTarget(preview);
   const { pin } = useFabCardPreview();
   const nextQuantity = quantity >= maximum ? 0 : quantity + 1;
-  const moveLabel = `Set ${label} deck quantity to ${nextQuantity}`;
+  const moveLabel = arena
+    ? `${selected ? "Unequip" : "Equip"} ${label}`
+    : `Set ${label} deck quantity to ${nextQuantity}`;
   return (
     <article
       className={`fab-sideboard-card ${selected ? "is-selected" : ""} ${!selected ? "is-empty" : ""}`}
@@ -382,11 +388,12 @@ function CardTile({
       <button
         type="button"
         className="fab-sideboard-card-face"
-        disabled={maximum <= 0}
+        disabled={locked || maximum <= 0}
+        aria-pressed={arena ? selected : undefined}
         onClick={() => onMove(nextQuantity)}
         aria-label={moveLabel}
       >
-        <CompactCardImage label={label} canonicalId={cardId} alt="" loading="lazy" />
+        <CompactCardImage label={label} canonicalId={cardId} loading="lazy" />
       </button>
       <button
         type="button"
@@ -398,27 +405,39 @@ function CardTile({
       </button>
       <div className="fab-sideboard-card-footer">
         <span className="fab-sideboard-card-name">{label}</span>
-        <div className="fab-sideboard-card-controls" aria-label={`${label} deck quantity`}>
-          <button
-            type="button"
-            disabled={quantity === 0}
-            onClick={() => onMove(quantity - 1)}
-            aria-label={`Remove one ${label} from your deck`}
-          >
-            −
-          </button>
-          <span>
-            {quantity}/{maximum}
+        {arena ? (
+          <span className="fab-arena-card-state">
+            {selected ? (
+              <>
+                <Check size={14} aria-hidden="true" /> Equipped
+              </>
+            ) : (
+              (types.at(-1) ?? "Available")
+            )}
           </span>
-          <button
-            type="button"
-            disabled={quantity >= maximum}
-            onClick={() => onMove(quantity + 1)}
-            aria-label={`Add one ${label} to your deck`}
-          >
-            +
-          </button>
-        </div>
+        ) : (
+          <div className="fab-sideboard-card-controls" aria-label={`${label} deck quantity`}>
+            <button
+              type="button"
+              disabled={locked || quantity === 0}
+              onClick={() => onMove(quantity - 1)}
+              aria-label={`Remove one ${label} from your deck`}
+            >
+              −
+            </button>
+            <span>
+              {quantity}/{maximum}
+            </span>
+            <button
+              type="button"
+              disabled={locked || quantity >= maximum}
+              onClick={() => onMove(quantity + 1)}
+              aria-label={`Add one ${label} to your deck`}
+            >
+              +
+            </button>
+          </div>
+        )}
       </div>
     </article>
   );
@@ -440,8 +459,11 @@ function EquipmentOption({
   const label = fabPregameDefinitionName(definition, cardId, resolver);
   const types = definition ? fabPregameDefinitionTypes(definition) : [];
   const locale = useFabCardLocale();
-  const { resolveFabCardArt } = useFabCardArt();
-  const art = resolveFabCardArt({ canonicalId: cardId, name: label, locale }).printedImageUrl;
+  const art = resolver.resolveFabCardArt({
+    canonicalId: cardId,
+    name: label,
+    locale,
+  }).printedImageUrl;
   const preview: SimulatorEntity = {
     id: `pregame-equipment:${cardId}`,
     title: label,
@@ -468,7 +490,80 @@ function EquipmentOption({
   );
 }
 
+function PresentedCard({
+  card,
+  opponent,
+}: {
+  card: Extract<FabPresentedEquipment, { canonicalId: string }>;
+  opponent: boolean;
+}) {
+  const { resolveFabCardArt, nameForFabCardIdentity } = useFabCardArt();
+  const locale = useFabCardLocale();
+  const label = nameForFabCardIdentity(card.canonicalId, undefined) ?? card.name;
+  const { pin } = useFabCardPreview();
+  const entity: SimulatorEntity = {
+    id: `presented:${opponent ? "other" : "self"}:${card.slot}`,
+    title: label,
+    subtitle: card.slot.startsWith("weapon") ? "Weapon / off-hand" : card.slot,
+    kind: "card",
+    ownerId: opponent ? "opponent" : "local-player",
+    face: "public",
+    states: [],
+    stats: [],
+    traits: [],
+    imageUrl: resolveFabCardArt({ canonicalId: card.canonicalId, name: label, locale })
+      .printedImageUrl,
+    imageAspectRatio: FAB_CARD_IMAGE_ASPECT_RATIOS.printed,
+  };
+  const target = useFabPreviewTarget(entity);
+  return (
+    <button
+      type="button"
+      className="fab-sideboard-equipped-card"
+      aria-label={`View ${label}`}
+      title={label}
+      {...target.previewProps}
+      onClick={() => pin(entity)}
+    >
+      <CompactCardImage label={label} canonicalId={card.canonicalId} />
+    </button>
+  );
+}
+
+function PresentedCards({
+  cards,
+  label,
+  opponent = false,
+}: {
+  cards: readonly FabPresentedEquipment[];
+  label: string;
+  opponent?: boolean;
+}) {
+  return (
+    <section className="fab-arena-presented" aria-label={label}>
+      <strong>{label}</strong>
+      <div>
+        {cards.length ? (
+          cards.map((card) =>
+            "faceDown" in card ? (
+              <span className="fab-sideboard-equipped-card" key={card.slot}>
+                <img src={FAB_CARD_BACK_URL} alt={`Face-down ${card.slot} equipment`} />
+              </span>
+            ) : (
+              <PresentedCard key={card.slot} card={card} opponent={opponent} />
+            ),
+          )
+        ) : (
+          <span>None</span>
+        )}
+      </div>
+    </section>
+  );
+}
+
 export type FabPregameSideboardProps = {
+  readonly selectionStage?: "initial" | "final";
+  readonly opponentFirst?: boolean;
   readonly turnOrderDialog?: ReactNode;
   readonly turnOrderBlocking?: boolean;
   readonly pool: FabPregameCardPool;
@@ -494,6 +589,8 @@ export function FabPregameSideboard(props: FabPregameSideboardProps) {
 }
 
 function FabPregameSideboardSurface({
+  selectionStage,
+  opponentFirst = false,
   pool,
   player,
   opponent,
@@ -508,18 +605,35 @@ function FabPregameSideboardSurface({
   onConfirm,
   onLeave,
 }: FabPregameSideboardProps) {
+  const arena = selectionStage === "initial";
+  const deckOnly = selectionStage === "final";
+  const presented = deckOnly ? opponent.presented?.equipment : undefined;
   const resolver = useFabCardArt();
   const presentationDefinitions = useMemo<readonly FabPresentationDefinition[]>(
     () => [
       ...Object.values(pool.cardDefinitions),
+      ...(presented ?? []).filter((card) => "canonicalId" in card),
       ...(player.heroName
-        ? [{ canonicalId: `pregame-player:${player.heroName}`, name: player.heroName }]
+        ? [{ canonicalId: player.heroId ?? pool.heroId, name: player.heroName }]
         : []),
       ...(opponent.heroName
-        ? [{ canonicalId: `pregame-opponent:${opponent.heroName}`, name: opponent.heroName }]
+        ? [
+            {
+              canonicalId: opponent.heroId ?? `pregame-opponent:${opponent.heroName}`,
+              name: opponent.heroName,
+            },
+          ]
         : []),
     ],
-    [opponent.heroName, player.heroName, pool.cardDefinitions],
+    [
+      opponent.heroName,
+      opponent.heroId,
+      player.heroName,
+      player.heroId,
+      pool.heroId,
+      pool.cardDefinitions,
+      presented,
+    ],
   );
   const presentationRequestKey = useMemo(
     () =>
@@ -573,7 +687,25 @@ function FabPregameSideboardSurface({
     () => new Map(selection.deck.map((entry) => [entry.canonicalId, entry.quantity] as const)),
     [selection.deck],
   );
-  const validation = validateFabPregameSelection(pool, selection, { relaxDeckSize });
+  const validation = validateFabPregameSelection(pool, selection, {
+    relaxDeckSize: arena || relaxDeckSize,
+  });
+  const selectedEquipment = Object.values(selection.equipment).filter(Boolean).length;
+  // An owner can inspect their own cloaked cards. Resolve them only from the
+  // private selection, never from the public presentation or opponent data.
+  const ownPresentation = deckOnly
+    ? presentFabEquipment(pool, initial.equipment).map((card) => {
+        if (!("faceDown" in card)) return card;
+        const id = initial.equipment[card.slot];
+        if (!id) return card;
+        return {
+          slot: card.slot,
+          canonicalId: id,
+          name: fabPregameDefinitionName(pool.cardDefinitions[id], id, resolver),
+        };
+      })
+    : [];
+  const confirmation = arena ? "Lock equipment" : deckOnly ? "Confirm deck" : "Confirm selection";
   const selectionChanged = useMemo(
     () => fabPregameSelectionKey(selection) !== fabPregameSelectionKey(initial),
     [initial, selection],
@@ -606,7 +738,7 @@ function FabPregameSideboardSurface({
     );
 
   const setQuantity = (id: string, quantity: number) => {
-    if (locked) return;
+    if (locked || arena) return;
     const next = new Map(deckById);
     if (quantity <= 0) next.delete(id);
     else next.set(id, Math.min(quantity, available.get(id) ?? 0));
@@ -619,16 +751,19 @@ function FabPregameSideboardSurface({
     });
   };
   const selectEquipment = (id: string) => {
-    if (locked) return;
-    const current = Object.entries(selection.equipment).find(([, selected]) => selected === id);
+    if (locked || deckOnly) return;
+    const slots = fabEquipmentSlotsForDefinition(pool.cardDefinitions[id]);
+    const current = slots.find((slot) => selection.equipment[slot] === id);
     if (current) {
       const equipment = { ...selection.equipment };
-      delete equipment[current[0] as FabEquipmentSlot];
+      delete equipment[current];
       setSelection({ ...selection, equipment });
       return;
     }
-    const slots = fabEquipmentSlotsForDefinition(pool.cardDefinitions[id]);
-    for (const slot of [...slots.filter((slot) => !selection.equipment[slot]), ...slots]) {
+    for (const slot of [
+      ...slots.filter((slot) => !selection.equipment[slot]),
+      ...slots.filter((slot) => selection.equipment[slot]),
+    ]) {
       const equipment = proposeFabEquipmentSelection(pool, selection.equipment, slot, id);
       if (equipment) {
         setSelection({ ...selection, equipment });
@@ -637,7 +772,7 @@ function FabPregameSideboardSurface({
     }
   };
   const cycleEquipment = (slot: FabEquipmentSlot) => {
-    if (locked) return;
+    if (locked || deckOnly) return;
     const candidates = equipmentCandidatesForSlot(slot);
     const current = selection.equipment[slot];
     const currentIndex = current ? candidates.indexOf(current) : -1;
@@ -686,6 +821,7 @@ function FabPregameSideboardSurface({
       inert={turnOrderBlocking}
       className="fab-sideboard"
       data-testid="fab-pregame-sideboard"
+      data-stage={selectionStage}
       data-presentation-state={presentationLoad.kind}
     >
       <section className="fab-sideboard-matchup" aria-label="Matchup">
@@ -720,9 +856,11 @@ function FabPregameSideboardSurface({
       <section className="fab-sideboard-workspace" aria-label="Starting deck and equipment">
         <div className="fab-sideboard-workspace-head">
           <div className="fab-sideboard-deck-heading">
-            <h2>Starting deck</h2>
+            <h2>{arena ? "Arena cards" : "Starting deck"}</h2>
             <p>
-              {validation.deckCount} cards selected · {deckSizeRequirement}
+              {arena
+                ? "Both players reveal equipment before deck selection"
+                : `${validation.deckCount} cards selected · ${deckSizeRequirement}`}
             </p>
           </div>
           <div className="flex min-w-0 flex-wrap items-center gap-2">
@@ -749,7 +887,7 @@ function FabPregameSideboardSurface({
           {!validation.valid ? (
             <details className="fab-sideboard-validation" open>
               <summary>
-                Deck needs attention · {validationGroups.length} rule{" "}
+                {arena ? "Equipment" : "Deck"} needs attention · {validationGroups.length} rule{" "}
                 {validationGroups.length === 1 ? "check" : "checks"}
               </summary>
               <ul>
@@ -760,140 +898,187 @@ function FabPregameSideboardSurface({
             </details>
           ) : null}
         </div>
-        <section className="fab-sideboard-pool" aria-label="Starting deck choices">
+        <section
+          className="fab-sideboard-pool"
+          aria-label={arena ? "Arena card choices" : "Starting deck choices"}
+        >
           <header>
-            <p>Click a card to cycle its deck quantity through every available copy.</p>
+            <p>
+              {arena
+                ? "Select a card to equip or remove it."
+                : "Click a card to cycle its deck quantity through every available copy."}
+            </p>
           </header>
           <div className={`fab-sideboard-grid fab-sideboard-grid--${gridDensity}`}>
-            {deckIds.map((id) => (
-              <CardTile
-                key={id}
-                pool={pool}
-                cardId={id}
-                maximum={available.get(id) ?? 0}
-                quantity={deckById.get(id) ?? 0}
-                selected={(deckById.get(id) ?? 0) > 0}
-                onMove={(quantity) => setQuantity(id, quantity)}
-              />
-            ))}
+            {arena && !equipmentIds.length ? (
+              <p className="fab-arena-empty">No equipment in your card pool.</p>
+            ) : null}
+            {arena
+              ? equipmentIds.map((id) => {
+                  const equipped = Object.values(selection.equipment).includes(id);
+                  return (
+                    <CardTile
+                      key={id}
+                      arena
+                      locked={locked}
+                      pool={pool}
+                      cardId={id}
+                      maximum={1}
+                      quantity={equipped ? 1 : 0}
+                      selected={equipped}
+                      onMove={() => selectEquipment(id)}
+                    />
+                  );
+                })
+              : deckIds.map((id) => (
+                  <CardTile
+                    key={id}
+                    pool={pool}
+                    cardId={id}
+                    maximum={available.get(id) ?? 0}
+                    locked={locked}
+                    quantity={deckById.get(id) ?? 0}
+                    selected={(deckById.get(id) ?? 0) > 0}
+                    onMove={(quantity) => setQuantity(id, quantity)}
+                  />
+                ))}
           </div>
         </section>
-        <section className={`fab-sideboard-equipment ${equipmentOpen ? "is-open" : ""}`}>
-          <div className="fab-sideboard-equipment-dock">
-            <div className="fab-sideboard-equipment-copy">
-              <strong>
-                <span className="fab-sideboard-equipment-label-desktop">Equipment loadout</span>
-                <span className="fab-sideboard-equipment-label-mobile">Loadout</span>
-              </strong>
-              <small>
-                {warnings.length
-                  ? `${warnings.length} available slot${warnings.length === 1 ? "" : "s"} empty`
-                  : "Loadout complete"}
-              </small>
-            </div>
-            <div className="fab-sideboard-equipped-summary" aria-label="Equipped cards">
-              {equippedSummary.map(({ slot, id }) => {
-                const label = id
-                  ? fabPregameDefinitionName(pool.cardDefinitions[id], id, resolver)
-                  : `Empty ${slot}`;
-                const candidates = equipmentCandidatesForSlot(slot);
-                const currentIndex = id ? candidates.indexOf(id) : -1;
-                const nextId =
-                  currentIndex >= candidates.length - 1 ? undefined : candidates[currentIndex + 1];
-                const nextLabel = nextId
-                  ? fabPregameDefinitionName(pool.cardDefinitions[nextId], nextId, resolver)
-                  : "empty";
-                return (
-                  <button
-                    key={`${slot}:${id}`}
-                    type="button"
-                    className="fab-sideboard-equipped-card"
-                    title={label}
-                    aria-label={`Change ${slot} equipment from ${label} to ${nextLabel}`}
-                    disabled={locked}
-                    onClick={() => cycleEquipment(slot)}
-                  >
-                    {id ? (
-                      <CompactCardImage label={label} canonicalId={id} alt={label} />
-                    ) : (
-                      <span className="fab-sideboard-equipped-empty" aria-hidden="true">
-                        <WarningMark />
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-            <button
-              type="button"
-              className="fab-sideboard-equipment-trigger"
-              aria-expanded={equipmentOpen}
-              aria-controls={equipmentBodyId}
-              onClick={() => setEquipmentOpen((value) => !value)}
-            >
-              <span className="fab-sideboard-equipment-action">
-                {warnings.length ? (
-                  <span className="fab-sideboard-warning">
-                    <WarningMark /> Review
-                  </span>
-                ) : (
-                  <span>Edit loadout</span>
-                )}
-                <ChevronDown size={18} strokeWidth={2.2} aria-hidden="true" />
-              </span>
-            </button>
+        {deckOnly ? (
+          <div className="fab-arena-reveal" aria-label="Presented arena cards">
+            {opponentFirst && (
+              <PresentedCards cards={presented ?? []} label="Opponent’s equipment" opponent />
+            )}
+            <PresentedCards cards={ownPresentation} label="Your equipment" />
+            {!opponentFirst && (
+              <PresentedCards cards={presented ?? []} label="Opponent’s equipment" opponent />
+            )}
           </div>
-          {equipmentOpen ? (
-            <div id={equipmentBodyId} className="fab-sideboard-equipment-body">
-              {groups.map(({ slot, label }) => {
-                const candidates = equipmentIds.filter((id) =>
-                  slot === "weapon1"
-                    ? fabEquipmentSlotsForDefinition(pool.cardDefinitions[id]).includes("weapon1")
-                    : fabEquipmentSlotsForDefinition(pool.cardDefinitions[id]).includes(slot),
-                );
-                const warn = warnings.some((warning) => warning.slot === slot);
-                return (
-                  <section key={slot}>
-                    <header>
-                      <h3>{label}</h3>
-                      {warn ? (
-                        <span className="fab-sideboard-warning">
-                          <WarningMark /> Empty
-                        </span>
+        ) : (
+          <section className={`fab-sideboard-equipment ${equipmentOpen ? "is-open" : ""}`}>
+            <div className="fab-sideboard-equipment-dock">
+              <div className="fab-sideboard-equipment-copy">
+                <strong>
+                  <span className="fab-sideboard-equipment-label-desktop">Equipment loadout</span>
+                  <span className="fab-sideboard-equipment-label-mobile">Loadout</span>
+                </strong>
+                <small>
+                  {warnings.length
+                    ? `${warnings.length} available slot${warnings.length === 1 ? "" : "s"} empty`
+                    : "Loadout complete"}
+                </small>
+              </div>
+              <div className="fab-sideboard-equipped-summary" aria-label="Equipped cards">
+                {equippedSummary.map(({ slot, id }) => {
+                  const label = id
+                    ? fabPregameDefinitionName(pool.cardDefinitions[id], id, resolver)
+                    : `Empty ${slot}`;
+                  const candidates = equipmentCandidatesForSlot(slot);
+                  const currentIndex = id ? candidates.indexOf(id) : -1;
+                  const nextId =
+                    currentIndex >= candidates.length - 1
+                      ? undefined
+                      : candidates[currentIndex + 1];
+                  const nextLabel = nextId
+                    ? fabPregameDefinitionName(pool.cardDefinitions[nextId], nextId, resolver)
+                    : "empty";
+                  return (
+                    <button
+                      key={`${slot}:${id}`}
+                      type="button"
+                      className="fab-sideboard-equipped-card"
+                      title={label}
+                      aria-label={`Change ${slot} equipment from ${label} to ${nextLabel}`}
+                      disabled={locked}
+                      onClick={() => cycleEquipment(slot)}
+                    >
+                      {id ? (
+                        <CompactCardImage label={label} canonicalId={id} />
                       ) : (
-                        <span>
-                          {slot === "weapon1" && selectedTwoHanded
-                            ? "Two-handed equipped"
-                            : "Selected"}
+                        <span className="fab-sideboard-equipped-empty" aria-hidden="true">
+                          <WarningMark />
                         </span>
                       )}
-                    </header>
-                    <div>
-                      {candidates.map((id) => (
-                        <EquipmentOption
-                          key={id}
-                          pool={pool}
-                          cardId={id}
-                          selected={Object.values(selection.equipment).includes(id)}
-                          onClick={() => selectEquipment(id)}
-                        />
-                      ))}
-                    </div>
-                  </section>
-                );
-              })}
+                    </button>
+                  );
+                })}
+              </div>
+              <button
+                type="button"
+                className="fab-sideboard-equipment-trigger"
+                aria-label={warnings.length ? "Review" : "Edit loadout"}
+                aria-expanded={equipmentOpen}
+                aria-controls={equipmentBodyId}
+                onClick={() => setEquipmentOpen((value) => !value)}
+              >
+                <span className="fab-sideboard-equipment-action">
+                  {warnings.length ? (
+                    <span className="fab-sideboard-warning">
+                      <WarningMark /> Review
+                    </span>
+                  ) : (
+                    <span>Edit loadout</span>
+                  )}
+                  <ChevronDown size={18} strokeWidth={2.2} aria-hidden="true" />
+                </span>
+              </button>
             </div>
-          ) : null}
-        </section>
+            {equipmentOpen ? (
+              <div id={equipmentBodyId} className="fab-sideboard-equipment-body">
+                {groups.map(({ slot, label }) => {
+                  const candidates = equipmentIds.filter((id) =>
+                    slot === "weapon1"
+                      ? fabEquipmentSlotsForDefinition(pool.cardDefinitions[id]).includes("weapon1")
+                      : fabEquipmentSlotsForDefinition(pool.cardDefinitions[id]).includes(slot),
+                  );
+                  const warn = warnings.some((warning) => warning.slot === slot);
+                  return (
+                    <section key={slot}>
+                      <header>
+                        <h3>{label}</h3>
+                        {warn ? (
+                          <span className="fab-sideboard-warning">
+                            <WarningMark /> Empty
+                          </span>
+                        ) : (
+                          <span>
+                            {slot === "weapon1" && selectedTwoHanded
+                              ? "Two-handed equipped"
+                              : "Selected"}
+                          </span>
+                        )}
+                      </header>
+                      <div>
+                        {candidates.map((id) => (
+                          <EquipmentOption
+                            key={id}
+                            pool={pool}
+                            cardId={id}
+                            selected={Object.values(selection.equipment).includes(id)}
+                            onClick={() => selectEquipment(id)}
+                          />
+                        ))}
+                      </div>
+                    </section>
+                  );
+                })}
+              </div>
+            ) : null}
+          </section>
+        )}
       </section>
       <footer className="fab-sideboard-footer">
         <div>
           <strong className={validation.valid ? "is-ready" : ""}>
-            {validation.deckCount}/{validation.requiredDeckCount}
+            {arena
+              ? `${selectedEquipment} equipped`
+              : `${validation.deckCount}/${validation.requiredDeckCount}`}
           </strong>
           <span className={validation.valid ? undefined : "is-invalid"} aria-live="polite">
             {locked
-              ? "Your selection is locked"
+              ? arena
+                ? "Waiting for the other player"
+                : "Your selection is locked"
               : validation.valid
                 ? "Legal selection · ready to confirm"
                 : `${validationGroups.length} rule ${validationGroups.length === 1 ? "check needs" : "checks need"} attention`}
@@ -923,10 +1108,10 @@ function FabPregameSideboardSurface({
           <button
             type="button"
             className="fab-sideboard-confirm"
-            disabled={!validation.valid || locked}
+            disabled={!validation.valid || locked || Boolean(turnOrderDialog)}
             onClick={() => onConfirm(selection)}
           >
-            {locked ? "Selection locked" : "Confirm selection"}
+            {locked ? "Selection locked" : confirmation}
           </button>
           {!validation.valid && !locked ? (
             <span
@@ -946,8 +1131,11 @@ function FabPregameSideboardSurface({
         title="Reset game preparation?"
       >
         <Text size="sm">
-          This restores your original starting deck and equipment loadout. Your current changes will
-          be discarded.
+          {arena
+            ? "Restore your original equipment?"
+            : deckOnly
+              ? "Restore your original deck? Your equipment stays locked."
+              : "Restore your original deck and equipment?"}
         </Text>
         <Group justify="flex-end" mt="md">
           <Button variant="default" onClick={() => setResetConfirmationOpen(false)}>

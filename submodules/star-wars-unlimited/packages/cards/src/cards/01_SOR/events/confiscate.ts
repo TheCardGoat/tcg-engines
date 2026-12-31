@@ -39,14 +39,6 @@ export const swuConfiscate = {
       imageUrl: "https://cdn.starwarsunlimited.com/SWH_01_251_Confiscate_871d436979.png",
     },
     {
-      id: "SHD_262",
-      artId: "1244",
-      setCode: "SHD",
-      collectorNumber: "262",
-      rarity: "common",
-      imageUrl: "https://cdn.starwarsunlimited.com/SWH_01_251_Confiscate_871d436979.png",
-    },
-    {
       id: "6506108144",
       artId: "1244",
       setCode: "SOR",

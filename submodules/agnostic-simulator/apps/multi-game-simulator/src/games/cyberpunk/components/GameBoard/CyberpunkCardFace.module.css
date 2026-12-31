@@ -1,0 +1,41 @@
+.printed {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  gap: 0.45em;
+  overflow: hidden;
+  padding: 6%;
+  background: #08090e;
+  color: #e0e7eb;
+  font:
+    500 clamp(8px, 6cqw, 20px)/1.25 "Share Tech Mono",
+    monospace;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.printed strong {
+  color: #fff7a0;
+  font:
+    700 1.35em/1.05 Rajdhani,
+    sans-serif;
+}
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3em;
+}
+.stats span {
+  border-bottom: 1px solid rgb(245 230 66 / 42%);
+  color: #f5e642;
+  text-transform: capitalize;
+}
+.traits {
+  color: #acc4d3;
+}
+.printed p {
+  margin: 0;
+  white-space: pre-line;
+}
+.printed small {
+  color: #4ad9ff;
+}

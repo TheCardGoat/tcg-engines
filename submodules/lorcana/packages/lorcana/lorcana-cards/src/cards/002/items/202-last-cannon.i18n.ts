@@ -5,9 +5,9 @@ export const lastCannonI18n: Record<Languages, I18nProperties> = {
     name: "Last Cannon",
     text: [
       {
-        title: "ARM YOURSELF 1",
+        title: "ARM YOURSELF",
         description:
-          "{I}, Banish this item — Chosen character gains Challenger +3 this turn. (They get +3 {S} while challenging.)",
+          "1 {I}, Banish this item — Chosen character gains Challenger +3 this turn. (They get +3 {S} while challenging.)",
       },
     ],
   },

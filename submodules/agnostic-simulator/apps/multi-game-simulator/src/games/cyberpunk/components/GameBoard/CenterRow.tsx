@@ -9,16 +9,17 @@ import {
   useRef,
   useState,
   type CSSProperties,
-  type KeyboardEvent as ReactKeyboardEvent,
   type ReactNode,
 } from "react";
 import { createPortal } from "react-dom";
 import { Popover } from "@mantine/core";
-import { IconArrowsMaximize, IconKeyboard, IconX } from "@tabler/icons-react";
+import { IconArrowsMaximize, IconKeyboard, IconMaximize, IconX } from "@tabler/icons-react";
 import type { SimulatorEntity } from "@tcg/simulator-contract";
 import {
   AnimatedEntityCollection,
   AnimatedEntityNode,
+  TabletopDie,
+  TabletopDieButton,
   ClockReadout,
   PendingResolutionCards,
   type PendingResolutionCard,
@@ -64,7 +65,7 @@ import {
   interactionViewHasAttackers,
   interactionViewHasBlockers,
 } from "../../engine/interactionViewHelpers";
-import { CARD_BACK, CardImage } from "./CardImage";
+import { CardImage } from "./CardImage";
 import { useDragDrop } from "./DragDropContext";
 import { useMoveSelection } from "./MoveSelectionContext";
 import { useZoneDroppable } from "./useZoneDroppable";
@@ -84,7 +85,8 @@ import {
 } from "./StreetCredHelper";
 import type { Phase } from "./gameStateTypes";
 import classes from "./CenterRow.module.css";
-import { soldCardImageUrl } from "./useLastSoldCard";
+import { soldCardImageUrl, type LastSoldCard } from "./useLastSoldCard";
+import { useSimulatorMotion } from "../../../../simulator/settings/useSimulatorMotion";
 
 const GIG_LOG_HOVER_EVENT = "cyberpunk:gig-log-hover";
 const GIG_COPY_SOURCE_EVENT = "cyberpunk:gig-copy-source";
@@ -115,13 +117,6 @@ function OvertimeStatus({ matchState }: { matchState: MatchState }) {
   );
 }
 const PHASE_ADVANCE_HOTKEY = "Space";
-
-export interface LastSoldCard {
-  id: number;
-  cardId: string;
-  cardName: string;
-  side: Side;
-}
 
 interface GigDiePopoverState {
   dieId: string;
@@ -161,6 +156,7 @@ function GigDieCell({
 }) {
   const dieRef = useRef<HTMLElement | null>(null);
   const className = `${classes.gigDie} ${classes[side]}`;
+  const canSelect = interactive && !correctionEnabled && !!onClick;
   const baseLabel = selectionHint
     ? `${selectionHint.ariaLabel} ${die.label}, showing ${die.faceValue}`
     : interactive
@@ -176,7 +172,6 @@ function GigDieCell({
     : `${die.label} · rolled ${die.faceValue}`;
   const commonProps = {
     className,
-    "aria-label": ariaLabel,
     "data-tooltip": tooltip,
     "data-testid": "gig-die",
     "data-die-type": die.dieType,
@@ -204,24 +199,15 @@ function GigDieCell({
   const closeHoverPopover = useCallback(() => {
     onPopoverClose?.(die.id, false);
   }, [die.id, onPopoverClose]);
-  const handleClick = useCallback(() => {
-    if (interactive && !correctionEnabled) {
+  // Every die can be inspected. Only a candidate may submit a selection.
+  const handleClick = () => {
+    if (canSelect) {
       onPopoverClose?.(die.id, false);
+      onClick(die.id);
     } else {
       openPopover(true);
     }
-    onClick?.(die.id);
-  }, [correctionEnabled, die.id, interactive, onClick, onPopoverClose, openPopover]);
-  const handleKeyDown = useCallback(
-    (event: ReactKeyboardEvent<HTMLDivElement>) => {
-      if (event.key !== "Enter" && event.key !== " ") {
-        return;
-      }
-      event.preventDefault();
-      handleClick();
-    },
-    [handleClick],
-  );
+  };
   const hoverProps = {
     onMouseEnter: () => openPopover(false),
     onMouseLeave: closeHoverPopover,
@@ -254,16 +240,17 @@ function GigDieCell({
       entityId={die.id}
       zoneRef={{ kind: "zone", id: side === "friendly" ? "p-gigArea" : "opp-gigArea" }}
       density="mini"
-      {...commonProps}
-      {...hoverProps}
-      tabIndex={0}
-      role="button"
-      aria-disabled={correctionEnabled ? undefined : !interactive || !onClick}
-      aria-pressed={interactive && onClick ? selected : undefined}
-      onClick={handleClick}
-      onKeyDown={handleKeyDown}
     >
-      {content}
+      <TabletopDieButton
+        {...commonProps}
+        {...hoverProps}
+        appearance="bare"
+        actionLabel={ariaLabel}
+        selected={canSelect ? selected : undefined}
+        onClick={handleClick}
+      >
+        {content}
+      </TabletopDieButton>
     </AnimatedEntityNode>
   );
 }
@@ -300,14 +287,17 @@ function MobileLedgerMiniGigs({
       </span>
       <span className={classes.mobileLedgerGigMiniDice} aria-hidden="true">
         {[...dice].sort(compareGigDiceByFaces).map((die) => (
-          <span
+          <TabletopDie
             key={die.id}
+            appearance="bare"
+            label={die.label}
+            value={die.faceValue}
             className={classes.mobileLedgerGigMiniDie}
             data-die-type={die.dieType}
             title={`${die.label}, showing ${die.faceValue}`}
           >
             {die.faceValue}
-          </span>
+          </TabletopDie>
         ))}
       </span>
     </button>
@@ -837,6 +827,7 @@ export function ClockDisplay({
   docked = false,
   combatSteps = false,
   overtimeBand = false,
+  onRivalClockClick,
 }: {
   compact?: boolean;
   docked?: boolean;
@@ -847,6 +838,7 @@ export function ClockDisplay({
    * overtime runs and a turn countdown once both Fixer areas empty.
    */
   overtimeBand?: boolean;
+  onRivalClockClick?: () => void;
 }) {
   const { activeSide, prioritySide, turnNumber, phase, gameEnded, overtimeActive } = useGameState();
   const clock = useGameClock();
@@ -957,6 +949,7 @@ export function ClockDisplay({
           tone="rival"
           urgent={rivalClock.urgent}
           critical={rivalClock.critical}
+          onClick={onRivalClockClick}
         />
         <ClockFace
           label="You"
@@ -978,6 +971,7 @@ function ClockFace({
   tone,
   urgent,
   critical,
+  onClick,
 }: {
   label: string;
   time: string;
@@ -985,7 +979,37 @@ function ClockFace({
   tone: "rival" | "friendly";
   urgent: boolean;
   critical: boolean;
+  onClick?: () => void;
 }) {
+  if (onClick) {
+    return (
+      <button
+        type="button"
+        className={`clock-readout ${classes.clockFace} ${classes.clockFaceButton}`}
+        onClick={onClick}
+        aria-label="Rival time expired - show options"
+        title="Show rival timeout options"
+        data-active={active ? "true" : "false"}
+        data-urgency={critical ? "critical" : urgent ? "warning" : "normal"}
+        data-tone={tone}
+        data-urgent={urgent ? "true" : "false"}
+        data-critical={critical ? "true" : "false"}
+        data-sim-value={time}
+        data-timeout-action="true"
+      >
+        <span>{label}</span>
+        <IconMaximize
+          className={classes.clockTimeoutIcon}
+          size="1em"
+          stroke={2}
+          aria-hidden="true"
+        />
+        <strong className={classes.clockTime} data-testid={active ? "phase-clock-time" : undefined}>
+          {time}
+        </strong>
+      </button>
+    );
+  }
   return (
     <ClockReadout
       label={label}
@@ -1022,7 +1046,7 @@ export function PassTurnControl({
   const promptSkin = usePromptSkin();
   const { phase, advancePhase, activeSide, prioritySide, gameEnded, overtimeActive } =
     useGameState();
-  const { humanSide, matchState, dispatch, prompts } = useEngine();
+  const { humanSide, matchState, dispatch, prompts, hasPendingRemoteMove } = useEngine();
   const humanInteractionView = useEngineInteractionView(humanSide);
   const disabledPassReason = disabledPassPhaseReason(humanInteractionView);
   const confirmTitleId = useId();
@@ -1044,6 +1068,7 @@ export function PassTurnControl({
   const humanChoiceInProgress = humanInteractionView.status === "choosing";
   const isWaitingForRival = prioritySide !== humanSide;
   const controlsDisabled =
+    hasPendingRemoteMove ||
     phase === "SETUP" ||
     phase === "START" ||
     gameEnded ||
@@ -1441,45 +1466,31 @@ export function MobileSellReveal({
   card?: { imageUrl?: string; name?: string } | null;
   opponent: boolean;
 }) {
-  const [visibleSale, setVisibleSale] = useState<LastSoldCard | null>(null);
-  const lastAnimatedSaleIdRef = useRef<number | null>(null);
-  const saleId = sale?.id ?? null;
-  const saleCardId = sale?.cardId ?? "";
-  const saleCardName = sale?.cardName ?? "";
-  const saleSide = sale?.side ?? "player";
-
+  const { reducedMotion } = useSimulatorMotion();
+  const [finishedId, setFinishedId] = useState<number | null>(null);
+  const saleId = sale?.id;
   useEffect(() => {
-    if (saleId === null || saleId === lastAnimatedSaleIdRef.current) {
-      return;
-    }
-    lastAnimatedSaleIdRef.current = saleId;
-    setVisibleSale({
-      id: saleId,
-      cardId: saleCardId,
-      cardName: saleCardName,
-      side: saleSide,
-    });
-    const timer = window.setTimeout(() => setVisibleSale(null), 820);
-    return () => window.clearTimeout(timer);
-  }, [saleCardId, saleCardName, saleId, saleSide]);
+    if (reducedMotion && saleId !== undefined) setFinishedId(saleId);
+  }, [reducedMotion, saleId]);
 
-  if (!visibleSale) {
-    return null;
-  }
+  if (!sale || reducedMotion || sale.id === finishedId) return null;
 
   return (
     <div
-      key={visibleSale.id}
+      key={sale.id}
+      onAnimationEnd={(event) => {
+        if (event.target === event.currentTarget) setFinishedId(sale.id);
+      }}
       className={classes.sellRevealTrack}
       data-side={opponent ? "opponent" : "player"}
       data-testid="mobile-sell-reveal"
       aria-live="polite"
-      aria-label={`${opponent ? "Rival" : "You"} sold ${visibleSale.cardName}`}
+      aria-label={`${opponent ? "Rival" : "You"} sold ${sale.cardName}`}
     >
       <div className={classes.sellRevealCard}>
         <CardImage
-          imageUrl={card?.imageUrl ?? soldCardImageUrl(visibleSale.cardName) ?? CARD_BACK}
-          alt={card?.name ?? visibleSale.cardName}
+          imageUrl={card?.imageUrl ?? soldCardImageUrl(sale.cardName)}
+          alt={card?.name ?? sale.cardName}
           disablePreview
         />
       </div>
@@ -1488,7 +1499,7 @@ export function MobileSellReveal({
 }
 
 export function MobileClockRail() {
-  const { prioritySide, turnNumber, phase, gameEnded } = useGameState();
+  const { prioritySide, turnNumber, phase } = useGameState();
   const clock = useGameClock();
   const { humanSide } = useEngine();
   const rivalSide = otherSide(humanSide);

@@ -41,38 +41,6 @@ export const ceremonialStormblade: GrandArchiveCard<GrandArchiveAbilityDefinitio
               },
             },
           },
-          targets: [
-            {
-              id: "target-1",
-              kind: "target",
-              declared: "announcement",
-              chooser: "controller",
-              count: {
-                kind: "exactly",
-                amount: 1,
-              },
-              unique: true,
-              candidates: {
-                kind: "object",
-                zones: ["field"],
-                relationship: "controlled-by",
-                player: "controller",
-                filter: {
-                  kind: "all",
-                  filters: [
-                    {
-                      kind: "type",
-                      oneOf: ["ALLY"],
-                    },
-                    {
-                      kind: "element",
-                      oneOf: ["WIND"],
-                    },
-                  ],
-                },
-              },
-            },
-          ],
           restrictions: [
             {
               kind: "static",
@@ -86,11 +54,29 @@ export const ceremonialStormblade: GrandArchiveCard<GrandArchiveAbilityDefinitio
           effect: {
             kind: "add-counter",
             subject: {
-              kind: "bound",
-              binding: "target-1",
+              kind: "source",
             },
             counter: "durability",
-            amount: 1,
+            amount: {
+              kind: "count",
+              collection: {
+                zones: ["field"],
+                player: "controller",
+                filter: {
+                  kind: "all",
+                  filters: [
+                    {
+                      kind: "element",
+                      oneOf: ["WIND"],
+                    },
+                    {
+                      kind: "type",
+                      oneOf: ["ALLY"],
+                    },
+                  ],
+                },
+              },
+            },
           },
         },
       ],

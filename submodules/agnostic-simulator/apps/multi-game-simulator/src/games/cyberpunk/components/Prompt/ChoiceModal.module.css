@@ -163,9 +163,9 @@
   color: rgb(230 244 251 / 90%);
   cursor: pointer;
   transition:
-    background-color 120ms,
-    border-color 120ms,
-    color 120ms;
+    background-color var(--tcg-motion-control, 120ms),
+    border-color var(--tcg-motion-control, 120ms),
+    color var(--tcg-motion-control, 120ms);
 }
 
 .windowActions {
@@ -993,8 +993,8 @@
   cursor: pointer;
   line-height: 1.45;
   transition:
-    background-color 120ms,
-    border-color 120ms;
+    background-color var(--tcg-motion-control, 120ms),
+    border-color var(--tcg-motion-control, 120ms);
 }
 
 .option:hover {
@@ -1021,10 +1021,10 @@
   text-align: center;
   box-shadow: 0 8px 18px rgb(0 0 0 / 24%);
   transition:
-    background-color 140ms,
-    border-color 140ms,
-    box-shadow 140ms,
-    transform 160ms cubic-bezier(0.16, 1, 0.3, 1);
+    background-color var(--tcg-motion-control, 140ms),
+    border-color var(--tcg-motion-control, 140ms),
+    box-shadow var(--tcg-motion-control, 140ms),
+    transform var(--tcg-motion-control, 160ms) cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .searchOption:hover:not(:disabled),
@@ -1183,9 +1183,9 @@
   transform: perspective(720px) rotateX(3deg);
   transform-origin: center bottom;
   transition:
-    border-color 140ms,
-    box-shadow 140ms,
-    transform 140ms;
+    border-color var(--tcg-motion-control, 140ms),
+    box-shadow var(--tcg-motion-control, 140ms),
+    transform var(--tcg-motion-control, 140ms);
 }
 
 .dialogCardImage {
@@ -1361,10 +1361,10 @@
   border-radius: 8px;
   padding-inline: 14px;
   transition:
-    background-color 120ms,
-    border-color 120ms,
-    color 120ms,
-    transform 120ms;
+    background-color var(--tcg-motion-control, 120ms),
+    border-color var(--tcg-motion-control, 120ms),
+    color var(--tcg-motion-control, 120ms),
+    transform var(--tcg-motion-control, 120ms);
 }
 
 .searchFlow .primary:hover:not(:disabled),
@@ -1423,10 +1423,10 @@
   letter-spacing: 0.1em;
   box-shadow: 0 0 0 1px rgb(0 0 0 / 45%) inset;
   transition:
-    background-color 120ms,
-    border-color 120ms,
-    color 120ms,
-    transform 120ms;
+    background-color var(--tcg-motion-control, 120ms),
+    border-color var(--tcg-motion-control, 120ms),
+    color var(--tcg-motion-control, 120ms),
+    transform var(--tcg-motion-control, 120ms);
 }
 
 .secondary:hover:not(:disabled) {

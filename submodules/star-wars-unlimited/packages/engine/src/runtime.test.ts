@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 import { getCard } from "@tcg/star-wars-unlimited-cards";
 import {
+  addCardToState,
   applyCommand,
   createInitialState,
   executeEffects,
@@ -111,9 +112,16 @@ describe("native Star Wars Unlimited runtime", () => {
         (card) => card.owner === "player-one" && card.definitionId === unitId,
       )?.instanceId ?? "";
     state.cards[cardId].zone = "hand";
+    const short = applyCommand(state, { type: "playCard", playerId: "player-one", cardId });
+    expect(short.success).toBe(false);
+    expect(state.cards[cardId].zone).toBe("hand");
+    // Seven resources plus two missing aspect icons at two each.
+    for (let i = 0; i < 11; i++) addCardToState(state, unitId, "player-one", "resource");
+    state.players["player-one"].resources = state.players["player-one"].readyResources = 11;
 
     const result = applyCommand(state, { type: "playCard", playerId: "player-one", cardId });
     expect(result.success).toBe(true);
+    expect(state.players["player-one"].readyResources).toBe(0);
     expect(state.cards[cardId].zone).toBe("groundArena");
 
     const projected = projectState(state, "player-two");

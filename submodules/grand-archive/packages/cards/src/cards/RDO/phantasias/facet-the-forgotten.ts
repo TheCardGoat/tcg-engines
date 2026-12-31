@@ -91,27 +91,31 @@ export const facetTheForgotten: GrandArchiveCard<GrandArchiveAbilityDefinition, 
                 },
               },
               {
-                kind: "optional",
-                player: "controller",
-                allOrNothing: true,
+                kind: "choose",
+                selection: {
+                  id: "activated-card",
+                  kind: "choice",
+                  declared: "resolution",
+                  chooser: "controller",
+                  count: {
+                    kind: "up-to",
+                    amount: 1,
+                  },
+                  unique: true,
+                  candidates: {
+                    kind: "card",
+                    binding: "looked-memory",
+                  },
+                },
                 effect: {
-                  kind: "choose",
-                  selection: {
-                    id: "activated-card",
-                    kind: "choice",
-                    declared: "resolution",
-                    chooser: "controller",
-                    count: {
-                      kind: "exactly",
-                      amount: 1,
-                    },
-                    unique: true,
-                    candidates: {
-                      kind: "card",
-                      binding: "looked-memory",
+                  kind: "conditional",
+                  condition: {
+                    kind: "collection-exists",
+                    collection: {
+                      binding: "activated-card",
                     },
                   },
-                  effect: {
+                  then: {
                     kind: "sequence",
                     effects: [
                       {
@@ -124,29 +128,52 @@ export const facetTheForgotten: GrandArchiveCard<GrandArchiveAbilityDefinition, 
                         trackAs: "activated-card-name",
                       },
                       {
-                        kind: "activate-card",
-                        subject: {
-                          kind: "bound",
-                          binding: "activated-card",
+                        kind: "attempt",
+                        bindSucceededAs: "facet-card-activated",
+                        effect: {
+                          kind: "optional",
+                          player: "controller",
+                          allOrNothing: true,
+                          effect: {
+                            kind: "activate-card",
+                            subject: {
+                              kind: "bound",
+                              binding: "activated-card",
+                            },
+                            payCosts: false,
+                            ignoreElementRequirements: true,
+                          },
                         },
-                        payCosts: false,
-                        ignoreElementRequirements: true,
                       },
                       {
-                        kind: "rule-modification",
-                        mode: "forbid",
-                        action: "play",
-                        subject: {
-                          kind: "player",
-                          player: "each-opponent",
+                        kind: "conditional",
+                        condition: {
+                          kind: "effect-succeeded",
+                          binding: "facet-card-activated",
                         },
-                        filter: {
-                          kind: "matches-tracked-characteristic",
-                          key: "activated-card-name",
-                          characteristic: "card-name",
-                        },
-                        duration: {
-                          kind: "while-source-on-field",
+                        then: {
+                          kind: "rule-modification",
+                          mode: "forbid",
+                          action: "play",
+                          subject: {
+                            kind: "player",
+                            player: "each-opponent",
+                          },
+                          filter: {
+                            kind: "matches-tracked-characteristic",
+                            key: "activated-card-name",
+                            characteristic: "card-name",
+                          },
+                          condition: {
+                            kind: "controls-subject",
+                            player: "controller",
+                            subject: {
+                              kind: "source",
+                            },
+                          },
+                          duration: {
+                            kind: "while-source-on-field",
+                          },
                         },
                       },
                     ],

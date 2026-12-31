@@ -17,7 +17,8 @@ export const miragingMetamorph = definePitchFamily(fabPitchFamilies["miraging-me
             kind: "any",
           },
           observes: {
-            kind: "none",
+            kind: "source",
+            selector: "moved-object",
           },
         },
       },

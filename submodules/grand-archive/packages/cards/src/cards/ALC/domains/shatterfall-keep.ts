@@ -74,34 +74,31 @@ export const shatterfallKeep: GrandArchiveCard<GrandArchiveAbilityDefinition, "c
             },
           },
           effect: {
-            kind: "conditional",
-            condition: {
-              kind: "compare",
-              comparison: {
-                left: {
-                  kind: "count",
-                  collection: {
-                    zones: ["graveyard"],
-                    player: "controller",
-                    filter: {
-                      kind: "element",
-                      oneOf: ["WATER"],
-                    },
-                  },
-                },
-                operator: "lt",
-                right: 3,
-              },
-            },
-            then: {
-              kind: "sacrifice",
-              subject: {
-                kind: "source",
-              },
+            kind: "sacrifice",
+            subject: {
+              kind: "source",
             },
           },
           label: {
             name: "Upkeep",
+          },
+          interveningCondition: {
+            kind: "compare",
+            comparison: {
+              left: {
+                kind: "count",
+                collection: {
+                  zones: ["graveyard"],
+                  player: "controller",
+                  filter: {
+                    kind: "element",
+                    oneOf: ["WATER"],
+                  },
+                },
+              },
+              operator: "lt",
+              right: 3,
+            },
           },
         },
       ],

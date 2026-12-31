@@ -10,9 +10,10 @@
   },
   "scripts": {
     "build": "vp pack",
-    "check-types": "tsc -p tsconfig.json --noEmit",
+    "check-types": "bun check --no-script",
     "generate": "node --experimental-transform-types src/cli.ts generate",
     "refresh": "node --experimental-transform-types src/refresh.ts",
+    "audit:formats": "node --experimental-transform-types src/format-cli.ts",
     "audit:catalog": "node --experimental-transform-types src/cli.ts audit",
     "test": "vp test run",
     "verify:catalog": "node --experimental-transform-types src/cli.ts verify",
@@ -21,12 +22,12 @@
   "dependencies": {
     "@tcg/card-model": "link:../../../agnostic-simulator/packages/card-model",
     "@tcg/flesh-and-blood-types": "workspace:*",
+    "oxfmt": "0.57.0",
     "zod": "catalog:"
   },
   "devDependencies": {
     "@types/node": "catalog:",
     "@typescript/native": "catalog:",
-    "oxfmt": "0.57.0",
     "typescript": "catalog:",
     "vite-plus": "catalog:",
     "vitest": "catalog:"

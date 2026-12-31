@@ -25,7 +25,7 @@ import type {
   UnitCard,
   Zone,
 } from "@tcg/gundam-types";
-import { exbExBase001, exrExResource001 } from "@tcg/gundam-token-data";
+import { BASE_TOKEN_PRINTINGS, exbExBase001, exrExResource001 } from "@tcg/gundam-token-data";
 import type { CardInstanceId, PlayerId } from "../../types/branded.ts";
 import type { RuntimeCard } from "../../types/base-card.ts";
 import type { FrameworkWriteAPI } from "../../types/move-types.ts";
@@ -43,6 +43,7 @@ import {
   getEffectiveStats,
   hasKeyword,
   isSupportActivatedEffect,
+  isLinkUnit,
 } from "../rules/derived-state.ts";
 import { evaluateCondition, evaluateTargetFilter } from "../../runtime/target-dsl.ts";
 import { emitGundamLog } from "../logging.ts";
@@ -81,9 +82,11 @@ import { canPlaceResource, payCost as payEffectCost } from "../moves/core/play-c
 import { emitGundamEvent } from "../events.ts";
 import {
   evaluateLegalTargets,
+  matchesTriggerCard,
   enqueuePendingEffect,
   enqueueMoveCompletionFence,
   enqueueObserverTriggers,
+  recordUnitEffectPayment,
   enqueueOwnCardTriggers,
   nextPendingEffectId,
   requiredTargetAssignmentExists,
@@ -211,6 +214,8 @@ export interface EffectExecutionContext {
   chosenTargetsByDirective?: Record<number, readonly string[]>;
   /** Last target ids resolved by the previous executed action in this directive list. */
   previousResolvedTargets?: readonly string[];
+  /** Captured before destroyed tokens leave the game. A prevented destruction has no owner here. */
+  destroyedUnitOwners?: readonly string[];
   /**
    * Answers to "you may" optional directives (rule 10-1-3), keyed by the
    * top-level directive index. `true` activates the directive, `false`
@@ -250,10 +255,8 @@ export interface EffectExecutionContext {
    * Injected when this effect fires as an observer of a game event (rule 10-1-6-1).
    * Carries context about the triggering event for future use.
    *
-   * NOTE: this field is not yet wired into TargetResolutionContext, so observer
-   * effects cannot currently filter on the deployed card via the DSL. Wiring it
-   * through requires extending TargetResolutionContext and updating
-   * buildTargetResolutionContext — tracked as a follow-up.
+   * Forward the origin zone to the target context so conditional branches
+   * resolve with the same limits used for the pending target choice.
    */
   triggerContext?: {
     kind: "unitDeployed" | "baseDeployed" | "cardEvent";
@@ -317,6 +320,7 @@ function targetResolutionOptions(ctx: EffectExecutionContext): {
   sourceCardId?: string;
   selfIdentityCardId?: string;
   eventSourceCardId?: string;
+  deployedFromZone?: Zone;
 } {
   const destroyedHostForPilot =
     ctx.triggerContext?.kind === "cardEvent" &&
@@ -327,6 +331,7 @@ function targetResolutionOptions(ctx: EffectExecutionContext): {
   return {
     sourceCardId: ctx.sourceCardId,
     eventSourceCardId: ctx.triggerContext?.eventSourceCardId,
+    deployedFromZone: ctx.triggerContext?.fromZone,
     ...((ctx.sourceIdentityCardId ?? destroyedHostForPilot)
       ? { selfIdentityCardId: ctx.sourceIdentityCardId ?? destroyedHostForPilot }
       : {}),
@@ -350,8 +355,16 @@ export function executeCardEffect(
   ctx: EffectExecutionContext,
   opts: ExecuteCardEffectOptions = {},
 ): boolean {
-  // Check conditions
-  if (effect.activation.conditions && effect.activation.conditions.length > 0) {
+  // Destroyed conditions were checked before the recipient left play.
+  // Rechecking them against the post-destruction board would forget the
+  // destroyed Unit itself (Q432). Direct calls still check all gates.
+  const triggeredAtDestruction =
+    opts.skipPairLinkRecheck &&
+    ctx.triggerContext?.eventType === "unitDestroyed" &&
+    effect.activation.timing?.includes("destroyed") &&
+    (ctx.triggerContext.cardId === ctx.sourceCardId ||
+      ctx.triggerContext.pairedPilotId === ctx.sourceCardId);
+  if (!triggeredAtDestruction && effect.activation.conditions?.length) {
     const tgtCtx = buildTargetResolutionContext(
       ctx.G,
       ctx.sourcePlayerId,
@@ -393,16 +406,31 @@ export function executeCardEffect(
           ...condition.target,
           zone: condition.target.zone ?? tgtCtx.getCardZone(eventCard),
         };
-        const matches = evaluateTargetFilter(target, [eventCard], tgtCtx);
-        if (matches.length === 0) return false;
+        if (!matchesTriggerCard(ctx.triggerContext?.eventType, eventCard, target, tgtCtx))
+          return false;
         continue;
       }
       if (condition.type === "eventSourceMatches") {
         if (!ctx.triggerContext?.eventSourceCardId) return false;
         const eventSourceCard = ctx.framework.cards.get(ctx.triggerContext.eventSourceCardId);
         if (!eventSourceCard) return false;
-        const matches = evaluateTargetFilter(condition.target, [eventSourceCard], tgtCtx);
+        // Mutual destruction may have moved the damage source to trash (10-1-6-4).
+        const target = {
+          ...condition.target,
+          zone: condition.target.zone ?? tgtCtx.getCardZone(eventSourceCard),
+        };
+        const matches = evaluateTargetFilter(target, [eventSourceCard], tgtCtx);
         if (matches.length === 0) return false;
+        continue;
+      }
+      if (condition.type === "eventAttackTargetsSelf") {
+        const selfId = sourceIdentityCardId(ctx);
+        if (
+          ctx.triggerContext?.eventType !== "attackDeclared" ||
+          selfId === undefined ||
+          ctx.triggerContext.attackTargetId !== selfId
+        )
+          return false;
         continue;
       }
       if (condition.type === "eventAttackTargetsUnit") {
@@ -697,8 +725,12 @@ function preflightResolved(action: EffectAction, ctx: EffectExecutionContext): b
       return eventCardMatches(action.sourceFilter, ctx, tgtCtx);
     case "grantKeywordEventSource":
       return eventSourceMatches(action.sourceFilter, ctx, tgtCtx);
-    case "destroyEventCard":
-      return Boolean(ctx.triggerContext?.cardId);
+    case "destroyEventCard": {
+      // CR 4-1-5. A Unit already defeated by the hit is a new card in
+      // trash. The later damage trigger must not destroy it a second time.
+      const id = ctx.triggerContext?.cardId;
+      return Boolean(id && ctx.framework.cards.getZone(id)?.split(":")[0] === "battleArea");
+    }
     case "exileSelf":
       return Boolean(ctx.sourceCardId);
     case "returnPairedPilotToHand": {
@@ -736,6 +768,7 @@ function preflightResolved(action: EffectAction, ctx: EffectExecutionContext): b
     case "placeInTrash":
     case "deploy":
     case "changeAttackTarget":
+    case "deployMatchingToken":
     case "addFromTrash":
     case "addFromTrashThenDiscard":
     case "statModifierByCount":
@@ -882,24 +915,11 @@ function resolveActionTargets(
     // Likewise, `count: "all"` targets are not player-selected; they
     // intentionally apply to every legal candidate after any previous
     // chosen directive has resolved.
-    return clampToFilterCount(candidates, filter);
+    return candidates.slice(0, getFilterCountBounds(filter, tgtCtx).max);
   }
   const candidateSet = new Set<string>(candidates as readonly string[]);
   const intersected = chosenTargets.filter((id) => candidateSet.has(id)) as typeof candidates;
-  return clampToFilterCount(intersected, filter);
-}
-
-function clampToFilterCount<T>(
-  candidates: readonly T[],
-  filter: import("@tcg/gundam-types").TargetFilter,
-): T[] {
-  const count = filter.count;
-  if (count === undefined || count === "all") return candidates as T[];
-  if (typeof count === "number") return candidates.slice(0, count);
-  // Ranged `{ min, max }` — take up to max. `min` is a lower-bound guard
-  // that's the caller's responsibility (resolveEffect.validate enforces
-  // min on player-supplied answers); the executor just clamps to max.
-  return candidates.slice(0, count.max);
+  return intersected.slice(0, getFilterCountBounds(filter, tgtCtx).max);
 }
 
 function enqueueFollowUpEffect(
@@ -1114,6 +1134,12 @@ function executeAction(action: EffectAction, ctx: EffectExecutionContext): void 
         // but an incomplete prerequisite cannot unlock the staged "If you
         // do" continuation (rule 5-20-1).
         if (!prerequisiteResolved) break;
+        if (
+          action.first?.action === "destroy" &&
+          action.first.target.cardType === "unit" &&
+          !ctx.destroyedUnitOwners?.length
+        )
+          break;
         if (action.condition) {
           const updatedTargetContext = buildTargetResolutionContext(
             ctx.G,
@@ -1179,13 +1205,22 @@ function executeAction(action: EffectAction, ctx: EffectExecutionContext): void 
 
     case "payResources":
       if (getAvailableResources(ctx.sourcePlayerId, ctx.G, ctx.framework) >= action.count) {
-        payEffectCost(
+        const paid = payEffectCost(
           { payResources: action.count },
           ctx.sourceCardId ?? "",
           ctx.sourcePlayerId,
           ctx.G,
           ctx.framework,
         );
+        if (ctx.sourceCardId) {
+          recordUnitEffectPayment(
+            ctx.G,
+            ctx.framework,
+            ctx.sourceCardId,
+            ctx.sourcePlayerId,
+            paid.regularCount + paid.exRemovedCount,
+          );
+        }
       }
       break;
 
@@ -1255,7 +1290,18 @@ function executeAction(action: EffectAction, ctx: EffectExecutionContext): void 
       // self (no printed card uses `any` for mill — see type docs).
       const millPlayerId =
         action.owner === "opponent" ? (tgtCtx.opponentPlayerId as string) : ctx.sourcePlayerId;
-      millDeckAndRecordMoves(action.count, millPlayerId, ctx);
+      const moved = millDeckAndRecordMoves(action.count, millPlayerId, ctx);
+      const branch = action.ifMilledTrait;
+      if (branch && !ctx.framework.state.status.gameEnded) {
+        const trait = branch.trait.toLowerCase();
+        if (
+          moved.some((id) => {
+            const def = ctx.framework.cards.getDefinition(id) as Card | undefined;
+            return def?.traits.some((t) => t.toLowerCase() === trait);
+          })
+        )
+          enqueueFollowUpEffect(ctx, branch.followUp, { resolutionOrderSelected: true });
+      }
       break;
     }
 
@@ -1578,18 +1624,60 @@ function executeAction(action: EffectAction, ctx: EffectExecutionContext): void 
 
     case "destroy": {
       const targets = resolveActionTargets(action.target, ctx, tgtCtx);
-      handleDestroyAction(targets, ctx);
+      ctx.destroyedUnitOwners = handleDestroyAction(targets, ctx);
+      break;
+    }
+
+    case "chooseBattleAttacker": {
+      const [attackerId] = resolveActionTargets(action.target, ctx, tgtCtx);
+      if (!attackerId) break;
+      const opponentChooses = action.defenderChosenBy === "opponent";
+      enqueueFollowUpEffect(
+        ctx,
+        {
+          type: "triggered",
+          activation: { timing: [] },
+          directives: [
+            {
+              action: {
+                action: "beginDamageStepBattle",
+                attackingUnitId: attackerId,
+                target: {
+                  owner: opponentChooses ? "friendly" : "opponent",
+                  cardType: "unit",
+                  zone: "battleArea",
+                  count: 1,
+                },
+              },
+            },
+          ],
+          sourceText: ctx.currentEffect?.sourceText ?? "",
+        },
+        {
+          controllerId: opponentChooses ? tgtCtx.opponentPlayerId : ctx.sourcePlayerId,
+          resolutionOrderSelected: true,
+        },
+      );
       break;
     }
 
     case "beginDamageStepBattle": {
-      if (!ctx.sourceCardId) break;
+      const attackerId = action.attackingUnitId ?? ctx.sourceCardId;
+      if (!attackerId) break;
+      const attackerPlayerId = ctx.framework.cards.getOwner(attackerId);
+      if (
+        !attackerPlayerId ||
+        !ctx.framework.zones
+          .getCards({ zone: "battleArea", playerId: attackerPlayerId })
+          .includes(attackerId)
+      )
+        break;
       const targets = resolveActionTargets(action.target, ctx, tgtCtx);
       for (const targetId of targets) {
         const targetOwnerId = ctx.framework.cards.getOwner(targetId as string) as
           | string
           | undefined;
-        if (!targetOwnerId || targetOwnerId === ctx.sourcePlayerId) continue;
+        if (!targetOwnerId || targetOwnerId === attackerPlayerId) continue;
         // This effect skips straight to the Damage Step, but it is still a
         // battle. Keep its combatants available while damage and triggered
         // effects resolve so predicates such as `isBattling` and
@@ -1597,15 +1685,15 @@ function executeAction(action: EffectAction, ctx: EffectExecutionContext): void 
         const previousCombat = ctx.G.turnMetadata.pendingCombat;
         ctx.G.turnMetadata.pendingCombat = {
           stage: "damage-step",
-          attackerId: ctx.sourceCardId,
-          attackerPlayerId: ctx.sourcePlayerId,
+          attackerId,
+          attackerPlayerId,
           target: targetId as string,
         };
         try {
-          resolveDirectBattle(ctx.G, ctx.sourceCardId, ctx.sourcePlayerId, targetId as string, {
+          resolveDirectBattle(ctx.G, attackerId, attackerPlayerId, targetId as string, {
             G: ctx.G,
-            sourcePlayerId: ctx.sourcePlayerId,
-            sourceCardId: ctx.sourceCardId,
+            sourcePlayerId: attackerPlayerId,
+            sourceCardId: attackerId,
             framework: ctx.framework,
             destructionDamageType: "battle",
           });
@@ -1618,7 +1706,8 @@ function executeAction(action: EffectAction, ctx: EffectExecutionContext): void 
 
     case "destroyEventCard": {
       const eventCardId = ctx.triggerContext?.cardId;
-      if (eventCardId) handleDestroyAction([eventCardId as CardInstanceId], ctx);
+      if (eventCardId && preflightResolved(action, ctx))
+        handleDestroyAction([eventCardId as CardInstanceId], ctx);
       break;
     }
 
@@ -1657,7 +1746,60 @@ function executeAction(action: EffectAction, ctx: EffectExecutionContext): void 
 
     case "returnToDeck": {
       const targets = resolveActionTargets(action.target, ctx, tgtCtx);
+      const unitId = targets[0];
+      // Q427 and rules 3-3-6 / 4-1-7. The owner chooses the order privately.
+      // A token ceases to exist immediately, leaving no order to choose.
+      if (
+        targets.length === 1 &&
+        unitId &&
+        !action.shuffle &&
+        ctx.G.pilotAssignments[unitId] &&
+        !ctx.framework.cards.getMeta(unitId)?.isToken
+      ) {
+        const owner = ctx.framework.cards.getOwner(unitId);
+        if (!owner) break;
+        const top = action.position === "top";
+        enqueueFollowUpEffect(
+          ctx,
+          {
+            type: "triggered",
+            activation: { timing: [] },
+            directives: [
+              {
+                kind: "chooseOne",
+                options: (["unit", "pilot"] as const).map((outermost) => ({
+                  label: `${outermost === "unit" ? "Unit" : "Pilot"} on ${top ? "top" : "the bottom"}`,
+                  directives: [
+                    {
+                      action: {
+                        action: "returnOrderedPair",
+                        position: action.position,
+                        unitId,
+                        outermost,
+                      },
+                    },
+                  ],
+                })),
+              },
+            ],
+            sourceText: ctx.currentEffect?.sourceText ?? "",
+          },
+          { controllerId: owner, resolutionOrderSelected: true },
+        );
+        break;
+      }
       handleReturnToDeckAction(targets, action.position, ctx, action.shuffle);
+      break;
+    }
+
+    case "returnOrderedPair": {
+      const { unitId, position, outermost } = action;
+      if (
+        !ctx.G.pilotAssignments[unitId] ||
+        ctx.framework.cards.getOwner(unitId) !== ctx.sourcePlayerId
+      )
+        break;
+      handleReturnToDeckAction([unitId as CardInstanceId], position, ctx, false, outermost);
       break;
     }
 
@@ -1669,13 +1811,29 @@ function executeAction(action: EffectAction, ctx: EffectExecutionContext): void 
 
     case "deploy": {
       const targets = resolveActionTargets(action.target, ctx, tgtCtx);
-      handleDeployAction(targets, ctx);
+      handleDeployAction(targets, ctx, action.deployState);
       break;
     }
 
-    case "deployToken":
-      handleDeployTokenAction(action.token, action.count ?? 1, ctx);
+    case "deployMatchingToken": {
+      const [chosen] = resolveActionTargets(action.target, ctx, tgtCtx);
+      const spec = chosen && ctx.framework.cards.getMeta(chosen)?.tokenSpec;
+      if (spec) {
+        handleDeployTokenAction({ ...spec, deployState: action.deployState }, 1, ctx);
+      }
       break;
+    }
+
+    case "deployToken": {
+      const recipients =
+        action.recipient === "destroyedUnitOwner"
+          ? (ctx.destroyedUnitOwners ?? [])
+          : [ctx.sourcePlayerId];
+      for (const sourcePlayerId of recipients) {
+        handleDeployTokenAction(action.token, action.count ?? 1, { ...ctx, sourcePlayerId });
+      }
+      break;
+    }
 
     case "deploySelf":
       if (ctx.sourceCardId) {
@@ -1699,22 +1857,28 @@ function executeAction(action: EffectAction, ctx: EffectExecutionContext): void 
       break;
     }
 
+    case "deployBaseToken":
     case "deployExBase": {
+      const definition =
+        action.action === "deployBaseToken"
+          ? BASE_TOKEN_PRINTINGS[action.printedCardNumber]
+          : exbExBase001;
+      if (!definition) throw new Error("Missing printed Base token");
       const count = action.count ?? 1;
       for (let i = 0; i < count; i++) {
-        const tokenIndex = (ctx.G.eventCounters.exBaseToken ?? 0) + 1;
-        ctx.G.eventCounters.exBaseToken = tokenIndex;
-        const tokenId = `ex_base_token_${tokenIndex}`;
-        ctx.framework.cards.registerDefinition(
-          tokenId,
-          exbExBase001,
-          ctx.sourcePlayerId as PlayerId,
-        );
+        const counter = action.action === "deployBaseToken" ? "baseToken" : "exBaseToken";
+        const tokenIndex = (ctx.G.eventCounters[counter] ?? 0) + 1;
+        ctx.G.eventCounters[counter] = tokenIndex;
+        const tokenId =
+          action.action === "deployBaseToken"
+            ? `base_token_${tokenIndex}`
+            : `ex_base_token_${tokenIndex}`;
+        ctx.framework.cards.registerDefinition(tokenId, definition, ctx.sourcePlayerId as PlayerId);
         ctx.framework.zones.placeToken(
           tokenId,
           { zone: "baseSection", playerId: ctx.sourcePlayerId },
           ctx.sourcePlayerId as PlayerId,
-          { isToken: true, tokenDefinitionId: exbExBase001.cardNumber },
+          { isToken: true, tokenDefinitionId: definition.cardNumber },
         );
         ctx.G.turnMetadata.deployedThisTurn.push(tokenId);
         ctx.framework.cards.patchMeta(tokenId, { deployedThisTurn: true, exhausted: false });
@@ -1907,15 +2071,7 @@ function executeAction(action: EffectAction, ctx: EffectExecutionContext): void 
     }
 
     case "lookAtTopDeck": {
-      handleLookAtTopDeckAction(
-        action.count,
-        action.return,
-        action.remainingDestination,
-        action.randomizeRemainingToBottom === true,
-        action.tutorFilter,
-        action.tutorDestination,
-        ctx,
-      );
+      handleLookAtTopDeckAction(action, ctx);
       break;
     }
 
@@ -1927,10 +2083,16 @@ function executeAction(action: EffectAction, ctx: EffectExecutionContext): void 
       // buff every matching friendly instead of the chosen one.
       const targets = resolveActionTargets(action.target, ctx, tgtCtx);
       ctx.previousResolvedTargets = targets;
+      // A triggered grant counts matching Units once at resolution. Constant
+      // grants are recomputed by the derived state layer instead.
+      const copies = action.countFilter
+        ? evaluateTargetFilter(action.countFilter, gatherAllCards(tgtCtx), tgtCtx).length
+        : 1;
+      if (!copies) break;
       handleGrantKeywordAction(
         targets,
         action.keyword,
-        action.keywordValue ?? 1,
+        (action.keywordValue ?? 1) * copies,
         action.duration,
         ctx,
       );
@@ -2009,8 +2171,48 @@ function executeAction(action: EffectAction, ctx: EffectExecutionContext): void 
       // honoured (rule 10-3-3). Critical for <Support N> (synthesised to
       // `statModifier { count: 1 }`) and activated bases/units whose
       // printed text reads "Choose 1 ... Unit. It gets AP+/-N".
-      const targets = resolveActionTargets(action.target, ctx, tgtCtx);
-      handleStatModifierAction(targets, action.stat, action.amount, action.duration, ctx);
+      const candidates = resolveActionTargets(action.target, ctx, tgtCtx);
+      // Q466, Q529: "it" still refers to the chosen card if Rest was a
+      // no-op. The conditional portion never targets every matching Unit.
+      const targets = action.usePreviousTargets
+        ? candidates.filter((id) => ctx.previousResolvedTargets?.includes(id))
+        : candidates;
+      const linkAttackBefore =
+        action.readySourceOnLinkApIncrease && action.stat === "ap"
+          ? targets
+              .filter((id) => isLinkUnit(id, ctx.G, ctx.framework.cards))
+              .map((id) => ({
+                id,
+                ap: getEffectiveStats(id, ctx.G, ctx.framework.cards, ctx.framework).ap,
+              }))
+          : undefined;
+      const replacement = action.insteadIfKeyword;
+      if (replacement) {
+        for (const target of targets) {
+          const keywords = getEffectiveStats(
+            target,
+            ctx.G,
+            ctx.framework.cards,
+            ctx.framework,
+          ).keywords;
+          const amount = keywords.includes(replacement.keyword)
+            ? replacement.amount
+            : action.amount;
+          handleStatModifierAction([target], action.stat, amount, action.duration, ctx);
+        }
+      } else {
+        handleStatModifierAction(targets, action.stat, action.amount, action.duration, ctx);
+      }
+      if (
+        linkAttackBefore?.some(
+          ({ id, ap }) => getEffectiveStats(id, ctx.G, ctx.framework.cards, ctx.framework).ap > ap,
+        )
+      ) {
+        handleSetActiveAction(
+          resolveActionTargets({ owner: "self", cardType: "unit" }, ctx, tgtCtx),
+          ctx,
+        );
+      }
       if (
         ctx.sourceCardId &&
         action.stat === "ap" &&
@@ -2114,6 +2316,7 @@ function executeAction(action: EffectAction, ctx: EffectExecutionContext): void 
     case "reduceNextDamage":
     case "redirectBattleDamage":
     case "preventDestroy":
+    case "reduceDamageToZone":
     case "preventDamageToZone":
     case "restrictUnit":
     case "cantAttack":
@@ -2180,6 +2383,8 @@ function sourceStatDamageAmount(
 function drawByEffect(count: number, playerId: string, ctx: EffectExecutionContext): string[] {
   const drawnIds = handleDrawAction(count, playerId, ctx.framework);
   if (drawnIds.length === 0 || ctx.framework.state.status.gameEnded) return drawnIds;
+  const players = (ctx.G.turnMetadata.drewByEffectPlayerIds ??= []);
+  if (!players.includes(playerId)) players.push(playerId);
   enqueueObserverTriggers(
     ctx.G,
     {
@@ -2319,6 +2524,9 @@ function handlePreventiveAction(
       const targets = resolveActionTargets(action.target, ctx, tgtCtx);
       const restrictionNames = {
         cannotSetActive: "cannot-set-active",
+        cannotReadyByOwnEffect: "cannot-ready-by-own-effect",
+        cannotAttack: "cannot-attack",
+        cannotBeAttacked: "cannot-be-attacked",
         cannotPairPilot: "cannot-pair-pilot",
         cannotActivateBlocker: "cannot-activate-blocker",
       } as const;
@@ -2406,6 +2614,7 @@ function handlePreventiveAction(
         pushPreventiveEffect(
           {
             kind: "damage-reduction",
+            unitFilter: action.unitFilter,
             amount,
             damageType: action.damageType,
             source: action.source,
@@ -2494,11 +2703,28 @@ function handlePreventiveAction(
       break;
     }
 
+    case "reduceDamageToZone": {
+      pushPreventiveEffect(
+        {
+          kind: "zone-damage-reduction",
+          amount: action.amount,
+          protectedArea: action.protectedArea,
+          source: action.source,
+          damageType: action.damageType,
+        },
+        ctx.sourcePlayerId,
+        mapDuration(action.duration),
+        ctx,
+      );
+      break;
+    }
+
     case "preventDamageToZone": {
       // Area-level protection — targetId is the source player who owns the area.
       pushPreventiveEffect(
         {
           kind: "prevent-damage-to-zone",
+          damageType: action.damageType,
           protectedArea: action.protectedArea,
           unitFilter: action.unitFilter,
         },

@@ -48,7 +48,8 @@ export const heartOfIce = defineCard(fabCardIdentitiesByCanonicalId["PpQBJwQCfFr
           next: {
             hasStatus: "another",
           },
-          count: 32,
+          count: { type: "all" },
+          events: ["play", "activate"],
         },
       },
     },

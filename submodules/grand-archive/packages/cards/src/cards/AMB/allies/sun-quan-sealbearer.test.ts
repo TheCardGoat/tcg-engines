@@ -7,6 +7,7 @@ import {
   requireSingleFace,
 } from "../../../testing/class-bonus-test-champion.ts";
 import { answerDecision, passEffectsStack } from "../../../testing/decisions.ts";
+import { trainingSession } from "../../DOA/actions/training-session.ts";
 import { woodlandSquirrels } from "../../DOA/allies/woodland-squirrels.ts";
 import { lavasoulTiger } from "./lavasoul-tiger.ts";
 import { sunQuanSealbearer } from "./sun-quan-sealbearer.ts";
@@ -97,6 +98,45 @@ describe("Sun Quan, Sealbearer — Level 1+ entry buff", () => {
 
 /** @covers c5hgwip1ik-a2 */
 describe("Sun Quan, Sealbearer — Level 2+ lose Pride", () => {
+  for (const own of [true, false]) {
+    it(`rechecks a new buff with Sun Quan on the ${own ? "same" : "opposing"} side`, () => {
+      const { champion, lineage } = leveledClassChampion(sunQuanSealbearer, true, 2);
+      const game = GrandArchiveTestEngine.startFixture({
+        playerOne: {
+          champion,
+          lineage,
+          zones: {
+            hand: [trainingSession, woodlandSquirrels, woodlandSquirrels],
+            field: own ? [sunQuanSealbearer, lavasoulTiger] : [lavasoulTiger],
+          },
+        },
+        playerTwo: { champion, lineage, zones: { field: own ? [] : [sunQuanSealbearer] } },
+      });
+      const player = game.player("player-one");
+      const tiger = player.card(lavasoulTiger, { zone: "field" });
+      const target = game.player("player-two").zone("field")[0]!;
+      const attack = () => player.declareAttack(tiger, target);
+      expect(attack).toThrow(/disobedient|cannot declare an attack/i);
+      player.activate(trainingSession, {
+        reservePayment: player
+          .cards(woodlandSquirrels, { zone: "hand" })
+          .map(({ objectId }) => ({ kind: "card" as const, cardId: objectId })),
+        targets: { "target-1": [tiger.objectId] },
+      });
+      passEffectsStack(game);
+      expect(game.state.objects[tiger.objectId]!.counters.buff).toBe(1);
+      if (!own) {
+        const before = game.state;
+        expect(attack).toThrow(/disobedient|cannot declare an attack/i);
+        expect(game.state).toEqual(before);
+        return;
+      }
+      attack();
+      game.resolveCombatWithoutRetaliation();
+      expect(game.markedDamage(target.objectId)).toBe(6);
+    });
+  }
+
   for (const level of [1, 2]) {
     it(`level ${level} ${level >= 2 ? "lets" : "blocks"} a buffed Pride 3 ally`, () => {
       const { champion, lineage } = leveledClassChampion(sunQuanSealbearer, true, level);

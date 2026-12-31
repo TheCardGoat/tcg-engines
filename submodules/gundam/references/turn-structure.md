@@ -1,64 +1,29 @@
 ---
 official_source:
   publisher: "Bandai"
-  url: "https://www.gundam-gcg.com/en/pdf/comprehensiverules_en.pdf?260917="
+  url: "https://www.gundam-gcg.com/en/pdf/comprehensiverules_en.pdf?261016"
   relation: "current_index"
-  copy_version: "1.5.0"
+  retrieved_at: "2026-12-20"
+  copy_version: "1.10.0"
 ---
 
-# Turn Structure & Setup
+# Turn structure and setup
 
-Reference for game setup, turn phases, and phase-specific rules.  
-Source: Gundam Card Game Comprehensive Rules Ver. 1.5.0
+The rule numbers refer to the [Gundam comprehensive rules, version 1.10.0](https://www.gundam-gcg.com/en/pdf/comprehensiverules_en.pdf?261016).
 
----
+## Setup (section 6-2)
 
-## Setup (Section 6-2)
+1. Shuffle your 50-card deck and put both decks face down. Determine who chooses the first player.
+2. Draw five. Player One decides first whether to redraw. A redraw puts the whole hand under the deck. Draw five replacements, then shuffle the deck. Each player can do this once.
+3. Put six cards from the top of each deck into that player's Shield section, face down and in order.
+4. Both players get an active EX Base. Player Two also gets an active EX Resource. Player One starts.
 
-1. Shuffle both the main deck (50 cards) and resource deck (10 cards).
-2. Each player draws 5 cards.
-3. Optional redraw (mulligan).
-4. Place 6 shields face-down in the shield area.
-5. Place the EX Base.
-6. Player Two receives an EX Resource.
+## Turn phases (section 7)
 
----
+Finish the effects of each step before advancing.
 
-## Turn Phases (Section 7)
-
-Each turn proceeds through five phases in order:
-
-### 1. Start Phase
-
-- Beginning-of-turn triggers resolve.
-- Ready all rested cards (unless an effect prevents it).
-
-### 2. Draw Phase
-
-- Active player draws 1 card from their deck.
-
-### 3. Resource Phase
-
-- Active player may place 1 resource from the resource deck into the resource area.
-
-### 4. Main Phase
-
-The active player may perform any number of the following actions in any order:
-
-- **Play cards** — Pay a card's cost by resting resources equal to the printed cost. The player must have enough active resources at the required level.
-- **Activate effects** — Use 【Activate·Main】 or 【Main】 abilities.
-- **Declare attacks** — See [combat-and-battles.md](combat-and-battles.md).
-
-### 5. End Phase
-
-- End-of-turn effects resolve (e.g., `<Repair>` healing).
-- Discard down to hand limit (10 cards) if over.
-- Turn passes to the opponent.
-
----
-
-## Key Phase Rules
-
-- Units **cannot attack on the turn they are deployed** unless they enter play via a link (pairing a pilot that satisfies the link condition) or an effect explicitly grants them the ability.
-- A player whose deck reaches 0 cards is defeated during rules management — this can occur mid-phase.
-- The active player always resolves simultaneous choices first (Rule 1-3).
+1. In the start phase, the active player makes the rested cards in their battle area, resource area and base section active together. Start-of-turn effects follow (7-2).
+2. In the draw phase, the active player draws one. An empty main deck causes defeat, even if the last draw succeeded (7-3 and 11-2).
+3. In the resource phase, place the next Resource face up and active if available (7-4).
+4. In the main phase, the active player can play cards, use Main effects and [attack](combat-and-battles.md). Check the level against all Resources. Pay the cost with active Resources (7-5).
+5. In the end phase, the standby player gets the first [action](effects-and-resolution.md#action-steps-section-9). Resolve end-of-turn effects, reduce the active player's hand to ten, then end turn-duration effects and handle any resulting triggers (7-6).

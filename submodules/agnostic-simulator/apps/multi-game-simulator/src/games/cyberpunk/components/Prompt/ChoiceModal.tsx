@@ -55,7 +55,7 @@ import {
 } from "./choiceModalState";
 import { booleanInput, entityInput, numberInput, optionInput } from "./interactionInputs";
 import { playCardPromptCopy, unaffordablePlayReason } from "./playCardAffordability";
-import { useCyberpunkAnimationActive } from "../../animation/CyberpunkAnimationActivityContext";
+import { useCyberpunkPresentationPending } from "../../animation/CyberpunkPresentationPendingContext";
 import { usePaymentSelection } from "../PaymentSelection/PaymentSelectionContext";
 import { buildAdjustGigOptions } from "../adjustGigOptions";
 import classes from "./ChoiceModal.module.css";
@@ -82,7 +82,7 @@ type ChoiceModalPlacement = "top" | "bottom";
 export function ChoiceModal({ side, surface = "desktop" }: ChoiceModalProps) {
   const promptSkin = usePromptSkin();
   const [placement, setPlacement] = useState<ChoiceModalPlacement>("bottom");
-  const animationActive = useCyberpunkAnimationActive();
+  const presentationPending = useCyberpunkPresentationPending();
   const { humanSide, matchState, hasPendingRemoteMove } = useEngine();
   const interactionView = useEngineInteractionView(side);
   const prompt = useNativePromptPresentation(side);
@@ -138,7 +138,7 @@ export function ChoiceModal({ side, surface = "desktop" }: ChoiceModalProps) {
     Boolean(autoAction && !isTargetChoiceModalAction(autoAction)) ||
     spatialChoiceOpened;
   const canAutoOpenChoice = Boolean(
-    !animationActive &&
+    !presentationPending &&
     canRenderChoice &&
     requestId &&
     targetPromptPresentation.presentation === "drawer" &&
@@ -216,7 +216,7 @@ export function ChoiceModal({ side, surface = "desktop" }: ChoiceModalProps) {
   }, [currentRequestId, hasRenderableModalContent, side, storedOpened, shouldRenderEmptyDrawer]);
 
   if (
-    animationActive ||
+    presentationPending ||
     hasPendingRemoteMove ||
     side !== humanSide ||
     !canRenderChoice ||
@@ -632,21 +632,24 @@ function NativeTargetChoiceContent({
   ) : (
     "Choose target"
   );
-  const subtitle = playCardCopy
-    ? playCardCopy.subtitle
-    : allEquipHosts && choice.payload.targetPurpose === "attachHost"
-      ? hasLegend
-        ? "Pick the friendly Unit or face-up Legend that will receive the Gear."
-        : "Pick the friendly Unit that will receive the Gear."
-      : allGear && choice.payload.targetPurpose === "gearToPlay"
-        ? "Pick the Gear you want to play."
-        : sourceRules.toLowerCase().includes("rival unit")
-          ? "Pick the rival Unit to target."
-          : effectTargetSubtitle(
-              required,
-              max,
-              nativeChoiceHasMultipleTargetZones(matchState, targetIds),
-            );
+  const subtitle =
+    choice.payload.targetPurpose === "deckOrder"
+      ? "Select cards from top to bottom."
+      : playCardCopy
+        ? playCardCopy.subtitle
+        : allEquipHosts && choice.payload.targetPurpose === "attachHost"
+          ? hasLegend
+            ? "Pick the friendly Unit or face-up Legend that will receive the Gear."
+            : "Pick the friendly Unit that will receive the Gear."
+          : allGear && choice.payload.targetPurpose === "gearToPlay"
+            ? "Pick the Gear you want to play."
+            : sourceRules.toLowerCase().includes("rival unit")
+              ? "Pick the rival Unit to target."
+              : effectTargetSubtitle(
+                  required,
+                  max,
+                  nativeChoiceHasMultipleTargetZones(matchState, targetIds),
+                );
   const submitTargets = (targetIds: string[]) => {
     dispatch({
       type: "resolveEffectTarget",
@@ -698,6 +701,10 @@ function NativeTargetChoiceContent({
           return {
             cardId,
             selected: selectedTargetIds.includes(cardId),
+            orderIndex:
+              choice.payload.targetPurpose === "deckOrder"
+                ? selectedTargetIds.indexOf(cardId) + 1
+                : undefined,
             summary: cardSummary(matchState, cardId),
             selectable: unavailableReason === undefined,
             unavailableReason,
@@ -1098,6 +1105,9 @@ function ChoiceContent({
                 return {
                   cardId,
                   selected: selectedTargetIds.includes(cardId),
+                  orderIndex: targetInput.ordered
+                    ? selectedTargetIds.indexOf(cardId) + 1
+                    : undefined,
                   summary: cardSummary(matchState, cardId),
                   selectable: candidate.enabled !== false,
                   unavailableReason,
@@ -2155,6 +2165,7 @@ function ChoiceContent({
 interface TargetCandidateView {
   cardId: string;
   selected: boolean;
+  orderIndex?: number;
   summary: CardSummary | null;
   selectable: boolean;
   unavailableReason?: string;
@@ -2230,6 +2241,8 @@ function TargetCandidateButton({ candidate }: { candidate: TargetCandidateView }
         data-host-name={candidate.host?.name ?? ""}
         data-selectable={candidate.selectable ? "true" : "false"}
         aria-label={`${targetCandidateActionLabel(candidate)} ${name}${
+          candidate.orderIndex ? `, position ${candidate.orderIndex}` : ""
+        }${
           candidate.host ? ` attached to ${candidate.host.name}` : ""
         } from ${candidate.source.label}${
           candidate.unavailableReason ? `. ${candidate.unavailableReason}` : ""
@@ -2259,7 +2272,11 @@ function TargetCandidateButton({ candidate }: { candidate: TargetCandidateView }
             {candidate.unavailableReason ?? "Not a target"}
           </span>
         ) : null}
-        {candidate.selected ? <span className={classes.selectedMark}>Selected</span> : null}
+        {candidate.selected ? (
+          <span className={classes.selectedMark}>
+            {candidate.orderIndex ? `Position ${candidate.orderIndex}` : "Selected"}
+          </span>
+        ) : null}
       </button>
       <CardInspectButton summary={candidate.summary} fallbackName={candidate.cardId} />
     </div>
@@ -2571,6 +2588,20 @@ interface CardSummary {
   hasSellTag: boolean;
 }
 
+function cardSummaryDetails(summary: CardSummary | null, name: string) {
+  if (!summary) return { name };
+  return {
+    name,
+    cardType: summary.type,
+    cost: summary.cost,
+    power: summary.power,
+    classifications: summary.classifications,
+    keywords: summary.keywords,
+    rules: summary.rules,
+    hasSellTag: summary.hasSellTag,
+  };
+}
+
 function CardArt({ summary, fallbackName }: { summary: CardSummary | null; fallbackName: string }) {
   const name = summary?.name ?? fallbackName;
   return (
@@ -2581,20 +2612,7 @@ function CardArt({ summary, fallbackName }: { summary: CardSummary | null; fallb
         cardType={summary?.type ?? undefined}
         color={summary?.color}
         className={classes.dialogCardImage}
-        previewDetails={
-          summary
-            ? {
-                name,
-                cardType: summary.type,
-                cost: summary.cost,
-                power: summary.power,
-                classifications: summary.classifications,
-                keywords: summary.keywords,
-                rules: summary.rules,
-                hasSellTag: summary.hasSellTag,
-              }
-            : { name }
-        }
+        previewDetails={cardSummaryDetails(summary, name)}
       />
     </span>
   );
@@ -2608,7 +2626,7 @@ function CardInspectButton({
   fallbackName: string;
 }) {
   const { inspect } = useCardInspect();
-  if (!summary?.imageUrl) {
+  if (!summary) {
     return null;
   }
 
@@ -2627,6 +2645,7 @@ function CardInspectButton({
           face: "public",
           name,
           color: summary.color,
+          details: cardSummaryDetails(summary, name),
         });
       }}
     >
@@ -2801,6 +2820,13 @@ function effectTargetChoiceCopy(
   const allTrash = zones.length > 0 && zones.every((zone) => zone === "trash");
   const targetPurpose = textParam(action.text.params, "targetPurpose");
   const sourceRules = textParam(action.text.params, "sourceRulesText")?.toLowerCase() ?? "";
+
+  if (targetPurpose === "deckOrder") {
+    return {
+      title: "Order cards on top of your deck",
+      subtitle: "Select cards from top to bottom.",
+    };
+  }
 
   if (allEquipHosts && targetPurpose === "attachHost") {
     return {

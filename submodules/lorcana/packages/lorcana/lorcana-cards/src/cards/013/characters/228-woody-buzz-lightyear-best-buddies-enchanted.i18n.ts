@@ -45,7 +45,8 @@ export const woodyBuzzLightyearBestBuddiesEnchantedI18n: Record<Languages, I18nP
     version: "Meilleurs amis",
     text: [
       {
-        title: "<Alter> 5 {I}",
+        title:
+          "<Alter> 5 {I} (Vous pouvez payer 5 {I} pour jouer ce personnage sur l'un de vos personnages nommé Woody ou Buzz l'Éclair.)",
       },
       {
         title: "Vers l'infini...",

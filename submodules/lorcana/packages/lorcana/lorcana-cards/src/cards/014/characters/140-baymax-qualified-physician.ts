@@ -31,6 +31,7 @@ export const baymaxQualifiedPhysician: CharacterCard = {
   inkable: true,
   externalIds: {
     lorcast: "crd_b67c7d8bd4474a5791f646d30212bc96",
+    tcgPlayer: "722490",
   },
   text: [
     {

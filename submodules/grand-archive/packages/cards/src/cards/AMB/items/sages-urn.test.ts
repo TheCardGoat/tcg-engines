@@ -32,7 +32,7 @@ describe("Sage's Urn — age on recollection", () => {
       expect(age()).toBe(turn + 1);
     }
     advanceToRecollection(game, "player-one");
-    expect(game.state.stack).toHaveLength(1);
+    expect(game.state.stack).toHaveLength(0);
     passEffectsStack(game);
     expect(age()).toBe(4);
   });

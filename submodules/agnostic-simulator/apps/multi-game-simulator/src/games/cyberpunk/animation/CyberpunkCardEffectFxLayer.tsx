@@ -81,7 +81,7 @@ export function CyberpunkCardEffectFxLayer() {
     if (!running || !transition) return;
     if (capturedTransitionId.current === transition.id) return;
     capturedTransitionId.current = transition.id;
-    const plan = classifyCyberpunkEffectFx(compiledSteps, resolveIdentity);
+    const plan = classifyCyberpunkEffectFx(compiledSteps, resolveIdentity, runtime.speed);
     if (import.meta.env.DEV) {
       // animationDebug aid: what the FX layer classified for this transition.
       (window as { __cyberpunkEffectFxPlan?: unknown }).__cyberpunkEffectFxPlan = plan;
@@ -101,7 +101,14 @@ export function CyberpunkCardEffectFxLayer() {
       playbackStartedAtMs,
       expiresAtMs: playbackStartedAtMs + plan.endAtMs,
     });
-  }, [running, transition, compiledSteps, resolveIdentity, runtime.playbackStartedAtMs]);
+  }, [
+    running,
+    transition,
+    compiledSteps,
+    resolveIdentity,
+    runtime.playbackStartedAtMs,
+    runtime.speed,
+  ]);
 
   useEffect(() => {
     if (!presentation) return;
@@ -128,10 +135,12 @@ export function CyberpunkCardEffectFxLayer() {
       if (wipedKeys?.has(defeat.key)) continue;
       audio.play("defeat", delay(defeat.startAtMs));
     }
-    for (const lockOn of plan.lockOns) audio.play("lockOn", delay(lockOn.startAtMs));
-    for (const goSolo of plan.goSolos) audio.play("goSolo", delay(goSolo.startAtMs));
+    for (const lockOn of plan.lockOns)
+      if (!lockOn.scheduledAudio) audio.play("lockOn", delay(lockOn.startAtMs));
+    for (const goSolo of plan.goSolos)
+      if (!goSolo.scheduledAudio) audio.play("goSolo", delay(goSolo.startAtMs));
     if (plan.wipe) {
-      audio.play("wipeCharge", delay(plan.wipe.startAtMs));
+      if (!plan.wipe.scheduledCharge) audio.play("wipeCharge", delay(plan.wipe.startAtMs));
       audio.play("wipeImpact", delay(plan.wipe.impactAtMs));
     }
     return () => audio.cancelScheduled();
@@ -139,17 +148,26 @@ export function CyberpunkCardEffectFxLayer() {
 
   const wipe = presentation?.plan.wipe ?? null;
   useEffect(() => {
-    if (!wipe) return;
+    if (!wipe || playbackStartedAtMs === undefined) return;
     const board = document.querySelector<HTMLElement>("[data-sim-board]");
-    board?.classList.add(classes.boardShake);
-    return () => board?.classList.remove(classes.boardShake);
-  }, [wipe]);
+    if (!board) return;
+    board.style.setProperty(
+      "--fx-impact-delay",
+      `${animationDelayMs(wipe.impactAtMs, playbackStartedAtMs)}ms`,
+    );
+    board.classList.add(classes.boardShake);
+    return () => {
+      board.classList.remove(classes.boardShake);
+      board.style.removeProperty("--fx-impact-delay");
+    };
+  }, [wipe, playbackStartedAtMs]);
 
   if (typeof document === "undefined") return null;
   if (!presentation) return null;
 
   return createPortal(
     <div
+      key={presentation.transitionId}
       aria-hidden
       data-cyberpunk-effect-fx={presentation.transitionId}
       style={{
@@ -248,7 +266,7 @@ function anchorStyle(rect: DOMRect, delayMs: number, durationMs: number): CSSPro
     width: rect.width,
     height: rect.height,
     "--fx-delay": `${delayMs}ms`,
-    "--fx-duration": `${Math.max(durationMs, 700)}ms`,
+    "--fx-duration": `${durationMs}ms`,
   } as CSSProperties;
 }
 
@@ -350,10 +368,10 @@ function BoardWipeFx({
   if (!origin) return null;
   const startDelay = animationDelayMs(wipe.startAtMs, playbackStartedAtMs);
   const impactDelay = animationDelayMs(wipe.impactAtMs, playbackStartedAtMs);
-  const totalMs = Math.max(wipe.endAtMs - wipe.startAtMs, 1200);
-  const frameStyle = (delayMs: number) =>
+  const frameStyle = (delayMs: number, durationMs?: number) =>
     ({
       "--fx-delay": `${delayMs}ms`,
+      "--fx-duration": durationMs === undefined ? undefined : `${durationMs}ms`,
       "--wipe-cx": `${origin.x}px`,
       "--wipe-cy": `${origin.y}px`,
     }) as CSSProperties;
@@ -364,9 +382,13 @@ function BoardWipeFx({
       <span className={classes.wipeShock} style={frameStyle(impactDelay)} />
       <span
         className={classes.wipeVignette}
-        style={{ ...frameStyle(startDelay), "--fx-duration": `${totalMs}ms` } as CSSProperties}
+        style={frameStyle(startDelay, wipe.endAtMs - wipe.startAtMs)}
       />
-      <div className={classes.wipeCaption} data-fx-wipe-caption="" style={frameStyle(impactDelay)}>
+      <div
+        className={classes.wipeCaption}
+        data-fx-wipe-caption=""
+        style={frameStyle(impactDelay, wipe.endAtMs - wipe.impactAtMs)}
+      >
         <strong>{wipe.sourceTitle ?? "FIELD SWEPT"}</strong>
         <span>{wipe.sourceTitle ? "TOTAL DEFEAT" : "MASS DEFEAT"}</span>
       </div>

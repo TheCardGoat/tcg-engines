@@ -10,20 +10,28 @@ export const motherKnowsBestI18n: Record<Languages, I18nProperties> = {
     text: "Schicke einen Charakter deiner Wahl auf die zugehörige Hand zurück.",
   },
   fr: {
-    name: "N'ÉCOUTE QUE MOI",
+    name: "N'écoute que Moi",
     text: [
       {
         title:
-          "(Vous pouvez {E} une carte personnage coûtant 3 ou plus pour chanter cette chanson gratuitement.)",
+          "(Vous pouvez {E} un personnage coûtant 3 ou plus pour chanter cette chanson gratuitement.)",
       },
       {
-        title: "Choisissez et renvoyez un personnage en jeu dans la main de son propriétaire.",
+        title: "Choisissez un personnage et renvoyez-le dans la main de son propriétaire.",
       },
     ],
   },
   it: {
-    name: "Mother Knows Best",
-    text: "Return chosen character to their player's hand.",
+    name: "Resta con Me",
+    text: [
+      {
+        title:
+          "(Un personaggio con costo 3 o superiore può {E} per cantare questa canzone gratis.)",
+      },
+      {
+        title: "Fai riprendere in mano al suo giocatore un personaggio a tua scelta.",
+      },
+    ],
   },
   es: {
     name: "La madre sabe mejor",

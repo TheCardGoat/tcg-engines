@@ -19,8 +19,11 @@ owned by [`lorcana-cards`](../../lorcana-cards/SKILL.md).
 
 ## Required Memory Step
 
-1. Read [`memory/schema.md`](../memory/schema.md). It points to the canonical schema in `lorcana-cards/memory/schema.md`.
-2. Read the **Guardrails** and **Promoted Rules** sections of [`memory/bank.md`](../memory/bank.md).
+The private checkout includes the skill memory files. In the public mirror,
+skip the memory reads and updates. All other steps still apply.
+
+1. Read `../memory/schema.md`. It points to the canonical schema in `lorcana-cards/memory/schema.md`.
+2. Read the **Guardrails** and **Promoted Rules** sections of `../memory/bank.md`.
 3. Apply guardrails before writing tests. After substantive work, follow the canonical Memory Update Protocol.
 
 ## Scope

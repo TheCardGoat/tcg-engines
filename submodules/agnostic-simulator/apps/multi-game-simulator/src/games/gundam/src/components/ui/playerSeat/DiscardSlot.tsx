@@ -1,6 +1,6 @@
 import { m } from "../../../lib/i18n/messages.ts";
 import { useHasHover } from "../../../lib/use-has-hover.ts";
-import { AnimatedZoneSlot, DiscardPileZone, TabletopCounterBadge } from "@tcg/simulator-ui";
+import { DiscardPileZone, TabletopCounterBadge } from "@tcg/simulator-ui";
 import { useCallback, useEffect, useState } from "react";
 import type { MouseEvent } from "react";
 
@@ -86,8 +86,8 @@ export function DiscardSlot({
     if (inspect.hovered?.card.id === topCard.id) inspect.setHover(null);
   }, [hasHover, inspect, topCard?.id]);
 
-  const content = (
-    <>
+  return (
+    <div className={`relative ${RESOURCE_ROW_ZONE_FOOTPRINT_CLASS}`} data-zone-footprint="pile">
       <DiscardPileZone
         zone={zone}
         entities={entities}
@@ -113,22 +113,6 @@ export function DiscardSlot({
         />
       ) : null}
       <TrashCardModal open={trashOpen} onOpenChange={setTrashOpen} cards={visibleCards} />
-    </>
-  );
-  const className = `relative ${RESOURCE_ROW_ZONE_FOOTPRINT_CLASS}`;
-
-  return zoneId ? (
-    <AnimatedZoneSlot
-      animationRef={{ kind: "zone", id: zoneId, ownerId: zoneId.split(":").at(1) }}
-      className={className}
-    >
-      <div className="contents" data-zone-footprint="pile">
-        {content}
-      </div>
-    </AnimatedZoneSlot>
-  ) : (
-    <div className={className} data-zone-footprint="pile">
-      {content}
     </div>
   );
 }

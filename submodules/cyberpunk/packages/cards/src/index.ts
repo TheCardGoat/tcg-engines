@@ -1,6 +1,9 @@
 import type { CardDefinition, RawCardRecord, StructuredCardDefinition } from "@tcg/cyberpunk-types";
 
 export { cards, rawCards } from "./generated.ts";
+
+export { CYBERPUNK_CATALOG_ONLY_SLUGS } from "./slugs.ts";
+
 export { CYBERPUNK_STARTER_DECK_SOURCE_URL, deckLists, starterDeckLists } from "./decks/index.ts";
 // Canonical card definitions — one authored file per slug under
 // `src/cards/<type>/`, plus the per-type arrays and the assembled

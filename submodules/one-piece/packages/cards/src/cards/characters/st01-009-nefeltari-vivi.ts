@@ -7,7 +7,17 @@ export const st01NefeltariVivi009: CharacterCard = {
   canonicalId: "ST01-009",
   slug: "nefeltari-vivi/st01-009",
   name: "Nefeltari Vivi",
-  printings: [printing("ST01-009", "C")],
+  printings: [
+    printing("ST01-009", "C"),
+    {
+      id: "ST01-009_p1",
+      artId: "ST01-009_p1",
+      setCode: "ST01",
+      collectorNumber: "009",
+      rarity: "C",
+      imageUrl: "https://en.onepiece-cardgame.com/images/cardlist/card/ST01-009_p1.png",
+    },
+  ],
   cardType: "character",
   color: ["red"],
   rarity: "C",

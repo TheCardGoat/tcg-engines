@@ -6,8 +6,8 @@ export const theIslandOfNomanisanSyndromesHeadquartersI18n: Record<Languages, I1
     version: "Syndrome's Headquarters",
     text: [
       {
-        title: "RESEARCH",
-        description: "& DEVELOPMENT Robot characters get +1 {S} and +1 {W} while here.",
+        title: "RESEARCH & DEVELOPMENT",
+        description: "Robot characters get +1 {S} and +1 {W} while here.",
       },
       {
         title: "CHEAP SHOT",

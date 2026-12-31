@@ -31,6 +31,7 @@ export const kitCloudkickerIrrepressibleBear: CharacterCard = {
   inkable: true,
   externalIds: {
     lorcast: "crd_cd8368bcf3054b2992392cb7b63d5a5f",
+    tcgPlayer: "722424",
   },
   text: [
     {

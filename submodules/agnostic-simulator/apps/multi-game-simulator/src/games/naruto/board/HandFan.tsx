@@ -7,9 +7,8 @@ import { useDraggable } from "@dnd-kit/core";
 import type { ReactNode, Ref } from "react";
 
 import type { PlayerId } from "@tcg-engines/naruto-engine";
-import { CardInteractionFrame } from "@tcg/simulator-ui";
+import { CardInteractionFrame, FaceDownCards } from "@tcg/simulator-ui";
 
-import { CARD_BACK_URL, cardImageUrl } from "../projection/labels.ts";
 import type { HandCardView } from "../projection/projectSimulator.ts";
 import { PillRow } from "./PillRow.tsx";
 import animations from "./animations.module.css";
@@ -77,7 +76,7 @@ export function HandFan({
       data-count={hand.length}
       onScroll={onScroll}
     >
-      {hand.map((card) => {
+      {hand.map((card, index) => {
         const selected = isSelected(kit, card.uid);
         const cardPills = pillsFor(kit, card.uid);
         const pills = selected ? cardPills : [];
@@ -93,6 +92,9 @@ export function HandFan({
               <button
                 type="button"
                 className={classNames}
+                style={{
+                  animationDelay: `min(calc(${index} * var(--tcg-motion-stagger, 70ms)), var(--tcg-motion-staggerCap, 350ms))`,
+                }}
                 data-testid={`naruto-hand-card-${card.uid}`}
                 data-board-uid={card.uid}
                 aria-label={card.visible ? `${card.name} (in hand)` : "Hidden card in hand"}
@@ -106,10 +108,8 @@ export function HandFan({
                 <CardInteractionFrame state={interactionState}>
                   <NarutoCardImage
                     className={classes.cardArt}
-                    src={card.visible ? cardImageUrl(card.cardId) : CARD_BACK_URL}
-                    alt=""
-                    draggable={false}
-                    fallbackLabel={card.visible ? card.name : "Card back"}
+                    cardId={card.visible ? card.cardId : undefined}
+                    title={card.visible ? card.name : "Card back"}
                   />
                   <ActionBadges pills={availablePills} />
                 </CardInteractionFrame>
@@ -127,25 +127,17 @@ export function HandFan({
 /** Compact opponent hand: face-down backs + count. */
 export function HandBacks({ count, owner }: { readonly count: number; readonly owner: PlayerId }) {
   return (
-    <div
+    <FaceDownCards
       className={classes.backRow}
       data-testid={`naruto-hand-${owner}`}
-      data-count={count}
-      aria-label={`Opponent hand, ${count} cards`}
-      role="img"
-    >
-      {Array.from({ length: count }, (_, index) => (
-        <span key={index} className={classes.card}>
-          <NarutoCardImage
-            className={classes.cardArt}
-            src={CARD_BACK_URL}
-            alt=""
-            draggable={false}
-            fallbackLabel="Card back"
-          />
+      count={count}
+      label={`Opponent hand, ${count} ${count === 1 ? "card" : "cards"}`}
+      renderBack={() => (
+        <span className={classes.card}>
+          <NarutoCardImage className={classes.cardArt} />
         </span>
-      ))}
-    </div>
+      )}
+    />
   );
 }
 

@@ -32,7 +32,7 @@ export const mickeyMouseWaywardSorcererEnchantedI18n: Record<Languages, I18nProp
     ],
   },
   fr: {
-    name: "MICKEY",
+    name: "MICKEY MOUSE",
     version: "Sorcier renégat",
     text: [
       {
@@ -47,17 +47,17 @@ export const mickeyMouseWaywardSorcererEnchantedI18n: Record<Languages, I18nProp
     ],
   },
   it: {
-    name: "Mickey Mouse",
-    version: "Wayward Sorcerer",
+    name: "Topolino",
+    version: "Stregone Caparbio",
     text: [
       {
-        title: "Animate Broom",
-        description: "You pay 1 {I} less to play Broom characters.",
+        title: "Animare le Scope",
+        description: "Paga 1 {I} in meno per giocare i personaggi Scopa.",
       },
       {
-        title: "Ceaseless Worker",
+        title: "Lavoratore Instancabile",
         description:
-          "Whenever one of your Broom characters is banished in a challenge, you may return that card to your hand.",
+          "Ogni volta che un tuo personaggio Scopa viene esiliato in una sfida, puoi riprendere in mano quella carta.",
       },
     ],
   },

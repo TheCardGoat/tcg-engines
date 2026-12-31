@@ -48,8 +48,17 @@ export const powerchargedShield: GrandArchiveCard<GrandArchiveAbilityDefinition,
                 kind: "object",
                 zones: ["field"],
                 filter: {
-                  kind: "type",
-                  oneOf: ["ALLY", "CHAMPION"],
+                  kind: "all",
+                  filters: [
+                    {
+                      kind: "type",
+                      oneOf: ["ALLY", "CHAMPION"],
+                    },
+                    {
+                      kind: "has-keyword",
+                      keyword: "taunt",
+                    },
+                  ],
                 },
               },
             },

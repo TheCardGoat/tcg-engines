@@ -258,7 +258,7 @@
   text-align: center;
   z-index: 65;
   pointer-events: none;
-  animation: prompt-in 260ms ease-out both;
+  animation: prompt-in var(--tcg-motion-panel, 200ms) ease-out both;
   text-shadow: 0 2px 8px #000;
 }
 .eyebrow {
@@ -286,8 +286,8 @@
 }
 .prompt[data-timed="true"] {
   animation:
-    prompt-in 260ms ease-out both,
-    prompt-out 180ms ease-in var(--prompt-exit) forwards;
+    prompt-in var(--tcg-motion-panel, 200ms) ease-out both,
+    prompt-out var(--tcg-motion-panel, 200ms) ease-in var(--prompt-exit) forwards;
 }
 .actionRail {
   position: absolute;
@@ -301,7 +301,7 @@
   width: max-content;
   max-width: 85%;
   z-index: 70;
-  animation: prompt-in 240ms ease-out both;
+  animation: prompt-in var(--tcg-motion-panel, 200ms) ease-out both;
 }
 .actionRail button {
   min-width: 140px;
@@ -343,7 +343,7 @@
   box-shadow: 0 8px 35px #000b;
   pointer-events: none;
   border-radius: 8px;
-  animation: prompt-in 160ms ease-out both;
+  animation: prompt-in var(--tcg-motion-control, 110ms) ease-out both;
 }
 .preview img {
   width: 100%;

@@ -1,9 +1,9 @@
 import type { AbilityDefinition } from "@tcg/lorcana-types";
-import type { AbilitySignals, AbilitySummary, RecursiveObject, RecursiveValue } from "./types";
+import type { AbilitySignals, AbilitySummary, RecursiveObject } from "./types";
 import { NON_EFFECT_FAMILY_TYPES } from "./types";
 import { isRecursiveObject, visitRecursive } from "./utils";
 
-export function hasInChallengeRestriction(value: RecursiveValue): boolean {
+export function hasInChallengeRestriction(value: unknown): boolean {
   let found = false;
 
   visitRecursive(value, (node) => {
@@ -105,7 +105,7 @@ export function collectAbilitySignals(abilities: AbilityDefinition[] | undefined
       effectFamilies.add(`replacement:${ability.replaces}`);
     }
 
-    visitRecursive(ability as RecursiveObject, (node) => {
+    visitRecursive(ability, (node) => {
       if (typeof node.type === "string") {
         nestedTypes.add(node.type);
         if (!NON_EFFECT_FAMILY_TYPES.has(node.type)) {

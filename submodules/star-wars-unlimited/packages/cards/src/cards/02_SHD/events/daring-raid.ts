@@ -40,14 +40,6 @@ export const swuDaringRaid = {
       imageUrl: "https://cdn.starwarsunlimited.com//0201178_EN_Daring_Raid_3014a05706.png",
     },
     {
-      id: "TWI_170",
-      artId: "6191",
-      setCode: "TWI",
-      collectorNumber: "170",
-      rarity: "common",
-      imageUrl: "https://cdn.starwarsunlimited.com//0201178_EN_Daring_Raid_3014a05706.png",
-    },
-    {
       id: "4630482332",
       artId: "6191",
       setCode: "SHD",

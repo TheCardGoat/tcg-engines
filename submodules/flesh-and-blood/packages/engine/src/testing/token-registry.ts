@@ -28,6 +28,8 @@ import { toughness } from "../../../cards/src/cards/tokens/toughness.ts";
 import { bloodrotPox } from "../../../cards/src/cards/tokens/bloodrot-pox.ts";
 import { frailty } from "../../../cards/src/cards/tokens/frailty.ts";
 import { inertia } from "../../../cards/src/cards/tokens/inertia.ts";
+import { fury } from "../../../cards/src/cards/tokens/fury.ts";
+import { exertion } from "../../../cards/src/cards/tokens/exertion.ts";
 import { runechant } from "../../../cards/src/cards/tokens/runechant.ts";
 import { soulShackle } from "../../../cards/src/cards/tokens/soul-shackle.ts";
 import { fealty } from "../../../cards/src/cards/tokens/fealty.ts";
@@ -78,6 +80,8 @@ import { toughnessI18n } from "../../../cards/src/cards/tokens/toughness.i18n.ts
 import { bloodrotPoxI18n } from "../../../cards/src/cards/tokens/bloodrot-pox.i18n.ts";
 import { frailtyI18n } from "../../../cards/src/cards/tokens/frailty.i18n.ts";
 import { inertiaI18n } from "../../../cards/src/cards/tokens/inertia.i18n.ts";
+import { furyI18n } from "../../../cards/src/cards/tokens/fury.i18n.ts";
+import { exertionI18n } from "../../../cards/src/cards/tokens/exertion.i18n.ts";
 import { runechantI18n } from "../../../cards/src/cards/tokens/runechant.i18n.ts";
 import { soulShackleI18n } from "../../../cards/src/cards/tokens/soul-shackle.i18n.ts";
 import { fealtyI18n } from "../../../cards/src/cards/tokens/fealty.i18n.ts";
@@ -130,6 +134,8 @@ const tokenModules = [
   { card: bloodrotPox, i18n: bloodrotPoxI18n },
   { card: frailty, i18n: frailtyI18n },
   { card: inertia, i18n: inertiaI18n },
+  { card: fury, i18n: furyI18n },
+  { card: exertion, i18n: exertionI18n },
   { card: runechant, i18n: runechantI18n },
   { card: soulShackle, i18n: soulShackleI18n },
   { card: fealty, i18n: fealtyI18n },

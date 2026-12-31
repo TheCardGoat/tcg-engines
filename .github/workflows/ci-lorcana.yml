@@ -55,20 +55,17 @@ jobs:
           node-version: 24
           cache: true
 
-      - name: Install root dependencies
-        run: vp install
-
       - name: Install Lorcana dependencies
         working-directory: submodules/lorcana
-        run: vp install --no-frozen-lockfile
+        run: vp install --frozen-lockfile
 
-      # Lorcana simulator tests import the shared simulator contracts through
-      # the linked agnostic-simulator workspace; its node_modules must exist so
-      # cross-workspace subpath imports (for example @tcg/protocol/games)
-      # resolve.
       - name: Install agnostic simulator dependencies
         working-directory: submodules/agnostic-simulator
-        run: vp install --no-frozen-lockfile
+        run: vp install --frozen-lockfile
+
+      - name: Audit stable Lorcana card IDs
+        working-directory: submodules/lorcana/packages/lorcana/lorcana-cards
+        run: bun run audit:stable-ids
 
       - name: Run Lorcana full CI
         working-directory: submodules/lorcana

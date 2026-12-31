@@ -2,6 +2,7 @@ import type { GatewayConnectionState, GatewayHandle } from "@tcg/gateway-client"
 import type {
   ClientToServerEvents,
   GameJoinedPayload,
+  PlayerActivityPayload,
   PlayerDropPendingPayload,
   PresenceChangePayload,
   ServerToClientEvents,
@@ -13,6 +14,16 @@ import type {
 } from "./connection-diagnostic.js";
 import type { LiveMatchBootstrapV1 } from "./page-data.js";
 import { createHeartbeatProbeTracker, type CompletedHeartbeatProbe } from "./heartbeat-probe.js";
+import { trackPlayerActivity, type PlayerActivitySnapshot } from "./player-activity.js";
+
+/** A player's last reported away state, from a `player_activity` event. */
+export interface PlayerActivity {
+  playerId: string;
+  idle: boolean;
+  tabVisible: boolean;
+  /** Server-computed: idle, or the tab is hidden. */
+  isAfk: boolean;
+}
 
 /**
  * A normalized presence change the consumer can use for chat / identity
@@ -49,6 +60,12 @@ export interface LiveMatchSessionConfig {
    * session owns the heartbeat loop. The timer is cleared on `stop()`.
    */
   heartbeatIntervalMs?: number;
+  /**
+   * Report the seated player's away state (no input for `idleMs`, or a hidden
+   * tab) through `activity_update`, and carry it on each heartbeat. Off by
+   * default. Requires a DOM.
+   */
+  reportActivity?: boolean | { idleMs?: number };
   /** "client" authority (practice) suppresses server-state-sync requests. Default "server". */
   authority?: "client" | "server";
   /**
@@ -79,6 +96,8 @@ export interface LiveMatchSessionState {
   /** Role from the last `game_joined` for this session's gameId, else null. */
   joinedRole: "player" | "spectator" | null;
   presence: PlayerPresenceDiagnostic[];
+  /** Latest away state per player. A player appears once they report. */
+  activity: PlayerActivity[];
   /** Capped diagnostic event log (FIFO, last 20). */
   events: ConnectionDiagnosticEvent[];
   /** Latest error string mirrored from `GatewayConnectionState.error`, or null. */
@@ -108,6 +127,8 @@ export interface LiveMatchSession {
 const MAX_DIAGNOSTIC_EVENTS = 20;
 const SYNC_DEDUP_MS = 2000;
 export const LIVE_MATCH_HEARTBEAT_INTERVAL_MS = 30_000;
+/** Without input for this long, a player is reported idle. */
+export const LIVE_MATCH_IDLE_MS = 30_000;
 
 /**
  * Factory for a live-match session. The session owns join lifecycle, the
@@ -129,14 +150,17 @@ export function createLiveMatchSession(config: LiveMatchSessionConfig): LiveMatc
     config.bootstrap.viewer.permissions.act &&
     config.bootstrap.capabilities.actions;
   let lastSyncRequestAt = 0;
+  let detachActivity: (() => void) | null = null;
+  let latestActivity: PlayerActivitySnapshot | null = null;
   const heartbeatProbeTracker = createHeartbeatProbeTracker();
 
   const cleanups: Array<() => void> = [];
   const presenceMap = new Map<string, PlayerPresenceDiagnostic>();
+  const activityMap = new Map<string, PlayerActivity>();
   const diagnosticEvents: ConnectionDiagnosticEvent[] = [];
   const subscribers = new Set<(state: LiveMatchSessionState) => void>();
 
-  const baseState: Omit<LiveMatchSessionState, "presence" | "events"> = {
+  const baseState: Omit<LiveMatchSessionState, "presence" | "activity" | "events"> = {
     status: "idle",
     authenticated: false,
     connectionId: null,
@@ -173,6 +197,7 @@ export function createLiveMatchSession(config: LiveMatchSessionConfig): LiveMatc
     return {
       ...baseState,
       presence: Array.from(presenceMap.values()),
+      activity: Array.from(activityMap.values()),
       events: [...diagnosticEvents],
     };
   }
@@ -233,6 +258,7 @@ export function createLiveMatchSession(config: LiveMatchSessionConfig): LiveMatc
     previousStatus = s.status;
     previousAuthenticated = s.authenticated;
     previousAuthStatus = s.authStatus;
+    syncActivityReporter();
     fireSubscribers();
   }
 
@@ -245,6 +271,7 @@ export function createLiveMatchSession(config: LiveMatchSessionConfig): LiveMatc
       payload.gameId === gameId
     ) {
       heartbeatEligible = false;
+      syncActivityReporter();
     }
     switch (event) {
       case "game_joined": {
@@ -268,6 +295,7 @@ export function createLiveMatchSession(config: LiveMatchSessionConfig): LiveMatc
           }
         }
         recordDiagnostic("game_joined", { gameId: gameJoined?.gameId });
+        syncActivityReporter();
         fireSubscribers();
         break;
       }
@@ -282,6 +310,8 @@ export function createLiveMatchSession(config: LiveMatchSessionConfig): LiveMatc
             connected: change.status === "connected",
             disconnectedAt: change.disconnectedAt,
           });
+          // A player who reconnects reports their away state again.
+          if (change.status === "disconnected") activityMap.delete(change.playerId);
           config.onPresenceChange?.({
             playerId: change.playerId,
             status: change.status,
@@ -290,6 +320,18 @@ export function createLiveMatchSession(config: LiveMatchSessionConfig): LiveMatc
           });
         }
         recordDiagnostic("presence_change", payload);
+        fireSubscribers();
+        break;
+      }
+      case "player_activity": {
+        const update = payload as PlayerActivityPayload;
+        if (update?.gameId !== gameId || typeof update?.playerId !== "string") break;
+        activityMap.set(update.playerId, {
+          playerId: update.playerId,
+          idle: update.idle,
+          tabVisible: update.tabVisible,
+          isAfk: update.isAfk,
+        });
         fireSubscribers();
         break;
       }
@@ -316,6 +358,32 @@ export function createLiveMatchSession(config: LiveMatchSessionConfig): LiveMatc
     if (version) emitPayload.stateVersion = version;
     recordDiagnostic("state_sync_request", emitPayload);
     handle.emit("request_game_state_sync", emitPayload);
+  }
+
+  // Away-state reports come from a seated player of a live game on a joined,
+  // authenticated connection: the same boundary as the match heartbeat.
+  function syncActivityReporter(): void {
+    const eligible =
+      config.reportActivity !== undefined &&
+      heartbeatEligible &&
+      baseState.joined &&
+      handle.getState().authenticated;
+    if (eligible === (detachActivity !== null)) return;
+    if (!eligible) {
+      detachActivity?.();
+      detachActivity = null;
+      return;
+    }
+    detachActivity = trackPlayerActivity({
+      idleMs:
+        (typeof config.reportActivity === "object" && config.reportActivity.idleMs) ||
+        LIVE_MATCH_IDLE_MS,
+      // Attaching reports at once, so the server learns this seat's state after every join.
+      onChange: (snapshot) => {
+        latestActivity = snapshot;
+        handle.emit("activity_update", { gameId, ...snapshot });
+      },
+    });
   }
 
   function start(): void {
@@ -385,6 +453,7 @@ export function createLiveMatchSession(config: LiveMatchSessionConfig): LiveMatc
         baseState.lastHeartbeatSentAt = new Date(clientSentAt).toISOString();
         handle.emit("heartbeat", {
           ...buildPayload(),
+          ...(latestActivity ? { activity: latestActivity } : {}),
           ...heartbeatProbeTracker.nextHeartbeatFields(clientSentAt),
         });
         fireSubscribers();
@@ -397,6 +466,8 @@ export function createLiveMatchSession(config: LiveMatchSessionConfig): LiveMatc
     if (stopped) return;
     stopped = true;
     heartbeatProbeTracker.clear();
+    detachActivity?.();
+    detachActivity = null;
 
     if (joinRequested) handle.leave();
 

@@ -24,11 +24,33 @@ export const depthsOfDespair = definePitchFamily(fabPitchFamilies["depths-of-des
       resolution: {
         kind: "effect",
         effect: {
-          type: "banish",
-          target: {
-            selector: "self",
+          type: "delayed-trigger",
+          trigger: {
+            kind: "event",
+            event: {
+              name: "combat-chain-close",
+              actor: {
+                kind: "none",
+              },
+              observes: {
+                kind: "none",
+              },
+            },
           },
-          until: "this-combat-chain",
+          policy: {
+            kind: "windowed",
+            duration: "this-combat-chain",
+            matching: "first",
+          },
+          resolution: {
+            kind: "effect",
+            effect: {
+              type: "banish",
+              target: {
+                selector: "self",
+              },
+            },
+          },
         },
       },
     },

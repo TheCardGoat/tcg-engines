@@ -42,11 +42,8 @@ export const heroicGrit = definePitchFamily(fabPitchFamilies["heroic-grit"], {
         },
         duration: "this-turn",
         appliesTo: {
-          next: {
-            typeBox: {
-              subtypes: ["Attack"],
-            },
-          },
+          next: {},
+          events: ["attack"],
         },
       },
     },

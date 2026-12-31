@@ -30,6 +30,16 @@ export const effigyOfGaia: GrandArchiveCard<GrandArchiveAbilityDefinition, "card
           kind: "static",
           staticKind: "effects",
           text: "[Class Bonus] Your champion gets +1 level as long as you control an Animal or Beast ally.",
+          restrictions: [
+            {
+              kind: "static",
+              name: "class-bonus",
+              condition: {
+                kind: "champion-matches-source",
+                characteristic: "class",
+              },
+            },
+          ],
           effects: [
             {
               kind: "continuous",
@@ -44,15 +54,15 @@ export const effigyOfGaia: GrandArchiveCard<GrandArchiveAbilityDefinition, "card
                   zones: ["field"],
                   player: "controller",
                   filter: {
-                    kind: "any",
+                    kind: "all",
                     filters: [
                       {
-                        kind: "subtype",
-                        oneOf: ["ANIMAL"],
+                        kind: "type",
+                        oneOf: ["ALLY"],
                       },
                       {
                         kind: "subtype",
-                        oneOf: ["BEAST"],
+                        oneOf: ["ANIMAL", "BEAST"],
                       },
                     ],
                   },
@@ -87,8 +97,17 @@ export const effigyOfGaia: GrandArchiveCard<GrandArchiveAbilityDefinition, "card
               subject: {
                 kind: "event-object",
                 filter: {
-                  kind: "type",
-                  oneOf: ["ATTACK"],
+                  kind: "all",
+                  filters: [
+                    {
+                      kind: "type",
+                      oneOf: ["ATTACK"],
+                    },
+                    {
+                      kind: "has-keyword",
+                      keyword: "cleave",
+                    },
+                  ],
                 },
               },
             },

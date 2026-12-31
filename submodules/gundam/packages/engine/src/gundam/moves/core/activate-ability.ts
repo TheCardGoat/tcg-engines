@@ -5,7 +5,7 @@
  * or "Activate:Action"), paying its cost and executing its steps.
  */
 
-import type { Card, CardEffect, EffectCondition, TargetFilter } from "@tcg/gundam-types";
+import type { CardEffect, EffectCondition, TargetFilter } from "@tcg/gundam-types";
 import type {
   GundamMoveDefinition,
   GundamCardMeta,
@@ -27,6 +27,7 @@ import {
 } from "../../effects/target-legality.ts";
 import {
   countPayableDiscardCostCards,
+  destructionPayment,
   listPayableDiscardCostCards,
   payCost,
   resourcePaymentSelection,
@@ -36,8 +37,7 @@ import { resetActionStepOnAction } from "./action-step-reset.ts";
 import {
   assignTargetsToGroups,
   enqueuePendingEffect,
-  enqueueObserverTriggers,
-  enqueueOwnCardTriggers,
+  recordUnitEffectPayment,
   evaluateLegalTargets,
   nextPendingEffectId,
   requiredTargetAssignmentExists,
@@ -107,6 +107,11 @@ function canBeginActivation(
     const candidates = evaluateTargetFilter(filter, gatherAllCardsForTargeting(tgtCtx), tgtCtx);
     if (candidates.length < getFilterCountBounds(filter).min) return false;
   }
+  if (
+    cost?.destroyUnits &&
+    !destructionPayment(cost.destroyUnits, cardId, playerId, G, framework).payable
+  )
+    return false;
   if (cost?.restTarget) {
     const candidates = evaluateTargetFilter(
       cost.restTarget,
@@ -180,11 +185,12 @@ export const activateAbility: GundamMoveDefinition<"activateAbility"> = {
 
     const effectIndex = (partialInput as { effectIndex: number }).effectIndex;
     const effect = activated[effectIndex];
+    const targetIds = Array.isArray(partialInput.targets)
+      ? partialInput.targets.filter((value): value is string => typeof value === "string")
+      : [];
     if (effect?.cost?.discardCount) {
       const candidates = listPayableDiscardCostCards(effect.cost, playerId, cardId, g, framework);
-      const selected = ((partialInput as { targets?: readonly string[] }).targets ?? []).filter(
-        (id) => candidates.includes(id),
-      );
+      const selected = targetIds.filter((id) => candidates.includes(id));
       if (selected.length !== effect.cost.discardCount) {
         return [
           {
@@ -205,9 +211,7 @@ export const activateAbility: GundamMoveDefinition<"activateAbility"> = {
         gatherAllCardsForTargeting(tgtCtx),
         tgtCtx,
       ) as readonly string[];
-      const selected = ((partialInput as { targets?: readonly string[] }).targets ?? []).filter(
-        (id) => candidates.includes(id),
-      );
+      const selected = targetIds.filter((id) => candidates.includes(id));
       const { min, max } = getFilterCountBounds(filter);
       if (selected.length < min) {
         return [
@@ -217,6 +221,21 @@ export const activateAbility: GundamMoveDefinition<"activateAbility"> = {
             candidateIds: candidates,
             minTargets: min,
             maxTargets: Number.isFinite(max) ? max : candidates.length,
+          },
+        ];
+      }
+    }
+    if (effect?.cost?.destroyUnits) {
+      const cost = effect.cost.destroyUnits;
+      const payment = destructionPayment(cost, cardId, playerId, g, framework, targetIds);
+      if (!payment.complete) {
+        return [
+          {
+            kind: "selectTarget",
+            role: "cost",
+            candidateIds: payment.candidateIds,
+            minTargets: cost.count,
+            maxTargets: cost.count,
           },
         ];
       }
@@ -231,9 +250,7 @@ export const activateAbility: GundamMoveDefinition<"activateAbility"> = {
         gatherAllCardsForTargeting(tgtCtx),
         tgtCtx,
       ) as readonly string[];
-      const selected = ((partialInput as { targets?: readonly string[] }).targets ?? []).filter(
-        (id) => candidates.includes(id),
-      );
+      const selected = targetIds.filter((id) => candidates.includes(id));
       const { min, max } = getRestTargetCostBounds(filter);
       if (selected.length < min && candidates.length > min) {
         return [
@@ -385,6 +402,30 @@ export const activateAbility: GundamMoveDefinition<"activateAbility"> = {
 
     const cost = effect.cost;
     let costTargetIds: string[] = [];
+
+    if (cost?.destroyUnits) {
+      const payment = destructionPayment(
+        cost.destroyUnits,
+        cardId,
+        playerId,
+        g,
+        framework,
+        targets,
+      );
+      if (!payment.payable)
+        return {
+          valid: false,
+          error: "No matching Units to destroy for cost",
+          errorCode: "COST_NOT_PAYABLE",
+        };
+      if (!payment.complete)
+        return {
+          valid: false,
+          error: "Choose the required Units to destroy for cost",
+          errorCode: "INVALID_TARGET",
+        };
+      costTargetIds.push(...payment.selected);
+    }
 
     // Cost: rest self
     if (cost?.restSelf) {
@@ -667,6 +708,17 @@ export const activateAbility: GundamMoveDefinition<"activateAbility"> = {
         selected.length >= min ? selected : candidates.length === min ? candidates : [];
       costTargetIds.push(...chosen.slice(0, Number.isFinite(max) ? max : chosen.length));
     }
+    if (cost?.destroyUnits) {
+      const payment = destructionPayment(
+        cost.destroyUnits,
+        cardId,
+        playerId,
+        g,
+        framework,
+        targets,
+      );
+      costTargetIds.push(...payment.selected);
+    }
     let effectTargets = targets?.filter((id) => !costTargetIds.includes(id));
     if (effectTargets !== undefined) {
       const syntheticPE: PendingEffect = {
@@ -682,20 +734,15 @@ export const activateAbility: GundamMoveDefinition<"activateAbility"> = {
       if (assigned) effectTargets = assigned.flat();
     }
 
-    payCost(cost, cardId, playerId, g, framework, costTargetIds, paymentResourceIds);
-    const cardDef = framework.cards.getDefinition(cardId) as Card | undefined;
-    if (cardDef?.type === "unit" && cost?.payResources !== undefined && cost.payResources > 0) {
-      const event = {
-        type: "unitEffectCostPaid",
-        cardId,
-        playerId,
-        paidResources: cost.payResources,
-      };
-      enqueueOwnCardTriggers(g, event, cardId, playerId, framework, {
-        originatingMoveId: moveId,
-      });
-      enqueueObserverTriggers(g, event, framework, cardId, { originatingMoveId: moveId });
-    }
+    const paid = payCost(cost, cardId, playerId, g, framework, costTargetIds, paymentResourceIds);
+    recordUnitEffectPayment(
+      g,
+      framework,
+      cardId,
+      playerId,
+      paid.regularCount + paid.exRemovedCount,
+      moveId,
+    );
 
     // Track uses for once-per-turn abilities
     if (effect.activation.restrictions?.some((r) => r.type === "oncePerTurn")) {

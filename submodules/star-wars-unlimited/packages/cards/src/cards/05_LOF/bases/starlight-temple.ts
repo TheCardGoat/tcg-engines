@@ -9,6 +9,7 @@ export const swuStarlightTemple = {
   id: "2945340801",
   rarity: "common",
   aspects: ["command"],
+  traits: ["starlight beacon"],
   types: ["base"],
   setId: {
     set: "LOF",

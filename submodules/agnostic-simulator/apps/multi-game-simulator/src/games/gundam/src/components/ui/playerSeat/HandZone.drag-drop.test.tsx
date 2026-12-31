@@ -20,31 +20,26 @@ const disabledCard: GameCardData = {
   cost: 3,
 };
 
-let resizeObserverCallback: ResizeObserverCallback | undefined;
-let resizeObserverTarget: Element | undefined;
-
 beforeEach(() => {
-  Object.defineProperty(window, "matchMedia", {
-    configurable: true,
-    value: (query: string) => ({
-      matches: query === "(any-hover: hover)",
-      addEventListener: () => {},
-      removeEventListener: () => {},
-    }),
-  });
-  globalThis.ResizeObserver = class ResizeObserver {
-    constructor(callback: ResizeObserverCallback) {
-      resizeObserverCallback = callback;
-    }
-    observe(target: Element) {
-      resizeObserverTarget = target;
-    }
-    unobserve() {}
-    disconnect() {}
-  };
+  vi.stubGlobal("matchMedia", (query: string) => ({
+    matches: query === "(any-hover: hover)",
+    addEventListener: () => {},
+    removeEventListener: () => {},
+  }));
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    },
+  );
 });
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
 
 describe("HandZone drag affordance", () => {
   it("selects playable cards with Enter and reserves Space for keyboard dragging", async () => {

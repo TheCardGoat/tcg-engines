@@ -14,34 +14,34 @@ export const donaldDuckBuccaneerI18n: Record<Languages, I18nProperties> = {
   },
   de: {
     name: "Donald Duck",
-    version: "Buccaneer",
+    version: "Freibeuter",
     text: [
       {
-        title: "Boarding Party",
+        title: "Entenkommando",
         description:
-          "During your turn, whenever this character banishes a character in a challenge, your other characters get +1 {L} this turn.",
+          "Jedes Mal, wenn dieser Charakter in deinem Zug durch eine Herausforderung einen anderen Charakter verbannt, erhalten deine anderen Charaktere in diesem Zug +1 {L}.",
       },
     ],
   },
   fr: {
-    name: "Donald Duck",
-    version: "Buccaneer",
+    name: "Donald",
+    version: "Boucanier",
     text: [
       {
-        title: "Boarding Party",
+        title: "À l'abordage!",
         description:
-          "During your turn, whenever this character banishes a character in a challenge, your other characters get +1 {L} this turn.",
+          "Chaque fois que ce personnage en bannit un autre via un défi durant votre tour, vos autres personnages gagnent +1 {L} pour le reste de ce tour.",
       },
     ],
   },
   it: {
-    name: "Donald Duck",
-    version: "Buccaneer",
+    name: "Paperino",
+    version: "Bucaniere",
     text: [
       {
-        title: "Boarding Party",
+        title: "Banda di Arrembaggio",
         description:
-          "During your turn, whenever this character banishes a character in a challenge, your other characters get +1 {L} this turn.",
+          "Durante il tuo turno, ogni volta che questo personaggio esilia un personaggio in una sfida, i tuoi altri personaggi ricevono +1 {L} per questo turno.",
       },
     ],
   },

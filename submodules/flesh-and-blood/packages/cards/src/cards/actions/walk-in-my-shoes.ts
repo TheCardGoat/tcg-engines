@@ -1,29 +1,11 @@
 import { attackActionFilter, crushAbility } from "@tcg/flesh-and-blood-types";
+import { extraPowerWhileAboveBase } from "../../authoring/attack-patterns.ts";
 import { definePitchFamily } from "../../authoring/pitch-family.ts";
 import { fabPitchFamilies } from "../../generated/card-identities/actions/walk-in-my-shoes.generated.ts";
 
 export const walkInMyShoes = definePitchFamily(fabPitchFamilies["walk-in-my-shoes"], {
   abilities: () => ({
-    hasPowerGreaterThanBaseGetsNumber1Power: {
-      kind: "resolution",
-      condition: {
-        type: "object-numeric-comparison",
-        property: "power",
-        left: "current",
-        op: "gt",
-        right: "base",
-      },
-      effect: {
-        type: "modify-numeric",
-        property: "power",
-        op: "add",
-        amount: 1,
-        target: {
-          selector: "self",
-        },
-        duration: "this-turn",
-      },
-    },
+    hasPowerGreaterThanBaseGetsNumber1Power: extraPowerWhileAboveBase,
     crushAbility: crushAbility({
       effect: {
         type: "sequence",
@@ -31,7 +13,7 @@ export const walkInMyShoes = definePitchFamily(fabPitchFamilies["walk-in-my-shoe
           {
             type: "modify-numeric",
             property: "power",
-            op: "divide",
+            op: "divide-base",
             amount: 2,
             rounding: "up",
             target: {
@@ -49,7 +31,7 @@ export const walkInMyShoes = definePitchFamily(fabPitchFamilies["walk-in-my-shoe
           {
             type: "modify-numeric",
             property: "defense",
-            op: "divide",
+            op: "divide-base",
             amount: 2,
             rounding: "up",
             target: {

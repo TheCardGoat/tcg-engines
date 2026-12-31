@@ -127,15 +127,27 @@ export const naiaDivinerOfFortunes: GrandArchiveCard<GrandArchiveAbilityDefiniti
                 },
                 fromZone: "banishment",
                 condition: {
-                  kind: "subject-matches",
-                  subject: {
-                    kind: "bound",
-                    binding: "banished-card",
-                  },
-                  filter: {
-                    kind: "subtype",
-                    oneOf: ["SPELL"],
-                  },
+                  kind: "all",
+                  conditions: [
+                    {
+                      kind: "subject-matches",
+                      subject: {
+                        kind: "bound",
+                        binding: "banished-card",
+                      },
+                      filter: {
+                        kind: "subtype",
+                        oneOf: ["SPELL"],
+                      },
+                    },
+                    {
+                      kind: "controls-subject",
+                      player: "controller",
+                      subject: {
+                        kind: "source",
+                      },
+                    },
+                  ],
                 },
                 duration: {
                   kind: "while-source-on-field",

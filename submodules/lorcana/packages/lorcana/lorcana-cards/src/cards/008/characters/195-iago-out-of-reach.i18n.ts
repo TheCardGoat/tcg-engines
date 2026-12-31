@@ -13,35 +13,35 @@ export const iagoOutOfReachI18n: Record<Languages, I18nProperties> = {
     ],
   },
   de: {
-    name: "Iago",
-    version: "Out of Reach",
+    name: "Jago",
+    version: "Außer Reichweite",
     text: [
       {
-        title: "Self-Preservation",
+        title: "Selbsterhaltung",
         description:
-          "While you have another exerted character in play, this character can't be challenged.",
+          "Solange du mindestens einen anderen erschöpften Charakter im Spiel hast, kann dieser Charakter nicht herausgefordert werden.",
       },
     ],
   },
   fr: {
     name: "Iago",
-    version: "Out of Reach",
+    version: "Hors de portée",
     text: [
       {
-        title: "Self-Preservation",
+        title: "Instinct de survie",
         description:
-          "While you have another exerted character in play, this character can't be challenged.",
+          "Tant que vous avez un autre personnage épuisé en jeu, ce personnage-ci ne peut pas être défié.",
       },
     ],
   },
   it: {
     name: "Iago",
-    version: "Out of Reach",
+    version: "Fuori Portata",
     text: [
       {
-        title: "Self-Preservation",
+        title: "Istinto di Autoconservazione",
         description:
-          "While you have another exerted character in play, this character can't be challenged.",
+          "Mentre hai in gioco un altro personaggio impegnato, questo personaggio non può essere sfidato.",
       },
     ],
   },

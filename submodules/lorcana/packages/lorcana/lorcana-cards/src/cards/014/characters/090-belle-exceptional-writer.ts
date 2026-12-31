@@ -1,6 +1,7 @@
 import type { CharacterCard } from "@tcg/lorcana-types";
-import { shift } from "../../../helpers/abilities/shift";
 import { belleExceptionalWriterI18n } from "./090-belle-exceptional-writer.i18n";
+
+import { shift } from "../../../helpers/abilities/shift";
 
 export const belleExceptionalWriter: CharacterCard = {
   id: "jz8",
@@ -30,17 +31,21 @@ export const belleExceptionalWriter: CharacterCard = {
   willpower: 5,
   lore: 2,
   inkable: true,
+  externalIds: {
+    lorcast: "crd_d61e937489bc4d479704f570a72b6f90",
+    tcgPlayer: "722440",
+  },
   text: [
     {
       title: "Shift 3 {I}",
     },
     {
-      title: "Hyperia City Tips",
+      title: "HYPERIA CITY TIPS",
       description:
         "During your turn, whenever this character exerts, you pay 2 {I} less for the next action you play this turn.",
     },
     {
-      title: "Hyperia City Secrets",
+      title: "HYPERIA CITY SECRETS",
       description: "During your turn, whenever you play a third action, gain 3 lore.",
     },
   ],

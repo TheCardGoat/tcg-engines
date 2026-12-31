@@ -145,11 +145,10 @@ export const camilBaskedAbundance: GrandArchiveCard<GrandArchiveAbilityDefinitio
             subject: {
               kind: "each",
               collection: {
-                zones: ["field"],
                 host: {
                   kind: "event-subject",
                 },
-                relationship: "linked-to",
+                relationship: "previously-linked-to",
                 filter: {
                   kind: "type",
                   oneOf: ["ITEM"],

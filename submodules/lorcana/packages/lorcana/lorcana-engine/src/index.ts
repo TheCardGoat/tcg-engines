@@ -275,3 +275,9 @@ export {
 export * from "./types";
 
 export type { LorcanaCardDerived } from "./types/projected-board";
+
+export { projectFilteredLorcanaBoard } from "./filtered-board";
+export { resolveLorcanaStaticResources } from "./engine-initialization";
+export type { FilteredMatchView } from "./core/runtime/types";
+
+export { getShiftRules } from "./runtime-moves/rules/play-card-rules";

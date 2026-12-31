@@ -82,13 +82,8 @@ export const gd01StrikeRouge069: UnitCard = {
   effects: [
     {
       type: "activated",
-      activation: {
-        timing: ["activate:main"],
-        restrictions: [{ type: "oncePerTurn" }],
-      },
-      cost: {
-        payResources: 1,
-      },
+      activation: { timing: ["activate:main"], restrictions: [{ type: "oncePerTurn" }] },
+      cost: { payResources: 1 },
       directives: [
         {
           action: {
@@ -96,27 +91,13 @@ export const gd01StrikeRouge069: UnitCard = {
             target: {
               owner: "friendly",
               cardType: "unit",
+              count: 1,
               state: "rested",
-              hasKeyword: "Blocker",
-              count: 1,
               attributeFilters: [{ attribute: "color", comparison: "eq", value: "white" }],
-            },
-          },
-        },
-        {
-          action: {
-            action: "cantAttack",
-            duration: "thisTurn",
-            target: {
-              owner: "friendly",
-              cardType: "unit",
-              count: 1,
               hasKeyword: "Blocker",
-              attributeFilters: [{ attribute: "color", comparison: "eq", value: "white" }],
             },
+            cantAttackDuration: "thisTurn",
           },
-          dependsOnPrevious: true,
-          sharesTargetChoiceWithPrevious: true,
         },
       ],
       sourceText:

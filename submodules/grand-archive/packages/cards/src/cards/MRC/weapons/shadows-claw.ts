@@ -97,7 +97,7 @@ export const shadowsClaw: GrandArchiveCard<GrandArchiveAbilityDefinition, "card"
                         oneOf: ["ALLY"],
                       },
                       {
-                        kind: "subtype",
+                        kind: "type",
                         oneOf: ["PHANTASIA"],
                       },
                     ],
@@ -107,16 +107,64 @@ export const shadowsClaw: GrandArchiveCard<GrandArchiveAbilityDefinition, "card"
               using: {
                 kind: "source",
               },
-              actionResult: {
-                kind: "add-counter",
-                subject: {
-                  kind: "source",
-                },
-                counter: "durability",
-                amount: 1,
-              },
               duration: {
                 kind: "while-source-in-functional-zone",
+              },
+            },
+            {
+              kind: "continuous",
+              subjects: {
+                kind: "source",
+              },
+              affectedSet: "dynamic",
+              duration: {
+                kind: "while-source-in-functional-zone",
+              },
+              layer: {
+                layer: "D",
+                modifies: "ability",
+              },
+              change: {
+                kind: "grant-ability",
+                ability: {
+                  id: "granted-kqfb7m-a1",
+                  kind: "triggered",
+                  text: "Whenever a Phantasia ally you control wields Shadow's Claw, put a durability counter on Shadow's Claw.",
+                  trigger: {
+                    kind: "event",
+                    event: {
+                      name: "attack-declared",
+                      actor: "controller",
+                      subject: {
+                        kind: "event-object",
+                        filter: {
+                          kind: "all",
+                          filters: [
+                            {
+                              kind: "type",
+                              oneOf: ["ALLY"],
+                            },
+                            {
+                              kind: "type",
+                              oneOf: ["PHANTASIA"],
+                            },
+                          ],
+                        },
+                      },
+                      using: {
+                        kind: "source",
+                      },
+                    },
+                  },
+                  effect: {
+                    kind: "add-counter",
+                    subject: {
+                      kind: "source",
+                    },
+                    counter: "durability",
+                    amount: 1,
+                  },
+                },
               },
             },
           ],

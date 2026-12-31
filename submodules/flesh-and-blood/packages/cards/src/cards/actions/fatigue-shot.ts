@@ -25,7 +25,7 @@ const abilities = {
       effect: {
         type: "modify-numeric",
         property: "power",
-        op: "divide",
+        op: "divide-base",
         amount: 2,
         rounding: "up",
         target: {

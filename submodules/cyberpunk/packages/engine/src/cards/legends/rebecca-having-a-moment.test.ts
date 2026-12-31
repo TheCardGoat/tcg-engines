@@ -17,10 +17,10 @@ describe("Rebecca - Having a Moment", () => {
       power: null,
       ram: null,
       hasSellTag: false,
-      printNumber: "005",
+      printNumber: "007",
       rarity: "Nova Rare",
-      imageUrl: "https://cdn.tcg.online/public/cyberpunk/cards/PRM01/005.webp",
-      selectedPrintingId: "71a35836-e604-4d98-ab56-58bfb4581033",
+      imageUrl: "https://cdn.tcg.online/public/cyberpunk/cards/PRM01/007.webp",
+      selectedPrintingId: "f625d2ac-3007-48f4-82b3-b521fc11a172",
       printings: [
         {
           id: "71a35836-e604-4d98-ab56-58bfb4581033",
@@ -30,6 +30,11 @@ describe("Rebecca - Having a Moment", () => {
         {
           id: "f625d2ac-3007-48f4-82b3-b521fc11a172",
           collectorNumber: "007",
+          setCode: "PRM01",
+        },
+        {
+          id: "d2b3f59f-6cc8-444f-96a5-20cee87c6bae",
+          collectorNumber: "001",
           setCode: "PRM01",
         },
       ],

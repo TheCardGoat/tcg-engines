@@ -31,6 +31,7 @@ export const mamCocoVisitingThePark: CharacterCard = {
   inkable: true,
   externalIds: {
     lorcast: "crd_1db0bfec5cb74d138a10bfd514fa0d57",
+    tcgPlayer: "722394",
   },
   text: [
     {

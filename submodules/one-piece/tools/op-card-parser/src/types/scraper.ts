@@ -3,7 +3,7 @@ export interface RawSet {
   name: string;
 }
 
-// Raw card shape as returned by optcgapi.com
+// The official Bandai list provides printing data without market prices.
 export interface RawOPCard {
   card_name: string;
   set_name: string;
@@ -21,8 +21,10 @@ export interface RawOPCard {
   attribute: string | null;
   card_image_id: string | null;
   card_image: string | null;
-  inventory_price: number;
-  market_price: number;
+  /** Printed block. The legacy market snapshot does not report this field. */
+  block_icon?: string;
+  inventory_price?: number;
+  market_price?: number;
 }
 
 export interface Scraper {

@@ -106,3 +106,29 @@ describe("root auth bootstrap", () => {
     expect(initRootSocketMock).not.toHaveBeenCalled();
   });
 });
+
+describe("root share metadata", () => {
+  it.each([
+    ["/riftbound/simulator/practice?mode=bot", "Riftbound Practice vs Bot | TCG Online"],
+    ["/cyberpunk/simulator/tutorial", "Cyberpunk Tutorial | TCG Online"],
+    ["/riftbound/simulator/practice?demo=1", "Riftbound Free Demo | TCG Online"],
+  ])("renders metadata without authenticated loader data for %s", async (path, title) => {
+    const { meta } = await import("./root");
+    const url = new URL(path, "https://tcg.online");
+    const tags = meta({
+      data: undefined,
+      loaderData: undefined,
+      params: {},
+      location: {
+        pathname: url.pathname,
+        search: url.search,
+        hash: "",
+        state: null,
+        key: "default",
+      },
+      matches: [],
+    });
+    expect(tags).toContainEqual({ property: "og:title", content: title });
+    expect(tags).toContainEqual({ name: "twitter:card", content: "summary_large_image" });
+  });
+});

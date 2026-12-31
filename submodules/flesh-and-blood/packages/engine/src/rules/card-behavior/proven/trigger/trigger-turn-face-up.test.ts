@@ -40,10 +40,8 @@ describe("trigger: turn-face-up", () => {
     const kimonoId = Bravo.cardIn("chest", koiBlessedKimono).instanceId;
     expect(game.objectState(kimonoId)?.faceDown).toBe(true);
 
-    // Act: opponent's turn ends; the start-of-turn flip choice surfaces once
-    // the declared triggered layer reaches resolution (CR 6.6.6).
+    // CR 4.2.1: only the flip and search decisions interrupt resolution.
     game.as(dash).endTurn();
-    game.passBoth();
     const choice = game.getState().decision;
     expect(choice?.kind).toBe("boolean");
     Bravo.exec({
@@ -57,7 +55,6 @@ describe("trigger: turn-face-up", () => {
 
     // The flip declares its own triggered layer; resolving it reaches the
     // search step, which asks for the Inner Chi in the deck (CR 6.6.6).
-    game.passBoth();
     const search = game.getState().decision;
     expect(search?.kind).toBe("entity-target");
     const innerChiId = Bravo.cardIn("deck", innerChiBlue).instanceId;
@@ -69,7 +66,6 @@ describe("trigger: turn-face-up", () => {
         answer: { kind: "entity-target", instanceIds: [innerChiId] },
       },
     });
-    game.passBoth();
 
     // Assert: turned face-up, then its own trigger destroyed it and searched.
     expectFabCard(Bravo, koiBlessedKimono).toBeIn("graveyard");
@@ -87,7 +83,6 @@ describe("trigger: turn-face-up", () => {
     const kimonoId = Bravo.cardIn("chest", koiBlessedKimono).instanceId;
 
     game.as(dash).endTurn();
-    game.passBoth();
 
     expect(game.getState().decision).toBeNull();
     expect(game.objectState(kimonoId)?.faceDown).toBe(true);

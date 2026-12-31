@@ -70,9 +70,9 @@ describe("Shatterfall Keep — Upkeep water threshold", () => {
       const player = game.player("player-one");
       const source = player.card(shatterfallKeep, { zone: "field" });
       advanceToRecollection(game, player.id);
-      expect(game.state.stack).toMatchObject([
-        { kind: "triggered-ability", ability: { id: "n1voy5ttkk-a2" } },
-      ]);
+      expect(game.state.stack).toMatchObject(
+        waterCards < 3 ? [{ kind: "triggered-ability", ability: { id: "n1voy5ttkk-a2" } }] : [],
+      );
       passEffectsStack(game);
       expect(game.state.objects[source.objectId]!.zone).toBe(
         waterCards < 3 ? "graveyard" : "field",

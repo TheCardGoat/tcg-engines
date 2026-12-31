@@ -494,6 +494,19 @@ const CONDITION_STATUS_HANDLERS: Partial<Record<FabStatusMarker, CondStatusFn>> 
     const hero = heroRef ? objects.get(refKey(heroRef)) : undefined;
     return hero?.properties.supertypes.includes("Shadow") === true;
   },
+  "attacking-an-infected-hero": (context, objects) => {
+    const target = context.facts?.combat?.heroTargetPlayerId;
+    return (
+      !!target &&
+      isSubjectTheActiveAttack(context) &&
+      [...objects.values()].some(
+        (object) =>
+          object.controllerId === target &&
+          isArenaZone(object.input.zone.zone) &&
+          object.properties.subtypes.includes("Disease"),
+      )
+    );
+  },
   "attacking-a-royal-hero": (context, objects) => {
     const combat = context.facts?.combat;
     if (!combat || !isSubjectTheActiveAttack(context)) return false;
@@ -788,6 +801,8 @@ const CONDITION_STATUS_HANDLERS: Partial<Record<FabStatusMarker, CondStatusFn>> 
   // the `-attack-reaction` form.
   "attacking-hero-played-or-activated-this-chain-link-reaction": (context) =>
     context.facts?.combat?.attackReactionPlayedOrActivated === true,
+  "defending-hero-played-defense-reaction-this-chain-link": (context) =>
+    context.facts?.combat?.defendingHeroPlayedDefenseReaction === true,
   "attacking-hero-played-or-activated-this-chain-link-attack-reaction": (context) =>
     context.facts?.combat?.attackReactionPlayedOrActivated === true,
   "played-card-or-activated-ability-this-reaction-step": (context) =>
@@ -847,7 +862,10 @@ const CONDITION_STATUS_HANDLERS: Partial<Record<FabStatusMarker, CondStatusFn>> 
     const equipmentZones = new Set(["head", "chest", "arms", "legs", "weapon1", "weapon2"]);
     const subjectRef = context.subject ?? context.source;
     const subject = subjectRef ? objects.get(refKey(subjectRef)) : undefined;
-    return subject ? equipmentZones.has(subject.input.zone.zone) : false;
+    return subject
+      ? equipmentZones.has(subject.input.zone.zone) ||
+          subject.input.defendingEquipmentZone !== undefined
+      : false;
   },
   // Demi-Hero inventory gate: "Activate only while this is in your inventory"
   // (DTD164 Levia Redeemed / Blasmophet Levia Consumed). Checks that the
@@ -1061,7 +1079,7 @@ const CONDITION_STATUS_HANDLERS: Partial<Record<FabStatusMarker, CondStatusFn>> 
     context.facts?.playerCreatedCrouchingTigerThisTurn[context.controllerId] === true,
   // HNT016 Anaphylactic Shock: "has dealt damage to you this turn" — the
   // candidate hero/ally appears in the controller's per-source damage-taken
-  // turn history (heroes attributed via CR 8.2.8e dealer-hero mapping).
+  // turn history (including the source controller under CR 8.5.3a).
   "dealt-damage-to-you-this-turn": (context) => {
     const subjectRef = context.subject ?? context.source;
     if (!subjectRef) return false;
@@ -1321,8 +1339,6 @@ const CONDITION_STATUS_HANDLERS: Partial<Record<FabStatusMarker, CondStatusFn>> 
   "power-less-than-base": (context, objects) =>
     subjectHasStatusValue(context, objects, "power-less-than-base"),
   revealed: (context, objects) => subjectHasStatusValue(context, objects, "revealed"),
-  "same-hero-twice": (context, objects) =>
-    subjectHasStatusValue(context, objects, "same-hero-twice"),
   self: (context, objects) => subjectHasStatusValue(context, objects, "self"),
   target: (context, objects) => subjectHasStatusValue(context, objects, "target"),
   "targeting-you": (context, objects) => subjectHasStatusValue(context, objects, "targeting-you"),

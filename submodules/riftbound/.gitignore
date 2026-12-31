@@ -5,6 +5,13 @@ packages/cards/src/generated.local.json
 .exports/
 artifacts/
 screenshots/
+# Generated bot validation traces and replay archives.
+/reports/expert-oracle/*
+!/reports/expert-oracle/control.json
+!/reports/expert-oracle/holdout.json
+
+# Declaration files emitted beside engine source by local package builds.
+/packages/engine/src/*.d.ts
 
 # Workspace intermediates.
 node_modules/

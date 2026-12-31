@@ -121,7 +121,25 @@ describe("fight result timing", () => {
     );
   });
 
-  it("waits for a fight-loss choice before applying the stored defeat", () => {
+  it("uses the opponent's fight power if it has left before the result is applied", () => {
+    const attacker = createMockUnit({ id: "last-power-attacker", power: 3 });
+    const defender = createMockUnit({ id: "last-power-defender", power: 2 });
+    const engine = CyberpunkTestEngine.createWithFixture(
+      { field: [{ card: attacker, spent: false, hasLag: false }] },
+      { field: [{ card: defender, spent: true }] },
+    );
+    engine.attackUnit(attacker, defender, { as: P1 });
+    engine.resolveAttack({ as: P1 });
+    engine.resolveAttack({ as: P2, pass: true });
+    engine.resolveAttack({ as: P1 });
+    engine.judgeMoveCardToZone(attacker, "removedFromGame", { as: P1 });
+    engine.resolveAttack({ as: P1 });
+    expect(engine.getCardsInZone("trash", P2).map((card) => card.definitionId)).toContain(
+      defender.id,
+    );
+  });
+
+  it("defeats the loser before resolving its pending fight-loss effect", () => {
     const attacker = createMockUnit({ id: "fight-choice-attacker", power: 3 });
     const defender = createMockUnit({
       id: "fight-choice-defender",
@@ -165,18 +183,15 @@ describe("fight result timing", () => {
     engine.resolveAttack({ as: P2, pass: true });
     engine.resolveAttack({ as: P1 });
 
+    expect(engine.getState().G.turnMetadata.pendingChoice).toBeUndefined();
+    engine.resolveAttack({ as: P1 });
     const choice = engine.getState().G.turnMetadata.pendingChoice;
     expect(choice?.type).toBe("scry");
-    expect(engine.getAttackState()).toMatchObject({
-      step: "fightResult",
-      fightResolution: { result: "attackerWins" },
-    });
-    expect(engine.getCardsInZone("field", P2).map((card) => card.definitionId)).toContain(
+    expect(engine.getCardsInZone("trash", P2).map((card) => card.definitionId)).toContain(
       defender.id,
     );
     if (!choice || choice.type !== "scry") throw new Error("Expected fight-loss scry");
     engine.resolveScryTo("trash", [choice.payload.revealedCardIds[0]!], { as: P2 });
-    engine.resolveAttack({ as: P1 });
 
     expect(engine.getCardsInZone("trash", P2).map((card) => card.definitionId)).toContain(
       defender.id,

@@ -115,10 +115,11 @@ function setup(
       (object) => object.ownerId === p2 && object.definitionId === materialCard.canonicalId,
     )!.id,
   };
-  const paymentCards = [p1, p2].map((playerId) =>
-    Object.values(initial.objects).find(
-      (object) => object.ownerId === playerId && object.definitionId === filler.canonicalId,
-    )!,
+  const paymentCards = [p1, p2].map(
+    (playerId) =>
+      Object.values(initial.objects).find(
+        (object) => object.ownerId === playerId && object.definitionId === filler.canonicalId,
+      )!,
   );
   const state = new GrandArchiveTransactionKernel().transact(initial, [
     ...(sourceObject.zone === "hand"
@@ -492,7 +493,7 @@ import { listGrandArchiveLegalCommands } from "../../commands/legal-commands.ts"
 
 describe("mandatory materialization with a fixed memory shortfall", () => {
   for (const memoryCost of [0, 1, 2])
-    it(`allows cancellation only when one memory cannot pay cost ${memoryCost}, including after restore`, () => {
+    it(`retains payable choices and skips a proven shortfall at cost ${memoryCost}, including after restore`, () => {
       const materialCard = card(
         `fixed-cost-regalia-${memoryCost}`,
         "ITEM",
@@ -508,7 +509,7 @@ describe("mandatory materialization with a fixed memory shortfall", () => {
           {
             id: `fixed-cost-source-${memoryCost}-a1`,
             kind: "card-resolution",
-            text: "Materialize a regalia. Then draw a card.",
+            text: "Materialize a card. Then draw a card.",
             effect: {
               kind: "sequence",
               effects: [
@@ -525,7 +526,6 @@ describe("mandatory materialization with a fixed memory shortfall", () => {
                       zones: ["material-deck"],
                       relationship: "zone-of",
                       player: "controller",
-                      filter: { kind: "supertype", oneOf: ["REGALIA"] },
                     },
                   },
                   effect: {
@@ -542,14 +542,28 @@ describe("mandatory materialization with a fixed memory shortfall", () => {
       const fixture = setup(source, materialCard);
       let runtime = new GrandArchiveMatchRuntime(fixture.program, fixture.state);
       resolveSourceToChoice(runtime, fixture.sourceId);
-      answerCurrentDecision(runtime, "p1", [fixture.materialCardIds.p1]);
       const p1 = grandArchivePlayerId("p1");
+      if (memoryCost > 1) {
+        expect(runtime.state.decision).toBeNull();
+        expect(runtime.state.stack).toHaveLength(0);
+        expect(runtime.state.objects[fixture.materialCardIds.p1]?.zone).toBe("material-deck");
+        expect(runtime.state.zones[p1].memory).toHaveLength(1);
+        expect(runtime.state.zones[p1].hand).toHaveLength(fixture.state.zones[p1].hand.length);
+        expect(
+          restoreGrandArchiveMatchSnapshot(
+            fixture.program,
+            JSON.parse(JSON.stringify(serializeGrandArchiveMatchSnapshot(runtime.state))),
+          ),
+        ).toEqual(runtime.state);
+        return;
+      }
+      answerCurrentDecision(runtime, "p1", [fixture.materialCardIds.p1]);
       expect(runtime.state.decision?.kind).toBe("announce-effect-materialization");
       expect(
         listGrandArchiveLegalCommands(fixture.program, runtime.state, p1).some(
           ({ command }) => command.move === "answer-decision" && command.answer === false,
         ),
-      ).toBe(memoryCost > 1);
+      ).toBe(false);
       const restored = restoreGrandArchiveMatchSnapshot(
         fixture.program,
         JSON.parse(JSON.stringify(serializeGrandArchiveMatchSnapshot(runtime.state))),
@@ -558,22 +572,13 @@ describe("mandatory materialization with a fixed memory shortfall", () => {
       runtime = new GrandArchiveMatchRuntime(fixture.program, restored);
       const before = runtime.state,
         handSize = before.zones[p1].hand.length;
-      if (memoryCost > 1) {
-        expect(() => answerCurrentDecision(runtime, "p1", {})).toThrow("Memory payment");
-        expect(runtime.state).toEqual(before);
-        answerCurrentDecision(runtime, "p1", false);
-        expect(runtime.state.objects[fixture.materialCardIds.p1]?.zone).toBe("material-deck");
-        expect(runtime.state.zones[p1].memory).toHaveLength(1);
-        expect(runtime.state.stack).toHaveLength(0);
-      } else {
-        expect(() => answerCurrentDecision(runtime, "p1", false)).toThrow(
-          "requires the materialization",
-        );
-        expect(runtime.state).toEqual(before);
-        answerCurrentDecision(runtime, "p1", {});
-        expect(runtime.state.objects[fixture.materialCardIds.p1]?.zone).toBe("effects-stack");
-        expect(runtime.state.zones[p1].memory).toHaveLength(1 - memoryCost);
-      }
+      expect(() => answerCurrentDecision(runtime, "p1", false)).toThrow(
+        "requires the materialization",
+      );
+      expect(runtime.state).toEqual(before);
+      answerCurrentDecision(runtime, "p1", {});
+      expect(runtime.state.objects[fixture.materialCardIds.p1]?.zone).toBe("effects-stack");
+      expect(runtime.state.zones[p1].memory).toHaveLength(1 - memoryCost);
       expect(runtime.state.zones[p1].hand).toHaveLength(handSize + 1);
       expect(runtime.state.decision).toBeNull();
     });

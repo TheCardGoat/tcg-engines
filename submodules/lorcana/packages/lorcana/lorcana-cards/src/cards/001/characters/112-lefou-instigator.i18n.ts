@@ -24,24 +24,24 @@ export const lefouInstigatorI18n: Record<Languages, I18nProperties> = {
     ],
   },
   fr: {
-    name: "LE FOU",
+    name: "Le Fou",
     version: "Agitateur de foule",
     text: [
       {
-        title: "ATTISER LES FLAMMES",
+        title: "Attiser les flammes",
         description:
-          "Lorsque vous jouez ce personnage, choisissez un personnage et redressez-le. Celui-ci ne peut pas être envoyé à l'aventure pour le reste de ce tour.",
+          "Lorsque vous jouez ce personnage, choisissez un personnage et redressez-le. Il ne peut pas être envoyé à l'aventure pour le reste de ce tour.",
       },
     ],
   },
   it: {
-    name: "LeFou",
-    version: "Instigator",
+    name: "Le Tont",
+    version: "Sobillatore",
     text: [
       {
-        title: "Fan the Flames",
+        title: "Soffiare sul Fuoco",
         description:
-          "When you play this character, ready chosen character. They can't quest for the rest of this turn.",
+          "Quando giochi questo personaggio, prepara un personaggio a tua scelta. Non può andare all'avventura per il resto di questo turno.",
       },
     ],
   },

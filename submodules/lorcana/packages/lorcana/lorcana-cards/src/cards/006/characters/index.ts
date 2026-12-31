@@ -15,12 +15,14 @@ export { princeNaveenVigilantFirstMate } from "./009-prince-naveen-vigilant-firs
 export { aladdinIntrepidCommanderP2Promo } from "./p2-009-aladdin-intrepid-commander-promo";
 export { baymaxArmoredCompanionC1Challenge } from "./c1-009-baymax-armored-companion-challenge";
 export { princeNaveenCarefreeExplorer } from "./010-prince-naveen-carefree-explorer";
+export { moanaKakamoraLeaderDISPromo } from "./dis-010-moana-kakamora-leader-promo";
 export { chiefBogoGazelleFan } from "./011-chief-bogo-gazelle-fan";
 export { honeyLemonChemicalGeniusP2Challenge } from "./p2-011-honey-lemon-chemical-genius-challenge";
 export { chipRangerLeader } from "./012-chip-ranger-leader";
 export { minnieMousePirateLookoutP2Challenge } from "./p2-012-minnie-mouse-pirate-lookout-challenge";
 export { montereyJackGoodheartedRanger } from "./013-monterey-jack-good-hearted-ranger";
 export { mickeyMousePirateCaptainP3Promo } from "./p3-013-mickey-mouse-pirate-captain-promo";
+export { stitchLittleTricksterDISPromo } from "./dis-013-stitch-little-trickster-promo";
 export { wasabiMethodicalEngineerP2Challenge } from "./p2-013-wasabi-methodical-engineer-challenge";
 export { chipNDaleRecoveryRangers } from "./014-chip-n-dale-recovery-rangers";
 export { goofyExpertShipwrightP3Promo } from "./p3-014-goofy-expert-shipwright-promo";

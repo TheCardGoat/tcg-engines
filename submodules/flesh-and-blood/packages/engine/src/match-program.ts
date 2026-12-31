@@ -103,6 +103,9 @@ export function normalizeFabPublicCardIdentities(
     return {
       canonicalId: identity.canonicalId,
       names,
+      ...("isDiseaseToken" in identity && identity.isDiseaseToken === true
+        ? { isDiseaseToken: true }
+        : {}),
       ...(isHero ? { isHero: true } : {}),
       ...(legalInLivingLegend ? { legalInLivingLegend: true } : {}),
     };

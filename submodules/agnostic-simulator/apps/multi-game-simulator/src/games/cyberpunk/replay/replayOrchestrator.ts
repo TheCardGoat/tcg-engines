@@ -1,5 +1,5 @@
 import { replayStepPosition } from "@tcg/game-page-contract";
-import type { MatchState, MoveLog } from "@tcg/cyberpunk-engine";
+import type { FilteredMatchView, MatchState, MoveLog } from "@tcg/cyberpunk-engine";
 import type { ReplayChatMessage, ReplayPlaybackV1 } from "@tcg/game-page-contract";
 import { ReplayPlaybackController } from "@tcg/simulator-runtime";
 
@@ -14,6 +14,11 @@ import {
   viewerProjectionToMatchState,
 } from "../engine/live/liveState";
 import type { PersistedReplayMetadata, ReplayPlayerInfo } from "./fetchReplay";
+
+export interface CyberpunkReplayFrame {
+  state: MatchState;
+  viewerProjection?: FilteredMatchView;
+}
 
 /** Cyberpunk renderer binding over the shared replay cursor and patch controller. */
 export class CyberpunkReplayOrchestrator {
@@ -84,10 +89,20 @@ export class CyberpunkReplayOrchestrator {
     return this.currentStep >= this.totalSteps - 1;
   }
 
-  get currentState(): MatchState {
-    return projectLiveStateForSimulator(
-      unwrapReplayState(this.#controller.snapshot.state, this.matchId),
+  get currentFrame(): CyberpunkReplayFrame {
+    const { state, viewerProjection } = unwrapReplayState(
+      this.#controller.snapshot.state,
+      this.matchId,
     );
+    // Hidden decks have counts only in the projection. Map both views with the same server IDs.
+    return {
+      state: projectLiveStateForSimulator(state),
+      viewerProjection: viewerProjection && projectLiveValueForSimulator(viewerProjection, state),
+    };
+  }
+
+  get currentState(): MatchState {
+    return this.currentFrame.state;
   }
 
   get currentMoveLogs(): MoveLog[] {
@@ -166,7 +181,7 @@ export class CyberpunkReplayOrchestrator {
     const result: MoveLog[][] = [[]];
     for (let cursor = 1; cursor < this.totalSteps; cursor += 1) {
       this.#controller.seek(cursor);
-      const state = unwrapReplayState(this.#controller.snapshot.state, this.matchId);
+      const { state } = unwrapReplayState(this.#controller.snapshot.state, this.matchId);
       for (const entry of this.#controller.playback.replay.steps[cursor - 1]?.logs ?? []) {
         const log = normalizePersistedReplayLog(entry);
         if (log) accumulated.push(projectLiveValueForSimulator(log, state));
@@ -195,12 +210,14 @@ function normalizePersistedReplayLog(log: unknown): MoveLog | null {
   return null;
 }
 
-function unwrapReplayState(value: unknown, matchId: string, depth = 0): MatchState {
+function unwrapReplayState(value: unknown, matchId: string, depth = 0): CyberpunkReplayFrame {
   if (depth > 5 || !isRecord(value)) {
     throw new Error("Replay state did not contain a Cyberpunk viewer projection.");
   }
-  if (isMatchState(value)) return value;
-  if (isFilteredMatchView(value)) return viewerProjectionToMatchState(value, matchId);
+  if (isMatchState(value)) return { state: value };
+  if (isFilteredMatchView(value)) {
+    return { state: viewerProjectionToMatchState(value, matchId), viewerProjection: value };
+  }
   if ("state" in value) return unwrapReplayState(value.state, matchId, depth + 1);
   if ("engineSnapshot" in value) {
     return unwrapReplayState(value.engineSnapshot, matchId, depth + 1);

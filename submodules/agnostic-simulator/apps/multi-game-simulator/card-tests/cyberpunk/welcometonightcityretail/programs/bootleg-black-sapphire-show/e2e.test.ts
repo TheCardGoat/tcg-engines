@@ -1,7 +1,6 @@
 import { test } from "@playwright/test";
 
 import {
-  welcomeToNightCityRetailCorpoSecurity,
   welcomeToNightCityRetailMoxInciters,
   welcomeToNightCityRetailSwordwiseHuscle,
   welcomeToNightCityRetailBootlegBlackSapphireShow,
@@ -17,6 +16,7 @@ test("Bootleg Black Sapphire Show (Retail) - play sells deck and draws from odd/
 }) => {
   const pom = await createPlaywrightCyberpunkSimulatorPom(page, progBootlegBlackSapphireShowRetail);
 
+  const sourcesBefore = await pom.getCardsInZone("eddieArea", CYBERPUNK_P1);
   const eddiesBefore = await pom.getEddies(CYBERPUNK_P1);
   const handBefore = await pom.getHandSize(CYBERPUNK_P1);
   const deckBefore = await pom.getDeckSize(CYBERPUNK_P1);
@@ -38,11 +38,12 @@ test("Bootleg Black Sapphire Show (Retail) - play sells deck and draws from odd/
     deckBefore - 3,
   );
 
-  await pom.getCardInZoneByDefinitionId(
-    "eddieArea",
-    CYBERPUNK_P1,
-    welcomeToNightCityRetailCorpoSecurity.id,
+  const sources = await pom.getCardsInZone("eddieArea", CYBERPUNK_P1);
+  const added = sources.filter(
+    (card) => !sourcesBefore.some((source) => source.instanceId === card.instanceId),
   );
+  expectEqual("One new Eddie", added.length, 1);
+  expectEqual("The sold card stays hidden", added[0]?.definitionId, "");
   await pom.getCardInZoneByDefinitionId(
     "hand",
     CYBERPUNK_P1,

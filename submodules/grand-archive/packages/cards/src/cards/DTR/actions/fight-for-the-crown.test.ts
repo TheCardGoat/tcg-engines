@@ -53,6 +53,13 @@ describe("Fight for the Crown — each controller sacrifices their own ally", ()
           expect(game.state).toEqual(before);
         }
         const ally = chooser.card(woodlandSquirrels, { zone: "field" });
+        const legal = game
+          .legalCommands(chooser.id)
+          .flatMap(({ command }) => (command.move === "answer-decision" ? [command.answer] : []));
+        expect(legal).toHaveLength(2);
+        expect(legal).toContainEqual([ally.objectId]);
+        expect(legal).toContainEqual([chooser.card(giantTortoise).objectId]);
+        expect(game.legalCommands(other.id)).toEqual([]);
         selected.add(chooser.id);
         answerDecision(game, "resolve-effect-choice", [ally.objectId]);
         passEffectsStack(game);

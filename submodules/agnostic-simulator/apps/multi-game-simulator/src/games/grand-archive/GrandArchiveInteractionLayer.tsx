@@ -1,13 +1,20 @@
+import { grandArchiveEntityWithPrintedDetails } from "./GrandArchiveCardFace";
+import {
+  GrandArchiveChoicePrompt,
+  GrandArchiveMaterializationPrompt,
+} from "./GrandArchiveChoicePrompt";
 import { GrandArchiveRoleCard } from "./GrandArchiveRoleCard";
 import { grandArchivePhysicalCards } from "./grand-archive-physical-cards";
 import { Button, Group } from "@mantine/core";
-import type { InteractionSubmission } from "@tcg/protocol";
+import { inputAllowsOmission, type InteractionSubmission } from "@tcg/protocol";
 import {
   currentActionableInput,
+  resolveInteractionText,
   interactionInputComplete,
   InteractionDraftProvider,
   InteractionDraftPrompt,
   useInteractionDraft,
+  type InteractionPreviewHandler,
 } from "@tcg/simulator-ui";
 import {
   createContext,
@@ -23,10 +30,7 @@ import {
 import { createPortal } from "react-dom";
 
 import type { GrandArchiveHarnessFixture } from "./fixtureProjection";
-import {
-  grandArchiveEntityWithPrintedDetails,
-  useGrandArchiveCardPreview,
-} from "./GrandArchiveCardPreview";
+import { useGrandArchiveCardPreview } from "./GrandArchiveCardPreview";
 
 interface GrandArchiveInteractionWorkspaceValue {
   readonly active: boolean;
@@ -80,6 +84,7 @@ export function GrandArchivePromptHost() {
 interface GrandArchiveInteractionLayerProps {
   readonly fixture: GrandArchiveHarnessFixture;
   readonly onSubmit?: (submission: InteractionSubmission) => boolean;
+  readonly onPreview?: InteractionPreviewHandler;
   readonly errorMessage?: string;
   readonly children: ReactNode;
 }
@@ -88,6 +93,7 @@ interface GrandArchiveInteractionLayerProps {
 export function GrandArchiveInteractionLayer({
   fixture,
   onSubmit,
+  onPreview,
   errorMessage,
   children,
 }: GrandArchiveInteractionLayerProps) {
@@ -108,8 +114,9 @@ export function GrandArchiveInteractionLayer({
   }
   return (
     <InteractionDraftProvider
-      key={`${viewer?.id}:${fixture.id}`}
+      key={fixture.id}
       view={view}
+      onPreview={onPreview}
       deferInitialSubmission={(action) =>
         action.inputs.some(
           (input) =>
@@ -120,7 +127,14 @@ export function GrandArchiveInteractionLayer({
         )
       }
       onSubmit={(submission) => {
-        if (!onSubmit) return false;
+        // A table update can arrive before the next interaction view. Canceling
+        // the old draft clears its send guard while its submit effect is pending.
+        if (
+          !onSubmit ||
+          view.actorId !== viewer?.id ||
+          submission.stateVersion !== fixture.table.status.stateVersion
+        )
+          return false;
         return onSubmit(submission);
       }}
     >
@@ -195,7 +209,7 @@ function GrandArchiveInteractionWorkspace({
   const [promptHost, setPromptHost] = useState<HTMLDivElement | null>(null);
   const [hoveredEntityId, setHoveredEntityId] = useState<string>();
   const { show: showPreview, hide: hidePreview } = useGrandArchiveCardPreview();
-  const view = fixture.interactionView;
+  const view = draft.view ?? fixture.interactionView;
   const self = fixture.table.seats.find((seat) => seat.perspective === "bottom");
   const pregameActions =
     fixture.waitState.kind === "pregame-action" && fixture.waitState.playerId === self?.id
@@ -203,6 +217,26 @@ function GrandArchiveInteractionWorkspace({
           (interaction) =>
             interaction.movePreview.command !== "concede" &&
             view?.actions.some((action) => action.id === interaction.id && action.enabled),
+        )
+      : [];
+  const materializationActions =
+    fixture.waitState.kind === "materialization-choice" &&
+    fixture.waitState.playerId === self?.id &&
+    view?.actorId === self?.id &&
+    onSubmit &&
+    !draft.active
+      ? fixture.interactions.filter(
+          (interaction) =>
+            (interaction.movePreview.command === "materialize" ||
+              interaction.movePreview.command === "return-preserved-card") &&
+            view.actions.some(
+              (action) =>
+                action.id === interaction.id &&
+                action.enabled &&
+                fixture.entities.some(
+                  (entity) => entity.id === action.source?.instanceId && entity.face === "public",
+                ),
+            ),
         )
       : [];
   const completion = pregameActions.find(
@@ -303,8 +337,12 @@ function GrandArchiveInteractionWorkspace({
       : [];
   const selectedOrder = useMemo(
     () =>
-      new Map(input?.kind === "ordering" ? selectedIds.map((id, index) => [id, index + 1]) : []),
-    [selectedIds, input?.kind],
+      new Map(
+        input?.kind === "ordering" || (input?.kind === "entity-selection" && input.ordered)
+          ? selectedIds.map((id, index) => [id, index + 1])
+          : [],
+      ),
+    [selectedIds, input],
   );
   const directSpatialInput =
     (input?.kind === "entity-selection" || input?.kind === "ordering") &&
@@ -355,6 +393,7 @@ function GrandArchiveInteractionWorkspace({
       !draft.active ||
       !directSpatialInput ||
       retaliation ||
+      input?.confirmBeforeSubmit ||
       (input?.kind !== "entity-selection" && input?.kind !== "ordering")
     )
       return;
@@ -396,7 +435,7 @@ function GrandArchiveInteractionWorkspace({
             input.kind === "entity-selection" && input.role === "cost"
               ? "Choose payment cards"
               : "Choose cards",
-          description: "Choose from the cards allowed by the current Grand Archive effect.",
+          description: resolveInteractionText(input.text),
           filter: {
             kind: "entity" as const,
             includeHidden: true,
@@ -425,6 +464,7 @@ function GrandArchiveInteractionWorkspace({
       return;
     }
     if (input.kind === "ordering") {
+      if (!selectedIds.includes(entityId) && selectedIds.length >= input.max) return;
       const next = selectedIds.includes(entityId)
         ? selectedIds.filter((id) => id !== entityId)
         : [...selectedIds, entityId];
@@ -519,9 +559,27 @@ function GrandArchiveInteractionWorkspace({
   const selectedActionId =
     draft.actionId ??
     (pregamePromptActive ? pregameActions[0]?.id : stackPromptActive ? passAction?.id : undefined);
+  const sharedChoice = Boolean(
+    onSubmit &&
+    draft.active &&
+    !retaliation &&
+    ((input && !directSpatialInput) || (!input && draft.submissionRejected)),
+  );
   const prompt =
-    !view ||
-    (!view.resolution && !draft.active && !stackPromptActive && !pregamePromptActive) ? null : (
+    materializationActions.length > 0 ? (
+      <GrandArchiveMaterializationPrompt
+        key={`${self?.id}:${view?.stateVersion}`}
+        fixture={fixture}
+        actionIds={materializationActions.map((action) => action.id)}
+        onBegin={beginAction}
+      />
+    ) : !view ||
+      (!view.resolution &&
+        !draft.active &&
+        !stackPromptActive &&
+        !pregamePromptActive) ? null : sharedChoice ? (
+      <GrandArchiveChoicePrompt fixture={fixture} view={view} />
+    ) : (
       <InteractionDraftPrompt
         view={view}
         viewerId={self?.id ?? ""}
@@ -589,7 +647,7 @@ function GrandArchiveInteractionWorkspace({
             </Group>
           ) : directSpatialInput && input ? (
             <Group gap="xs">
-              {input.min !== input.max ? (
+              {input.min !== input.max || input.confirmBeforeSubmit ? (
                 <Button
                   mih={44}
                   size="sm"
@@ -601,6 +659,13 @@ function GrandArchiveInteractionWorkspace({
                     : input.id === "weapons"
                       ? "No weapon"
                       : "Choose none"}
+                </Button>
+              ) : null}
+              {input.min > 0 && inputAllowsOmission(input, draft.values) ? (
+                <Button mih={44} size="sm" onClick={draft.skipCurrent}>
+                  {input.kind === "entity-selection" && input.role === "cost"
+                    ? "Skip payment"
+                    : "Skip selection"}
                 </Button>
               ) : null}
               {!view.resolution ? (
@@ -618,45 +683,58 @@ function GrandArchiveInteractionWorkspace({
                 body: `${fixture.entities.find((entity) => entity.id === undecidedRetaliator)?.title ?? "Defending unit"} · ${retaliationAnswers.length + 1} of ${candidateIds.length}`,
                 details: "Decide for each eligible defender. No Opportunity during this choice.",
               }
-            : directSpatialInput && input
+            : directSpatialInput &&
+                input?.kind === "entity-selection" &&
+                input.role === "cost" &&
+                (input.id === "shared-reserve" ||
+                  input.id === "payment:memory-sources" ||
+                  input.id.startsWith("payment:memory-selection:"))
               ? {
-                  title: attackTargeting
-                    ? input.id === "attack-targets"
-                      ? "Choose attack targets"
-                      : "Choose the defending player"
-                    : playerChoice
-                      ? "Choose the defending player"
-                      : input.kind === "ordering"
-                        ? "Order cards"
-                        : input.kind === "entity-selection" && input.role === "cost"
-                          ? "Pay cost"
-                          : "Choose cards",
-                  body: playerChoice
-                    ? "Select a highlighted player."
-                    : `${selectedIds.length} / ${input.max} selected · tap highlighted cards${input.kind === "ordering" ? " in order" : ""}.`,
+                  title: input.id === "shared-reserve" ? "Shared reserve" : "Pay memory",
+                  body: resolveInteractionText(input.text),
                 }
-              : pregamePromptActive
-                ? { title: "Before the game begins", body: "Choose your starting-card actions." }
-                : attackTargeting
-                  ? {
-                      title:
-                        input?.id !== "attack-targets"
-                          ? "Choose the defending player"
-                          : "Choose attack targets",
-                      body:
-                        input?.id !== "attack-targets"
-                          ? "Select a highlighted player."
-                          : "Select highlighted targets to attack.",
-                    }
-                  : playerChoice
-                    ? { title: "Choose the defending player", body: "Select a highlighted player." }
-                    : stackPromptActive
+              : directSpatialInput && input
+                ? {
+                    title: attackTargeting
+                      ? input.id === "attack-targets"
+                        ? "Choose attack targets"
+                        : "Choose the defending player"
+                      : playerChoice
+                        ? "Choose the defending player"
+                        : input.kind === "ordering"
+                          ? "Order cards"
+                          : input.kind === "entity-selection" && input.role === "cost"
+                            ? "Pay cost"
+                            : "Choose cards",
+                    body: playerChoice
+                      ? "Select a highlighted player."
+                      : `${selectedIds.length} / ${input.max} selected · tap highlighted cards${input.kind === "ordering" ? " in order" : ""}.`,
+                  }
+                : pregamePromptActive
+                  ? { title: "Before the game begins", body: "Choose your starting-card actions." }
+                  : attackTargeting
+                    ? {
+                        title:
+                          input?.id !== "attack-targets"
+                            ? "Choose the defending player"
+                            : "Choose attack targets",
+                        body:
+                          input?.id !== "attack-targets"
+                            ? "Select a highlighted player."
+                            : "Select highlighted targets to attack.",
+                      }
+                    : playerChoice
                       ? {
-                          title: stackTop?.title ?? "Top effect",
-                          body: responseInstruction,
-                          details: stackText || undefined,
+                          title: "Choose the defending player",
+                          body: "Select a highlighted player.",
                         }
-                      : undefined
+                      : stackPromptActive
+                        ? {
+                            title: stackTop?.title ?? "Top effect",
+                            body: responseInstruction,
+                            details: stackText || undefined,
+                          }
+                        : undefined
         }
         cancellable={!view.resolution && !stackPromptActive}
         onCancel={draft.cancel}
@@ -682,10 +760,27 @@ function GrandArchiveInteractionWorkspace({
         }}
       />
     );
+  const previewFeedback =
+    draft.previewPending || draft.previewError ? (
+      <div className="ga-interaction-error" role={draft.previewError ? "alert" : "status"}>
+        {draft.previewError ?? "Checking choices…"}
+        {draft.previewError ? (
+          <Group gap="xs">
+            <Button size="xs" mih={44} variant="subtle" onClick={draft.retryPreview}>
+              Retry choices
+            </Button>
+            <Button size="xs" mih={44} variant="subtle" onClick={draft.clear}>
+              Restart choices
+            </Button>
+          </Group>
+        ) : null}
+      </div>
+    ) : null;
   return (
     <GrandArchiveInteractionWorkspaceContext.Provider value={workspace}>
       {children}
       {promptHost ? createPortal(prompt, promptHost) : prompt}
+      {promptHost ? createPortal(previewFeedback, promptHost) : previewFeedback}
       {errorMessage ? (
         promptHost ? (
           createPortal(

@@ -7,10 +7,14 @@
     ".": {
       "types": "./src/index.ts",
       "default": "./src/index.ts"
+    },
+    "./deck": {
+      "types": "./src/deck.ts",
+      "default": "./src/deck.ts"
     }
   },
   "scripts": {
-    "typecheck": "tsc --noEmit",
+    "typecheck": "bun check --no-script",
     "test": "vitest run",
     "build": "tsc -p tsconfig.build.json"
   },

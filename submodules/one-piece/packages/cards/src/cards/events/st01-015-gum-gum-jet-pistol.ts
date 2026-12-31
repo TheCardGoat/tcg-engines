@@ -7,7 +7,17 @@ export const st01GumGumJetPistol015: EventCard = {
   canonicalId: "ST01-015",
   slug: "gum-gum-jet-pistol",
   name: "Gum-Gum Jet Pistol",
-  printings: [printing("ST01-015", "C")],
+  printings: [
+    printing("ST01-015", "C"),
+    {
+      id: "ST01-015_p1",
+      artId: "ST01-015_p1",
+      setCode: "ST01",
+      collectorNumber: "015",
+      rarity: "C",
+      imageUrl: "https://en.onepiece-cardgame.com/images/cardlist/card/ST01-015_p1.png",
+    },
+  ],
   cardType: "event",
   color: ["red"],
   rarity: "C",

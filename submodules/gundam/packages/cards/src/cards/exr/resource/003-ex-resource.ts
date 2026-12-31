@@ -1,4 +1,4 @@
-import type { CardEffect, ResourceCard } from "@tcg/gundam-types";
+import type { ResourceCard } from "@tcg/gundam-types";
 
 export const exrExResource003: ResourceCard = {
   cardNumber: "EXR-003",
@@ -36,22 +36,7 @@ export const exrExResource003: ResourceCard = {
   cost: 0,
   effect:
     "(At the start of the game, the second-turn player places 1 active EX Resource into their resource area.)\n(Rest an EX Resource then exile it from the game when paying a cost.)",
-  effects: [
-    {
-      type: "constant",
-      activation: {},
-      directives: [
-        {
-          action: {
-            action: "unparsedText",
-            text: "(At the start of the game, the second-turn player places 1 active EX Resource into their resource area.) (Rest an EX Resource then exile it from the game when paying a cost.)",
-          },
-        },
-      ],
-      sourceText:
-        "(At the start of the game, the second-turn player places 1 active EX Resource into their resource area.) (Rest an EX Resource then exile it from the game when paying a cost.)",
-    },
-  ] as CardEffect[],
+  effects: [],
   keywordEffects: [],
   rarity: "common",
 };

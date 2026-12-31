@@ -6,9 +6,9 @@ export const yzmaExasperatedSchemerI18n: Record<Languages, I18nProperties> = {
     version: "Exasperated Schemer",
     text: [
       {
-        title: "HOW SHALL",
+        title: "HOW SHALL I DO IT?",
         description:
-          "I DO IT? When you play this character, you may draw a card, then choose and discard a card.",
+          "When you play this character, you may draw a card, then choose and discard a card.",
       },
     ],
   },

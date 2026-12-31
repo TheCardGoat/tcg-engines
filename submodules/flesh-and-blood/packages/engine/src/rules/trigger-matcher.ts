@@ -1,3 +1,4 @@
+import { lethalDamageDeclaration } from "./targeted-damage.ts";
 import type {
   FabAbilityLimit,
   FabCondition,
@@ -8,11 +9,12 @@ import type {
   FabObjectRelationship,
   FabSingleTriggerEventPattern,
   FabTrigger,
+  FabSupertype,
   FabTriggerActor,
   FabTriggerEventExpression,
   FabZone,
 } from "@tcg/flesh-and-blood-types";
-import { fabAllDefenders, fabPrimaryDefenders } from "../game/combat.ts";
+import { fabAllDefenders } from "../game/combat.ts";
 import type {
   CommittedEvent,
   FabCommittedEventBatch,
@@ -27,6 +29,7 @@ import {
   findObjectZone,
   matchesFabSnapshotFilter,
 } from "./state-rules-view.ts";
+import { printedIdentityKey } from "./printed-identity.ts";
 import { snapshotObject } from "./snapshots.ts";
 import { banishedObjectForRules } from "./banish-observation.ts";
 import { normalizeToCatalogZone } from "./zones.ts";
@@ -194,8 +197,7 @@ export function collectStateTriggers(
 
 /**
  * Matches canonical trigger structures against one committed atomic batch.
- * Each source can create at most one pending trigger for the batch, preserving
- * CR 1.9.2a while still retaining the exact child event as context.
+ * CR 1.9.2a groups by occurrence. Individual-card patterns use the child event ID.
  */
 export function collectEventTriggers(
   state: FabRulesSnapshot,
@@ -217,7 +219,19 @@ export function collectEventTriggers(
   // Events themselves also advance the actor-keyed turn ledger even when no
   // source is functional yet. That is the CR example: a "first each turn"
   // source that enters after occurrence 1 must see occurrence 2, not reset.
-  bumpUnobservedEventOccurrences(state, batch, sources, usage, new Set());
+  recordTurnOccurrences(state, batch, sources, usage);
+  // CR 6.6.5d. Count across both heroes, even before a delayed trigger
+  // exists. All observers see the same first destruction for a given name.
+  const firstDestroyed = new Set<string>();
+  for (const event of batch.events) {
+    if (event.name !== "destroy") continue;
+    const token = event.data.object;
+    if (!token.current.typeBox.metatypes.includes("Token")) continue;
+    const name = printedIdentityKey(token.current.names, token.canonicalId);
+    const key = windowScope(state, "turn") + ":destroy-token:" + name;
+    if (!usage[key]) firstDestroyed.add(event.eventId);
+    usage[key] = (usage[key] ?? 0) + 1;
+  }
   const bumpedOccurrenceKeys = new Set<string>();
 
   for (const source of sources) {
@@ -236,25 +250,31 @@ export function collectEventTriggers(
       usage[inlineWindowKey] = 1;
     }
     // CR 1.9.2a: a multi-event trigger does not also trigger for its individual
-    // events. "Draw a card" instead observes each card; "one or more" observes
+    // events. Drawing or defending with a card observes each card. "One or more" observes
     // the shared occurrence and aggregates its amount (e.g. Valda).
     const matchingEntries = batch.events.flatMap((candidate) => {
-      const pattern = patterns.find((entry) =>
-        matchesTriggerEvent(
-          state,
-          candidate,
-          entry,
-          source.controllerId,
-          source.source,
-          source.triggerBindings,
-        ),
+      const pattern = patterns.find(
+        (entry) =>
+          (entry.name !== "destroy" ||
+            !entry.firstTokenOfNameThisTurn ||
+            firstDestroyed.has(candidate.eventId)) &&
+          matchesTriggerEvent(
+            state,
+            candidate,
+            entry,
+            source.controllerId,
+            source.source,
+            source.triggerBindings,
+          ),
       );
       return pattern ? [{ event: candidate, pattern }] : [];
     });
     const matchesByOccurrence = new Map<string, typeof matchingEntries>();
     for (const entry of matchingEntries) {
       const occurrenceId =
-        entry.pattern.name === "draw" && entry.pattern.grouping === "individual"
+        ((entry.pattern.name === "draw" || entry.pattern.name === "defend") &&
+          entry.pattern.grouping === "individual") ||
+        (entry.pattern.name === "destroy" && entry.pattern.firstTokenOfNameThisTurn)
           ? entry.event.eventId
           : entry.event.occurrence.occurrenceId;
       const group = matchesByOccurrence.get(occurrenceId) ?? [];
@@ -277,19 +297,35 @@ export function collectEventTriggers(
 
       const occurrenceClaim = `${occurrenceKey}:${triggerOccurrenceId}`;
       if (!bumpedOccurrenceKeys.has(occurrenceClaim)) {
-        usage[occurrenceKey] =
-          Math.max(
-            usage[occurrenceKey] ?? 0,
-            usage[
-              unobservedOccurrenceKey(
-                state,
-                source.limit?.scope === "actor" && event.actorId
-                  ? event.actorId
-                  : source.controllerId,
-                patterns.map((entry) => entry.name),
-              )
-            ] ?? 0,
-          ) + 1;
+        // The ledger for the *previous* batch includes draws made while
+        // this source was absent. Its current batch is already counted by
+        // recordTurnOccurrences, so never read that seed from usage.
+        const seedKey = unobservedOccurrenceKey(
+          state,
+          source.limit?.scope === "actor" && event.actorId ? event.actorId : source.controllerId,
+          patterns.map((entry) => entry.name),
+          matchedPattern.name === "draw" && matchedPattern.grouping !== "individual",
+        );
+        const filteredDraw =
+          matchedPattern.name === "draw" &&
+          (triggerState ||
+            source.abilityCondition ||
+            matchedPattern.amount ||
+            matchedPattern.observes.kind !== "none");
+        // CR 6.6.5d. "The first time this deals damage to a hero"
+        // counts damage by that object alone. Never borrow a controller's
+        // earlier damage, even if no card observed the earlier event.
+        const firstDamageBySource =
+          matchedPattern.name === "dealt-damage" &&
+          matchedPattern.observes.kind === "source" &&
+          matchedPattern.observes.selector === "damage-source" &&
+          matchedPattern.target?.kind === "hero";
+        const prior = firstDamageBySource
+          ? (state.triggerLimitUsage[heroDamageOccurrenceKey(state, source.source)] ?? 0)
+          : filteredDraw
+            ? 0
+            : (state.triggerLimitUsage[seedKey] ?? 0);
+        usage[occurrenceKey] = Math.max(usage[occurrenceKey] ?? 0, prior) + 1;
         bumpedOccurrenceKeys.add(occurrenceClaim);
       }
 
@@ -313,6 +349,9 @@ export function collectEventTriggers(
           ...source.triggerBindings,
           ...declarationBindings(state, source.source),
           ...bindTriggerObservation(state, event, matchedPattern, source.triggerBindings),
+          ...("lethalDamageTarget" in matchedPattern && matchedPattern.lethalDamageTarget
+            ? lethalDamageDeclaration(state, event, source.controllerId)
+            : {}),
           ...(eventActorId(event) ? { "event-actor": eventActorId(event)! } : {}),
           // Populate `event-amount` from the matching batch so that effects
           // referencing `{ type: "event-amount" }` resolve correctly. Without
@@ -334,7 +373,7 @@ export function collectEventTriggers(
                   ? {
                       "defended-from-hand":
                         state.combat?.activeLink &&
-                        fabPrimaryDefenders(state.combat.activeLink).some(
+                        fabAllDefenders(state.combat.activeLink).some(
                           (id) => state.combat?.activeLink?.defendingOrigins[id]?.kind === "hand",
                         )
                           ? "true"
@@ -364,6 +403,14 @@ export function collectEventTriggers(
         declaredTargets: {},
         ...(automation ? { optionalTriggerAutomation: automation } : {}),
       });
+      if (
+        source.origin === "delayed" &&
+        state.delayedTriggers.some(
+          (entry) =>
+            entry.delayedTriggerId === source.abilityId && entry.policy.matching === "first",
+        )
+      )
+        break;
     }
   }
 
@@ -404,6 +451,9 @@ function declarationBindings(state: FabRulesSnapshot, source: FabObjectSnapshot)
 /** Exact event-scoped values used by printed "that much" and target-relative
  * clauses. These are deliberately distinct from the CR 1.9.2a batch amount. */
 function triggerEventProvenance(event: CommittedEvent): FabEventBindings {
+  if (event.name === "destroy") {
+    return { "destroyed-controller": event.data.object.controllerId ?? event.data.object.ownerId };
+  }
   if (event.name === "hit") {
     const targetController = damageTargetController(event.data.target);
     return {
@@ -463,12 +513,11 @@ function windowScope(state: FabRulesSnapshot, per: FabAbilityLimit["per"] | unde
  * A source that becomes functional later seeds its matching counter from this
  * ledger instead of treating the next event as its own "first".
  */
-function bumpUnobservedEventOccurrences(
+function recordTurnOccurrences(
   state: FabRulesSnapshot,
   batch: FabCommittedEventBatch,
   sources: readonly FabTriggerSource[],
   usage: Record<string, number>,
-  claimed: ReadonlySet<string>,
 ): void {
   // When a source for this event name is already functional, only the
   // filter-aware matching pass may advance the ordinal. Otherwise an
@@ -479,32 +528,51 @@ function bumpUnobservedEventOccurrences(
     for (const pattern of triggerEventPatterns(source.trigger)) observedNames.add(pattern.name);
   }
   const seen = new Set<string>();
-  for (const event of batch.events) {
-    if (observedNames.has(event.name)) continue;
-    const actorId = committedEventActorId(event);
-    if (!actorId) continue;
-    const key = unobservedOccurrenceKey(state, actorId, event.name);
-    const claim = `${key}::${event.eventId}`;
-    if (claimed.has(claim) || seen.has(claim)) continue;
+  function count(key: string, id: string) {
+    const claim = `${key}::${id}`;
+    if (seen.has(claim)) return;
     seen.add(claim);
     usage[key] = (usage[key] ?? 0) + 1;
   }
+  for (const event of batch.events) {
+    const actorId = event.actorId;
+    if (!actorId) continue;
+    if (
+      event.name === "dealt-damage" &&
+      event.data.source &&
+      "kind" in event.data.target &&
+      event.data.target.kind === "hero" &&
+      event.data.amount > 0
+    ) {
+      count(heroDamageOccurrenceKey(state, event.data.source), event.eventId);
+    }
+    // CR 1.9.2a. A later source may observe a different unit from the
+    // current one. Preserve both the individual cards and the draw groups.
+    if (event.name === "draw") {
+      count(
+        unobservedOccurrenceKey(state, actorId, event.name, true),
+        event.occurrence.occurrenceId,
+      );
+    } else if (observedNames.has(event.name)) continue;
+    count(unobservedOccurrenceKey(state, actorId, event.name), event.eventId);
+  }
+}
+
+function heroDamageOccurrenceKey(state: FabRulesSnapshot, source: FabObjectSnapshot): string {
+  return `hero-damage:${source.instanceId}:${source.ref.incarnation}:turn-${state.turnNumber}`;
 }
 
 function unobservedOccurrenceKey(
   state: FabRulesSnapshot,
   controllerId: string,
   eventName: string | readonly string[],
+  drawGroup = false,
 ): string {
   const name =
     typeof eventName === "string"
       ? eventName
       : [...eventName].sort((left, right) => left.localeCompare(right)).join("|");
-  return `global:${controllerId}:${name}:${windowScope(state, "turn")}:occurrences`;
-}
-
-function committedEventActorId(event: CommittedEvent): string | null {
-  return event.actorId;
+  return `global:${controllerId}:${name}${drawGroup ? ":group" : ""}:${windowScope(state, "turn")}:occurrences`;
 }
 
 /**
@@ -558,8 +626,11 @@ function globalStateOccurrenceKey(state: FabRulesSnapshot, source: FabTriggerSou
 }
 
 interface TriggerConstraintView {
+  readonly protectedHero?: "another-hero";
+  readonly lethalDamageTarget?: "another-hero";
   readonly effectController?: "ability-controller" | "opponent";
   readonly name?: string;
+  readonly source?: string;
   readonly actor?: FabTriggerActor;
   readonly observes?: unknown;
   readonly damageType?: string;
@@ -569,7 +640,9 @@ interface TriggerConstraintView {
   readonly random?: boolean;
   readonly position?: "top" | "bottom";
   readonly faceDown?: boolean;
+  readonly byActivatedAbilityOrActionCard?: true;
   readonly fused?: true;
+  readonly fusedSupertype?: FabSupertype;
   readonly amount?: FabComparison;
   readonly delta?: FabComparison;
   readonly result?: FabComparison;
@@ -730,6 +803,21 @@ function matchesNormalizedTriggerEvent(
   triggerBindings?: FabEventBindings,
 ): boolean {
   if (!matchesEventName(event.name, pattern.name)) return false;
+  if (
+    pattern.protectedHero === "another-hero" &&
+    (event.name !== "protect" || event.data.protectedPlayerId === controllerId)
+  )
+    return false;
+  if (pattern.lethalDamageTarget && !lethalDamageDeclaration(state, event, controllerId))
+    return false;
+  // The event records a source object for attribution. A life-loss
+  // qualifier instead names the rule that caused the loss (e.g. Blood Debt).
+  if (
+    event.name === "lose-life" &&
+    pattern.source !== undefined &&
+    (event.cause.kind !== "rule" || event.cause.rule !== pattern.source)
+  )
+    return false;
   // Play-time crank intent records pending crank choice only — it is not the
   // CR 8.3.29 "you crank" observation. Triggers (Puffin second crank, …) must
   // match the resolution crank (intent: false / omitted).
@@ -744,6 +832,21 @@ function matchesNormalizedTriggerEvent(
     return false;
   }
   if (!matchesActor(state, pattern.actor, eventActorId(event), controllerId, event)) return false;
+  if (pattern.byActivatedAbilityOrActionCard) {
+    const cause = event.cause;
+    if (cause.kind !== "layer" && cause.kind !== "effect") return false;
+    const activated = cause.kind === "layer" && cause.layerKind === "activated";
+    if (!activated && !cause.source?.current.typeBox.types.includes("Action")) return false;
+    // Private destinations are face-down by default (arsenal is explicit).
+    const to = eventToZone(event);
+    if (
+      !to ||
+      to === "hand" ||
+      to === "deck" ||
+      (to === "arsenal" && !("faceDown" in event.data && event.data.faceDown === false))
+    )
+      return false;
+  }
   if (pattern.effectController !== undefined) {
     // A rules event or player command is not itself a controlled effect.
     if (event.cause.kind !== "layer" && event.cause.kind !== "effect") return false;
@@ -836,6 +939,19 @@ function matchesNormalizedTriggerEvent(
   }
   if (pattern.subject === "self" && (!source || !primary || !sameObjectIdentity(primary, source)))
     return false;
+  if (pattern.fusedSupertype !== undefined) {
+    // CR 8.3.17a–d. Revealing Pulse of Isenloft to pay an Earth Fusion
+    // cost is an Earth fuse. Its extra Ice supertype does not change the cost.
+    const element = pattern.fusedSupertype;
+    if (
+      event.name !== "fuse" ||
+      !event.data.object.current.keywords.some(
+        (keyword) => keyword.name === "fusion" && keyword.supertypes.includes(element),
+      ) ||
+      !event.data.revealed.some((card) => card.current.typeBox.supertypes.includes(element))
+    )
+      return false;
+  }
   if (pattern.fused === true && !objectWasFused(state, primary ?? source ?? null)) return false;
   if (pattern.subject !== null && typeof pattern.subject === "object") {
     const bound = triggerBindings?.[pattern.subject.binding];
@@ -929,19 +1045,6 @@ function matchesNormalizedTriggerEvent(
         ) {
           return false;
         }
-      } else if (event.name === "fuse" && "revealed" in event.data) {
-        // CR 8.3.17 "Ice fuse": match when either the fused card or any revealed
-        // fuse cost card satisfies the filter (Insidious Chill, etc.).
-        const candidates = [primaryEventObject(event), ...event.data.revealed].filter(
-          (object): object is FabObjectSnapshot => object !== null,
-        );
-        if (
-          !candidates.some((object) =>
-            matchesFabSnapshotFilter(state, object, pattern.filter!, undefined, controllerId),
-          )
-        ) {
-          return false;
-        }
       } else if (
         pattern.filter.hasStatus === "not-controlled-by-destroyer" &&
         event.name === "destroy"
@@ -1021,7 +1124,7 @@ function matchesNormalizedTriggerEvent(
     if (event.name !== "defend") return false;
     const link = state.combat?.activeLink;
     const cohortIds = link
-      ? fabPrimaryDefenders(link)
+      ? fabAllDefenders(link)
       : state.lastClosedCombat
         ? fabAllDefenders(state.lastClosedCombat)
         : [];
@@ -1438,6 +1541,7 @@ function eventAmount(event: CommittedEvent): number {
     event.name === "equip"
   )
     return 1;
+  if (event.name === "cut") return event.data.count;
   // CR 8.5.22 opt: number of cards looked at (Blaze "looked at this way").
   if (event.name === "opt") {
     if (typeof event.data.count === "number") return event.data.count;
@@ -1541,7 +1645,7 @@ function matchesRelativePlayer(
 function eventAttackingPlayerId(event: CommittedEvent): string | null {
   return "attackingPlayerId" in event.data && typeof event.data.attackingPlayerId === "string"
     ? event.data.attackingPlayerId
-    : null;
+    : (event.context.attackingPlayerId ?? null);
 }
 
 /**
@@ -1664,7 +1768,7 @@ function eventDefendingPlayerId(event: CommittedEvent): string | null {
   // A defend event's actor is the player who declared the defending cards —
   // the defending player by definition.
   if (event.name === "defend") return eventActorId(event);
-  return null;
+  return event.context.defendingPlayerId ?? null;
 }
 
 export { applyTriggerCollection } from "../kernel/trigger-collection.ts";

@@ -7,11 +7,74 @@
     "source": "apps/multi-game-simulator/src/games/alpha-clash/components/Arena3D/AlphaClashArena3D.tsx"
   },
   {
+    "id": "alpha-clash:AlphaClashCardFace:src/games/alpha-clash/AlphaClashCardFace.tsx",
+    "name": "AlphaClashCardFace",
+    "game": "alpha-clash",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/alpha-clash/AlphaClashCardFace.tsx"
+  },
+  {
+    "id": "alpha-clash:AlphaClashChoiceBoardFixture:src/games/alpha-clash/AlphaClashChoiceBoardFixture.tsx",
+    "name": "AlphaClashChoiceBoardFixture",
+    "game": "alpha-clash",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/alpha-clash/AlphaClashChoiceBoardFixture.tsx"
+  },
+  {
+    "id": "alpha-clash:AlphaClashCorrectionFixture:src/games/alpha-clash/pages/CorrectionFixture.tsx",
+    "name": "AlphaClashCorrectionFixture",
+    "game": "alpha-clash",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/alpha-clash/pages/CorrectionFixture.tsx"
+  },
+  {
+    "id": "alpha-clash:AlphaClashEntityVisual:src/games/alpha-clash/AlphaClashCardFace.tsx",
+    "name": "AlphaClashEntityVisual",
+    "game": "alpha-clash",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/alpha-clash/AlphaClashCardFace.tsx"
+  },
+  {
+    "id": "alpha-clash:AlphaClashFixtureIndexPage:src/games/alpha-clash/pages/FixtureRoutes.page.tsx",
+    "name": "AlphaClashFixtureIndexPage",
+    "game": "alpha-clash",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/alpha-clash/pages/FixtureRoutes.page.tsx"
+  },
+  {
+    "id": "alpha-clash:AlphaClashFixturePage:src/games/alpha-clash/pages/FixtureRoutes.page.tsx",
+    "name": "AlphaClashFixturePage",
+    "game": "alpha-clash",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/alpha-clash/pages/FixtureRoutes.page.tsx"
+  },
+  {
     "id": "alpha-clash:AlphaClashHomePage:src/games/alpha-clash/pages/Home.page.tsx",
     "name": "AlphaClashHomePage",
     "game": "alpha-clash",
     "role": "visual",
     "source": "apps/multi-game-simulator/src/games/alpha-clash/pages/Home.page.tsx"
+  },
+  {
+    "id": "alpha-clash:AlphaClashInteractionBoard:src/games/alpha-clash/components/AlphaClashInteractions.tsx",
+    "name": "AlphaClashInteractionBoard",
+    "game": "alpha-clash",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/alpha-clash/components/AlphaClashInteractions.tsx"
+  },
+  {
+    "id": "alpha-clash:AlphaClashInteractionPanel:src/games/alpha-clash/components/AlphaClashInteractions.tsx",
+    "name": "AlphaClashInteractionPanel",
+    "game": "alpha-clash",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/alpha-clash/components/AlphaClashInteractions.tsx"
+  },
+  {
+    "id": "alpha-clash:AlphaClashInteractionPreview:src/games/alpha-clash/AlphaClashInteractionPreview.tsx",
+    "name": "AlphaClashInteractionPreview",
+    "game": "alpha-clash",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/alpha-clash/AlphaClashInteractionPreview.tsx"
   },
   {
     "id": "alpha-clash:AlphaClashLiveMatchLandingPage:src/games/alpha-clash/pages/LiveMatchLanding.page.tsx",
@@ -28,11 +91,25 @@
     "source": "apps/multi-game-simulator/src/games/alpha-clash/pages/LiveMatch.page.tsx"
   },
   {
+    "id": "alpha-clash:AlphaClashPostGameSummary:src/games/alpha-clash/AlphaClashPostGameSummary.tsx",
+    "name": "AlphaClashPostGameSummary",
+    "game": "alpha-clash",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/alpha-clash/AlphaClashPostGameSummary.tsx"
+  },
+  {
     "id": "alpha-clash:AlphaClashPracticePage:src/games/alpha-clash/pages/Practice.page.tsx",
     "name": "AlphaClashPracticePage",
     "game": "alpha-clash",
     "role": "visual",
     "source": "apps/multi-game-simulator/src/games/alpha-clash/pages/Practice.page.tsx"
+  },
+  {
+    "id": "alpha-clash:AlphaClashPracticeSetup:src/games/alpha-clash/pages/PracticeSetup.tsx",
+    "name": "AlphaClashPracticeSetup",
+    "game": "alpha-clash",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/alpha-clash/pages/PracticeSetup.tsx"
   },
   {
     "id": "alpha-clash:AlphaClashSimulatorProviders:src/games/alpha-clash/App.tsx",
@@ -42,18 +119,221 @@
     "source": "apps/multi-game-simulator/src/games/alpha-clash/App.tsx"
   },
   {
+    "id": "alpha-clash:ArenaAttentionLayer:src/games/alpha-clash/components/Arena3D/ArenaAttentionLayer.tsx",
+    "name": "ArenaAttentionLayer",
+    "game": "alpha-clash",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/alpha-clash/components/Arena3D/ArenaAttentionLayer.tsx"
+  },
+  {
+    "id": "alpha-clash:ArenaDropZone:src/games/alpha-clash/components/Arena3D/ArenaDropZone.tsx",
+    "name": "ArenaDropZone",
+    "game": "alpha-clash",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/alpha-clash/components/Arena3D/ArenaDropZone.tsx"
+  },
+  {
+    "id": "alpha-clash:ArenaIndicator:src/games/alpha-clash/components/Arena3D/ArenaIndicator.tsx",
+    "name": "ArenaIndicator",
+    "game": "alpha-clash",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/alpha-clash/components/Arena3D/ArenaIndicator.tsx"
+  },
+  {
+    "id": "alpha-clash:ArenaScene:src/games/alpha-clash/components/Arena3D/Scene.tsx",
+    "name": "ArenaScene",
+    "game": "alpha-clash",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/alpha-clash/components/Arena3D/Scene.tsx"
+  },
+  {
+    "id": "alpha-clash:ArenaTurnConsole:src/games/alpha-clash/components/Arena3D/ArenaTurnConsole.tsx",
+    "name": "ArenaTurnConsole",
+    "game": "alpha-clash",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/alpha-clash/components/Arena3D/ArenaTurnConsole.tsx"
+  },
+  {
+    "id": "alpha-clash:ArenaTurnHud:src/games/alpha-clash/components/Arena3D/ArenaTurnHud.tsx",
+    "name": "ArenaTurnHud",
+    "game": "alpha-clash",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/alpha-clash/components/Arena3D/ArenaTurnHud.tsx"
+  },
+  {
+    "id": "alpha-clash:ArenaZoneBadges:src/games/alpha-clash/components/Arena3D/ArenaZoneBadges.tsx",
+    "name": "ArenaZoneBadges",
+    "game": "alpha-clash",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/alpha-clash/components/Arena3D/ArenaZoneBadges.tsx"
+  },
+  {
+    "id": "alpha-clash:BoardCuePreviewPicker:src/games/alpha-clash/components/Arena3D/BoardCuePreview.tsx",
+    "name": "BoardCuePreviewPicker",
+    "game": "alpha-clash",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/alpha-clash/components/Arena3D/BoardCuePreview.tsx"
+  },
+  {
+    "id": "alpha-clash:BoardFrameGeometry:src/games/alpha-clash/components/Arena3D/BoardTurnLighting.tsx",
+    "name": "BoardFrameGeometry",
+    "game": "alpha-clash",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/alpha-clash/components/Arena3D/BoardTurnLighting.tsx"
+  },
+  {
+    "id": "alpha-clash:BoardPriorityLight:src/games/alpha-clash/components/Arena3D/BoardPriorityLight.tsx",
+    "name": "BoardPriorityLight",
+    "game": "alpha-clash",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/alpha-clash/components/Arena3D/BoardPriorityLight.tsx"
+  },
+  {
+    "id": "alpha-clash:BoardTurnLighting:src/games/alpha-clash/components/Arena3D/BoardTurnLighting.tsx",
+    "name": "BoardTurnLighting",
+    "game": "alpha-clash",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/alpha-clash/components/Arena3D/BoardTurnLighting.tsx"
+  },
+  {
+    "id": "alpha-clash:CardPrintedStats:src/games/alpha-clash/components/Arena3D/CardPrintedStats.tsx",
+    "name": "CardPrintedStats",
+    "game": "alpha-clash",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/alpha-clash/components/Arena3D/CardPrintedStats.tsx"
+  },
+  {
+    "id": "alpha-clash:CombatAttackPath:src/games/alpha-clash/components/Arena3D/CombatAttackPath.tsx",
+    "name": "CombatAttackPath",
+    "game": "alpha-clash",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/alpha-clash/components/Arena3D/CombatAttackPath.tsx"
+  },
+  {
+    "id": "alpha-clash:CorrectionBanner:src/games/alpha-clash/components/GameStateCorrection.tsx",
+    "name": "CorrectionBanner",
+    "game": "alpha-clash",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/alpha-clash/components/GameStateCorrection.tsx"
+  },
+  {
+    "id": "alpha-clash:CostRouteCastPrompt:src/games/alpha-clash/components/CostRouteCastPrompt.tsx",
+    "name": "CostRouteCastPrompt",
+    "game": "alpha-clash",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/alpha-clash/components/CostRouteCastPrompt.tsx"
+  },
+  {
+    "id": "alpha-clash:CostRouteControl:src/games/alpha-clash/components/CostRouteControl.tsx",
+    "name": "CostRouteControl",
+    "game": "alpha-clash",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/alpha-clash/components/CostRouteControl.tsx"
+  },
+  {
+    "id": "alpha-clash:EffectPlayPrompt:src/games/alpha-clash/components/EffectPlayPrompt.tsx",
+    "name": "EffectPlayPrompt",
+    "game": "alpha-clash",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/alpha-clash/components/EffectPlayPrompt.tsx"
+  },
+  {
+    "id": "alpha-clash:GameStateCorrection:src/games/alpha-clash/components/GameStateCorrection.tsx",
+    "name": "GameStateCorrection",
+    "game": "alpha-clash",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/alpha-clash/components/GameStateCorrection.tsx"
+  },
+  {
+    "id": "alpha-clash:OpeningMotion:src/games/alpha-clash/components/Arena3D/OpeningMotion.tsx",
+    "name": "OpeningMotion",
+    "game": "alpha-clash",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/alpha-clash/components/Arena3D/OpeningMotion.tsx"
+  },
+  {
+    "id": "alpha-clash:PaymentStage:src/games/alpha-clash/components/Arena3D/PaymentStage.tsx",
+    "name": "PaymentStage",
+    "game": "alpha-clash",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/alpha-clash/components/Arena3D/PaymentStage.tsx"
+  },
+  {
+    "id": "alpha-clash:PickExitFlights:src/games/alpha-clash/components/Arena3D/TransferFlights.tsx",
+    "name": "PickExitFlights",
+    "game": "alpha-clash",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/alpha-clash/components/Arena3D/TransferFlights.tsx"
+  },
+  {
+    "id": "alpha-clash:PlayMotionPage:src/games/alpha-clash/motions/PlayMotionPage.tsx",
+    "name": "PlayMotionPage",
+    "game": "alpha-clash",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/alpha-clash/motions/PlayMotionPage.tsx"
+  },
+  {
+    "id": "alpha-clash:ResourceCounter:src/games/alpha-clash/components/Arena3D/ResourceCounter.tsx",
+    "name": "ResourceCounter",
+    "game": "alpha-clash",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/alpha-clash/components/Arena3D/ResourceCounter.tsx"
+  },
+  {
+    "id": "alpha-clash:ResourceGem:src/games/alpha-clash/components/Arena3D/ResourceGem.tsx",
+    "name": "ResourceGem",
+    "game": "alpha-clash",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/alpha-clash/components/Arena3D/ResourceGem.tsx"
+  },
+  {
+    "id": "alpha-clash:ResourcePaymentControl:src/games/alpha-clash/components/Arena3D/ResourcePaymentControl.tsx",
+    "name": "ResourcePaymentControl",
+    "game": "alpha-clash",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/alpha-clash/components/Arena3D/ResourcePaymentControl.tsx"
+  },
+  {
+    "id": "alpha-clash:RetryErrorReset:src/games/alpha-clash/components/RetryErrorReset.tsx",
+    "name": "RetryErrorReset",
+    "game": "alpha-clash",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/alpha-clash/components/RetryErrorReset.tsx"
+  },
+  {
+    "id": "alpha-clash:SceneZone:src/games/alpha-clash/components/Arena3D/SceneZones.tsx",
+    "name": "SceneZone",
+    "game": "alpha-clash",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/alpha-clash/components/Arena3D/SceneZones.tsx"
+  },
+  {
+    "id": "alpha-clash:SeatPassOverlay:src/games/alpha-clash/components/SeatPassOverlay.tsx",
+    "name": "SeatPassOverlay",
+    "game": "alpha-clash",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/alpha-clash/components/SeatPassOverlay.tsx"
+  },
+  {
+    "id": "alpha-clash:TypeMotionPage:src/games/alpha-clash/motions/TypeMotionPage.tsx",
+    "name": "TypeMotionPage",
+    "game": "alpha-clash",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/alpha-clash/motions/TypeMotionPage.tsx"
+  },
+  {
+    "id": "alpha-clash:ZoneOverlay:src/games/alpha-clash/components/Arena3D/ZoneOverlay.tsx",
+    "name": "ZoneOverlay",
+    "game": "alpha-clash",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/alpha-clash/components/Arena3D/ZoneOverlay.tsx"
+  },
+  {
     "id": "cyberpunk:AiControlPanel:src/games/cyberpunk/components/AiControlPanel/AiControlPanel.tsx",
     "name": "AiControlPanel",
     "game": "cyberpunk",
     "role": "visual",
     "source": "apps/multi-game-simulator/src/games/cyberpunk/components/AiControlPanel/AiControlPanel.tsx"
-  },
-  {
-    "id": "cyberpunk:AttackPhaseHud:src/games/cyberpunk/components/GameBoard/AttackPhaseHud.tsx",
-    "name": "AttackPhaseHud",
-    "game": "cyberpunk",
-    "role": "visual",
-    "source": "apps/multi-game-simulator/src/games/cyberpunk/components/GameBoard/AttackPhaseHud.tsx"
   },
   {
     "id": "cyberpunk:AttackSelectionProvider:src/games/cyberpunk/components/GameBoard/AttackSelectionContext.tsx",
@@ -124,6 +404,13 @@
     "game": "cyberpunk",
     "role": "visual",
     "source": "apps/multi-game-simulator/src/games/cyberpunk/components/BoardV2/BoardSurfacePicker.tsx"
+  },
+  {
+    "id": "cyberpunk:BotShortcuts:src/games/cyberpunk/components/BoardV2/BotShortcuts.tsx",
+    "name": "BotShortcuts",
+    "game": "cyberpunk",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/cyberpunk/components/BoardV2/BotShortcuts.tsx"
   },
   {
     "id": "cyberpunk:Card:src/games/cyberpunk/components/GameBoard/Card.tsx",
@@ -210,13 +497,6 @@
     "source": "apps/multi-game-simulator/src/games/cyberpunk/components/GameBoard/CenterRow.tsx"
   },
   {
-    "id": "cyberpunk:ColorSchemeToggle:src/games/cyberpunk/components/ColorSchemeToggle/ColorSchemeToggle.tsx",
-    "name": "ColorSchemeToggle",
-    "game": "cyberpunk",
-    "role": "visual",
-    "source": "apps/multi-game-simulator/src/games/cyberpunk/components/ColorSchemeToggle/ColorSchemeToggle.tsx"
-  },
-  {
     "id": "cyberpunk:CombatArrowOverlay:src/games/cyberpunk/components/GameBoard/CombatArrowOverlay.tsx",
     "name": "CombatArrowOverlay",
     "game": "cyberpunk",
@@ -229,6 +509,13 @@
     "game": "cyberpunk",
     "role": "visual",
     "source": "apps/multi-game-simulator/src/games/cyberpunk/components/PaymentSelection/CombatPriorityShortcut.tsx"
+  },
+  {
+    "id": "cyberpunk:CommandFeedback:src/games/cyberpunk/components/CommandFeedback.tsx",
+    "name": "CommandFeedback",
+    "game": "cyberpunk",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/cyberpunk/components/CommandFeedback.tsx"
   },
   {
     "id": "cyberpunk:ConfirmDialog:src/games/cyberpunk/components/GameBoard/GameBoard.tsx",
@@ -245,11 +532,32 @@
     "source": "apps/multi-game-simulator/src/games/cyberpunk/components/ConnectionDiagnostics/ConnectionPanel.tsx"
   },
   {
-    "id": "cyberpunk:CyberpunkAnimationActivityProvider:src/games/cyberpunk/animation/CyberpunkAnimationActivityContext.tsx",
-    "name": "CyberpunkAnimationActivityProvider",
+    "id": "cyberpunk:CreatorHelp:src/games/cyberpunk/pages/creator/CreatorHelp.tsx",
+    "name": "CreatorHelp",
     "game": "cyberpunk",
-    "role": "composition",
-    "source": "apps/multi-game-simulator/src/games/cyberpunk/animation/CyberpunkAnimationActivityContext.tsx"
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/cyberpunk/pages/creator/CreatorHelp.tsx"
+  },
+  {
+    "id": "cyberpunk:CreatorMenuAction:src/games/cyberpunk/pages/creator/CreatorMenuContext.tsx",
+    "name": "CreatorMenuAction",
+    "game": "cyberpunk",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/cyberpunk/pages/creator/CreatorMenuContext.tsx"
+  },
+  {
+    "id": "cyberpunk:CreatorPage:src/games/cyberpunk/pages/Creator.page.tsx",
+    "name": "CreatorPage",
+    "game": "cyberpunk",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/cyberpunk/pages/Creator.page.tsx"
+  },
+  {
+    "id": "cyberpunk:CreatorSceneShortcut:src/games/cyberpunk/pages/creator/CreatorMenuContext.tsx",
+    "name": "CreatorSceneShortcut",
+    "game": "cyberpunk",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/cyberpunk/pages/creator/CreatorMenuContext.tsx"
   },
   {
     "id": "cyberpunk:CyberpunkBoard:src/games/cyberpunk/components/CyberpunkBoard.tsx",
@@ -287,6 +595,20 @@
     "source": "apps/multi-game-simulator/src/games/cyberpunk/animation/CyberpunkCardEffectFxLayer.tsx"
   },
   {
+    "id": "cyberpunk:CyberpunkCardFace:src/games/cyberpunk/components/GameBoard/CyberpunkCardFace.tsx",
+    "name": "CyberpunkCardFace",
+    "game": "cyberpunk",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/cyberpunk/components/GameBoard/CyberpunkCardFace.tsx"
+  },
+  {
+    "id": "cyberpunk:CyberpunkCardVisual:src/games/cyberpunk/components/GameBoard/CyberpunkCardFace.tsx",
+    "name": "CyberpunkCardVisual",
+    "game": "cyberpunk",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/cyberpunk/components/GameBoard/CyberpunkCardFace.tsx"
+  },
+  {
     "id": "cyberpunk:CyberpunkComponentCatalog:src/games/cyberpunk/components/BoardV2/ComponentCatalog.tsx",
     "name": "CyberpunkComponentCatalog",
     "game": "cyberpunk",
@@ -299,13 +621,6 @@
     "game": "cyberpunk",
     "role": "visual",
     "source": "apps/multi-game-simulator/src/games/cyberpunk/animation/CyberpunkDeckRevealMotion.tsx"
-  },
-  {
-    "id": "cyberpunk:CyberpunkEffectCanvas:src/games/cyberpunk/animation/CyberpunkEffectCanvas.tsx",
-    "name": "CyberpunkEffectCanvas",
-    "game": "cyberpunk",
-    "role": "visual",
-    "source": "apps/multi-game-simulator/src/games/cyberpunk/animation/CyberpunkEffectCanvas.tsx"
   },
   {
     "id": "cyberpunk:CyberpunkInteractionPanel:src/games/cyberpunk/components/CyberpunkInteractionPanel.tsx",
@@ -348,6 +663,13 @@
     "game": "cyberpunk",
     "role": "visual",
     "source": "apps/multi-game-simulator/src/games/cyberpunk/pages/CyberpunkPreparation.page.tsx"
+  },
+  {
+    "id": "cyberpunk:CyberpunkPresentationPendingProvider:src/games/cyberpunk/animation/CyberpunkPresentationPendingContext.tsx",
+    "name": "CyberpunkPresentationPendingProvider",
+    "game": "cyberpunk",
+    "role": "composition",
+    "source": "apps/multi-game-simulator/src/games/cyberpunk/animation/CyberpunkPresentationPendingContext.tsx"
   },
   {
     "id": "cyberpunk:CyberpunkRulesText:src/games/cyberpunk/components/CardContext/CyberpunkRulesText.tsx",
@@ -560,13 +882,6 @@
     "source": "apps/multi-game-simulator/src/games/cyberpunk/engine/EngineProvider.tsx"
   },
   {
-    "id": "cyberpunk:EventCard:src/games/cyberpunk/components/EventCard/EventCard.tsx",
-    "name": "EventCard",
-    "game": "cyberpunk",
-    "role": "visual",
-    "source": "apps/multi-game-simulator/src/games/cyberpunk/components/EventCard/EventCard.tsx"
-  },
-  {
     "id": "cyberpunk:FieldZone:src/games/cyberpunk/components/GameBoard/FieldZone.tsx",
     "name": "FieldZone",
     "game": "cyberpunk",
@@ -630,13 +945,6 @@
     "source": "apps/multi-game-simulator/src/games/cyberpunk/components/GameBoard/GigsRow.tsx"
   },
   {
-    "id": "cyberpunk:GigZone:src/games/cyberpunk/components/GameBoard/GigZone.tsx",
-    "name": "GigZone",
-    "game": "cyberpunk",
-    "role": "visual",
-    "source": "apps/multi-game-simulator/src/games/cyberpunk/components/GameBoard/GigZone.tsx"
-  },
-  {
     "id": "cyberpunk:HandZone:src/games/cyberpunk/components/GameBoard/HandZone.tsx",
     "name": "HandZone",
     "game": "cyberpunk",
@@ -670,6 +978,20 @@
     "game": "cyberpunk",
     "role": "visual",
     "source": "apps/multi-game-simulator/src/games/cyberpunk/pages/LiveMatch.page.tsx"
+  },
+  {
+    "id": "cyberpunk:LocalTableControls:src/games/cyberpunk/components/AiControlPanel/LocalTableControls.tsx",
+    "name": "LocalTableControls",
+    "game": "cyberpunk",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/cyberpunk/components/AiControlPanel/LocalTableControls.tsx"
+  },
+  {
+    "id": "cyberpunk:LocalTableControlsContext:src/games/cyberpunk/components/AiControlPanel/LocalTableControls.tsx",
+    "name": "LocalTableControlsContext",
+    "game": "cyberpunk",
+    "role": "composition",
+    "source": "apps/multi-game-simulator/src/games/cyberpunk/components/AiControlPanel/LocalTableControls.tsx"
   },
   {
     "id": "cyberpunk:MatchmakingPage:src/games/cyberpunk/pages/Matchmaking.page.tsx",
@@ -726,13 +1048,6 @@
     "game": "cyberpunk",
     "role": "visual",
     "source": "apps/multi-game-simulator/src/games/cyberpunk/components/GameBoard/CenterRow.tsx"
-  },
-  {
-    "id": "cyberpunk:MobileSideStrip:src/games/cyberpunk/components/GameBoard/MobileSideStrip.tsx",
-    "name": "MobileSideStrip",
-    "game": "cyberpunk",
-    "role": "visual",
-    "source": "apps/multi-game-simulator/src/games/cyberpunk/components/GameBoard/MobileSideStrip.tsx"
   },
   {
     "id": "cyberpunk:MoveSelectionProvider:src/games/cyberpunk/components/GameBoard/MoveSelectionContext.tsx",
@@ -833,13 +1148,6 @@
     "source": "apps/multi-game-simulator/src/games/cyberpunk/components/Prompt/PromptBanner.tsx"
   },
   {
-    "id": "cyberpunk:RawEngineEventsPanel:src/games/cyberpunk/components/RawEngineEventsPanel/RawEngineEventsPanel.tsx",
-    "name": "RawEngineEventsPanel",
-    "game": "cyberpunk",
-    "role": "visual",
-    "source": "apps/multi-game-simulator/src/games/cyberpunk/components/RawEngineEventsPanel/RawEngineEventsPanel.tsx"
-  },
-  {
     "id": "cyberpunk:ReadyPracticeMatch:src/games/cyberpunk/pages/PracticeMatch.page.tsx",
     "name": "ReadyPracticeMatch",
     "game": "cyberpunk",
@@ -924,6 +1232,13 @@
     "source": "apps/multi-game-simulator/src/games/cyberpunk/auth/ServerAuthSessionHydrator.tsx"
   },
   {
+    "id": "cyberpunk:SetupEditor:src/games/cyberpunk/pages/creator/SetupEditor.tsx",
+    "name": "SetupEditor",
+    "game": "cyberpunk",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/cyberpunk/pages/creator/SetupEditor.tsx"
+  },
+  {
     "id": "cyberpunk:SetupSyncNotice:src/games/cyberpunk/pages/setupSyncStallNotice.tsx",
     "name": "SetupSyncNotice",
     "game": "cyberpunk",
@@ -1006,13 +1321,6 @@
     "game": "cyberpunk",
     "role": "visual",
     "source": "apps/multi-game-simulator/src/games/cyberpunk/pages/WebviewPractice.page.tsx"
-  },
-  {
-    "id": "cyberpunk:Welcome:src/games/cyberpunk/components/Welcome/Welcome.tsx",
-    "name": "Welcome",
-    "game": "cyberpunk",
-    "role": "visual",
-    "source": "apps/multi-game-simulator/src/games/cyberpunk/components/Welcome/Welcome.tsx"
   },
   {
     "id": "cyberpunk:ZoneBadge:src/games/cyberpunk/components/GameBoard/ZoneBadge.tsx",
@@ -1139,6 +1447,13 @@
     "game": "flesh-and-blood",
     "role": "visual",
     "source": "apps/multi-game-simulator/src/games/flesh-and-blood/FabCardAutomationCluster.tsx"
+  },
+  {
+    "id": "flesh-and-blood:FabCardFace:src/games/flesh-and-blood/FabCardPreview.tsx",
+    "name": "FabCardFace",
+    "game": "flesh-and-blood",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/flesh-and-blood/FabCardPreview.tsx"
   },
   {
     "id": "flesh-and-blood:FabCardPreviewFallback:src/games/flesh-and-blood/FabCardPreview.tsx",
@@ -1533,6 +1848,20 @@
     "source": "apps/multi-game-simulator/src/games/flesh-and-blood/FabSymbolText.tsx"
   },
   {
+    "id": "flesh-and-blood:FabTabletopCardFace:src/games/flesh-and-blood/FabBoardCardFace.tsx",
+    "name": "FabTabletopCardFace",
+    "game": "flesh-and-blood",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/flesh-and-blood/FabBoardCardFace.tsx"
+  },
+  {
+    "id": "flesh-and-blood:FabTransferAnchors:src/games/flesh-and-blood/FabTransferAnchors.tsx",
+    "name": "FabTransferAnchors",
+    "game": "flesh-and-blood",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/flesh-and-blood/FabTransferAnchors.tsx"
+  },
+  {
     "id": "flesh-and-blood:FabTriggerOrderingPanel:src/games/flesh-and-blood/FabTriggerOrderingPanel.tsx",
     "name": "FabTriggerOrderingPanel",
     "game": "flesh-and-blood",
@@ -1559,13 +1888,6 @@
     "game": "flesh-and-blood",
     "role": "visual",
     "source": "apps/multi-game-simulator/src/games/flesh-and-blood/Fixtures.page.tsx"
-  },
-  {
-    "id": "flesh-and-blood:FleshAndBloodHomePage:src/games/flesh-and-blood/Home.page.tsx",
-    "name": "FleshAndBloodHomePage",
-    "game": "flesh-and-blood",
-    "role": "visual",
-    "source": "apps/multi-game-simulator/src/games/flesh-and-blood/Home.page.tsx"
   },
   {
     "id": "flesh-and-blood:FleshAndBloodMobilePanel:src/games/flesh-and-blood/FleshAndBloodSidebar.tsx",
@@ -1673,11 +1995,53 @@
     "source": "apps/multi-game-simulator/src/games/grand-archive/GrandArchiveAttackGuide.tsx"
   },
   {
+    "id": "grand-archive:GrandArchiveBoard:src/games/grand-archive/board-renderer/scene.tsx",
+    "name": "GrandArchiveBoard",
+    "game": "grand-archive",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/grand-archive/board-renderer/scene.tsx"
+  },
+  {
+    "id": "grand-archive:GrandArchiveBoard:src/games/grand-archive/GrandArchiveBoard.tsx",
+    "name": "GrandArchiveBoard",
+    "game": "grand-archive",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/grand-archive/GrandArchiveBoard.tsx"
+  },
+  {
+    "id": "grand-archive:GrandArchiveBoardControls:src/games/grand-archive/GrandArchiveBoardControls.tsx",
+    "name": "GrandArchiveBoardControls",
+    "game": "grand-archive",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/grand-archive/GrandArchiveBoardControls.tsx"
+  },
+  {
+    "id": "grand-archive:GrandArchiveCardFace:src/games/grand-archive/GrandArchiveCardFace.tsx",
+    "name": "GrandArchiveCardFace",
+    "game": "grand-archive",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/grand-archive/GrandArchiveCardFace.tsx"
+  },
+  {
     "id": "grand-archive:GrandArchiveCardPreviewProvider:src/games/grand-archive/GrandArchiveCardPreview.tsx",
     "name": "GrandArchiveCardPreviewProvider",
     "game": "grand-archive",
     "role": "composition",
     "source": "apps/multi-game-simulator/src/games/grand-archive/GrandArchiveCardPreview.tsx"
+  },
+  {
+    "id": "grand-archive:GrandArchiveChoicePrompt:src/games/grand-archive/GrandArchiveChoicePrompt.tsx",
+    "name": "GrandArchiveChoicePrompt",
+    "game": "grand-archive",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/grand-archive/GrandArchiveChoicePrompt.tsx"
+  },
+  {
+    "id": "grand-archive:GrandArchiveCombatFlow:src/games/grand-archive/GrandArchiveCombatFlow.tsx",
+    "name": "GrandArchiveCombatFlow",
+    "game": "grand-archive",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/grand-archive/GrandArchiveCombatFlow.tsx"
   },
   {
     "id": "grand-archive:GrandArchiveCombatWorkspace:src/games/grand-archive/GrandArchiveCombatWorkspace.tsx",
@@ -1694,11 +2058,25 @@
     "source": "apps/multi-game-simulator/src/games/grand-archive/GrandArchiveCounters.tsx"
   },
   {
+    "id": "grand-archive:GrandArchiveDamageFeedback:src/games/grand-archive/GrandArchiveDamageFeedback.tsx",
+    "name": "GrandArchiveDamageFeedback",
+    "game": "grand-archive",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/grand-archive/GrandArchiveDamageFeedback.tsx"
+  },
+  {
     "id": "grand-archive:GrandArchiveEffectsStack:src/games/grand-archive/GrandArchiveEffectsStack.tsx",
     "name": "GrandArchiveEffectsStack",
     "game": "grand-archive",
     "role": "visual",
     "source": "apps/multi-game-simulator/src/games/grand-archive/GrandArchiveEffectsStack.tsx"
+  },
+  {
+    "id": "grand-archive:GrandArchiveEntityVisual:src/games/grand-archive/App.tsx",
+    "name": "GrandArchiveEntityVisual",
+    "game": "grand-archive",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/grand-archive/App.tsx"
   },
   {
     "id": "grand-archive:GrandArchiveFixturesPage:src/games/grand-archive/Fixtures.page.tsx",
@@ -1729,11 +2107,25 @@
     "source": "apps/multi-game-simulator/src/games/grand-archive/Home.page.tsx"
   },
   {
+    "id": "grand-archive:GrandArchiveInteractionInventory:src/games/grand-archive/GrandArchiveInteractionInventory.tsx",
+    "name": "GrandArchiveInteractionInventory",
+    "game": "grand-archive",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/grand-archive/GrandArchiveInteractionInventory.tsx"
+  },
+  {
     "id": "grand-archive:GrandArchiveInteractionLayer:src/games/grand-archive/GrandArchiveInteractionLayer.tsx",
     "name": "GrandArchiveInteractionLayer",
     "game": "grand-archive",
     "role": "visual",
     "source": "apps/multi-game-simulator/src/games/grand-archive/GrandArchiveInteractionLayer.tsx"
+  },
+  {
+    "id": "grand-archive:GrandArchiveInteractionPreview:src/games/grand-archive/GrandArchiveInteractionPreview.tsx",
+    "name": "GrandArchiveInteractionPreview",
+    "game": "grand-archive",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/grand-archive/GrandArchiveInteractionPreview.tsx"
   },
   {
     "id": "grand-archive:GrandArchiveLiveMatchLandingPage:src/games/grand-archive/LiveMatchLanding.page.tsx",
@@ -1750,11 +2142,39 @@
     "source": "apps/multi-game-simulator/src/games/grand-archive/LiveMatch.page.tsx"
   },
   {
+    "id": "grand-archive:GrandArchiveMaterializationPrompt:src/games/grand-archive/GrandArchiveChoicePrompt.tsx",
+    "name": "GrandArchiveMaterializationPrompt",
+    "game": "grand-archive",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/grand-archive/GrandArchiveChoicePrompt.tsx"
+  },
+  {
+    "id": "grand-archive:GrandArchivePlayableFixture:src/games/grand-archive/Fixtures.page.tsx",
+    "name": "GrandArchivePlayableFixture",
+    "game": "grand-archive",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/grand-archive/Fixtures.page.tsx"
+  },
+  {
+    "id": "grand-archive:GrandArchivePlayerStatuses:src/games/grand-archive/GrandArchivePlayerStatuses.tsx",
+    "name": "GrandArchivePlayerStatuses",
+    "game": "grand-archive",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/grand-archive/GrandArchivePlayerStatuses.tsx"
+  },
+  {
     "id": "grand-archive:GrandArchivePlayerTable:src/games/grand-archive/GrandArchivePlayerTable.tsx",
     "name": "GrandArchivePlayerTable",
     "game": "grand-archive",
     "role": "visual",
     "source": "apps/multi-game-simulator/src/games/grand-archive/GrandArchivePlayerTable.tsx"
+  },
+  {
+    "id": "grand-archive:GrandArchivePlayMotionPage:src/games/grand-archive/motions/PlayMotionPage.tsx",
+    "name": "GrandArchivePlayMotionPage",
+    "game": "grand-archive",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/grand-archive/motions/PlayMotionPage.tsx"
   },
   {
     "id": "grand-archive:GrandArchivePracticeChat:src/games/grand-archive/GrandArchivePracticeChat.tsx",
@@ -1792,6 +2212,27 @@
     "source": "apps/multi-game-simulator/src/games/grand-archive/GrandArchivePreparation.page.tsx"
   },
   {
+    "id": "grand-archive:GrandArchivePresentationControls:src/games/grand-archive/GrandArchivePresentation.tsx",
+    "name": "GrandArchivePresentationControls",
+    "game": "grand-archive",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/grand-archive/GrandArchivePresentation.tsx"
+  },
+  {
+    "id": "grand-archive:GrandArchivePresentationFeedback:src/games/grand-archive/GrandArchivePresentation.tsx",
+    "name": "GrandArchivePresentationFeedback",
+    "game": "grand-archive",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/grand-archive/GrandArchivePresentation.tsx"
+  },
+  {
+    "id": "grand-archive:GrandArchivePromptHost:src/games/grand-archive/GrandArchiveInteractionLayer.tsx",
+    "name": "GrandArchivePromptHost",
+    "game": "grand-archive",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/grand-archive/GrandArchiveInteractionLayer.tsx"
+  },
+  {
     "id": "grand-archive:GrandArchiveRoleCard:src/games/grand-archive/GrandArchiveRoleCard.tsx",
     "name": "GrandArchiveRoleCard",
     "game": "grand-archive",
@@ -1806,6 +2247,13 @@
     "source": "apps/multi-game-simulator/src/games/grand-archive/App.tsx"
   },
   {
+    "id": "grand-archive:GrandArchiveStatuses:src/games/grand-archive/GrandArchiveStatuses.tsx",
+    "name": "GrandArchiveStatuses",
+    "game": "grand-archive",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/grand-archive/GrandArchiveStatuses.tsx"
+  },
+  {
     "id": "grand-archive:GrandArchiveTabletop:src/games/grand-archive/GrandArchiveTabletop.tsx",
     "name": "GrandArchiveTabletop",
     "game": "grand-archive",
@@ -1813,11 +2261,25 @@
     "source": "apps/multi-game-simulator/src/games/grand-archive/GrandArchiveTabletop.tsx"
   },
   {
-    "id": "grand-archive:GrandArchiveBoard:src/games/grand-archive/GrandArchiveBoard.tsx",
-    "name": "GrandArchiveBoard",
+    "id": "grand-archive:GrandArchiveTypeMotionPage:src/games/grand-archive/motions/TypeMotionPage.tsx",
+    "name": "GrandArchiveTypeMotionPage",
     "game": "grand-archive",
     "role": "visual",
-    "source": "apps/multi-game-simulator/src/games/grand-archive/GrandArchiveBoard.tsx"
+    "source": "apps/multi-game-simulator/src/games/grand-archive/motions/TypeMotionPage.tsx"
+  },
+  {
+    "id": "grand-archive:GrandArchiveZoneInspector:src/games/grand-archive/GrandArchiveZoneInspector.tsx",
+    "name": "GrandArchiveZoneInspector",
+    "game": "grand-archive",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/grand-archive/GrandArchiveZoneInspector.tsx"
+  },
+  {
+    "id": "grand-archive:ThemeTable:src/games/grand-archive/board-renderer/theme-table.tsx",
+    "name": "ThemeTable",
+    "game": "grand-archive",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/grand-archive/board-renderer/theme-table.tsx"
   },
   {
     "id": "gundam:AttackDropCue:src/games/gundam/src/components/ui/playerSeat/AttackDropCue.tsx",
@@ -1876,13 +2338,6 @@
     "source": "apps/multi-game-simulator/src/games/gundam/src/components/containers/BattleStepRibbonContainer.tsx"
   },
   {
-    "id": "gundam:BoardArea:src/games/gundam/src/components/ui/BoardArea.tsx",
-    "name": "BoardArea",
-    "game": "gundam",
-    "role": "visual",
-    "source": "apps/multi-game-simulator/src/games/gundam/src/components/ui/BoardArea.tsx"
-  },
-  {
     "id": "gundam:BotBenchUiPage:src/games/gundam/pages/BotBenchUi.page.tsx",
     "name": "BotBenchUiPage",
     "game": "gundam",
@@ -1909,13 +2364,6 @@
     "game": "gundam",
     "role": "visual",
     "source": "apps/multi-game-simulator/src/games/gundam/src/components/primitives/button.tsx"
-  },
-  {
-    "id": "gundam:CardBack:src/games/gundam/src/components/ui/BoardArea.tsx",
-    "name": "CardBack",
-    "game": "gundam",
-    "role": "visual",
-    "source": "apps/multi-game-simulator/src/games/gundam/src/components/ui/BoardArea.tsx"
   },
   {
     "id": "gundam:CardBack:src/games/gundam/src/components/ui/card/CardBack.tsx",
@@ -2149,13 +2597,6 @@
     "source": "apps/multi-game-simulator/src/games/gundam/src/components/fixture-catalog/FixtureCatalog.tsx"
   },
   {
-    "id": "gundam:FloatingUndoButton:src/games/gundam/src/components/ui/FloatingUndoButton.tsx",
-    "name": "FloatingUndoButton",
-    "game": "gundam",
-    "role": "visual",
-    "source": "apps/multi-game-simulator/src/games/gundam/src/components/ui/FloatingUndoButton.tsx"
-  },
-  {
     "id": "gundam:GameCard:src/games/gundam/src/components/ui/GameCard.tsx",
     "name": "GameCard",
     "game": "gundam",
@@ -2280,6 +2721,13 @@
     "game": "gundam",
     "role": "composition",
     "source": "apps/multi-game-simulator/src/games/gundam/src/game/presentation-context.tsx"
+  },
+  {
+    "id": "gundam:GundamPrintedCard:src/games/gundam/src/components/ui/card/GundamPrintedCard.tsx",
+    "name": "GundamPrintedCard",
+    "game": "gundam",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/gundam/src/components/ui/card/GundamPrintedCard.tsx"
   },
   {
     "id": "gundam:GundamSharedAnimationLayer:src/games/gundam/src/animation/GundamSharedAnimationLayer.tsx",
@@ -2758,6 +3206,251 @@
     "source": "apps/multi-game-simulator/src/games/gundam/src/components/ui/playerSeat/ZoneCardModal.tsx"
   },
   {
+    "id": "hubworld-aidalon:ActionCost:src/games/hubworld-aidalon/Cards.tsx",
+    "name": "ActionCost",
+    "game": "hubworld-aidalon",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/hubworld-aidalon/Cards.tsx"
+  },
+  {
+    "id": "hubworld-aidalon:CardMenu:src/games/hubworld-aidalon/CardMenu.tsx",
+    "name": "CardMenu",
+    "game": "hubworld-aidalon",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/hubworld-aidalon/CardMenu.tsx"
+  },
+  {
+    "id": "hubworld-aidalon:CardPeek:src/games/hubworld-aidalon/Cards.tsx",
+    "name": "CardPeek",
+    "game": "hubworld-aidalon",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/hubworld-aidalon/Cards.tsx"
+  },
+  {
+    "id": "hubworld-aidalon:CardTile:src/games/hubworld-aidalon/Cards.tsx",
+    "name": "CardTile",
+    "game": "hubworld-aidalon",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/hubworld-aidalon/Cards.tsx"
+  },
+  {
+    "id": "hubworld-aidalon:HubworldBoard:src/games/hubworld-aidalon/HubworldBoard.tsx",
+    "name": "HubworldBoard",
+    "game": "hubworld-aidalon",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/hubworld-aidalon/HubworldBoard.tsx"
+  },
+  {
+    "id": "hubworld-aidalon:HubworldPractice:src/games/hubworld-aidalon/HubworldPractice.tsx",
+    "name": "HubworldPractice",
+    "game": "hubworld-aidalon",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/hubworld-aidalon/HubworldPractice.tsx"
+  },
+  {
+    "id": "hubworld-aidalon:MatchSetup:src/games/hubworld-aidalon/MatchSetup.tsx",
+    "name": "MatchSetup",
+    "game": "hubworld-aidalon",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/hubworld-aidalon/MatchSetup.tsx"
+  },
+  {
+    "id": "hubworld-aidalon:MobileGridBadge:src/games/hubworld-aidalon/MobileZones.tsx",
+    "name": "MobileGridBadge",
+    "game": "hubworld-aidalon",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/hubworld-aidalon/MobileZones.tsx"
+  },
+  {
+    "id": "hubworld-aidalon:MobileZones:src/games/hubworld-aidalon/MobileZones.tsx",
+    "name": "MobileZones",
+    "game": "hubworld-aidalon",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/hubworld-aidalon/MobileZones.tsx"
+  },
+  {
+    "id": "hubworld-aidalon:NetworkInspection:src/games/hubworld-aidalon/NetworkInspection.tsx",
+    "name": "NetworkInspection",
+    "game": "hubworld-aidalon",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/hubworld-aidalon/NetworkInspection.tsx"
+  },
+  {
+    "id": "hubworld-aidalon:OpeningCouncil:src/games/hubworld-aidalon/OpeningCouncil.tsx",
+    "name": "OpeningCouncil",
+    "game": "hubworld-aidalon",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/hubworld-aidalon/OpeningCouncil.tsx"
+  },
+  {
+    "id": "hubworld-aidalon:PathMarker:src/games/hubworld-aidalon/MobileZones.tsx",
+    "name": "PathMarker",
+    "game": "hubworld-aidalon",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/hubworld-aidalon/MobileZones.tsx"
+  },
+  {
+    "id": "hubworld-aidalon:PlacementHint:src/games/hubworld-aidalon/TableInput.tsx",
+    "name": "PlacementHint",
+    "game": "hubworld-aidalon",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/hubworld-aidalon/TableInput.tsx"
+  },
+  {
+    "id": "hubworld-aidalon:PlayerHud:src/games/hubworld-aidalon/PlayerHud.tsx",
+    "name": "PlayerHud",
+    "game": "hubworld-aidalon",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/hubworld-aidalon/PlayerHud.tsx"
+  },
+  {
+    "id": "hubworld-aidalon:PrintedCard:src/games/hubworld-aidalon/Cards.tsx",
+    "name": "PrintedCard",
+    "game": "hubworld-aidalon",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/hubworld-aidalon/Cards.tsx"
+  },
+  {
+    "id": "hubworld-aidalon:TableInput:src/games/hubworld-aidalon/TableInput.tsx",
+    "name": "TableInput",
+    "game": "hubworld-aidalon",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/hubworld-aidalon/TableInput.tsx"
+  },
+  {
+    "id": "lorcana:BotSetupPage:src/games/lorcana/BotSetup.page.tsx",
+    "name": "BotSetupPage",
+    "game": "lorcana",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/lorcana/BotSetup.page.tsx"
+  },
+  {
+    "id": "lorcana:FinishedGame:src/games/lorcana/FinishedGame.tsx",
+    "name": "FinishedGame",
+    "game": "lorcana",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/lorcana/FinishedGame.tsx"
+  },
+  {
+    "id": "lorcana:FixtureBoard:src/games/lorcana/FixtureBoard.tsx",
+    "name": "FixtureBoard",
+    "game": "lorcana",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/lorcana/FixtureBoard.tsx"
+  },
+  {
+    "id": "lorcana:LiveMatchPage:src/games/lorcana/LiveMatch.page.tsx",
+    "name": "LiveMatchPage",
+    "game": "lorcana",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/lorcana/LiveMatch.page.tsx"
+  },
+  {
+    "id": "lorcana:LorcanaBoard:src/games/lorcana/LorcanaBoard.tsx",
+    "name": "LorcanaBoard",
+    "game": "lorcana",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/lorcana/LorcanaBoard.tsx"
+  },
+  {
+    "id": "lorcana:LorcanaCardDetails:src/games/lorcana/LorcanaBoard.tsx",
+    "name": "LorcanaCardDetails",
+    "game": "lorcana",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/lorcana/LorcanaBoard.tsx"
+  },
+  {
+    "id": "lorcana:LorcanaFixturePage:src/games/lorcana/Fixture.page.tsx",
+    "name": "LorcanaFixturePage",
+    "game": "lorcana",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/lorcana/Fixture.page.tsx"
+  },
+  {
+    "id": "lorcana:LorcanaOpening:src/games/lorcana/LorcanaOpening.tsx",
+    "name": "LorcanaOpening",
+    "game": "lorcana",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/lorcana/LorcanaOpening.tsx"
+  },
+  {
+    "id": "lorcana:LorcanaPlayArea:src/games/lorcana/LorcanaPlayArea.tsx",
+    "name": "LorcanaPlayArea",
+    "game": "lorcana",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/lorcana/LorcanaPlayArea.tsx"
+  },
+  {
+    "id": "lorcana:LorcanaPracticePage:src/games/lorcana/Practice.page.tsx",
+    "name": "LorcanaPracticePage",
+    "game": "lorcana",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/lorcana/Practice.page.tsx"
+  },
+  {
+    "id": "lorcana:LorcanaTabletop:src/games/lorcana/LorcanaTabletop.tsx",
+    "name": "LorcanaTabletop",
+    "game": "lorcana",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/lorcana/LorcanaTabletop.tsx"
+  },
+  {
+    "id": "lorcana:MatchClocks:src/games/lorcana/MatchTools.tsx",
+    "name": "MatchClocks",
+    "game": "lorcana",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/lorcana/MatchTools.tsx"
+  },
+  {
+    "id": "lorcana:MatchNotes:src/games/lorcana/MatchNotes.tsx",
+    "name": "MatchNotes",
+    "game": "lorcana",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/lorcana/MatchNotes.tsx"
+  },
+  {
+    "id": "lorcana:MatchTools:src/games/lorcana/MatchTools.tsx",
+    "name": "MatchTools",
+    "game": "lorcana",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/lorcana/MatchTools.tsx"
+  },
+  {
+    "id": "lorcana:PracticeMatch:src/games/lorcana/PracticeMatch.tsx",
+    "name": "PracticeMatch",
+    "game": "lorcana",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/lorcana/PracticeMatch.tsx"
+  },
+  {
+    "id": "lorcana:ReplayForkPage:src/games/lorcana/ReplayFork.page.tsx",
+    "name": "ReplayForkPage",
+    "game": "lorcana",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/lorcana/ReplayFork.page.tsx"
+  },
+  {
+    "id": "lorcana:ReplayPage:src/games/lorcana/Replay.page.tsx",
+    "name": "ReplayPage",
+    "game": "lorcana",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/lorcana/Replay.page.tsx"
+  },
+  {
+    "id": "lorcana:SavedPractice:src/games/lorcana/SavedPractice.tsx",
+    "name": "SavedPractice",
+    "game": "lorcana",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/lorcana/SavedPractice.tsx"
+  },
+  {
+    "id": "lorcana:SavedPracticeResult:src/games/lorcana/SavedPractice.tsx",
+    "name": "SavedPracticeResult",
+    "game": "lorcana",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/lorcana/SavedPractice.tsx"
+  },
+  {
     "id": "naruto:ActionBadges:src/games/naruto/board/ActionBadge.tsx",
     "name": "ActionBadges",
     "game": "naruto",
@@ -2898,6 +3591,13 @@
     "source": "apps/multi-game-simulator/src/games/naruto/board/NarutoBoard.tsx"
   },
   {
+    "id": "naruto:NarutoCardFace:src/games/naruto/board/NarutoCardImage.tsx",
+    "name": "NarutoCardFace",
+    "game": "naruto",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/naruto/board/NarutoCardImage.tsx"
+  },
+  {
     "id": "naruto:NarutoCardImage:src/games/naruto/board/NarutoCardImage.tsx",
     "name": "NarutoCardImage",
     "game": "naruto",
@@ -2982,13 +3682,6 @@
     "source": "apps/multi-game-simulator/src/games/naruto/board/SeatHalf.tsx"
   },
   {
-    "id": "naruto:SelectionBadge:src/games/naruto/board/SelectionBadge.tsx",
-    "name": "SelectionBadge",
-    "game": "naruto",
-    "role": "visual",
-    "source": "apps/multi-game-simulator/src/games/naruto/board/SelectionBadge.tsx"
-  },
-  {
     "id": "naruto:SummonSlot:src/games/naruto/board/SummonSlot.tsx",
     "name": "SummonSlot",
     "game": "naruto",
@@ -3024,18 +3717,18 @@
     "source": "apps/multi-game-simulator/src/games/naruto/board/SeamPrompt.tsx"
   },
   {
-    "id": "one-piece:BoardPrototypePage:src/games/one-piece/pages/BoardPrototype.page.tsx",
-    "name": "BoardPrototypePage",
-    "game": "one-piece",
-    "role": "visual",
-    "source": "apps/multi-game-simulator/src/games/one-piece/pages/BoardPrototype.page.tsx"
-  },
-  {
     "id": "one-piece:OnePieceCardContextController:src/games/one-piece/components/OnePieceCardContextController.tsx",
     "name": "OnePieceCardContextController",
     "game": "one-piece",
     "role": "composition",
     "source": "apps/multi-game-simulator/src/games/one-piece/components/OnePieceCardContextController.tsx"
+  },
+  {
+    "id": "one-piece:OnePieceCardFace:src/games/one-piece/components/OnePieceCardFace.tsx",
+    "name": "OnePieceCardFace",
+    "game": "one-piece",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/one-piece/components/OnePieceCardFace.tsx"
   },
   {
     "id": "one-piece:OnePieceFixtureIndexPage:src/games/one-piece/pages/FixtureRoutes.page.tsx",
@@ -3078,6 +3771,13 @@
     "game": "one-piece",
     "role": "visual",
     "source": "apps/multi-game-simulator/src/games/one-piece/pages/Practice.page.tsx"
+  },
+  {
+    "id": "one-piece:OnePiecePracticeTable:src/games/one-piece/components/OnePiecePracticeTable.tsx",
+    "name": "OnePiecePracticeTable",
+    "game": "one-piece",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/one-piece/components/OnePiecePracticeTable.tsx"
   },
   {
     "id": "one-piece:OnePieceSidebar:src/games/one-piece/components/OnePieceSidebar.tsx",
@@ -3136,6 +3836,503 @@
     "source": "apps/multi-game-simulator/src/games/one-piece/Router.tsx"
   },
   {
+    "id": "riftbound:ActivePracticeDecks:src/games/riftbound/PracticeDeckSelectors.tsx",
+    "name": "ActivePracticeDecks",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/PracticeDeckSelectors.tsx"
+  },
+  {
+    "id": "riftbound:ArenaCard:src/games/riftbound/RiftboundArena.tsx",
+    "name": "ArenaCard",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/RiftboundArena.tsx"
+  },
+  {
+    "id": "riftbound:AssistedHelpers:src/games/riftbound/AssistedHelpers.tsx",
+    "name": "AssistedHelpers",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/AssistedHelpers.tsx"
+  },
+  {
+    "id": "riftbound:AutomatedActionFeedback:src/games/riftbound/AutomatedActionFeedback.tsx",
+    "name": "AutomatedActionFeedback",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/AutomatedActionFeedback.tsx"
+  },
+  {
+    "id": "riftbound:AutomatedSpellFocus:src/games/riftbound/AutomatedSpellFocus.tsx",
+    "name": "AutomatedSpellFocus",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/AutomatedSpellFocus.tsx"
+  },
+  {
+    "id": "riftbound:BaronFixturePage:src/games/riftbound/BaronFixture.page.tsx",
+    "name": "BaronFixturePage",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/BaronFixture.page.tsx"
+  },
+  {
+    "id": "riftbound:BaronRift:src/games/riftbound/BaronRift.tsx",
+    "name": "BaronRift",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/BaronRift.tsx"
+  },
+  {
+    "id": "riftbound:BaseGearTitle:src/games/riftbound/AttachedGearTitle.tsx",
+    "name": "BaseGearTitle",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/AttachedGearTitle.tsx"
+  },
+  {
+    "id": "riftbound:BattlefieldEnvironment:src/games/riftbound/BattlefieldEnvironment.tsx",
+    "name": "BattlefieldEnvironment",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/BattlefieldEnvironment.tsx"
+  },
+  {
+    "id": "riftbound:BattlefieldFrame:src/games/riftbound/BattlefieldFrame.tsx",
+    "name": "BattlefieldFrame",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/BattlefieldFrame.tsx"
+  },
+  {
+    "id": "riftbound:BattlefieldSummary:src/games/riftbound/BattlefieldSummary.tsx",
+    "name": "BattlefieldSummary",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/BattlefieldSummary.tsx"
+  },
+  {
+    "id": "riftbound:BattlefieldText:src/games/riftbound/BattlefieldSummary.tsx",
+    "name": "BattlefieldText",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/BattlefieldSummary.tsx"
+  },
+  {
+    "id": "riftbound:BotImpact:src/games/riftbound/BotImpact.tsx",
+    "name": "BotImpact",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/BotImpact.tsx"
+  },
+  {
+    "id": "riftbound:BotReviewPanel:src/games/riftbound/BotReviewPanel.tsx",
+    "name": "BotReviewPanel",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/BotReviewPanel.tsx"
+  },
+  {
+    "id": "riftbound:CardMarkerBadge:src/games/riftbound/CardMarkerBadge.tsx",
+    "name": "CardMarkerBadge",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/CardMarkerBadge.tsx"
+  },
+  {
+    "id": "riftbound:CardMarkerDescription:src/games/riftbound/CardMarkers.tsx",
+    "name": "CardMarkerDescription",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/CardMarkers.tsx"
+  },
+  {
+    "id": "riftbound:CardMarkerIcon:src/games/riftbound/CardMarkers.tsx",
+    "name": "CardMarkerIcon",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/CardMarkers.tsx"
+  },
+  {
+    "id": "riftbound:CardMarkers:src/games/riftbound/CardMarkers.tsx",
+    "name": "CardMarkers",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/CardMarkers.tsx"
+  },
+  {
+    "id": "riftbound:CardStatusIcon:src/games/riftbound/CardStatusIcon.tsx",
+    "name": "CardStatusIcon",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/CardStatusIcon.tsx"
+  },
+  {
+    "id": "riftbound:CardTabletopControls:src/games/riftbound/CardTabletopControls.tsx",
+    "name": "CardTabletopControls",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/CardTabletopControls.tsx"
+  },
+  {
+    "id": "riftbound:DecisionScenesFixturePage:src/games/riftbound/DecisionScenesFixture.page.tsx",
+    "name": "DecisionScenesFixturePage",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/DecisionScenesFixture.page.tsx"
+  },
+  {
+    "id": "riftbound:HiddenActionChoices:src/games/riftbound/HiddenActionChoices.tsx",
+    "name": "HiddenActionChoices",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/HiddenActionChoices.tsx"
+  },
+  {
+    "id": "riftbound:HostedDecisionControls:src/games/riftbound/HostedAutomatedMatch.page.tsx",
+    "name": "HostedDecisionControls",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/HostedAutomatedMatch.page.tsx"
+  },
+  {
+    "id": "riftbound:HostedPresentationFixturePage:src/games/riftbound/HostedPresentationFixture.page.tsx",
+    "name": "HostedPresentationFixturePage",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/HostedPresentationFixture.page.tsx"
+  },
+  {
+    "id": "riftbound:HumanActionControls:src/games/riftbound/HumanActionControls.tsx",
+    "name": "HumanActionControls",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/HumanActionControls.tsx"
+  },
+  {
+    "id": "riftbound:IdentityFixturePage:src/games/riftbound/IdentityFixture.page.tsx",
+    "name": "IdentityFixturePage",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/IdentityFixture.page.tsx"
+  },
+  {
+    "id": "riftbound:LegendChoiceEditor:src/games/riftbound/LegendChoiceEditor.tsx",
+    "name": "LegendChoiceEditor",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/LegendChoiceEditor.tsx"
+  },
+  {
+    "id": "riftbound:ManualTabletopOverlays:src/games/riftbound/ManualTabletopOverlays.tsx",
+    "name": "ManualTabletopOverlays",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/ManualTabletopOverlays.tsx"
+  },
+  {
+    "id": "riftbound:ManualTabletopTools:src/games/riftbound/ManualTabletopTools.tsx",
+    "name": "ManualTabletopTools",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/ManualTabletopTools.tsx"
+  },
+  {
+    "id": "riftbound:MightFixturePage:src/games/riftbound/MightFixture.page.tsx",
+    "name": "MightFixturePage",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/MightFixture.page.tsx"
+  },
+  {
+    "id": "riftbound:MovePlanFixturePage:src/games/riftbound/MovePlanFixture.page.tsx",
+    "name": "MovePlanFixturePage",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/MovePlanFixture.page.tsx"
+  },
+  {
+    "id": "riftbound:PhoneChainPages:src/games/riftbound/RiftboundPhoneChain.tsx",
+    "name": "PhoneChainPages",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/RiftboundPhoneChain.tsx"
+  },
+  {
+    "id": "riftbound:PhoneWidth:src/games/riftbound/RiftboundDecisionTray.tsx",
+    "name": "PhoneWidth",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/RiftboundDecisionTray.tsx"
+  },
+  {
+    "id": "riftbound:PracticeDeckImport:src/games/riftbound/PracticeDeckImport.tsx",
+    "name": "PracticeDeckImport",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/PracticeDeckImport.tsx"
+  },
+  {
+    "id": "riftbound:PracticeDeckSelectors:src/games/riftbound/PracticeDeckSelectors.tsx",
+    "name": "PracticeDeckSelectors",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/PracticeDeckSelectors.tsx"
+  },
+  {
+    "id": "riftbound:ProjectedSpellFocus:src/games/riftbound/AutomatedSpellFocus.tsx",
+    "name": "ProjectedSpellFocus",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/AutomatedSpellFocus.tsx"
+  },
+  {
+    "id": "riftbound:PromptCatalogFixturePage:src/games/riftbound/PromptCatalogFixture.page.tsx",
+    "name": "PromptCatalogFixturePage",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/PromptCatalogFixture.page.tsx"
+  },
+  {
+    "id": "riftbound:RiftboundActionOptions:src/games/riftbound/RiftboundActionChoices.tsx",
+    "name": "RiftboundActionOptions",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/RiftboundActionChoices.tsx"
+  },
+  {
+    "id": "riftbound:RiftboundActionSummary:src/games/riftbound/RiftboundActionSummary.tsx",
+    "name": "RiftboundActionSummary",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/RiftboundActionSummary.tsx"
+  },
+  {
+    "id": "riftbound:RiftboundAnnotations:src/games/riftbound/RiftboundAnnotations.tsx",
+    "name": "RiftboundAnnotations",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/RiftboundAnnotations.tsx"
+  },
+  {
+    "id": "riftbound:RiftboundArena:src/games/riftbound/RiftboundArena.tsx",
+    "name": "RiftboundArena",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/RiftboundArena.tsx"
+  },
+  {
+    "id": "riftbound:RiftboundAutomatedPracticePage:src/games/riftbound/AutomatedPractice.page.tsx",
+    "name": "RiftboundAutomatedPracticePage",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/AutomatedPractice.page.tsx"
+  },
+  {
+    "id": "riftbound:RiftboundBattlefieldSetup:src/games/riftbound/RiftboundBattlefieldSetup.tsx",
+    "name": "RiftboundBattlefieldSetup",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/RiftboundBattlefieldSetup.tsx"
+  },
+  {
+    "id": "riftbound:RiftboundBoardContextMenu:src/games/riftbound/RiftboundBoardContextMenu.tsx",
+    "name": "RiftboundBoardContextMenu",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/RiftboundBoardContextMenu.tsx"
+  },
+  {
+    "id": "riftbound:RiftboundBoardDecisionAnchors:src/games/riftbound/RiftboundBoardDecisionAnchors.tsx",
+    "name": "RiftboundBoardDecisionAnchors",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/RiftboundBoardDecisionAnchors.tsx"
+  },
+  {
+    "id": "riftbound:RiftboundBotMatchPage:src/games/riftbound/BotMatch.page.tsx",
+    "name": "RiftboundBotMatchPage",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/BotMatch.page.tsx"
+  },
+  {
+    "id": "riftbound:RiftboundCardFace:src/games/riftbound/RiftboundCardFace.tsx",
+    "name": "RiftboundCardFace",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/RiftboundCardFace.tsx"
+  },
+  {
+    "id": "riftbound:RiftboundCardInspection:src/games/riftbound/RiftboundCardInspection.tsx",
+    "name": "RiftboundCardInspection",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/RiftboundCardInspection.tsx"
+  },
+  {
+    "id": "riftbound:RiftboundCardMenu:src/games/riftbound/RiftboundCardMenu.tsx",
+    "name": "RiftboundCardMenu",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/RiftboundCardMenu.tsx"
+  },
+  {
+    "id": "riftbound:RiftboundCardPopover:src/games/riftbound/RiftboundCardPopover.tsx",
+    "name": "RiftboundCardPopover",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/RiftboundCardPopover.tsx"
+  },
+  {
+    "id": "riftbound:RiftboundCardPreviewContext:src/games/riftbound/RiftboundCardInspection.tsx",
+    "name": "RiftboundCardPreviewContext",
+    "game": "riftbound",
+    "role": "composition",
+    "source": "apps/multi-game-simulator/src/games/riftbound/RiftboundCardInspection.tsx"
+  },
+  {
+    "id": "riftbound:RiftboundCardTarget:src/games/riftbound/RiftboundCardTarget.tsx",
+    "name": "RiftboundCardTarget",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/RiftboundCardTarget.tsx"
+  },
+  {
+    "id": "riftbound:RiftboundCardZone:src/games/riftbound/RiftboundCardZone.tsx",
+    "name": "RiftboundCardZone",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/RiftboundCardZone.tsx"
+  },
+  {
+    "id": "riftbound:RiftboundClashLine:src/games/riftbound/RiftboundFieldDamageControls.tsx",
+    "name": "RiftboundClashLine",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/RiftboundFieldDamageControls.tsx"
+  },
+  {
+    "id": "riftbound:RiftboundConsentControls:src/games/riftbound/RiftboundConsentControls.tsx",
+    "name": "RiftboundConsentControls",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/RiftboundConsentControls.tsx"
+  },
+  {
+    "id": "riftbound:RiftboundCorrectionPanel:src/games/riftbound/RiftboundCorrection.tsx",
+    "name": "RiftboundCorrectionPanel",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/RiftboundCorrection.tsx"
+  },
+  {
+    "id": "riftbound:RiftboundDamageOrderRows:src/games/riftbound/RiftboundDamageOrderRows.tsx",
+    "name": "RiftboundDamageOrderRows",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/RiftboundDamageOrderRows.tsx"
+  },
+  {
+    "id": "riftbound:RiftboundDamageOrderScene:src/games/riftbound/RiftboundDecisionScenes.tsx",
+    "name": "RiftboundDamageOrderScene",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/RiftboundDecisionScenes.tsx"
+  },
+  {
+    "id": "riftbound:RiftboundDamagePreview:src/games/riftbound/RiftboundDamagePreview.tsx",
+    "name": "RiftboundDamagePreview",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/RiftboundDamagePreview.tsx"
+  },
+  {
+    "id": "riftbound:RiftboundDamagePriorityRows:src/games/riftbound/RiftboundDamageOrderRows.tsx",
+    "name": "RiftboundDamagePriorityRows",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/RiftboundDamageOrderRows.tsx"
+  },
+  {
+    "id": "riftbound:RiftboundDamageRank:src/games/riftbound/RiftboundDamageRank.tsx",
+    "name": "RiftboundDamageRank",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/RiftboundDamageRank.tsx"
+  },
+  {
+    "id": "riftbound:RiftboundDecisionCard:src/games/riftbound/RiftboundActionSummary.tsx",
+    "name": "RiftboundDecisionCard",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/RiftboundActionSummary.tsx"
+  },
+  {
+    "id": "riftbound:RiftboundDecisionLayer:src/games/riftbound/RiftboundDecisionTray.tsx",
+    "name": "RiftboundDecisionLayer",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/RiftboundDecisionTray.tsx"
+  },
+  {
+    "id": "riftbound:RiftboundDecisionLayout:src/games/riftbound/RiftboundDecisionLayout.tsx",
+    "name": "RiftboundDecisionLayout",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/RiftboundDecisionLayout.tsx"
+  },
+  {
+    "id": "riftbound:RiftboundDecisionTray:src/games/riftbound/RiftboundDecisionTray.tsx",
+    "name": "RiftboundDecisionTray",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/RiftboundDecisionTray.tsx"
+  },
+  {
+    "id": "riftbound:RiftboundDeckPeek:src/games/riftbound/RiftboundDeckPeek.tsx",
+    "name": "RiftboundDeckPeek",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/RiftboundDeckPeek.tsx"
+  },
+  {
+    "id": "riftbound:RiftboundDeckStats:src/games/riftbound/RiftboundDeckStats.tsx",
+    "name": "RiftboundDeckStats",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/RiftboundDeckStats.tsx"
+  },
+  {
+    "id": "riftbound:RiftboundDragPreview:src/games/riftbound/RiftboundDragPreview.tsx",
+    "name": "RiftboundDragPreview",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/RiftboundDragPreview.tsx"
+  },
+  {
+    "id": "riftbound:RiftboundEntityVisual:src/games/riftbound/RiftboundCardFace.tsx",
+    "name": "RiftboundEntityVisual",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/RiftboundCardFace.tsx"
+  },
+  {
+    "id": "riftbound:RiftboundFieldDamageControls:src/games/riftbound/RiftboundFieldDamageControls.tsx",
+    "name": "RiftboundFieldDamageControls",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/RiftboundFieldDamageControls.tsx"
+  },
+  {
+    "id": "riftbound:RiftboundFieldMenu:src/games/riftbound/RiftboundFieldMenu.tsx",
+    "name": "RiftboundFieldMenu",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/RiftboundFieldMenu.tsx"
+  },
+  {
     "id": "riftbound:RiftboundFixturesPage:src/games/riftbound/Fixtures.page.tsx",
     "name": "RiftboundFixturesPage",
     "game": "riftbound",
@@ -3143,11 +4340,67 @@
     "source": "apps/multi-game-simulator/src/games/riftbound/Fixtures.page.tsx"
   },
   {
+    "id": "riftbound:RiftboundFunding:src/games/riftbound/RiftboundFunding.tsx",
+    "name": "RiftboundFunding",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/RiftboundFunding.tsx"
+  },
+  {
+    "id": "riftbound:RiftboundGestureWheel:src/games/riftbound/RiftboundGestureWheel.tsx",
+    "name": "RiftboundGestureWheel",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/RiftboundGestureWheel.tsx"
+  },
+  {
+    "id": "riftbound:RiftboundHand:src/games/riftbound/RiftboundHand.tsx",
+    "name": "RiftboundHand",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/RiftboundHand.tsx"
+  },
+  {
     "id": "riftbound:RiftboundHomePage:src/games/riftbound/Home.page.tsx",
     "name": "RiftboundHomePage",
     "game": "riftbound",
     "role": "visual",
     "source": "apps/multi-game-simulator/src/games/riftbound/Home.page.tsx"
+  },
+  {
+    "id": "riftbound:RiftboundHostedAutomatedFixturePage:src/games/riftbound/HostedAutomatedFixture.page.tsx",
+    "name": "RiftboundHostedAutomatedFixturePage",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/HostedAutomatedFixture.page.tsx"
+  },
+  {
+    "id": "riftbound:RiftboundHostedAutomatedMatchPage:src/games/riftbound/HostedAutomatedMatch.page.tsx",
+    "name": "RiftboundHostedAutomatedMatchPage",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/HostedAutomatedMatch.page.tsx"
+  },
+  {
+    "id": "riftbound:RiftboundIdentityHalo:src/games/riftbound/RiftboundIdentityHalo.tsx",
+    "name": "RiftboundIdentityHalo",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/RiftboundIdentityHalo.tsx"
+  },
+  {
+    "id": "riftbound:RiftboundIdentityPortrait:src/games/riftbound/RiftboundIdentityPortrait.tsx",
+    "name": "RiftboundIdentityPortrait",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/RiftboundIdentityPortrait.tsx"
+  },
+  {
+    "id": "riftbound:RiftboundInteractionInventory:src/games/riftbound/RiftboundInteractionInventory.tsx",
+    "name": "RiftboundInteractionInventory",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/RiftboundInteractionInventory.tsx"
   },
   {
     "id": "riftbound:RiftboundLiveMatchLandingPage:src/games/riftbound/LiveMatchLanding.page.tsx",
@@ -3164,11 +4417,291 @@
     "source": "apps/multi-game-simulator/src/games/riftbound/LiveMatch.page.tsx"
   },
   {
+    "id": "riftbound:RiftboundManualDecisionPanel:src/games/riftbound/RiftboundManualDecisionPanel.tsx",
+    "name": "RiftboundManualDecisionPanel",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/RiftboundManualDecisionPanel.tsx"
+  },
+  {
+    "id": "riftbound:RiftboundManualFixturesPage:src/games/riftbound/ManualFixtures.page.tsx",
+    "name": "RiftboundManualFixturesPage",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/ManualFixtures.page.tsx"
+  },
+  {
+    "id": "riftbound:RiftboundMatchActions:src/games/riftbound/RiftboundMatchActions.tsx",
+    "name": "RiftboundMatchActions",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/RiftboundMatchActions.tsx"
+  },
+  {
+    "id": "riftbound:RiftboundMightBadge:src/games/riftbound/RiftboundMightBadge.tsx",
+    "name": "RiftboundMightBadge",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/RiftboundMightBadge.tsx"
+  },
+  {
+    "id": "riftbound:RiftboundMoveLog:src/games/riftbound/RiftboundMoveLog.tsx",
+    "name": "RiftboundMoveLog",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/RiftboundMoveLog.tsx"
+  },
+  {
+    "id": "riftbound:RiftboundMovePopover:src/games/riftbound/RiftboundMovePopover.tsx",
+    "name": "RiftboundMovePopover",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/RiftboundMovePopover.tsx"
+  },
+  {
+    "id": "riftbound:RiftboundMulliganScene:src/games/riftbound/RiftboundDecisionScenes.tsx",
+    "name": "RiftboundMulliganScene",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/RiftboundDecisionScenes.tsx"
+  },
+  {
+    "id": "riftbound:RiftboundOpeningBattlefields:src/games/riftbound/RiftboundMatchOpening.tsx",
+    "name": "RiftboundOpeningBattlefields",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/RiftboundMatchOpening.tsx"
+  },
+  {
+    "id": "riftbound:RiftboundOpeningGuide:src/games/riftbound/RiftboundOpeningGuide.tsx",
+    "name": "RiftboundOpeningGuide",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/RiftboundOpeningGuide.tsx"
+  },
+  {
+    "id": "riftbound:RiftboundOpeningHandOverlay:src/games/riftbound/RiftboundStandardOpening.tsx",
+    "name": "RiftboundOpeningHandOverlay",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/RiftboundStandardOpening.tsx"
+  },
+  {
+    "id": "riftbound:RiftboundOpeningHandPicker:src/games/riftbound/RiftboundOpeningHandPicker.tsx",
+    "name": "RiftboundOpeningHandPicker",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/RiftboundOpeningHandPicker.tsx"
+  },
+  {
+    "id": "riftbound:RiftboundOpponentStatus:src/games/riftbound/RiftboundOpponentStatus.tsx",
+    "name": "RiftboundOpponentStatus",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/RiftboundOpponentStatus.tsx"
+  },
+  {
+    "id": "riftbound:RiftboundPassTimerButton:src/games/riftbound/RiftboundPassTimer.tsx",
+    "name": "RiftboundPassTimerButton",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/RiftboundPassTimer.tsx"
+  },
+  {
+    "id": "riftbound:RiftboundPassTimerFill:src/games/riftbound/RiftboundPassTimer.tsx",
+    "name": "RiftboundPassTimerFill",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/RiftboundPassTimer.tsx"
+  },
+  {
+    "id": "riftbound:RiftboundPhoneChain:src/games/riftbound/RiftboundPhoneChain.tsx",
+    "name": "RiftboundPhoneChain",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/RiftboundPhoneChain.tsx"
+  },
+  {
+    "id": "riftbound:RiftboundPostGameSummary:src/games/riftbound/RiftboundPostGameSummary.tsx",
+    "name": "RiftboundPostGameSummary",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/RiftboundPostGameSummary.tsx"
+  },
+  {
+    "id": "riftbound:RiftboundPostGameSummaryFixture:src/games/riftbound/RiftboundPostGameSummary.fixture.tsx",
+    "name": "RiftboundPostGameSummaryFixture",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/RiftboundPostGameSummary.fixture.tsx"
+  },
+  {
+    "id": "riftbound:RiftboundPracticeLoading:src/games/riftbound/RiftboundPracticeLoading.tsx",
+    "name": "RiftboundPracticeLoading",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/RiftboundPracticeLoading.tsx"
+  },
+  {
+    "id": "riftbound:RiftboundPracticeModePage:src/games/riftbound/PracticeMode.page.tsx",
+    "name": "RiftboundPracticeModePage",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/PracticeMode.page.tsx"
+  },
+  {
+    "id": "riftbound:RiftboundPracticePage:src/games/riftbound/Practice.page.tsx",
+    "name": "RiftboundPracticePage",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/Practice.page.tsx"
+  },
+  {
+    "id": "riftbound:RiftboundPracticePreparation:src/games/riftbound/RiftboundPracticePreparation.tsx",
+    "name": "RiftboundPracticePreparation",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/RiftboundPracticePreparation.tsx"
+  },
+  {
+    "id": "riftbound:RiftboundPreparationCards:src/games/riftbound/RiftboundPreparationCards.tsx",
+    "name": "RiftboundPreparationCards",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/RiftboundPreparationCards.tsx"
+  },
+  {
+    "id": "riftbound:RiftboundPreparationPage:src/games/riftbound/RiftboundPreparation.page.tsx",
+    "name": "RiftboundPreparationPage",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/RiftboundPreparation.page.tsx"
+  },
+  {
+    "id": "riftbound:RiftboundPreparationShell:src/games/riftbound/RiftboundPreparationShell.tsx",
+    "name": "RiftboundPreparationShell",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/RiftboundPreparationShell.tsx"
+  },
+  {
+    "id": "riftbound:RiftboundPrimaryButton:src/games/riftbound/RiftboundPrimaryButton.tsx",
+    "name": "RiftboundPrimaryButton",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/RiftboundPrimaryButton.tsx"
+  },
+  {
+    "id": "riftbound:RiftboundPriorityControls:src/games/riftbound/RiftboundPriorityControls.tsx",
+    "name": "RiftboundPriorityControls",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/RiftboundPriorityControls.tsx"
+  },
+  {
+    "id": "riftbound:RiftboundPriorityScene:src/games/riftbound/RiftboundDecisionScenes.tsx",
+    "name": "RiftboundPriorityScene",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/RiftboundDecisionScenes.tsx"
+  },
+  {
+    "id": "riftbound:RiftboundPrioritySettings:src/games/riftbound/RiftboundPrioritySettings.tsx",
+    "name": "RiftboundPrioritySettings",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/RiftboundPrioritySettings.tsx"
+  },
+  {
+    "id": "riftbound:RiftboundPromptChoice:src/games/riftbound/RiftboundActionChoices.tsx",
+    "name": "RiftboundPromptChoice",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/RiftboundActionChoices.tsx"
+  },
+  {
+    "id": "riftbound:RiftboundPromptEditor:src/games/riftbound/RiftboundPromptEditor.tsx",
+    "name": "RiftboundPromptEditor",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/RiftboundPromptEditor.tsx"
+  },
+  {
+    "id": "riftbound:RiftboundRecoveryPrompt:src/games/riftbound/RiftboundRecoveryPrompt.tsx",
+    "name": "RiftboundRecoveryPrompt",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/RiftboundRecoveryPrompt.tsx"
+  },
+  {
     "id": "riftbound:RiftboundReplayPage:src/games/riftbound/Replay.page.tsx",
     "name": "RiftboundReplayPage",
     "game": "riftbound",
     "role": "visual",
     "source": "apps/multi-game-simulator/src/games/riftbound/Replay.page.tsx"
+  },
+  {
+    "id": "riftbound:RiftboundResourceWidget:src/games/riftbound/RiftboundResourceWidget.tsx",
+    "name": "RiftboundResourceWidget",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/RiftboundResourceWidget.tsx"
+  },
+  {
+    "id": "riftbound:RiftboundRulesText:src/games/riftbound/RiftboundRulesText.tsx",
+    "name": "RiftboundRulesText",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/RiftboundRulesText.tsx"
+  },
+  {
+    "id": "riftbound:RiftboundRuneArea:src/games/riftbound/RiftboundRuneArea.tsx",
+    "name": "RiftboundRuneArea",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/RiftboundRuneArea.tsx"
+  },
+  {
+    "id": "riftbound:RiftboundRuneChoice:src/games/riftbound/RiftboundRuneChoice.tsx",
+    "name": "RiftboundRuneChoice",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/RiftboundRuneChoice.tsx"
+  },
+  {
+    "id": "riftbound:RiftboundScore:src/games/riftbound/RiftboundScore.tsx",
+    "name": "RiftboundScore",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/RiftboundScore.tsx"
+  },
+  {
+    "id": "riftbound:RiftboundSeriesPreparation:src/games/riftbound/RiftboundSeriesPreparation.tsx",
+    "name": "RiftboundSeriesPreparation",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/RiftboundSeriesPreparation.tsx"
+  },
+  {
+    "id": "riftbound:RiftboundSettings:src/games/riftbound/RiftboundSettings.tsx",
+    "name": "RiftboundSettings",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/RiftboundSettings.tsx"
+  },
+  {
+    "id": "riftbound:RiftboundShowdownHud:src/games/riftbound/RiftboundShowdownHud.tsx",
+    "name": "RiftboundShowdownHud",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/RiftboundShowdownHud.tsx"
+  },
+  {
+    "id": "riftbound:RiftboundSideboard:src/games/riftbound/RiftboundSideboard.tsx",
+    "name": "RiftboundSideboard",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/RiftboundSideboard.tsx"
   },
   {
     "id": "riftbound:RiftboundSimulatorProviders:src/games/riftbound/App.tsx",
@@ -3178,11 +4711,116 @@
     "source": "apps/multi-game-simulator/src/games/riftbound/App.tsx"
   },
   {
+    "id": "riftbound:RiftboundSplitBadge:src/games/riftbound/RiftboundDamagePreview.tsx",
+    "name": "RiftboundSplitBadge",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/RiftboundDamagePreview.tsx"
+  },
+  {
+    "id": "riftbound:RiftboundStandardOpening:src/games/riftbound/RiftboundStandardOpening.tsx",
+    "name": "RiftboundStandardOpening",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/RiftboundStandardOpening.tsx"
+  },
+  {
     "id": "riftbound:RiftboundTabletop:src/games/riftbound/RiftboundTabletop.tsx",
     "name": "RiftboundTabletop",
     "game": "riftbound",
     "role": "visual",
     "source": "apps/multi-game-simulator/src/games/riftbound/RiftboundTabletop.tsx"
+  },
+  {
+    "id": "riftbound:RiftboundTargetChoices:src/games/riftbound/RiftboundActionChoices.tsx",
+    "name": "RiftboundTargetChoices",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/RiftboundActionChoices.tsx"
+  },
+  {
+    "id": "riftbound:RiftboundTimingIndicator:src/games/riftbound/RiftboundTimingIndicator.tsx",
+    "name": "RiftboundTimingIndicator",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/RiftboundTimingIndicator.tsx"
+  },
+  {
+    "id": "riftbound:RiftboundTokenControl:src/games/riftbound/RiftboundTokenControl.tsx",
+    "name": "RiftboundTokenControl",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/RiftboundTokenControl.tsx"
+  },
+  {
+    "id": "riftbound:RiftboundUnitCount:src/games/riftbound/RiftboundUnitCount.tsx",
+    "name": "RiftboundUnitCount",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/RiftboundUnitCount.tsx"
+  },
+  {
+    "id": "riftbound:RiftboundUnitGlyph:src/games/riftbound/RiftboundUnitCount.tsx",
+    "name": "RiftboundUnitGlyph",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/RiftboundUnitCount.tsx"
+  },
+  {
+    "id": "riftbound:RiftboundWaitingPass:src/games/riftbound/RiftboundPrimaryButton.tsx",
+    "name": "RiftboundWaitingPass",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/RiftboundPrimaryButton.tsx"
+  },
+  {
+    "id": "riftbound:RiftboundZoneTotals:src/games/riftbound/BattlefieldSummary.tsx",
+    "name": "RiftboundZoneTotals",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/BattlefieldSummary.tsx"
+  },
+  {
+    "id": "riftbound:SceneCardMarkers:src/games/riftbound/SceneCardMarkers.tsx",
+    "name": "SceneCardMarkers",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/SceneCardMarkers.tsx"
+  },
+  {
+    "id": "riftbound:SceneGearTitle:src/games/riftbound/AttachedGearTitle.tsx",
+    "name": "SceneGearTitle",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/AttachedGearTitle.tsx"
+  },
+  {
+    "id": "riftbound:SceneMightBadge:src/games/riftbound/SceneMightBadge.tsx",
+    "name": "SceneMightBadge",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/SceneMightBadge.tsx"
+  },
+  {
+    "id": "riftbound:ShowdownFixturePage:src/games/riftbound/ShowdownFixture.page.tsx",
+    "name": "ShowdownFixturePage",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/ShowdownFixture.page.tsx"
+  },
+  {
+    "id": "riftbound:TokenArtworkFixturePage:src/games/riftbound/TokenArtworkFixture.page.tsx",
+    "name": "TokenArtworkFixturePage",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/TokenArtworkFixture.page.tsx"
+  },
+  {
+    "id": "riftbound:ZoneMightPreviewRows:src/games/riftbound/ZoneMightPreview.tsx",
+    "name": "ZoneMightPreviewRows",
+    "game": "riftbound",
+    "role": "visual",
+    "source": "apps/multi-game-simulator/src/games/riftbound/ZoneMightPreview.tsx"
   },
   {
     "id": "shared:AccessibilityAnnouncer",
@@ -3192,67 +4830,99 @@
     "source": "packages/simulator-ui/src/components/AccessibilityAnnouncer.tsx"
   },
   {
+    "id": "shared:presentation:ActionFeedbackOverlay",
+    "name": "ActionFeedbackOverlay",
+    "game": "shared",
+    "role": "visual",
+    "source": "packages/simulator-presentation/src/ActionFeedbackOverlay.tsx",
+    "usedBy": ["riftbound"]
+  },
+  {
     "id": "shared:AiControlPanel",
     "name": "AiControlPanel",
     "game": "shared",
     "role": "visual",
-    "source": "packages/simulator-ui/src/components/AiControlPanel.tsx"
+    "source": "packages/simulator-ui/src/components/AiControlPanel.tsx",
+    "usedBy": ["cyberpunk", "flesh-and-blood", "gundam"]
+  },
+  {
+    "id": "shared:AllocationWorkspace",
+    "name": "AllocationWorkspace",
+    "game": "shared",
+    "role": "visual",
+    "source": "packages/simulator-ui/src/components/InteractionResolutionPrompt.tsx"
   },
   {
     "id": "shared:AnimatedEntityCollection",
     "name": "AnimatedEntityCollection",
     "game": "shared",
     "role": "composition",
-    "source": "packages/simulator-ui/src/animation/components/AnimatedEntityCollection.tsx"
+    "source": "packages/simulator-ui/src/animation/components/AnimatedEntityCollection.tsx",
+    "usedBy": ["cyberpunk", "flesh-and-blood", "gundam"]
   },
   {
     "id": "shared:AnimatedEntityListItem",
     "name": "AnimatedEntityListItem",
     "game": "shared",
     "role": "visual",
-    "source": "packages/simulator-ui/src/animation/components/AnimatedEntityNode.tsx"
+    "source": "packages/simulator-ui/src/animation/components/AnimatedEntityNode.tsx",
+    "usedBy": ["flesh-and-blood"]
   },
   {
     "id": "shared:AnimatedEntityNode",
     "name": "AnimatedEntityNode",
     "game": "shared",
     "role": "visual",
-    "source": "packages/simulator-ui/src/animation/components/AnimatedEntityNode.tsx"
+    "source": "packages/simulator-ui/src/animation/components/AnimatedEntityNode.tsx",
+    "usedBy": ["cyberpunk"]
   },
   {
     "id": "shared:AnimatedEntitySlot",
     "name": "AnimatedEntitySlot",
     "game": "shared",
     "role": "visual",
-    "source": "packages/simulator-ui/src/animation/components/AnimatedEntitySlot.tsx"
+    "source": "packages/simulator-ui/src/animation/components/AnimatedEntitySlot.tsx",
+    "usedBy": ["flesh-and-blood", "gundam"]
   },
   {
     "id": "shared:AnimatedZoneSlot",
     "name": "AnimatedZoneSlot",
     "game": "shared",
     "role": "visual",
-    "source": "packages/simulator-ui/src/animation/components/AnimatedZoneSlot.tsx"
+    "source": "packages/simulator-ui/src/animation/components/AnimatedZoneSlot.tsx",
+    "usedBy": ["cyberpunk", "flesh-and-blood", "gundam"]
   },
   {
     "id": "shared:AnimationAnchor",
     "name": "AnimationAnchor",
     "game": "shared",
     "role": "visual",
-    "source": "packages/simulator-ui/src/animation/components/AnimationAnchor.tsx"
+    "source": "packages/simulator-ui/src/animation/components/AnimationAnchor.tsx",
+    "usedBy": ["flesh-and-blood"]
   },
   {
     "id": "shared:AnimationInteractionBoundary",
     "name": "AnimationInteractionBoundary",
     "game": "shared",
     "role": "visual",
-    "source": "packages/simulator-ui/src/animation/components/AnimationInteractionBoundary.tsx"
+    "source": "packages/simulator-ui/src/animation/components/AnimationInteractionBoundary.tsx",
+    "usedBy": ["flesh-and-blood", "gundam", "one-piece"]
   },
   {
     "id": "shared:Board",
     "name": "Board",
     "game": "shared",
     "role": "visual",
-    "source": "packages/simulator-ui/src/components/Board.tsx"
+    "source": "packages/simulator-ui/src/components/Board.tsx",
+    "usedBy": ["cyberpunk"]
+  },
+  {
+    "id": "shared:presentation:BoardArtwork",
+    "name": "BoardArtwork",
+    "game": "shared",
+    "role": "visual",
+    "source": "packages/simulator-presentation/src/BoardArtwork.tsx",
+    "usedBy": ["riftbound"]
   },
   {
     "id": "shared:BoardBlock",
@@ -3269,6 +4939,14 @@
     "source": "packages/simulator-ui/src/components/BoardLayout.tsx"
   },
   {
+    "id": "shared:BoardTargetHandles",
+    "name": "BoardTargetHandles",
+    "game": "shared",
+    "role": "visual",
+    "source": "packages/simulator-ui/src/components/BoardTargetHandles.tsx",
+    "usedBy": ["alpha-clash"]
+  },
+  {
     "id": "shared:Card",
     "name": "Card",
     "game": "shared",
@@ -3280,63 +4958,114 @@
     "name": "CardActionPicker",
     "game": "shared",
     "role": "visual",
-    "source": "packages/simulator-ui/src/components/CardActionPicker.tsx"
+    "source": "packages/simulator-ui/src/components/CardActionPicker.tsx",
+    "usedBy": ["lorcana"]
   },
   {
     "id": "shared:CardContextMenu",
     "name": "CardContextMenu",
     "game": "shared",
     "role": "visual",
-    "source": "packages/simulator-ui/src/components/CardContextMenu.tsx"
+    "source": "packages/simulator-ui/src/components/CardContextMenu.tsx",
+    "usedBy": ["hubworld-aidalon", "riftbound"]
   },
   {
     "id": "shared:CardContextMenuController",
     "name": "CardContextMenuController",
     "game": "shared",
     "role": "composition",
-    "source": "packages/simulator-ui/src/components/CardContextMenu.tsx"
+    "source": "packages/simulator-ui/src/components/CardContextMenu.tsx",
+    "usedBy": ["cyberpunk", "flesh-and-blood", "grand-archive", "gundam", "one-piece"]
+  },
+  {
+    "id": "shared:CardCounterRow",
+    "name": "CardCounterRow",
+    "game": "shared",
+    "role": "visual",
+    "source": "packages/simulator-ui/src/components/CardCounterRow.tsx",
+    "usedBy": ["flesh-and-blood", "grand-archive"]
+  },
+  {
+    "id": "shared:presentation:CardDepartureOverlay",
+    "name": "CardDepartureOverlay",
+    "game": "shared",
+    "role": "visual",
+    "source": "packages/simulator-presentation/src/CardDepartureOverlay.tsx"
   },
   {
     "id": "shared:CardDetailSheet",
     "name": "CardDetailSheet",
     "game": "shared",
     "role": "visual",
-    "source": "packages/simulator-ui/src/components/CardDetailSheet.tsx"
+    "source": "packages/simulator-ui/src/components/CardDetailSheet.tsx",
+    "usedBy": ["naruto"]
   },
   {
     "id": "shared:CardFace",
     "name": "CardFace",
     "game": "shared",
     "role": "visual",
-    "source": "packages/simulator-ui/src/components/CardFace.tsx"
+    "source": "packages/simulator-ui/src/components/CardFace.tsx",
+    "usedBy": [
+      "alpha-clash",
+      "cyberpunk",
+      "flesh-and-blood",
+      "grand-archive",
+      "gundam",
+      "hubworld-aidalon",
+      "lorcana",
+      "naruto",
+      "one-piece",
+      "riftbound"
+    ]
   },
   {
     "id": "shared:CardFan",
     "name": "CardFan",
     "game": "shared",
     "role": "visual",
-    "source": "packages/simulator-ui/src/components/CardFan.tsx"
+    "source": "packages/simulator-ui/src/components/CardFan.tsx",
+    "usedBy": ["hubworld-aidalon", "lorcana"]
   },
   {
     "id": "shared:CardGrid",
     "name": "CardGrid",
     "game": "shared",
     "role": "visual",
-    "source": "packages/simulator-ui/src/components/CardGrid.tsx"
+    "source": "packages/simulator-ui/src/components/CardGrid.tsx",
+    "usedBy": ["hubworld-aidalon", "riftbound"]
   },
   {
     "id": "shared:CardImage",
     "name": "CardImage",
     "game": "shared",
     "role": "visual",
-    "source": "packages/simulator-ui/src/components/CardImage.tsx"
+    "source": "packages/simulator-ui/src/components/CardImage.tsx",
+    "usedBy": ["flesh-and-blood"]
+  },
+  {
+    "id": "shared:presentation:CardInspectionControls",
+    "name": "CardInspectionControls",
+    "game": "shared",
+    "role": "visual",
+    "source": "packages/simulator-presentation/src/inspection.tsx",
+    "usedBy": ["alpha-clash"]
   },
   {
     "id": "shared:CardInspectionDialog",
     "name": "CardInspectionDialog",
     "game": "shared",
     "role": "visual",
-    "source": "packages/simulator-ui/src/components/CardInspectionDialog.tsx"
+    "source": "packages/simulator-ui/src/components/CardInspectionDialog.tsx",
+    "usedBy": ["cyberpunk", "grand-archive", "hubworld-aidalon", "lorcana"]
+  },
+  {
+    "id": "shared:CardInspectionLayout",
+    "name": "CardInspectionLayout",
+    "game": "shared",
+    "role": "visual",
+    "source": "packages/simulator-ui/src/components/CardInspectionDialog.tsx",
+    "usedBy": ["cyberpunk", "grand-archive", "hubworld-aidalon", "lorcana", "riftbound"]
   },
   {
     "id": "shared:CardInspector",
@@ -3350,14 +5079,40 @@
     "name": "CardInteractionFrame",
     "game": "shared",
     "role": "visual",
-    "source": "packages/simulator-ui/src/components/CardInteractionFrame.tsx"
+    "source": "packages/simulator-ui/src/components/CardInteractionFrame.tsx",
+    "usedBy": ["flesh-and-blood", "naruto"]
+  },
+  {
+    "id": "shared:presentation:CardInteractionRim",
+    "name": "CardInteractionRim",
+    "game": "shared",
+    "role": "visual",
+    "source": "packages/simulator-presentation/src/three.tsx",
+    "usedBy": ["lorcana"]
   },
   {
     "id": "shared:CardPresentationPlane",
     "name": "CardPresentationPlane",
     "game": "shared",
-    "role": "composition",
-    "source": "packages/simulator-ui/src/components/CardPresentationPlane.tsx"
+    "role": "visual",
+    "source": "packages/simulator-ui/src/components/CardPresentationPlane.tsx",
+    "usedBy": ["cyberpunk", "riftbound"]
+  },
+  {
+    "id": "shared:presentation:CardReference",
+    "name": "CardReference",
+    "game": "shared",
+    "role": "visual",
+    "source": "packages/simulator-presentation/src/CardReference.tsx",
+    "usedBy": ["cyberpunk", "flesh-and-blood", "grand-archive", "riftbound"]
+  },
+  {
+    "id": "shared:presentation:CardResolutionEffect",
+    "name": "CardResolutionEffect",
+    "game": "shared",
+    "role": "visual",
+    "source": "packages/simulator-presentation/src/CardResolutionEffect.tsx",
+    "usedBy": ["alpha-clash", "grand-archive"]
   },
   {
     "id": "shared:CardRow",
@@ -3365,6 +5120,28 @@
     "game": "shared",
     "role": "visual",
     "source": "packages/simulator-ui/src/components/CardRow.tsx"
+  },
+  {
+    "id": "shared:presentation:CardSelectionRim",
+    "name": "CardSelectionRim",
+    "game": "shared",
+    "role": "visual",
+    "source": "packages/simulator-presentation/src/three.tsx",
+    "usedBy": ["alpha-clash", "grand-archive", "hubworld-aidalon"]
+  },
+  {
+    "id": "shared:presentation:CardSequence",
+    "name": "CardSequence",
+    "game": "shared",
+    "role": "visual",
+    "source": "packages/simulator-presentation/src/CardSequence.tsx"
+  },
+  {
+    "id": "shared:presentation:CardShadow",
+    "name": "CardShadow",
+    "game": "shared",
+    "role": "visual",
+    "source": "packages/simulator-presentation/src/three.tsx"
   },
   {
     "id": "shared:CardSlot",
@@ -3381,18 +5158,28 @@
     "source": "packages/simulator-ui/src/components/CardStack.tsx"
   },
   {
+    "id": "shared:presentation:CardSurface",
+    "name": "CardSurface",
+    "game": "shared",
+    "role": "composition",
+    "source": "packages/simulator-presentation/src/dom.tsx",
+    "usedBy": ["alpha-clash", "grand-archive"]
+  },
+  {
     "id": "shared:CardZone",
     "name": "CardZone",
     "game": "shared",
     "role": "visual",
-    "source": "packages/simulator-ui/src/components/CardZone.tsx"
+    "source": "packages/simulator-ui/src/components/CardZone.tsx",
+    "usedBy": ["flesh-and-blood", "one-piece"]
   },
   {
     "id": "shared:ChatPanel",
     "name": "ChatPanel",
     "game": "shared",
     "role": "visual",
-    "source": "packages/simulator-ui/src/components/ChatPanel.tsx"
+    "source": "packages/simulator-ui/src/components/ChatPanel.tsx",
+    "usedBy": ["cyberpunk", "grand-archive", "gundam", "lorcana", "riftbound"]
   },
   {
     "id": "shared:ChessClock",
@@ -3406,14 +5193,44 @@
     "name": "ChoiceChips",
     "game": "shared",
     "role": "visual",
-    "source": "packages/simulator-ui/src/components/ChoiceChips.tsx"
+    "source": "packages/simulator-ui/src/components/ChoiceChips.tsx",
+    "usedBy": ["lorcana", "riftbound"]
+  },
+  {
+    "id": "shared:presentation:ChoiceDraggable",
+    "name": "ChoiceDraggable",
+    "game": "shared",
+    "role": "visual",
+    "source": "packages/simulator-presentation/src/choice-drag.tsx"
+  },
+  {
+    "id": "shared:presentation:ChoiceDragProvider",
+    "name": "ChoiceDragProvider",
+    "game": "shared",
+    "role": "composition",
+    "source": "packages/simulator-presentation/src/choice-drag.tsx"
+  },
+  {
+    "id": "shared:presentation:ChoiceDropRegion",
+    "name": "ChoiceDropRegion",
+    "game": "shared",
+    "role": "visual",
+    "source": "packages/simulator-presentation/src/choice-drag.tsx"
+  },
+  {
+    "id": "shared:presentation:ChoiceDropSlot",
+    "name": "ChoiceDropSlot",
+    "game": "shared",
+    "role": "visual",
+    "source": "packages/simulator-presentation/src/choice-drag.tsx"
   },
   {
     "id": "shared:ChoiceModal",
     "name": "ChoiceModal",
     "game": "shared",
     "role": "visual",
-    "source": "packages/simulator-ui/src/components/ChoiceModal.tsx"
+    "source": "packages/simulator-ui/src/components/ChoiceModal.tsx",
+    "usedBy": ["gundam"]
   },
   {
     "id": "shared:ChoiceResolutionOverlay",
@@ -3423,18 +5240,35 @@
     "source": "packages/simulator-ui/src/components/ChoiceResolutionOverlay.tsx"
   },
   {
+    "id": "shared:presentation:ChoiceValueControl",
+    "name": "ChoiceValueControl",
+    "game": "shared",
+    "role": "visual",
+    "source": "packages/simulator-presentation/src/choice-drag.tsx"
+  },
+  {
     "id": "shared:ClockReadout",
     "name": "ClockReadout",
     "game": "shared",
     "role": "visual",
-    "source": "packages/simulator-ui/src/components/ClockReadout.tsx"
+    "source": "packages/simulator-ui/src/components/ClockReadout.tsx",
+    "usedBy": ["cyberpunk", "flesh-and-blood", "gundam", "lorcana"]
+  },
+  {
+    "id": "shared:ColorGem",
+    "name": "ColorGem",
+    "game": "shared",
+    "role": "visual",
+    "source": "packages/simulator-ui/src/interactions/ColorGem.tsx",
+    "usedBy": ["alpha-clash"]
   },
   {
     "id": "shared:CombatIntentOverlay",
     "name": "CombatIntentOverlay",
     "game": "shared",
     "role": "visual",
-    "source": "packages/simulator-ui/src/components/CombatIntentOverlay.tsx"
+    "source": "packages/simulator-ui/src/components/CombatIntentOverlay.tsx",
+    "usedBy": ["gundam"]
   },
   {
     "id": "shared:CompactHandZone",
@@ -3448,7 +5282,8 @@
     "name": "ConnectionPanel",
     "game": "shared",
     "role": "visual",
-    "source": "packages/simulator-ui/src/components/ConnectionPanel.tsx"
+    "source": "packages/simulator-ui/src/components/ConnectionPanel.tsx",
+    "usedBy": ["cyberpunk", "gundam"]
   },
   {
     "id": "shared:CoreComponentMap",
@@ -3458,32 +5293,73 @@
     "source": "packages/simulator-ui/src/components/CoreComponentMap.tsx"
   },
   {
+    "id": "shared:CostSlotControl",
+    "name": "CostSlotControl",
+    "game": "shared",
+    "role": "visual",
+    "source": "packages/simulator-ui/src/interactions/CostSlotControl.tsx"
+  },
+  {
+    "id": "shared:presentation:CounterBadge",
+    "name": "CounterBadge",
+    "game": "shared",
+    "role": "visual",
+    "source": "packages/simulator-presentation/src/counters.tsx"
+  },
+  {
+    "id": "shared:presentation:CounterToken",
+    "name": "CounterToken",
+    "game": "shared",
+    "role": "visual",
+    "source": "packages/simulator-presentation/src/three.tsx",
+    "usedBy": ["alpha-clash"]
+  },
+  {
+    "id": "shared:presentation:CounterTransferMotion",
+    "name": "CounterTransferMotion",
+    "game": "shared",
+    "role": "visual",
+    "source": "packages/simulator-presentation/src/three.tsx",
+    "usedBy": ["alpha-clash"]
+  },
+  {
+    "id": "shared:presentation:DamageStrikeOverlay",
+    "name": "DamageStrikeOverlay",
+    "game": "shared",
+    "role": "visual",
+    "source": "packages/simulator-presentation/src/DamageStrikeOverlay.tsx",
+    "usedBy": ["alpha-clash", "grand-archive", "riftbound"]
+  },
+  {
+    "id": "shared:presentation:DecisionOwnerMarker",
+    "name": "DecisionOwnerMarker",
+    "game": "shared",
+    "role": "visual",
+    "source": "packages/simulator-presentation/src/DecisionOwnerMarker.tsx"
+  },
+  {
     "id": "shared:DeckRevealShelf",
     "name": "DeckRevealShelf",
     "game": "shared",
     "role": "visual",
-    "source": "packages/simulator-ui/src/components/DeckRevealShelf.tsx"
+    "source": "packages/simulator-ui/src/components/DeckRevealShelf.tsx",
+    "usedBy": ["cyberpunk"]
   },
   {
     "id": "shared:DeckStackZone",
     "name": "DeckStackZone",
     "game": "shared",
     "role": "visual",
-    "source": "packages/simulator-ui/src/components/DeckStackZone.tsx"
-  },
-  {
-    "id": "shared:DefaultSimulatorEntityVisual",
-    "name": "DefaultSimulatorEntityVisual",
-    "game": "shared",
-    "role": "visual",
-    "source": "packages/simulator-ui/src/animation/components/SimulatorEntityVisual.tsx"
+    "source": "packages/simulator-ui/src/components/DeckStackZone.tsx",
+    "usedBy": ["cyberpunk", "flesh-and-blood", "gundam", "lorcana", "one-piece"]
   },
   {
     "id": "shared:DiscardPileZone",
     "name": "DiscardPileZone",
     "game": "shared",
     "role": "visual",
-    "source": "packages/simulator-ui/src/components/DiscardPileZone.tsx"
+    "source": "packages/simulator-ui/src/components/DiscardPileZone.tsx",
+    "usedBy": ["cyberpunk", "flesh-and-blood", "gundam", "lorcana", "one-piece"]
   },
   {
     "id": "shared:DndContext",
@@ -3491,6 +5367,14 @@
     "game": "shared",
     "role": "composition",
     "source": "packages/simulator-ui/src/hooks/useDnd.ts"
+  },
+  {
+    "id": "shared:presentation:DomCardMotion",
+    "name": "DomCardMotion",
+    "game": "shared",
+    "role": "visual",
+    "source": "packages/simulator-presentation/src/DomCardMotion.tsx",
+    "usedBy": ["alpha-clash", "grand-archive"]
   },
   {
     "id": "shared:Draggable",
@@ -3504,7 +5388,16 @@
     "name": "DropClaimControl",
     "game": "shared",
     "role": "visual",
-    "source": "packages/simulator-ui/src/components/DropClaimControl.tsx"
+    "source": "packages/simulator-ui/src/components/DropClaimControl.tsx",
+    "usedBy": [
+      "alpha-clash",
+      "cyberpunk",
+      "flesh-and-blood",
+      "grand-archive",
+      "gundam",
+      "lorcana",
+      "naruto"
+    ]
   },
   {
     "id": "shared:Droppable",
@@ -3518,7 +5411,16 @@
     "name": "DropTargetFrame",
     "game": "shared",
     "role": "visual",
-    "source": "packages/simulator-ui/src/components/DropTargetFrame.tsx"
+    "source": "packages/simulator-ui/src/components/DropTargetFrame.tsx",
+    "usedBy": ["gundam"]
+  },
+  {
+    "id": "shared:EffectArrow",
+    "name": "EffectArrow",
+    "game": "shared",
+    "role": "visual",
+    "source": "packages/simulator-ui/src/animation/overlays/EffectOverlay.tsx",
+    "usedBy": ["cyberpunk"]
   },
   {
     "id": "shared:EffectConnectionsContext",
@@ -3539,49 +5441,96 @@
     "name": "EventLogPanel",
     "game": "shared",
     "role": "visual",
-    "source": "packages/simulator-ui/src/components/EventLogPanel.tsx"
+    "source": "packages/simulator-ui/src/components/EventLogPanel.tsx",
+    "usedBy": [
+      "cyberpunk",
+      "flesh-and-blood",
+      "grand-archive",
+      "gundam",
+      "lorcana",
+      "one-piece",
+      "riftbound"
+    ]
+  },
+  {
+    "id": "shared:FaceDownCards",
+    "name": "FaceDownCards",
+    "game": "shared",
+    "role": "visual",
+    "source": "packages/simulator-ui/src/components/FaceDownCards.tsx",
+    "usedBy": ["gundam", "hubworld-aidalon", "lorcana", "naruto", "one-piece"]
   },
   {
     "id": "shared:FixedSlotCardZone",
     "name": "FixedSlotCardZone",
     "game": "shared",
     "role": "visual",
-    "source": "packages/simulator-ui/src/components/FixedSlotCardZone.tsx"
+    "source": "packages/simulator-ui/src/components/FixedSlotCardZone.tsx",
+    "usedBy": ["gundam"]
   },
   {
     "id": "shared:FixtureNavigation",
     "name": "FixtureNavigation",
     "game": "shared",
     "role": "visual",
-    "source": "packages/simulator-ui/src/components/FixtureNavigation.tsx"
+    "source": "packages/simulator-ui/src/components/FixtureNavigation.tsx",
+    "usedBy": ["grand-archive"]
   },
   {
     "id": "shared:HandZone",
     "name": "HandZone",
     "game": "shared",
     "role": "visual",
-    "source": "packages/simulator-ui/src/components/HandZone.tsx"
+    "source": "packages/simulator-ui/src/components/HandZone.tsx",
+    "usedBy": ["flesh-and-blood", "grand-archive"]
+  },
+  {
+    "id": "shared:InteractionActionMenu",
+    "name": "InteractionActionMenu",
+    "game": "shared",
+    "role": "visual",
+    "source": "packages/simulator-ui/src/interactions/InteractionWorkspace.tsx",
+    "usedBy": ["alpha-clash", "lorcana"]
+  },
+  {
+    "id": "shared:InteractionDraftPrompt",
+    "name": "InteractionDraftPrompt",
+    "game": "shared",
+    "role": "visual",
+    "source": "packages/simulator-ui/src/interactions/InteractionWorkspace.tsx",
+    "usedBy": ["alpha-clash", "grand-archive", "lorcana", "one-piece", "riftbound"]
   },
   {
     "id": "shared:InteractionDraftProvider",
     "name": "InteractionDraftProvider",
     "game": "shared",
     "role": "composition",
-    "source": "packages/simulator-ui/src/interactions/InteractionDraftContext.tsx"
+    "source": "packages/simulator-ui/src/interactions/InteractionDraftContext.tsx",
+    "usedBy": ["grand-archive", "gundam", "riftbound"]
   },
   {
     "id": "shared:InteractionPanel",
     "name": "InteractionPanel",
     "game": "shared",
     "role": "visual",
-    "source": "packages/simulator-ui/src/components/InteractionPanel.tsx"
+    "source": "packages/simulator-ui/src/components/InteractionPanel.tsx",
+    "usedBy": ["cyberpunk"]
   },
   {
     "id": "shared:InteractionResolutionPrompt",
     "name": "InteractionResolutionPrompt",
     "game": "shared",
     "role": "visual",
-    "source": "packages/simulator-ui/src/components/InteractionResolutionPrompt.tsx"
+    "source": "packages/simulator-ui/src/components/InteractionResolutionPrompt.tsx",
+    "usedBy": ["cyberpunk", "flesh-and-blood", "gundam", "riftbound"]
+  },
+  {
+    "id": "shared:InteractionWorkspace",
+    "name": "InteractionWorkspace",
+    "game": "shared",
+    "role": "visual",
+    "source": "packages/simulator-ui/src/interactions/InteractionWorkspace.tsx",
+    "usedBy": ["alpha-clash", "lorcana", "one-piece"]
   },
   {
     "id": "shared:KeyboardNavigator",
@@ -3591,32 +5540,44 @@
     "source": "packages/simulator-ui/src/components/KeyboardNavigator.tsx"
   },
   {
+    "id": "shared:LandscapeNotice",
+    "name": "LandscapeNotice",
+    "game": "shared",
+    "role": "visual",
+    "source": "packages/simulator-ui/src/components/LandscapeNotice.tsx",
+    "usedBy": ["alpha-clash", "cyberpunk", "grand-archive", "riftbound"]
+  },
+  {
     "id": "shared:MaskedCardFrame",
     "name": "MaskedCardFrame",
     "game": "shared",
     "role": "visual",
-    "source": "packages/simulator-ui/src/components/MaskedCardFrame.tsx"
+    "source": "packages/simulator-ui/src/components/MaskedCardFrame.tsx",
+    "usedBy": ["cyberpunk"]
   },
   {
     "id": "shared:MatchHistoryPanel",
     "name": "MatchHistoryPanel",
     "game": "shared",
     "role": "visual",
-    "source": "packages/simulator-ui/src/components/MatchHistoryPanel.tsx"
+    "source": "packages/simulator-ui/src/components/MatchHistoryPanel.tsx",
+    "usedBy": ["flesh-and-blood", "grand-archive"]
   },
   {
     "id": "shared:MobileBattlefieldLane",
     "name": "MobileBattlefieldLane",
     "game": "shared",
     "role": "visual",
-    "source": "packages/simulator-ui/src/components/MobilePortraitBoard.tsx"
+    "source": "packages/simulator-ui/src/components/MobilePortraitBoard.tsx",
+    "usedBy": ["cyberpunk"]
   },
   {
     "id": "shared:MobileHandDock",
     "name": "MobileHandDock",
     "game": "shared",
     "role": "visual",
-    "source": "packages/simulator-ui/src/components/MobilePortraitBoard.tsx"
+    "source": "packages/simulator-ui/src/components/MobilePortraitBoard.tsx",
+    "usedBy": ["cyberpunk"]
   },
   {
     "id": "shared:MobileMirrorLedger",
@@ -3630,56 +5591,110 @@
     "name": "MobilePlayerRail",
     "game": "shared",
     "role": "visual",
-    "source": "packages/simulator-ui/src/components/MobilePortraitBoard.tsx"
+    "source": "packages/simulator-ui/src/components/MobilePortraitBoard.tsx",
+    "usedBy": ["cyberpunk", "gundam", "naruto", "one-piece"]
   },
   {
     "id": "shared:MobilePortraitBoard",
     "name": "MobilePortraitBoard",
     "game": "shared",
     "role": "visual",
-    "source": "packages/simulator-ui/src/components/MobilePortraitBoard.tsx"
+    "source": "packages/simulator-ui/src/components/MobilePortraitBoard.tsx",
+    "usedBy": ["cyberpunk"]
   },
   {
     "id": "shared:MobileZoneInventoryPopover",
     "name": "MobileZoneInventoryPopover",
     "game": "shared",
     "role": "visual",
-    "source": "packages/simulator-ui/src/components/MobilePortraitBoard.tsx"
+    "source": "packages/simulator-ui/src/components/MobilePortraitBoard.tsx",
+    "usedBy": ["cyberpunk"]
+  },
+  {
+    "id": "shared:presentation:MotionGallery",
+    "name": "MotionGallery",
+    "game": "shared",
+    "role": "visual",
+    "source": "packages/simulator-presentation/src/MotionGallery.tsx",
+    "usedBy": ["alpha-clash", "grand-archive"]
+  },
+  {
+    "id": "shared:presentation:OpeningPresentation",
+    "name": "OpeningPresentation",
+    "game": "shared",
+    "role": "visual",
+    "source": "packages/simulator-presentation/src/opening/OpeningPresentation.tsx"
+  },
+  {
+    "id": "shared:presentation:OpeningScene",
+    "name": "OpeningScene",
+    "game": "shared",
+    "role": "visual",
+    "source": "packages/simulator-presentation/src/opening/OpeningScene.tsx"
   },
   {
     "id": "shared:PendingResolutionCards",
     "name": "PendingResolutionCards",
     "game": "shared",
-    "role": "composition",
-    "source": "packages/simulator-ui/src/components/PendingResolutionCards.tsx"
+    "role": "visual",
+    "source": "packages/simulator-ui/src/components/PendingResolutionCards.tsx",
+    "usedBy": ["cyberpunk", "riftbound"]
+  },
+  {
+    "id": "shared:PointerAimOverlay",
+    "name": "PointerAimOverlay",
+    "game": "shared",
+    "role": "visual",
+    "source": "packages/simulator-ui/src/components/PointerAimOverlay.tsx",
+    "usedBy": ["riftbound"]
   },
   {
     "id": "shared:PointerDragDropSurface",
     "name": "PointerDragDropSurface",
     "game": "shared",
     "role": "composition",
-    "source": "packages/simulator-ui/src/components/PointerDragDropSurface.tsx"
+    "source": "packages/simulator-ui/src/components/PointerDragDropSurface.tsx",
+    "usedBy": ["alpha-clash", "cyberpunk", "gundam", "hubworld-aidalon", "lorcana", "riftbound"]
   },
   {
     "id": "shared:PointerDraggable",
     "name": "PointerDraggable",
     "game": "shared",
     "role": "visual",
-    "source": "packages/simulator-ui/src/components/PointerDraggable.tsx"
+    "source": "packages/simulator-ui/src/components/PointerDraggable.tsx",
+    "usedBy": ["alpha-clash", "gundam", "lorcana", "riftbound"]
   },
   {
     "id": "shared:PointerDroppable",
     "name": "PointerDroppable",
     "game": "shared",
     "role": "visual",
-    "source": "packages/simulator-ui/src/components/PointerDroppable.tsx"
+    "source": "packages/simulator-ui/src/components/PointerDroppable.tsx",
+    "usedBy": ["alpha-clash", "gundam", "lorcana", "riftbound"]
   },
   {
     "id": "shared:PostGameModal",
     "name": "PostGameModal",
     "game": "shared",
     "role": "visual",
-    "source": "packages/simulator-ui/src/components/PostGameModal.tsx"
+    "source": "packages/simulator-ui/src/components/PostGameModal.tsx",
+    "usedBy": ["alpha-clash", "cyberpunk", "hubworld-aidalon", "riftbound"]
+  },
+  {
+    "id": "shared:presentation:PresentationSettingsProvider",
+    "name": "PresentationSettingsProvider",
+    "game": "shared",
+    "role": "composition",
+    "source": "packages/simulator-presentation/src/presentation-settings.tsx",
+    "usedBy": ["alpha-clash", "grand-archive"]
+  },
+  {
+    "id": "shared:presentation:PresentationZone",
+    "name": "PresentationZone",
+    "game": "shared",
+    "role": "visual",
+    "source": "packages/simulator-presentation/src/zones.tsx",
+    "usedBy": ["grand-archive"]
   },
   {
     "id": "shared:PriorityRing",
@@ -3689,6 +5704,13 @@
     "source": "packages/simulator-ui/src/components/PriorityRing.tsx"
   },
   {
+    "id": "shared:presentation:PromptBanner",
+    "name": "PromptBanner",
+    "game": "shared",
+    "role": "visual",
+    "source": "packages/simulator-presentation/src/TargetModal.tsx"
+  },
+  {
     "id": "shared:PromptBanner",
     "name": "PromptBanner",
     "game": "shared",
@@ -3696,25 +5718,44 @@
     "source": "packages/simulator-ui/src/components/PromptBanner.tsx"
   },
   {
+    "id": "shared:presentation:ResolutionFocusCard",
+    "name": "ResolutionFocusCard",
+    "game": "shared",
+    "role": "visual",
+    "source": "packages/simulator-presentation/src/ResolutionFocusCard.tsx",
+    "usedBy": ["alpha-clash"]
+  },
+  {
+    "id": "shared:presentation:ResolutionValue",
+    "name": "ResolutionValue",
+    "game": "shared",
+    "role": "visual",
+    "source": "packages/simulator-presentation/src/dom.tsx",
+    "usedBy": ["alpha-clash", "grand-archive"]
+  },
+  {
     "id": "shared:ResolvingEntityStage",
     "name": "ResolvingEntityStage",
     "game": "shared",
     "role": "visual",
-    "source": "packages/simulator-ui/src/components/ResolvingEntityStage.tsx"
+    "source": "packages/simulator-ui/src/components/ResolvingEntityStage.tsx",
+    "usedBy": ["gundam"]
   },
   {
     "id": "shared:ResourceCardZone",
     "name": "ResourceCardZone",
     "game": "shared",
     "role": "visual",
-    "source": "packages/simulator-ui/src/components/ResourceCardZone.tsx"
+    "source": "packages/simulator-ui/src/components/ResourceCardZone.tsx",
+    "usedBy": ["cyberpunk", "gundam"]
   },
   {
     "id": "shared:RunbookPanel",
     "name": "RunbookPanel",
     "game": "shared",
     "role": "visual",
-    "source": "packages/simulator-ui/src/components/RunbookPanel.tsx"
+    "source": "packages/simulator-ui/src/components/RunbookPanel.tsx",
+    "usedBy": ["grand-archive"]
   },
   {
     "id": "shared:SceneArtworkContext",
@@ -3724,6 +5765,14 @@
     "source": "packages/simulator-ui/src/animation/overlays/SceneEffect.tsx"
   },
   {
+    "id": "shared:presentation:SceneCard",
+    "name": "SceneCard",
+    "game": "shared",
+    "role": "visual",
+    "source": "packages/simulator-presentation/src/three.tsx",
+    "usedBy": ["alpha-clash", "grand-archive", "hubworld-aidalon", "lorcana", "riftbound"]
+  },
+  {
     "id": "shared:SeatSummary",
     "name": "SeatSummary",
     "game": "shared",
@@ -3731,179 +5780,28 @@
     "source": "packages/simulator-ui/src/components/SeatSummary.tsx"
   },
   {
-    "id": "shared:Sidebar",
-    "name": "Sidebar",
-    "game": "shared",
-    "role": "visual",
-    "source": "packages/simulator-ui/src/components/Sidebar/Sidebar.tsx"
-  },
-  {
-    "id": "shared:SidebarContent",
-    "name": "SidebarContent",
-    "game": "shared",
-    "role": "visual",
-    "source": "packages/simulator-ui/src/components/Sidebar/SidebarContent.tsx"
-  },
-  {
-    "id": "shared:SidebarFooter",
-    "name": "SidebarFooter",
-    "game": "shared",
-    "role": "visual",
-    "source": "packages/simulator-ui/src/components/Sidebar/SidebarFooter.tsx"
-  },
-  {
-    "id": "shared:SidebarGroup",
-    "name": "SidebarGroup",
-    "game": "shared",
-    "role": "visual",
-    "source": "packages/simulator-ui/src/components/Sidebar/SidebarGroup.tsx"
-  },
-  {
-    "id": "shared:SidebarGroupAction",
-    "name": "SidebarGroupAction",
-    "game": "shared",
-    "role": "visual",
-    "source": "packages/simulator-ui/src/components/Sidebar/SidebarGroupAction.tsx"
-  },
-  {
-    "id": "shared:SidebarGroupContent",
-    "name": "SidebarGroupContent",
-    "game": "shared",
-    "role": "visual",
-    "source": "packages/simulator-ui/src/components/Sidebar/SidebarGroupContent.tsx"
-  },
-  {
-    "id": "shared:SidebarGroupLabel",
-    "name": "SidebarGroupLabel",
-    "game": "shared",
-    "role": "visual",
-    "source": "packages/simulator-ui/src/components/Sidebar/SidebarGroupLabel.tsx"
-  },
-  {
-    "id": "shared:SidebarHeader",
-    "name": "SidebarHeader",
-    "game": "shared",
-    "role": "visual",
-    "source": "packages/simulator-ui/src/components/Sidebar/SidebarHeader.tsx"
-  },
-  {
-    "id": "shared:SidebarInput",
-    "name": "SidebarInput",
-    "game": "shared",
-    "role": "visual",
-    "source": "packages/simulator-ui/src/components/Sidebar/SidebarInput.tsx"
-  },
-  {
-    "id": "shared:SidebarInset",
-    "name": "SidebarInset",
-    "game": "shared",
-    "role": "visual",
-    "source": "packages/simulator-ui/src/components/Sidebar/SidebarInset.tsx"
-  },
-  {
-    "id": "shared:SidebarMenu",
-    "name": "SidebarMenu",
-    "game": "shared",
-    "role": "visual",
-    "source": "packages/simulator-ui/src/components/Sidebar/SidebarMenu.tsx"
-  },
-  {
-    "id": "shared:SidebarMenuAction",
-    "name": "SidebarMenuAction",
-    "game": "shared",
-    "role": "visual",
-    "source": "packages/simulator-ui/src/components/Sidebar/SidebarMenuAction.tsx"
-  },
-  {
-    "id": "shared:SidebarMenuBadge",
-    "name": "SidebarMenuBadge",
-    "game": "shared",
-    "role": "visual",
-    "source": "packages/simulator-ui/src/components/Sidebar/SidebarMenuBadge.tsx"
-  },
-  {
-    "id": "shared:SidebarMenuButton",
-    "name": "SidebarMenuButton",
-    "game": "shared",
-    "role": "visual",
-    "source": "packages/simulator-ui/src/components/Sidebar/SidebarMenuButton.tsx"
-  },
-  {
-    "id": "shared:SidebarMenuItem",
-    "name": "SidebarMenuItem",
-    "game": "shared",
-    "role": "visual",
-    "source": "packages/simulator-ui/src/components/Sidebar/SidebarMenuItem.tsx"
-  },
-  {
-    "id": "shared:SidebarMenuSkeleton",
-    "name": "SidebarMenuSkeleton",
-    "game": "shared",
-    "role": "visual",
-    "source": "packages/simulator-ui/src/components/Sidebar/SidebarMenuSkeleton.tsx"
-  },
-  {
-    "id": "shared:SidebarMenuSub",
-    "name": "SidebarMenuSub",
-    "game": "shared",
-    "role": "visual",
-    "source": "packages/simulator-ui/src/components/Sidebar/SidebarMenuSub.tsx"
-  },
-  {
-    "id": "shared:SidebarMenuSubButton",
-    "name": "SidebarMenuSubButton",
-    "game": "shared",
-    "role": "visual",
-    "source": "packages/simulator-ui/src/components/Sidebar/SidebarMenuSubButton.tsx"
-  },
-  {
-    "id": "shared:SidebarMenuSubItem",
-    "name": "SidebarMenuSubItem",
-    "game": "shared",
-    "role": "visual",
-    "source": "packages/simulator-ui/src/components/Sidebar/SidebarMenuSubItem.tsx"
-  },
-  {
-    "id": "shared:SidebarProvider",
-    "name": "SidebarProvider",
-    "game": "shared",
-    "role": "composition",
-    "source": "packages/simulator-ui/src/components/Sidebar/SidebarProvider.tsx"
-  },
-  {
-    "id": "shared:SidebarRail",
-    "name": "SidebarRail",
-    "game": "shared",
-    "role": "visual",
-    "source": "packages/simulator-ui/src/components/Sidebar/SidebarRail.tsx"
-  },
-  {
-    "id": "shared:SidebarSeparator",
-    "name": "SidebarSeparator",
-    "game": "shared",
-    "role": "visual",
-    "source": "packages/simulator-ui/src/components/Sidebar/SidebarSeparator.tsx"
-  },
-  {
-    "id": "shared:SidebarTrigger",
-    "name": "SidebarTrigger",
-    "game": "shared",
-    "role": "visual",
-    "source": "packages/simulator-ui/src/components/Sidebar/SidebarTrigger.tsx"
-  },
-  {
     "id": "shared:SimulatorActivityTabs",
     "name": "SimulatorActivityTabs",
     "game": "shared",
     "role": "visual",
-    "source": "packages/simulator-ui/src/components/SimulatorMatchSidebar.tsx"
+    "source": "packages/simulator-ui/src/components/SimulatorMatchSidebar.tsx",
+    "usedBy": ["cyberpunk", "flesh-and-blood", "gundam", "one-piece"]
   },
   {
     "id": "shared:SimulatorCancelledMatch",
     "name": "SimulatorCancelledMatch",
     "game": "shared",
     "role": "visual",
-    "source": "packages/simulator-ui/src/components/SimulatorCancelledMatch.tsx"
+    "source": "packages/simulator-ui/src/components/SimulatorCancelledMatch.tsx",
+    "usedBy": ["cyberpunk", "flesh-and-blood", "grand-archive"]
+  },
+  {
+    "id": "shared:presentation:SimulatorEffectCanvas",
+    "name": "SimulatorEffectCanvas",
+    "game": "shared",
+    "role": "visual",
+    "source": "packages/simulator-presentation/src/SimulatorEffectCanvas.tsx",
+    "usedBy": ["alpha-clash", "cyberpunk", "grand-archive", "riftbound"]
   },
   {
     "id": "shared:SimulatorEntityVisual",
@@ -3917,42 +5815,68 @@
     "name": "SimulatorEntityVisualProvider",
     "game": "shared",
     "role": "composition",
-    "source": "packages/simulator-ui/src/animation/components/SimulatorEntityVisual.tsx"
-  },
-  {
-    "id": "shared:SimulatorHarness",
-    "name": "SimulatorHarness",
-    "game": "shared",
-    "role": "visual",
-    "source": "packages/simulator-ui/src/SimulatorHarness.tsx"
+    "source": "packages/simulator-ui/src/animation/components/SimulatorEntityVisual.tsx",
+    "usedBy": [
+      "alpha-clash",
+      "cyberpunk",
+      "flesh-and-blood",
+      "grand-archive",
+      "gundam",
+      "hubworld-aidalon",
+      "lorcana",
+      "naruto",
+      "one-piece",
+      "riftbound"
+    ]
   },
   {
     "id": "shared:SimulatorMatchActionDock",
     "name": "SimulatorMatchActionDock",
     "game": "shared",
     "role": "visual",
-    "source": "packages/simulator-ui/src/components/SimulatorMatchSidebar.tsx"
+    "source": "packages/simulator-ui/src/components/SimulatorMatchSidebar.tsx",
+    "usedBy": ["flesh-and-blood", "gundam", "one-piece"]
   },
   {
     "id": "shared:SimulatorMatchParticipantView",
     "name": "SimulatorMatchParticipantView",
     "game": "shared",
     "role": "visual",
-    "source": "packages/simulator-ui/src/components/SimulatorMatchSidebar.tsx"
+    "source": "packages/simulator-ui/src/components/SimulatorMatchSidebar.tsx",
+    "usedBy": ["flesh-and-blood"]
   },
   {
     "id": "shared:SimulatorMatchSidebar",
     "name": "SimulatorMatchSidebar",
     "game": "shared",
     "role": "visual",
-    "source": "packages/simulator-ui/src/components/SimulatorMatchSidebar.tsx"
+    "source": "packages/simulator-ui/src/components/SimulatorMatchSidebar.tsx",
+    "usedBy": [
+      "cyberpunk",
+      "flesh-and-blood",
+      "grand-archive",
+      "gundam",
+      "lorcana",
+      "naruto",
+      "one-piece"
+    ]
   },
   {
     "id": "shared:SimulatorRouteStatus",
     "name": "SimulatorRouteStatus",
     "game": "shared",
     "role": "visual",
-    "source": "packages/simulator-ui/src/components/SimulatorRouteStatus.tsx"
+    "source": "packages/simulator-ui/src/components/SimulatorRouteStatus.tsx",
+    "usedBy": [
+      "alpha-clash",
+      "cyberpunk",
+      "flesh-and-blood",
+      "grand-archive",
+      "gundam",
+      "lorcana",
+      "naruto",
+      "riftbound"
+    ]
   },
   {
     "id": "shared:SimulatorSidebarIconButton",
@@ -3966,14 +5890,25 @@
     "name": "SimulatorViewportRailPortal",
     "game": "shared",
     "role": "visual",
-    "source": "packages/simulator-ui/src/components/SimulatorViewportShell.tsx"
+    "source": "packages/simulator-ui/src/components/SimulatorViewportShell.tsx",
+    "usedBy": ["cyberpunk", "grand-archive"]
   },
   {
     "id": "shared:SimulatorViewportShell",
     "name": "SimulatorViewportShell",
     "game": "shared",
     "role": "visual",
-    "source": "packages/simulator-ui/src/components/SimulatorViewportShell.tsx"
+    "source": "packages/simulator-ui/src/components/SimulatorViewportShell.tsx",
+    "usedBy": [
+      "cyberpunk",
+      "flesh-and-blood",
+      "grand-archive",
+      "gundam",
+      "lorcana",
+      "naruto",
+      "one-piece",
+      "riftbound"
+    ]
   },
   {
     "id": "shared:SimulatorViewportSidebarToolsProvider",
@@ -3987,7 +5922,24 @@
     "name": "SingleCardZone",
     "game": "shared",
     "role": "visual",
-    "source": "packages/simulator-ui/src/components/SingleCardZone.tsx"
+    "source": "packages/simulator-ui/src/components/SingleCardZone.tsx",
+    "usedBy": ["flesh-and-blood", "one-piece"]
+  },
+  {
+    "id": "shared:presentation:SleevedSceneCard",
+    "name": "SleevedSceneCard",
+    "game": "shared",
+    "role": "visual",
+    "source": "packages/simulator-presentation/src/three.tsx",
+    "usedBy": ["cyberpunk"]
+  },
+  {
+    "id": "shared:presentation:SpatialZoneTargets",
+    "name": "SpatialZoneTargets",
+    "game": "shared",
+    "role": "visual",
+    "source": "packages/simulator-presentation/src/inspection.tsx",
+    "usedBy": ["alpha-clash"]
   },
   {
     "id": "shared:StatusBar",
@@ -4001,7 +5953,8 @@
     "name": "TabletopActionButton",
     "game": "shared",
     "role": "visual",
-    "source": "packages/simulator-ui/src/components/TabletopActionButton.tsx"
+    "source": "packages/simulator-ui/src/components/TabletopActionButton.tsx",
+    "usedBy": ["one-piece", "riftbound"]
   },
   {
     "id": "shared:TabletopAttachmentStack",
@@ -4011,46 +5964,75 @@
     "source": "packages/simulator-ui/src/components/TabletopAttachmentStack.tsx"
   },
   {
+    "id": "shared:presentation:TabletopCanvas",
+    "name": "TabletopCanvas",
+    "game": "shared",
+    "role": "visual",
+    "source": "packages/simulator-presentation/src/TabletopCanvas.tsx",
+    "usedBy": [
+      "alpha-clash",
+      "cyberpunk",
+      "grand-archive",
+      "hubworld-aidalon",
+      "lorcana",
+      "riftbound"
+    ]
+  },
+  {
+    "id": "shared:TabletopCoin",
+    "name": "TabletopCoin",
+    "game": "shared",
+    "role": "visual",
+    "source": "packages/simulator-ui/src/components/TabletopCoin.tsx",
+    "usedBy": ["riftbound"]
+  },
+  {
     "id": "shared:TabletopCounterBadge",
     "name": "TabletopCounterBadge",
     "game": "shared",
     "role": "visual",
-    "source": "packages/simulator-ui/src/components/TabletopCounterBadge.tsx"
+    "source": "packages/simulator-ui/src/components/TabletopCounterBadge.tsx",
+    "usedBy": ["flesh-and-blood", "gundam", "lorcana", "naruto", "one-piece"]
   },
   {
     "id": "shared:TabletopDie",
     "name": "TabletopDie",
     "game": "shared",
     "role": "visual",
-    "source": "packages/simulator-ui/src/components/TabletopDie.tsx"
+    "source": "packages/simulator-ui/src/components/TabletopDie.tsx",
+    "usedBy": ["cyberpunk", "riftbound"]
   },
   {
     "id": "shared:TabletopDieButton",
     "name": "TabletopDieButton",
     "game": "shared",
     "role": "visual",
-    "source": "packages/simulator-ui/src/components/TabletopDie.tsx"
+    "source": "packages/simulator-ui/src/components/TabletopDie.tsx",
+    "usedBy": ["cyberpunk"]
   },
   {
     "id": "shared:TabletopStatementsPanel",
     "name": "TabletopStatementsPanel",
     "game": "shared",
     "role": "visual",
-    "source": "packages/simulator-ui/src/components/TabletopStatementsPanel.tsx"
+    "source": "packages/simulator-ui/src/components/TabletopStatementsPanel.tsx",
+    "usedBy": ["riftbound"]
   },
   {
     "id": "shared:TargetFilterModal",
     "name": "TargetFilterModal",
     "game": "shared",
     "role": "visual",
-    "source": "packages/simulator-ui/src/components/TargetFilterModal.tsx"
+    "source": "packages/simulator-ui/src/components/TargetFilterModal.tsx",
+    "usedBy": ["cyberpunk", "flesh-and-blood", "riftbound"]
   },
   {
     "id": "shared:TargetingArrow",
     "name": "TargetingArrow",
     "game": "shared",
     "role": "visual",
-    "source": "packages/simulator-ui/src/components/TargetingArrow.tsx"
+    "source": "packages/simulator-ui/src/components/TargetingArrow.tsx",
+    "usedBy": ["cyberpunk", "grand-archive"]
   },
   {
     "id": "shared:TargetingContext",
@@ -4064,7 +6046,8 @@
     "name": "TargetingOverlay",
     "game": "shared",
     "role": "visual",
-    "source": "packages/simulator-ui/src/components/TargetingOverlay.tsx"
+    "source": "packages/simulator-ui/src/components/TargetingOverlay.tsx",
+    "usedBy": ["riftbound"]
   },
   {
     "id": "shared:TargetingPreviewBadge",
@@ -4078,7 +6061,8 @@
     "name": "TargetingProvider",
     "game": "shared",
     "role": "composition",
-    "source": "packages/simulator-ui/src/components/TargetingContext.tsx"
+    "source": "packages/simulator-ui/src/components/TargetingContext.tsx",
+    "usedBy": ["gundam"]
   },
   {
     "id": "shared:TargetingSpotlight",
@@ -4086,6 +6070,14 @@
     "game": "shared",
     "role": "visual",
     "source": "packages/simulator-ui/src/components/TargetingSpotlight.tsx"
+  },
+  {
+    "id": "shared:presentation:TargetModal",
+    "name": "TargetModal",
+    "game": "shared",
+    "role": "visual",
+    "source": "packages/simulator-presentation/src/TargetModal.tsx",
+    "usedBy": ["alpha-clash", "grand-archive", "lorcana", "riftbound"]
   },
   {
     "id": "shared:TokenRow",
@@ -4099,7 +6091,16 @@
     "name": "TurnIndicator",
     "game": "shared",
     "role": "visual",
-    "source": "packages/simulator-ui/src/components/TurnIndicator.tsx"
+    "source": "packages/simulator-ui/src/components/TurnIndicator.tsx",
+    "usedBy": ["one-piece"]
+  },
+  {
+    "id": "shared:presentation:TurnOrderCoin",
+    "name": "TurnOrderCoin",
+    "game": "shared",
+    "role": "visual",
+    "source": "packages/simulator-presentation/src/opening/TurnOrderCoin.tsx",
+    "usedBy": ["riftbound"]
   },
   {
     "id": "shared:ViewerSafeCardImage",
@@ -4107,6 +6108,14 @@
     "game": "shared",
     "role": "visual",
     "source": "packages/simulator-ui/src/components/ViewerSafeCardImage.tsx"
+  },
+  {
+    "id": "shared:ZoneCardTargetsContext",
+    "name": "ZoneCardTargetsContext",
+    "game": "shared",
+    "role": "composition",
+    "source": "packages/simulator-ui/src/components/ZoneCardFace.tsx",
+    "usedBy": ["one-piece"]
   },
   {
     "id": "shared:ZoneFrame",

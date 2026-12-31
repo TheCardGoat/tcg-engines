@@ -29,9 +29,13 @@ export const bellwetherHighlyQualified: CharacterCard = {
   willpower: 2,
   lore: 2,
   inkable: false,
+  externalIds: {
+    lorcast: "crd_dcfaa2c002734b51a1bcb80dc3c6f0f9",
+    tcgPlayer: "722509",
+  },
   text: [
     {
-      title: "Clever Plan",
+      title: "CLEVER PLAN",
       description:
         "When you play this character, you may put chosen opposing character with cost 2 or less into their player's inkwell facedown and exerted.",
     },

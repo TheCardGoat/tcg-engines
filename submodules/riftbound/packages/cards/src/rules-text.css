@@ -1,0 +1,80 @@
+/* Shared printed-text styling for React and Svelte. Em sizing follows the reader's font size. */
+.riftbound-rules-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.7;
+}
+.riftbound-rules-keyword {
+  display: inline-block;
+  vertical-align: baseline;
+  padding: 0.08em 0.48em 0.1em;
+  margin-inline: 0.06em;
+  color: #fff;
+  background: #807442;
+  clip-path: polygon(0.32em 0, 100% 0, calc(100% - 0.32em) 100%, 0 100%);
+  font-size: 0.82em;
+  font-weight: 750;
+  font-style: italic;
+  line-height: 1.15;
+  letter-spacing: 0.025em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.riftbound-rules-keyword[data-tone="action"] {
+  background: #397f6b;
+}
+.riftbound-rules-keyword[data-tone="reaction"] {
+  background: #187c6d;
+}
+.riftbound-rules-keyword[data-keyword="level"] {
+  background: #9dba37;
+  color: #142118;
+}
+.riftbound-rules-keyword[data-keyword="assault"] {
+  background: #ad315d;
+}
+.riftbound-rules-symbol {
+  display: inline-block;
+  vertical-align: -0.2em;
+  width: 1.15em;
+  height: 1.15em;
+  margin-inline: 0.06em;
+  object-fit: contain;
+  /* Official white strokes need contrast on light web pages as well as the dark tabletop. */
+  background: #153545;
+  border-radius: 50%;
+}
+.riftbound-rules-symbol-fallback {
+  font-weight: 600;
+}
+
+.riftbound-rules-keyword[data-keyword="add"] {
+  background: #626767;
+}
+.riftbound-rules-keyword[data-chevron="true"] {
+  padding-right: 0.7em;
+  clip-path: polygon(0.32em 0, calc(100% - 0.4em) 0, 100% 50%, calc(100% - 0.4em) 100%, 0 100%);
+}
+
+/* Any Energy amount uses the printed white frame and dark digits. */
+.riftbound-rules-energy {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  vertical-align: -0.1em;
+  min-width: 1.2em;
+  height: 1.2em;
+  box-sizing: border-box;
+  padding-inline: 0.18em;
+  margin-inline: 0.06em;
+  border-radius: 999px;
+  background: #fff;
+  color: #013951;
+  box-shadow: inset 0 0 0 1px #013951;
+  font-family: sans-serif;
+  font-weight: 750;
+  font-size: 0.95em;
+  line-height: 1;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}

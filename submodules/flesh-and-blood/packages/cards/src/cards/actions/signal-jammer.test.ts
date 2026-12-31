@@ -16,7 +16,7 @@ import { signalJammerBlue } from "./signal-jammer.ts";
  * you remove a steam counter from it.
  */
 
-describe("Dissolution Sphere (EVR071) AAA", () => {
+describe("Signal Jammer", () => {
   it("happy: enters with a steam counter; the next action phase consumes it, the turn after destroys", () => {
     const game = FabTestEngine.start(
       {

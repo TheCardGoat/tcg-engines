@@ -30,6 +30,10 @@ export const kitCloudkickerUnpredictableCourier: CharacterCard = {
   lore: 1,
   inkable: true,
   vanilla: true,
+  externalIds: {
+    lorcast: "crd_a26c42e9d5764f16a440e3184830ce31",
+    tcgPlayer: "722524",
+  },
   classifications: ["Dreamborn", "Ally"],
   i18n: kitCloudkickerUnpredictableCourierI18n,
 };

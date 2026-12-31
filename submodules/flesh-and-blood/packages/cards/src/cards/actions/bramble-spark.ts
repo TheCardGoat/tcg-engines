@@ -1,13 +1,14 @@
 import { nextAttackActionLatch } from "@tcg/flesh-and-blood-types";
 import { fusion } from "../shared/keywords.ts";
 import { goAgain } from "../shared/keywords.ts";
-import { definePitchFamily } from "../../authoring/pitch-family.ts";
+import { definePitchFamily, pitchMap } from "../../authoring/pitch-family.ts";
 import { fabPitchFamilies } from "../../generated/card-identities/actions/bramble-spark.generated.ts";
 
 export const brambleSpark = definePitchFamily(fabPitchFamilies["bramble-spark"], {
+  parameters: pitchMap({ red: 3, yellow: 2, blue: 1 }),
   keywords: [fusion("Earth"), goAgain],
 
-  abilities: () => ({
+  abilities: (bonus) => ({
     grantArcaneDamageOnAttack: {
       kind: "resolution",
       effect: {
@@ -28,14 +29,8 @@ export const brambleSpark = definePitchFamily(fabPitchFamilies["bramble-spark"],
                   player: "ability-controller",
                 },
                 observes: {
-                  kind: "event-object",
+                  kind: "source",
                   selector: "attack",
-                  relationship: {
-                    kind: "any",
-                  },
-                  filter: {
-                    name: "This",
-                  },
                 },
               },
             },
@@ -69,7 +64,7 @@ export const brambleSpark = definePitchFamily(fabPitchFamilies["bramble-spark"],
         type: "modify-numeric",
         property: "power",
         op: "add",
-        amount: 3,
+        amount: bonus,
         target: {
           selector: "this-attack",
         },

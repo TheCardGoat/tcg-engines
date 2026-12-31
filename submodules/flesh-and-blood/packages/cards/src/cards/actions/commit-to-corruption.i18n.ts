@@ -5,7 +5,8 @@ export const commitToCorruptionI18n = defineFamilyI18n(commitToCorruption, {
   en: {
     name: "Commit to Corruption",
     typeText: "Shadow Necromancer Action",
-    text: 'Your next attack this turn gets +3{p} and "When this hits, create a Corrupted Corpse in your banished zone."\nGo again',
+    text: ({ powerBonus }) =>
+      `Your next attack this turn gets +${powerBonus}{p} and "When this hits, create a Corrupted Corpse in your banished zone."\nGo again`,
   },
 });
 

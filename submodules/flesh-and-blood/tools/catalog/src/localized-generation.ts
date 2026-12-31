@@ -10,11 +10,10 @@ import type {
 import {
   FAB_CUBE_DEFAULT_REF,
   FAB_CUBE_LANGUAGES,
-  scrapeFabCube,
-  writeRawSnapshot,
   type FabCubeLanguage,
 } from "../../scraper/src/index.ts";
 
+import { refreshSnapshot } from "./refresh-snapshot.ts";
 import { catalogKeyIndex, extractLocalizedCatalogData } from "./localized.ts";
 import { fleshAndBloodAssetPrintingsFromManifest } from "./index.ts";
 
@@ -57,6 +56,8 @@ function sortedPrintingsByCanonicalId(
 
 export async function generateLocalizedCatalogFiles(options: {
   workspaceRoot: string;
+  outputDirectory?: string;
+  offline?: boolean;
   assetManifestPath: string;
   sourceRef?: string;
   sourceVersion?: string;
@@ -66,7 +67,8 @@ export async function generateLocalizedCatalogFiles(options: {
 }): Promise<readonly LocalizedGenerationSummary[]> {
   const sourceRef = options.sourceRef ?? FAB_CUBE_DEFAULT_REF;
   const languages = options.languages ?? DEFAULT_LOCALIZED_LANGUAGES;
-  const generatedDirectory = path.join(options.workspaceRoot, "packages/cards/src/generated");
+  const generatedDirectory =
+    options.outputDirectory ?? path.join(options.workspaceRoot, "packages/cards/src/generated");
   const cardDataPath = path.join(generatedDirectory, "flesh-and-blood-card-data.json");
   const cardData = CatalogKeysSchema.parse(JSON.parse(await readFile(cardDataPath, "utf8")));
   const keys = catalogKeyIndex(cardData);
@@ -78,17 +80,15 @@ export async function generateLocalizedCatalogFiles(options: {
   let sourceVersion = options.sourceVersion;
   const summary: LocalizedGenerationSummary[] = [];
   for (const language of languages) {
-    const snapshot = await scrapeFabCube({
+    const { snapshot, snapshotPath } = await refreshSnapshot({
+      workspaceRoot: options.workspaceRoot,
+      offline: options.offline === true,
       sourceRef,
       ...(sourceVersion ? { sourceVersion } : {}),
       language,
       ...(options.githubToken ? { githubToken: options.githubToken } : {}),
     });
     sourceVersion ??= snapshot.sourceVersion;
-    const snapshotPath = await writeRawSnapshot(
-      snapshot,
-      path.join(options.workspaceRoot, ".cache/raw"),
-    );
     const extraction = extractLocalizedCatalogData({ snapshot, keys, assetPrintings });
     if (!options.allowUnmatchedCards && extraction.unmatchedCardIds.length > 0) {
       throw new Error(

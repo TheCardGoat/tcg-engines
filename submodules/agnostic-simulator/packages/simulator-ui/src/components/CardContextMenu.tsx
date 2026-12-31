@@ -31,7 +31,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 
-import { CardFace } from "./CardFace";
+import { GameCardFace } from "../animation/components/SimulatorEntityVisual";
 import { ViewerSafeCardImage } from "./ViewerSafeCardImage";
 import classes from "./CardContextMenu.module.css";
 import { useSimulatorViewportLayout } from "./SimulatorViewportShell";
@@ -358,10 +358,15 @@ export function CardContextMenu({
               {entity.title}
             </h2>
             <div className={classes.identity}>
-              {visualIdentity.renderIdentity({ entity, mode, onInspect: inspectCard,
+              {visualIdentity.renderIdentity({
+                entity,
+                mode,
+                onInspect: inspectCard,
                 onPreviewStart: () => {
-                  if (usesNativePreview) { setNativePreviewHovered(true); showNativePreview("hover"); }
-                  else if (!isMobileLayout) setPreviewHovered(true);
+                  if (usesNativePreview) {
+                    setNativePreviewHovered(true);
+                    showNativePreview("hover");
+                  } else if (!isMobileLayout) setPreviewHovered(true);
                 },
                 onPreviewEnd: () => {
                   if (usesNativePreview) {
@@ -526,6 +531,7 @@ export function CardContextMenu({
                     aria-haspopup={row.role === "submenu" ? "menu" : undefined}
                     aria-keyshortcuts={action.shortcut}
                     data-action-id={action.id}
+                    data-command-ref={action.commandRef}
                     data-action-availability={disabled ? "disabled" : "enabled"}
                     data-action-role={row.role}
                     data-action-depth={row.depth}
@@ -808,7 +814,7 @@ function CardImageDialog({ entity, onClose }: { entity: SimulatorEntity; onClose
             <IconX size={18} aria-hidden="true" />
           </button>
         </header>
-        <CardFace entity={entity} as="div" density="full" fill tabIndex={-1} />
+        <GameCardFace entity={entity} as="div" density="full" fill tabIndex={-1} />
       </section>
     </div>,
     document.body,
@@ -838,7 +844,7 @@ function DetailedCardContext({
   );
   const relationships = entity.details?.relationships ?? [];
   const relatedEntityById = new Map(relatedEntities.map((related) => [related.id, related]));
-  const visibleTags = [...entity.states, ...entity.traits].filter(
+  const visibleTags = [...new Set([...entity.states, ...entity.traits])].filter(
     (tag) => !entity.subtitle.toLocaleLowerCase().includes(tag.toLocaleLowerCase()),
   );
   const showTags = !visualIdentity?.hideDetailsTags;
@@ -854,7 +860,7 @@ function DetailedCardContext({
     <section className={classes.details} aria-label="Card details">
       {previewOpen ? (
         <div id={previewId} className={classes.artPreview} data-card-context-preview>
-          <CardFace entity={entity} as="div" density="full" tabIndex={-1} />
+          <GameCardFace entity={entity} as="div" density="full" tabIndex={-1} />
         </div>
       ) : null}
       <div className={classes.facts}>
@@ -1211,10 +1217,25 @@ export function CardContextMenuController({
       managed.delete(element);
     };
     const syncManagedCards = () => {
+      for (const element of managed) {
+        if (!root.contains(element) || !element.matches(CARD_SELECTOR)) releaseManagedCard(element);
+      }
       for (const element of root.querySelectorAll<HTMLElement>(CARD_SELECTOR)) {
         const entityId = element.dataset.simEntityId;
         const candidate = entityId ? entityMap.get(entityId) : undefined;
         if (!candidate || candidate.face === "hidden") {
+          releaseManagedCard(element);
+          continue;
+        }
+
+        // Rows and single-card zones also identify their contents for layout
+        // and animation. Preserve list/group semantics and let the face own
+        // keyboard activation, even when both nodes carry the same card ID.
+        if (
+          element.matches('[role="listitem"], [role="group"], [data-card-layout-id]') &&
+          (element.querySelector<HTMLElement>(CARD_SELECTOR)?.dataset.simEntityId === entityId ||
+            element.querySelector("button, a[href], [role='button']"))
+        ) {
           releaseManagedCard(element);
           continue;
         }
@@ -1253,7 +1274,7 @@ export function CardContextMenuController({
     syncManagedCards();
     const observer = new MutationObserver(syncManagedCards);
     observer.observe(root, {
-      attributeFilter: ["role", "tabindex"],
+      attributeFilter: ["role", "tabindex", "data-sim-entity-id"],
       attributes: true,
       childList: true,
       subtree: true,

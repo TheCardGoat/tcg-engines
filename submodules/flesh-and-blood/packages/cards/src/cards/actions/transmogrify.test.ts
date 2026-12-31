@@ -10,7 +10,7 @@ import { dromai } from "../heroes/dromai.ts";
 import { dash } from "../heroes/dash.ts";
 import { wreckerRompBlue } from "./wrecker-romp.ts";
 import { snatchRed } from "./snatch.ts";
-import { transmogrifyRed } from "./transmogrify.ts";
+import { transmogrifyRed, transmogrifyYellow, transmogrifyBlue } from "./transmogrify.ts";
 
 /**
  * Transmogrify (UPR155) — Illusionist Action, cost 1, go again.
@@ -20,11 +20,15 @@ import { transmogrifyRed } from "./transmogrify.ts";
  */
 
 describe("Transmogrify (UPR155) AAA", () => {
-  it("happy: next attack action has 8 base {p} and phantasm", () => {
+  it.each([
+    { card: transmogrifyRed, expected: 8 },
+    { card: transmogrifyYellow, expected: 7 },
+    { card: transmogrifyBlue, expected: 6 },
+  ])("$card.slug sets base power and grants phantasm", ({ card, expected }) => {
     const game = FabTestEngine.start(
       {
         hero: dromai,
-        hand: [transmogrifyRed, snatchRed],
+        hand: [card, snatchRed],
         resourcePoints: 1,
         actionPoints: 1,
         deck: 6,
@@ -35,16 +39,16 @@ describe("Transmogrify (UPR155) AAA", () => {
     const Dromai = game.as(dromai);
     const Dash = game.as(dash);
 
-    Dromai.play(transmogrifyRed);
+    Dromai.play(card);
     game.untilIdle();
     expectFabPlayer(Dromai).toHaveAP(1);
 
     Dromai.playAttack(snatchRed);
-    expectCombat(game).toHaveAttackPower(8).toHaveKeyword("phantasm");
+    expectCombat(game).toHaveAttackPower(expected).toHaveKeyword("phantasm");
     game.closeCombat({ optionals: "decline" });
 
-    expectFabPlayer(Dash).toHaveLife(12);
-    expectFabCard(Dromai, transmogrifyRed).toBeIn("graveyard");
+    expectFabPlayer(Dash).toHaveLife(20 - expected);
+    expectFabCard(Dromai, card).toBeIn("graveyard");
   });
 
   it("boundary: a second attack action this turn does not keep the grant", () => {

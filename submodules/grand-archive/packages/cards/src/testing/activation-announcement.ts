@@ -23,7 +23,7 @@ export type GrandArchiveAnnouncementPreparation =
   | "attacking-enemy-ally"
   | "stack-action"
   | "stack-spell"
-  | "stack-ability";
+  | "stack-trigger";
 
 export function positiveFilterLeaves(
   filter: GrandArchiveCardFilter | undefined,

@@ -1,0 +1,28 @@
+# RRY Detonate Huscle
+
+// Legends (3)
+1 Dexter DeShawn: Off the Grid
+1 Muamar Reyes: El Capitán
+1 V: Streetkid
+
+// Units (16)
+3 6th Street Recruits
+2 Dexter DeShawn: One Last Chance
+2 La Llorona: Ghost of the Past
+3 Meredith Stout: Stone Cold Corpo
+3 Swordwise Huscle
+3 Yorinobu Arasaka: Steel Dragon
+
+// Gears (8)
+3 Mantis Blades
+2 Satori: Sword of Saburo
+3 Zetatech Faceplate
+
+// Programs (16)
+2 All is Lost
+3 Bonnie and Clyde
+2 Carnage at the Colosseum
+2 Detonate
+3 Industrial Assembly
+2 Over the Edge
+2 The Heist

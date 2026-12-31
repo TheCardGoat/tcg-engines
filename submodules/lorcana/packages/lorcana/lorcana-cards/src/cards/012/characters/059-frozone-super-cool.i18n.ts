@@ -48,7 +48,7 @@ export const frozoneSuperCoolI18n: Record<Languages, I18nProperties> = {
     version: "Super Cool",
     text: [
       {
-        title: "<Lesto>",
+        title: "<Lesto> (Questo personaggio può sfidare nel turno in cui è stato giocato.)",
       },
       {
         title: "Raffredda gli Animi",

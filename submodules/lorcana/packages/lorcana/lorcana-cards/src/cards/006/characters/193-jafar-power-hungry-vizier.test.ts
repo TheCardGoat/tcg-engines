@@ -8,7 +8,7 @@
 // Import { TestEngine } from "@lorcanito/lorcana-engine/rules/testEngine";
 //
 // Describe("Jafar - Power‐Hungry Vizier", () => {
-//   It.skip("YOU WILL BE PAID WHEN THE TIME COMES During your turn, whenever a card is put into your inkwell, deal 1 damage to chosen character.", async () => {
+//   It.skip("YOU'LL GET WHAT'S COMING TO YOU During your turn, whenever a card is put into your inkwell, deal 1 damage to chosen character.", async () => {
 //     Const testEngine = new TestEngine({
 //       Inkwell: jafarPowerhungryVizier.cost,
 //       Play: [jafarPowerhungryVizier],

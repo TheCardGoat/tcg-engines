@@ -115,6 +115,7 @@ export const mordredBurnishedAvenger: GrandArchiveCard<GrandArchiveAbilityDefini
                           kind: "bound",
                           binding: "looked-at-card",
                         },
+                        fromZone: "banishment",
                         duration: {
                           kind: "this-turn",
                         },
@@ -156,13 +157,13 @@ export const mordredBurnishedAvenger: GrandArchiveCard<GrandArchiveAbilityDefini
                 oneOf: ["ATTACK"],
               },
               condition: {
-                kind: "history",
-                event: "champion-leveled-up",
-                window: "this-turn",
+                kind: "subject-matches",
                 subject: {
                   kind: "ability-bearer",
                 },
-                minimum: 1,
+                filter: {
+                  kind: "leveled-up-this-turn",
+                },
               },
               costKind: "reserve",
               costOperation: "subtract",

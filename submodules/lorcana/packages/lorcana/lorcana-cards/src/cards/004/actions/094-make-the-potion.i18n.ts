@@ -19,7 +19,7 @@ export const makeThePotionI18n: Record<Languages, I18nProperties> = {
     name: "Den Trank brauen",
     text: [
       {
-        title: "Wähle eine Möglickeit aus:",
+        title: "Wähle eine Möglichkeit aus:",
       },
       {
         title: "• Verbanne einen Gegenstand deiner Wahl.",
@@ -39,8 +39,7 @@ export const makeThePotionI18n: Record<Languages, I18nProperties> = {
         title: "• Choisissez un objet et bannissez-le.",
       },
       {
-        title:
-          "• Choisissez un personnage ayant au moins un jeton Dommage et infligez-lui 2 dommages.",
+        title: "• Choisissez un personnage ayant au moins un dommage et infligez-lui 2 dommages.",
       },
     ],
   },

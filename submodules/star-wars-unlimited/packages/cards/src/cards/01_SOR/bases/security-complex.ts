@@ -9,6 +9,7 @@ export const swuSecurityComplex = {
   id: "2429341052",
   rarity: "rare",
   aspects: ["vigilance"],
+  traits: ["scarif"],
   types: ["base"],
   setId: {
     set: "SOR",

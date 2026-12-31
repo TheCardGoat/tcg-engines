@@ -1,8 +1,65 @@
+import { isBaseNumericOperation } from "../../rules/numeric-operations.ts";
 import type { FabAmount, FabCardFilter, FabCondition, FabEffect } from "@tcg/flesh-and-blood-types";
 import { isAdmissibleCanonicalAmount } from "./amounts.ts";
 
 export type CanonicalReplacement = Extract<FabEffect, { readonly type: "replacement" }>;
 export type CanonicalPrevention = Extract<FabEffect, { readonly type: "prevention" }>;
+
+/** Mandatory self-counter removal as part of damage prevention (CR 6.4.10h).
+ * Fixed protection spends a fixed count. Variable protection spends up to
+ * the incoming damage and prevents one point per counter actually removed. */
+export function preventionCounterRemoval(effect: CanonicalPrevention) {
+  const change = effect.additionalModification;
+  if (
+    change?.type !== "remove-counters" ||
+    change.target.selector !== "self" ||
+    change.counter.kind !== "named" ||
+    effect.preventionKind !== "fixed" ||
+    effect.optionalCost
+  )
+    return null;
+  if (typeof change.count === "number" && change.count > 0 && typeof effect.amount === "number")
+    return { name: change.counter.name, count: change.count } as const;
+  if (
+    typeof change.count === "object" &&
+    change.count.type === "event-amount" &&
+    typeof effect.amount === "object" &&
+    effect.amount.type === "count" &&
+    effect.amount.what === "counters-removed"
+  )
+    return { name: change.counter.name, count: "damage" } as const;
+  return null;
+}
+
+/** The payer selects a single matching card at the damage event. */
+export function isHandOrArsenalBanishCost(cost: CanonicalPrevention["optionalCost"]) {
+  return (
+    cost?.class === "effect" &&
+    cost.type === "banish" &&
+    cost.from === "hand-or-arsenal" &&
+    cost.count === 1 &&
+    cost.min === undefined &&
+    !cost.random &&
+    !cost.faceDown
+  );
+}
+
+/** CR 6.4.10h. A mandatory soul banish is part of the damage event,
+ * not permission to decline its prevention. */
+export function requiresSoulBanish(effect: CanonicalPrevention): boolean {
+  const change = effect.additionalModification;
+  if (effect.optionalCost || change?.type !== "banish") return false;
+  const target = change.target;
+  return (
+    target.selector === "object" &&
+    target.declared === "at-resolution" &&
+    target.player === "controller" &&
+    target.zones?.length === 1 &&
+    target.zones[0] === "soul" &&
+    target.count === 1 &&
+    !target.filter
+  );
+}
 
 export function supportedCanonicalReplacement(
   effect: CanonicalReplacement | CanonicalPrevention,
@@ -49,6 +106,7 @@ export function supportedCanonicalReplacement(
       optionalDiscardInstant ||
       optionalBanishSelf ||
       optionalBanishSoul ||
+      isHandOrArsenalBanishCost(effect.optionalCost) ||
       optionalRemoveSteam;
     // CR 6.4.1a / 6.4.10h: additional modifications are sub-events of the
     // modified damage event and still occur when the damage is unpreventable
@@ -57,6 +115,8 @@ export function supportedCanonicalReplacement(
     // destroy Enchanting Melody and prevent 4 damage that source would deal").
     const additionalModificationOk =
       !effect.additionalModification ||
+      preventionCounterRemoval(effect) !== null ||
+      requiresSoulBanish(effect) ||
       (effect.additionalModification.type === "draw" &&
         effect.additionalModification.count === 1) ||
       isAdmissiblePreventionAdditionalCreateToken(effect.additionalModification) ||
@@ -119,25 +179,16 @@ export function supportedCanonicalReplacement(
       effect.replaces.name === "continuous-effect-changed") &&
     effect.modification.type === "modify-numeric" &&
     effect.modification.property === "count" &&
-    effect.modification.op !== "set-base" &&
+    !isBaseNumericOperation(effect.modification.op) &&
     typeof effect.modification.amount === "number"
   )
     return true;
-  if (
-    effect.replaces.name === "pitch" &&
-    effect.modification.type === "sequence" &&
-    effect.modification.steps.length === 2 &&
-    effect.modification.steps[0]?.type === "destroy" &&
-    effect.modification.steps[0].target.selector === "self" &&
-    effect.modification.steps[1]?.type === "gain-resources" &&
-    typeof effect.modification.steps[1].amount === "number"
-  )
-    return true;
+  if (singleUsePitchBonus(effect) !== null) return true;
   // Vestige of Sol: "whenever you pitch a Light card, instead gain that many
   // {r} plus 1" — additive boost on pitch resourcesGenerated.
   if (isPitchResourceBoostReplacement(effect)) return true;
   // Frankie / "instead banish it": rewrite a put-into-graveyard zone move.
-  if (isGraveyardToBanishReplacement(effect)) return true;
+  if (isGraveyardToBanishReplacement(effect) || isSelfGraveyardRemoval(effect)) return true;
   // Drone of Brutality: "instead put it on the bottom of your deck".
   if (isGraveyardToDeckBottomReplacement(effect)) return true;
   // Topsy Turvy: put on top of a deck → put on bottom instead.
@@ -151,6 +202,7 @@ export function supportedCanonicalReplacement(
   // Myrkhellir Helm: "draw from a Gold token → instead draw N" (count + extra draws).
   if (isDrawCountBoostReplacement(effect)) return true;
   if (isDrawToTokenReplacement(effect)) return true;
+  if (drawBanishPermission(effect)) return true;
   // Enter-arena + named counters:
   // - subject "self" (Hyper Driver own "enters with N steam")
   // - subject filter (Puffer Jacket: non-token Hyper Drivers you control enter
@@ -275,7 +327,7 @@ export function isPowerGainAmountReplacement(
   if (effect.replaces.name !== "gain" && effect.replaces.name !== "modify-power") return false;
   if (effect.modification.type !== "modify-numeric") return false;
   if (effect.modification.property !== "power") return false;
-  if (effect.modification.op === "set-base") return false;
+  if (isBaseNumericOperation(effect.modification.op)) return false;
   return typeof effect.modification.amount === "number";
 }
 
@@ -287,7 +339,7 @@ export function powerGainModification(effect: CanonicalReplacement): {
   if (
     effect.modification.type !== "modify-numeric" ||
     effect.modification.property !== "power" ||
-    effect.modification.op === "set-base" ||
+    isBaseNumericOperation(effect.modification.op) ||
     typeof effect.modification.amount !== "number"
   ) {
     return null;
@@ -732,6 +784,16 @@ export function isGraveyardToDeckBottomReplacement(effect: CanonicalReplacement)
   );
 }
 
+/** The printed self-replacement does not confer Ephemeral's deck restriction. */
+export function isSelfGraveyardRemoval(effect: CanonicalReplacement): boolean {
+  return (
+    effect.modification.type === "remove-from-game" &&
+    effect.replaces.subject === "self" &&
+    effect.replaces.name === "move-zone" &&
+    effect.replaces.to === "graveyard"
+  );
+}
+
 /** Static "would be put into a graveyard, instead banish" destination rewrite. */
 export function isGraveyardToBanishReplacement(effect: CanonicalReplacement): boolean {
   if (effect.modification.type !== "banish") return false;
@@ -858,6 +920,30 @@ export function isPitchResourceBoostReplacement(
     typeof effect.modification.amount === "number" &&
     effect.modification.amount > 0
   );
+}
+
+/** Destroy this to replace an exact one-resource pitch (EVR191). */
+export function singleUsePitchBonus(
+  effect: CanonicalReplacement | CanonicalPrevention,
+): number | null {
+  if (
+    effect.type === "replacement" &&
+    effect.replaces.name === "pitch" &&
+    effect.modification.type === "sequence" &&
+    effect.modification.steps.length === 2 &&
+    effect.modification.steps[0]?.type === "destroy" &&
+    effect.modification.steps[0].target.selector === "self" &&
+    effect.modification.steps[1]?.type === "gain-resources" &&
+    typeof effect.modification.steps[1].amount === "number"
+  )
+    return effect.modification.steps[1].amount;
+  return null;
+}
+
+export function isPitchGainReplacement(
+  effect: CanonicalReplacement | CanonicalPrevention,
+): boolean {
+  return isPitchResourceBoostReplacement(effect) || singleUsePitchBonus(effect) !== null;
 }
 
 export function drawCountBoostExtra(effect: CanonicalReplacement): number {
@@ -1006,6 +1092,39 @@ export function isClassShield(shielded: CanonicalPrevention["shielded"]): shield
 }
 
 /** A one-card draw becomes one token controlled by the would-be drawer. */
+/** The affected hero banishes the card they would draw and may play that
+ * exact object this turn. The permission is granted immediately. */
+export function drawBanishPermission(effect: CanonicalReplacement) {
+  if (
+    effect.replaces.name !== "draw" ||
+    effect.modification.type !== "sequence" ||
+    effect.modification.steps.length !== 2
+  )
+    return null;
+  const [move, grant] = effect.modification.steps;
+  if (
+    move?.type !== "banish" ||
+    move.target.selector !== "object" ||
+    move.target.declared !== "at-resolution" ||
+    move.target.player !== "target-controller" ||
+    move.target.zones.length !== 1 ||
+    move.target.zones[0] !== "deck" ||
+    move.target.position !== "top" ||
+    move.target.count !== 1 ||
+    move.target.filter ||
+    !move.outputBinding ||
+    grant?.type !== "play-card" ||
+    grant.source.selector !== "binding" ||
+    grant.source.binding !== move.outputBinding ||
+    grant.fromZones?.length !== 1 ||
+    grant.fromZones[0] !== "banished" ||
+    grant.duration !== "this-turn" ||
+    grant.appliesTo
+  )
+    return null;
+  return grant;
+}
+
 export function isDrawToTokenReplacement(effect: CanonicalReplacement): boolean {
   return (
     effect.replaces.name === "draw" &&

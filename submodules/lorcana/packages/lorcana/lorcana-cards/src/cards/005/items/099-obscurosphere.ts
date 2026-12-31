@@ -31,9 +31,9 @@ export const obscurosphere: ItemCard = {
   },
   text: [
     {
-      title: "EXTRACT OF EMERALD 2",
+      title: "EXTRACT OF EMERALD",
       description:
-        "{I}, Banish this item — Your characters gain Ward until the start of your next turn.",
+        "2 {I}, Banish this item — Your characters gain Ward until the start of your next turn.",
     },
   ],
   abilities: [

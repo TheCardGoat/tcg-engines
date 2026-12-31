@@ -39,6 +39,22 @@ export const swuForestPatroller = {
       rarity: "common",
       imageUrl: "https://cdn.starwarsunlimited.com//08010096_EN_Forest_Patroller_ffe6d65f02.png",
     },
+    {
+      id: "2271155089",
+      artId: "swu-db:2271155089",
+      setCode: "ASH",
+      collectorNumber: "598",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/598.png",
+    },
+    {
+      id: "9774881837",
+      artId: "swu-db:9774881837",
+      setCode: "ASH",
+      collectorNumber: "360",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/360.png",
+    },
   ],
   abilities: [
     {

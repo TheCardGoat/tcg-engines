@@ -449,7 +449,11 @@ export class ClientEngine implements GameEngine {
   }
 
   validateMove(moveId: string, input: MoveInput): EngineMoveValidationResult {
-    if (!this.connected) return { valid: false, reason: "Not connected", code: "NOT_CONNECTED" };
+    // A transport-free reader can validate the seat snapshot loaded by the server.
+    // Network clients still require a live connection before offering moves.
+    if (!this.connected && (this.transport || !this.confirmedState)) {
+      return { valid: false, reason: "Not connected", code: "NOT_CONNECTED" };
+    }
     if (!this.confirmedState || this.config.role !== "player") {
       return { valid: true, reason: "Validation deferred to server" };
     }

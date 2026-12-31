@@ -2,6 +2,18 @@ import type { SimulatorEntity } from "@tcg/simulator-contract";
 
 export type SimulatorEntityFace = "public" | "hidden";
 
+/** Keep public tooltips and data attributes separate from filter keys such as zoneId. */
+export function entityDataAttributes(entity: SimulatorEntity | null) {
+  if (!entity?.dataAttributes || entity.face === "hidden") return undefined;
+  return Object.fromEntries(
+    Object.entries(entity.dataAttributes).filter(
+      ([key, value]) =>
+        (key.startsWith("data-") && value !== undefined) ||
+        (key === "title" && typeof value === "string"),
+    ),
+  );
+}
+
 export function hiddenCardEntity(
   backImageUrl?: string,
   hiddenBackLayout?: SimulatorEntity["hiddenBackLayout"],
@@ -35,7 +47,7 @@ export function projectSimulatorEntityForFace(
   entity: SimulatorEntity,
   face: SimulatorEntityFace = entity.face === "hidden" ? "hidden" : "public",
 ): SimulatorEntity {
-  if (face === "public") {
+  if (face === "public" && entity.face !== "hidden") {
     return { ...entity, face: "public" };
   }
 

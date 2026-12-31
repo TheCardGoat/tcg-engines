@@ -75,7 +75,7 @@ function cost(value: unknown, pathName: string): GrandArchiveCost {
       throw new GrandArchiveCatalogError(`${pathName}.value must be null for a none cost.`);
     return { type: "none", value: null };
   }
-  if (kind === "memory" || kind === "reserve")
+  if (kind === "memory" || kind === "reserve" || kind === "aria")
     return { type: kind, value: string(input.value, `${pathName}.value`) };
   throw new GrandArchiveCatalogError(`${pathName}.type has unsupported value ${kind}.`);
 }
@@ -84,6 +84,23 @@ function speed(value: unknown, pathName: string): GrandArchiveSpeed | null {
   if (value === true) return "fast";
   if (value === false) return "slow";
   throw new GrandArchiveCatalogError(`${pathName} must be boolean or null.`);
+}
+
+// The August Index omitted three Action speeds. Use the printed speed on
+// these editions only when the Index leaves the field empty. Edition images
+// are available at https://api.gatcg.com/cards/images/{editionId}.jpg.
+const PRINTED_ACTION_SPEEDS = new Map<string, GrandArchiveSpeed>([
+  ["vmyiuir380", "fast"], // DTR 209 Baleful Oblation
+  ["jvxht1sgi2", "slow"], // DTR 214 Malevolent Vow
+  ["46rvf6lr2d", "slow"], // DTR 130 Piercing Aetherfuel
+]);
+
+function printedActionSpeed(printings: readonly GrandArchivePrinting[]): GrandArchiveSpeed | null {
+  for (const edition of printings) {
+    const printed = PRINTED_ACTION_SPEEDS.get(edition.id);
+    if (printed) return printed;
+  }
+  return null;
 }
 function references(value: unknown, pathName: string): readonly GrandArchiveCardReference[] {
   return array(value, pathName).map((item, index) => {
@@ -208,7 +225,7 @@ function normalizeCard(value: unknown, index: number): GrandArchiveCardDefinitio
     power: nullableNumber(input.power, `${pathName}.power`),
     life: nullableNumber(input.life, `${pathName}.life`),
     durability: nullableNumber(input.durability, `${pathName}.durability`),
-    speed: speed(input.speed, `${pathName}.speed`),
+    speed: speed(input.speed, `${pathName}.speed`) ?? printedActionSpeed(printings),
     effect: nullableString(input.effect, `${pathName}.effect`),
     effectRaw: nullableString(input.effect_raw, `${pathName}.effect_raw`),
     effectHtml: nullableString(input.effect_html, `${pathName}.effect_html`),
@@ -218,6 +235,8 @@ function normalizeCard(value: unknown, index: number): GrandArchiveCardDefinitio
         : Object.fromEntries(
             Object.entries(record(input.legality, `${pathName}.legality`)).map(
               ([format, value]) => {
+                // The Index can explicitly clear a single format (Dielectric Prelate, DRAFT).
+                if (value === null) return [format, null];
                 const limit = nullableNumber(
                   record(value, `${pathName}.legality.${format}`).limit,
                   `${pathName}.legality.${format}.limit`,
@@ -237,6 +256,45 @@ function normalizeCard(value: unknown, index: number): GrandArchiveCardDefinitio
     ),
     printings,
   };
+}
+
+// Index rulings and edition-level overrides can change without altering a
+// single canonical paragraph. Read these from the verified capture for review
+// only. They are never automatically executed as game rules.
+export function indexRuleFields(payload: unknown) {
+  const fields = new Map<string, string>();
+  const cards = array(record(payload, "payload").cards, "payload.cards");
+  if (!cards.length) throw new GrandArchiveCatalogError("Empty Index ruling source.");
+  for (const value of cards) {
+    const card = record(value, "card");
+    const id = string(card.uuid, "card.uuid");
+    const rules = array(card.rule, id + ".rule").map((value) => {
+      const row = record(value, id + ".rule");
+      return JSON.stringify([
+        string(row.date_added, id + ".date_added"),
+        nullableString(row.title, id + ".title"),
+        string(row.description, id + ".description"),
+      ]);
+    });
+    if (rules.length) fields.set("ruling/" + id, JSON.stringify(rules.sort()));
+    for (const value of array(card.editions, id + ".editions")) {
+      const edition = record(value, id + ".edition");
+      const printing = string(edition.uuid, id + ".edition.uuid");
+      const text = nullableString(edition.effect_raw, printing + ".effect_raw");
+      const formatted = nullableString(edition.effect, printing + ".effect");
+      if (text || formatted)
+        fields.set("printing/" + id + "/" + printing, JSON.stringify([text, formatted]));
+    }
+  }
+  return fields;
+}
+
+export function changedIndexRules(before: unknown, after: unknown) {
+  const previous = indexRuleFields(before);
+  const next = indexRuleFields(after);
+  return [...new Set([...previous.keys(), ...next.keys()])]
+    .filter((key) => previous.get(key) !== next.get(key))
+    .sort();
 }
 
 export function normalizeGrandArchiveSnapshot(
@@ -272,9 +330,9 @@ export function normalizeGrandArchiveSnapshot(
   };
 }
 
-export async function readAndNormalizeGrandArchiveSnapshot(
+export async function readGrandArchiveSnapshot(
   snapshotPath: string,
-): Promise<GrandArchiveCatalog> {
+): Promise<GrandArchiveRawSnapshot> {
   const source = await readFile(snapshotPath);
   const parsed: unknown = JSON.parse(
     (snapshotPath.endsWith(".gz") ? gunzipSync(source) : source).toString("utf8"),
@@ -299,7 +357,13 @@ export async function readAndNormalizeGrandArchiveSnapshot(
       `Raw snapshot checksum mismatch: expected ${snapshot.sha256}, received ${actualSha256}.`,
     );
   }
-  return normalizeGrandArchiveSnapshot(snapshot);
+  return snapshot;
+}
+
+export async function readAndNormalizeGrandArchiveSnapshot(
+  snapshotPath: string,
+): Promise<GrandArchiveCatalog> {
+  return normalizeGrandArchiveSnapshot(await readGrandArchiveSnapshot(snapshotPath));
 }
 export async function writeGrandArchiveCatalog(
   catalog: GrandArchiveCatalog,
@@ -319,7 +383,10 @@ export async function writeGrandArchiveCatalog(
     .join("\n\n");
   const spreads = chunks.map((_, index) => `  ...grandArchiveCardChunk${index},`).join("\n");
   const provenance = JSON.stringify(metadata.provenance, null, 2).replaceAll("\n", "\n  ");
-  const source = `import type { GrandArchiveCatalog } from "@tcg/grand-archive-types";\n\n${declarations}\n\nconst grandArchiveCards: GrandArchiveCatalog["cards"] = [\n${spreads}\n];\n\nexport const grandArchiveCatalog: GrandArchiveCatalog = {\n  schemaVersion: ${metadata.schemaVersion},\n  game: ${JSON.stringify(metadata.game)},\n  provenance: ${provenance},\n  cards: grandArchiveCards,\n};\n`;
+  const errata = metadata.rulesProvenance
+    ? `\n  rulesProvenance: ${JSON.stringify(metadata.rulesProvenance, null, 2).replaceAll("\n", "\n  ")},`
+    : "";
+  const source = `import type { GrandArchiveCatalog } from "@tcg/grand-archive-types";\n\n${declarations}\n\nconst grandArchiveCards: GrandArchiveCatalog["cards"] = [\n${spreads}\n];\n\nexport const grandArchiveCatalog: GrandArchiveCatalog = {\n  schemaVersion: ${metadata.schemaVersion},\n  game: ${JSON.stringify(metadata.game)},\n  provenance: ${provenance},${errata}\n  cards: grandArchiveCards,\n};\n`;
   await mkdir(outputDirectory, { recursive: true });
   await writeFile(temporary, source);
   await rename(temporary, outputPath);

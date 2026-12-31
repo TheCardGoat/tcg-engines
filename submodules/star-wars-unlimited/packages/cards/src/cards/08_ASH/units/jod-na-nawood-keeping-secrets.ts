@@ -40,6 +40,22 @@ export const swuJodNaNawoodKeepingSecrets = {
       rarity: "rare",
       imageUrl: "https://cdn.starwarsunlimited.com//08010219_EN_Jod_Na_Nawood_85312b3a98.png",
     },
+    {
+      id: "2263675018",
+      artId: "swu-db:2263675018",
+      setCode: "ASH",
+      collectorNumber: "721",
+      rarity: "rare",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/721.png",
+    },
+    {
+      id: "8306832942",
+      artId: "swu-db:8306832942",
+      setCode: "ASH",
+      collectorNumber: "483",
+      rarity: "rare",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/483.png",
+    },
   ],
   abilities: [
     {

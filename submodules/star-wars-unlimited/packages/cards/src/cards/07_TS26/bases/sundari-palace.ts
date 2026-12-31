@@ -12,6 +12,7 @@ export const swuSundariPalace = {
   id: "0344986336",
   rarity: "rare",
   aspects: ["cunning"],
+  traits: ["mandalore"],
   types: ["base"],
   setId: {
     set: "TS26",

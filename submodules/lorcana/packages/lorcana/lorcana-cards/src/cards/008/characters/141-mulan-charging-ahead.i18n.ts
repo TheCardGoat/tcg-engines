@@ -21,55 +21,57 @@ export const mulanChargingAheadI18n: Record<Languages, I18nProperties> = {
   },
   de: {
     name: "Mulan",
-    version: "Charging Ahead",
+    version: "Stürmt voran",
     text: [
       {
-        title: "<Reckless> (This character can't quest and must challenge each turn if able.)",
+        title: "<Impulsiv>",
       },
       {
-        title: "Burst of Speed",
+        title: "Geschwindigkeitsrausch",
         description:
-          "During your turn, this character gains <Evasive>. (They can challenge characters with Evasive.)",
+          "In deinem Zug erhält dieser Charakter <Wendig>. (Er kann Charaktere mit Wendig herausfordern.)",
       },
       {
-        title: "Long Range",
-        description: "This character can challenge ready characters.",
+        title: "Große Reichweite",
+        description: "Dieser Charakter kann bereite Charaktere herausfordern.",
       },
     ],
   },
   fr: {
     name: "Mulan",
-    version: "Charging Ahead",
+    version: "Chargeant droit devant",
     text: [
       {
-        title: "<Reckless> (This character can't quest and must challenge each turn if able.)",
+        title: "<Combattant>",
       },
       {
-        title: "Burst of Speed",
+        title: "Accélération",
         description:
-          "During your turn, this character gains <Evasive>. (They can challenge characters with Evasive.)",
+          "Durant votre tour, ce personnage gagne <Insaisissable>. (Il peut défier des personnages avec Insaisissable.)",
       },
       {
-        title: "Long Range",
-        description: "This character can challenge ready characters.",
+        title: "\\Longue portée\\",
+      },
+      {
+        title: "Ce personnage peut défier les personnages redressés.",
       },
     ],
   },
   it: {
     name: "Mulan",
-    version: "Charging Ahead",
+    version: "Alla Carica",
     text: [
       {
-        title: "<Reckless> (This character can't quest and must challenge each turn if able.)",
+        title: "<Attaccabrighe>",
       },
       {
-        title: "Burst of Speed",
+        title: "Scatto Veloce",
         description:
-          "During your turn, this character gains <Evasive>. (They can challenge characters with Evasive.)",
+          "Durante il tuo turno, questo personaggio ottiene <Sfuggente>. (Può sfidare altri personaggi con Sfuggente.)",
       },
       {
-        title: "Long Range",
-        description: "This character can challenge ready characters.",
+        title: "Lunga Gittata",
+        description: "Questo personaggio può sfidare i personaggi preparati.",
       },
     ],
   },

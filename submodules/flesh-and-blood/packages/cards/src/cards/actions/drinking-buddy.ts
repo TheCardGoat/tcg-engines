@@ -37,6 +37,7 @@ export const drinkingBuddy = definePitchFamily(fabPitchFamilies["drinking-buddy"
                 type: "optional",
                 effect: {
                   type: "search",
+                  shuffle: true,
                   player: "iteration-subject",
                   zones: ["deck"],
                   filter: {

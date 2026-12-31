@@ -2,7 +2,6 @@
 
 import type { PlayerId } from "@tcg-engines/naruto-engine";
 
-import { CARD_BACK_URL, cardImageUrl } from "../projection/labels.ts";
 import type { ChakraView, SummonView } from "../projection/projectSimulator.ts";
 import board from "./board.module.css";
 import classes from "./cards.module.css";
@@ -35,22 +34,10 @@ export function ChakraPips({ chakra, owner, summon, kit }: ChakraPipsProps) {
         >
           <span className={classes.chakraInner}>
             <span className={`${classes.chakraFace} ${classes.chakraFront}`}>
-              <NarutoCardImage
-                src={
-                  pip.faceUp && pip.visible && pip.cardId ? cardImageUrl(pip.cardId) : CARD_BACK_URL
-                }
-                alt=""
-                draggable={false}
-                fallbackLabel={pip.faceUp && pip.visible ? "Chakra" : "Card back"}
-              />
+              <NarutoCardImage cardId={pip.faceUp && pip.visible ? pip.cardId : undefined} />
             </span>
             <span className={`${classes.chakraFace} ${classes.chakraBack}`}>
-              <NarutoCardImage
-                src={CARD_BACK_URL}
-                alt=""
-                draggable={false}
-                fallbackLabel="Card back"
-              />
+              <NarutoCardImage />
             </span>
           </span>
         </span>

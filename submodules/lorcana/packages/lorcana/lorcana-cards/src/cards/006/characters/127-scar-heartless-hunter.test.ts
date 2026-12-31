@@ -20,7 +20,7 @@ const opposingCharacter = createMockCharacter({
 });
 
 describe("Scar - Heartless Hunter", () => {
-  it("BARED TEETH - deals 2 damage to chosen character of yours to deal 2 damage to chosen character", () => {
+  it("TEETH AND AMBITIONS - deals 2 damage to chosen character of yours to deal 2 damage to chosen character", () => {
     const testEngine = LorcanaMultiplayerTestEngine.createWithFixture(
       {
         hand: [scarHeartlessHunter],
@@ -46,7 +46,7 @@ describe("Scar - Heartless Hunter", () => {
     expect(testEngine.asPlayerTwo().getDamage(opposingCharacter)).toBe(2);
   });
 
-  it("BARED TEETH - second damage is not dealt when first damage is fully prevented", () => {
+  it("TEETH AND AMBITIONS - deals the second hit despite Resist on the first (CR 1.9.5)", () => {
     const testEngine = LorcanaMultiplayerTestEngine.createWithFixture(
       {
         hand: [scarHeartlessHunter],
@@ -69,6 +69,6 @@ describe("Scar - Heartless Hunter", () => {
     ).toBeSuccessfulCommand();
 
     expect(testEngine.asPlayerOne().getDamage(tianaCelebratingPrincess)).toBe(0);
-    expect(testEngine.asPlayerTwo().getDamage(opposingCharacter)).toBe(0);
+    expect(testEngine.asPlayerTwo().getDamage(opposingCharacter)).toBe(2);
   });
 });

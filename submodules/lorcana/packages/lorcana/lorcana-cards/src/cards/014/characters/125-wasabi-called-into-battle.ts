@@ -31,6 +31,7 @@ export const wasabiCalledIntoBattle: CharacterCard = {
   inkable: false,
   externalIds: {
     lorcast: "crd_e374a2bd0f3c42bb87ab9f365f9b91fe",
+    tcgPlayer: "722475",
   },
   text: [
     {

@@ -1,5 +1,6 @@
 import type { CharacterCard } from "@tcg/lorcana-types";
 import { cruellaDeVilDodgingTrafficI18n } from "./113-cruella-de-vil-dodging-traffic.i18n";
+
 import { rush } from "../../../helpers/abilities/rush";
 
 export const cruellaDeVilDodgingTraffic: CharacterCard = {
@@ -32,6 +33,7 @@ export const cruellaDeVilDodgingTraffic: CharacterCard = {
   inkable: false,
   externalIds: {
     lorcast: "crd_cebe8d1dd11346229448528a32124471",
+    tcgPlayer: "722463",
   },
   text: "Rush",
   classifications: ["Storyborn", "Villain"],

@@ -2,6 +2,7 @@ import type { SwuCardDefinition, SwuKeyword, SwuZone } from "@tcg/star-wars-unli
 import { applyCommand } from "../commands.ts";
 import { projectState } from "../projection.ts";
 import {
+  deckCards,
   addCardToState,
   effectiveHp,
   effectiveKeywords,
@@ -11,6 +12,7 @@ import {
 import type {
   CommandResult,
   MatchState,
+  PlayPayment,
   MoveLogEntry,
   PlayerId,
   RuntimeCard,
@@ -32,6 +34,7 @@ export interface MoveOptions {
   readonly as?: PlayerId;
   readonly zone?: SwuZone;
   readonly target?: CardRef;
+  readonly payment?: PlayPayment;
 }
 
 export class MoveFailedError extends Error {
@@ -217,6 +220,9 @@ export class SwuPlayerDriver {
     return this.engine.attack(attacker, defender, { as: this.playerId });
   }
 
+  takeInitiative() {
+    return this.engine.takeInitiative({ as: this.playerId });
+  }
   pass(): CommandResult {
     return this.engine.pass({ as: this.playerId });
   }
@@ -268,6 +274,17 @@ export class SwuPlayerDriver {
 
   resolveNo(choiceId?: string): CommandResult {
     return this.resolveChoice("no", choiceId);
+  }
+
+  chooseAbility(label: string): CommandResult {
+    const choice = this.expectPendingChoice("Choose the next ability");
+    const exact = choice.options.filter((o) => o.label === label);
+    const options = exact.length ? exact : choice.options.filter((o) => o.label.includes(label));
+    assertFixture(
+      options.length === 1,
+      "Expected one ability matching " + label + ", got " + options.map((o) => o.label).join(", "),
+    );
+    return this.resolveChoice(options[0].id, choice.id);
   }
 
   resolveFirstChoice(choiceId?: string): CommandResult {
@@ -355,7 +372,18 @@ export class SwuTestEngine {
     return addCardToState(this.state, registerDefinition(this.state, entry), owner, zone);
   }
 
+  // Lethal damage moves the victim out of play before the caller can
+  // inspect its counters. Keep actual hits distinct from prevented damage.
+  combatDamageTo(ref: CardRef): number {
+    const id = this.findCard(ref).instanceId;
+    return this.state.moveLog.reduce(
+      (sum, m) => sum + (m.damage?.combat && m.damage.targetId === id ? m.damage.amount : 0),
+      0,
+    );
+  }
+
   cardsIn(zone: SwuZone, controller?: PlayerId): RuntimeCard[] {
+    if (zone === "deck") return deckCards(this.state, controller);
     return Object.values(this.state.cards).filter(
       (card) => card.zone === zone && (!controller || card.controller === controller),
     );
@@ -431,11 +459,10 @@ export class SwuTestEngine {
     const runtimeCard = this.findCard(card, { controller: playerId, zone: opts.zone ?? "hand" });
     return this.exec({
       type: "playCard",
+      payment: opts.payment,
       playerId,
       cardId: runtimeCard.instanceId,
-      targetId: opts.target
-        ? this.findCard(opts.target, { controller: playerId }).instanceId
-        : undefined,
+      targetId: opts.target ? this.findCard(opts.target).instanceId : undefined,
     });
   }
 
@@ -447,6 +474,7 @@ export class SwuTestEngine {
       playerId,
       sourceId: runtimeCard.instanceId,
       abilityIndex,
+      targetId: opts.target ? this.findCard(opts.target).instanceId : undefined,
     });
   }
 
@@ -460,6 +488,9 @@ export class SwuTestEngine {
     });
   }
 
+  takeInitiative(opts: MoveOptions = {}) {
+    return this.exec({ type: "takeInitiative", playerId: opts.as ?? this.activePlayerId });
+  }
   pass(opts: MoveOptions = {}): CommandResult {
     return this.exec({ type: "pass", playerId: opts.as ?? this.activePlayerId });
   }

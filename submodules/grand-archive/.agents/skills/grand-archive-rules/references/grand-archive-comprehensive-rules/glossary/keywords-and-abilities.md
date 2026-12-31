@@ -4,7 +4,6 @@ official_source:
   url: "https://rules.gatcg.com/glossary/keywords-and-abilities"
   relation: "current_index"
 ---
-
 # Keywords and Abilities
 
 In this section, \[CARDNAME] refers to the implied name of the card itself.
@@ -15,10 +14,17 @@ Redundant keyworded abilities will ignore any mentions of that ability on a card
 Reminder text for abilities on card printings may not exactly reflect the entry of the rules text within the comprehensive rules. Reminder text is used for the convenience of short-handing rules for clarity and the player experience. Modifications of reminder text may be done in card printings to trim unnecessary rules text for broader abilities. Please refer to this section for exact rules.
 {% endhint %}
 
+#### Active Memory
+
+1. Active Memory is a static ability of objects that means, "While paying for a memory cost, you may sacrifice this object to pay for 1 of that cost."
+2. When paying a memory cost, the part of the cost paid with Active Memory must be declared before determining the number of cards that are randomly banished as part of paying for memory costs.
+   1. If a player is paying a cost with both Active Memory and Floating Memory, they may select any of them in any combination, as long as it is before any random memory cost payment is performed.
+3. Active Memory is redundant.
+
 #### Aenean Progression
 
-* Aenean Progression is a static ability of cards that says "this card costs 2 more to activate for each time you've resolved a card with Aenean Progression this game."
-* The cost of the card will not increase if the card was activated but not resolved.
+1. Aenean Progression is a static ability of cards that says "this card costs 2 more to activate for each time you've resolved a card with Aenean Progression this game."
+2. The cost of the card will not increase if the card was activated but not resolved.
 
 #### Aethercalling
 
@@ -48,14 +54,14 @@ Reminder text for abilities on card printings may not exactly reflect the entry 
 
 #### Brew
 
-1. Brew is a static ability that allows cards to be activated using an alternative cost involving sacrificing ingredients (typically summoned by[ gathering](/glossary/game-terms.md#gather)). The Brew keyword will list the objects needed for the alternative cost.
+1. Brew is a static ability that allows cards to be activated using an alternative cost involving sacrificing ingredients (typically summoned by[ gathering](https://rules.gatcg.com/glossary/game-terms.md#gather)). The Brew keyword will list the objects needed for the alternative cost.
 2. Brew means "You may sacrifice the listed objects rather than pay this card's reserve cost."
 3. A card activated by paying the alternative brew cost will cause the activation to become brewed.
 4. Activating a card using the Brew cost can still be modified by additional activation cost modifiers. Effects that modify the reserve cost are ignored when Brewing cards.
 
 #### Bulwark
 
-1. Bulwark is a static ability of objects, which means "This object enters the field with a [bulwark](/game-mechanics/game-mechanics-counters.md#bulwark) counter."
+1. Bulwark is a static ability of objects, which means "This object enters the field with a [bulwark](https://rules.gatcg.com/game-mechanics/game-mechanics-counters.md#bulwark) counter."
 2. If a card has multiple instances of the Bulwark ability, each instance will place a bulwark counter on that object.
 
 #### Cascade
@@ -67,6 +73,13 @@ Reminder text for abilities on card printings may not exactly reflect the entry 
 2. If that ability does not resolve for any reason, the ability is still activated, and the cascade ability will advance to the next count on the subsequent activation or trigger.
 3. Copying a cascade ability will not advance the count of times the ability has been activated or triggered and will place an additional instance of the pending effect on the Effects Stack for resolution.
 4. Cascade abilities are instanced per object; if that object were to leave the field, the new object of that card will have new cascade abilities that will not track how many times the old object had triggered or activated its cascade ability.
+
+#### Casella Sings
+
+1. Casella Sings is a keyworded player action which means, "You may copy a Song card from your [Song deck](https://rules.gatcg.com/game-mechanics/game-mechanics-game-zones/game-zones-unlockable-decks.md) and activate that copy. If you do, turn the copied card face up if it's face down."
+
+   1. The Song Deck is a private card zone that may contain up to four Song cards.
+   2. Song cards are activated by paying its Aria cost, and Aria costs are paid by removing that many Aria counters from your champion.
 
 #### Champion Bonus
 
@@ -148,7 +161,7 @@ Damage will be dealt by a unit according to its damage stat and the damage stats
 
 #### Efficiency
 
-1. Efficiency is a cost-modifying static ability for a card or ability which means “This card costs LV less to activate” ([LV](/glossary/game-terms.md#lv) refers to your champion’s level).
+1. Efficiency is a cost-modifying static ability for a card or ability which means “This card costs LV less to activate” ([LV](https://rules.gatcg.com/glossary/game-terms.md#lv) refers to your champion’s level).
 2. Efficiency functions only while a card is being placed onto the Effects Stack.
 
 #### Element Bonus
@@ -188,6 +201,11 @@ Damage will be dealt by a unit according to its damage stat and the damage stats
 If an effect would banish an ephemeral card, that card will still be able to track that object as its destination has not changed. E.g., any form of temporary banishing and then returning to the field, such as suppressing, would allow the card to return to the field. If it is returned this way, it is considered a new object and will not "remember" that it was ephemeral; the new object is not ephemeral.
 {% endhint %}
 
+#### Exalted Resonance
+
+1. Exalted Resonance is a static ability which means, "As long as another player has the exalted element enabled, you may play this card ignoring its exalted elemental requirement."
+2. You may still activate cards with Exalted Resonance if the exalted element is unlocked for you.
+
 #### Fast Activation
 
 1. Fast Activation is a static ability which means “You may activate this card at fast speed.”
@@ -201,8 +219,9 @@ If an effect would banish an ephemeral card, that card will still be able to tra
 #### Floating Memory
 
 1. Floating Memory is a static ability which means “While paying for a memory cost, you may banish this card from your graveyard to pay for 1 of that cost.”
-2. When paying a memory cost, the part of the cost paid with floating memory must be declared before determining the number of cards that are randomly banished as part of paying for memory costs.
-3. Floating memory is redundant.
+2. When paying a memory cost, the part of the cost paid with Floating Memory must be declared before determining the number of cards that are randomly banished as part of paying for memory costs.
+   1. If a player is paying a cost with both Active Memory and Floating Memory, they may select any of them in any combination, as long as it is before any random memory cost payment is performed.
+3. Floating Memory is redundant.
 
 #### Foster
 
@@ -262,7 +281,7 @@ If an effect would banish an ephemeral card, that card will still be able to tra
 
 #### Kindle N
 
-1. Kindle is a static ability which means "You may banish up to N fire element cards fromyour graveyard as you activate this card. Each one pays for 1 reserve of this card's cost."
+1. Kindle is a static ability which means "You may banish up to N fire element cards from your graveyard as you activate this card. Each one pays for 1 reserve of this card's cost."
 2. Kindle does not modify a card's cost characteristics regardless of how its payment is opted for.
 
 #### Level Locked N
@@ -316,8 +335,8 @@ E.g., Champion Link, Ally Link. The target object of the Link is the Linked obje
 
 #### Link Shield
 
-1. Link Shield is a static ability of objects that inherits the same rules as Link and counts as a Link ability. Link Shield means "This object enters the field linked to a target object. If the link is broken, destroy this object. If the linked object would be destroyed, remove all temporary damage from it and destroy this object instead. If that object would be sacrificed, sacrifice this instead."
-   1. An object that is linked to another object with Link Shield will become linked.
+1. Link Shield is a static ability of objects that inherits the same rules as Link and counts as a Link ability. Link Shield means "This object enters the field linked to a target object. If the link is broken, destroy this object. If the linked object would be sacrificed, sacrifice this instead. If the linked object would be destroyed or sacrificed, remove all temporary damage from it and destroy this object instead."
+   1. An object linked to another object with Link Shield becomes linked.
 2. An object with the Link Shield ability will be sacrificed instead of the linked object if the linked object would be sacrificed as a result of an effect or to pay a cost.
    1. If the linked object is sacrificed, it can't fulfill requirements for multiple sacrifices if the object with Link Shield is sacrificed in its place. E.g., an effect that would say "Target player sacrifices two allies." would need that player to pick two separate allies to sacrifice. If one of the allies has a Link Shield, the result would be the Link Shield sacrifice replacing the sacrifice of the ally it is attached to, but the other ally would still be sacrificed. The player may not elect to sacrifice the Link Shield object and the object it is attached to to meet the requirements of the effect.
    2. If any references are made to the sacrificed or destroyed object, regardless of type mentioned (e.g., "the sacrificed ally's power"), it will instead reference the corresponding stat or information from the object with the Link Shield.
@@ -381,7 +400,7 @@ E.g., Champion Link, Ally Link. The target object of the Link is the Linked obje
 1. On Hit is a triggered ability condition.
 2. On units, On Hit means “When this deals combat damage to an attackable object.”
    1. On Hit will trigger off of hitting a Siegeable domain with damage dealt in the form of loss of durability counters from that domain.
-3. On intents and weapons, On Hit means “When an attack or retaliation using this deals combat damage to an attackable object”
+3. On intents and weapons, On Hit means “When an attack or retaliation wielding this deals combat damage to an attackable object”
 
 {% hint style="info" %}
 E.g. On Hit triggers on any unit being dealt combat damage, typically through attacks or retaliations. On Ally Hit triggers only when the combat damage is dealt to an ally unit. On Champion Hit triggers only when the combat damage is dealt to a champion unit.
@@ -399,13 +418,18 @@ E.g. On Hit triggers on any unit being dealt combat damage, typically through at
 3. On intents and weapons, On Kill means “When a unit is killed as a result of being dealt combat damage in an attack using this.”
 
 {% hint style="success" %}
-See [killed](/glossary/game-terms.md#dies): "A unit is only considered to... have died or to have been **killed** if and only if it enters the graveyard directly from play." This means that On Kill will only trigger if the unit went to the graveyard directly due to the combat damage dealt, and not through any secondary effects, such as On Hit abilities that then would kill the unit.
+See [killed](https://rules.gatcg.com/glossary/game-terms.md#dies): "A unit is only considered to... have died or to have been **killed** if and only if it enters the graveyard directly from play." This means that On Kill will only trigger if the unit went to the graveyard directly due to the combat damage dealt, and not through any secondary effects, such as On Hit abilities that then would kill the unit.
 {% endhint %}
 
 #### On Leave
 
-1. On Leave is a triggered ability condition that means “When this leaves the field.”
+1. On Leave is a triggered ability condition that means, “When this leaves the field.”
 2. On Leave triggers from the field and considers the source of the ability as the object that left play, not the card itself that is moved to another zone.
+
+#### On Premiere
+
+1. On Premiere is a triggered ability condition of Song Cards that means, "Trigger this ability when you activate this card, and only if it's the first time you've activated a card with this name this game."
+   1. On Premiere will only consider the first activation of a song card with that name for On Premiere. Different songs can trigger On Premiere, but only on the first instance of each of those songs being activated.
 
 #### Prepare N <a href="#prepare" id="prepare"></a>
 
@@ -428,7 +452,7 @@ See [killed](/glossary/game-terms.md#dies): "A unit is only considered to... hav
 
 #### Pride N <a href="#pride" id="pride"></a>
 
-1. Pride is a static ability, which means “This ally won’t obey you unless your champion is level N or higher.” (Refer to [Obedience](/glossary/game-terms.md#obedience).)
+1. Pride is a static ability, which means “This ally won’t obey you unless your champion is level N or higher.” (Refer to [Obedience](https://rules.gatcg.com/glossary/game-terms.md#obedience).)
 2. If an object has multiple instances of pride, only the highest value is taken into consideration for obedience.
 
 #### Ranged N <a href="#ranged" id="ranged"></a>
@@ -439,7 +463,7 @@ See [killed](/glossary/game-terms.md#dies): "A unit is only considered to... hav
 #### Renewable
 
 1. Renewable is a static ability of Regalia which means “If this card would be banished from the field or an intent, put it into its owner’s material deck instead.”
-2. Renewable will not function from any other zones, such as the object-specific zone of loaded cards (See [Object-Specific Zones](/game-mechanics/game-mechanics-game-zones/game-zones-object-specific-zones.md)).
+2. Renewable will not function from any other zones, such as the object-specific zone of loaded cards (See [Object-Specific Zones](https://rules.gatcg.com/game-mechanics/game-mechanics-game-zones/game-zones-object-specific-zones.md)).
 3. Renewable is redundant.
 
 #### Reservable
@@ -454,11 +478,22 @@ See [killed](/glossary/game-terms.md#dies): "A unit is only considered to... hav
 
 #### Spellshroud
 
-1. Spellshroud is a static ability of objects which means “This can't be targeted by spells,” where Spells are cards, effects, or sources that have or are granted the Spell subtype.
+1. Spellshroud is a static ability of objects which means “This can’t be targeted by activations of Spells, Spell materializations, or triggered abilities from Spell source”
    1. Triggers generated by a Spell object are themselves of the Spell subtype and therefore cannot target objects with Spellshroud.
-2. If an object receives Spellshroud while being targeted by a spell, that target would be considered illegal.
+   2. Activations includes card and ability activations.
+
+{% hint style="info" %}
+"Spells" can be cards, effects, or sources that have or are granted the Spell subtype.
+{% endhint %}
+
+2. If an object receives Spellshroud while being targeted by a spell, that target would be considered an illegal target.
    1. If that target was the only specified necessary target for the spell, the spell will fizzle.
 3. Spellshroud is redundant.
+
+#### Spirit Dissonance
+
+1. Spirit Dissonance is a triggered ability of some Spirit Champion cards which means, "At the beginning of the first main phase of the game, each player puts a card from their hand or memory on the bottom of their deck."
+2. Spirit Dissonance will only trigger once per game, regardless of how many instances of the ability there are across the objects on the field.
 
 #### Starcalling
 
@@ -485,9 +520,9 @@ See [killed](/glossary/game-terms.md#dies): "A unit is only considered to... hav
 #### Taunt
 
 1. Taunt is a static ability of units which means "While awake, this must be targeted before other objects you control during your opponents' attack declarations, if able."
-2. When declaring target(s) for an attack, a player must target awake units with Taunt over other attackable objects, if able.
-   1. Attacks may be redirected or changed from the ally with taunt after initial attack declarations.
-3. If multiple objects with Taunt are in play, the attacking player can choose which of those units to attack.
+2. When declaring target(s) for an attack, a player must target awake objects with Taunt over other attackable objects, if able.
+   1. Attacks may be redirected or changed from the object with taunt after initial attack declarations.
+3. If multiple objects with Taunt are in play, the attacking player can choose which of those objcts to attack.
 4. Taunt is redundant. An object with multiple instances of Taunt does not have to be attacked with higher priority over an object with a single instance of Taunt.
 
 #### True Sight
@@ -501,7 +536,7 @@ See [killed](/glossary/game-terms.md#dies): "A unit is only considered to... hav
 #### Unblockable
 
 1. Unblockable is a static ability which means "This unit's attacks can't be intercepted and ignore taunt."
-2. Attack target(s) from an unblockable unit can still be changed (See [redirect](/glossary/game-terms.md#redirect).)
+2. Attack target(s) from an unblockable unit can still be changed (See [redirect](https://rules.gatcg.com/glossary/game-terms.md#redirect).)
 3. Unblockable is redundant.
 
 #### Vigor

@@ -138,7 +138,7 @@ export const celestialCalling: GrandArchiveCard<GrandArchiveAbilityDefinition, "
                       kind: "bound",
                       binding: "called-spell",
                     },
-                    payCosts: false,
+                    waiveReserveCost: true,
                   },
                 },
               },

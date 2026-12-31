@@ -12,9 +12,10 @@ import { expectEqual } from "@cyberpunk/testing/fixture-behaviors/cyberpunk-fixt
 test("openingMain starts with first player in main phase and second player in view mode", async ({
   page,
 }) => {
-  await page.goto("/cyberpunk/simulator/tests/openingMain?ai=off&auto-advance-attack=off");
-
-  const pom = await createPlaywrightCyberpunkSimulatorPom(page, { skipStructuralState: true });
+  const pom = await createPlaywrightCyberpunkSimulatorPom(page, {
+    fixture: { scenarioId: "openingMain" },
+    skipStructuralState: true,
+  });
 
   expectEqual("openingMain phase", await pom.getPhase(), "main");
   expectEqual("openingMain turn", await pom.getTurnNumber(), 1);
@@ -27,9 +28,7 @@ test("openingMain starts with first player in main phase and second player in vi
 });
 
 test("openingMain first player sells Floor It from hand for one eddie", async ({ page }) => {
-  await page.goto("/cyberpunk/simulator/tests/openingMain?ai=off&auto-advance-attack=off");
-
-  const pom = await createPlaywrightCyberpunkSimulatorPom(page);
+  const pom = await createPlaywrightCyberpunkSimulatorPom(page, { scenarioId: "openingMain" });
 
   const floorIt = await pom.getCardInZoneByDefinitionId(
     "hand",
@@ -51,9 +50,7 @@ test("openingMain first player sells Floor It from hand for one eddie", async ({
 test("openingMain first player sells a card, plays Mox Inciters, then passes the turn", async ({
   page,
 }) => {
-  await page.goto("/cyberpunk/simulator/tests/openingMain?ai=off&auto-advance-attack=off");
-
-  const pom = await createPlaywrightCyberpunkSimulatorPom(page);
+  const pom = await createPlaywrightCyberpunkSimulatorPom(page, { scenarioId: "openingMain" });
 
   const floorIt = await pom.getCardInZoneByDefinitionId(
     "hand",

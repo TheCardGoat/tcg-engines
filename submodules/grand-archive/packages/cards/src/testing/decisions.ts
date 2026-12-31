@@ -2,7 +2,7 @@ import type { GrandArchiveDecision } from "@tcg/grand-archive-engine/runtime";
 import type { GrandArchiveTestEngine } from "@tcg/grand-archive-engine/testing";
 
 /** Pass combat and decline retaliation, stopping at trigger targeting or before the named trigger resolves. */
-export function advanceCombatToTrigger(game: GrandArchiveTestEngine, abilityId: string): void {
+export function advanceCombatToTrigger(game: GrandArchiveTestEngine, abilityId?: string): void {
   for (let step = 0; step < 64; step++) {
     if (game.state.decision?.kind === "announce-triggered-ability") return;
     if (
@@ -109,4 +109,44 @@ export function answerDecision(
     stateVersion: decision.stateVersion,
     answer,
   });
+}
+
+/** Stop before any beginning-of-phase triggers resolve. */
+export function advanceToPhase(
+  game: GrandArchiveTestEngine,
+  playerId: string,
+  phase: GrandArchiveTestEngine["state"]["turn"]["phase"],
+  afterTurn = -1,
+): void {
+  for (let step = 0; step < 256; step++) {
+    const { turn } = game.state;
+    if (turn.playerId === playerId && turn.phase === phase && turn.number > afterTurn) return;
+    const wait = game.waitState();
+    if (wait.kind === "materialization-choice")
+      game.player(wait.playerId).execute({ move: "skip-materialization" });
+    else if (wait.kind === "opportunity") game.player(wait.playerId).pass();
+    else throw new Error(`Unexpected ${wait.kind} while advancing to ${phase}`);
+  }
+  throw new Error(`Did not reach ${phase} for ${playerId}`);
+}
+
+/** Require the named unit to retaliate through the ordinary defender decision. */
+export function resolveWithRetaliator(
+  game: GrandArchiveTestEngine,
+  unit: import("@tcg/grand-archive-engine/testing").GrandArchiveCardInstanceRef,
+) {
+  let selected = false;
+  for (let step = 0; step < 64; step++) {
+    if (!game.state.combat) {
+      if (!selected) throw new Error("Combat ended before the retaliation decision");
+      return;
+    }
+    const wait = game.waitState();
+    if (game.state.decision?.kind === "choose-retaliators") {
+      answerDecision(game, "choose-retaliators", [unit.objectId]);
+      selected = true;
+    } else if (wait.kind === "opportunity") game.player(wait.playerId).pass();
+    else throw new Error(`Unexpected ${wait.kind} during retaliation`);
+  }
+  throw new Error("Combat did not end after retaliation");
 }

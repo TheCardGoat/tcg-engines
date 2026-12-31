@@ -1,0 +1,348 @@
+{
+  "01": {
+    "letter": "A",
+    "chosenBy": "player",
+    "caption": "Recycle Vanguard Sergeant from the portrait in one tap."
+  },
+  "02": {
+    "letter": "B",
+    "chosenBy": "player",
+    "caption": "Channel 1 rune exhausted with Startipped Peak before your Channel Phase."
+  },
+  "03": {
+    "letter": "C",
+    "chosenBy": "player",
+    "designTitle": "Clash line",
+    "designImage": "design/clash-line.png",
+    "relatedCaptures": [
+      { "image": "caitlyn-copies.png", "label": "Buffed and equipped Caitlyns" },
+      { "image": "formation-backline-clash.png", "label": "Three Backline units" },
+      { "image": "crowded-clash.png", "label": "Eight-unit showdown" }
+    ],
+    "relatedFixtures": [
+      { "scene": "tank-choice", "label": "Play Tank choice" },
+      { "scene": "caitlyn-copies", "label": "Play two Caitlyns" },
+      { "scene": "formation-tanks", "label": "Tanks only" },
+      { "scene": "formation-units", "label": "Regular units only" },
+      { "scene": "formation-backline", "label": "Three Backline units" },
+      { "scene": "formation-backline-chip", "label": "One damage into three Backline units" },
+      { "scene": "formation-tanks-units", "label": "Tanks and regular units" },
+      { "scene": "formation-tanks-backline", "label": "Tanks and Backline" },
+      { "scene": "formation-units-backline", "label": "Regular units and Backline" },
+      { "scene": "formation-all", "label": "Tanks, regular units and three Backline units" }
+    ],
+    "caption": "The Tanks and regular units take 16 damage. Tap the Backline unit that should take the remaining damage first. With three Backline units, tap two in order and the last fills automatically. Each card previews its damage. Confirm at the right end of the clash line."
+  },
+  "04": {
+    "letter": "A",
+    "chosenBy": "player",
+    "caption": "Preview the replacement order and apply a specific copy first."
+  },
+  "05": {
+    "letter": "B",
+    "chosenBy": "player",
+    "caption": "Each Hourglass has its own sacrifice action. Sentinel Adept is marked as the recall target."
+  },
+  "06": {
+    "letter": "A",
+    "chosenBy": "player",
+    "caption": "Energy and Power show their requirements and available pools beside the rune sources."
+  },
+  "07": {
+    "letter": "B",
+    "chosenBy": "player",
+    "caption": "Equip the named gear or leave it unequipped at the gear itself."
+  },
+  "08": {
+    "letter": "B",
+    "chosenBy": "player",
+    "caption": "Play at base from the card preview. Accelerate shows the missing payment."
+  },
+  "09": {
+    "letter": "B",
+    "chosenBy": "player",
+    "caption": "Choose the replacement at its source. The panel names the affected unit and its current Might."
+  },
+  "10": {
+    "letter": "A",
+    "chosenBy": "player",
+    "caption": "Recycle directly from the portrait. A single remaining card needs no reordering."
+  },
+  "11": {
+    "letter": "B",
+    "chosenBy": "player",
+    "caption": "Keep in deck, banish and play sit together under the inspected card."
+  },
+  "12": {
+    "letter": "A",
+    "chosenBy": "player",
+    "caption": "Two numbered positions show chain entry order. Swap once to reverse them, then commit."
+  },
+  "13": {
+    "letter": "A",
+    "chosenBy": "player",
+    "caption": "Choose a funded Energy amount in one tap."
+  },
+  "14": {
+    "letter": "A",
+    "chosenBy": "player",
+    "caption": "Zero Power is explicit. Spend zero or open a source to fund the effect."
+  },
+  "15": {
+    "letter": "A",
+    "chosenBy": "player",
+    "caption": "Review first and second play, swap if needed, then play in that order."
+  },
+  "16": {
+    "letter": "A",
+    "chosenBy": "player",
+    "caption": "The decline names the replacement source. Each ready payment plan names the rune it will recycle."
+  },
+  "17": {
+    "letter": "A",
+    "chosenBy": "player",
+    "caption": "The hand identifies eligible plays, and the source rules explain the waived cost."
+  },
+  "18": {
+    "letter": "A",
+    "chosenBy": "player",
+    "caption": "Start the showdown on either legal battlefield."
+  },
+  "19": {
+    "letter": "B",
+    "chosenBy": "player",
+    "caption": "The spell shows its current targets with Keep and Change controls."
+  },
+  "20": {
+    "letter": "A",
+    "chosenBy": "player",
+    "caption": "Tap a unit to transfer damage to it, or move the shared divider. The total stays fixed."
+  },
+  "21": {
+    "letter": "B",
+    "chosenBy": "player",
+    "caption": "With no targets to retain, the prompt explains the empty set and offers one continuation."
+  },
+  "22": {
+    "letter": "A",
+    "chosenBy": "player",
+    "caption": "Sona advances automatically and announces why no target was selected."
+  },
+  "23": {
+    "letter": "A",
+    "chosenBy": "player",
+    "caption": "Create the named token directly at its destination battlefield."
+  },
+  "24": {
+    "letter": "A",
+    "chosenBy": "player",
+    "caption": "The eligible subject is marked on the board for the trigger."
+  },
+  "25": {
+    "letter": "A",
+    "chosenBy": "player",
+    "caption": "Choose which recycled rune will be drawn earlier from the rune deck."
+  },
+  "26": {
+    "letter": "A",
+    "chosenBy": "player",
+    "caption": "Eligible units carry a Copy action on the board."
+  },
+  "27": {
+    "letter": "A",
+    "chosenBy": "player",
+    "caption": "Tap an eligible unit to sacrifice it, or choose none in the same tray."
+  },
+  "28": {
+    "letter": "A",
+    "chosenBy": "player",
+    "caption": "Eligible hand cards carry a Discard action."
+  },
+  "29": {
+    "letter": "A",
+    "chosenBy": "player",
+    "caption": "Choose the hidden slot on the board or use its viewer-safe entry in the tray."
+  },
+  "30": {
+    "letter": "B",
+    "chosenBy": "player",
+    "caption": "Recycle from the inspected card, or leave it on top."
+  },
+  "31": {
+    "letter": "A",
+    "chosenBy": "player",
+    "caption": "Selected units show the buff cost and ready outcome. The commit names the units."
+  },
+  "32": {
+    "letter": "B",
+    "chosenBy": "player",
+    "caption": "Choose between upright and exhausted previews of the same unit."
+  },
+  "33": {
+    "letter": "A",
+    "chosenBy": "player",
+    "caption": "Recycle directly from the named card."
+  },
+  "34": {
+    "letter": "B",
+    "chosenBy": "player",
+    "caption": "The roster previews each buff count and the commit names the selected unit."
+  },
+  "35": {
+    "letter": "B",
+    "chosenBy": "player",
+    "caption": "The replacement source is marked on the board. Creating the original token stays available."
+  },
+  "36": {
+    "letter": "A",
+    "chosenBy": "player",
+    "caption": "The hand marks the cards eligible for this discard."
+  },
+  "37": {
+    "letter": "A",
+    "chosenBy": "player",
+    "caption": "The hand identifies eligible discards. A known draw follows the discard label."
+  },
+  "38": {
+    "letter": "A",
+    "chosenBy": "player",
+    "caption": "Buff a legal friendly unit directly on the board."
+  },
+  "39": {
+    "letter": "A",
+    "chosenBy": "player",
+    "caption": "Choosing a field with no eligible enemy finishes the linked decision."
+  },
+  "40": {
+    "letter": "A",
+    "chosenBy": "player",
+    "caption": "The selected battlefield stays named while the eligible enemy shows Return to hand."
+  },
+  "41": {
+    "letter": "A",
+    "chosenBy": "player",
+    "caption": "The first target stays marked and can be edited before the second pick."
+  },
+  "42": {
+    "letter": "B",
+    "chosenBy": "player",
+    "caption": "A compact message explains why the spell cannot be played. Continue returns to the parent effect."
+  },
+  "43": {
+    "letter": "B",
+    "chosenBy": "player",
+    "caption": "Spend the buff at its source. The action names the Shaman receiving the buff and ready effect."
+  },
+  "44": {
+    "letter": "B",
+    "chosenBy": "player",
+    "caption": "The current spell has Keep and Change controls beside the chain."
+  },
+  "45": {
+    "letter": "A",
+    "chosenBy": "player",
+    "caption": "Choose a card to take into hand. The remaining cards recycle."
+  },
+  "46": {
+    "letter": "C",
+    "chosenBy": "player",
+    "caption": "Reorder named copies in numbered rows with the commit alongside the list."
+  },
+  "47": {
+    "letter": "C",
+    "chosenBy": "player",
+    "designTitle": "Clash line",
+    "designImage": "design/clash-line.png",
+    "caption": "Tap Mega-Mech to give it all 8 damage, or Vanguard Sergeant to give each unit 4. Read the result on the cards, then choose Assign damage at the right end of the clash line."
+  },
+  "48": {
+    "letter": "A",
+    "chosenBy": "player",
+    "caption": "Both recipients show their damage. Tap one to transfer a point without changing the total."
+  },
+  "49": {
+    "letter": "A",
+    "chosenBy": "player",
+    "caption": "Funded Power amounts come first. Additional rune funding is available on demand."
+  },
+  "50": {
+    "letter": "A",
+    "chosenBy": "player",
+    "caption": "The payment receipt shows both pools before the combined spend."
+  },
+  "51": {
+    "letter": "A",
+    "chosenBy": "player",
+    "caption": "The funded Power payment is offered before declining. Alternative sources remain accessible."
+  },
+  "52": {
+    "letter": "B",
+    "chosenBy": "player",
+    "caption": "Leave the named gear unequipped from the gear itself."
+  },
+  "53": {
+    "letter": "A",
+    "chosenBy": "player",
+    "caption": "Spend zero or one funded Power directly."
+  },
+  "54": {
+    "letter": "A",
+    "chosenBy": "player",
+    "caption": "Legal spells can be targeted from the chain. The named list remains available for overlapping cards."
+  },
+  "55": {
+    "letter": "B",
+    "chosenBy": "player",
+    "caption": "Keep in deck is attached to the inspected card."
+  },
+  "56": {
+    "letter": "B",
+    "chosenBy": "player",
+    "caption": "Play is attached to the inspected card beside its other legal destinations."
+  },
+  "57": {
+    "letter": "B",
+    "chosenBy": "designer",
+    "caption": "Decline Startipped Peak’s ability. Your Channel Phase follows."
+  },
+  "58": {
+    "letter": "B",
+    "chosenBy": "designer",
+    "caption": "The exhausted unit preview is a complete play decision."
+  },
+  "59": {
+    "letter": "B",
+    "chosenBy": "designer",
+    "caption": "The inspected card shows its recycle verb. Leaving it on top stays explicit."
+  },
+  "60": {
+    "letter": "A",
+    "chosenBy": "designer",
+    "caption": "Spending the named unit’s buff and drawing one card read as a single trade."
+  },
+  "61": {
+    "letter": "A",
+    "chosenBy": "designer",
+    "caption": "Hirana advances automatically when the buff cannot be paid and explains why."
+  },
+  "62": {
+    "letter": "A",
+    "chosenBy": "player",
+    "caption": "All four cards stay visible. Eligible cards carry Reveal & draw and resolve in one tap."
+  },
+  "63": {
+    "letter": "A",
+    "chosenBy": "designer",
+    "caption": "Drawing none explicitly recycles all four inspected cards."
+  },
+  "64": {
+    "letter": "A",
+    "chosenBy": "designer",
+    "caption": "Two replacement slots show the limit beside the opening hand."
+  },
+  "65": {
+    "letter": "B",
+    "chosenBy": "designer",
+    "caption": "Remove a chosen replacement from its slot, or commit the exact number selected."
+  }
+}

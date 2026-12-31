@@ -21,7 +21,10 @@ import {
 } from "../game-flow/initialize.ts";
 import { GrandArchiveTransactionKernel } from "../../kernel/kernel.ts";
 import { createGrandArchiveMatchProgram } from "../../kernel/match-program.ts";
-import { applyGrandArchivePaymentContributions } from "./payment-contributions.ts";
+import {
+  applyGrandArchivePaymentContributions,
+  contributionOptions,
+} from "./payment-contributions.ts";
 import { GrandArchiveMatchRuntime } from "../game-flow/runtime.ts";
 import { collectGrandArchivePaymentContributionRules } from "../../rules/state/rule-modifications.ts";
 
@@ -197,17 +200,38 @@ describe("Grand Archive payment contributions", () => {
     ]).state;
     const runtime = new GrandArchiveMatchRuntime(program, prepared);
 
+    const [rule] = collectGrandArchivePaymentContributionRules({
+      action: "pay-cost",
+      activationKind: "card",
+      playerId: p1,
+      candidateId: sourceId,
+      fromZone: "hand",
+      evaluation: { program, state: prepared, controllerId: p1, sourceId, bindings: {} },
+    });
+    if (!rule) throw new Error("Missing Eight of Hearts contribution");
+    const limited = contributionOptions(rule, 4);
+    expect(limited.exhaustive).toBe(false);
+    expect(limited.choices.map(({ value }) => value)).toEqual([3, 6]);
+    const all = contributionOptions(rule, 256);
+    expect(all.exhaustive).toBe(true);
+    expect(all.choices.map(({ declaration }) => declaration.costSelections)).toEqual([
+      [[sacrificeIds[0]]],
+      [sacrificeIds],
+      [[sacrificeIds[1]]],
+    ]);
+    const payment = limited.choices.find(({ value }) => value === 6);
+    expect(payment?.declaration).toEqual({
+      ruleId: `static:${sourceId}:YGz8gN8M69-a1:0`,
+      costSelections: [sacrificeIds],
+    });
+    if (!payment) throw new Error("Missing two-ally payment");
+
     const activation = runtime.execute(
       {
         move: "activate-card",
         cardId: sourceId,
         reservePayment: reserveIds.map((cardId) => ({ kind: "card", cardId })),
-        paymentContributions: [
-          {
-            ruleId: `static:${sourceId}:YGz8gN8M69-a1:0`,
-            costSelections: [sacrificeIds],
-          },
-        ],
+        paymentContributions: [payment.declaration],
       },
       { playerId: p1 },
     );

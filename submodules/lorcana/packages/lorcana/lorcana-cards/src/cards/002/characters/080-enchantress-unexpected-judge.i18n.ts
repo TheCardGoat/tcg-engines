@@ -32,12 +32,12 @@ export const enchantressUnexpectedJudgeI18n: Record<Languages, I18nProperties> =
     ],
   },
   it: {
-    name: "Enchantress",
-    version: "Unexpected Judge",
+    name: "La Fata",
+    version: "Giudice Inatteso",
     text: [
       {
-        title: "True Form",
-        description: "While being challenged, this character gets +2 {S}.",
+        title: "Vero Aspetto",
+        description: "Mentre viene sfidato, questo personaggio riceve +2 {S}.",
       },
     ],
   },

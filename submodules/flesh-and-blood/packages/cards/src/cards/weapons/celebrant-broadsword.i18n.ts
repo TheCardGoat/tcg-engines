@@ -6,7 +6,7 @@ export const celebrantBroadswordI18n: FleshAndBloodCardI18n = {
     en: {
       name: "Celebrant Broadsword",
       typeText: "Revered Warrior Weapon - Sword (2H)",
-      text: "Once per Turn Action - {r}: Attack\nIf you've been cheered this turn, this card's attacks get go again.",
+      text: "Once per Turn Action - {r}{r}: Attack\nIf you've been cheered this turn, this card's attacks get go again.",
     },
   },
 };

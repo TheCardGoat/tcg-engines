@@ -71,41 +71,51 @@ export const convalescingMare: GrandArchiveCard<GrandArchiveAbilityDefinition, "
             },
           ],
           effect: {
-            kind: "continuous",
-            subjects: {
-              kind: "each",
-              collection: {
-                zones: ["field"],
+            kind: "sequence",
+            effects: [
+              {
+                kind: "recover",
                 player: "controller",
-                filter: {
-                  kind: "all",
-                  filters: [
-                    {
-                      kind: "type",
-                      oneOf: ["ALLY"],
+                amount: 1,
+              },
+              {
+                kind: "continuous",
+                subjects: {
+                  kind: "each",
+                  collection: {
+                    zones: ["field"],
+                    player: "controller",
+                    filter: {
+                      kind: "all",
+                      filters: [
+                        {
+                          kind: "type",
+                          oneOf: ["ALLY"],
+                        },
+                        {
+                          kind: "not-source",
+                        },
+                      ],
                     },
-                    {
-                      kind: "not-source",
-                    },
-                  ],
+                  },
+                },
+                affectedSet: "locked",
+                duration: {
+                  kind: "this-turn",
+                },
+                layer: {
+                  layer: "E",
+                  modifies: "stat",
+                  sublayer: "modifier",
+                },
+                change: {
+                  kind: "numeric",
+                  property: "life",
+                  operation: "add",
+                  amount: 1,
                 },
               },
-            },
-            affectedSet: "locked",
-            duration: {
-              kind: "this-turn",
-            },
-            layer: {
-              layer: "E",
-              modifies: "stat",
-              sublayer: "modifier",
-            },
-            change: {
-              kind: "numeric",
-              property: "life",
-              operation: "add",
-              amount: 1,
-            },
+            ],
           },
         },
       ],

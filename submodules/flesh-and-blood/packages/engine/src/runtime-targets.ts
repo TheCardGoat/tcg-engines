@@ -1,3 +1,4 @@
+import { targetZoneIds } from "./rules/zones.ts";
 import { fabAllDefenders } from "./game/combat.ts";
 import { fabPlayerId } from "./game/identity.ts";
 import type {
@@ -13,15 +14,15 @@ import {
 } from "./rules/state-rules-view.ts";
 import { snapshotObject } from "./rules/snapshots.ts";
 import {
-  filterWantsControlledDagger,
   seatsForUnrestrictedObjectTarget,
   targetControllerFromDeclaredTargets,
 } from "./runtime-helpers.ts";
-import { FAB_ZONE_KINDS, type FabMatchState } from "./state.ts";
+import { FAB_ZONE_KINDS } from "./state.ts";
+import type { FabRulesSnapshot } from "./kernel/transaction-kernel.ts";
 import { printedIdentityKey } from "./rules/printed-identity.ts";
 
 export function legalFabDecisionTargets(
-  state: Readonly<FabMatchState>,
+  state: FabRulesSnapshot,
   pending: FabDeclarationContext,
   target: FabDeclaredTarget,
 ): readonly FabTargetCandidate[] {
@@ -95,7 +96,7 @@ export function legalFabDecisionTargets(
         }
         continue;
       }
-      let instanceIds = [...state.containers.zonesByPlayerId[playerId]![zone]];
+      let instanceIds = targetZoneIds(state, playerId, zone);
       if (
         zone === "combatChain" &&
         instanceIds.length === 0 &&
@@ -105,7 +106,7 @@ export function legalFabDecisionTargets(
         instanceIds = [...fabAllDefenders(state.lastClosedCombat)];
       }
       if (zone === "combatChain") {
-        instanceIds = combatChainCandidates(state, playerId, instanceIds, target.filter);
+        instanceIds = combatChainCandidates(state, playerId, instanceIds);
       }
       if (position === "top") instanceIds = instanceIds.slice().reverse();
       const matches: FabTargetCandidate[] = [];
@@ -133,6 +134,7 @@ export function legalFabDecisionTargets(
             target.filter,
             pending.bindings,
             pending.controllerId,
+            pending.source.ref,
           )
         )
           continue;
@@ -159,7 +161,7 @@ export function legalFabDecisionTargets(
 }
 
 function heroLabel(
-  state: Readonly<FabMatchState>,
+  state: FabRulesSnapshot,
   rules: ReturnType<typeof buildFabRulesView>,
   playerId: string,
 ): string {
@@ -173,10 +175,9 @@ function heroLabel(
 }
 
 function combatChainCandidates(
-  state: Readonly<FabMatchState>,
+  state: FabRulesSnapshot,
   playerId: string,
   initial: readonly string[],
-  filter: unknown,
 ): string[] {
   const ids = [...initial];
   const attackId = state.combat?.activeLink?.activeAttack.sourceObjectId;
@@ -189,13 +190,6 @@ function combatChainCandidates(
   if (state.combat?.activeLink) {
     for (const defenderId of fabAllDefenders(state.combat.activeLink)) {
       if (!ids.includes(defenderId)) ids.push(defenderId);
-    }
-  }
-  if (filterWantsControlledDagger(filter)) {
-    for (const seat of ["weapon1", "weapon2"] as const) {
-      for (const equippedId of state.containers.zonesByPlayerId[playerId]![seat]) {
-        if (!ids.includes(equippedId)) ids.push(equippedId);
-      }
     }
   }
   return ids;

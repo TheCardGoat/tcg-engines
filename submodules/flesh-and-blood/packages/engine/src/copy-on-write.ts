@@ -112,6 +112,12 @@ export function prepareFabStateWithResult<Result>(
   return { state, patches, result };
 }
 
+/** A rollback snapshot owns mutable state and shares the immutable match program. */
+export function detachedFabState(base: Readonly<FabMatchState>): FabMatchState {
+  const { cardDefinitions, publicCardIdentities, ...mutableState } = base;
+  return { ...structuredClone(mutableState), cardDefinitions, publicCardIdentities };
+}
+
 /**
  * Run a fallible nested transition behind a command-local savepoint.
  *
@@ -125,12 +131,7 @@ export function mutateFabStateSavepointWithResult<Result extends { readonly acce
   mutate: (draft: FabStateDraft) => Result,
 ): { readonly state: FabMatchState; readonly result: Result } {
   const hasOwningCommand = activeFabCommandStates.has(base as FabMatchState);
-  const { cardDefinitions, publicCardIdentities, ...mutableState } = base;
-  const candidate: FabMatchState = {
-    ...structuredClone(mutableState),
-    cardDefinitions,
-    publicCardIdentities,
-  };
+  const candidate = detachedFabState(base);
   activeFabCommandStates.add(candidate);
   try {
     const result = mutate(candidate as FabStateDraft);
@@ -161,12 +162,7 @@ export function mutateCommandState<Result>(
   base: Readonly<FabMatchState>,
   mutate: (state: FabMatchState) => Result,
 ): { readonly state: FabMatchState; readonly result: Result } {
-  const { cardDefinitions, publicCardIdentities, ...mutableState } = base;
-  const candidate: FabMatchState = {
-    ...structuredClone(mutableState),
-    cardDefinitions,
-    publicCardIdentities,
-  };
+  const candidate = detachedFabState(base);
   let result: Result | undefined;
   const startedAt = copyOnWriteObserver ? performance.now() : 0;
   try {

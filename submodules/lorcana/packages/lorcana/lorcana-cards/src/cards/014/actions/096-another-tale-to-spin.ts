@@ -27,6 +27,7 @@ export const anotherTaleToSpin: ActionCard = {
   inkable: true,
   externalIds: {
     lorcast: "crd_030ea6413a8847c49ec5035dda032698",
+    tcgPlayer: "722446",
   },
   text: "Draw a card. You and another chosen player each get 1 ink drop. (Each ink drop may be removed to pay 1 {I}.)",
   actionSubtype: "song",

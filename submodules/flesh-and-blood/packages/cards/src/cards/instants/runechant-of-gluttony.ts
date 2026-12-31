@@ -30,7 +30,8 @@ export const runechantOfGluttony = definePitchFamily(fabPitchFamilies["runechant
             kind: "any",
           },
           observes: {
-            kind: "none",
+            kind: "source",
+            selector: "object",
           },
         },
       },

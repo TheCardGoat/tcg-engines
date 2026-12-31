@@ -1,0 +1,98 @@
+.action-motion {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: calc(var(--mantine-z-index-modal, 200) - 1);
+  overflow: hidden;
+  font:
+    600 14px/1.25 system-ui,
+    sans-serif;
+}
+.action-caption {
+  position: absolute;
+  right: 1.5vw;
+  top: clamp(8px, 2vh, 22px);
+  padding: 7px 15px;
+  max-width: min(31vw, 520px);
+  width: max-content;
+  text-align: center;
+  color: #fff3cf;
+  border: 1px solid #dfb978;
+  border-radius: 12px 3px;
+  background: linear-gradient(110deg, #25223c, #173b48);
+  box-shadow: 0 3px 12px #08091866;
+  animation: action-notice 1.25s both;
+}
+.action-motion[data-instant] .action-caption {
+  animation: none;
+}
+@keyframes action-notice {
+  0% {
+    opacity: 0;
+  }
+  10%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.action-delta {
+  position: absolute;
+  color: #fff3af;
+  text-shadow:
+    0 1px 4px black,
+    0 1px 4px black;
+  font-size: 21px;
+}
+.action-flight {
+  position: absolute;
+  aspect-ratio: 5/7;
+  perspective: 800px;
+  filter: drop-shadow(0 8px 9px #08061888);
+}
+.action-turn {
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+}
+.action-turn span {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 6%;
+  backface-visibility: hidden;
+  background: repeating-linear-gradient(135deg, #293555 0 5px, #35456b 5px 7px);
+  box-shadow:
+    inset 0 0 0 2px #dbbb85,
+    inset 0 0 0 5px #26345a,
+    inset 0 0 0 6px #dbbb85;
+}
+.action-turn span + span {
+  transform: rotateY(180deg);
+}
+.action-turn img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+[data-arriving] {
+  opacity: 0 !important;
+}
+@media (max-width: 700px) {
+  .action-caption {
+    font-size: 12px;
+    top: 6px;
+    left: 8px;
+    right: auto;
+    padding: 5px 8px;
+    max-width: 58vw;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .action-caption {
+    animation: none;
+  }
+}

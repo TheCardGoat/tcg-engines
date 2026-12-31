@@ -18,6 +18,10 @@ Deck-builder practice uses `/cyberpunk/simulator/play/practice?source=card-db`
 and `cyberpunk.deck.import.v1`. It is local practice; hosted-match post-game
 actions do not apply.
 
-For bot improvement, use `.agents/skills/self-improve-bot/SKILL.md`. Browser
-proof needs inspection of the board and interactions; autoplay alone is not
-UI proof. Verify hosted runtime behavior separately when that boundary changes.
+For heuristic bot lessons, use
+[the coaching skill](.agents/skills/self-improve-bot/SKILL.md). For training and
+model selection, start with the [OpenSpiel guide](tools/openspiel/README.md).
+In the private checkout, also use `../../.agents/skills/ai-strategy-improve/SKILL.md`.
+Browser proof needs inspection of the board and interactions; autoplay alone
+is not UI proof. Verify hosted runtime behavior separately when that boundary
+changes.

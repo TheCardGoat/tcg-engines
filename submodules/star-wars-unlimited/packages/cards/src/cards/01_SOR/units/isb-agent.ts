@@ -43,14 +43,6 @@ export const swuIsbAgent = {
       imageUrl: "https://cdn.starwarsunlimited.com/SWH_01_176_ISB_Agent_e5452d3065.png",
     },
     {
-      id: "SEC_184",
-      artId: "365",
-      setCode: "SEC",
-      collectorNumber: "184",
-      rarity: "common",
-      imageUrl: "https://cdn.starwarsunlimited.com/SWH_01_176_ISB_Agent_e5452d3065.png",
-    },
-    {
       id: "5472834047",
       artId: "365",
       setCode: "SOR",

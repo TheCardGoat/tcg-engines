@@ -1,16 +1,6 @@
-/**
- * Practice setup deck picker options.
- *
- * Every option is a format-legal tournament text fixture (Classic Constructed
- * or Silver Age). Living Legend and Blitz are reserved for future fixture
- * groups so the picker language stays format-honest.
- */
-import {
-  DEFAULT_PLAYER_DECK_ID,
-  FAB_DECK_TEXT_FIXTURES,
-  type FabDeckFormat,
-  type FabDeckTextFixture,
-} from "@tcg/flesh-and-blood-engine/simulator";
+/** Current and historical tournament lists for local practice. */
+import { fleshAndBloodDeckCardLibrary } from "@tcg/flesh-and-blood-cards/deck-library";
+import { reviewFabPracticeDecks, type FabDeckFormat } from "@tcg/flesh-and-blood-engine/simulator";
 
 /** Player-facing format bucket for the practice deck picker. */
 export type FabPracticeDeckFormatGroup =
@@ -22,6 +12,7 @@ export type FabPracticeDeckFormatGroup =
 export interface FabPracticeDeckOption {
   readonly id: string;
   readonly label: string;
+  readonly historical: boolean;
   readonly description: string;
   readonly formatGroup: FabPracticeDeckFormatGroup;
   readonly source: "tournament-text";
@@ -55,19 +46,20 @@ function formatGroupForTextFormat(format: FabDeckFormat): FabPracticeDeckFormatG
   }
 }
 
-function tournamentOption(deck: FabDeckTextFixture): FabPracticeDeckOption {
-  return {
+export const FAB_PRACTICE_DECK_OPTIONS: readonly FabPracticeDeckOption[] = reviewFabPracticeDecks(
+  fleshAndBloodDeckCardLibrary,
+)
+  .filter(({ valid, historical }) => valid || historical)
+  .map(({ deck, label, historical, issues }) => ({
     id: deck.id,
-    label: deck.name,
-    description: deck.description,
+    label,
+    historical,
+    description: historical
+      ? [...new Set(issues.map(({ message }) => message))].join(" ")
+      : deck.description,
     formatGroup: formatGroupForTextFormat(deck.format),
     source: "tournament-text",
-  };
-}
-
-/** Flat list of format-legal tournament text fixtures. */
-export const FAB_PRACTICE_DECK_OPTIONS: readonly FabPracticeDeckOption[] =
-  FAB_DECK_TEXT_FIXTURES.map(tournamentOption);
+  }));
 
 export function getFabPracticeDeckOption(deckId: string): FabPracticeDeckOption | undefined {
   return FAB_PRACTICE_DECK_OPTIONS.find((deck) => deck.id === deckId);
@@ -100,15 +92,17 @@ export function listFabPracticeDeckOptionGroups(): readonly {
 
 /**
  * Pick a random Classic Constructed tournament deck id for practice open.
- * Falls back to the default CC fixture when no CC fixtures exist.
+ * Keep historical event lists available only by explicit selection.
  * Optional `excludeIds` avoids mirroring the other seat when enough CC lists exist.
  */
 export function pickRandomClassicConstructedDeckId(
   random: () => number = Math.random,
   excludeIds: readonly string[] = [],
 ): string {
-  const all = getFabPracticeDeckOptionsByFormatGroup("classic-constructed");
-  if (all.length === 0) return DEFAULT_PLAYER_DECK_ID;
+  const all = getFabPracticeDeckOptionsByFormatGroup("classic-constructed").filter(
+    (deck) => !deck.historical,
+  );
+  if (all.length === 0) throw new Error("No current Classic Constructed practice decks.");
 
   const available = all.filter((option) => !excludeIds.includes(option.id));
   const pool = available.length > 0 ? available : all;

@@ -49,6 +49,18 @@ reconciles catalog entries.
 | EB04-050 | I'll Whip You Into Shape. ♡ | verified | Printed name includes heart; existing Main and Counter clauses |
 | EB04-059 | Black Rope Dragon Twister | verified | Printed name corrected to Twister; existing Main and Trigger clauses |
 | EB04-060 | Gum-Gum Hawk Gatling | verified | Actual Egghead hand-to-face-up Life with visible physical identity; power expiry; real Trigger draw and chosen discard; payable decline |
+| EB05-008 | Luffy, Now's Your Chance | verified | [Main, Counter](../packages/engine/src/cards/EB05/events/008.test.ts) — gives active DON!! to the Leader and reveals two red Events to reduce only a rested opponent |
+| EB05-009 | Fight and Die with Me!!! | verified | [Main, Counter](../packages/engine/src/cards/EB05/events/009.test.ts) — boosts all allied Characters with at most 4000 base power through the opponent's next End Phase |
+| EB05-019 | I Choose to Open This Country to the World!! I Want to Fight on Your Side!!! | verified | [Counter, Life Trigger](../packages/engine/src/cards/EB05/events/019.test.ts) — Counter can rest a Character to protect a Land of Wano Leader during the battle |
+| EB05-020 | My name is Shirahoshi!! | verified | [Main](../packages/engine/src/cards/EB05/events/020.test.ts) — FAQ — can rest Leader Shirahoshi on the first turn and draw two |
+| EB05-029 | Kimono Sleeve Cage | verified | [Main, Life Trigger](../packages/engine/src/cards/EB05/events/029.test.ts) — negates Kuzan's removal protection before returning that same Character |
+| EB05-030 | Take Care, Everybody. ♡ | verified | [Main, Counter](../packages/engine/src/cards/EB05/events/030.test.ts) — Nami can return a Character of cost 5 or less from either side |
+| EB05-039 | Pink Hornet | verified | [Main, Counter](../packages/engine/src/cards/EB05/events/039.test.ts) — returns one DON!! to weaken an opposing Character for a Vinsmoke Family Leader |
+| EB05-040 | You Need Me, Don't You?!!♡ | verified | [Main, Counter](../packages/engine/src/cards/EB05/events/040.test.ts) — a Donquixote Pirates Leader returns an active DON!! before drawing three and trashing one |
+| EB05-048 | Hedgehog Stinger | verified | [Main, Counter](../packages/engine/src/cards/EB05/events/048.test.ts) — rests one additional DON!! and K.O.s a Baroque Works ally to stop all cost zero Blockers |
+| EB05-049 | Special Hollow | verified | [Main, Counter](../packages/engine/src/cards/EB05/events/049.test.ts) — K.O.s a chosen Thriller Bark Pirates Character and gives an opponent −3 cost for this turn |
+| EB05-059 | Charlotte Pudding!! | verified | [Main, Life Trigger](../packages/engine/src/cards/EB05/events/059.test.ts) — draws one and protects all 4000 base power Big Mom Pirates in battle through the next opposing End Phase |
+| EB05-060 | Take Care of Lilith!!! | verified | [Main, Counter](../packages/engine/src/cards/EB05/events/060.test.ts) — trashes one cost 5 or higher Egghead Character and puts the top deck card on top of Life |
 | OP01-026 | Gum-Gum Fire-Fist Pistol Red Hawk | verified | Ordered Counter power and power-4000 K.O. choices with battle outcome; Life Trigger opposing target map and turn expiration |
 | OP01-027 | Round Table | verified | Event payment, opponent-only Character choice, -10000 power computation and turn-end expiration |
 | OP01-028 | Green Star Rafflesia | verified | Paid Counter opposing target mapping and battle outcome; Life Trigger Counter activation without payment and turn expiration |
@@ -331,8 +343,8 @@ reconciles catalog entries.
 | OP15-116 | Gum-Gum Golden Rifle | verified | Straw Hat Leader Life cycle continues with empty Life/hand; Leader-only Counter power and expiry |
 | OP15-117 | Heso!! | verified | Draw then optional Sky Island DON assignment; Sky Island Leader Life Trigger draws two |
 | OP16-019 | Let's Show 'Em What We're Made Of!! | verified | Main plays up to 2 Whitebeard 8000-power Characters from hand; [Trigger] Leader +1000 on life damage |
-| OP16-020 | If You're Coming with Me...Kiss Your Lives Goodbye!! | verified | Exact 8000-power reveal plus rest payment; Counter discard and battle power; official name in public trash |
-| OP16-038 | Let's Go!! To the Navy Headquarters.. | verified | Five distinct Impel Down names checked after payment; Leader/all-Character reactivation, Counter power, official name |
+| OP16-020 | If You're Coming with Me... Kiss Your Lives Goodbye!! | verified | Exact 8000-power reveal plus rest payment; Counter discard and battle power; official name in public trash |
+| OP16-038 | Let's Go!! To the Navy Headquarters!! | verified | Five distinct Impel Down names checked after payment; Leader/all-Character reactivation, Counter power, official name |
 | OP16-039 | Gum-Gum Twin Jet Pistol | verified | Main gives a [Monkey.D.Luffy] [Double Attack] and rests up to 2 cost-3-or-less opposing Characters |
 | OP16-040 | Gum-Gum Hammer Rifle | verified | Main freezes a rested cost-6-or-less Character with both names on field; [Counter] Leader +3000 save |
 | OP16-057 | Captain Buggy's Our Savior!! | verified | [Counter] with 2+ [Prisoner of Impel Down] cards saves the Leader with +4000; unboosted boundary |
@@ -363,13 +375,29 @@ reconciles catalog entries.
 | OP17-115 | Don't you know that even in the cruel world of pirates there's still a code of honor?!! | verified | ('gap', 'Main Blackbeard-Leader gate returns a [Trigger] card other than itself from trash to hand') |
 | OP17-116 | Fulgora | verified | Counter condition requires actual Trigger abilities; mentioning Trigger in text does not qualify |
 | OP17-117 | Maser Saber | verified | Named Counter power; opponent chooses three-card discard or KO; partial discard still permits controller-owned KO |
+| OP18-018 | Let's Go, Karoo!! | verified | [Main, Life Trigger](../packages/engine/src/cards/OP18/events/018.test.ts) — Main boosts only current Alabasta Characters until the end of the turn |
+| OP18-019 | Quack!!! | verified | [Main, Counter](../packages/engine/src/cards/OP18/events/019.test.ts) — Main works with no friendly Characters and expires on turn handoff |
+| OP18-020 | Stop Fighting!!! | verified | [Counter](../packages/engine/src/cards/OP18/events/020.test.ts) — Vivi adds all Life to hand, then reduces every opposing attacker for the turn |
+| OP18-038 | Shoot Down That Flag. | verified | [Main, Life Trigger](../packages/engine/src/cards/OP18/events/038.test.ts) — looks at five privately, reveals Sogeking and orders the other cards at the bottom |
+| OP18-039 | Gum-Gum Giant Axe | verified | [Counter](../packages/engine/src/cards/OP18/events/039.test.ts) — the Counter gives Luffy 2000 power for the battle and an active Leader draws |
+| OP18-040 | Diable Jambe Flambé Shot | verified | [Main, Life Trigger](../packages/engine/src/cards/OP18/events/040.test.ts) — Main can K.O. a rested cost-seven Character but excludes active and cost-eight cards |
+| OP18-057 | Atomic Dicer | verified | [Main, Counter](../packages/engine/src/cards/OP18/events/057.test.ts) — Main pays three extra DON!! and can return a Character of either player up to cost five |
+| OP18-058 | This Kingdom is Doomed. You Can't Save It! | verified | [Main, Life Trigger](../packages/engine/src/cards/OP18/events/058.test.ts) — returns a chosen friendly Character and its DON!! before placing a cost-four Character on the bottom |
+| OP18-059 | I Pray For Your Success. | verified | [Main, Counter](../packages/engine/src/cards/OP18/events/059.test.ts) — Main rests a DON!! and requires a Baroque Works hand card before drawing two |
+| OP18-074 | Can You Please Sail on the Ship I Made?! | verified | [Counter, Life Trigger](../packages/engine/src/cards/OP18/events/074.test.ts) — a cost-five Stage enables the Counter for one battle |
+| OP18-094 | Hee Hee Hee!! I Smell Adventure!! | verified | [Main, Life Trigger](../packages/engine/src/cards/OP18/events/094.test.ts) — looks at five, reveals one Elbaph card, and puts the remainder below the untouched deck |
+| OP18-095 | I'm Late, I'm Very Late!! | verified | [Main, Life Trigger](../packages/engine/src/cards/OP18/events/095.test.ts) — a Celestial Dragons Leader can search for either Sleeptids or Holy Knights of God |
+| OP18-096 | I'll Make the Call | verified | [Main, Counter](../packages/engine/src/cards/OP18/events/096.test.ts) — pays the Event cost and three more DON!! to play a Holy Knights Character costing six or less |
+| OP18-115 | Ten Finger Pistol | verified | [Main, Life Trigger](../packages/engine/src/cards/OP18/events/115.test.ts) — Main only K.O.s a cost-five or cheaper opposing Character |
+| OP18-116 | Iron Body Empty Tree | verified | [Counter, Life Trigger](../packages/engine/src/cards/OP18/events/116.test.ts) — the zero-cost Counter discards a hand card and adds 3000 power for this battle only |
+| OP18-117 | Buster Call | verified | [Main](../packages/engine/src/cards/OP18/events/117.test.ts) — pays all Life and clears both fields before playing five different Vice Admirals from deck and trash, then shuffles |
 | P-002 | I Smell Adventure!!! | verified | Main and Life Trigger hand return, shuffle and equal redraw; empty hand |
 | P-024 | I'm Gonna Be King of the Pirates!! | verified | Main snapshots own Character count for Leader power; independent Life Trigger Leader/Character choice and expiry |
 | P-057 | Fleeting Lullaby | verified | Uta-gated Main and Trigger, rested cost-4 freeze, zero/two targets and next-Refresh expiry |
 | P-058 | Where the Wind Blows | verified | Uta-gated delayed FILM activation including later entrant; immediate ungated Life Trigger |
 | P-059 | The World's Continuation | verified | Uta-gated Counter actual return counts, attachment return, Leader/Character power recipients and zero choice |
 | P-060 | Tot Musica | verified | Leader or Character Uta rest payment, opposing active/rested DON choices and decline |
-| ST01-014 | Guard Point (Jolly Roger Foil) | verified | Reprint Counter recipient gains battle power; Trigger recipient gains turn power |
+| ST01-014 | Guard Point | verified | Reprint Counter recipient gains battle power; Trigger recipient gains turn power |
 | ST01-015 | Gum-Gum Jet Pistol | verified | Trigger activates Main without payment and K.O.s an opposing power-6000 Character |
 | ST01-016 | Diable Jambe | verified | Included Straw Hat Crew attacker bypasses Blocker; Trigger K.O.s eligible opposing Blocker |
 | ST02-015 | Scalpel | verified | Counter battle-power choice then DON reactivation; Life Trigger readies up to two DON |
@@ -380,37 +408,32 @@ reconciles catalog entries.
 | ST03-017 | Love-Love Mellow | verified | Battle power; post-Event-payment hand threshold; draw after skipped recipient |
 | ST04-014 | Lead Performer "Disaster" | verified | Main and Trigger draw plus active DON addition; empty DON-deck boundary |
 | ST04-015 | Brachio Bomber | verified | Main cost-six-or-less K.O. plus active DON addition; Trigger DON only |
-| ST04-016 | Blast Breath (Jolly Roger Foil) | verified | Reprint Counter returns one DON!! before chosen recipient gains battle power |
+| ST04-016 | Blast Breath | verified | Reprint Counter returns one DON!! before chosen recipient gains battle power |
 | ST05-016 | Lion's Threat Imperial Earth Bind | verified | Optional Main DON-return K.O. and explicit decline; Trigger active DON addition |
 | ST05-017 | Union Armada | verified | Same-recipient Character K.O. protection, Leader/skip boundaries, expiry, Trigger DON and saved Counter choice |
-| ST06-014 | Shockwave (Jolly Roger Foil) | verified | Counter power then separate active cost-3 K.O.; Trigger K.O.s cost-4 without state restriction |
+| ST06-014 | Shockwave | verified | Counter power then separate active cost-3 K.O.; Trigger K.O.s cost-4 without state restriction |
 | ST06-015 | Great Eruption | verified | Draw before cost-minus-two target; expiry; opponent-selected hand-trash Trigger and empty-hand no-op |
 | ST06-016 | White Out | verified | Counter battle power; Trigger draw and current-Character battle/effect K.O. protection; later play excluded and turn expiry |
 | ST07-015 | Soul Pocus | verified | Opponent-owned Main choice with original target ownership; empty-Life no-op; Trigger between Double Attack damage instances |
 | ST07-016 | Power Mochi | verified | Private Life look or skip before Counter battle power; Trigger draw before private Life look |
 | ST08-014 | Gum-Gum Bell | verified | Optional top-Life payment before temporary cost reduction; decline after Event payment; Trigger recovers only black cost-two-or-less Characters |
 | ST08-015 | Gum-Gum Pistol | verified | Main K.O. cost-two filter and zero choice; Life Trigger draws without performing the Main K.O. |
-| ST09-014 | Narikabura Arrow (Jolly Roger Foil) | verified | Two-Life Counter reduces chosen opposing card; Trigger trashes two then adds top deck to Life |
+| ST09-014 | Narikabura Arrow | verified | Two-Life Counter reduces chosen opposing card; Trigger trashes two then adds top deck to Life |
 | ST09-015 | Thunder Bagua | verified | Counter Leader power before gated opposing Character-to-Life top-or-bottom choice; three-Life gate keeps the power; Trigger draws |
 | ST10-015 | Gum-Gum Giant Sumo Slap | verified | Counter Leader power prevents damage; opposing power-2000 KO boundary; declined power still permits KO; battle power expires |
 | ST10-016 | Gum-Gum Kong Gatling | verified | Main KO through opposing power 7000; larger-card exclusion and zero target; Life Trigger Leader power expires at end of next own turn |
 | ST10-017 | Punk Vise | verified | Main rest through opposing cost two; larger-card exclusion; independent rested DON addition after declined rest; Life Trigger adds active DON |
-
 | ST11-003 | Backlight | verified | Uta Leader gate; separate rest and KO choices; opposing cost-five boundary; KO requires rested state; zero targets allowed |
 | ST11-004 | New Genesis | verified | Uta-gated private top-three search; FILM and same-name exclusions; public selected reveal; ordered bottom remainder; DON recovery even after declined search |
 | ST11-005 | I'm invincible | verified | Uta-only Leader reactivation permits a second attack; zero selection; Life Trigger Leader or Character power and turn expiry |
-
 | ST12-016 | Lion Strike | verified | Main, Counter, and Life Trigger rest effects; Leader inclusion; cost filter; zero-target choice |
-
-| ST12-017 | Plastic Surgery Shot - ST12-017 (Pirate Foil) | verified | Counter power, top-card reveal, eligible cost-2 play or controller top/bottom remainder choice |
+| ST12-017 | Plastic Surgery Shot | verified | Counter power, top-card reveal, eligible cost-2 play or controller top/bottom remainder choice |
 | ST13-017 | Flame Dragon King | verified | Counter power and independent private Life order; zero power target still orders; Life Trigger top-or-bottom payment then chosen hand card to Life; declined cost |
 | ST13-018 | Gum-Gum Jet Spear | verified | Counter power then zero-Life draw gate; battle expiry; Life Trigger top-or-bottom payment then chosen hand card to Life; declined cost |
-
-| ST13-019 | The Three Brothers' Bond (Pirate Foil) | verified | Trigger activates cost-5 Sabo/Ace/Luffy alternative search and ordered bottom remainder |
+| ST13-019 | The Three Brothers' Bond | verified | Trigger activates cost-5 Sabo/Ace/Luffy alternative search and ordered bottom remainder |
 | ST14-014 | Gum-Gum Giant Rifle | verified | Leader/Character Counter power, threshold failure, decline and filtered recovery Trigger |
 | ST14-015 | Gum-Gum Diable Three-Swords Style Mouten Jet Six Hundred Pound Phoenix Cannon | verified | Power before independent KO, decline, thresholds, expiry and distinct Trigger cost filter |
-| ST14-016 | I Have My Crew!! (Pirate Foil) | verified | Main draws then grants cost through opponent turn; Trigger K.O.s eligible opposing Character |
-
+| ST14-016 | I Have My Crew!! | verified | Main draws then grants cost through opponent turn; Trigger K.O.s eligible opposing Character |
 | ST21-016 | Gum-Gum Dawn Whip | verified | Main boosts Leader and disables low-power Blocker, rejects high-power Character, both-target decline pays cost; skipping boost still disables Blocker, which becomes usable after duration; Life Trigger KOs low-power Character without Main bonus |
 | ST21-017 | Gum-Gum Mole Pistol | verified | Main -5000 resolves before KO eligibility; own attached DON makes current-power threshold6000; no threshold leaves reduction only and expires; both-target decline retains legal target; Life Trigger activates both Main clauses without DON payment |
 | ST22-015 | I Am Whitebeard!! | verified | Named hand play; independent optional top/bottom Life; actual-move-dependent power; zero Life; Leader gate; turn duration; synthetic replaced-Life boundary |
@@ -422,15 +445,17 @@ reconciles catalog entries.
 | ST30-015 | The Name of This Era Is "Whitebeard"!! | verified | Two base6000 Characters enable exact Counter, including reduced current power; wrong base power and zero target; Trigger K.O. uses current opposing power |
 | ST30-016 | Can You Still Fight, Luffy?! Of Course!! | verified | Counter and independent draw require both separate exact-name base6000 Characters; duplicate names, wrong base power and current reduction boundaries; skipped boost still draws |
 | ST30-017 | And You Get Yourself in Big Trouble!! | verified | Main and Life Trigger exact6000 Character search; physical selection and owner-ordered remainder; zero search |
+| ST37-015 | You're the One Who's a Minnow!!! | verified | [Counter, Life Trigger](../packages/engine/src/cards/ST37/events/015.test.ts) — Counter offers the Leader and the Alabasta Character and adds 4000 only during the battle |
+| ST37-016 | You Still Don't Get It!! | verified | [Main, Counter](../packages/engine/src/cards/ST37/events/016.test.ts) — Main checks the 3000 base power limit despite a current power bonus |
+| ST37-017 | I'm Gonna Defeat You!!! | verified | [Main, Life Trigger](../packages/engine/src/cards/ST37/events/017.test.ts) — only Alabasta Characters allow Main to trash a 10000-base-power Character |
+| ST38-015 | Don't Be So Full of Yourself. Fish Bait. | verified | [Main, Counter](../packages/engine/src/cards/ST38/events/015.test.ts) — a Baroque Works Leader can return a friendly or opposing Character through cost two |
+| ST38-016 | Do You Realize Who I Am?! | verified | [Main, Counter](../packages/engine/src/cards/ST38/events/016.test.ts) — rests one additional DON!! to recover any Baroque Works card, including the paid Event |
+| ST38-017 | I've Won. Soon the Poison Will Start to Take Effect. | verified | [Main, Life Trigger](../packages/engine/src/cards/ST38/events/017.test.ts) — choosing no opposing Character still permits a friendly Former Baroque Works K.O. |
 
 ## Progress
 
-- Canonical events: 410.
-- Verified rows: 410.
-- Structured pending rows: 0.
-- Printed but unstructured rows: 0.
-- Canonical vanilla rows: 0.
-
-Counts reflect current row labels, not a new semantic audit. See the October 7,
-2026 audit checkpoint in `card-behavior-inventory.md` for confirmed corrections
-and remaining limits.
+- Canonical events: 444.
+- Verified: 444.
+- Structured pending: 0.
+- Printed but unstructured: 0.
+- Canonical vanilla awaiting the parameterized invariant: 0.

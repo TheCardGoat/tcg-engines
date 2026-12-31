@@ -1,6 +1,12 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 
-import { AnimatedZoneSlot, ResourceCardZone, useAnimationNode } from "@tcg/simulator-ui";
+import {
+  AnimatedZoneSlot,
+  FaceDownCards,
+  ResourceCardZone,
+  TabletopCounterBadge,
+  useAnimationNode,
+} from "@tcg/simulator-ui";
 import type { SimulatorEntity, SimulatorZone } from "@tcg/simulator-contract";
 
 import { m } from "../../../lib/i18n/messages.ts";
@@ -171,7 +177,7 @@ export function ResourceAreaRow({
         key="piles"
         playerId={playerId}
         deckCount={player.deck ?? 0}
-        trashCount={player.discard ?? 0}
+        trashCount={player.discard ?? discard.length}
         discard={discard}
         removalArea={removalArea}
         compact
@@ -238,7 +244,7 @@ export function ResourceAreaRow({
       key="piles"
       playerId={playerId}
       deckCount={player.deck ?? 0}
-      trashCount={player.discard ?? 0}
+      trashCount={player.discard ?? discard.length}
       discard={discard}
       removalArea={removalArea}
       className={isTop ? "col-start-1" : undefined}
@@ -546,15 +552,15 @@ function ResourceDeckSemantics({
       className="relative col-start-2 row-start-1 z-10 mb-1 mr-1 h-[50px] w-[38px] self-end justify-self-end disabled:cursor-default"
     >
       <span aria-hidden className="relative block h-[48px] w-[35px]">
-        {count > 0 ? (
-          <>
-            <span className="absolute left-0 top-1 opacity-45">
-              <CardBack width={32} height={45} />
-            </span>
-            <span data-resource-deck-next-card className="absolute left-0.5 top-0.5">
-              <CardBack width={32} height={45} />
-            </span>
-          </>
+        {count > 2 ? (
+          <span className="absolute left-0 top-1 opacity-45">
+            <CardBack width={32} height={45} />
+          </span>
+        ) : null}
+        {count > 1 ? (
+          <span data-resource-deck-next-card className="absolute left-0.5 top-0.5">
+            <CardBack width={32} height={45} />
+          </span>
         ) : null}
         <AnimatedZoneSlot
           animationRef={{ kind: "zone", id: zoneId, ownerId: playerId }}
@@ -568,11 +574,60 @@ function ResourceDeckSemantics({
             <span className="block h-full w-full border border-dashed border-hud-border/55 bg-hud-deep/30" />
           )}
         </AnimatedZoneSlot>
-        <strong className="absolute bottom-0 right-0 z-10 min-w-4 rounded-sm border border-hud-border/70 bg-hud-deep/95 px-0.5 text-center font-mono text-[8px] font-bold leading-[13px] tabular-nums text-hud-text shadow-[0_1px_3px_rgba(0,0,0,.45)]">
-          {count}
-        </strong>
+        <TabletopCounterBadge
+          variant="marker"
+          mono
+          label={m["sim.seat.resourceDeck.label"]()}
+          value={count}
+          className="absolute bottom-0 right-0 z-10 min-w-4 rounded-sm border border-hud-border/70 bg-hud-deep/95 px-0.5 text-center text-[8px] font-bold leading-[13px] text-hud-text shadow-[0_1px_3px_rgba(0,0,0,.45)]"
+        />
       </span>
     </button>
+  );
+}
+
+function PileCounter({
+  label,
+  count,
+  compact,
+  narrow,
+  animationGeometry,
+}: {
+  label: string;
+  count: number;
+  compact: boolean;
+  narrow: boolean;
+  animationGeometry?: boolean;
+}) {
+  return (
+    <>
+      <span
+        aria-hidden
+        className={cn(
+          "font-mono text-hud-2xs font-bold uppercase tracking-hud-label text-hud-text-dim",
+          compact &&
+            !narrow &&
+            "pointer-events-none absolute left-1 top-1 z-[1] rounded-sm bg-hud-deep/90 px-1 text-[8px]",
+          narrow && "text-hud-2xs tracking-normal",
+        )}
+      >
+        {label}
+      </span>
+      <TabletopCounterBadge
+        variant="marker"
+        label={label}
+        value={count}
+        className={cn(
+          "font-display font-extrabold leading-none",
+          narrow
+            ? "text-hud-lg"
+            : compact
+              ? "pointer-events-none absolute right-1 top-1 z-[1] text-hud-sm"
+              : "text-hud-xl",
+        )}
+        data-sim-animation-geometry={animationGeometry ? "" : undefined}
+      />
+    </>
   );
 }
 
@@ -598,6 +653,8 @@ function CombatPilesCore({
   const [trashOpen, setTrashOpen] = useState(false);
   const [removalOpen, setRemovalOpen] = useState(false);
   const hasRemovalCards = removalArea.length > 0;
+  const topDiscard = trashCount > 0 ? discard.at(-1) : undefined;
+  const showPileArt = !compact || (!narrow && !hasRemovalCards);
   return (
     <div
       className={cn(
@@ -619,40 +676,31 @@ function CombatPilesCore({
             compact ? "relative flex-col" : "flex-row",
           )}
         >
-          <span
-            className={cn(
-              "font-mono text-hud-2xs font-bold uppercase tracking-hud-label text-hud-text-dim",
-              compact &&
-                !narrow &&
-                "pointer-events-none absolute left-1 top-1 z-[1] rounded-sm bg-hud-deep/90 px-1 text-[8px]",
-              narrow && "text-hud-2xs tracking-normal",
-            )}
-          >
-            {narrow ? "DECK" : m["sim.seat.deck.label"]()}
-          </span>
-          <strong
-            className={cn(
-              "font-display font-extrabold leading-none",
-              narrow
-                ? "text-hud-lg"
-                : compact
-                  ? "pointer-events-none absolute right-1 top-1 z-[1] text-hud-sm"
-                  : "text-hud-xl",
-            )}
-          >
-            {deckCount}
-          </strong>
-          {!compact ? <CardBack width={18} height={25} /> : null}
-          {compact && !narrow && !hasRemovalCards ? (
-            <span
-              className="absolute inset-y-1 left-1/2 block h-[80px] w-[57px] -translate-x-1/2 overflow-visible"
-              aria-hidden
-            >
-              <span className="absolute left-1 top-1 opacity-65">
-                <CardBack width={57} height={80} />
-              </span>
-              <CardBack width={57} height={80} />
-            </span>
+          <PileCounter
+            label={narrow ? "DECK" : m["sim.seat.deck.label"]()}
+            count={deckCount}
+            compact={compact}
+            narrow={narrow}
+          />
+          {showPileArt && deckCount > 0 ? (
+            <FaceDownCards
+              count={deckCount}
+              limit={compact ? 2 : 1}
+              className={
+                compact
+                  ? "absolute inset-y-1 left-1/2 h-[80px] w-[57px] -translate-x-1/2 overflow-visible"
+                  : "shrink-0"
+              }
+              renderBack={(index, total) =>
+                index + 1 < total ? (
+                  <span className="absolute left-1 top-1 opacity-65">
+                    <CardBack width={57} height={80} />
+                  </span>
+                ) : (
+                  <CardBack width={compact ? 57 : 18} height={compact ? 80 : 25} />
+                )
+              }
+            />
           ) : null}
         </div>
       </AnimatedZoneSlot>
@@ -663,8 +711,9 @@ function CombatPilesCore({
         <button
           type="button"
           data-sim-primary-click-owner="zone"
-          onClick={() => discard.length > 0 && setTrashOpen(true)}
-          disabled={discard.length === 0}
+          onClick={() => setTrashOpen(true)}
+          disabled={!topDiscard}
+          aria-label={`${m["sim.seat.discard.label"]()} ${trashCount}`}
           data-sim-zone-id={`trash:${playerId}`}
           className={cn(
             "w-full min-w-0 border-l border-hud-border/70 disabled:cursor-default focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hud-info",
@@ -673,54 +722,32 @@ function CombatPilesCore({
               : "flex h-full items-center justify-center gap-1",
           )}
         >
-          <span
-            className={cn(
-              "font-mono text-hud-2xs font-bold uppercase tracking-hud-label text-hud-text-dim",
-              compact &&
-                !narrow &&
-                "pointer-events-none absolute left-1 top-1 z-[1] rounded-sm bg-hud-deep/90 px-1 text-[8px]",
-              narrow && "text-hud-2xs tracking-normal",
-            )}
-          >
-            {m["sim.seat.discard.label"]()}
-          </span>
-          <strong
-            className={cn(
-              "font-display font-extrabold leading-none",
-              narrow
-                ? "text-hud-lg"
-                : compact
-                  ? "pointer-events-none absolute right-1 top-1 z-[1] text-hud-sm"
-                  : "text-hud-xl",
-            )}
-            data-sim-animation-geometry={
-              narrow || (compact && hasRemovalCards) || discard.length === 0 ? "" : undefined
-            }
-          >
-            {trashCount}
-          </strong>
-          {!compact && discard.at(-1) ? (
-            <span data-sim-animation-geometry className="block h-[25px] w-[18px]">
-              <ZoneAnimationCard
-                card={discard.at(-1)!}
-                zoneId={`trash:${playerId}`}
-                scale={0.024}
-              />
-            </span>
-          ) : null}
-          {compact && !narrow && !hasRemovalCards && discard.at(-1) ? (
+          <PileCounter
+            label={m["sim.seat.discard.label"]()}
+            count={trashCount}
+            compact={compact}
+            narrow={narrow}
+            animationGeometry={!showPileArt || !topDiscard}
+          />
+          {showPileArt && topDiscard ? (
             <span
               data-sim-animation-geometry
-              className="absolute inset-y-1 left-1/2 block h-[80px] w-[57px] -translate-x-1/2 overflow-visible"
-              aria-hidden
+              className={
+                compact
+                  ? "absolute inset-y-1 left-1/2 block h-[80px] w-[57px] -translate-x-1/2 overflow-visible"
+                  : "block h-[25px] w-[18px]"
+              }
+              aria-hidden={compact || undefined}
             >
-              <span className="absolute left-1 top-1 opacity-65">
-                <CardBack width={57} height={80} />
-              </span>
+              {compact && trashCount > 1 ? (
+                <span className="absolute left-1 top-1 opacity-65">
+                  <CardBack width={57} height={80} />
+                </span>
+              ) : null}
               <ZoneAnimationCard
-                card={discard.at(-1)!}
+                card={topDiscard}
                 zoneId={`trash:${playerId}`}
-                scale={0.078}
+                scale={compact ? 0.078 : 0.024}
               />
             </span>
           ) : null}

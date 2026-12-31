@@ -1,7 +1,36 @@
 import type { Scenario } from "./types";
-import { c, CyberpunkTestEngine, P1, P2, scenarioSeed, skipGainGig } from "./shared";
+import { c, cardScenario, CyberpunkTestEngine, P1, P2, scenarioSeed, skipGainGig } from "./shared";
 
 export const gearScenarios: Scenario[] = [
+  cardScenario({
+    id: "gearNetwatchNetdriver",
+    group: "gear-spent-trigger",
+    label: "NetWatch Netdriver · draw on spend",
+    description:
+      "Attach NetWatch Netdriver to Field Operator. Attack the rival to spend the equipped Unit and draw one card.",
+    player: {
+      hand: [c.welcomeToNightCityRetailNetwatchNetdriver],
+      eddies: 3,
+      field: [{ card: c.welcomeToNightCityRetailFieldOperator, hasLag: false }],
+    },
+    rival: { gigArea: [{ dieType: "d6", faceValue: 2 }] },
+  }),
+  cardScenario({
+    id: "gearRiotShield",
+    group: "gear-blocker",
+    label: "Riot Shield · Blocker and Go Solo cost",
+    description:
+      "Equip Swordwise Huscle to give it Blocker. The rival has 5 Eddies for V and now needs 7 to Go Solo.",
+    player: {
+      hand: [c.welcomeToNightCityRetailRiotShield],
+      eddies: 2,
+      field: [{ card: c.welcomeToNightCityRetailSwordwiseHuscle, hasLag: false }],
+    },
+    rival: {
+      legendArea: [{ card: c.welcomeToNightCityRetailVStreetkid, faceDown: false }],
+      eddies: 5,
+    },
+  }),
   // ── Gear: Attack-triggered gear removal (Dying Night, V's Pistol) ───────
   {
     id: "gearDyingNightHighCred",

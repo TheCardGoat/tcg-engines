@@ -19,56 +19,56 @@ export const minnieMouseWideeyedDiverI18n: Record<Languages, I18nProperties> = {
     ],
   },
   de: {
-    name: "Minnie Mouse",
-    version: "Wide-Eyed Diver",
+    name: "Minnie Maus",
+    version: "Staunende Taucherin",
     text: [
       {
         title:
-          "<Shift> 2 (You may pay 2 {I} to play this on top of one of your characters named Minnie Mouse.)",
+          "<Gestaltwandel> 2 (Du kannst 2 {I} zahlen, um diesen Charakter auf einen deiner Minnie-Maus-Charaktere auszuspielen.)",
       },
       {
-        title: "<Evasive> (Only characters with Evasive can challenge this character.)",
+        title: "<Wendig>",
       },
       {
-        title: "Undersea Adventure",
+        title: "Unterwasserabenteuer",
         description:
-          "Whenever you play a second action in a turn, this character gets +2 {L} this turn.",
+          "Jedes Mal, wenn du in deinem Zug die zweite Aktion ausspielst, erhält dieser Charakter in diesem Zug +2 {L}.",
       },
     ],
   },
   fr: {
-    name: "Minnie Mouse",
-    version: "Wide-Eyed Diver",
+    name: "Minnie",
+    version: "Plongeuse émerveillée",
     text: [
       {
         title:
-          "<Shift> 2 (You may pay 2 {I} to play this on top of one of your characters named Minnie Mouse.)",
+          "<Alter> 2 (Vous pouvez payer 2 {I} pour jouer ce personnage sur l'un de vos personnages Minnie.)",
       },
       {
-        title: "<Evasive> (Only characters with Evasive can challenge this character.)",
+        title: "<Insaisissable>",
       },
       {
-        title: "Undersea Adventure",
+        title: "Aventures sous-marines",
         description:
-          "Whenever you play a second action in a turn, this character gets +2 {L} this turn.",
+          "Si vous jouez au moins deux cartes Action durant votre tour, ce personnage gagne +2 {L} pour le reste de ce tour.",
       },
     ],
   },
   it: {
-    name: "Minnie Mouse",
-    version: "Wide-Eyed Diver",
+    name: "Minni",
+    version: "Subacquea Stupefatta",
     text: [
       {
         title:
-          "<Shift> 2 (You may pay 2 {I} to play this on top of one of your characters named Minnie Mouse.)",
+          "<Trasformazione> 2 (Puoi pagare 2 {I} per giocare questa carta sopra a uno dei tuoi personaggi chiamato Minni.)",
       },
       {
-        title: "<Evasive> (Only characters with Evasive can challenge this character.)",
+        title: "<Sfuggente>",
       },
       {
-        title: "Undersea Adventure",
+        title: "Avventura Sottomarina",
         description:
-          "Whenever you play a second action in a turn, this character gets +2 {L} this turn.",
+          "Ogni volta che giochi una seconda azione in un turno, questo personaggio riceve +2 {L} per questo turno.",
       },
     ],
   },

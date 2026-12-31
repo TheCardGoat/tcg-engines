@@ -1,0 +1,91 @@
+import type { CardEffect, PilotCard } from "@tcg/gundam-types";
+
+export const st11LoniGarvey012: PilotCard = {
+  cardNumber: "ST11-012",
+  name: "Loni Garvey",
+  type: "pilot",
+  color: "purple",
+  traits: ["zeon", "newtype"],
+  id: "ST11-012",
+  canonicalId: "ST11-012",
+  externalIds: { bandai: "gundam:st11-012" },
+  slug: "loni-garvey-st11-012",
+  displayName: "Loni Garvey",
+  rulesText:
+    "【Burst】Add this card to your hand.\n【When Paired】Choose 1 friendly (Marine) Unit. During this turn, when it receives battle damage from an enemy Unit, reduce it by 2.",
+  set: { code: "ST11", name: "Aquatic Assault [ST11]", packageId: "616011" },
+  printNumber: "ST11-012",
+  printings: [
+    {
+      id: "ST11-012",
+      artId: "ST11-012",
+      setCode: "ST11",
+      collectorNumber: "ST11-012",
+      cardNumber: "ST11-012",
+      set: { code: "ST11", name: "Aquatic Assault [ST11]", packageId: "616011" },
+      rarity: "common",
+      finish: "standard",
+      imageUrl: "",
+      sourceImageUrl: "https://www.gundam-gcg.com/en/images/cards/card/ST11-012.webp?261016",
+      productName: "Aquatic Assault [ST11]",
+    },
+    {
+      id: "ST11-012-p1",
+      artId: "ST11-012_p1",
+      setCode: "ST11",
+      collectorNumber: "ST11-012-p1",
+      cardNumber: "ST11-012",
+      set: { code: "ST11", name: "Aquatic Assault [ST11]", packageId: "616011" },
+      rarity: "common",
+      finish: "parallel",
+      imageUrl: "",
+      sourceImageUrl: "https://www.gundam-gcg.com/en/images/cards/card/ST11-012_p1.webp?261016",
+      productName: "Aquatic Assault [ST11]",
+    },
+  ],
+  selectedPrintingId: "ST11-012",
+  imageUrl: "",
+  sourceImageUrl: "https://www.gundam-gcg.com/en/images/cards/card/ST11-012.webp?261016",
+  legality: "legal",
+  sourceTitle: "Mobile Suit Gundam Unicorn",
+  level: 4,
+  cost: 1,
+  apBonus: 2,
+  hpBonus: 1,
+  effect:
+    "【Burst】Add this card to your hand.\n【When Paired】Choose 1 friendly (Marine) Unit. During this turn, when it receives battle damage from an enemy Unit, reduce it by 2.",
+  effects: [
+    {
+      type: "triggered",
+      activation: { timing: ["burst"] },
+      directives: [{ action: { action: "addSelfToHand" } }],
+      sourceText: "【Burst】Add this card to your hand.",
+    },
+    {
+      type: "triggered",
+      activation: { timing: ["whenPaired"] },
+      directives: [
+        {
+          action: {
+            action: "reduceNextDamage",
+            amount: 2,
+            consuming: false,
+            target: {
+              owner: "friendly",
+              cardType: "unit",
+              count: 1,
+              attributeFilters: [{ attribute: "trait", comparison: "includes", value: "marine" }],
+            },
+            damageType: "battle",
+            source: "enemy",
+            duration: "thisTurn",
+          },
+        },
+      ],
+      sourceText:
+        "【When Paired】Choose 1 friendly (Marine) Unit. During this turn, when it receives battle damage from an enemy Unit, reduce it by 2.",
+    },
+  ] as CardEffect[],
+  keywordEffects: [],
+  rarity: "common",
+};

@@ -1,5 +1,5 @@
 import { liveGameFromSession } from "@tcg/game-page-contract";
-import { describe, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
 import {
   fetchSharedSimulatorRouteDataForRoute,
@@ -62,6 +62,27 @@ describe("shared simulator route data", () => {
     expect(data.error).toContain(status === 503 ? "try again in a moment" : "signed in");
     expect(data.error).not.toContain("expired");
   });
+
+  test.each([200, 404])(
+    "checks replay access for an expired Lorcana match (%s)",
+    async (status) => {
+      const fetcher = vi
+        .fn<typeof fetch>()
+        .mockResolvedValueOnce(new Response(null, { status: 404 }))
+        .mockResolvedValueOnce(new Response(null, { status }));
+      const data = await fetchSharedSimulatorRouteDataForRoute({
+        request: new Request("https://tcg.online/lorcana/simulator/matches/m1/games/g1", {
+          headers: { Cookie: "viewer=original" },
+        }),
+        route: { gameSlug: "lorcana", routeKind: "live-match", matchId: "m1", gameId: "g1" },
+        fetcher,
+      });
+      const [url, options] = fetcher.mock.calls[1]!;
+      expect(String(url)).toMatch(/\/v1\/games\/lorcana\/play\/replays\/g1$/);
+      expect(new Headers(options?.headers).get("cookie")).toBe("viewer=original");
+      expect(data.archivedReplay).toBe(status === 200 ? "g1" : undefined);
+    },
+  );
 
   test("keeps internal fetch errors out of player-facing copy", async () => {
     const data = await fetchSharedSimulatorRouteDataForRoute({
@@ -390,3 +411,125 @@ function spectatorPermissions() {
 }
 import { makeSimulatorRouteLoader } from "../routes/simulator-route-loader";
 import { RouterContextProvider } from "react-router";
+
+describe("bootstrap GET recovery", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.spyOn(console, "error").mockImplementation(() => {});
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
+  const request = () =>
+    new Request("https://tcg.online/riftbound/simulator/matches/m1", {
+      headers: { cookie: "private-cookie", authorization: "private-token" },
+    });
+  const load = (fetcher: typeof fetch, req = request()) =>
+    fetchSharedSimulatorRouteDataForRoute({
+      request: req,
+      route: { gameSlug: "riftbound", routeKind: "match-landing", matchId: "m1" },
+      fetcher,
+    });
+  const success = () =>
+    Response.json({
+      match: {
+        matchId: "m1",
+        gameType: "riftbound",
+        format: "best_of_1",
+        matchType: "private",
+        status: "in_progress",
+        participants: [],
+        gameIds: ["g1"],
+      },
+      currentGameId: "g1",
+    });
+
+  test("recovers a refused connection without exposing request credentials", async () => {
+    const fetcher = vi
+      .fn()
+      .mockRejectedValueOnce(new TypeError("fetch failed", { cause: { code: "ECONNREFUSED" } }))
+      .mockResolvedValueOnce(success());
+    const result = load(fetcher);
+    await vi.advanceTimersByTimeAsync(250);
+    expect((await result).matchResolution?.currentGameId).toBe("g1");
+    expect(fetcher).toHaveBeenCalledTimes(2);
+    expect(console.error).not.toHaveBeenCalled();
+  });
+  test.each([502, 503, 504])("recovers HTTP %s and releases the discarded body", async (status) => {
+    const failed = new Response("Unavailable", { status });
+    const cancel = vi.spyOn(failed.body!, "cancel");
+    const fetcher = vi.fn().mockResolvedValueOnce(failed).mockResolvedValueOnce(success());
+    const result = load(fetcher);
+    await vi.advanceTimersByTimeAsync(250);
+    expect((await result).error).toBeNull();
+    expect(fetcher).toHaveBeenCalledTimes(2);
+    expect(cancel).toHaveBeenCalledTimes(1);
+  });
+  test("still retries when the discarded response stream rejects cancellation", async () => {
+    const failed = new Response("Unavailable", { status: 503 });
+    vi.spyOn(failed.body!, "cancel").mockRejectedValueOnce(new Error("stream already failed"));
+    const fetcher = vi.fn().mockResolvedValueOnce(failed).mockResolvedValueOnce(success());
+    const result = load(fetcher);
+    await vi.advanceTimersByTimeAsync(250);
+    expect((await result).matchResolution?.currentGameId).toBe("g1");
+    expect(fetcher).toHaveBeenCalledTimes(2);
+    expect(console.error).not.toHaveBeenCalled();
+  });
+  test.each([400, 401, 403, 404, 410, 500])("does not retry permanent HTTP %s", async (status) => {
+    const fetcher = vi.fn(async () => new Response(null, { status }));
+    expect((await load(fetcher)).error).not.toBeNull();
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    expect(vi.getTimerCount()).toBe(0);
+  });
+  test("bounds transport retries and logs only a known network code", async () => {
+    const fetcher = vi.fn().mockRejectedValue(
+      new TypeError("fetch failed", {
+        cause: { code: "ECONNREFUSED", message: "private-cookie private-token" },
+      }),
+    );
+    const result = load(fetcher);
+    await vi.advanceTimersByTimeAsync(1000);
+    expect((await result).error).toContain("try again in a moment");
+    expect(fetcher).toHaveBeenCalledTimes(3);
+    expect(console.error).toHaveBeenCalledWith(
+      "[simulator-route] bootstrap failed",
+      expect.objectContaining({ causeCode: "ECONNREFUSED" }),
+    );
+    expect(JSON.stringify(vi.mocked(console.error).mock.calls)).not.toMatch(
+      /private-cookie|private-token/,
+    );
+  });
+  test("bounds unavailable responses without retrying forever", async () => {
+    const fetcher = vi.fn(async () => new Response(null, { status: 503 }));
+    const result = load(fetcher);
+    await vi.advanceTimersByTimeAsync(1000);
+    expect((await result).error).toContain("try again in a moment");
+    expect(fetcher).toHaveBeenCalledTimes(3);
+  });
+  test("does not retry a successful response with invalid schema", async () => {
+    const fetcher = vi.fn(async () => Response.json({ invalid: true }));
+    expect((await load(fetcher)).error).not.toBeNull();
+    expect(fetcher).toHaveBeenCalledTimes(1);
+  });
+  test("does not retry arbitrary TypeErrors or log unknown cause values", async () => {
+    const fetcher = vi
+      .fn()
+      .mockRejectedValue(new TypeError("invalid input", { cause: { code: "private-cookie" } }));
+    expect((await load(fetcher)).error).not.toBeNull();
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    expect(JSON.stringify(vi.mocked(console.error).mock.calls)).not.toContain("private-cookie");
+  });
+  test("stops retrying when the caller aborts during backoff", async () => {
+    const controller = new AbortController();
+    const fetcher = vi.fn().mockRejectedValue(new TypeError("fetch failed"));
+    const result = load(fetcher, new Request(request(), { signal: controller.signal }));
+    await vi.advanceTimersByTimeAsync(0);
+    controller.abort();
+    await result;
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    expect(vi.getTimerCount()).toBe(0);
+    expect(fetcher.mock.calls[0]?.[1].signal.aborted).toBe(true);
+  });
+});

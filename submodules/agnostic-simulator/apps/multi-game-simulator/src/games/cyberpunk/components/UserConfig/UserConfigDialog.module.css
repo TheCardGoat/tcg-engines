@@ -16,7 +16,7 @@
   text-transform: uppercase;
   cursor: pointer;
   border-radius: 2px;
-  transition: all 0.15s;
+  transition: all var(--tcg-motion-control, 0.15s);
 }
 
 .triggerBtn:hover {
@@ -75,7 +75,7 @@
   font-size: 12px;
   padding: 4px;
   line-height: 1;
-  transition: color 0.12s;
+  transition: color var(--tcg-motion-control, 0.12s);
 }
 
 .closeBtn:hover {
@@ -147,8 +147,8 @@
   border: 1px solid rgb(245 230 66 / 20%);
   cursor: pointer;
   transition:
-    border-color 0.12s,
-    background 0.12s;
+    border-color var(--tcg-motion-control, 0.12s),
+    background var(--tcg-motion-control, 0.12s);
 }
 
 .radioRow:hover {
@@ -175,8 +175,8 @@
   border: 1px solid rgb(74 217 255 / 24%);
   cursor: pointer;
   transition:
-    border-color 0.12s,
-    background 0.12s;
+    border-color var(--tcg-motion-control, 0.12s),
+    background var(--tcg-motion-control, 0.12s);
 }
 
 .toggleRow:hover {
@@ -247,9 +247,9 @@
   text-align: center;
   text-transform: uppercase;
   transition:
-    border-color 0.12s,
-    background 0.12s,
-    color 0.12s;
+    border-color var(--tcg-motion-control, 0.12s),
+    background var(--tcg-motion-control, 0.12s),
+    color var(--tcg-motion-control, 0.12s);
 }
 
 .segmentedOption:hover {
@@ -295,7 +295,7 @@
   border: 1px solid rgb(255 255 255 / 25%);
   cursor: pointer;
   border-radius: 2px;
-  transition: all 0.12s;
+  transition: all var(--tcg-motion-control, 0.12s);
   background: transparent;
   color: rgb(255 255 255 / 70%);
 }

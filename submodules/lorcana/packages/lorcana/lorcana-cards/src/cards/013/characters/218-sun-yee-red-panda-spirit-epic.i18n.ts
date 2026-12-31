@@ -28,13 +28,13 @@ export const sunYeeRedPandaSpiritEpicI18n: Record<Languages, I18nProperties> = {
     text: "<Trasformazione Temporanea Panda Rosso> 2 {I} (Puoi pagare 2 {I} per giocare questa carta sopra a uno dei tuoi personaggi Panda Rosso. Alla fine del tuo turno, rimuovi tutto il danno da questo personaggio e riprendi in mano solo questa carta.)",
   },
   es: {
-    name: "Sun Yee",
-    version: "Red Panda Spirit",
+    name: "Sol ye",
+    version: "Espíritu del panda rojo",
     text: [
       {
-        title: "Temporary Red Panda Shift 2 {I}",
+        title: "Cambio temporal de Panda Rojo 2 {I}",
         description:
-          "(You may pay 2 {I} to play this on top of one of your Red Panda characters. At the end of your turn, remove all damage from this character and return only this card to your hand.)",
+          "(Puedes pagar 2 {I} para jugar esto encima de uno de tus personajes del Panda Rojo. Al final de tu turno, elimina todo el daño de este personaje y devuelve solo esta carta a tu mano).",
       },
     ],
   },

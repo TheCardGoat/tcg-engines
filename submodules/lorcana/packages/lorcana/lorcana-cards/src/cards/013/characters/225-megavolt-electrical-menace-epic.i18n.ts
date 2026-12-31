@@ -44,12 +44,12 @@ export const megavoltElectricalMenaceEpicI18n: Record<Languages, I18nProperties>
     ],
   },
   es: {
-    name: "Megavolt",
-    version: "Electrical Menace",
+    name: "Megavoltio",
+    version: "Amenaza eléctrica",
     text: [
       {
-        title: "Force Field",
-        description: "While you have no cards in your hand, this character gains <Resist> +2.",
+        title: "Campo de fuerza",
+        description: "Mientras no tengas cartas en tu mano, este personaje gana <Resistir> +2.",
       },
     ],
   },

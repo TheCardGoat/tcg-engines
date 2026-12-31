@@ -1,0 +1,26 @@
+{
+  "name": "@tcg/cyberpunk-openspiel",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Headless JSON-line engine server for training Cyberpunk bots with OpenSpiel",
+  "type": "module",
+  "scripts": {
+    "serve": "bun src/serve.ts",
+    "serve:node": "node --experimental-transform-types src/serve.ts",
+    "check-types": "bun check --no-script",
+    "test": "vp test run"
+  },
+  "dependencies": {
+    "@tcg/cyberpunk-cards": "workspace:*",
+    "@tcg/cyberpunk-engine": "workspace:*",
+    "@tcg/cyberpunk-types": "workspace:*",
+    "@tcg/cyberpunk-utils": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "@typescript/native": "catalog:",
+    "typescript": "catalog:",
+    "vite-plus": "catalog:",
+    "vitest": "catalog:"
+  }
+}

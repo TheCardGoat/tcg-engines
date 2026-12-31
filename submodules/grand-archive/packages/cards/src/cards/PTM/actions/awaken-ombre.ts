@@ -130,16 +130,8 @@ export const awakenOmbre: GrandArchiveCard<GrandArchiveAbilityDefinition, "card"
                 from: "banishment",
                 destination: {
                   zone: "field",
+                  entersWithStates: ["rested"],
                 },
-              },
-              {
-                kind: "set-object-state",
-                subject: {
-                  kind: "bound",
-                  binding: "target-omens",
-                },
-                state: "rested",
-                value: true,
               },
               {
                 kind: "for-each",

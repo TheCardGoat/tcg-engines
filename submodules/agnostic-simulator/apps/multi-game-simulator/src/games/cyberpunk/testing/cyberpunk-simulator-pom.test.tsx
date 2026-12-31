@@ -46,11 +46,54 @@ describe("CyberpunkSimulatorPom jsdom driver", () => {
         ),
         "expected occupied legend slots to register animation entities",
       ).not.toBeNull();
-      expect(view.container.querySelector("[data-animation-interaction-boundary]")).not.toBeNull();
+      const presentation = view.container.querySelector("[data-cyberpunk-input-ready]");
+      expect(presentation).not.toBeNull();
+      expect(presentation?.hasAttribute("inert")).toBe(false);
     } finally {
       view.unmount();
     }
   });
+
+  test.each(["desktop", "mobile"] as const)(
+    "replaces the %s seat without retaining units or the previous hand",
+    async (layout) => {
+      const view = renderCyberpunkSimulatorScenario({
+        scenarioId: "progLiveWithTheAftermathRetail",
+        layout,
+      });
+      const pom = createTestingLibraryCyberpunkSimulatorPom(view.container);
+      const units = () => view.container.querySelectorAll('[data-testid="field-unit"]');
+      const knownCards = () =>
+        view.container.querySelectorAll('[data-testid="hand-card"][data-definition-id]');
+
+      // Inspect every render during the handoff. Exit animations can keep an old
+      // card selectable for one frame even when the settled board looks correct.
+      let maxUnits = 0;
+      let staleHand = false;
+      const observer = new MutationObserver(() => {
+        maxUnits = Math.max(maxUnits, units().length);
+        if (view.container.querySelector('[data-testid="hand-card"][data-face-down="true"]')) {
+          staleHand ||= knownCards().length > 0;
+        }
+      });
+      try {
+        await pom.harness.waitForReady();
+        expect(units()).toHaveLength(2);
+        expect(knownCards()).toHaveLength(1);
+        observer.observe(view.container, { childList: true, subtree: true, attributes: true });
+        await pom.harness.setHumanSide("opponent");
+        expect(
+          view.container.querySelectorAll('[data-testid="hand-card"][data-face-down="true"]'),
+        ).toHaveLength(1);
+        expect(knownCards()).toHaveLength(0);
+        expect(units()).toHaveLength(2);
+        expect({ maxUnits, staleHand }).toEqual({ maxUnits: 2, staleHand: false });
+      } finally {
+        observer.disconnect();
+        view.unmount();
+      }
+    },
+  );
 
   test("does not expose definition metadata for hidden cards", async () => {
     const view = renderCyberpunkSimulatorScenario({ scenarioId: "gameStart" });

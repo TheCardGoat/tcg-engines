@@ -1,6 +1,7 @@
 import {
   deriveGrandArchiveNumericProperty,
   grandArchiveObjectCurrentCharacteristics,
+  grandArchiveStaticSourcesWithCandidate,
 } from "../state/continuous.ts";
 import { GrandArchiveTestEngine } from "../../testing/test-engine.ts";
 import type { GrandArchiveAbilityDefinition, GrandArchiveAnyCard } from "@tcg/grand-archive-types";
@@ -185,11 +186,11 @@ const potion = card("ability-layer-potion", "ALLY", [
     id: "abilityLayerPotion-a1",
     kind: "activated",
     activation: "ability",
-    text: "Reserve 0: Put an animated counter on this object.",
+    text: "Reserve 0: Put an animated counter on your champion.",
     cost: { kind: "pay-reserve", amount: 0 },
     effect: {
       kind: "add-counter",
-      subject: { kind: "source" },
+      subject: { kind: "champion", player: "controller" },
       counter: { named: "animated" },
       amount: 1,
     },
@@ -744,7 +745,12 @@ describe("Grand Archive layer-D ability changes", () => {
     triggered = fixture.kernel.transact(triggered, progressEvents).state;
     const runtime = new GrandArchiveMatchRuntime(fixture.program, triggered);
     resolveStack(runtime);
-    expect(runtime.state.objects[fixture.potionId]?.counters["named:animated"]).toBe(1);
+    const hero = Object.values(runtime.state.objects).find(
+      (object) =>
+        object.controllerId === fixture.p1 && object.definitionId === champion.canonicalId,
+    );
+    expect(hero?.counters["named:animated"]).toBe(1);
+    expect(runtime.state.objects[fixture.potionId]?.counters["named:animated"] ?? 0).toBe(0);
   });
 
   it("copies the abilities of every other card revealed during Lightweaver's resolution", () => {
@@ -861,6 +867,67 @@ it("resolves granted abilities alongside unrelated characteristic-dependent cost
   expect(p.card(filler, { zone: "hand" })).toBeDefined();
   expect(p.card(discounted, { zone: "hand" })).toBeDefined();
   expect(() => p.activateAbility(grantItem, "abilityLayerGrantedDraw-a1")).toThrow();
+});
+
+it("retains object order for a candidate and invalidates a movement restriction on departure", () => {
+  const lock = card("ability-layer-lock", "ITEM", [
+    {
+      id: "layerLock-a1",
+      kind: "static",
+      staticKind: "effects",
+      text: "Cards cannot leave your hand.",
+      effects: [
+        {
+          kind: "rule-modification",
+          mode: "forbid",
+          action: "move",
+          fromZone: "hand",
+          subject: { kind: "player", player: "controller" },
+          duration: { kind: "while-source-in-functional-zone" },
+        },
+      ],
+    },
+  ]);
+  const game = GrandArchiveTestEngine.startFixture({
+    playerOne: {
+      champion,
+      zones: { field: [lock], hand: [filler], memory: [lock], "main-deck": [filler] },
+    },
+    playerTwo: { champion, zones: { hand: [filler], "main-deck": [filler] } },
+  });
+  const { program, state } = game;
+  const p = game.player("player-one");
+  const sourceId = p.card(lock, { zone: "field" }).objectId;
+  const cardId = p.card(filler, { zone: "hand" }).objectId;
+  const handCard = state.objects[cardId];
+  if (!handCard) throw new Error("Missing hand card");
+  expect(
+    grandArchiveStaticSourcesWithCandidate({ program, state }, handCard).map((o) => o.id),
+  ).toEqual(
+    Object.values(state.objects)
+      .filter((o) => o.id === sourceId || o.id === cardId)
+      .map((o) => o.id),
+  );
+  expect(
+    grandArchiveStaticSourcesWithCandidate({ program, state }, state.objects[sourceId]).map(
+      (o) => o.id,
+    ),
+  ).toEqual([sourceId]);
+  const payment = { type: "object-moved", objectId: cardId, from: "hand", to: "memory" } as const;
+  expect(prepareGrandArchiveRuleBoundEvent(program, state, payment)).toBeUndefined();
+  const after = new GrandArchiveTransactionKernel().transact(state, [
+    {
+      type: "object-moved",
+      objectId: sourceId,
+      from: "field",
+      to: "graveyard",
+    },
+  ]).state;
+  expect(prepareGrandArchiveRuleBoundEvent(program, after, payment)).toMatchObject(payment);
+  expect(grandArchiveStaticSourcesWithCandidate({ program, state: after }, handCard)).toEqual([
+    handCard,
+  ]);
+  expect(prepareGrandArchiveRuleBoundEvent(program, state, payment)).toBeUndefined();
 });
 
 describe("resolved entry ability copies", () => {

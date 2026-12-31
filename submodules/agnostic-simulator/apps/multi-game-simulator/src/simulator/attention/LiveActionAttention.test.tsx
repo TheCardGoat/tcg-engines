@@ -1,6 +1,7 @@
 import { MantineProvider } from "@mantine/core";
 import { EngineInteractionView, INTERACTION_PROTOCOL_VERSION } from "@tcg/protocol";
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { advanceTimers } from "../../testing/advance-timers";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { LiveActionAttention } from "./LiveActionAttention";
 
@@ -55,7 +56,7 @@ describe("LiveActionAttention", () => {
       </MantineProvider>,
     );
     expect(screen.queryByTestId("action-attention-reminder")).toBeNull();
-    act(() => vi.advanceTimersByTime(60_000));
+    advanceTimers(60_000);
     fireEvent.click(screen.getByRole("button", { name: "I’m thinking" }));
     expect(gateway.emit).toHaveBeenCalledWith("send_chat_message", {
       gameId: "game-1",

@@ -35,7 +35,8 @@ export const ladyTremaineSinisterSocialiteI18n: Record<Languages, I18nProperties
     version: "Mondaine sinistre",
     text: [
       {
-        title: "<Boost> 2 {I}",
+        title:
+          "<Boost> 2 {I} (Une fois durant votre tour, vous pouvez payer 2 {I} pour placer la carte du dessus de votre pioche sous cette carte, face cachée.)",
       },
       {
         title: "Plans opportunistes",
@@ -49,7 +50,8 @@ export const ladyTremaineSinisterSocialiteI18n: Record<Languages, I18nProperties
     version: "Nobildonna Sinistra",
     text: [
       {
-        title: "<Potenziamento> 2 {I}",
+        title:
+          "<Potenziamento> 2 {I} (Una volta durante il tuo turno, puoi pagare 2 {I} per mettere la prima carta del tuo mazzo a faccia in giù sotto a questo personaggio.)",
       },
       {
         title: "Complotti Vantaggiosi",

@@ -195,6 +195,7 @@ describe("Johnny Silverhand — Rocking Renegade", () => {
       eddies: 1,
       gigArea: [
         { dieType: "d4", faceValue: 2 },
+        { dieType: "d6", faceValue: 3 },
         { dieType: "d12", faceValue: 9 },
         { dieType: "d8", faceValue: 7 },
         { dieType: "d10", faceValue: 10 },
@@ -220,6 +221,7 @@ describe("Johnny Silverhand — Rocking Renegade", () => {
       eddies: 1,
       gigArea: [
         { dieType: "d4", faceValue: 2 },
+        { dieType: "d6", faceValue: 3 },
         { dieType: "d12", faceValue: 9 },
         { dieType: "d8", faceValue: 7 },
         { dieType: "d10", faceValue: 10 },

@@ -34,6 +34,7 @@ export const ignite = definePitchFamily(fabPitchFamilies["ignite"], {
           },
           duration: "this-combat-chain",
           appliesTo: {
+            events: ["play", "activate"],
             next: {
               typeBox: {
                 supertypes: ["Draconic"],

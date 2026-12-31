@@ -64,13 +64,27 @@ export const assassinsMantle: GrandArchiveCard<GrandArchiveAbilityDefinition, "c
                 ],
               },
               afterApply: {
-                kind: "add-counter",
-                subject: {
-                  kind: "champion",
-                  player: "controller",
+                kind: "conditional",
+                condition: {
+                  kind: "compare",
+                  comparison: {
+                    left: {
+                      kind: "modified-ability-result-amount",
+                      metric: "damage-prevented",
+                    },
+                    operator: "gt",
+                    right: 0,
+                  },
                 },
-                counter: "preparation",
-                amount: 1,
+                then: {
+                  kind: "add-counter",
+                  subject: {
+                    kind: "champion",
+                    player: "controller",
+                  },
+                  counter: "preparation",
+                  amount: 1,
+                },
               },
               duration: {
                 kind: "while-source-in-functional-zone",

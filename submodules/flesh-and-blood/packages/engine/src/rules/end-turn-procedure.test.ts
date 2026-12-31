@@ -5,6 +5,17 @@ import {
 } from "../cards.ts";
 import { fabCanonicalCardId, fabObjectInstanceId } from "../game/identity.ts";
 import { FabTestEngine } from "../testing/test-engine.ts";
+import { FAB_MANUAL_HARNESS } from "../testing/harness-config.ts";
+import {
+  createFabMatchContext,
+  restoreFabMatchSnapshot,
+  serializeFabMatchSnapshot,
+} from "../snapshot/match-context.ts";
+import { malice } from "../../../cards/src/cards/heroes/malice.ts";
+import { dash } from "../../../cards/src/cards/heroes/dash.ts";
+import { cullRed } from "../../../cards/src/cards/actions/cull.ts";
+import { restlessShieldmaidenRed } from "../../../cards/src/cards/actions/restless-shieldmaiden.ts";
+import { sigilOfSolaceRed } from "../../../cards/src/cards/instants/sigil-of-solace.ts";
 import { FabMatchRuntime } from "../runtime.ts";
 import type { FabCommand } from "../moves.ts";
 import { describe, expect, it } from "vitest";
@@ -72,7 +83,57 @@ describe("persisted FAB end-turn procedure", () => {
     expect(state).not.toHaveProperty("committedEvents");
   });
 
-  it("holds the turn transition at an end-phase triggered layer before granting next-turn priority", () => {
+  it("restores a simultaneous end-phase choice without permitting a pass or instant", () => {
+    const game = FabTestEngine.start(
+      {
+        hero: malice,
+        life: 20,
+        hand: [sigilOfSolaceRed],
+        arena: [restlessShieldmaidenRed],
+        banished: [cullRed],
+        deck: 6,
+      },
+      { hero: dash, hand: [], deck: 6 },
+      { ...FAB_MANUAL_HARNESS, firstPlayer: malice },
+    );
+    const actor = game.as(malice);
+    const instant = actor.findCardInZone("hand", sigilOfSolaceRed);
+    const original = game.getRuntime();
+    expect(original.enumerateMoves(actor.id)).toContain("begin-play");
+    actor.endTurn();
+    const current = original.getState();
+    expect(current.phase).toBe("end");
+    const decision = current.decision;
+    if (decision?.kind !== "ordering") throw new Error("Missing end-phase ordering choice.");
+    expect(decision.entries).toHaveLength(2);
+    const restored = new FabMatchRuntime(
+      restoreFabMatchSnapshot(
+        serializeFabMatchSnapshot(current),
+        createFabMatchContext(current.cardDefinitions, current.publicCardIdentities),
+      ),
+    );
+    for (const runtime of [original, restored]) {
+      expect(runtime.enumerateMoves(actor.id)).toContain("answer-decision");
+      for (const playerId of [actor.id, game.as(dash).id]) {
+        expect(runtime.enumerateMoves(playerId)).not.toContain("pass");
+        expect(runtime.enumerateMoves(playerId)).not.toContain("begin-play");
+        expect(apply(runtime, playerId, { move: "pass" }).success).toBe(false);
+      }
+      expect(apply(runtime, actor.id, { move: "begin-play", instanceId: instant }).success).toBe(
+        false,
+      );
+      answerCurrentOrdering(runtime, actor.id, decision.entries.map((entry) => entry.id).reverse());
+      expect(runtime.getState().players[actor.id]!.life).toBe(19);
+      expect(runtime.getState().turnNumber).toBe(2);
+      expect(runtime.getState().phase).toBe("action");
+      expect(runtime.getState().activePlayerId).toBe(game.as(dash).id);
+    }
+    expect(serializeFabMatchSnapshot(restored.getState())).toEqual(
+      serializeFabMatchSnapshot(original.getState()),
+    );
+  });
+
+  it("resolves end-phase triggers without offering priority before the next action phase", () => {
     const watcher: FabCardDefinitionInput = {
       canonicalId: "end-watcher",
       name: "End Watcher",
@@ -113,13 +174,7 @@ describe("persisted FAB end-turn procedure", () => {
     const runtime = new FabMatchRuntime(state);
 
     expect(apply(runtime, PLAYER, { move: "end-turn" }).success).toBe(true);
-    expect(runtime.getState().phase).toBe("end");
-    expect(runtime.getState().turnNumber).toBe(1);
-    expect(runtime.getState().rulesStack).toHaveLength(1);
-    expect(runtime.enumerateMoves(PLAYER)).toContain("pass");
-
-    apply(runtime, PLAYER, { move: "pass" });
-    apply(runtime, OPPONENT, { move: "pass" });
+    expect(runtime.getState().rulesStack).toHaveLength(0);
     expect(runtime.getState().players[PLAYER]!.life).toBe(beforeLife + 1);
     expect(runtime.getState().turnNumber).toBe(2);
     expect(runtime.getState().phase).toBe("action");
@@ -191,13 +246,11 @@ describe("persisted FAB end-turn procedure", () => {
     expect(state.containers.zonesByPlayerId[PLAYER]!.hand).toHaveLength(3);
 
     const uninterrupted = new FabMatchRuntime(state);
-    expect(apply(uninterrupted, PLAYER, { move: "end-turn" }).success).toBe(true);
-    expect(uninterrupted.getState().rulesStack).toHaveLength(1);
     const restored = new FabMatchRuntime(structuredClone(uninterrupted.getState()));
 
     for (const runtime of [uninterrupted, restored]) {
-      expect(apply(runtime, PLAYER, { move: "pass" }).success).toBe(true);
-      expect(apply(runtime, OPPONENT, { move: "pass" }).success).toBe(true);
+      expect(apply(runtime, PLAYER, { move: "end-turn" }).success).toBe(true);
+      expect(runtime.getState().rulesStack).toHaveLength(0);
       expect(runtime.getState().containers.zonesByPlayerId[PLAYER]!.hand).toHaveLength(5);
       expect(runtime.getState().turnNumber).toBe(2);
       expect(runtime.getState().activePlayerId).toBe(OPPONENT);

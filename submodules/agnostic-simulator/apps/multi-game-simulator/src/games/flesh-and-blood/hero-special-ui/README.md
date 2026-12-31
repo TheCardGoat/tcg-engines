@@ -83,6 +83,6 @@ generator and commit the two updated Markdown files whenever fixture data change
 
 ## Related
 
-- Zone / layout plan: `../PLAN.md`
-- Engine-backed scenarios: `../engineScenarios.ts`
+- [Desktop board](../PlayerBoard.tsx) and [mobile board](../FabMobileBoard.tsx)
+- [Engine-backed scenarios](../engineScenarios.ts)
 - Rules: `submodules/flesh-and-blood/.agents/skills/fab-rules/`

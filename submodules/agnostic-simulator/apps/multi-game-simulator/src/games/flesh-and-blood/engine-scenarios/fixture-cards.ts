@@ -28,7 +28,7 @@ export const FIXTURE_BOARD_CARD_DEFINITIONS = {
     canonicalId: "fixture-crater-fist",
     name: "Crater Fist",
     types: ["Guardian", "Equipment", "Arms"],
-    defense: 1,
+    defense: 2,
   },
   "fixture-craterhoof": {
     canonicalId: "fixture-craterhoof",
@@ -74,15 +74,15 @@ export const FIXTURE_BOARD_CARD_DEFINITIONS = {
     canonicalId: "fixture-perch-grapplers",
     name: "Perch Grapplers",
     types: ["Ranger", "Equipment", "Legs"],
-    defense: 1,
+    defense: 2,
   },
   "fixture-red-in-the-ledger": {
     canonicalId: "fixture-red-in-the-ledger",
     name: "Red in the Ledger",
     types: ["Ranger", "Action", "Attack", "Arrow"],
     pitch: 1,
-    cost: 0,
-    power: 4,
+    cost: 1,
+    power: 5,
     defense: 3,
   },
   "fixture-searing-shot": {

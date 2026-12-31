@@ -39,14 +39,19 @@ export const blightheartPenitent: GrandArchiveCard<GrandArchiveAbilityDefinition
               kind: "source",
             },
           },
-          condition: {
-            kind: "controls",
-            player: "controller",
-            filter: {
-              kind: "subtype",
-              oneOf: ["ELYSIAN"],
+          restrictions: [
+            {
+              kind: "static",
+              condition: {
+                kind: "controls",
+                player: "controller",
+                filter: {
+                  kind: "subtype",
+                  oneOf: ["ELYSIAN"],
+                },
+              },
             },
-          },
+          ],
           cascade: {
             kind: "cascade",
             advanceOn: "activation",

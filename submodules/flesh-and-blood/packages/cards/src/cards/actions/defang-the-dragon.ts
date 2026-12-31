@@ -30,7 +30,8 @@ export const defangTheDragon = definePitchFamily(fabPitchFamilies["defang-the-dr
             kind: "any",
           },
           observes: {
-            kind: "none",
+            kind: "source",
+            selector: "object",
           },
         },
       },

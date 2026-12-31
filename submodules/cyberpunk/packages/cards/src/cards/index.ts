@@ -9,6 +9,8 @@ import { unitCards } from "./units/index.ts";
 import { gearCards } from "./gear/index.ts";
 import { programCards } from "./programs/index.ts";
 import { promoLucynaKushinadaI18n } from "./legends/lucyna-kushinada.i18n.ts";
+import { prm01DavidMartinezBuiltDifferentI18n } from "./legends/david-martinez-built-different.i18n.ts";
+import { prm01LucynaKushinadaFreshBeginningsI18n } from "./legends/lucyna-kushinada-fresh-beginnings.i18n.ts";
 import { prm01RebeccaHavingAMomentI18n } from "./legends/rebecca-having-a-moment.i18n.ts";
 import { theHeistRetailStarterDeckJackieWellesPourOneOutForMeI18n } from "./legends/jackie-welles-pour-one-out-for-me.i18n.ts";
 import { theHeistRetailStarterDeckVCorporateExileI18n } from "./legends/v-corporate-exile.i18n.ts";
@@ -109,6 +111,7 @@ import { welcomeToNightCityRetailViktorVektorYouMightFeelALittlePinchI18n } from
 import { welcomeToNightCityRetailWestbrookNetrunnerI18n } from "./units/westbrook-netrunner.i18n.ts";
 import { welcomeToNightCityRetailWraithMaraudersI18n } from "./units/wraith-marauders.i18n.ts";
 import { welcomeToNightCityRetailYorinobuArasakaSteelDragonI18n } from "./units/yorinobu-arasaka-steel-dragon.i18n.ts";
+import { edgerunneropens1GutsRebeccaSCarnageI18n } from "./gear/guts-rebecca-s-carnage.i18n.ts";
 import { welcomeToNightCityRetailAdrenalineConverterI18n } from "./gear/adrenaline-converter.i18n.ts";
 import { welcomeToNightCityRetailArasakaEmergencyRadioportI18n } from "./gear/arasaka-emergency-radioport.i18n.ts";
 import { welcomeToNightCityRetailDeadmanTransmitterI18n } from "./gear/deadman-transmitter.i18n.ts";
@@ -177,6 +180,8 @@ export const structuredCards: StructuredCardDefinition[] = [
  * lookup for future locale-aware renderers. Seeded en-only. */
 export const cyberpunkCardI18n: Record<string, Record<CyberpunkLocale, CyberpunkCardLocale>> = {
   "lucyna-kushinada": promoLucynaKushinadaI18n,
+  "david-martinez-built-different": prm01DavidMartinezBuiltDifferentI18n,
+  "lucyna-kushinada-fresh-beginnings": prm01LucynaKushinadaFreshBeginningsI18n,
   "rebecca-having-a-moment": prm01RebeccaHavingAMomentI18n,
   "jackie-welles-pour-one-out-for-me": theHeistRetailStarterDeckJackieWellesPourOneOutForMeI18n,
   "v-corporate-exile": theHeistRetailStarterDeckVCorporateExileI18n,
@@ -287,6 +292,7 @@ export const cyberpunkCardI18n: Record<string, Record<CyberpunkLocale, Cyberpunk
   "westbrook-netrunner": welcomeToNightCityRetailWestbrookNetrunnerI18n,
   "wraith-marauders": welcomeToNightCityRetailWraithMaraudersI18n,
   "yorinobu-arasaka-steel-dragon": welcomeToNightCityRetailYorinobuArasakaSteelDragonI18n,
+  "guts-rebecca-s-carnage": edgerunneropens1GutsRebeccaSCarnageI18n,
   "adrenaline-converter": welcomeToNightCityRetailAdrenalineConverterI18n,
   "arasaka-emergency-radioport": welcomeToNightCityRetailArasakaEmergencyRadioportI18n,
   "deadman-transmitter": welcomeToNightCityRetailDeadmanTransmitterI18n,

@@ -9,10 +9,7 @@ export const scroopOdiousMutineerI18n: Record<Languages, I18nProperties> = {
         title: "Evasive",
       },
       {
-        title: "DO SAY HELLO TO MR.",
-      },
-      {
-        title: "ARROW",
+        title: "DO SAY HELLO TO MR. ARROW",
         description:
           "When you play this character, you may pay 3 {I} to banish chosen damaged character.",
       },
@@ -21,17 +18,44 @@ export const scroopOdiousMutineerI18n: Record<Languages, I18nProperties> = {
   de: {
     name: "Scroop",
     version: "Abscheulicher Meuterer",
-    text: "<Wendig> Schöne Grüße an Mr. Arrow Wenn du diesen Charakter ausspielst, darfst du 3 {I} bezahlen, um einen beschädigten Charakter deiner Wahl zu verbannen.",
+    text: [
+      {
+        title: "<Wendig>",
+      },
+      {
+        title: "Schöne Grüße an Mr. Arrow",
+        description:
+          "Wenn du diesen Charakter ausspielst, darfst du 3 {I} bezahlen, um einen beschädigten Charakter deiner Wahl zu verbannen.",
+      },
+    ],
   },
   fr: {
     name: "Scroop",
     version: "Odieux mutin",
-    text: "<Insaisissable> Va saluer de ma part M. Arrow Lorsque vous jouez ce personnage, vous pouvez payer 3 {I} pour choisir un personnage ayant au moins un dommage sur lui et le bannir.",
+    text: [
+      {
+        title: "<Insaisissable>",
+      },
+      {
+        title: "Va saluer de ma part M. Arrow",
+        description:
+          "Lorsque vous jouez ce personnage, vous pouvez payer 3 {I} pour choisir un personnage ayant au moins un dommage sur lui et le bannir.",
+      },
+    ],
   },
   it: {
     name: "Scroop",
     version: "Ammutinato Detestabile",
-    text: "<Sfuggente> Saluta il Signor Arrow da Parte Mia Quando giochi questo personaggio, puoi pagare 3 {I} per esiliare un personaggio danneggiato a tua scelta.",
+    text: [
+      {
+        title: "<Sfuggente>",
+      },
+      {
+        title: "Saluta il Signor Arrow da Parte Mia",
+        description:
+          "Quando giochi questo personaggio, puoi pagare 3 {I} per esiliare un personaggio danneggiato a tua scelta.",
+      },
+    ],
   },
   es: {
     name: "Scroop",

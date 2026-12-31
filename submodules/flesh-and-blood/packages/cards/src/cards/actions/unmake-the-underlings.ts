@@ -51,17 +51,8 @@ export const unmakeTheUnderlings = definePitchFamily(fabPitchFamilies["unmake-th
         kind: "event",
         event: {
           name: "hit",
-          actor: {
-            kind: "any",
-          },
-          observes: {
-            kind: "event-object",
-            selector: "attack",
-            relationship: {
-              kind: "any",
-            },
-            bindAs: "it",
-          },
+          actor: { kind: "player", player: "ability-controller" },
+          observes: { kind: "source", selector: "attack" },
           target: {
             kind: "object",
             filter: {
@@ -77,7 +68,8 @@ export const unmakeTheUnderlings = definePitchFamily(fabPitchFamilies["unmake-th
         effect: {
           type: "destroy",
           target: {
-            selector: "attack-target",
+            selector: "binding",
+            binding: "hit-target",
           },
         },
       },

@@ -2,7 +2,7 @@ import type { FabLayerResolutionResult } from "../result.ts";
 import type { LayerDecisionCtx } from "./context.ts";
 import { createFabEntityTargetDecision } from "../../../kernel/decision-builders.ts";
 import { publishFabDecision } from "../../../kernel/decision-state.ts";
-import { playersForFabPlayer, resolveSearchCount } from "../../proposals/shared.ts";
+import { resolveSearchCount } from "../../proposals/shared.ts";
 import { fabLayerTargets } from "../../layers.ts";
 
 export function handleSearch(ctx: LayerDecisionCtx<"search">): FabLayerResolutionResult {
@@ -22,13 +22,6 @@ export function handleSearch(ctx: LayerDecisionCtx<"search">): FabLayerResolutio
     effect.zones.length > 0
       ? effect.zones
       : (["deck", "hand", "graveyard", "arsenal", "banished"] as const);
-  const searchPlayerIds = playersForFabPlayer(
-    state,
-    layer.controllerId,
-    effect.player ?? "controller",
-    layer.bindings,
-  );
-  const searchActorId = searchPlayerIds?.[0] ?? layer.controllerId;
   const candidates = options.legalTargets(
     state,
     {
@@ -52,8 +45,12 @@ export function handleSearch(ctx: LayerDecisionCtx<"search">): FabLayerResolutio
   publishFabDecision(
     state,
     createFabEntityTargetDecision(state, {
-      actorId: searchActorId,
-      label: `Search for ${count === 1 ? "a card" : `up to ${count} cards`}.`,
+      actorId: resolved.actorId,
+      label: effect.fromBinding
+        ? "Choose from the cards you looked at."
+        : count === 1
+          ? "Search for a card."
+          : "Search for " + (resolved.upTo ? "up to " : "") + count + " cards.",
       requestedCount: count,
       upTo: resolved.upTo,
       source: {

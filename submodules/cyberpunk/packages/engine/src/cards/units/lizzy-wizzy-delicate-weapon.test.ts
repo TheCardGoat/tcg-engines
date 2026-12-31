@@ -57,13 +57,12 @@ describe("Lizzy Wizzy - Delicate Weapon", () => {
           effects: [
             expect.objectContaining({
               effect: "ifYouDo",
-              doEffect: expect.objectContaining({ effect: "playCard", free: true }),
-              ifEffects: [
-                expect.objectContaining({
-                  effect: "delayed",
-                  timing: "afterTriggerResolution",
-                }),
-              ],
+              doEffect: expect.objectContaining({
+                effect: "playCard",
+                free: true,
+                afterResolve: "deckBottom",
+              }),
+              ifEffects: [],
             }),
           ],
         }),
@@ -211,7 +210,10 @@ describe("Lizzy Wizzy - Delicate Weapon", () => {
     });
 
     expectPendingChoice(engine, "chooseTarget");
-    expect(engine.getCardsInZone("trash", P1).map((card) => card.definitionId)).toContain(
+    expect(engine.getCardsInZone("resolving", P1).map((card) => card.definitionId)).toContain(
+      welcomeToNightCityRetailFloorIt.id,
+    );
+    expect(engine.getCardsInZone("trash", P1).map((card) => card.definitionId)).not.toContain(
       welcomeToNightCityRetailFloorIt.id,
     );
     expect(engine.getCardsInZone("deck", P1).map((card) => card.definitionId)).not.toContain(

@@ -1,9 +1,10 @@
 import { expect, test, type Page } from "@playwright/test";
 
 const GUNDAM_ROUTE =
-  "/gundam/simulator?deck=topdecks-02&opponent=coverage-st03-002-to-st07-015&strategy=pass-only&start=1";
+  "/gundam/simulator/vs-ai?deck=topdecks-02&opponent=coverage-st03-002-to-st07-015&strategy=pass-only&start=1";
 const ONE_PIECE_ROUTE = "/one-piece/simulator/play/practice";
-const CYBERPUNK_ROUTE = "/cyberpunk/simulator/tests/gameStart?mobile=1";
+// Only the classic board uses SimulatorViewportShell and its shared match sidebar.
+const CYBERPUNK_ROUTE = "/cyberpunk/simulator/tests/gameStart?ui=v1&ai=off&mobile=1";
 const GAME_ROUTES = [
   ["Gundam", GUNDAM_ROUTE],
   ["One Piece", ONE_PIECE_ROUTE],
@@ -43,7 +44,9 @@ async function expectMobileRailsFit(page: Page) {
   const buttonCount = await railButtons.count();
   expect(buttonCount).toBeGreaterThan(0);
   for (let index = 0; index < buttonCount; index += 1) {
-    const box = await railButtons.nth(index).boundingBox();
+    const button = railButtons.nth(index);
+    await expect(button).toBeInViewport({ ratio: 1 });
+    const box = await button.boundingBox();
     expect(box).not.toBeNull();
     expect(box!.height).toBeGreaterThanOrEqual(44);
     expect(box!.x).toBeGreaterThanOrEqual(0);
@@ -81,8 +84,9 @@ test.describe("shared simulator sidebar geometry", () => {
       await page.getByRole("button", { name: "Open match activity" }).click();
       const drawer = page.getByRole("dialog", { name: "Match activity" });
       await expect(drawer).toBeVisible();
-      await drawer.getByRole("tab", { name: "More" }).click();
+      await drawer.getByRole("tab", { name: "Details" }).click();
       await expect(drawer.getByTestId("ai-control-panel")).toBeVisible();
+      await expect(drawer.getByTestId("ai-take-control")).toBeInViewport({ ratio: 1 });
     });
   }
 
@@ -102,6 +106,15 @@ test.describe("shared simulator sidebar geometry", () => {
       try {
         await page.goto(route);
         await expectMobileRailsFit(page);
+        if (game === "Gundam") {
+          const setup = page.getByRole("dialog", { name: /who goes first/i });
+          await expect(setup).toBeVisible();
+          const board = await page.locator("[data-simulator-tabletop]").boundingBox();
+          const dialog = await setup.boundingBox();
+          if (!board || !dialog) throw new Error("Missing tabletop or setup dialog bounds.");
+          expect(dialog.y).toBeGreaterThanOrEqual(board.y);
+          expect(dialog.y + dialog.height).toBeLessThanOrEqual(board.y + board.height);
+        }
       } finally {
         await context.close();
       }
@@ -109,9 +122,10 @@ test.describe("shared simulator sidebar geometry", () => {
   }
 
   for (const [game, route, expectedBands] of [
-    ["Gundam", GUNDAM_ROUTE, [120, 64, 64, 120]],
-    ["One Piece", ONE_PIECE_ROUTE, [120, 64, 120]],
-    ["Cyberpunk", CYBERPUNK_ROUTE, [72, 64, 64, 72]],
+    ["Gundam", GUNDAM_ROUTE, [168, 64, 64, 168]],
+    ["One Piece", ONE_PIECE_ROUTE, [140, 64, 140]],
+    // Dense sidebar with a brand row, two clocks, opponent controls and actions.
+    ["Cyberpunk", CYBERPUNK_ROUTE, [45, 38, 38, 64, 64]],
   ] as const) {
     test(`${game} desktop keeps fixed chrome around flexible activity`, async ({ page }) => {
       await page.setViewportSize({ width: 1440, height: 900 });

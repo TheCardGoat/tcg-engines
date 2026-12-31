@@ -118,11 +118,13 @@ export function grandArchivePhysicalCards({
     cards: [
       ...entities
         .filter((entity) => !suppressedEntityIds.has(entity.id))
-        .map((entity): GrandArchivePhysicalCard => ({
-          kind: "authoritative",
-          entity,
-          ...(hostId(entity) ? { hostId: hostId(entity) } : {}),
-        })),
+        .map(
+          (entity): GrandArchivePhysicalCard => ({
+            kind: "authoritative",
+            entity,
+            ...(hostId(entity) ? { hostId: hostId(entity) } : {}),
+          }),
+        ),
       ...bases,
     ],
     stacks,

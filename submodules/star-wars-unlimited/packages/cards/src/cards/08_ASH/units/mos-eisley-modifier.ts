@@ -39,6 +39,22 @@ export const swuMosEisleyModifier = {
       rarity: "uncommon",
       imageUrl: "https://cdn.starwarsunlimited.com//08010074_EN_Mos_Eisley_Modifier_26c06534d5.png",
     },
+    {
+      id: "5746847431",
+      artId: "swu-db:5746847431",
+      setCode: "ASH",
+      collectorNumber: "576",
+      rarity: "uncommon",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/576.png",
+    },
+    {
+      id: "6038289700",
+      artId: "swu-db:6038289700",
+      setCode: "ASH",
+      collectorNumber: "338",
+      rarity: "uncommon",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/338.png",
+    },
   ],
   abilities: [
     {

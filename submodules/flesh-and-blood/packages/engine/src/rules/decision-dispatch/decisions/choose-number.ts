@@ -15,9 +15,12 @@ export function handleChooseNumber(
     state,
     createFabEffectResolutionDecision(state, {
       actorId: decision.actorId,
-      label: secret
-        ? `Secretly choose a number between ${min} and ${max}.`
-        : `Choose a number between ${min} and ${max}.`,
+      label:
+        decision.purpose === "cut"
+          ? `Choose how many cards to cut from the top of your deck (1 to ${max}).`
+          : secret
+            ? `Secretly choose a number between ${min} and ${max}.`
+            : `Choose a number between ${min} and ${max}.`,
       options: numbers.map((value) => ({ id: String(value), label: String(value) })),
       continuation: {
         kind: "effect-resolution",

@@ -11,3 +11,8 @@ export { exrpExResource010 } from "./010-ex-resource.ts";
 export { exrpExResource011 } from "./011-ex-resource.ts";
 export { exrpExResource012 } from "./012-ex-resource.ts";
 export { exrpExResource013 } from "./013-ex-resource.ts";
+export { exrpExResource014 } from "./014-ex-resource.ts";
+export { exrpExResource015 } from "./015-ex-resource.ts";
+export { exrpExResource017 } from "./017-ex-resource.ts";
+export { exrpExResource019 } from "./019-ex-resource.ts";
+export { exrpExResource020 } from "./020-ex-resource.ts";

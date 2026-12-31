@@ -4,7 +4,8 @@ import { index } from "./index.ts";
 export const indexI18n = defineFamilyI18n(index, {
   en: {
     name: "Index",
-    text: "Look at the top 5 cards of your deck. Put 1 card from among them on top of your deck, and the rest on the bottom of your deck in any order.",
+    text: (lookCount) =>
+      `Look at the top ${lookCount} cards of your deck. Put 1 card from among them on top of your deck, and the rest on the bottom of your deck in any order.`,
     typeText: "Wizard Action",
   },
 });

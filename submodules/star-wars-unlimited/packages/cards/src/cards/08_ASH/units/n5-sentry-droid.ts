@@ -39,6 +39,22 @@ export const swuN5SentryDroid = {
       rarity: "common",
       imageUrl: "https://cdn.starwarsunlimited.com//08010252_EN_N5_Sentry_Droid_246605a714.png",
     },
+    {
+      id: "3859807409",
+      artId: "swu-db:3859807409",
+      setCode: "ASH",
+      collectorNumber: "754",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/754.png",
+    },
+    {
+      id: "4689872302",
+      artId: "swu-db:4689872302",
+      setCode: "ASH",
+      collectorNumber: "516",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/516.png",
+    },
   ],
   abilities: [
     {

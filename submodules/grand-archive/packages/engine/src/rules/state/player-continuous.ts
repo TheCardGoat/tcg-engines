@@ -110,6 +110,14 @@ function playerEffects(
       derivationContext,
     )) {
       if (ability.kind !== "static" || ability.staticKind !== "effects") continue;
+      if (
+        !ability.effects.some(
+          (effect) =>
+            effect.kind === "continuous-player-state" ||
+            effect.kind === "continuous-player-property",
+        )
+      )
+        continue;
       const executionObject = grandArchiveAbilityExecutionObject(state, source, ability);
       if (!executionObject) continue;
       const evaluation = withGrandArchiveDerivedVariables(ability.variables, {
@@ -178,6 +186,30 @@ function playerEffects(
   );
 }
 
+/** The printed name of each boon in the Index is "Lesser Boon of <name>"
+ * or "Greater Boon of <name>". Only revealed, resolved boons contribute. */
+function isDevoted(
+  program: GrandArchiveMatchProgram,
+  state: GrandArchiveMatchState,
+  playerId: GrandArchivePlayerId,
+  required?: string,
+) {
+  const names = new Set<string>();
+  for (const id of state.zones[playerId].pantheon) {
+    const card = state.objects[id];
+    if (!card || card.zone !== "pantheon" || card.facing !== "face-up" || card.ownerId !== playerId)
+      continue;
+    const face = grandArchiveObjectFace(program, card);
+    if (!face.typeLine.types.some((type) => type === "LESSER BOON" || type === "GREATER BOON"))
+      continue;
+    const name = /^(?:Greater|Lesser) Boon of (.+)$/u.exec(face.name.trim())?.[1];
+    if (!name || (required !== undefined && required !== name)) continue;
+    if (names.has(name)) return true;
+    names.add(name);
+  }
+  return false;
+}
+
 /** Derives a player state after all active continuous effects in timestamp order. */
 export function grandArchivePlayerHasState(
   program: GrandArchiveMatchProgram,
@@ -188,6 +220,8 @@ export function grandArchivePlayerHasState(
 ): boolean {
   const player = state.players[playerId];
   if (!player) return false;
+  if (typeof playerState === "object" && "named" in playerState && playerState.named === "devoted")
+    return isDevoted(program, state, playerId, playerState.value);
   let value = basePlayerHasState(player.states, playerState);
   const derivationKey = `${playerId}:player-state:${grandArchivePlayerStateStorageKey(playerState)}`;
   if (derivationContext.derivingProperties?.has(derivationKey)) return value;
@@ -204,6 +238,33 @@ export function grandArchivePlayerHasState(
   }
   for (const modifier of modifiers) value = modifier.value;
   return value;
+}
+
+/** Public player properties after the same continuous effects used for state queries. */
+export function grandArchivePlayerEffectiveStates(
+  program: GrandArchiveMatchProgram,
+  state: GrandArchiveMatchState,
+  playerId: GrandArchivePlayerId,
+): Readonly<Record<string, string | number | boolean>> {
+  const states = { ...state.players[playerId]?.states };
+  for (const entry of playerEffects(program, state)) {
+    if (
+      entry.effect.kind !== "continuous-player-state" ||
+      !resolveGrandArchivePlayers(entry.effect.players, entry.evaluation).includes(playerId)
+    )
+      continue;
+    const key = grandArchivePlayerStateStorageKey(entry.effect.state);
+    states[key] = grandArchivePlayerHasState(program, state, playerId, entry.effect.state);
+  }
+  for (const [key, value] of Object.entries(states)) {
+    if (
+      typeof value === "string" &&
+      !grandArchivePlayerHasState(program, state, playerId, { named: key, value })
+    ) {
+      delete states[key];
+    }
+  }
+  return states;
 }
 
 /** Derives a continuously modified player property; undefined means no limit is active. */

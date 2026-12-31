@@ -51,6 +51,8 @@ test("Fool on the Hill - rival chooses revealed cards destination", async ({ pag
   await expect(
     page.locator('[data-testid="reveal-destination-option"][data-destination="trash"]'),
   ).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByTestId("card-inspector-popover")).toBeHidden();
   await page.locator('[data-testid="reveal-destination-option"][data-destination="trash"]').click();
 
   await expect(page.locator('[data-testid="event-log"]')).toContainText(
@@ -92,7 +94,7 @@ test("Fool on the Hill - rival chooses revealed cards destination", async ({ pag
 });
 
 test("Fool on the Hill - AI rival resolves revealed cards destination", async ({ page }) => {
-  await page.goto("/cyberpunk/simulator/tests/retailProgramTargetBench");
+  await page.goto("/cyberpunk/simulator/tests/retailProgramTargetBench?ui=v1");
   const pom = await createPlaywrightCyberpunkSimulatorPom(page);
 
   const program = await pom.getCardInZoneByDefinitionId(

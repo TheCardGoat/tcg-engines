@@ -30,7 +30,8 @@ export const runechantOfEnvy = definePitchFamily(fabPitchFamilies["runechant-of-
             kind: "any",
           },
           observes: {
-            kind: "none",
+            kind: "source",
+            selector: "object",
           },
         },
       },

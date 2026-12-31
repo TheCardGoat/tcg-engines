@@ -8,6 +8,7 @@ export const swuChopperBase = {
   id: "3032734610",
   rarity: "common",
   aspects: ["cunning"],
+  traits: ["atollon"],
   types: ["base"],
   setId: {
     set: "JTL",

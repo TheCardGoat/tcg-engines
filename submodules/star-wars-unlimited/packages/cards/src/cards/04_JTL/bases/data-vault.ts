@@ -10,6 +10,7 @@ export const swuDataVault = {
   id: "4028826022",
   rarity: "rare",
   aspects: ["command"],
+  traits: ["scarif"],
   types: ["base"],
   setId: {
     set: "JTL",

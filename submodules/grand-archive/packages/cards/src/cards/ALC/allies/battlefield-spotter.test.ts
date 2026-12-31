@@ -62,6 +62,18 @@ describe("Battlefield Spotter — level-based grant to other controlled units", 
             passEffectsStack(game);
           }
           const target = opponent.card(champion);
+          if (subject === "champion" && (!distant || level < 2)) {
+            // Magebane Lash has no power without counters. Only the distant
+            // champion at level two or above has the extra point from Ranged.
+            const before = game.state;
+            expect(() =>
+              player.declareAttack(attacker, target, {
+                weaponIds: [player.card(magebaneLash).objectId],
+              }),
+            ).toThrow(/cannot declare an attack/iu);
+            expect(game.state).toBe(before);
+            return;
+          }
           player.declareAttack(
             attacker,
             target,

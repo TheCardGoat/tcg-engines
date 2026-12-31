@@ -1,5 +1,7 @@
 import { BackgroundMusicControls } from "../../audio/BackgroundMusic";
 import { useState } from "react";
+import { useInRouterContext } from "react-router";
+import { useCyberpunkUiVersion } from "../BoardV2/version";
 import { SimulatorSettingsDialog } from "../../../../simulator/participant-actions/SimulatorParticipantActions";
 import { SIMULATOR_SOUND_PACKS } from "../../../../simulator/audio";
 import { useSimulatorAuth } from "../../../../simulator/providers";
@@ -67,8 +69,27 @@ const FIELD_CARD_SIZES: ReadonlyArray<{ value: FieldCardSize; label: string; des
 
 // ── dialog ──────────────────────────────────────────────────────────────────
 
+function BoardVersionSetting() {
+  const { isV2, setVersion } = useCyberpunkUiVersion();
+  return (
+    <fieldset className={classes.fieldset}>
+      <legend className={classes.legend}>Tabletop version</legend>
+      <select
+        className={classes.select}
+        aria-label="Tabletop version"
+        value={isV2 ? "v2" : "v1"}
+        onChange={(event) => setVersion(event.currentTarget.value === "v1" ? "v1" : "v2")}
+      >
+        <option value="v2">V2</option>
+        <option value="v1">V1</option>
+      </select>
+    </fieldset>
+  );
+}
+
 // SETTINGS PARITY: keep in sync with the platform web app's GameSettingsFields.svelte (Cyberpunk).
 export function CyberpunkSettingsFields() {
+  const inRouter = useInRouterContext();
   const config = useUserConfig();
   const setConfig = useSetUserConfig();
   const visual = useCyberpunkVisualSelection();
@@ -77,6 +98,7 @@ export function CyberpunkSettingsFields() {
   const { settings, setSoundPack } = useSimulatorSettings();
   return (
     <div className={classes.body}>
+      {inRouter && <BoardVersionSetting />}
       <fieldset className={classes.fieldset}>
         <legend className={classes.legend}>Playmat</legend>
         <select

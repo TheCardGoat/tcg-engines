@@ -1,7 +1,5 @@
-import {
-  proposeGrandArchiveCardActivation,
-  proposeGrandArchiveMaterialization,
-} from "../../activation/activation.ts";
+import { proposeGrandArchiveMaterialization } from "../../activation/activation.ts";
+import { submitGrandArchiveActivation } from "./shared-reserve.ts";
 import type { GrandArchiveCommandFailure } from "../../../kernel/command-results.ts";
 import type { GrandArchiveCommandHandlerContext } from "../../../commands/handler-context.ts";
 import {
@@ -42,7 +40,7 @@ export const resolveGrandArchiveEffectMaterializationAnnouncementDecision: Grand
   }
   const { pendingMaterialization: _pendingMaterialization, ...baseResolution } = resolution;
   if (command.answer === false) {
-    if (!pending.attemptBinding && !pending.mayDecline) {
+    if (!pending.mayDecline) {
       return match.failure(
         "illegal-command",
         "This effect requires the materialization to be announced",
@@ -198,51 +196,23 @@ export const resolveGrandArchiveEffectActivationAnnouncementDecision: GrandArchi
   }
   const original = state;
   try {
-    const proposal = proposeGrandArchiveCardActivation(
-      match.getProgram(),
-      state,
+    return submitGrandArchiveActivation(
+      match,
       playerId,
-      { move: "activate-card", cardId: pending.cardId, ...answer },
       {
-        effect: {
-          payCosts: pending.payCosts,
-          ignoreElementRequirements: pending.ignoreElementRequirements,
-          ...(pending.speed ? { speed: pending.speed } : {}),
-          costModifiers: pending.costModifiers,
+        move: "activate-card",
+        cardId: pending.cardId,
+        ...answer,
+      },
+      [
+        {
+          type: "decision-cleared",
+          decisionId: decision.id,
+          actorId: playerId,
+          cause: { kind: "command", move: "answer-decision" },
         },
-      },
+      ],
     );
-    const transaction = match.getKernel().transact(state, [
-      {
-        type: "decision-cleared",
-        decisionId: decision.id,
-        actorId: playerId,
-        cause: { kind: "command", move: "answer-decision" },
-      },
-      {
-        type: "effect-resolution-suspended",
-        resolution: baseResolution,
-        cause: { kind: "stack-item", stackItemId: decision.stackItemId },
-      },
-      ...proposal.events,
-    ]);
-    match.replaceState(transaction.state);
-    const events = [...transaction.result.events];
-    if (match.getState().decision?.kind === "choose-replacement") {
-      return { ok: true, state: match.getState(), events };
-    }
-    const currentResolution = match.getState().resolution;
-    if (!currentResolution) throw new Error("Effect activation lost its suspended resolution");
-    const continuation = resumeGrandArchiveEffectResolution(
-      match.getProgram(),
-      match.getState(),
-      match.getKernel(),
-      currentResolution,
-    );
-    match.replaceState(continuation.state);
-    events.push(...continuation.events);
-    if (continuation.paused) return { ok: true, state: match.getState(), events };
-    return match.stabilize(events, continuation.triggerEvents);
   } catch (error) {
     match.replaceState(original);
     return declarationFailure(match, error);
@@ -374,10 +344,8 @@ export const grandArchiveEffectDeclarationDecisionResolvers = {
   "announce-effect-activation": resolveGrandArchiveEffectActivationAnnouncementDecision,
   "announce-effect-attack": resolveGrandArchiveEffectAttackAnnouncementDecision,
 } satisfies {
-  readonly [
-    Kind in
-      | "announce-effect-materialization"
-      | "announce-effect-activation"
-      | "announce-effect-attack"
-  ]: GrandArchiveDecisionResolver<Kind>;
+  readonly [Kind in
+    | "announce-effect-materialization"
+    | "announce-effect-activation"
+    | "announce-effect-attack"]: GrandArchiveDecisionResolver<Kind>;
 };

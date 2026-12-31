@@ -1,9 +1,10 @@
 ---
 official_source:
   publisher: "Fantasy Flight Games"
-  url: "https://cdn.starwarsunlimited.com//SWH_Comp_Rules_2_0_abd621bde5.pdf"
+  url: "https://cdn.svc.asmodee.net/production-payload-swu/media/SWH_Comp_Rules_v9_0.pdf"
   relation: "exact_document"
-  copy_version: "2.0"
+  copy_version: "9.0"
+  retrieved_at: "2026-12-16"
 ---
 
 # SWU Glossary And Keywords
@@ -53,23 +54,22 @@ rules file for exact text.
 - `Constant ability`: Continuously affects the game while active. See `7.3`.
 - `Event ability`: Resolves while an event is played. See `7.4`.
 - `Triggered ability`: Uses timing words such as `When`, `On Attack`, or `When
-Defeated`; resolve through trigger timing rules. See `7.6`.
+  Defeated`; resolve through trigger timing rules. See `7.6`.
 - `Replacement/prevention`: Effects that replace or prevent events need explicit
-  timing and affected-event modeling. See `8.21` and the matching effect text.
+  timing and affected-event modeling. See `8.20` and the matching effect text.
 - `Delayed effect`: An effect created now that resolves later must retain source,
   controller, duration, and trigger condition. See `7.7` and related card text.
 - `If you do`: The following effect only resolves if the preceding instruction
-  was performed as required. See `8.10`.
+  was performed as required. See `8.9`.
 
 ## Counters, Damage, And Tokens
 
 - `Damage`: Units and bases can have damage. A unit/base is defeated when damage
   on it is greater than or equal to remaining HP. See `1.9`, `1.11`, `5.6`.
-- `Experience token`: Token upgrade that gives attached unit +1/+1. See `7.5.2`.
-- `Shield token`: Token upgrade defeated instead of the unit taking damage. See
-  `7.5.3`.
+- `Experience token`: Token upgrade that gives attached unit +1/+1. See `3.7.5`.
+- `Shield token`: Token upgrade defeated instead of the unit taking damage. See `3.7.6`.
 - `Power` and `HP`: Printed attributes modified by effects/upgrades. See `1.10`,
-  `1.11`, `8.16`.
+  `1.11`, `8.15`.
 
 ## Major Keywords
 
@@ -89,6 +89,15 @@ Defeated`; resolve through trigger timing rules. See `7.6`.
 - `Bounty`: Opponent collects it when the unit is defeated or captured. See
   `7.5.13`.
 - `Smuggle`: Alternative play permission/cost from resources. See `7.5.14`.
-- `Exploit`: Exhaust friendly units to reduce play cost. See `7.5.15`.
+- `Coordinate` needs at least three friendly units. See `7.5.15`.
+- `Exploit X` can defeat up to X friendly units during payment. Each reduces
+  cost by two. See `7.5.16`.
 - `Piloting`: Upgrade-style permission for pilot cards and attached unit
-  modifiers. See `7.5.16`.
+  modifiers. See `7.5.17`.
+- `Hidden` protects a new unit from attacks for that phase, subject to Sentinel. See `7.5.18`.
+- `Plot` can play a resource on leader deployment. See `7.5.19`.
+- `Support` lets another unit attack using the source's other abilities. See `7.5.20`.
+- `Fortify` attaches an upgrade exclusively to your own base. See `7.5.21`.
+- `Advantage` confers +1/+0 through the next attack or defense. See `3.7.15`.
+- `Weakness` is a Condition upgrade. Each copy reduces power and HP by one. See `3.7.16`.
+- `Beast` is an aspectless ground Creature token with 3 power and 3 HP. See `3.7.17`.

@@ -4,7 +4,7 @@ import { chargeOfTheLightBrigade } from "./charge-of-the-light-brigade.ts";
 export const chargeOfTheLightBrigadeI18n = defineFamilyI18n(chargeOfTheLightBrigade, {
   en: {
     name: "Charge of the Light Brigade",
-    text: "The next attack you charge to play this turn gets +3{p}.\nGo again",
+    text: (bonus) => `The next attack you charge to play this turn gets +${bonus}{p}.\nGo again`,
     typeText: "Light Warrior Action",
   },
 });

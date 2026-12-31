@@ -6,9 +6,9 @@ export const winnieThePoohHungryBearEpicI18n: Record<Languages, I18nProperties> 
     version: "Hungry Bear",
     text: [
       {
-        title: "LOOKING FOR",
+        title: "LOOKING FOR A MORSEL",
         description:
-          "A MORSEL When you play this character, you may return an item card from your discard to your hand.",
+          "When you play this character, you may return an item card from your discard to your hand.",
       },
     ],
   },

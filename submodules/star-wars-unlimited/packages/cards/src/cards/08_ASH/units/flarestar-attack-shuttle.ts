@@ -40,6 +40,22 @@ export const swuFlarestarAttackShuttle = {
       imageUrl:
         "https://cdn.starwarsunlimited.com//08010167_EN_Flarestar_Attack_Shuttle_9aa78ecf4f.png",
     },
+    {
+      id: "1579461431",
+      artId: "swu-db:1579461431",
+      setCode: "ASH",
+      collectorNumber: "431",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/431.png",
+    },
+    {
+      id: "2686879929",
+      artId: "swu-db:2686879929",
+      setCode: "ASH",
+      collectorNumber: "669",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/669.png",
+    },
   ],
   abilities: [
     ability.whenPlayed({

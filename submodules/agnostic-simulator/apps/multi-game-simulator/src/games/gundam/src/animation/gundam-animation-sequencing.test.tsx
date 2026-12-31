@@ -127,7 +127,6 @@ describe("Gundam animation sequencing", () => {
       );
     expect(acceptedEnqueues[0]?.stepIds).toEqual([
       "phase:0:turnCycle:end-phase:action-step:phase:step",
-      "phase:0:turnCycle:end-phase:action-step:phase:step:reading-pause",
     ]);
     expect(
       acceptedEnqueues

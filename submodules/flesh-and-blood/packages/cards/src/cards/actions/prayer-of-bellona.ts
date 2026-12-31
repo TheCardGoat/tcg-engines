@@ -17,11 +17,8 @@ export const prayerOfBellona = definePitchFamily(fabPitchFamilies["prayer-of-bel
         },
         duration: "this-turn",
         appliesTo: {
-          next: {
-            typeBox: {
-              subtypes: ["Attack"],
-            },
-          },
+          next: {},
+          events: ["attack"],
         },
       },
       label: {

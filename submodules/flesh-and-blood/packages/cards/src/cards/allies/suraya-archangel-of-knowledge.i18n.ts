@@ -5,7 +5,7 @@ export const surayaArchangelOfKnowledgeI18n: FleshAndBloodCardI18n = {
   locales: {
     en: {
       name: "Suraya, Archangel of Knowledge",
-      text: "Once per Turn Action - {p}{p}: Attack. Whenever Suraya attacks, you may banish a Light card from your hero's soul. If you do, Suraya deals 1 arcane damage to any target.\nWhenever Suraya deals damage, you gain that much {h}.\nWard 4",
+      text: "Once per Turn Action - {r}{r}: Attack. Whenever Suraya attacks, you may banish a Light card from your hero's soul. If you do, Suraya deals 1 arcane damage to any target.\nWhenever Suraya deals damage, you gain that much {h}.\nWard 4",
       typeText: "Light Illusionist - Angel Ally",
     },
   },

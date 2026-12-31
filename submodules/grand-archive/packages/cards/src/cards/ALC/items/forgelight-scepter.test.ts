@@ -87,9 +87,11 @@ describe("Forgelight Scepter — opponent end-phase memory parity", () => {
       const target = opponent.card(champion);
 
       advanceToEnd(game, opponent.id);
-      expect(game.state.stack).toMatchObject([
-        { kind: "triggered-ability", ability: { id: "smw3rrii17-a2" } },
-      ]);
+      expect(game.state.stack).toMatchObject(
+        memoryCount % 2 === 1
+          ? [{ kind: "triggered-ability", ability: { id: "smw3rrii17-a2" } }]
+          : [],
+      );
       passEffectsStack(game);
 
       if (memoryCount % 2 === 1) {

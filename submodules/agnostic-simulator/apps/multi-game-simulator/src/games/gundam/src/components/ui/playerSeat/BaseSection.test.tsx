@@ -48,7 +48,13 @@ describe("BaseSection target selection", () => {
     expect(screen.getAllByRole("listitem")[0]?.style.zIndex).toBe("3");
     expect(screen.getAllByRole("listitem")[1]?.style.zIndex).toBe("2");
 
+    const health = screen.getByRole("button", { name: "HP 3" });
+    expect(established.contains(health)).toBe(false);
+    fireEvent.click(health);
+    expect(onCardClick).not.toHaveBeenCalled();
+
     fireEvent.click(established);
+    expect(onCardClick).toHaveBeenCalledTimes(1);
     expect(onCardClick).toHaveBeenCalledWith(establishedBase.id);
   });
 });

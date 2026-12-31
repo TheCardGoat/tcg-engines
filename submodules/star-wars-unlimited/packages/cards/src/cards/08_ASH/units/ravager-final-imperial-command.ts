@@ -40,6 +40,22 @@ export const swuRavagerFinalImperialCommand = {
       rarity: "legendary",
       imageUrl: "https://cdn.starwarsunlimited.com//08010102_EN_Ravager_ffca62a284.png",
     },
+    {
+      id: "5365857435",
+      artId: "swu-db:5365857435",
+      setCode: "ASH",
+      collectorNumber: "604",
+      rarity: "legendary",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/604.png",
+    },
+    {
+      id: "6591500957",
+      artId: "swu-db:6591500957",
+      setCode: "ASH",
+      collectorNumber: "366",
+      rarity: "legendary",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/366.png",
+    },
   ],
   abilities: [
     {

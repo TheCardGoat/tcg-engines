@@ -1,0 +1,114 @@
+.riftbound-score-bar {
+  position: relative;
+  grid-column: 1 / -1;
+  min-height: 20px;
+  z-index: 5;
+  isolation: isolate;
+  pointer-events: auto;
+}
+.riftbound-score-face {
+  position: relative;
+  display: grid;
+  place-items: center end;
+  width: 100%;
+  min-height: 20px;
+  border: 1px solid #b7a06a66;
+  border-radius: 5px;
+  padding: 2px 7px;
+  background: #0b2027;
+  color: #fff2d2;
+  overflow: hidden;
+}
+button.riftbound-score-face {
+  cursor: pointer;
+}
+.riftbound-score-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--score-progress);
+  background: color-mix(in srgb, var(--turn-color) 40%, #9d8151);
+  opacity: 0.6;
+  transition: width var(--tcg-motion-panel, 240ms) ease-out;
+}
+.riftbound-score-value {
+  position: relative;
+  display: block;
+  white-space: nowrap;
+  font-family: Georgia, serif;
+  font-size: clamp(12px, 1.4cqw, 16px);
+  font-weight: 400;
+  font-variant-numeric: lining-nums tabular-nums;
+  text-shadow: 0 1px 3px #000;
+  line-height: 1;
+}
+.riftbound-score-turn {
+  position: absolute;
+  left: 5px;
+  right: 5px;
+  height: 8px;
+  z-index: 4;
+  border-radius: 2px;
+  bottom: -4px;
+  color: var(--turn-color);
+}
+.riftbound-score-turn::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 3px;
+  height: 2px;
+  border-radius: inherit;
+  background: color-mix(in srgb, currentColor 45%, white);
+  box-shadow: 0 0 4px currentColor;
+}
+.riftbound-score-face:focus-visible,
+.riftbound-score-turn:focus-visible {
+  outline: 2px solid #f8e5b7;
+  outline-offset: 3px;
+}
+.riftbound-score-controls {
+  position: absolute;
+  bottom: calc(100% + 5px);
+  left: 0;
+  display: flex;
+  padding: 4px;
+  border: 1px solid #b99c6066;
+  border-radius: 6px;
+  background: #0a1a22f5;
+  opacity: 0;
+  visibility: hidden;
+}
+.is-rival .riftbound-score-controls {
+  bottom: auto;
+  top: calc(100% + 5px);
+}
+.riftbound-score-controls button {
+  min-width: 40px;
+  min-height: 40px;
+  color: #f1d899;
+}
+.riftbound-score-bar:focus-within .riftbound-score-controls,
+.riftbound-score-bar[data-open] .riftbound-score-controls {
+  opacity: 1;
+  visibility: visible;
+}
+@media (hover: hover) {
+  .riftbound-score-bar:hover .riftbound-score-controls {
+    opacity: 1;
+    visibility: visible;
+  }
+}
+.riftbound-score-announcement {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@media (prefers-reduced-motion: reduce) {
+  .riftbound-score-fill {
+    transition: none;
+  }
+}

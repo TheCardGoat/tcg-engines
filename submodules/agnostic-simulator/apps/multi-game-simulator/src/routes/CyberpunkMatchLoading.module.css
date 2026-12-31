@@ -45,10 +45,16 @@
 }
 
 @keyframes loadingSweep {
-  from { transform: scaleX(0.35); }
-  to { transform: scaleX(1); }
+  from {
+    transform: scaleX(0.35);
+  }
+  to {
+    transform: scaleX(1);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .rule { animation: none; }
+  .rule {
+    animation: none;
+  }
 }

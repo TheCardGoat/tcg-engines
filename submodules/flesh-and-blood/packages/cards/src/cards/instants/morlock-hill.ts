@@ -11,6 +11,10 @@ export const morlockHill = definePitchFamily(fabPitchFamilies["morlock-hill"], {
         amount: {
           type: "event-amount",
         },
+        incomingDamage: {
+          op: "gte",
+          value: { type: "hero-property", property: "life", player: "controller" },
+        },
         times: 1,
         optionalCost: {
           class: "effect",

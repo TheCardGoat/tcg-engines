@@ -11,7 +11,8 @@ export const scroogesCountingHouseEbenezersOfficeI18n: Record<Languages, I18nPro
           "(Once during your turn, you may pay 2 {I} to put the top card of your deck facedown under this location.)",
       },
       {
-        title: "Good Business This location gets +1 {W} and +1 {L} for each card under it.",
+        title: "GOOD BUSINESS",
+        description: "This location gets +1 {W} and +1 {L} for each card under it.",
       },
     ],
   },
@@ -67,8 +68,8 @@ export const scroogesCountingHouseEbenezersOfficeI18n: Record<Languages, I18nPro
           "(Una vez durante tu turno, puedes pagar 2 {I} para poner la carta superior de tu mazo boca abajo debajo de esta ubicación).",
       },
       {
-        title:
-          "Buen negocio Esta ubicación obtiene +1 {W} y +1 {L} por cada tarjeta debajo de ella.",
+        title: "BUEN NEGOCIO",
+        description: "Esta ubicación obtiene +1 {W} y +1 {L} por cada tarjeta debajo de ella.",
       },
     ],
   },

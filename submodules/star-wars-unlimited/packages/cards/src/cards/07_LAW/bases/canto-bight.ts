@@ -11,6 +11,7 @@ export const swuCantoBight = {
   id: "2937103129",
   rarity: "common",
   aspects: ["cunning"],
+  traits: ["cantonica"],
   types: ["base"],
   setId: {
     set: "LAW",

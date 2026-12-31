@@ -58,7 +58,7 @@ describe("Mutually Assured Destruction (HNT009) AAA", () => {
     Dash.must.playReaction(sinkBelowRed);
     game.helpers.resolveUntilIdle({ optionalBoolean: false });
 
-    expectFabPlayer(Nuu).toHaveTokenCount("bloodrot-pox", 2).toHaveTokenCount("silver", 1);
+    expectFabPlayer(Nuu).toHaveTokenCount("bloodrot-pox", 2).toHaveTokenCount("silver", 2);
     expectFabPlayer(Dash).toHaveTokenCount("bloodrot-pox", 2);
     expect(Nuu.zone("banished")).toHaveLength(2);
     expect(Dash.zone("banished")).toHaveLength(2);

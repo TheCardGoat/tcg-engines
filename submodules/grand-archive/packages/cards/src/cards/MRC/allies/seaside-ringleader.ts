@@ -30,9 +30,22 @@ export const seasideRingleader: GrandArchiveCard<GrandArchiveAbilityDefinition, 
       abilities: [
         {
           id: "eirpdm44nt-a1",
-          kind: "static",
-          staticKind: "effects",
+          kind: "activated",
           text: "[Class Bonus] [Element Bonus] (2), Banish this card from your graveyard: Draw a card into your memory. Until end of turn, Animal and Beast ally cards you activate this turn enter the field with an additional buff counter on them.",
+          activation: "ability",
+          functionalZones: ["graveyard"],
+          cost: {
+            kind: "all",
+            costs: [
+              {
+                kind: "pay-reserve",
+                amount: 2,
+              },
+              {
+                kind: "banish-self",
+              },
+            ],
+          },
           restrictions: [
             {
               kind: "static",
@@ -51,52 +64,65 @@ export const seasideRingleader: GrandArchiveCard<GrandArchiveAbilityDefinition, 
               },
             },
           ],
-          effects: [
-            {
-              kind: "replacement",
-              event: {
-                name: "object-entered-field",
-                subject: {
-                  kind: "event-object",
-                  controller: "controller",
-                  filter: {
-                    kind: "all",
-                    filters: [
-                      {
-                        kind: "type",
-                        oneOf: ["ALLY"],
-                      },
-                      {
-                        kind: "any",
-                        filters: [
-                          {
-                            kind: "subtype",
-                            oneOf: ["ANIMAL"],
-                          },
-                          {
-                            kind: "subtype",
-                            oneOf: ["BEAST"],
-                          },
-                        ],
-                      },
-                    ],
+          effect: {
+            kind: "sequence",
+            effects: [
+              {
+                kind: "draw",
+                player: "controller",
+                amount: 1,
+                to: "memory",
+              },
+              {
+                kind: "replacement",
+                event: {
+                  name: "object-entered-field",
+                  subject: {
+                    kind: "event-object",
+                    controller: "controller",
+                    filter: {
+                      kind: "all",
+                      filters: [
+                        {
+                          kind: "type",
+                          oneOf: ["ALLY"],
+                        },
+                        {
+                          kind: "any",
+                          filters: [
+                            {
+                              kind: "subtype",
+                              oneOf: ["ANIMAL"],
+                            },
+                            {
+                              kind: "subtype",
+                              oneOf: ["BEAST"],
+                            },
+                          ],
+                        },
+                      ],
+                    },
+                  },
+                  cause: {
+                    kind: "card-activation",
+                    controller: "controller",
                   },
                 },
+                operation: {
+                  kind: "add-object-counters",
+                  counters: [
+                    {
+                      counter: "buff",
+                      amount: 1,
+                    },
+                  ],
+                },
+                duration: {
+                  kind: "this-turn",
+                },
               },
-              operation: {
-                kind: "add-object-counters",
-                counters: [
-                  {
-                    counter: "buff",
-                    amount: 1,
-                  },
-                ],
-              },
-              duration: {
-                kind: "while-source-in-functional-zone",
-              },
-            },
-          ],
+            ],
+          },
         },
       ],
     },

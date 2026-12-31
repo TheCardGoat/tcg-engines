@@ -1,23 +1,30 @@
+import { cardMotionMs } from "@tcg/simulator-runtime/animation";
+import { usePresentationSettings } from "./presentation-settings";
+import { cardFaceGeometry, cardOutline, fitCardFace } from "./card-geometry";
+import { coverArtworkCrop, type ArtworkCrop } from "./artwork-crop";
+export { coverArtworkCrop, type ArtworkCrop } from "./artwork-crop";
 import { useFrame, useThree } from "@react-three/fiber";
 import { useLayoutEffect, useRef, useMemo, useEffect, useSyncExternalStore } from "react";
 import * as THREE from "three";
+import { paintCounter, type CounterKind } from "./counters";
 import { cardSelection } from "./card-selection";
+import { playSimulatorSound } from "./audio/sound-service";
 
 /** Structural view of the shared simulator-ui drag store. No game rules live here. */
 export interface SceneDragMotion<T = string> {
-  getSnapshot(): {
+  getSnapshot: () => {
     source: T;
     rect: object;
     phase: "dragging" | "pending" | "returning";
     offset: { x: number; y: number };
   } | null;
-  subscribe(listener: () => void): () => void;
+  subscribe: (listener: () => void) => () => void;
 }
 
 const noDrag = () => null;
 const subscribeNoDrag = () => () => {};
 
-/** Cyberpunk's existing mesh drag, shared with other tabletop scenes. */
+/** Keep the same drag source and motion in the HTML and scene layers. */
 export function useSceneCardDrag<T>(
   motion: SceneDragMotion<T> | null | undefined,
   ownsSource: (source: T) => boolean,
@@ -109,7 +116,7 @@ export function useCardPose(
     origin,
     drag,
     resetKey,
-    reduced = false,
+    reduced: suppressMotion = false,
     rotationX = -Math.PI / 2,
     transition,
   }: {
@@ -122,18 +129,29 @@ export function useCardPose(
     /** Opt-in elevated transfer, triggered only when this key changes. */
     transition?: {
       key: unknown;
+      /** Seconds at the selected speed. Do not apply a second multiplier here. */
       duration: number;
       lift: number;
       liftAxis?: "y" | "z";
       /** Let movement lead the turn into the destination orientation. */
       turnDelay?: number;
+      onStart?: () => () => void;
       onComplete?: () => void;
     };
   },
 ) {
+  const { speed } = usePresentationSettings();
+  const reduced = suppressMotion || speed === "off";
+  const layoutSeconds = cardMotionMs("layout", speed) / 1000;
   const ref = useRef<THREE.Group>(null);
   const mounted = useRef(false);
   const cardDrag = useSceneCardDrag(drag?.motion, (source) => source === drag?.id, reduced);
+  const releaseMotion = useRef<(() => void) | undefined>(undefined);
+  const finishMotion = () => {
+    releaseMotion.current?.();
+    releaseMotion.current = undefined;
+  };
+  useEffect(() => () => releaseMotion.current?.(), []);
   const transitionKey = useRef(transition?.key);
   const flight = useRef<{
     elapsed: number;
@@ -150,7 +168,15 @@ export function useCardPose(
   useLayoutEffect(() => {
     const object = ref.current;
     if (!object) return;
-    if (transition && transitionKey.current !== transition.key && mounted.current && !reduced) {
+    if (
+      transition &&
+      transitionKey.current !== transition.key &&
+      mounted.current &&
+      !reduced &&
+      reset.current === resetKey
+    ) {
+      finishMotion();
+      releaseMotion.current = transition.onStart?.();
       flight.current = {
         elapsed: 0,
         duration: transition.duration,
@@ -172,6 +198,7 @@ export function useCardPose(
       transition.onComplete?.();
     transitionKey.current = transition?.key;
     if (!mounted.current || reset.current !== resetKey || reduced) {
+      finishMotion();
       flight.current = null;
       const pose = !mounted.current && !reduced ? (origin ?? target) : target;
       object.position.set(pose.x, pose.y, pose.z);
@@ -194,17 +221,25 @@ export function useCardPose(
     rotationX,
     invalidate,
   ]);
+  useEffect(() => {
+    const resume = () => {
+      if (!document.hidden) invalidate();
+    };
+    document.addEventListener("visibilitychange", resume);
+    return () => document.removeEventListener("visibilitychange", resume);
+  }, [invalidate]);
   useFrame((_, delta) => {
     const object = ref.current;
     if (!object || document.hidden) return;
     if (cardDrag.update(object, delta, rotationX, 0, target.turn)) {
+      finishMotion();
       flight.current = null;
       return;
     }
     if (reduced) return;
     const transfer = flight.current;
     if (transfer) {
-      transfer.elapsed += delta;
+      transfer.elapsed += Math.min(delta, 0.05);
       const t = Math.min(1, transfer.elapsed / transfer.duration);
       const ease = t * t * t * (t * (t * 6 - 15) + 10);
       const arc = Math.sin(Math.PI * t);
@@ -228,12 +263,14 @@ export function useCardPose(
       object.scale.setScalar(THREE.MathUtils.lerp(transfer.from.scale, target.scale, ease));
       if (t === 1) {
         flight.current = null;
+        finishMotion();
         transfer.onComplete?.();
       }
       invalidate();
       return;
     }
-    const step = 1 - Math.exp(-18 * Math.min(delta, 0.04));
+    // Reach 95% of the resting pose in one layout interval at any refresh rate.
+    const step = 1 - Math.exp((-3 * Math.min(delta, 0.04)) / layoutSeconds);
     object.position.x = THREE.MathUtils.lerp(object.position.x, target.x, step);
     object.position.y = THREE.MathUtils.lerp(object.position.y, target.y, step);
     object.position.z = THREE.MathUtils.lerp(object.position.z, target.z, step);
@@ -284,61 +321,178 @@ function RoundedCard({
   back,
   aspect,
   edgeColor,
+  artworkCrop,
+  artworkFooter,
 }: {
+  artworkCrop?: ArtworkCrop;
+  artworkFooter?: ArtworkCrop;
   texture: THREE.Texture;
   back?: THREE.Texture;
   aspect: number;
   edgeColor: string;
 }) {
   const source = texture.image;
-  const ratio = source?.width && source?.height ? source.width / source.height : aspect;
-  const width = Math.min(1, ratio / aspect);
-  const height = width / ratio;
+  const sourceAspect = source?.width && source?.height ? source.width / source.height : aspect;
+  const ratio = artworkCrop ? aspect : sourceAspect;
+  const { width, height } = fitCardFace(1, 1 / aspect, ratio);
   const geometry = useMemo(() => {
     const x = -width / 2,
       y = -height / 2,
       r = width * 0.07;
-    const shape = new THREE.Shape();
-    shape.moveTo(x + r, y);
-    shape.lineTo(x + width - r, y);
-    shape.quadraticCurveTo(x + width, y, x + width, y + r);
-    shape.lineTo(x + width, y + height - r);
-    shape.quadraticCurveTo(x + width, y + height, x + width - r, y + height);
-    shape.lineTo(x + r, y + height);
-    shape.quadraticCurveTo(x, y + height, x, y + height - r);
-    shape.lineTo(x, y + r);
-    shape.quadraticCurveTo(x, y, x + r, y);
-    const face = new THREE.ShapeGeometry(shape, 12);
-    const positions = face.getAttribute("position");
-    const uv = face.getAttribute("uv");
-    for (let i = 0; i < positions.count; i++)
-      uv.setXY(i, (positions.getX(i) - x) / width, (positions.getY(i) - y) / height);
+    const shape = cardOutline(width, height, r);
+    const face = cardFaceGeometry(shape, width, height);
     const body = new THREE.ExtrudeGeometry(shape, {
       depth: 0.012,
       bevelEnabled: false,
       steps: 1,
       curveSegments: 12,
     });
-    return { face, body };
-  }, [width, height]);
+    // Split the silhouette at the seam. Each section samples the original
+    // texture at one uniform scale; the cached texture itself is never changed.
+    const footerFraction =
+      artworkCrop && artworkFooter
+        ? artworkFooter.height /
+          artworkFooter.width /
+          (artworkCrop.height / artworkCrop.width + artworkFooter.height / artworkFooter.width)
+        : 0;
+    const seam = y + height * footerFraction;
+    const section = (bottom: number, top: number, topRadius: number, bottomRadius: number) => {
+      const shape = new THREE.Shape();
+      shape.moveTo(x + bottomRadius, bottom);
+      shape.lineTo(x + width - bottomRadius, bottom);
+      shape.quadraticCurveTo(x + width, bottom, x + width, bottom + bottomRadius);
+      shape.lineTo(x + width, top - topRadius);
+      shape.quadraticCurveTo(x + width, top, x + width - topRadius, top);
+      shape.lineTo(x + topRadius, top);
+      shape.quadraticCurveTo(x, top, x, top - topRadius);
+      shape.lineTo(x, bottom + bottomRadius);
+      shape.quadraticCurveTo(x, bottom, x + bottomRadius, bottom);
+      const geometry = new THREE.ShapeGeometry(shape, 12);
+      const positions = geometry.getAttribute("position");
+      const uv = geometry.getAttribute("uv");
+      for (let i = 0; i < positions.count; i++)
+        uv.setXY(i, (positions.getX(i) - x) / width, (positions.getY(i) - bottom) / (top - bottom));
+      return geometry;
+    };
+    const mapCrop = (geometry: THREE.ShapeGeometry, region: ArtworkCrop, targetAspect: number) => {
+      const crop = coverArtworkCrop(region, sourceAspect, targetAspect);
+      const uv = geometry.getAttribute("uv");
+      for (let i = 0; i < uv.count; i++) {
+        uv.setXY(
+          i,
+          crop.x + uv.getX(i) * crop.width,
+          1 - crop.y - crop.height + uv.getY(i) * crop.height,
+        );
+      }
+    };
+    const artwork = footerFraction
+      ? section(seam, y + height, r, 0)
+      : artworkCrop
+        ? face.clone()
+        : face;
+    if (artworkCrop) mapCrop(artwork, artworkCrop, aspect / (1 - footerFraction));
+    const footer =
+      footerFraction && artworkFooter
+        ? section(y, seam, 0, Math.min(r, height * footerFraction))
+        : undefined;
+    if (footer && artworkFooter) mapCrop(footer, artworkFooter, aspect / footerFraction);
+    return { face, body, artwork, footer };
+  }, [width, height, artworkCrop, artworkFooter, sourceAspect, aspect]);
   useEffect(
     () => () => {
       geometry.face.dispose();
+      if (geometry.artwork !== geometry.face) geometry.artwork.dispose();
+      geometry.footer?.dispose();
       geometry.body.dispose();
     },
     [geometry],
   );
   return (
     <>
+      <CardShadow width={width + 0.18} height={height + 0.22} opacity={0.64} />
       <mesh geometry={geometry.body} position={[0, 0, -0.012]} castShadow>
         <meshStandardMaterial color={edgeColor} roughness={0.75} metalness={0.1} />
       </mesh>
-      <mesh geometry={geometry.face} position={[0, 0, 0.002]}>
+      <mesh geometry={geometry.artwork} position={[0, 0, 0.002]}>
         <meshBasicMaterial map={texture} toneMapped={false} />
       </mesh>
+      {geometry.footer && (
+        <mesh geometry={geometry.footer} position={[0, 0, 0.002]}>
+          <meshBasicMaterial map={texture} toneMapped={false} />
+        </mesh>
+      )}
       <mesh geometry={geometry.face} position={[0, 0, -0.014]} rotation={[0, Math.PI, 0]}>
         <meshBasicMaterial map={back} color={back ? "#ffffff" : "#18232d"} toneMapped={false} />
       </mesh>
+    </>
+  );
+}
+
+/** A physical sleeve uses the table's units. The game positions it and supplies the shadow. */
+export function SleevedSceneCard({
+  texture,
+  width,
+  height,
+  border,
+  edgeColor,
+  glow = 0,
+  dimmed = false,
+}: {
+  texture: THREE.Texture;
+  width: number;
+  height: number;
+  border: number;
+  edgeColor: string;
+  glow?: number;
+  dimmed?: boolean;
+}) {
+  const source = texture.image;
+  const face = fitCardFace(width, height, Number(source?.width) / Number(source?.height));
+  const radius = face.width * 0.07;
+  const artwork = useMemo(
+    () => cardFaceGeometry(cardOutline(face.width, face.height, radius), face.width, face.height),
+    [face.width, face.height, radius],
+  );
+  const sleeve = useMemo(() => {
+    const shape = cardOutline(width + 2 * border, height + 2 * border, radius + border);
+    const geometry = new THREE.ExtrudeGeometry(shape, {
+      depth: border,
+      bevelEnabled: true,
+      bevelThickness: border * 0.24,
+      bevelSize: border * 0.28,
+      bevelSegments: 2,
+      curveSegments: 8,
+    });
+    geometry.translate(0, 0, -border / 2);
+    return geometry;
+  }, [width, height, radius, border]);
+  useEffect(() => () => artwork.dispose(), [artwork]);
+  useEffect(() => () => sleeve.dispose(), [sleeve]);
+  return (
+    <>
+      <mesh castShadow receiveShadow geometry={sleeve}>
+        <meshStandardMaterial
+          color={edgeColor}
+          emissive={edgeColor}
+          emissiveIntensity={glow}
+          metalness={0.42}
+          roughness={0.62}
+        />
+      </mesh>
+      <mesh position={[0, 0, border * 0.8]} geometry={artwork}>
+        <meshBasicMaterial map={texture} toneMapped={false} />
+      </mesh>
+      {dimmed && (
+        <mesh position={[0, 0, border * 0.84]} geometry={artwork}>
+          <meshBasicMaterial
+            color="#05090d"
+            transparent
+            opacity={0.16}
+            depthWrite={false}
+            toneMapped={false}
+          />
+        </mesh>
+      )}
     </>
   );
 }
@@ -351,6 +505,8 @@ export function SceneCard({
   edgeColor = "#89b6ac",
   rounded = false,
   backTexture,
+  artworkCrop,
+  artworkFooter,
 }: {
   texture?: THREE.Texture;
   aspect?: number;
@@ -358,10 +514,20 @@ export function SceneCard({
   edgeColor?: string;
   rounded?: boolean;
   backTexture?: THREE.Texture;
+  /** Reviewed artwork region; uses original texture pixels without resampling. */
+  artworkCrop?: ArtworkCrop;
+  artworkFooter?: ArtworkCrop;
 }) {
-  if (rounded && texture)
+  if ((rounded || artworkCrop) && texture)
     return (
-      <RoundedCard texture={texture} back={backTexture} aspect={aspect} edgeColor={edgeColor} />
+      <RoundedCard
+        texture={texture}
+        back={backTexture}
+        aspect={aspect}
+        edgeColor={edgeColor}
+        artworkCrop={artworkCrop}
+        artworkFooter={artworkFooter}
+      />
     );
   const source = texture?.image;
   const imageAspect =
@@ -371,7 +537,7 @@ export function SceneCard({
     source.height > 0
       ? source.width / source.height
       : aspect;
-  const artWidth = Math.min(1, imageAspect / aspect);
+  const art = fitCardFace(1, 1 / aspect, imageAspect);
   return (
     <>
       <CardShadow height={1 / aspect + 0.24} />
@@ -385,7 +551,7 @@ export function SceneCard({
       </mesh>
       {texture ? (
         <mesh position={[0, 0, 0.012]}>
-          <planeGeometry args={[artWidth, artWidth / imageAspect]} />
+          <planeGeometry args={[art.width, art.height]} />
           <meshBasicMaterial map={texture} toneMapped={false} />
         </mesh>
       ) : (
@@ -433,6 +599,201 @@ export function CardSelectionRim({
         </mesh>
       ))}
     </group>
+  );
+}
+
+function counterChipTexture(
+  label: string,
+  count: number,
+  color?: string,
+  kind: CounterKind = "neutral",
+  variant: "round" | "named" = "named",
+) {
+  const canvas = document.createElement("canvas");
+  paintCounter(canvas, { label, count, color, kind, variant });
+  const map = new THREE.CanvasTexture(canvas);
+  map.colorSpace = THREE.SRGBColorSpace;
+  return map;
+}
+
+/** Shared token; screen orientation keeps text upright through card turns and tilts. */
+export function CounterToken({
+  count,
+  label = "CNT",
+  color,
+  kind = "neutral",
+  variant = "named",
+  orientation = "card",
+  minScreenSize = 0,
+  position = [-0.25, 0.23, 0.055],
+  scale = 1,
+}: {
+  count: number;
+  label?: string;
+  color?: string;
+  kind?: CounterKind;
+  variant?: "round" | "named";
+  orientation?: "card" | "screen";
+  /** Minimum face height in CSS pixels, useful on compact boards. */
+  minScreenSize?: number;
+  position?: [number, number, number];
+  scale?: number;
+}) {
+  const ref = useRef<THREE.Group>(null);
+  const rotation = useMemo(() => new THREE.Quaternion(), []);
+  const cameraRotation = useMemo(() => new THREE.Quaternion(), []);
+  const worldPosition = useMemo(() => new THREE.Vector3(), []);
+  const parentScale = useMemo(() => new THREE.Vector3(), []);
+  const height = variant === "round" ? 0.34 : 0.24;
+  const texture = useMemo(
+    () => counterChipTexture(label, count, color, kind, variant),
+    [count, label, color, kind, variant],
+  );
+  useEffect(() => () => texture.dispose(), [texture]);
+  useFrame(({ camera, viewport, size }) => {
+    const node = ref.current;
+    if (!node?.parent) return;
+    if (orientation === "screen") {
+      node.parent.getWorldQuaternion(rotation);
+      camera.getWorldQuaternion(cameraRotation);
+      node.quaternion.copy(rotation.invert().multiply(cameraRotation));
+    } else {
+      node.quaternion.identity();
+    }
+    if (minScreenSize > 0) {
+      node.getWorldPosition(worldPosition);
+      node.parent.getWorldScale(parentScale);
+      const unitsPerPixel = viewport.getCurrentViewport(camera, worldPosition).height / size.height;
+      const parentHeight = Math.abs(parentScale.y);
+      node.scale.setScalar(
+        parentHeight > 0
+          ? Math.max(scale, (minScreenSize * unitsPerPixel) / (height * parentHeight))
+          : scale,
+      );
+    } else {
+      node.scale.setScalar(scale);
+    }
+  });
+  return (
+    <group ref={ref} position={position} scale={scale}>
+      <mesh renderOrder={5}>
+        <planeGeometry args={[variant === "round" ? height : height * 2, height]} />
+        <meshBasicMaterial map={texture} transparent depthWrite={false} toneMapped={false} />
+      </mesh>
+    </group>
+  );
+}
+
+/** Elevated counter flight shared by board renderers. Coordinates are world-space. */
+export function CounterTransferMotion({
+  count,
+  label = "CNT",
+  from,
+  to,
+  color = "#e7bd70",
+  onComplete,
+  reduced = false,
+  sound = true,
+}: {
+  count: number;
+  label?: string;
+  from: [number, number, number];
+  to: [number, number, number];
+  color?: string;
+  onComplete: () => void;
+  reduced?: boolean;
+  sound?: boolean;
+}) {
+  const ref = useRef<THREE.Group>(null);
+  const shadowRef = useRef<THREE.Mesh>(null);
+  const elapsed = useRef(0);
+  const done = useRef(false);
+  const invalidate = useThree((state) => state.invalidate);
+  const texture = useMemo(() => counterChipTexture(label, count, color), [count, label, color]);
+  const shadowTexture = useMemo(() => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 64;
+    canvas.height = 64;
+    const ctx = canvas.getContext("2d");
+    if (ctx) {
+      const fade = ctx.createRadialGradient(32, 32, 3, 32, 32, 31);
+      fade.addColorStop(0, "#000000b8");
+      fade.addColorStop(1, "#00000000");
+      ctx.fillStyle = fade;
+      ctx.fillRect(0, 0, 64, 64);
+    }
+    return new THREE.CanvasTexture(canvas);
+  }, []);
+  const shadowMaterial = useMemo(
+    () =>
+      new THREE.MeshBasicMaterial({
+        map: shadowTexture,
+        transparent: true,
+        opacity: 0.28,
+        depthWrite: false,
+        toneMapped: false,
+      }),
+    [shadowTexture],
+  );
+  useEffect(() => {
+    if (sound) playSimulatorSound("counter.move", () => !document.hidden);
+    if (reduced) {
+      if (sound) playSimulatorSound("counter.land", () => !document.hidden);
+      done.current = true;
+      onComplete();
+    }
+    return () => {
+      texture.dispose();
+      shadowTexture.dispose();
+      shadowMaterial.dispose();
+    };
+  }, []);
+  useFrame((_, delta) => {
+    if (done.current || !ref.current) return;
+    elapsed.current += Math.min(delta, 0.05);
+    const t = Math.min(1, elapsed.current / 0.62);
+    const eased = t * t * (3 - 2 * t);
+    ref.current.position.set(
+      THREE.MathUtils.lerp(from[0], to[0], eased),
+      THREE.MathUtils.lerp(from[1], to[1], eased) - Math.sin(Math.PI * t) * 75,
+      THREE.MathUtils.lerp(from[2], to[2], eased) + Math.sin(Math.PI * t) * 90 + 24,
+    );
+    ref.current.scale.setScalar(0.66 + Math.sin(Math.PI * t) * 0.2);
+    if (shadowRef.current) {
+      shadowRef.current.position.set(
+        THREE.MathUtils.lerp(from[0], to[0], eased),
+        THREE.MathUtils.lerp(from[1], to[1], eased),
+        Math.min(from[2], to[2]) - 18,
+      );
+      shadowRef.current.scale.setScalar(0.95 + Math.sin(Math.PI * t) * 0.24);
+      shadowMaterial.opacity = 0.28 - Math.sin(Math.PI * t) * 0.12;
+    }
+    if (t >= 1) {
+      done.current = true;
+      if (sound) playSimulatorSound("counter.land", () => !document.hidden);
+      onComplete();
+    } else invalidate();
+  });
+  useEffect(() => {
+    invalidate();
+  }, [invalidate]);
+  return (
+    <>
+      <mesh ref={shadowRef} position={[from[0], from[1], Math.min(from[2], to[2]) - 18]}>
+        <planeGeometry args={[96, 60]} />
+        <primitive object={shadowMaterial} attach="material" />
+      </mesh>
+      <group ref={ref} position={from}>
+        <mesh renderOrder={12}>
+          <circleGeometry args={[34, 32]} />
+          <meshBasicMaterial color={color} transparent opacity={0.3} toneMapped={false} />
+        </mesh>
+        <mesh position={[0, 0, 2]} renderOrder={13}>
+          <planeGeometry args={[78, 39]} />
+          <meshBasicMaterial map={texture} transparent depthTest={false} toneMapped={false} />
+        </mesh>
+      </group>
+    </>
   );
 }
 

@@ -68,7 +68,9 @@ describe("GameTable", () => {
       expect(table.scrollTop).toBe(280);
 
       table.scrollTop = 40;
-      act(() => table.dispatchEvent(new Event("scroll")));
+      act(() => {
+        table.dispatchEvent(new Event("scroll"));
+      });
       Object.defineProperty(table, "scrollHeight", { configurable: true, value: 800 });
       act(() => {
         resizeCallback?.([], {} as ResizeObserver);
@@ -241,7 +243,9 @@ describe("GameTable", () => {
 
       container.querySelector<HTMLElement>('[data-sim-entity-id="rival-unit"]')!.remove();
       rivalFieldRect.mockReturnValue({ top: 100, bottom: 280, height: 180 } as DOMRect);
-      act(() => table.dispatchEvent(new Event("scroll")));
+      act(() => {
+        table.dispatchEvent(new Event("scroll"));
+      });
 
       expect(
         container.querySelector<HTMLButtonElement>('[aria-label="View rival board"]'),

@@ -39,6 +39,22 @@ export const swuRemnantOfficial = {
       rarity: "common",
       imageUrl: "https://cdn.starwarsunlimited.com//08010076_EN_Remnant_Official_8e5162fff7.png",
     },
+    {
+      id: "4138222844",
+      artId: "swu-db:4138222844",
+      setCode: "ASH",
+      collectorNumber: "578",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/578.png",
+    },
+    {
+      id: "4814250035",
+      artId: "swu-db:4814250035",
+      setCode: "ASH",
+      collectorNumber: "340",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/340.png",
+    },
   ],
   abilities: [
     {

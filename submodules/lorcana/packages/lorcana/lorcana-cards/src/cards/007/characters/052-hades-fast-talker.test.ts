@@ -88,7 +88,7 @@ describe("Hades - Fast Talker", () => {
       expect(testEngine.asPlayerTwo().getCardZone(banishableOpponent)).toBe("play");
     });
 
-    it("does not banish the follow-up target when Resist reduces the self-damage to 0 (if-you-do is false)", () => {
+    it("banishes the chosen opponent after Resist reduces the first hit to zero (CR 1.9.5)", () => {
       const testEngine = LorcanaMultiplayerTestEngine.createWithFixture(
         {
           hand: [hadesFastTalker],
@@ -112,7 +112,7 @@ describe("Hades - Fast Talker", () => {
       ).toBeSuccessfulCommand();
 
       expect(testEngine.asPlayerOne().getDamage(highResistAlly)).toBe(0);
-      expect(testEngine.asPlayerTwo().getCardZone(banishableOpponent)).toBe("play");
+      expect(testEngine.asPlayerTwo().getCardZone(banishableOpponent)).toBe("discard");
     });
   });
 });

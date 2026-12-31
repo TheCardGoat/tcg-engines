@@ -1,3 +1,5 @@
+import { FAB_SILVER_AGE_PRINT_RARITIES } from "@tcg/flesh-and-blood-types/catalog";
+
 /** Pure FAB deck-construction rules shared by browser, save, queue and pregame. */
 export type FabWeaponAreaIssue =
   /** 8.2.2b — a two-hander must occupy both zones; no other weapon/off-hand may accompany it (except a 2H bow + quiver). */
@@ -121,7 +123,7 @@ export const FAB_FORMAT_RULES = {
     copyLimit: 2,
     legendaryLimit: true,
     enforceHeroCardPool: true,
-    eligibleRarities: ["B", "C", "R"],
+    eligibleRarities: FAB_SILVER_AGE_PRINT_RARITIES,
     legalityKey: "silverAge",
   },
   ll: {
@@ -258,6 +260,16 @@ export function fabHeroMatchesMoniker(names: readonly string[], moniker: string)
     return have === want || have.startsWith(`${want},`) || have.startsWith(`${want} `);
   });
 }
+/** LL restricts a named card across pitches. Ordinary copies are distinct by pitch.
+ * https://legacy.fabtcg.com/en/articles/banned-and-restricted-announcement-sep02/ */
+export function fabCardCopyKey(
+  card: Pick<FabValidationCard, "name" | "pitch" | "restrictedFormats">,
+  format: FabPregameFormat,
+): string {
+  const namedRestriction = format === "ll" && card.restrictedFormats.includes("ll");
+  return `${normalize(card.name)}\0${namedRestriction ? "restricted" : (card.pitch ?? "")}`;
+}
+
 export function fabCardCopyLimit(card: FabValidationCard, format: FabPregameFormat): number {
   const rules: FabFormatRules = FAB_FORMAT_RULES[format];
   if (rules.legendaryLimit && card.deckbuilding.legendary) return 1;
@@ -310,6 +322,9 @@ export function fabCardPoolIssues(
 }
 
 export function fabEquipmentSlots(card: FabValidationCard): readonly FabEquipmentSlot[] {
+  // CR 1.3.2c–d and 4.1.4. An Evo Instant or Action is a deck-card
+  // even when its type box also contains Equipment and a body slot.
+  if (card.cardCategory !== "arena") return [];
   if (card.deckbuilding.modular) return bodySlots;
   const body = bodySlots.filter((slot) => card.types.some((type) => normalize(type) === slot));
   if (body.length) return body;
@@ -379,7 +394,7 @@ export function validateFabDeckConstruction(input: FabValidationRequest): {
       )
         add("silver_age_rarity", `${card.name} has no Basic, Common, or Rare printing.`, id);
       if (id === hero?.canonicalId) continue;
-      const identity = `${normalize(card.name)}\0${card.pitch ?? ""}`;
+      const identity = fabCardCopyKey(card, input.format);
       const previous = copies.get(identity);
       copies.set(identity, { card, quantity: (previous?.quantity ?? 0) + (counts.get(id) ?? 0) });
     }

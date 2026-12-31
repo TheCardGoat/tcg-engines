@@ -50,6 +50,7 @@ export const beaconOfVictory = definePitchFamily(fabPitchFamilies["beacon-of-vic
         steps: [
           {
             type: "search",
+            reveal: true,
             zones: ["deck"],
             filter: {
               typeBox: {

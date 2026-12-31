@@ -37,6 +37,22 @@ export const swuPreparation = {
       rarity: "common",
       imageUrl: "https://cdn.starwarsunlimited.com//08010228_EN_Preparation_304090198e.png",
     },
+    {
+      id: "1027019421",
+      artId: "swu-db:1027019421",
+      setCode: "ASH",
+      collectorNumber: "492",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/492.png",
+    },
+    {
+      id: "7358421007",
+      artId: "swu-db:7358421007",
+      setCode: "ASH",
+      collectorNumber: "730",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/730.png",
+    },
   ],
   abilities: [
     {

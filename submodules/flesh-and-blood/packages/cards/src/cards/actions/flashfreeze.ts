@@ -32,14 +32,8 @@ export const flashfreeze = definePitchFamily(fabPitchFamilies["flashfreeze"], {
                   player: "ability-controller",
                 },
                 observes: {
-                  kind: "event-object",
+                  kind: "source",
                   selector: "attack",
-                  relationship: {
-                    kind: "any",
-                  },
-                  filter: {
-                    name: "This",
-                  },
                 },
               },
             },

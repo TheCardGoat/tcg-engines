@@ -328,6 +328,11 @@ export function getCyberpunkRamBudget(
   return budget;
 }
 
+/** Apply the same printing restrictions when selecting cards for a constructed list. */
+export function isCyberpunkConstructedLegal(card: CyberpunkValidationCatalogCard): boolean {
+  return constructedLegalityMessage(toCyberpunkValidationCard(card)) === null;
+}
+
 function constructedLegalityMessage(card: CyberpunkDeckValidationCard): string | null {
   if (card.testPrint === true) {
     return `${displayName(card)} is a test print and is not constructed legal.`;

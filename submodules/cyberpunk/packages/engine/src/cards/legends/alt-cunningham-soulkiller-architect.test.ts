@@ -128,6 +128,13 @@ describe("Alt Cunningham — Soulkiller Architect", () => {
     expect(engine.getCardsInZone("trash", P1).map((card) => card.definitionId)).not.toContain(
       welcomeToNightCityRetailFloorIt.id,
     );
+    const programId = engine.findCardId(welcomeToNightCityRetailFloorIt, "deck", P1);
+    expect(engine.getCardsInZone("deck", P1).at(-1)?.instanceId).toBe(programId);
+    expect(
+      engine
+        .getEvents("cardMoved")
+        .filter((event) => event.cardId === programId && event.toZone === "trash"),
+    ).toHaveLength(0);
   });
 
   it("is unavailable when the friendly trash contains no Program", () => {

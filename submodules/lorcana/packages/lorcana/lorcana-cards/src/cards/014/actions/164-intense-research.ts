@@ -27,6 +27,7 @@ export const intenseResearch: ActionCard = {
   inkable: true,
   externalIds: {
     lorcast: "crd_cfa5c6e27d8f4465a2446e77373c162d",
+    tcgPlayer: "722514",
   },
   text: "Look at the top 2 cards of your deck, then put one into your hand and the rest on the bottom of your deck in any order. If you removed an ink drop to play this action, look at the top 5 cards of your deck instead.",
   abilities: [

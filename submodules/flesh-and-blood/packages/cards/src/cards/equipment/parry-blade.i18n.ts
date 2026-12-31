@@ -6,7 +6,7 @@ export const parryBladeI18n: FleshAndBloodCardI18n = {
     en: {
       name: "Parry Blade",
       text: "Once per Turn Action - {r}: Attack\nThis gets +2{d} while defending a weapon attack.\nBlade Break",
-      typeText: "Warror Weapon Equipment - Sword (1H)",
+      typeText: "Warrior Weapon Equipment - Sword (1H)",
     },
   },
 };

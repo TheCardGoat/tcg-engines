@@ -32,6 +32,7 @@ export const staceyPowerlineSuperfan: CharacterCard = {
   vanilla: true,
   externalIds: {
     lorcast: "crd_1323750fa3724ad3a96a4e34db6c9e93",
+    tcgPlayer: "722466",
   },
   classifications: ["Storyborn", "Ally"],
   i18n: staceyPowerlineSuperfanI18n,

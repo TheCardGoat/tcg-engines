@@ -42,6 +42,7 @@ export interface SharedSimulatorRouteData extends SharedSimulatorRouteParams {
   session: MatchSession | null;
   matchResolution: MatchResolution | null;
   error: string | null;
+  archivedReplay?: string;
 }
 
 interface FetchSharedSimulatorRouteDataInput {
@@ -143,7 +144,8 @@ export async function fetchSharedSimulatorRouteDataForRoute({
 
   try {
     if (route.routeKind === "live-match" && route.matchId && route.gameId) {
-      const response = await fetcher(
+      const response = await fetchBootstrapGet(
+        fetcher,
         playUrl(
           route.gameSlug,
           `/matches/${encodeURIComponent(route.matchId)}/games/${encodeURIComponent(
@@ -151,10 +153,18 @@ export async function fetchSharedSimulatorRouteDataForRoute({
           )}/session`,
           env,
         ),
-        { headers: forwardedRequestHeaders(request) },
+        { headers: forwardedRequestHeaders(request), signal: request.signal },
       );
       for (const cookie of response.headers.getSetCookie()) onSetCookie?.(cookie);
       if (!response.ok) {
+        if (response.status === 404 && route.gameSlug === "lorcana") {
+          const replay = await fetchBootstrapGet(
+            fetcher,
+            playUrl(route.gameSlug, `/replays/${encodeURIComponent(route.gameId)}`, env),
+            { headers: forwardedRequestHeaders(request), signal: request.signal },
+          );
+          if (replay.ok) return { ...base, archivedReplay: route.gameId };
+        }
         return { ...base, error: matchRequestErrorMessage(response.status) };
       }
       const session = MatchSessionSchema.parse(await response.json());
@@ -162,9 +172,10 @@ export async function fetchSharedSimulatorRouteDataForRoute({
     }
 
     if (route.routeKind === "match-landing" && route.matchId) {
-      const response = await fetcher(
+      const response = await fetchBootstrapGet(
+        fetcher,
         playUrl(route.gameSlug, `/matches/${encodeURIComponent(route.matchId)}`, env),
-        { headers: forwardedRequestHeaders(request) },
+        { headers: forwardedRequestHeaders(request), signal: request.signal },
       );
       if (!response.ok) {
         return { ...base, error: matchRequestErrorMessage(response.status) };
@@ -182,6 +193,7 @@ export async function fetchSharedSimulatorRouteDataForRoute({
       matchId: route.matchId,
       gameId: route.gameId,
       cause: error instanceof Error ? error.name : "UnknownError",
+      ...(transportCode(error) ? { causeCode: transportCode(error) } : {}),
     });
     return {
       ...base,
@@ -190,6 +202,85 @@ export async function fetchSharedSimulatorRouteDataForRoute({
   }
 
   return base;
+}
+
+// Only idempotent bootstrap GETs use this policy. A long outage still returns the
+// normal error screen; short development restarts must not strand a healthy match.
+const BOOTSTRAP_RETRY_DELAYS_MS = [250, 750] as const;
+const TRANSIENT_CODES = new Set([
+  "ECONNREFUSED",
+  "ECONNRESET",
+  "EPIPE",
+  "ETIMEDOUT",
+  "EAI_AGAIN",
+  "UND_ERR_CONNECT_TIMEOUT",
+  "UND_ERR_HEADERS_TIMEOUT",
+  "UND_ERR_SOCKET",
+]);
+function transportCode(error: unknown): string | undefined {
+  if (!error || typeof error !== "object") return undefined;
+  const nested = "cause" in error ? error.cause : undefined;
+  const code =
+    nested && typeof nested === "object" && "code" in nested
+      ? nested.code
+      : "code" in error
+        ? error.code
+        : undefined;
+  return typeof code === "string" && TRANSIENT_CODES.has(code) ? code : undefined;
+}
+function retryableTransportError(error: unknown): boolean {
+  if (transportCode(error)) return true;
+  // Browser fetch failures have no standardized code. Do not retry arbitrary
+  // TypeErrors from configuration or application code.
+  return (
+    error instanceof TypeError &&
+    /^(fetch failed|Failed to fetch|Load failed|NetworkError when attempting to fetch resource\.)$/i.test(
+      error.message,
+    )
+  );
+}
+async function waitForBootstrapRetry(delay: number, signal?: AbortSignal | null): Promise<void> {
+  signal?.throwIfAborted();
+  await new Promise<void>((resolve, reject) => {
+    const abort = () => {
+      clearTimeout(timer);
+      signal?.removeEventListener("abort", abort);
+      reject(signal?.reason);
+    };
+    const timer = setTimeout(() => {
+      signal?.removeEventListener("abort", abort);
+      resolve();
+    }, delay);
+    signal?.addEventListener("abort", abort, { once: true });
+  });
+}
+async function fetchBootstrapGet(
+  fetcher: typeof fetch,
+  url: string,
+  init: RequestInit,
+): Promise<Response> {
+  for (let attempt = 0; ; attempt++) {
+    init.signal?.throwIfAborted();
+    try {
+      const response = await fetcher(url, init);
+      if (
+        ![502, 503, 504].includes(response.status) ||
+        attempt === BOOTSTRAP_RETRY_DELAYS_MS.length
+      )
+        return response;
+      // Release the discarded connection before trying again. A broken response
+      // stream must not prevent recovery from its already-retryable status.
+      await response.body?.cancel().catch(() => {});
+    } catch (error) {
+      if (
+        init.signal?.aborted ||
+        !retryableTransportError(error) ||
+        attempt === BOOTSTRAP_RETRY_DELAYS_MS.length
+      )
+        throw error;
+    }
+    await waitForBootstrapRetry(BOOTSTRAP_RETRY_DELAYS_MS[attempt]!, init.signal);
+  }
 }
 
 function matchRequestErrorMessage(status?: number): string {
@@ -214,7 +305,7 @@ export function participantIsPremium(participant: Participant | null | undefined
   return Boolean(participant.subscriptionTier && participant.subscriptionTier !== "free");
 }
 
-function forwardedRequestHeaders(request: Request): Headers {
+export function forwardedRequestHeaders(request: Request): Headers {
   const headers = new Headers();
   const cookie = request.headers.get("cookie");
   const authorization = request.headers.get("authorization");

@@ -136,8 +136,12 @@ describe("Attune with Flames — Guardian weapon bonus", () => {
 
     const protectedTurn = game.state.turn.number;
     advanceToOwnMain(game, protectedTurn);
-    player.declareAttack(attacker, defender, { weaponIds: [weapon.objectId] });
-    game.resolveCombatWithoutRetaliation();
+    // The bonus expired. A zero-power Lash cannot enable another attack.
+    const before = game.state;
+    expect(() =>
+      player.declareAttack(attacker, defender, { weaponIds: [weapon.objectId] }),
+    ).toThrow(/cannot declare an attack/iu);
+    expect(game.state).toBe(before);
     expect(game.state.objects[defender.objectId]!.damage).toBe(5);
   }, 15_000);
 });

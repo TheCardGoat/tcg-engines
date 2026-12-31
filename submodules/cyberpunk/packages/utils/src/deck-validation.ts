@@ -95,14 +95,10 @@ export function validateDeck(
 
   for (const card of mainDeck) {
     if (card.type === "legend") continue;
-    const budget = ramBudget.get(card.color);
+    // CR 3.20.4 and 3.20.5.2. Each color starts at zero, even without a matching Legend.
+    const budget = ramBudget.get(card.color) ?? 0;
     const ram = validationRam(card);
-    if (budget === undefined) {
-      errors.push({
-        code: "EXCEEDS_RAM_LIMIT",
-        message: `"${card.displayName}" is ${card.color} but no legend provides ${card.color} RAM`,
-      });
-    } else if (ram > budget) {
+    if (ram > budget) {
       errors.push({
         code: "EXCEEDS_RAM_LIMIT",
         message: `"${card.displayName}" requires ${ram} ${card.color} RAM but legends only provide ${budget}`,

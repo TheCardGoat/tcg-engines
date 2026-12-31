@@ -1,4 +1,10 @@
 import { describe, expect, it } from "vite-plus/test";
+import type { UnitCard } from "@tcg/gundam-types";
+import * as cardExports from "../../../cards/src/cards/index.ts";
+import {
+  GUNDAM_EN_US_PRODUCT_RELEASES,
+  isGundamCanonicalCardReleaseEligible,
+} from "../../../cards/src/catalog-release.ts";
 
 import {
   evaluateGundamFormatLegality,
@@ -68,6 +74,81 @@ describe("official EN-US Gundam format policy data", () => {
       "ST09-005",
       "ST10-005",
     ]);
+  });
+
+  it.each([
+    ["ST11-008", "2026-09-24", "2026-09-25"],
+    ["ST12-010", "2026-09-24", "2026-09-25"],
+    ["GD06-028", "2026-10-29", "2026-10-30"],
+    ["GD06-047", "2026-10-29", "2026-10-30"],
+    ["GD06-063", "2026-10-29", "2026-10-30"],
+  ] as const)(
+    "checks %s from its EN-US release, including cross-zone pairs",
+    (number, previous, release) => {
+      const pair = [
+        { cardNumber: "GD01-035", canonicalId: "GD01-035", count: 2, zone: "main" },
+        { cardNumber: number, canonicalId: number, count: 2, zone: "sideboard" },
+      ] as const;
+      // Format restrictions are a separate check from release eligibility.
+      expect(
+        evaluateGundamFormatLegality(pair, { ...JULY_CONTEXT, asOf: previous }).violations,
+      ).toEqual([]);
+      const current = { ...JULY_CONTEXT, asOf: release };
+      const mixed = evaluateGundamFormatLegality(pair, current);
+      expect(mixed.violations).toEqual([
+        expect.objectContaining({
+          code: "format-composition",
+          restrictionId: "vanilla-lv2-cost1-2ap-2hp",
+          cardIds: ["GD01-035", number],
+          actual: 2,
+          allowed: 1,
+          zones: ["main", "sideboard"],
+        }),
+      ]);
+      expect(mixed.policy?.sourceUrls).toContain(GUNDAM_EN_US_CURRENT_POLICY_URL);
+      expect(
+        evaluateGundamFormatLegality([pair[1], { ...pair[1], zone: "main" }], current).violations,
+      ).toEqual([]);
+    },
+  );
+
+  it("covers every eligible effectless Unit at each release under the July rule", () => {
+    // The list gives examples. The last paragraph of the policy covers
+    // all Units with these properties, even if a new set is not named yet.
+    const candidates = Object.values(cardExports)
+      .filter(
+        (value): value is UnitCard =>
+          typeof value === "object" && value !== null && "type" in value && value.type === "unit",
+      )
+      .filter(
+        (unit) =>
+          unit.level === 2 &&
+          unit.cost === 1 &&
+          unit.ap === 2 &&
+          unit.hp === 2 &&
+          !unit.effects?.length &&
+          !unit.keywordEffects.length &&
+          [unit.effect, unit.rulesText].every((text) => !text?.trim() || text.trim() === "-"),
+      );
+    const dates = new Set([
+      JULY_CONTEXT.asOf,
+      ...Object.values(GUNDAM_EN_US_PRODUCT_RELEASES)
+        .map((entry) => entry.releaseDate)
+        .filter((date) => date > JULY_CONTEXT.asOf),
+    ]);
+    for (const asOf of dates) {
+      const ids = new Set(
+        candidates
+          .filter((unit) => isGundamCanonicalCardReleaseEligible(unit, asOf))
+          .map((unit) => unit.cardNumber),
+      );
+      const policy = selectGundamFormatLegalityPolicy({ ...JULY_CONTEXT, asOf });
+      const group = policy?.compositionRestrictions?.find(
+        (entry) => entry.id === "vanilla-lv2-cost1-2ap-2hp",
+      );
+      expect(group?.kind, asOf).toBe("mutually-exclusive-identities");
+      expect([...(group?.cardIds ?? [])].sort(), asOf).toEqual([...ids].sort());
+    }
   });
 
   it("enforces the current ban, Restricted (2), and explicit pairs across main plus sideboard", () => {

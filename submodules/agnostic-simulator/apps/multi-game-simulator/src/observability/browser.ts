@@ -1,6 +1,5 @@
-import { SpanStatusCode } from "@opentelemetry/api";
+import { type ContextManager, SpanStatusCode } from "@opentelemetry/api";
 import { logs, SeverityNumber, type AnyValueMap } from "@opentelemetry/api-logs";
-import { ZoneContextManager } from "@opentelemetry/context-zone";
 import { OTLPLogExporter } from "@opentelemetry/exporter-logs-otlp-http";
 import { OTLPTraceExporter } from "@opentelemetry/exporter-trace-otlp-http";
 import { registerInstrumentations } from "@opentelemetry/instrumentation";
@@ -171,7 +170,7 @@ function registerFlushHandlers(): void {
   });
 }
 
-export function initBrowserObservability(): void {
+export function initBrowserObservability(contextManager: ContextManager): void {
   if (initialized || typeof window === "undefined") return;
 
   const endpoint = readEnv("VITE_OTEL_EXPORTER_OTLP_ENDPOINT");
@@ -207,7 +206,7 @@ export function initBrowserObservability(): void {
       ),
     ],
   });
-  tracerProvider.register({ contextManager: new ZoneContextManager() });
+  tracerProvider.register({ contextManager });
 
   const propagateTraceHeaderCorsUrls = configuredPropagationTargets();
   const ignoreUrls = buildOtlpIgnoreUrls(otlpEndpoint);

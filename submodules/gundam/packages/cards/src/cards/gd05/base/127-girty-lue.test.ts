@@ -1,3 +1,4 @@
+import { visibleNumbers } from "../../../test-helpers/visible-zone-test-helpers.ts";
 import { describe, expect, it } from "vite-plus/test";
 import {
   activeResources,
@@ -27,13 +28,11 @@ describe("Girty Lue (GD05-127)", () => {
     });
     const p1 = engine.asPlayer(PLAYER_ONE);
     const baseId = p1.getHand()[0]!;
-    const [topShieldId, bottomShieldId] = p1.getCardsInZone("shieldArea");
 
     expectSuccess(p1.deployBase(baseId));
 
     expect(p1.getBoardView().pendingChoice).toBeUndefined();
-    expect(p1.getCardZone(topShieldId!)).toBe(`hand:${PLAYER_ONE}`);
-    expect(p1.getCardZone(bottomShieldId!)).toBe(`shieldArea:${PLAYER_ONE}`);
+    expect(visibleNumbers(p1, "hand")).toEqual([topShield.cardNumber]);
     expect(p1.getBoardView().players[PLAYER_ONE]?.shieldCount).toBe(1);
   });
 

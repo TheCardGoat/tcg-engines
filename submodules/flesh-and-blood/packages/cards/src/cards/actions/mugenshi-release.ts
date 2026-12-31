@@ -70,6 +70,7 @@ export const mugenshiRelease = definePitchFamily(fabPitchFamilies["mugenshi-rele
                       steps: [
                         {
                           type: "search",
+                          reveal: true,
                           zones: ["deck"],
                           filter: {
                             name: "Lord of Wind",

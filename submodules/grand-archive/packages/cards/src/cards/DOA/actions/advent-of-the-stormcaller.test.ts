@@ -115,9 +115,15 @@ for (const level of [0, 2, 6])
             }),
           ).toThrow();
           expect(game.state).toEqual(state);
+          expect(game.view(q.id).decision).not.toMatchObject({ kind: "resolve-move-partition" });
           answerDecision(game, "resolve-move-partition", { partitions: [top, bottom] });
           passEffectsStack(game);
         }
+        // The reveal is public. The placement is private, even if an opponent
+        // saw those exact faces before the owner split the deck.
+        const opponentDeck = game.view(q.id).players.find((v) => v.id === p.id)!.zones["main-deck"];
+        expect(opponentDeck).toMatchObject({ visibility: "hidden", revealedObjects: [] });
+        for (const id of remaining) expect(JSON.stringify(opponentDeck)).not.toContain(`"${id}"`);
         expect(p.zone("main-deck").map((c) => c.objectId)).toEqual([
           ...top,
           ...deck.slice(level),
@@ -129,8 +135,8 @@ for (const level of [0, 2, 6])
             .map((c) => c.objectId)
             .sort(),
         ).toEqual([...paid].sort());
-        expect(game.state.objects[foe.objectId]!.damage).toBe(paid.length ? 2 : 0);
-        expect(game.state.objects[ally.objectId]!.damage).toBe(paid.length > 1 ? 2 : 0);
+        expect(game.markedDamage(foe.objectId)).toBe(paid.length ? 2 : 0);
+        expect(game.markedDamage(ally.objectId)).toBe(paid.length > 1 ? 2 : 0);
         expect(p.zone("memory")).toHaveLength(cost);
         expect(q.zone("main-deck")).toHaveLength(1);
       });

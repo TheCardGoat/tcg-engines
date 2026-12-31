@@ -41,7 +41,7 @@ describe("Maui - Half-Shark", () => {
     });
   });
 
-  describe("CHEEEEOHOOOO! - Whenever this character challenges another character, you may return an action card from your discard to your hand.", () => {
+  describe("CHEEEEHOOOO! - Whenever this character challenges another character, you may return an action card from your discard to your hand.", () => {
     it("may return an action card from discard to hand when challenging", () => {
       const testEngine = LorcanaMultiplayerTestEngine.createWithFixture(
         {
@@ -112,7 +112,7 @@ describe("Maui - Half-Shark", () => {
       expect(testEngine.asPlayerOne().getBagCount()).toBe(0);
     });
 
-    it("regression: CHEEEEOHOOOO! does not trigger when challenging a location", () => {
+    it("regression: CHEEEEHOOOO! does not trigger when challenging a location", () => {
       const location = createMockLocation({
         id: "maui-test-location",
         name: "Test Location",
@@ -135,7 +135,7 @@ describe("Maui - Half-Shark", () => {
 
       expect(testEngine.asPlayerOne().challenge(mauiHalfshark, location)).toBeSuccessfulCommand();
 
-      // CHEEEEOHOOOO! must not fire — card text says "another character", not "another card"
+      // CHEEEEHOOOO! must not fire — card text says "another character", not "another card"
       expect(testEngine.asPlayerOne().getBagCount()).toBe(0);
       expect(testEngine.asPlayerOne().getCardZone(actionInDiscard)).toBe("discard");
     });

@@ -24,7 +24,8 @@ export const elsaIceArtisanI18n: Record<Languages, I18nProperties> = {
     version: "Eiskünstlerin",
     text: [
       {
-        title: "<Gestaltwandel> 4 {I}",
+        title:
+          "<Gestaltwandel> 4 {I} (Du kannst 4 {I} zahlen, um diesen Charakter auf einen deiner Elsa-Charaktere auszuspielen.)",
       },
       {
         title: "Endloser Winter",
@@ -42,7 +43,8 @@ export const elsaIceArtisanI18n: Record<Languages, I18nProperties> = {
     version: "Artisane de la glace",
     text: [
       {
-        title: "<Alter> 4 {I}",
+        title:
+          "<Alter> 4 {I} (Vous pouvez payer 4 {I} pour jouer ce personnage sur l'un de vos personnages Elsa.)",
       },
       {
         title: "Hiver sans fin",
@@ -60,7 +62,8 @@ export const elsaIceArtisanI18n: Record<Languages, I18nProperties> = {
     version: "Artigiana del Ghiaccio",
     text: [
       {
-        title: "<Trasformazione> 4 {I}",
+        title:
+          "<Trasformazione> 4 {I} (Puoi pagare 4 {I} per giocare questa carta sopra a uno dei tuoi personaggi chiamato Elsa.)",
       },
       {
         title: "Inverno senza Fine",

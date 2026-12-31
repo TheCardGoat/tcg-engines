@@ -14,7 +14,7 @@ export const tributeToGreaterPower = definePitchFamily(
         abilityType: "instant",
         cost: { class: "effect", type: "banish-self" },
         effect: grantKeyword(overpower, {
-          appliesTo: { next: { typeBox: { subtypes: ["Attack"] } } },
+          appliesTo: { next: {}, events: ["attack"] },
         }),
       },
     }),

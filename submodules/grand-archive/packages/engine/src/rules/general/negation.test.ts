@@ -108,12 +108,16 @@ function triggeredItem(
   controllerId: GrandArchivePlayerId,
   triggerName: "object-entered-field" | "card-drawn",
   createdAtVersion: number,
+  self = false,
 ): GrandArchiveStackItem {
   const ability: GrandArchiveTriggeredAbility = {
     id: triggerName === "object-entered-field" ? "negationEntered-a1" : "negationDrawn-a1",
     kind: "triggered",
     text: `Triggered by ${triggerName}.`,
-    trigger: { kind: "event", event: { name: triggerName } },
+    trigger: {
+      kind: "event",
+      event: self ? { name: triggerName, subject: { kind: "source" } } : { name: triggerName },
+    },
     effect: { kind: "no-op" },
   };
   return {
@@ -261,6 +265,45 @@ describe("Grand Archive negation primitives", () => {
     );
     expect(result.state.stack.some((item) => item.id === entered.id)).toBe(false);
     expect(result.state.stack.some((item) => item.id === drawn.id)).toBe(true);
+  });
+
+  it("negating On Enter leaves an unrelated field-entry watcher on the same ally", () => {
+    const { program, state, triggerSourceId } = setup();
+    const p1 = grandArchivePlayerId("p1");
+    const kernel = new GrandArchiveTransactionKernel();
+    const entered = triggeredItem(
+      "self-entry",
+      triggerSourceId,
+      p1,
+      "object-entered-field",
+      state.stateVersion,
+      true,
+    );
+    const watcher = triggeredItem(
+      "other-entry",
+      triggerSourceId,
+      p1,
+      "object-entered-field",
+      state.stateVersion + 1,
+    );
+    const withTriggers = kernel.transact(state, [
+      { type: "stack-item-added", item: entered },
+      { type: "stack-item-added", item: watcher },
+    ]).state;
+    const result = executeGrandArchiveEffect(
+      {
+        kind: "negate-triggered-abilities",
+        source: { kind: "bound", binding: "ally" },
+        triggerName: "on-enter",
+      },
+      { program, state: withTriggers, controllerId: p1, bindings: { ally: [triggerSourceId] } },
+      (current, events) => {
+        const transaction = kernel.transact(current, events);
+        return { state: transaction.state, events: transaction.result.events };
+      },
+    );
+    expect(result.state.stack.some((item) => item.id === entered.id)).toBe(false);
+    expect(result.state.stack.some((item) => item.id === watcher.id)).toBe(true);
   });
 
   it("makes a negated copied card activation cease instead of entering a game zone", () => {

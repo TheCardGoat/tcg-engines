@@ -11,11 +11,27 @@ export const maliciousMeanAndScaryEnchantedI18n: Record<Languages, I18nPropertie
   },
   fr: {
     name: "Malin, méchant, vilain",
-    text: "Placez 1 dommage sur chaque personnage adverse.",
+    text: [
+      {
+        title:
+          "(Vous pouvez {E} un personnage coûtant 3 ou plus pour chanter cette chanson gratuitement.)",
+      },
+      {
+        title: "Placez 1 dommage sur chaque personnage adverse.",
+      },
+    ],
   },
   it: {
     name: "È un Piacere Spaventare",
-    text: "Metti 1 segnalino danno su ogni personaggio avversario.",
+    text: [
+      {
+        title:
+          "(Un personaggio con costo 3 o superiore può {E} per cantare questa canzone gratis.)",
+      },
+      {
+        title: "Metti 1 segnalino danno su ogni personaggio avversario.",
+      },
+    ],
   },
   es: {
     name: "Malicioso, malo y aterrador",

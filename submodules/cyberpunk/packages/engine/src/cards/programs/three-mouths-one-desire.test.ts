@@ -5,6 +5,7 @@ import {
   welcomeToNightCityRetailKiroshiOptics,
   welcomeToNightCityRetailThreeMouthsOneDesire,
 } from "@tcg/cyberpunk-cards";
+import { CARD_MOTION } from "@tcg/protocol/animations/timing";
 import { buildPlayerPrompt } from "../../view/player-prompt.ts";
 import { CyberpunkTestEngine, P1 } from "../../testing/index.ts";
 
@@ -124,7 +125,7 @@ describe("Three Mouths, One Desire", () => {
         kind: "cardMove",
         fromZone: "deck",
         toZone: "hand",
-        durationMs: 800,
+        durationMs: CARD_MOTION.transfer,
       }),
     );
     expect(resolve.gameEvents).toContainEqual(
@@ -135,7 +136,7 @@ describe("Three Mouths, One Desire", () => {
         kind: "actionEmphasis",
         reason: "deckCardsPlaced",
         target: { kind: "zone", zone: "deck", playerId: P1 },
-        durationMs: 800,
+        durationMs: CARD_MOTION.feedback,
       }),
     );
 

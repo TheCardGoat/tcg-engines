@@ -27,3 +27,12 @@ export function fabPlayerTarget(playerId: FabPlayerId): FabTargetRef {
 export function fabTargetUiId(target: FabTargetRef): string {
   return target.kind === "object" ? target.ref.instanceId : target.playerId;
 }
+
+export function sameFabTarget(a: FabTargetRef, b: FabTargetRef): boolean {
+  if (a.kind === "player") return b.kind === "player" && a.playerId === b.playerId;
+  return (
+    b.kind === "object" &&
+    a.ref.instanceId === b.ref.instanceId &&
+    a.ref.incarnation === b.ref.incarnation
+  );
+}

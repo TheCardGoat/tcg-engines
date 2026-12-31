@@ -9,7 +9,7 @@ export const tidalFractal: GrandArchiveCard<GrandArchiveAbilityDefinition, "card
     face: {
       id: "zRG5hmBcsP:face:default",
       catalogId: "zRG5hmBcsP",
-      name: "Tidal Fractal ",
+      name: "Tidal Fractal",
       cost: {
         kind: "reserve",
         amount: 3,

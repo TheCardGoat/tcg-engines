@@ -14,13 +14,22 @@
 
 import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, join, relative, sep } from "node:path";
+import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
-import ts from "typescript";
-import { parseEffect } from "../tools/gundam-card-parser/scripts/parseEffect.ts";
+import { selectGundamFormatLegalityPolicy } from "../packages/engine/src/deck/format-legality.ts";
+import {
+  GUNDAM_EN_US_CONSTRUCTED_FORMAT_ID,
+  GUNDAM_EN_US_OFFICIAL_FORMAT_POLICIES,
+} from "../packages/engine/src/deck/official-format-policies.ts";
+import { cardFixtureEvidence } from "./harness/card-fixture-evidence.ts";
+import { cardAuditSources } from "./card-audit-sources.ts";
+import type { CardType } from "../packages/types/src/index.ts";
+import { hasIncompleteDirective } from "./gundam-card-parser/scripts/effect-parser/coverage.ts";
+import { reviewedUnitEffect } from "./gundam-card-parser/src/errata.ts";
+import { parseAlternateNames } from "./gundam-card-parser/src/normalizer.ts";
+import { parseEffect, setupReminder } from "../tools/gundam-card-parser/scripts/parseEffect.ts";
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const CARDS_ROOT = join(ROOT, "packages/cards/src/cards");
 const SCRAPED_ROOT = join(ROOT, "tools/gundam-card-parser/data/scraped");
 const INVENTORY_PATH = join(ROOT, "docs/card-audit/inventory-state.json");
 const REMEDIATION_BASELINE_PATH = join(ROOT, "docs/card-audit/remediation-baseline.json");
@@ -34,12 +43,15 @@ interface RuntimeCard {
   cardNumber: string;
   canonicalId: string;
   name: string;
-  type: string;
+  type: CardType;
   set: string;
+  hasKeywords: boolean;
+  alternateNames: readonly string[];
   path: string;
   testPath: string;
   effect: string;
   effects: JsonValue;
+  selectedPrintingId?: string | null;
   printings: Array<{ id?: string; cardNumber?: string }>;
 }
 
@@ -256,84 +268,23 @@ function stableJson(value: JsonValue): string {
   return JSON.stringify(stable(value));
 }
 
-function propertyName(name: ts.PropertyName): string | undefined {
-  if (ts.isIdentifier(name) || ts.isStringLiteral(name) || ts.isNumericLiteral(name))
-    return name.text;
-  return undefined;
-}
-
-function unwrap(node: ts.Expression): ts.Expression {
-  while (
-    ts.isAsExpression(node) ||
-    ts.isTypeAssertionExpression(node) ||
-    ts.isSatisfiesExpression(node) ||
-    ts.isParenthesizedExpression(node)
-  ) {
-    node = node.expression;
-  }
-  return node;
-}
-
-function evaluate(node: ts.Expression, sourceFile: ts.SourceFile): JsonValue {
-  const value = unwrap(node);
-  if (ts.isStringLiteral(value) || ts.isNoSubstitutionTemplateLiteral(value)) return value.text;
-  if (ts.isNumericLiteral(value)) return Number(value.text);
-  if (value.kind === ts.SyntaxKind.TrueKeyword) return true;
-  if (value.kind === ts.SyntaxKind.FalseKeyword) return false;
-  if (value.kind === ts.SyntaxKind.NullKeyword) return null;
-  if (ts.isPrefixUnaryExpression(value) && ts.isNumericLiteral(value.operand)) {
-    return value.operator === ts.SyntaxKind.MinusToken
-      ? -Number(value.operand.text)
-      : Number(value.operand.text);
-  }
-  if (ts.isArrayLiteralExpression(value))
-    return value.elements.map((element) => evaluate(element, sourceFile));
-  if (ts.isObjectLiteralExpression(value)) {
-    const result: Record<string, JsonValue> = {};
-    for (const property of value.properties) {
-      if (ts.isPropertyAssignment(property)) {
-        const key = propertyName(property.name);
-        if (key) result[key] = evaluate(property.initializer, sourceFile);
-        continue;
-      }
-      if (ts.isShorthandPropertyAssignment(property)) {
-        result[property.name.text] = { __unsupported: property.getText(sourceFile) };
-        continue;
-      }
-      result.__unsupported = property.getText(sourceFile);
-    }
-    return result;
-  }
-  return { __unsupported: value.getText(sourceFile) };
-}
-
-function getProperty(object: ts.ObjectLiteralExpression, key: string): ts.Expression | undefined {
-  return object.properties.find(
-    (property): property is ts.PropertyAssignment =>
-      ts.isPropertyAssignment(property) && propertyName(property.name) === key,
-  )?.initializer;
-}
-
-function findCardObject(source: string, fileName: string): ts.ObjectLiteralExpression | undefined {
-  const sourceFile = ts.createSourceFile(fileName, source, ts.ScriptTarget.Latest, true);
-  let card: ts.ObjectLiteralExpression | undefined;
-  const visit = (node: ts.Node): void => {
-    if (card || !ts.isObjectLiteralExpression(node)) return ts.forEachChild(node, visit);
-    if (getProperty(node, "cardNumber")) card = node;
-    else ts.forEachChild(node, visit);
-  };
-  visit(sourceFile);
-  return card;
-}
-
-function stringProperty(
-  card: ts.ObjectLiteralExpression,
-  key: string,
-  sourceFile: ts.SourceFile,
-): string {
-  const value = getProperty(card, key);
-  const evaluated = value ? evaluate(value, sourceFile) : undefined;
-  return typeof evaluated === "string" ? evaluated : "";
+// Compare serialized data, including effects built by shared helpers.
+function catalogJson(value: unknown): JsonValue {
+  if (
+    value === null ||
+    typeof value === "string" ||
+    typeof value === "number" ||
+    typeof value === "boolean"
+  )
+    return value;
+  if (Array.isArray(value)) return value.map(catalogJson);
+  if (typeof value === "object")
+    return Object.fromEntries(
+      Object.entries(value)
+        .filter(([, v]) => v !== undefined)
+        .map(([k, v]) => [k, catalogJson(v)]),
+    );
+  throw new Error("Non-serializable card data");
 }
 
 function isKeywordOnly(effect: string): boolean {
@@ -347,51 +298,32 @@ function isKeywordOnly(effect: string): boolean {
   );
 }
 
-function isMeaningful(effect: string): boolean {
+function isMeaningful(effect: string, type: CardType): boolean {
   const normalized = normalizeText(effect);
   return Boolean(
     normalized &&
     normalized !== "-" &&
     !isKeywordOnly(normalized) &&
-    !/^\(Rest a Resource when paying a cost\.\)$/i.test(normalized) &&
-    !/^\(At the start of the game, place 1 active EX Base\b/i.test(normalized) &&
-    !/^\(At the start of the game, the second-turn player places 1\b/i.test(normalized),
+    !setupReminder(normalized, type),
   );
 }
 
-function readRuntimeCards(): RuntimeCard[] {
-  return walk(CARDS_ROOT)
-    .filter(
-      (path) =>
-        path.endsWith(".ts") && !path.endsWith(".test.ts") && !path.endsWith(`${sep}index.ts`),
-    )
-    .flatMap((path) => {
-      const source = readFileSync(path, "utf8");
-      const sourceFile = ts.createSourceFile(path, source, ts.ScriptTarget.Latest, true);
-      const card = findCardObject(source, path);
-      if (!card) return [];
-      const printingsValue = getProperty(card, "printings");
-      const printings = printingsValue ? evaluate(printingsValue, sourceFile) : [];
-      return [
-        {
-          cardNumber: stringProperty(card, "cardNumber", sourceFile),
-          canonicalId: stringProperty(card, "canonicalId", sourceFile),
-          name: stringProperty(card, "name", sourceFile),
-          type: stringProperty(card, "type", sourceFile),
-          set: relative(CARDS_ROOT, path).split(sep)[0] ?? "unknown",
-          path: relative(ROOT, path),
-          testPath: relative(ROOT, path.replace(/\.ts$/, ".test.ts")),
-          effect: stringProperty(card, "effect", sourceFile),
-          effects: getProperty(card, "effects")
-            ? evaluate(getProperty(card, "effects")!, sourceFile)
-            : [],
-          printings: Array.isArray(printings)
-            ? (printings as Array<{ id?: string; cardNumber?: string }>)
-            : [],
-        },
-      ];
-    })
-    .filter((card) => card.cardNumber);
+async function readRuntimeCards(): Promise<RuntimeCard[]> {
+  return (await cardAuditSources()).map(({ card, path, testPath, set }) => ({
+    cardNumber: card.cardNumber,
+    canonicalId: card.canonicalId,
+    name: card.name,
+    type: card.type,
+    set,
+    path,
+    testPath,
+    effect: card.effect ?? "",
+    effects: catalogJson(card.effects ?? []),
+    hasKeywords: !!card.keywordEffects?.length,
+    alternateNames: card.alternateNames ?? [],
+    selectedPrintingId: card.selectedPrintingId,
+    printings: card.printings,
+  }));
 }
 
 function canonicalOwner(cards: RuntimeCard[]): RuntimeCard {
@@ -421,6 +353,11 @@ function readOfficialPrintings(): OfficialPrinting[] {
       Boolean(
         card && typeof card === "object" && typeof (card as { id?: unknown }).id === "string",
       ),
+    )
+    .map((card) =>
+      card.effect
+        ? { ...card, effect: reviewedUnitEffect(card.code || card.id, card.effect) }
+        : card,
     );
 }
 
@@ -434,22 +371,7 @@ function publicBehaviorEvidence(testPath: string): {
   if (!existsSync(absolute))
     return { exists: false, public: false, declaredComplete: false, reason: "no test file" };
   const source = readFileSync(absolute, "utf8");
-  const helperSources = [...source.matchAll(/from\s+["']([^"']*test-helpers\/[^"']+)["']/g)]
-    .map((match) => {
-      const requested = join(dirname(absolute), match[1]!);
-      const resolved = requested.endsWith(".ts") ? requested : `${requested}.ts`;
-      return existsSync(resolved) ? readFileSync(resolved, "utf8") : "";
-    })
-    .filter(Boolean);
-  const proofSource = [source, ...helperSources].join("\n");
-  const usesEngine = proofSource.includes("GundamTestEngine");
-  const usesPlayer = proofSource.includes(".asPlayer(");
-  const usesAction =
-    /\.(?:deployUnit|deployBase|playCommand|assignPilot|activateAbility|activateBaseAbility|useSupport|enterBattle|declareBlock|resolveEffect|passPhase|passActionStep|passBlock|passBattleAction)\(/.test(
-      proofSource,
-    );
-  const privateState = /\.(?:getG|getState|getRuntime)\(/.test(proofSource);
-  if (!usesEngine || !usesPlayer || !usesAction || privateState) {
+  if (!cardFixtureEvidence(absolute, source).publicActions) {
     return {
       exists: true,
       public: false,
@@ -504,7 +426,7 @@ if (baselineFidelityIds.size !== 144 || baselineBehavioralIds.size !== 272) {
   );
 }
 const verifiedIds = new Set(inventory.verifiedCardIds.map(normalizePrintingId));
-const runtime = readRuntimeCards();
+const runtime = await readRuntimeCards();
 const runtimeByCanonicalId = Map.groupBy(runtime, (card) => card.canonicalId || card.cardNumber);
 const canonicals = [...runtimeByCanonicalId.values()]
   .map(canonicalOwner)
@@ -528,23 +450,35 @@ const missingOfficialPrintings = [...officialIds].filter((id) => !runtimeIds.has
 const extraRuntimePrintings = [...runtimeIds].filter((id) => !officialIds.has(id)).sort();
 
 const cards = canonicals.map((card) => {
+  // Older printings may use earlier reminder text (EXR-001_p5 vs _p6).
+  // Compare the face selected by the authored definition first.
   const officialRecord =
+    (card.selectedPrintingId
+      ? officialById.get(normalizePrintingId(card.selectedPrintingId))
+      : undefined) ??
     card.printings
       .map((printing) =>
         printing.id ? officialById.get(normalizePrintingId(printing.id)) : undefined,
       )
       .find((record): record is OfficialPrinting => record !== undefined) ??
     officialById.get(normalizePrintingId(card.cardNumber));
-  const parserOutput = parseEffect(card.effect, card.type as never) as unknown as JsonValue;
+  const parserOutput = catalogJson(parseEffect(card.effect, card.type));
   const parserJson = stableJson(parserOutput);
   const runtimeJson = stableJson(card.effects);
-  const textMatchesOfficial = officialRecord
-    ? normalizeText(officialRecord.effect) === normalizeText(card.effect)
-    : false;
+  const reminder = setupReminder(normalizeText(card.effect), card.type);
+  const textMatchesOfficial = Boolean(
+    officialRecord &&
+    (normalizeText(officialRecord.effect) === normalizeText(card.effect) ||
+      (reminder && reminder === setupReminder(normalizeText(officialRecord.effect), card.type))),
+  );
   const parserEmpty = !Array.isArray(parserOutput) || parserOutput.length === 0;
-  const parserHasFallback = parserJson.includes('"unparsedText"');
-  const structureMatchesParser = parserJson === runtimeJson;
-  const meaningful = isMeaningful(card.effect);
+  const parserHasFallback = hasIncompleteDirective(parserOutput);
+  const expectedNames = parseAlternateNames(officialRecord?.effect ?? card.effect) ?? [];
+  const namesMatch =
+    expectedNames.length === card.alternateNames.length &&
+    expectedNames.every((name) => card.alternateNames.includes(name));
+  const structureMatchesParser = parserJson === runtimeJson && namesMatch;
+  const meaningful = isMeaningful(card.effect, card.type);
   const evidence = publicBehaviorEvidence(card.testPath);
   const harnessVerified = verifiedIds.has(normalizePrintingId(card.cardNumber));
   const ledgerBehaviorVerified =
@@ -597,7 +531,7 @@ const cards = canonicals.map((card) => {
     ? {
         kind: "harness",
         reason:
-          "GundamTestEngine fixture creation currently seeds two players; this card requires two or more enemy players for its executable branch.",
+          "The standard two-player test verifies that the condition stays inactive. Activation requires at least two opponents and is outside this format.",
         evidencePath: "packages/engine/src/gundam/testing/test-engine.ts",
       }
     : undefined;
@@ -630,6 +564,13 @@ const cards = canonicals.map((card) => {
     fidelityStatus,
     behavioralCoverage,
     behavioralEvidence: { ...evidence, harnessVerified },
+    keywordReview:
+      card.hasKeywords &&
+      !meaningful &&
+      !(
+        evidence.public &&
+        (harnessVerified || evidence.declaredComplete || ledgerBehaviorVerified)
+      ),
     ...(behavioralBlocker ? { behavioralBlocker } : {}),
     risk,
   };
@@ -651,11 +592,9 @@ const behavioralReviewQueue = cards
   )
   .sort((left, right) => right.risk - left.risk || left.cardNumber.localeCompare(right.cardNumber));
 const missingTestFiles = behavioralReviewQueue.filter((card) => !card.behavioralEvidence.exists);
-const runtimeFallbackCards = cards.filter((card) =>
-  JSON.stringify(card.runtimeEffects).includes('"action":"unparsedText"'),
-);
+const runtimeFallbackCards = cards.filter((card) => hasIncompleteDirective(card.runtimeEffects));
 const meaningfulRuntimeFallbackCards = runtimeFallbackCards.filter((card) =>
-  isMeaningful(card.runtimeEffect),
+  isMeaningful(card.runtimeEffect, card.type),
 );
 const untestedRuntimeFallbackCards = meaningfulRuntimeFallbackCards.filter(
   (card) => !card.behavioralEvidence.exists,
@@ -691,6 +630,61 @@ const undocumentedFidelityAdditions = [...currentFidelityIds].filter(
 const undocumentedBehavioralAdditions = [...currentBehavioralIds].filter(
   (cardNumber) => !baselineBehavioralIds.has(cardNumber) && !remediationEntries.has(cardNumber),
 );
+// This diagnostic reads the live catalog and reports admission work, including
+// unresolved ledger changes. Only the normal, strict command writes the audit.
+if (process.argv.includes("--queue-json")) {
+  const dateIndex = process.argv.indexOf("--as-of");
+  const asOf = dateIndex < 0 ? undefined : process.argv[dateIndex + 1];
+  if (
+    !asOf ||
+    !/^\d{4}-\d{2}-\d{2}$/.test(asOf) ||
+    !Number.isFinite(Date.parse(asOf)) ||
+    new Date(asOf).toISOString().slice(0, 10) !== asOf
+  ) {
+    throw new Error("Usage: --queue-json --as-of YYYY-MM-DD");
+  }
+  const policy = selectGundamFormatLegalityPolicy({
+    formatId: GUNDAM_EN_US_CONSTRUCTED_FORMAT_ID,
+    policies: GUNDAM_EN_US_OFFICIAL_FORMAT_POLICIES,
+    asOf,
+  });
+  const unresolvedFormatExceptions = policy?.unresolvedExceptions?.map(({ id }) => id) ?? [];
+  const ledger = {
+    undocumentedFidelityClosures,
+    undocumentedBehavioralClosures,
+    undocumentedFidelityAdditions,
+    undocumentedBehavioralAdditions,
+  };
+  const rows = cards.flatMap((c) => {
+    const issues: string[] = [];
+    if (!["no_behavior_required", "structure_matches"].includes(c.fidelityStatus))
+      issues.push(c.fidelityStatus);
+    if (!["no_behavior_required", "behavioral_test_present"].includes(c.behavioralCoverage))
+      issues.push(c.behavioralCoverage);
+    if (c.keywordReview) issues.push("keyword_review");
+    if (c.behavioralBlocker) issues.push("harness_blocked");
+    return issues.length
+      ? [{ id: c.cardNumber, issues, source: c.sourcePath, test: c.testPath }]
+      : [];
+  });
+  writeFileSync(
+    1,
+    JSON.stringify(
+      {
+        definitions: runtime.length,
+        canonicalCards: cards.length,
+        missingOfficialPrintings,
+        extraRuntimePrintings,
+        unresolvedFormatExceptions,
+        ledger,
+        rows,
+      },
+      null,
+      2,
+    ) + "\n",
+  );
+  process.exit(0);
+}
 if (
   undocumentedFidelityClosures.length ||
   undocumentedBehavioralClosures.length ||
@@ -888,7 +882,7 @@ const markdown = [
   `- Partial behavioral coverage: ${count(report.summary.behavioralCoverage, "partial_behavioral_coverage")}`,
   `- Behavioral test missing: ${count(report.summary.behavioralCoverage, "behavioral_test_missing")}`,
   `- Missing test files: ${missingTestFiles.length}`,
-  `- Runtime fallback/unparsed cards: ${runtimeFallbackCards.length}`,
+  `- Runtime fallback, empty action, or unparsed cards: ${runtimeFallbackCards.length}`,
   `- Meaningful runtime fallback/unparsed cards: ${meaningfulRuntimeFallbackCards.length}`,
   `- Untested meaningful runtime fallback cards: ${untestedRuntimeFallbackCards.length}`,
   `- No behavior required: ${count(report.summary.behavioralCoverage, "no_behavior_required")}`,
@@ -930,7 +924,7 @@ const markdown = [
       `| ${card.cardNumber} ${card.name} | ${card.risk} | ${card.fidelityStatus} | ${card.behavioralCoverage} | \`${card.sourcePath}\` | ${card.testPath ? `\`${card.testPath}\`` : "missing"} |`,
   ),
   "",
-  "The JSON companion contains full, untruncated printed, parsed, and runtime clauses for every canonical card. A fixture is only marked `behavioral_test_present` when it is in the strict harness inventory and still contains a public `GundamTestEngine` action; ordinary test-file presence is reported as partial coverage.",
+  "The JSON report lists every canonical card. It includes the printed, parsed and runtime clauses for fidelity exceptions. Behavior requires a public action in each test plus a per-card review record or declaration. The keyword and setup checks run separately.",
   "",
 ].join("\n");
 

@@ -42,14 +42,6 @@ export const swuPrepareForTakeoff = {
       imageUrl: "https://cdn.starwarsunlimited.com/SWH_01_125_Prepare_For_Takeoff_d643ffe52b.png",
     },
     {
-      id: "JTL_128",
-      artId: "220",
-      setCode: "JTL",
-      collectorNumber: "128",
-      rarity: "uncommon",
-      imageUrl: "https://cdn.starwarsunlimited.com/SWH_01_125_Prepare_For_Takeoff_d643ffe52b.png",
-    },
-    {
       id: "1378723208",
       artId: "220",
       setCode: "SOR",
@@ -66,6 +58,14 @@ export const swuPrepareForTakeoff = {
       rarity: "uncommon",
       imageUrl:
         "https://cdn.starwarsunlimited.com//0132389en_Prepare_For_Takeoff_HYP_Foil_92deed7443.png",
+    },
+    {
+      id: "6727481176",
+      artId: "swu-db:6727481176",
+      setCode: "SOR",
+      collectorNumber: "389",
+      rarity: "uncommon",
+      imageUrl: "https://cdn.swu-db.com/images/cards/SOR/389.png",
     },
   ],
   abilities: [

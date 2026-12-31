@@ -20,6 +20,7 @@ export function applySupertypeAtom(
   const value = atom.property.value;
   const operation = atom.operation;
   if (operation === "grant") {
+    if (subject.preventClassAndTalentGains) return;
     // Shiyana / similar: catalog placeholder "hero-class" means the class
     // supertypes of the ability controller's current hero (additive).
     if (value === "hero-class") {
@@ -38,6 +39,10 @@ export function applySupertypeAtom(
     subject.added.supertypes.set(value, entry.effectId);
   } else if (value === "class-and-talent") {
     const removable = new Set<string>([...FAB_CLASS_SUPERTYPES, ...FAB_TALENT_SUPERTYPES]);
+    if (atom.property.preventGains) {
+      subject.preventClassAndTalentGains = true;
+      for (const type of removable) subject.added.supertypes.delete(type);
+    }
     subject.properties.supertypes = subject.properties.supertypes.filter(
       (supertype) => !removable.has(supertype) || subject.added.supertypes.has(supertype),
     );

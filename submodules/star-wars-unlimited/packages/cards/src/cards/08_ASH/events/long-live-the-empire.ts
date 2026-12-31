@@ -36,6 +36,22 @@ export const swuLongLiveTheEmpire = {
       imageUrl:
         "https://cdn.starwarsunlimited.com//08010103_EN_Long_Live_the_Empire_a768bbbe4f.png",
     },
+    {
+      id: "3312604824",
+      artId: "swu-db:3312604824",
+      setCode: "ASH",
+      collectorNumber: "605",
+      rarity: "uncommon",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/605.png",
+    },
+    {
+      id: "5314474436",
+      artId: "swu-db:5314474436",
+      setCode: "ASH",
+      collectorNumber: "367",
+      rarity: "uncommon",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/367.png",
+    },
   ],
   abilities: [
     {

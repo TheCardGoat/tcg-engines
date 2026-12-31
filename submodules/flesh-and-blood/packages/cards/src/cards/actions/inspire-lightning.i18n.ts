@@ -4,7 +4,8 @@ import { inspireLightning } from "./inspire-lightning.ts";
 export const inspireLightningI18n = defineFamilyI18n(inspireLightning, {
   en: {
     name: "Inspire Lightning",
-    text: "Lightning Fusion\nIf Inspire Lightning was fused, deal 3 arcane damage to target hero.",
+    text: (damage) =>
+      `Lightning Fusion\nIf Inspire Lightning was fused, deal ${damage} arcane damage to target hero.`,
     typeText: "Elemental Runeblade Action",
   },
 });

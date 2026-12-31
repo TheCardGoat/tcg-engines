@@ -1,8 +1,6 @@
 import type { FabCommandFor } from "../command-router.ts";
 import type { FabCommandHandlerContext, FabCommandHandlerResult } from "../handler-context.ts";
 import { declareFabDefenders } from "../../procedures/combat/defense.ts";
-import { buildFabRulesView } from "../../rules/state-rules-view.ts";
-import { isHeroAttackTarget } from "../../rules/combat-target.ts";
 
 export function handleDefend(
   context: FabCommandHandlerContext,
@@ -33,25 +31,12 @@ export function handleDefend(
     };
   }
 
-  const cardIds = [...command.instanceIds];
-  if (!isHeroAttackTarget(state, combat.activeLink.attackTargetRef)) {
-    const view = buildFabRulesView(state);
-    const allProtect = cardIds.every((instanceId) => {
-      const record = state.objects[instanceId];
-      if (!record) return false;
-      const evaluated = view.object({ instanceId, incarnation: record.incarnation });
-      return evaluated?.current.keywords.some((keyword) => keyword.name === "protect") ?? false;
-    });
-    if (!allProtect) {
-      return {
-        accepted: false,
-        error: "Defending cards cannot be declared when an ally or permanent is attacked.",
-        errorCode: "ally_target_no_defend",
-      };
-    }
-  }
-
-  const declared = declareFabDefenders(state, actorId, cardIds, context.transactionOptions());
+  const declared = declareFabDefenders(
+    state,
+    actorId,
+    command.instanceIds,
+    context.transactionOptions(),
+  );
   if (!declared.accepted) return declared;
   return {
     accepted: true,

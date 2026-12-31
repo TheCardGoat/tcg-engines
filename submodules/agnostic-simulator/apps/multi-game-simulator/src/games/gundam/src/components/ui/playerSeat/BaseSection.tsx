@@ -119,7 +119,6 @@ export function BaseSection({
                         selected={selected}
                         highlight={highlight}
                       />
-                      {!compact && <PlayZoneCardBands card={card} section="bottom" />}
                     </button>
                   ) : (
                     <div
@@ -131,9 +130,9 @@ export function BaseSection({
                         size={dense || tight || edge ? undefined : cardSize}
                         scale={edge ? 0.071 : tight ? 0.038 : dense ? 0.052 : undefined}
                       />
-                      {!compact && <PlayZoneCardBands card={card} section="bottom" />}
                     </div>
                   )}
+                  {!compact && <PlayZoneCardBands card={card} section="bottom" />}
                 </AnimatedEntitySlot>
               );
             })

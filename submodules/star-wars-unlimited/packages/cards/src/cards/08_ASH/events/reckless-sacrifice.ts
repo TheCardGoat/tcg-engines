@@ -35,6 +35,22 @@ export const swuRecklessSacrifice = {
       rarity: "rare",
       imageUrl: "https://cdn.starwarsunlimited.com//08010163_EN_Reckless_Sacrifice_191ee5a81a.png",
     },
+    {
+      id: "8491843285",
+      artId: "swu-db:8491843285",
+      setCode: "ASH",
+      collectorNumber: "427",
+      rarity: "rare",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/427.png",
+    },
+    {
+      id: "8965484887",
+      artId: "swu-db:8965484887",
+      setCode: "ASH",
+      collectorNumber: "665",
+      rarity: "rare",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/665.png",
+    },
   ],
   abilities: [
     {

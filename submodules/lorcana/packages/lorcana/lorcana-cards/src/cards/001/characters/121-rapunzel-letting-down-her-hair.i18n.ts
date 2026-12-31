@@ -23,22 +23,22 @@ export const rapunzelLettingDownHerHairI18n: Record<Languages, I18nProperties> =
     ],
   },
   fr: {
-    name: "RAIPONCE",
+    name: "Raiponce",
     version: "Lançant sa chevelure",
     text: [
       {
-        title: "ENCHEVÊTRÉ",
+        title: "Enchevêtré",
         description: "Lorsque vous jouez ce personnage, chaque adversaire perd 1 éclat de Lore.",
       },
     ],
   },
   it: {
     name: "Rapunzel",
-    version: "Letting Down Her Hair",
+    version: "A Chioma Sciolta",
     text: [
       {
-        title: "Tangle",
-        description: "When you play this character, each opponent loses 1 lore.",
+        title: "Avviluppare",
+        description: "Quando giochi questo personaggio, ogni avversario perde 1 leggenda.",
       },
     ],
   },

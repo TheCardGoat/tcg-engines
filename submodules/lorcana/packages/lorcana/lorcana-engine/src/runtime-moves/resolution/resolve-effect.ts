@@ -1,3 +1,11 @@
+import {
+  cloneActionResolutionInput,
+  transferPendingContinuation,
+} from "./action-effects/pending-action-effects";
+import {
+  validateEffectPaymentSelection,
+  validateEffectPlayPayment,
+} from "./action-effects/paid-revealed-play";
 import type { CardInstanceId, PlayerId, RuntimeValidationResult } from "#core";
 import {
   createLorcanaGameLogEntry,
@@ -896,6 +904,14 @@ function validatePendingEffectParams(
     (targetSelectionContext?.originatesFromOptional === true ||
       targetSelectionContext?.canDeclineSelection === true);
 
+  if (pendingEffect.resolutionInput.playCardPaymentPlan) {
+    return validateEffectPaymentSelection(
+      ctx,
+      pendingEffect.resolutionInput.playCardPaymentPlan,
+      normalizedParams,
+    );
+  }
+
   if (pendingEffect.kind === "discard-choice" || pendingEffect.kind === "target-selection") {
     if (!hasExplicitTargets && !allowsEmptyTargetResolution && !allowsOptionalDecline) {
       return {
@@ -960,6 +976,15 @@ function validatePendingEffectParams(
     }
   }
 
+  if (pendingEffect.resolutionInput.playCardPayments) {
+    const payment =
+      pendingEffect.resolutionInput.playCardPayments[normalizedParams.choiceIndex ?? -1];
+    if (!payment)
+      return { valid: false, error: "Choose a payment", errorCode: "INVALID_PAYMENT_CHOICE" };
+    const validation = validateEffectPlayPayment(ctx, payment);
+    if (!validation.valid) return validation;
+  }
+
   if (pendingEffect.kind === "choice-selection" && normalizedParams.choiceIndex === undefined) {
     return {
       valid: false,
@@ -1001,10 +1026,13 @@ function validatePendingEffectParams(
     const optionalEffect = pendingEffect.effect as Record<string, unknown> | null | undefined;
     const innerEffect = optionalEffect?.effect;
     if (innerEffect) {
-      const innerRecord = innerEffect as { type?: unknown; chosen?: unknown };
+      const innerRecord = innerEffect as { type?: unknown; chosen?: unknown; chosenBy?: unknown };
       if (
         innerRecord.type === "discard" &&
         innerRecord.chosen === true &&
+        // CR 7.3.4 defaults to the discarding player; explicit chooser text overrides it (1.4.3).
+        innerRecord.chosenBy !== "you" &&
+        innerRecord.chosenBy !== "opponent" &&
         normalizeResolveEffectTargets(normalizedTargets).some(
           (id) =>
             ctx.framework.zones.getCardOwner(id as CardInstanceId) !== pendingEffect.chooserId,
@@ -1310,6 +1338,7 @@ export const resolveEffect: LorcanaMoveDefinition<"resolveEffect"> = {
     ) {
       logMergedOptionalTargetDecline(ctx, pendingEffect);
       finalizeResolvedActionCard(ctx, pendingEffect.cardPlayed);
+      if (resumeParentPlays(ctx, pendingEffect)) return;
       traceLorcanaRuntimeStep({
         kind: "effect.resolution.completed",
         moveId: "resolveEffect",
@@ -1399,7 +1428,7 @@ export const resolveEffect: LorcanaMoveDefinition<"resolveEffect"> = {
             originatesFromOptional: resolutionInput.resolveOptional === true,
           }),
         });
-        stagedPendingEffect.bagUsage = pendingEffect.bagUsage;
+        transferPendingContinuation(pendingEffect, stagedPendingEffect);
         enqueuePendingActionEffect(ctx, stagedPendingEffect);
         logResolveEffectMessage(ctx, pendingEffect, resolutionInput);
 
@@ -1428,7 +1457,13 @@ export const resolveEffect: LorcanaMoveDefinition<"resolveEffect"> = {
     // Emit be-chosen events for targets submitted in this deferred resolution step.
     // The initial emission in resolveActionCardEffects only covers pre-determined targets.
     // Targets chosen during pending-effect resolution (e.g., choice option targets) are new.
-    emitBeChosenEvents(ctx, pendingEffect.cardPlayed, normalizedParams);
+    // Payment methods and funding options choose how to pay, not effect targets.
+    if (
+      !pendingEffect.resolutionInput.playCardPaymentPlan &&
+      !pendingEffect.resolutionInput.playCardPayments
+    ) {
+      emitBeChosenEvents(ctx, pendingEffect.cardPlayed, normalizedParams);
+    }
 
     const result = resolveActionEffect(
       ctx,
@@ -1468,7 +1503,7 @@ export const resolveEffect: LorcanaMoveDefinition<"resolveEffect"> = {
     }
 
     if (result.status === "suspended") {
-      result.pendingEffect.bagUsage = pendingEffect.bagUsage;
+      transferPendingContinuation(pendingEffect, result.pendingEffect);
       traceLorcanaRuntimeStep({
         kind: "effect.resolution.suspended",
         moveId: "resolveEffect",
@@ -1488,6 +1523,7 @@ export const resolveEffect: LorcanaMoveDefinition<"resolveEffect"> = {
       }
       resolveRecordedVanishTargets(ctx, pendingEffect.cardPlayed, resolutionInput);
       finalizeResolvedActionCard(ctx, pendingEffect.cardPlayed);
+      if (resumeParentPlays(ctx, pendingEffect)) return;
       traceLorcanaRuntimeStep({
         kind: "effect.resolution.completed",
         moveId: "resolveEffect",
@@ -1529,7 +1565,7 @@ export const resolveEffect: LorcanaMoveDefinition<"resolveEffect"> = {
       },
     );
     if (continuationResult.status === "suspended") {
-      continuationResult.pendingEffect.bagUsage = pendingEffect.bagUsage;
+      transferPendingContinuation(pendingEffect, continuationResult.pendingEffect);
       traceLorcanaRuntimeStep({
         kind: "effect.resolution.suspended",
         moveId: "resolveEffect",
@@ -1550,6 +1586,7 @@ export const resolveEffect: LorcanaMoveDefinition<"resolveEffect"> = {
     }
     resolveRecordedVanishTargets(ctx, pendingEffect.cardPlayed, resolutionInput);
     finalizeResolvedActionCard(ctx, pendingEffect.cardPlayed);
+    if (resumeParentPlays(ctx, pendingEffect)) return;
     traceLorcanaRuntimeStep({
       kind: "effect.resolution.completed",
       moveId: "resolveEffect",
@@ -1617,4 +1654,42 @@ function restorePriorityToTurnPlayer(ctx: ResolveEffectExecutionContext): void {
   } else {
     (ctx.framework.state.priority as { holder?: PlayerId }).holder = turnPlayer;
   }
+}
+
+function resumeParentPlays(
+  ctx: ResolveEffectExecutionContext,
+  pending: PendingActionEffect,
+): boolean {
+  const frames = pending.parentPlayContinuations ?? [];
+  for (let index = 0; index < frames.length; index++) {
+    const frame = frames[index]!;
+    const input = cloneActionResolutionInput(frame.resolutionInput);
+    // A consumed payment decision must not accept the parent's next "may".
+    delete input.resolveOptional;
+    const remaining = frame.continuation?.remainingEffects ?? [];
+    if (remaining.length) {
+      const result = resolveActionEffect(
+        ctx,
+        frame.cardPlayed,
+        { type: "sequence", steps: remaining },
+        input,
+        { sourceAbilityIndex: frame.abilityIndex, allowPromptForExistingChosenTargets: true },
+      );
+      if (result.status === "suspended") {
+        const parent: PendingActionEffect = {
+          ...pending,
+          cardPlayed: frame.cardPlayed,
+          bagUsage: frame.bagUsage,
+          parentPlayContinuations: frames.slice(index + 1),
+        };
+        transferPendingContinuation(parent, result.pendingEffect);
+        return true;
+      }
+    }
+    if (frame.bagUsage && input.eventSnapshot?.abilityFullyResolved !== false)
+      recordBagEffectResolution(ctx, frame.bagUsage);
+    resolveRecordedVanishTargets(ctx, frame.cardPlayed, input);
+    finalizeResolvedActionCard(ctx, frame.cardPlayed);
+  }
+  return false;
 }

@@ -1,0 +1,88 @@
+import type { CardEffect, UnitCard } from "@tcg/gundam-types";
+
+export const gd06GmCustom009: UnitCard = {
+  cardNumber: "GD06-009",
+  name: "GM Custom",
+  type: "unit",
+  color: "blue",
+  traits: ["earth federation", "albion squad"],
+  id: "GD06-009",
+  canonicalId: "GD06-009",
+  externalIds: { bandai: "gundam:gd06-009" },
+  slug: "gm-custom-gd06-009",
+  displayName: "GM Custom",
+  rulesText: "【Deploy】You may choose 1 enemy Unit with 1 HP. Return it to its owner's hand.",
+  set: { code: "GD06", name: "Stardust Trails [GD06]", packageId: "616106" },
+  printNumber: "GD06-009",
+  printings: [
+    {
+      id: "GD06-009",
+      artId: "GD06-009",
+      setCode: "GD06",
+      collectorNumber: "GD06-009",
+      cardNumber: "GD06-009",
+      set: { code: "GD06", name: "Stardust Trails [GD06]", packageId: "616106" },
+      rarity: "uncommon",
+      finish: "standard",
+      imageUrl: "",
+      sourceImageUrl: "https://www.gundam-gcg.com/en/images/cards/card/GD06-009.webp?261016",
+      productName: "Stardust Trails [GD06]",
+    },
+    {
+      id: "GD06-009-p1",
+      artId: "GD06-009_p1",
+      setCode: "GD06",
+      collectorNumber: "GD06-009-p1",
+      cardNumber: "GD06-009",
+      set: { code: "GD06", name: "Stardust Trails [GD06]", packageId: "616106" },
+      rarity: "uncommon",
+      finish: "parallel",
+      imageUrl: "",
+      sourceImageUrl: "https://www.gundam-gcg.com/en/images/cards/card/GD06-009_p1.webp?261016",
+      productName: "Stardust Trails [GD06]",
+    },
+  ],
+  selectedPrintingId: "GD06-009",
+  imageUrl: "",
+  sourceImageUrl: "https://www.gundam-gcg.com/en/images/cards/card/GD06-009.webp?261016",
+  legality: "legal",
+  sourceTitle: "Mobile Suit Gundam 0083",
+  level: 3,
+  cost: 2,
+  ap: 2,
+  hp: 4,
+  linkCondition: "(Albion Squad) Trait",
+  battlefieldZones: ["space", "earth"],
+  effect: "【Deploy】You may choose 1 enemy Unit with 1 HP. Return it to its owner's hand.",
+  effects: [
+    {
+      type: "triggered",
+      activation: {
+        timing: ["deploy"],
+      },
+      directives: [
+        {
+          action: {
+            action: "returnToHand",
+            target: {
+              owner: "opponent",
+              cardType: "unit",
+              count: 1,
+              attributeFilters: [
+                {
+                  attribute: "hp",
+                  comparison: "lte",
+                  value: 1,
+                },
+              ],
+            },
+          },
+          optional: true,
+        },
+      ],
+      sourceText: "【Deploy】You may choose 1 enemy Unit with 1 HP. Return it to its owner's hand.",
+    },
+  ] as CardEffect[],
+  keywordEffects: [],
+  rarity: "uncommon",
+};

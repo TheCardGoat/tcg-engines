@@ -1,0 +1,43 @@
+import type { ResourceCard } from "@tcg/gundam-types";
+
+export const rpResource071: ResourceCard = {
+  cardNumber: "RP-071",
+  name: "Resource",
+  type: "resource",
+  traits: [],
+  id: "RP-071",
+  canonicalId: "RP-071",
+  externalIds: { bandai: "gundam:rp-071" },
+  slug: "resource-rp-071",
+  displayName: "Resource",
+  rulesText: "-",
+  set: { code: "PB04", name: "Promotion card", packageId: "616901" },
+  printNumber: "RP-071",
+  printings: [
+    {
+      id: "RP-071",
+      artId: "RP-071",
+      setCode: "PB04",
+      collectorNumber: "RP-071",
+      cardNumber: "RP-071",
+      set: { code: "PB04", name: "Promotion card", packageId: "616901" },
+      rarity: "promo",
+      finish: "standard",
+      imageUrl: "",
+      sourceImageUrl: "https://www.gundam-gcg.com/en/images/cards/card/RP-071.webp?261016",
+      productName: "Premium Accessory Set -After War Gundam X- [PB04]",
+    },
+  ],
+  selectedPrintingId: "RP-071",
+  imageUrl: "",
+  sourceImageUrl: "https://www.gundam-gcg.com/en/images/cards/card/RP-071.webp?261016",
+  legality: "legal",
+  sourceTitle: "After War Gundam X",
+  level: 0,
+  cost: 0,
+  effect: "-",
+  effects: [],
+  keywordEffects: [],
+  rarity: "promo",
+};
+export const pb04Resource071 = rpResource071;

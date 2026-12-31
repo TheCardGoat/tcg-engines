@@ -43,14 +43,6 @@ export const swuSuperlaserTechnician = {
       imageUrl: "https://cdn.starwarsunlimited.com/SWH_01_083_Superlaser_Technician_c3564989cd.png",
     },
     {
-      id: "SHD_085",
-      artId: "105",
-      setCode: "SHD",
-      collectorNumber: "85",
-      rarity: "common",
-      imageUrl: "https://cdn.starwarsunlimited.com/SWH_01_083_Superlaser_Technician_c3564989cd.png",
-    },
-    {
       id: "8823117331",
       artId: "105",
       setCode: "SOR",
@@ -67,6 +59,14 @@ export const swuSuperlaserTechnician = {
       rarity: "common",
       imageUrl:
         "https://cdn.starwarsunlimited.com//0132348en_Superlaser_Technician_HYP_Foil_0dd67d88fe.png",
+    },
+    {
+      id: "9644513073",
+      artId: "swu-db:9644513073",
+      setCode: "SOR",
+      collectorNumber: "348",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/SOR/348.png",
     },
   ],
   abilities: [

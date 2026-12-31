@@ -1,0 +1,74 @@
+[
+  {
+    "id": "fixture:unit",
+    "kind": "board-pose",
+    "phase": "settled",
+    "at": 104878.69999999925
+  },
+  {
+    "label": "played",
+    "payload": {
+      "cue": "card.move",
+      "assetUrl": "https://cdn.tcg.online/public/audio/kenney/kenney_casino-audio/Audio/card-slide-1.ogg",
+      "gain": 1
+    },
+    "at": 104878.89999999851
+  },
+  {
+    "id": "impact:1",
+    "kind": "combat-impact",
+    "phase": "started",
+    "at": 104900
+  },
+  {
+    "label": "played",
+    "payload": {
+      "cue": "combat.hit",
+      "assetUrl": "https://cdn.tcg.online/public/riftbound/audio/fantasy-deck-builder/v1/combat-hit.6d0b519113b11a62.mp3",
+      "gain": 1
+    },
+    "at": 104900
+  },
+  {
+    "id": "impact:1",
+    "kind": "combat-impact",
+    "phase": "settled",
+    "at": 104900
+  },
+  {
+    "label": "played",
+    "payload": {
+      "cue": "card.destroy",
+      "assetUrl": "https://cdn.tcg.online/public/audio/kenney/kenney_casino-audio/Audio/cards-pack-open-2.ogg",
+      "gain": 1
+    },
+    "at": 104927.89999999851
+  },
+  {
+    "label": "started",
+    "payload": {
+      "cue": "card.move",
+      "contextState": "running",
+      "volume": 75
+    },
+    "at": 104972.59999999776
+  },
+  {
+    "label": "started",
+    "payload": {
+      "cue": "combat.hit",
+      "contextState": "running",
+      "volume": 75
+    },
+    "at": 104972.59999999776
+  },
+  {
+    "label": "started",
+    "payload": {
+      "cue": "card.destroy",
+      "contextState": "running",
+      "volume": 75
+    },
+    "at": 104973
+  }
+]

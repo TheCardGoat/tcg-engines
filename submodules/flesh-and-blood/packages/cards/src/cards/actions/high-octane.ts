@@ -5,28 +5,20 @@ import { fabPitchFamilies } from "../../generated/card-identities/actions/high-o
 export const highOctane = definePitchFamily(fabPitchFamilies["high-octane"], {
   keywords: [goAgain],
   abilities: () => ({
-    wheneverBoostTurnGain1ActionPoint: {
-      kind: "static",
-      staticKind: "triggered",
-      trigger: {
-        kind: "event",
-        event: {
-          name: "boost",
-          actor: {
-            kind: "player",
-            player: "ability-controller",
-          },
-          observes: {
-            kind: "none",
+    gainActionPointOnEachBoost: {
+      kind: "resolution",
+      effect: {
+        type: "delayed-trigger",
+        trigger: {
+          kind: "event",
+          event: {
+            name: "boost",
+            actor: { kind: "player", player: "ability-controller" },
+            observes: { kind: "none" },
           },
         },
-      },
-      resolution: {
-        kind: "effect",
-        effect: {
-          type: "gain-action-points",
-          amount: 1,
-        },
+        policy: { kind: "windowed", duration: "this-turn", matching: "every" },
+        resolution: { kind: "effect", effect: { type: "gain-action-points", amount: 1 } },
       },
     },
     draw: {

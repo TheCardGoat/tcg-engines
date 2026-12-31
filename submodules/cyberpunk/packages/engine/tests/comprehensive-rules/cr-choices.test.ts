@@ -39,7 +39,7 @@ describe("CR real-card: effect choices and spend-icon conditions", () => {
   });
 
   it("pays a Spend-icon cost even when its conditional draw does not resolve", () => {
-    cover("11.15.3.1", "10.3.2");
+    cover("11.19.3", "10.3.2");
     const withGig = CyberpunkTestEngine.createWithFixture({
       deck: [welcomeToNightCityRetailCorpoSecurity, welcomeToNightCityRetailFieldOperator],
       field: [
@@ -82,7 +82,7 @@ describe("CR real-card: effect choices and spend-icon conditions", () => {
   });
 
   it("resolves a Spend-icon effect before a played card's pending Play trigger", () => {
-    cover("11.15.3.2", "10.14", "10.2.4");
+    cover("11.19.3.1", "10.14", "10.2.4");
     const engine = CyberpunkTestEngine.createWithFixture(
       {
         field: [

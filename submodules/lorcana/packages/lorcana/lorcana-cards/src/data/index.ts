@@ -83,6 +83,7 @@ export interface CardPrinting {
   gameCardId: string;
   set: string;
   cardNumber: number;
+  collectorNumber?: string;
   rarity: Rarity;
   specialRarity?: SpecialRarity;
   author?: string;
@@ -99,6 +100,7 @@ export interface CardPrintingMetadata {
   gameCardId: string;
   set: string;
   cardNumber: number;
+  collectorNumber?: string;
   rarity: Rarity;
   specialRarity?: SpecialRarity;
   /**
@@ -459,12 +461,11 @@ for (const packageCard of packageCards) {
     canonicalCardsByCanonicalId.set(canonicalCard.canonicalId, canonicalCard);
   }
 
-  const ownPrintingId = fallbackPrintingId(packageCard);
-  const printingId = packageCard.reprints?.includes(ownPrintingId)
-    ? ownPrintingId
-    : (packageCard.reprints?.find(
-        (id) => cardsAuxKv.printingIdToShortId[id] === canonicalCard.id,
-      ) ?? ownPrintingId);
+  // The numeric sort key cannot identify lettered faces or promo sheets.
+  const printingId =
+    packageCard.printings[0]?.id ??
+    cardsAuxKv.shortIdToPrintingId[canonicalCard.id] ??
+    fallbackPrintingId(packageCard);
   canonicalCardsByPrintingId[printingId] = canonicalCard;
 }
 
@@ -513,6 +514,7 @@ for (const [printingId, shortId] of Object.entries(cardsAuxKv.printingIdToShortI
       candidate.id !== printingId &&
       candidate.set === printing.set &&
       candidate.cardNumber === printing.cardNumber &&
+      candidate.collectorNumber === printing.collectorNumber &&
       candidate.specialRarity === printing.specialRarity &&
       candidate.promoSheetCode === printing.promoSheetCode &&
       Boolean(canonicalCardsByPrintingId[candidate.id]),

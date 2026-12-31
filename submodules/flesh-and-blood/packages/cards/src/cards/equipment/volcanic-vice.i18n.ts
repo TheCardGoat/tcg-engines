@@ -6,7 +6,7 @@ export const volcanicViceI18n: FleshAndBloodCardI18n = {
     en: {
       name: "Volcanic Vice",
       text: "If you've created a Seismic Surge this turn, this gets spellvoid 3.",
-      typeText: "Gaurdian Equipment - Arms",
+      typeText: "Guardian Equipment - Arms",
     },
   },
 };

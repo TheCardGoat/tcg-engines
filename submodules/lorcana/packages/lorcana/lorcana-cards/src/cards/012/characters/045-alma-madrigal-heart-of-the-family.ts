@@ -35,9 +35,9 @@ export const almaMadrigalHeartOfTheFamily: CharacterCard = {
   },
   text: [
     {
-      title: "FIND",
+      title: "FIND A WAY",
       description:
-        "A WAY Whenever this character quests, move up to 1 damage from chosen character of yours to chosen opposing character.",
+        "Whenever this character quests, move up to 1 damage from chosen character of yours to chosen opposing character.",
     },
   ],
   classifications: ["Storyborn", "Mentor", "Madrigal"],

@@ -34,7 +34,7 @@ export const progChromeReverieBehavior: CyberpunkFixtureBehavior = {
 
     await pom.expectHandSize(CYBERPUNK_P1, 0);
     await pom.expectEddies(CYBERPUNK_P1, 1);
-    await pom.expectTrashSize(CYBERPUNK_P1, 1);
+    await pom.expectTrashSize(CYBERPUNK_P1, 0);
     await pom.expectPendingChoiceType(CYBERPUNK_P1, "chooseTarget");
 
     const rivalUnitTargets = await pom.getEligibleTargetIds(CYBERPUNK_P1);
@@ -74,7 +74,7 @@ export const progChromeReverieBehavior: CyberpunkFixtureBehavior = {
     );
     await pom.expectPendingChoiceType(CYBERPUNK_P1, null);
     await pom.expectFaceDownLegendsCount(CYBERPUNK_P1, 0);
-    await pom.expectHandSize(CYBERPUNK_P1, 1);
+    await pom.expectHandSize(CYBERPUNK_P1, 0);
     await pom.expectEddies(CYBERPUNK_P1, 1);
     await pom.expectFieldCardGrantedRule(
       CYBERPUNK_P2,
@@ -82,5 +82,7 @@ export const progChromeReverieBehavior: CyberpunkFixtureBehavior = {
       "cantAttack",
       true,
     );
+    await pom.expectTrashSize(CYBERPUNK_P1, 1);
+    await pom.getCardInZoneByInstanceId("trash", CYBERPUNK_P1, program.instanceId);
   },
 };

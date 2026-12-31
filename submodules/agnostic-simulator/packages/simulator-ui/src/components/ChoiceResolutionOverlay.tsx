@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { SimulatorEntity } from "@tcg/simulator-contract";
 
 import { cx } from "../class-names";
-import { CardFace } from "./CardFace";
+import { GameCardFace } from "../animation/components/SimulatorEntityVisual";
 
 interface ChoiceResolutionOverlayProps {
   open: boolean;
@@ -151,7 +151,7 @@ export function ChoiceResolutionOverlay({
                 onConfirm?.(next);
               }}
             >
-              <CardFace entity={entity} density="mini" />
+              <GameCardFace entity={entity} density="mini" />
             </button>
           ))}
         </div>

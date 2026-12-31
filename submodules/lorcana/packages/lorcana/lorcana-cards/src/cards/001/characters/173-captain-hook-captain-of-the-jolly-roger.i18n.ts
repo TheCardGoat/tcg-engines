@@ -24,24 +24,24 @@ export const captainHookCaptainOfTheJollyRogerI18n: Record<Languages, I18nProper
     ],
   },
   fr: {
-    name: "CAPITAINE CROCHET",
+    name: "Capitaine Crochet",
     version: "Capitaine du Jolly Roger",
     text: [
       {
-        title: "DOUBLEZ LES CHARGES!",
+        title: "Doublez les charges!",
         description:
-          "Lorsque vous jouez ce personnage, vous pouvez reprendre en main une carte action ALLUMEZ LES MÊCHES! de votre défausse.",
+          "Lorsque vous jouez ce personnage, vous pouvez renvoyer dans votre main une carte Action nommée Allumez les mèches! de votre défausse.",
       },
     ],
   },
   it: {
-    name: "Captain Hook",
-    version: "Captain of the Jolly Roger",
+    name: "Capitan Uncino",
+    version: "Capitano della Jolly Roger",
     text: [
       {
-        title: "Double the Powder!",
+        title: "Raddoppiate la Polvere!",
         description:
-          "When you play this character, you may return an action card named Fire the Cannons! from your discard to your hand.",
+          "Quando giochi questo personaggio, puoi riprendere in mano una carta azione chiamata Fuoco alle Polveri! dai tuoi scarti.",
       },
     ],
   },

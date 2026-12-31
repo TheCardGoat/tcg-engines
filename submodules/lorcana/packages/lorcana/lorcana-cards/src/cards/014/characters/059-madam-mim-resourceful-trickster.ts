@@ -31,6 +31,7 @@ export const madamMimResourcefulTrickster: CharacterCard = {
   inkable: true,
   externalIds: {
     lorcast: "crd_a3dedabdcc464fd1bea731c85f439226",
+    tcgPlayer: "722409",
   },
   text: [
     {

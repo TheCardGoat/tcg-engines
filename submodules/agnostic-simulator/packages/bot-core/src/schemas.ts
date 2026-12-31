@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { BOT_CORE_SCHEMA_VERSION } from "./types.js";
+import { BOT_CORE_SCHEMA_VERSION } from "#bot-core/types";
 
 export const botInformationPolicySchema = z.enum(["public", "oracle"]);
 

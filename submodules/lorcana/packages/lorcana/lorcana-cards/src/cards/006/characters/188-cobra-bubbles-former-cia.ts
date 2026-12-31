@@ -40,8 +40,8 @@ export const cobraBubblesFormerCia: CharacterCard = {
       title: "Bodyguard",
     },
     {
-      title: "THINK ABOUT WHAT'S BEST 2",
-      description: "{I} — Draw a card, then choose and discard a card.",
+      title: "THINK ABOUT WHAT'S BEST",
+      description: "2 {I} — Draw a card, then choose and discard a card.",
     },
   ],
   classifications: ["Dreamborn", "Ally"],

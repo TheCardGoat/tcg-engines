@@ -2,34 +2,33 @@
 
 <!-- Generated from card-faq-coverage.json. Run node tools/check-card-faq-coverage.mjs --write-inventory from the Cyberpunk workspace. -->
 
-Source: [official card FAQ feed](https://api.netdeck.gg/api/faqs/cyberpunk?scope=card). Checked 2026-10-08.
+Source: [official card FAQ feed](https://api.netdeck.gg/api/faqs/cyberpunk?scope=card). Checked 2026-12-17.
 
-244 source FAQs are consolidated into 239 entries. 240 source FAQs (235 entries) have behavior-test mappings. 4 source conflicts remain; their current-behavior tests do not verify the FAQ ruling. Run `vp run ci:faq` to verify every linked test.
+286 source FAQs are consolidated into 278 entries. 281 source FAQs (273 entries) have behavior-test mappings. 5 source conflicts remain; their current-behavior tests do not verify the FAQ ruling. Run `vp run ci:faq` to verify every linked test.
 
 Identical questions and answers share one entry, including repeated text on different cards. Equivalent wording is merged only with an explicit explanation. All official IDs and card-specific test mappings remain. Related questions with different assertions remain separate.
 
 ## Consolidated duplicates
 
-- [Corporate Surveillance / Memory Relapse](#faq-00513475-b873-4eec-b582-c8bb969fe1e5): 2 source FAQs. Identical question and answer.
-- [Misty Olszewski: Mender of Broken Spirits](#faq-e82502be-aaff-4d75-bd4b-87e00e760fa1): 2 source FAQs. Equivalent wording: both questions ask whether Legends are a valid card type choice.
-- [Padre: Man of the Cross / Wakako Okada: Peace and Harmony](#faq-2376d51c-ae2c-4eb6-aed9-d25a05d56e09): 2 source FAQs. Identical question and answer.
-- [Pyramid Song / Towerfall](#faq-29b8e233-81e1-4660-9df8-eb9002af9562): 2 source FAQs. Identical question and answer.
-- [We Gotta Live Together / Zetatech Berserk](#faq-972b7a64-cc96-4e31-8e7f-5718d319914a): 2 source FAQs. Identical question and answer.
+- [Adrenaline Converter / Arasaka Emergency Radioport / Deadman Transmitter / Dying Night: V's Pistol / Mantis Blades / Zetatech Berserk](#faq-21a17dbf-59fe-41b0-a076-015b380c8f44): 6 source FAQs. Identical question and answer.
+- [MaxTac Heavy / Octant / Trauma Team Operatives](#faq-86289bd1-7a4f-4b3e-b588-b8acc2212ad7): 3 source FAQs. Identical question and answer.
+- [Rogue Amendiares: Preem Solo / Royce: Psycho on the Edge](#faq-b0f84fb0-46ee-4b99-ba25-565731cebbc8): 2 source FAQs. Identical question and answer.
 
 ## Coverage gaps
 
 - [Appetite for Destruction](#faq-f7e7ce23-ddae-4f92-a770-e2e7a0fe368e): The FAQ requires choosing one Unit when played. Current retail text applies to the next friendly Unit that wins a fight by 3+ power, without choosing one on play.
-- [Bootleg Black Sapphire Show](#faq-63c9a5f8-27f2-485d-a779-79587ac49d91): The FAQ says to sell the top card without revealing it. CR 11.9.1 defines Sell as revealing the card before placing it face-down. Current retail text only says Sell the top card.
 - [Dying Night: V's Pistol](#faq-881c635b-268e-4855-8617-a84587951a8f): The FAQ keeps an end-of-turn Eddie ready effect after the host leaves. Current retail text is a separate end-of-turn ability, which needs the Gear and host in play to trigger.
+- [MT0D12 Flathead](#faq-4ab27f37-6192-43a3-97eb-cf81060bb6d3): The FAQ gives the attacker less Street Cred both before and during React, yet permits Blocker. The printed ability prevents blocking in that situation.
+- [Overwatch: Panam's Gift](#faq-5514dcc7-6fee-4f37-8049-922a23664c21): The FAQ describes moving Zetatech Faceplate when Overwatch resolves. Overwatch discards a card and defeats a Unit. Panam Palmer: Nomad Cavalry has the Gear movement effect.
 - [Safety Override](#faq-6b38d8b1-470f-402a-aeca-024e1db97b4d): The FAQ requires choosing one Unit when played. Current retail text applies to the next friendly Unit that loses a fight, without choosing one on play.
 
 <a id="faq-ed0b637f-567a-418c-a759-ab8deb631ce4"></a>
 
 ## 6th Street Recruits
 
-**Question:** If a friendly Unit steals two d6s simultaneously, can I increase two Gigs?
+**Question:** If a friendly Unit steals two d6 simultaneously, can you trigger this effect for each d6 that is stolen?
 
-**Answer:** Yes, the effect triggers for each stolen d6.
+**Answer:** Yes.
 
 **Status:** Behavior tests mapped; CI requires them to pass.
 
@@ -45,9 +44,9 @@ Identical questions and answers share one entry, including repeated text on diff
 
 ## Adam Smasher: Ender of Legends
 
-**Question:** Does Adam Smasher’s [PLAY] effect trigger when he is called or flipped face-up as a Legend?
+**Question:** When Adam Smasher is called or flipped to the face-up position, will the [Play] effect trigger?
 
-**Answer:** No, the [PLAY] effect only activates when you play Adam Smasher to the field area.
+**Answer:** No.
 
 **Status:** Behavior tests mapped; CI requires them to pass.
 
@@ -63,9 +62,9 @@ Identical questions and answers share one entry, including repeated text on diff
 
 ## Adam Smasher: Ender of Legends
 
-**Question:** Does Adam Smasher’s [PLAY] effect trigger when he Goes Solo?
+**Question:** When you activate the [Go Solo] effect and play your Adam Smasher to the field area will the [Play] effect trigger?
 
-**Answer:** Yes. [GO SOLO] plays Adam Smasher to the field area and triggers the [PLAY] effect.
+**Answer:** Yes.
 
 **Status:** Behavior tests mapped; CI requires them to pass.
 
@@ -81,7 +80,7 @@ Identical questions and answers share one entry, including repeated text on diff
 
 ## Adam Smasher: Ender of Legends
 
-**Question:** If Adam Smasher is removed from the field area after being played to the field area is Adam Smasher removed from the game instead of being placed in the designated area?
+**Question:** If Adam Smasher is moved to an invalid area, will it be removed from the game?
 
 **Answer:** Yes.
 
@@ -95,29 +94,11 @@ Identical questions and answers share one entry, including repeated text on diff
 
 - [packages/engine/src/cards/legends/adam-smasher-ender-of-legends.test.ts](../packages/engine/src/cards/legends/adam-smasher-ender-of-legends.test.ts) — is removed from the game when another real card defeats it after GO SOLO
 
-<a id="faq-321ab46b-ddf1-4110-9078-9e691a8267e6"></a>
-
-## Adam Smasher: Ender of Legends
-
-**Question:** If Adam Smasher’s cost is reduced does that also reduce cost to activate [GO SOLO]?
-
-**Answer:** Yes.
-
-**Status:** Behavior tests mapped; CI requires them to pass.
-
-**Official sources:**
-
-- [Adam Smasher: Ender of Legends](https://cyberpunktcg.com/cards/adam-smasher-ender-of-legends) — `321ab46b-ddf1-4110-9078-9e691a8267e6`
-
-**Unit tests:**
-
-- [packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts](../packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts) — adam-smasher-ender-of-legends FAQ 4
-
 <a id="faq-a40401c6-6467-486a-9e91-a0e95a95b210"></a>
 
 ## Adam Smasher: Metal Over Meat
 
-**Question:** If I manage to play Adam Smasher on my Rival's turn. Does it still get the [PLAY] effect?
+**Question:** If your Adam Smasher is played during your Rival's turn will the [Play] effect trigger?
 
 **Answer:** Yes.
 
@@ -135,9 +116,9 @@ Identical questions and answers share one entry, including repeated text on diff
 
 ## Adrenaline Converter
 
-**Question:** If my Rival controls exactly 2 more Gigs than me when I play Adrenline Converter but I steal a Gig before I attack with the equipped Unit,  does it still have [ADRENALINE]?
+**Question:** If your Rival controls exactly 2 more Gigs than you when you play Adrenaline Converter on a Unit you played earlier this turn, you then steal a Gig with another friendly Unit, and your Rival only controls 1 more Gig than you now. Can you now declare an attack with your Unit equipped with Adrenaline Converter?
 
-**Answer:** No, the Unit only has [ADRENALINE] while the conditions are met.
+**Answer:** No.
 
 **Status:** Behavior tests mapped; CI requires them to pass.
 
@@ -149,11 +130,39 @@ Identical questions and answers share one entry, including repeated text on diff
 
 - [packages/engine/src/cards/gear/adrenaline-converter.test.ts](../packages/engine/src/cards/gear/adrenaline-converter.test.ts) — continuously loses Adrenaline when another friendly Unit closes the Gig gap
 
+<a id="faq-21a17dbf-59fe-41b0-a076-015b380c8f44"></a>
+
+## Adrenaline Converter / Arasaka Emergency Radioport / Deadman Transmitter / Dying Night: V's Pistol / Mantis Blades / Zetatech Berserk
+
+**Question:** If a Unit or Legend is equipped with a Gear, does that Unit or Legend gain the Gear's tags?
+
+**Answer:** No.
+
+**Status:** Behavior tests mapped; CI requires them to pass.
+
+**Official sources:**
+
+- [Adrenaline Converter](https://cyberpunktcg.com/cards/adrenaline-converter) — `21a17dbf-59fe-41b0-a076-015b380c8f44`
+- [Arasaka Emergency Radioport](https://cyberpunktcg.com/cards/arasaka-emergency-radioport) — `7ea458e4-bb1c-4d06-b02c-0caf6bccbfdc`
+- [Deadman Transmitter](https://cyberpunktcg.com/cards/deadman-transmitter) — `fa2a899b-1345-4714-b803-4bc5c2f04f1d`
+- [Dying Night: V's Pistol](https://cyberpunktcg.com/cards/dying-night-v-s-pistol) — `043520f5-44f4-48a7-9d4a-bdc820a6ddf5`
+- [Mantis Blades](https://cyberpunktcg.com/cards/mantis-blades) — `dd7abf4b-52b3-4401-bfc3-ef07ce5974f6`
+- [Zetatech Berserk](https://cyberpunktcg.com/cards/zetatech-berserk) — `df287cf5-d06b-4958-8501-2ee0fb2c68cf`
+
+**Unit tests:**
+
+- [packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts](../packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts) — adrenaline-converter keeps its tags separate from both hosts (Adrenaline Converter)
+- [packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts](../packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts) — arasaka-emergency-radioport keeps its tags separate from both hosts (Arasaka Emergency Radioport)
+- [packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts](../packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts) — deadman-transmitter keeps its tags separate from both hosts (Deadman Transmitter)
+- [packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts](../packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts) — dying-night-v-s-pistol keeps its tags separate from both hosts (Dying Night: V's Pistol)
+- [packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts](../packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts) — mantis-blades keeps its tags separate from both hosts (Mantis Blades)
+- [packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts](../packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts) — zetatech-berserk keeps its tags separate from both hosts (Zetatech Berserk)
+
 <a id="faq-e81b51a1-5dd8-4a2b-9bb8-28b93b227bee"></a>
 
 ## Afterparty at Lizzie's
 
-**Question:** If I choose not to adjust a Gig, can I still draw 1 if I control 2 or more Gigs with different values?
+**Question:** When resolving this Program's effect, if you choose 0 when adjusting a Gig and control 2 or more Gigs with different values, will you draw 1?
 
 **Answer:** Yes.
 
@@ -167,11 +176,29 @@ Identical questions and answers share one entry, including repeated text on diff
 
 - [packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts](../packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts) — afterparty-at-lizzie-s FAQ 1
 
+<a id="faq-76dce69b-77b1-4461-aec1-d2cc7a71526f"></a>
+
+## Afterparty at Lizzie's
+
+**Question:** Can you play this Program if there are no Gigs to adjust?
+
+**Answer:** Yes.
+
+**Status:** Behavior tests mapped; CI requires them to pass.
+
+**Official sources:**
+
+- [Afterparty at Lizzie's](https://cyberpunktcg.com/cards/afterparty-at-lizzie-s) — `76dce69b-77b1-4461-aec1-d2cc7a71526f`
+
+**Unit tests:**
+
+- [packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts](../packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts) — afterparty-at-lizzie-s resolves on an empty board without a target
+
 <a id="faq-6f7d6a80-3536-4417-bbb8-c27485f07557"></a>
 
 ## All is Lost
 
-**Question:** If All is Lost trashes one or more Units, do I have to add them to my hand  even if I don't want to?
+**Question:** When resolving the Program's effect, after you Trash 3, do you have to add a Unit from among the trashed cards if a valid target exists?
 
 **Answer:** Yes.
 
@@ -189,7 +216,7 @@ Identical questions and answers share one entry, including repeated text on diff
 
 ## All is Lost
 
-**Question:** If All is Lost's effect trashes no Units, can I still add a Unit to my hand?
+**Question:** When resolving the Program's effect, after you Trash 3, if you trash no Units, can you still add a Unit from the trash area to your hand?
 
 **Answer:** No.
 
@@ -207,9 +234,9 @@ Identical questions and answers share one entry, including repeated text on diff
 
 ## All is Lost
 
-**Question:** If I have fewer than 3 cards in my deck, can I still play All is Lost?
+**Question:** When resolving this Program's effect, if you have only two cards in your deck, do you still have to Trash 3?
 
-**Answer:** Yes. Trash as many cards as possible, instead.
+**Answer:** Yes.
 
 **Status:** Behavior tests mapped; CI requires them to pass.
 
@@ -225,7 +252,7 @@ Identical questions and answers share one entry, including repeated text on diff
 
 ## Alt Cunningham: Mother of Daemons
 
-**Question:** Do both effects work on either players turn?
+**Question:** Will both effects of Alt Cunningham be able to trigger on both players' turns?
 
 **Answer:** Yes.
 
@@ -243,7 +270,7 @@ Identical questions and answers share one entry, including repeated text on diff
 
 ## Alt Cunningham: Soulkiller Architect
 
-**Question:** Does Alt Cunningham's first effect apply to Programs played from Trash, too?
+**Question:** After you resolve the first [Spend Icon:] effect of Alt Cunningham, if you play your next Program from the trash, does it count as your next Program for this effect?
 
 **Answer:** Yes.
 
@@ -261,7 +288,7 @@ Identical questions and answers share one entry, including repeated text on diff
 
 ## Alt Cunningham: Soulkiller Architect
 
-**Question:** If I ready Alt Cunningham after using her first effect and use it again before playing a Program, does the discount stack?
+**Question:** After you resolve the first [Spend Icon:] effect of Alt Cunningham, you then ready Alt Cunningham and resolve the first [Spend Icon:] for a second time before you play your next Program this turn. Will both of the activated [Spend Icon:] effects reduce the amount of €$ played together to a minimum of 1 €$?
 
 **Answer:** Yes.
 
@@ -279,9 +306,9 @@ Identical questions and answers share one entry, including repeated text on diff
 
 ## Alt Cunningham: Soulkiller Architect
 
-**Question:** I activated Alt Cunningham's first effect with 2 friendly min Gigs, but before I play my next Program I acquire a 3rd min Gig. Does my next Program play for -3 €$ instead of -2€$?
+**Question:** After you resolve the first [Spend] icon effect of Alt Cunningham, you will reduce the next Program you play this turn by -2 €$ to a minimum of 1€$. Before you play your next Program this turn, you now have 3 friendly Min Gigs when you play it. Will your Program now play for -3 €$ to a minimum of 1€$?
 
-**Answer:** No, the reduction amount is determined when you activate the effect.
+**Answer:** No.
 
 **Status:** Behavior tests mapped; CI requires them to pass.
 
@@ -297,9 +324,9 @@ Identical questions and answers share one entry, including repeated text on diff
 
 ## Appetite for Destruction
 
-**Question:** When I play Appetite for Destruction, do I choose a friendly Unit, or can any friendly Unit satisfy the effect later this turn?
+**Question:** When resolving this Program's effect, do you need to choose a friendly Unit currently in the field area?
 
-**Answer:** You must choose a friendly Unit when you play this card. The condition will only be met when that Unit wins a fight.
+**Answer:** Yes.
 
 **Status:** Unresolved source conflict; current-behavior tests only.
 
@@ -319,7 +346,7 @@ Sources: [card](https://cyberpunktcg.com/cards/appetite-for-destruction); [rules
 
 ## Appetite for Destruction
 
-**Question:** If a Unit steals a Gig because of Appetite for Destruction, does that count as that Unit stealing a Gig for effects that trigger when that Unit steals a Gig?
+**Question:** If a Unit steals a Gig with the Appetite for Destruction effect, is that Unit the one stealing the Gig?
 
 **Answer:** Yes.
 
@@ -337,7 +364,7 @@ Sources: [card](https://cyberpunktcg.com/cards/appetite-for-destruction); [rules
 
 ## Appetite for Destruction
 
-**Question:** If the friendly Unit cannot defeat the rival Unit but still wins the fight, does it still steal a Gig?
+**Question:** If your friendly Unit wins a fight by 3+ power against a Unit, but that opposing Unit cannot be defeated in a fight. Will your friendly Unit still be able to steal a Gig from the effect of Appetite For Destruction?
 
 **Answer:** Yes.
 
@@ -355,7 +382,7 @@ Sources: [card](https://cyberpunktcg.com/cards/appetite-for-destruction); [rules
 
 ## Arasaka Emergency Radioport
 
-**Question:** If the equipped Unit or Legend is spent as part of an attack, can Arasaka Emergency Radioport Call a Legend before that Unit’s [ATTACK] effect resolves?
+**Question:** A Unit's [Attack] trigger goes into pending at the same time as this Gear's "When this Unit or Legend is spent" effect. If you activate the pending Arasaka Emergency Radioport effect first, can you fully resolve it to call a Legend before resolving the pending [Attack] trigger?
 
 **Answer:** Yes.
 
@@ -373,7 +400,7 @@ Sources: [card](https://cyberpunktcg.com/cards/appetite-for-destruction); [rules
 
 ## Augmented Negotiators
 
-**Question:** Can I use [BLOCKER] even if my Rival has no cards in their hand?
+**Question:** Can you activate [Blocker] on this Unit if your Rival has no cards in their hand?
 
 **Answer:** Yes.
 
@@ -391,7 +418,7 @@ Sources: [card](https://cyberpunktcg.com/cards/appetite-for-destruction); [rules
 
 ## Bonnie and Clyde
 
-**Question:** If a Rival controls at least 2 more Gigs than me, can I still choose to defeat only one Unit?
+**Question:** If a Rival controls at least 2 more Gigs than you, can you still choose to defeat only one Unit when resolving this Program's effect?
 
 **Answer:** Yes.
 
@@ -405,19 +432,33 @@ Sources: [card](https://cyberpunktcg.com/cards/appetite-for-destruction); [rules
 
 - [packages/engine/src/cards/programs/bonnie-and-clyde.test.ts](../packages/engine/src/cards/programs/bonnie-and-clyde.test.ts) — only defeats 1 of the valid targets even when the condition is met (player's choice)
 
+<a id="faq-e4f428d9-4dfe-4d12-a42a-5755ae5afc79"></a>
+
+## Bonnie and Clyde
+
+**Question:** Can you play this Program even if there are no rival Units?
+
+**Answer:** Yes.
+
+**Status:** Behavior tests mapped; CI requires them to pass.
+
+**Official sources:**
+
+- [Bonnie and Clyde](https://cyberpunktcg.com/cards/bonnie-and-clyde) — `e4f428d9-4dfe-4d12-a42a-5755ae5afc79`
+
+**Unit tests:**
+
+- [packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts](../packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts) — bonnie-and-clyde resolves on an empty board without a target
+
 <a id="faq-63c9a5f8-27f2-485d-a779-79587ac49d91"></a>
 
 ## Bootleg Black Sapphire Show
 
-**Question:** Do I reveal or get to look at the card I am selling?
+**Question:** When resolving this Program's effect, do you reveal the card being sold from the top of the deck?
 
 **Answer:** No.
 
-**Status:** Unresolved source conflict; current-behavior tests only.
-
-**Conflict:** The FAQ says to sell the top card without revealing it. CR 11.9.1 defines Sell as revealing the card before placing it face-down. Current retail text only says Sell the top card.
-
-Sources: [card](https://cyberpunktcg.com/cards/bootleg-black-sapphire-show); [rules](https://cyberpunktcg.com/comprehensive-rules).
+**Status:** Behavior tests mapped; CI requires them to pass.
 
 **Official sources:**
 
@@ -425,15 +466,15 @@ Sources: [card](https://cyberpunktcg.com/cards/bootleg-black-sapphire-show); [ru
 
 **Unit tests:**
 
-- [packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts](../packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts) — Bootleg current Sell reveal behavior (source conflict)
+- [packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts](../packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts) — bootleg-black-sapphire-show FAQ 1
 
 <a id="faq-71cfd404-4021-41e1-bebe-a468e11f0a3d"></a>
 
 ## Bootleg Black Sapphire Show
 
-**Question:** If the top card of my deck doesn't have a sell tag, do I still sell it for this effect?
+**Question:** When resolving this Program's effect, can you look at the card being sold to confirm it has the sell tag?
 
-**Answer:** Yes.
+**Answer:** No.
 
 **Status:** Behavior tests mapped; CI requires them to pass.
 
@@ -443,13 +484,14 @@ Sources: [card](https://cyberpunktcg.com/cards/bootleg-black-sapphire-show); [ru
 
 **Unit tests:**
 
-- [packages/engine/src/cards/programs/bootleg-black-sapphire-show.test.ts](../packages/engine/src/cards/programs/bootleg-black-sapphire-show.test.ts) — still sells the top card but does not draw without both even and odd friendly Gigs
+- [packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts](../packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts) — bootleg-black-sapphire-show FAQ 1
+- [packages/engine/tests/comprehensive-rules/cr-golden-sell.test.ts](../packages/engine/tests/comprehensive-rules/cr-golden-sell.test.ts) — sells a deck card without a Sell Tag, in order, preserving Sell for Turn
 
 <a id="faq-68737f4d-0d40-42b9-b490-30d02b06544f"></a>
 
 ## Bootleg Black Sapphire Show
 
-**Question:** If I already sold a card during my main phase, can I still sell a card from Bootleg Sapphire's effect?
+**Question:** If you have already taken the "Sell for Turn" game action this turn, can you still sell a card when resolving this Program's effect?
 
 **Answer:** Yes.
 
@@ -463,11 +505,29 @@ Sources: [card](https://cyberpunktcg.com/cards/bootleg-black-sapphire-show); [ru
 
 - [packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts](../packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts) — bootleg-black-sapphire-show FAQ 3
 
+<a id="faq-303bd280-4d2b-40a6-9fa3-662ab125767f"></a>
+
+## Bootleg Black Sapphire Show
+
+**Question:** After resolving this Program's effect, can you still use your "Sell for Turn" game action on the same turn?
+
+**Answer:** Yes.
+
+**Status:** Behavior tests mapped; CI requires them to pass.
+
+**Official sources:**
+
+- [Bootleg Black Sapphire Show](https://cyberpunktcg.com/cards/bootleg-black-sapphire-show) — `303bd280-4d2b-40a6-9fa3-662ab125767f`
+
+**Unit tests:**
+
+- [packages/engine/src/cards/programs/bootleg-black-sapphire-show.test.ts](../packages/engine/src/cards/programs/bootleg-black-sapphire-show.test.ts) — allows exactly one Sell for Turn after selling from the deck
+
 <a id="faq-31c66530-6c62-4ba8-a521-e34ec9be6b01"></a>
 
 ## Caliber: Totentanz's Top Dog
 
-**Question:** Do I have to defeat a rival Unit with cost 2 or less even if I don't want to?
+**Question:** When resolving the [Play] effect of Caliber, do you have to defeat a rival Unit with cost 2 or less if there is a valid target?
 
 **Answer:** Yes.
 
@@ -486,7 +546,7 @@ Sources: [card](https://cyberpunktcg.com/cards/bootleg-black-sapphire-show); [ru
 
 ## Caliber: Totentanz's Top Dog
 
-**Question:** If the second card my Rival discards also has a cost equal to a friendly Gig, does my rival have to discard again?
+**Question:** When resolving the [Defeated] effect, if the Rival discards 1 more and that card's cost equals the value of a friendly Gig, will that Rival have to discard 1 more?
 
 **Answer:** No.
 
@@ -504,9 +564,9 @@ Sources: [card](https://cyberpunktcg.com/cards/bootleg-black-sapphire-show); [ru
 
 ## Carnage at the Colosseum
 
-**Question:** When I play this Program for less because of it's effect does that change the cost of the card too?
+**Question:** When you play this Program the effect only reduces the €$ required to play the card; it does not change its cost value.
 
-**Answer:** No.
+**Answer:** Yes.
 
 **Status:** Behavior tests mapped; CI requires them to pass.
 
@@ -522,9 +582,9 @@ Sources: [card](https://cyberpunktcg.com/cards/bootleg-black-sapphire-show); [ru
 
 ## Chrome Fang
 
-**Question:** Does Chrome Fang’s effect apply to all rival Units?
+**Question:** Last turn, your rival resolved the [Play] effect of a Chrome Fang. Then, on your turn, you play a friendly Unit with [Adrenaline] and successfully attack the rival's Gig area. Can you steal a rival Gig with a value higher than that Unit's power?
 
-**Answer:** Yes. Including any new rival Units played after Chrome Fang.
+**Answer:** No.
 
 **Status:** Behavior tests mapped; CI requires them to pass.
 
@@ -540,9 +600,9 @@ Sources: [card](https://cyberpunktcg.com/cards/bootleg-black-sapphire-show); [ru
 
 ## Chrome Fang
 
-**Question:** Does Chrome Fang’s effect continue to apply if Chrome Fang leaves the field before your next turn?
+**Question:** If you resolve the effect of a Chrome Fang's [Play] effect and it is then defeated on the same turn, will rival Units now be able to steal friendly Gigs with value higher than their power on the following rival's turn?
 
-**Answer:** Yes.
+**Answer:** No.
 
 **Status:** Behavior tests mapped; CI requires them to pass.
 
@@ -558,7 +618,7 @@ Sources: [card](https://cyberpunktcg.com/cards/bootleg-black-sapphire-show); [ru
 
 ## Chrome Fang
 
-**Question:** If my rival Unit has power 6 can it steal a friendly Gig with value 6?
+**Question:** After resolving the [Play] effect, will rival Units be able to steal a friendly Gig with a value matching their power?
 
 **Answer:** Yes.
 
@@ -576,9 +636,9 @@ Sources: [card](https://cyberpunktcg.com/cards/bootleg-black-sapphire-show); [ru
 
 ## Chrome Fang
 
-**Question:** What happens if a rival Unit attacks my Gig area while Chrome Fang's effect is active, but all friendly Gig values are higher than its power?
+**Question:** After you resolve Chrome Fang's [Play] effect, can your rival Units still declare an attack on your friendly Gig area, even if all friendly Gigs have a value higher than their power?
 
-**Answer:** The attack still happens, but the rival Unit does not steal any Gigs.
+**Answer:** Yes.
 
 **Status:** Behavior tests mapped; CI requires them to pass.
 
@@ -594,9 +654,9 @@ Sources: [card](https://cyberpunktcg.com/cards/bootleg-black-sapphire-show); [ru
 
 ## Chrome Fang
 
-**Question:** If an effect says a Unit steals an additional Gig (like Gorilla Arms), does Chrome Fang's effect apply?
+**Question:** If a rival Unit has an effect "When this Unit steals a Gig, steal an additional Gig," can it steal a friendly Gig with a higher value than its power if you resolved the [Play] effect on Chrome Fang the previous turn?
 
-**Answer:** Yes.
+**Answer:** No.
 
 **Status:** Behavior tests mapped; CI requires them to pass.
 
@@ -612,7 +672,7 @@ Sources: [card](https://cyberpunktcg.com/cards/bootleg-black-sapphire-show); [ru
 
 ## Chrome Reverie
 
-**Question:** If I the chosen rival Unit that can't attack until my next turn is given the effect to attack. Can it?
+**Question:** If a rival Unit under the effect of Chrome Reverie is given the effect "Declare an attack on spent Units", will that rival Unit now be able to declare an attack on spent Units?
 
 **Answer:** No.
 
@@ -632,7 +692,7 @@ Sources: [card](https://cyberpunktcg.com/cards/bootleg-black-sapphire-show); [ru
 
 **Question:** What is a min Gig?
 
-**Answer:** A Gig showing it's 1 value.
+**Answer:** A Gig that is showing its minimum value or a value of 1.
 
 **Status:** Behavior tests mapped; CI requires them to pass.
 
@@ -649,7 +709,7 @@ Sources: [card](https://cyberpunktcg.com/cards/bootleg-black-sapphire-show); [ru
 
 ## Chrome Reverie
 
-**Question:** When resolving this effect and do not choose to Call a Legend for free. Can I call a Legend for free later in the turn from this effect?
+**Question:** If you do not Call a Legend for free when resolving the Program's effect. If you use the Call a Legend game action later this turn, can you do it for free?
 
 **Answer:** No.
 
@@ -667,7 +727,7 @@ Sources: [card](https://cyberpunktcg.com/cards/bootleg-black-sapphire-show); [ru
 
 ## Corporate Surveillance
 
-**Question:** Can I play this card without a rival Unit on the field?
+**Question:** Can you play this Program without a rival Unit in the field area?
 
 **Answer:** Yes.
 
@@ -683,9 +743,9 @@ Sources: [card](https://cyberpunktcg.com/cards/bootleg-black-sapphire-show); [ru
 
 <a id="faq-00513475-b873-4eec-b582-c8bb969fe1e5"></a>
 
-## Corporate Surveillance / Memory Relapse
+## Corporate Surveillance
 
-**Question:** Can I choose a Unit that's already spent for this card's effect?
+**Question:** When resolving this Program's effect can you choose a Unit that was already in the spent position before the Program was activated?
 
 **Answer:** Yes.
 
@@ -694,18 +754,16 @@ Sources: [card](https://cyberpunktcg.com/cards/bootleg-black-sapphire-show); [ru
 **Official sources:**
 
 - [Corporate Surveillance](https://cyberpunktcg.com/cards/corporate-surveillance) — `00513475-b873-4eec-b582-c8bb969fe1e5`
-- [Memory Relapse](https://cyberpunktcg.com/cards/memory-relapse) — `5e7e7fa9-d975-45fd-aaaf-27cd449ac788`
 
 **Unit tests:**
 
-- [packages/engine/src/cards/programs/corporate-surveillance.test.ts](../packages/engine/src/cards/programs/corporate-surveillance.test.ts) — targets an already-spent rival Unit: the spend no-ops and the program still resolves (Corporate Surveillance)
-- [packages/engine/src/cards/programs/memory-relapse.test.ts](../packages/engine/src/cards/programs/memory-relapse.test.ts) — targets an already-spent rival Unit: the spend no-ops, the lock holds, and even Street Cred draws (Memory Relapse)
+- [packages/engine/src/cards/programs/corporate-surveillance.test.ts](../packages/engine/src/cards/programs/corporate-surveillance.test.ts) — targets an already-spent rival Unit: the spend no-ops and the program still resolves
 
 <a id="faq-030e8902-1692-4ba3-86de-56b83c036897"></a>
 
 ## Corpo Security
 
-**Question:** If this Unit gains [ADRENALINE] the turn it's played, can it attack?
+**Question:** When you play this Unit with [Adrenaline], can it declare an attack this turn?
 
 **Answer:** No.
 
@@ -723,7 +781,7 @@ Sources: [card](https://cyberpunktcg.com/cards/bootleg-black-sapphire-show); [ru
 
 ## Cyberpsychosis
 
-**Question:** Can I choose an equipped rival Unit with this effect?
+**Question:** Can you choose an equipped rival Unit or an equipped friendly Unit when resolving this effect?
 
 **Answer:** Yes.
 
@@ -735,15 +793,16 @@ Sources: [card](https://cyberpunktcg.com/cards/bootleg-black-sapphire-show); [ru
 
 **Unit tests:**
 
+- [packages/engine/src/cards/programs/cyberpsychosis.test.ts](../packages/engine/src/cards/programs/cyberpsychosis.test.ts) — gives exactly +3 power per equipped Gear for this turn and does not defeat an idle Unit
 - [packages/engine/src/cards/programs/cyberpsychosis.test.ts](../packages/engine/src/cards/programs/cyberpsychosis.test.ts) — can target a rival equipped attacker as a QUICK reaction and defeats it after it steals
 
 <a id="faq-0f661d5c-bfc7-4c2a-8174-b4f98e7d8b61"></a>
 
 ## Cyberpsychosis
 
-**Question:** If I play this Program [QUICK] as a reaction and choose the attacking rival Unit for the effect, what happens?
+**Question:** You play this Program and choose an attacking rival Unit with the effect during the React step; that Unit then steals a Gig from that attack. Will it be defeated at the end of this turn?
 
-**Answer:** The rival Unit gets the power boost for the ensuing fight and is defeated at the end of the turn.
+**Answer:** Yes.
 
 **Status:** Behavior tests mapped; CI requires them to pass.
 
@@ -759,7 +818,7 @@ Sources: [card](https://cyberpunktcg.com/cards/bootleg-black-sapphire-show); [ru
 
 ## Cyberpsychosis
 
-**Question:** If a Unit  under the effect of Cyberpsychosis attacks but does not make it to the Fight or Steal step, is it still defeated at the end of the turn?
+**Question:** If a Unit with the effect of Cyberpsychosis attacks but does not manage to fight or steal. Will that Unit under Cyberpsychosis be defeated at the end of this turn?
 
 **Answer:** No.
 
@@ -773,13 +832,32 @@ Sources: [card](https://cyberpunktcg.com/cards/bootleg-black-sapphire-show); [ru
 
 - [packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts](../packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts) — cyberpsychosis FAQ 3
 
+<a id="faq-9c061c73-93ac-4b63-bdf4-b7768623dad1"></a>
+
+## Cyberpsychosis
+
+**Question:** If you've already stolen or fought with an equipped friendly Unit, then resolve Cyberpsychosis choosing that friendly Unit, and then end your turn. Will that friendly Unit be defeated by Cyberpsychosis at the end of the turn?
+
+**Answer:** No.
+
+**Status:** Behavior tests mapped; CI requires them to pass.
+
+**Official sources:**
+
+- [Cyberpsychosis](https://cyberpunktcg.com/cards/cyberpsychosis) — `9c061c73-93ac-4b63-bdf4-b7768623dad1`
+
+**Unit tests:**
+
+- [packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts](../packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts) — Cyberpsychosis ignores an earlier fight
+- [packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts](../packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts) — Cyberpsychosis ignores an earlier steal
+
 <a id="faq-307b211e-ebe4-46db-9baa-e652918576fe"></a>
 
 ## Deadman Transmitter
 
-**Question:** If a Unit or Legend with two or more Deadman Transmitters is defeated, do I have to defeat both Deadman Transmitters?
+**Question:** When a Unit equipped with two Deadman Transmitters would be defeated, will only one Deadman Transmitter be defeated instead of the Unit?
 
-**Answer:** No, choose one of them.
+**Answer:** Yes.
 
 **Status:** Behavior tests mapped; CI requires them to pass.
 
@@ -795,7 +873,7 @@ Sources: [card](https://cyberpunktcg.com/cards/bootleg-black-sapphire-show); [ru
 
 ## Deadman Transmitter
 
-**Question:** If Deadman Transmitter protects a Unit from being defeated in a fight did that Unit still lose the fight?
+**Question:** When the Deadman Transmitter is defeated instead of the equipped Unit in a fight, does the equipped Unit still lose the fight?
 
 **Answer:** Yes.
 
@@ -813,7 +891,7 @@ Sources: [card](https://cyberpunktcg.com/cards/bootleg-black-sapphire-show); [ru
 
 ## Delamain Cab
 
-**Question:** If this Unit steals a Gig but is no longer in the field area at the end of the turn, do I still ready 1 Eddie?
+**Question:** If this Unit steals a Gig and is then defeated before your turn ends, can you still ready 1 Eddie at the end of your turn?
 
 **Answer:** No.
 
@@ -831,7 +909,7 @@ Sources: [card](https://cyberpunktcg.com/cards/bootleg-black-sapphire-show); [ru
 
 ## Delamain: Rideshare AI
 
-**Question:** Do I have to Draw 2 with this card's [PLAY] effect even if I don't want to?
+**Question:** When resolving the [Play] effect, do you have to draw 2?
 
 **Answer:** Yes.
 
@@ -849,7 +927,7 @@ Sources: [card](https://cyberpunktcg.com/cards/bootleg-black-sapphire-show); [ru
 
 ## Detonate
 
-**Question:** Can Detonate defeat Gear equipped to a face-up Legend?
+**Question:** When resolving Detonate, can you choose a Gear equipped to a face-up Legend in the legends area or field area?
 
 **Answer:** Yes.
 
@@ -867,7 +945,7 @@ Sources: [card](https://cyberpunktcg.com/cards/bootleg-black-sapphire-show); [ru
 
 ## Detonate
 
-**Question:** Can I play Detonate if there are no rival Gears in play?
+**Question:** Can you play Detonate if there are no rival Gears in the field or the legends area to defeat?
 
 **Answer:** Yes.
 
@@ -885,9 +963,9 @@ Sources: [card](https://cyberpunktcg.com/cards/bootleg-black-sapphire-show); [ru
 
 ## Dexter DeShawn: Off the Grid
 
-**Question:** If I don't have a friendly Unit on the field when I call Dexter Deshawn, do I have to choose Draw 1?
+**Question:** When you are resolving the [Call] effect of Dexter Deshawn, can you choose "Give a friendly Unit +2 power this turn" even if there are no friendly Units?
 
-**Answer:** No, you can still choose the other effect, it just fails.
+**Answer:** Yes.
 
 **Status:** Behavior tests mapped; CI requires them to pass.
 
@@ -903,7 +981,7 @@ Sources: [card](https://cyberpunktcg.com/cards/bootleg-black-sapphire-show); [ru
 
 ## Dexter DeShawn: Off the Grid
 
-**Question:** If I call Dexter Deshawn as a reaction, can I play a [QUICK] card that I drew off of Dexter's effect?
+**Question:** During the React step, you chose Draw 1 when resolving Dexter Deshawn's [Call]. If that card has the [Quick] Keyword, can you play it during the same React step?
 
 **Answer:** Yes.
 
@@ -921,7 +999,7 @@ Sources: [card](https://cyberpunktcg.com/cards/bootleg-black-sapphire-show); [ru
 
 ## Dexter DeShawn: Off the Grid
 
-**Question:** Can Dexter Deshawn ’s [Spend Icon:] effect increase either a friendly Gig or a rival Gig?
+**Question:** When resolving the [Spend Icon:] effect, can you increase a friendly or rival Gig by up to 2?
 
 **Answer:** Yes.
 
@@ -939,7 +1017,7 @@ Sources: [card](https://cyberpunktcg.com/cards/bootleg-black-sapphire-show); [ru
 
 ## Dexter DeShawn: One Last Chance
 
-**Question:** With the [Play] and [Attack] effect. If I choose to adjust up to 0. Does that still count as adjusting a Gig?
+**Question:** When resolving the [Play] or [Attack] effect, if you choose 0 when adjusting a Gig, does that still count as adjusting the Gig?
 
 **Answer:** No.
 
@@ -957,7 +1035,7 @@ Sources: [card](https://cyberpunktcg.com/cards/bootleg-black-sapphire-show); [ru
 
 ## (Don't Fear) The Reaper
 
-**Question:** If all rival Units are already spent, can I still use this card?
+**Question:** Can you play this Program if all rival Units are spent?
 
 **Answer:** Yes.
 
@@ -975,7 +1053,7 @@ Sources: [card](https://cyberpunktcg.com/cards/bootleg-black-sapphire-show); [ru
 
 ## (Don't Fear) The Reaper
 
-**Question:** Can I defeat a spent Unit that I did not spend with this effect?
+**Question:** When resolving this Program's effect, can you defeat a Unit already in the spent position before the Program was played?
 
 **Answer:** Yes.
 
@@ -993,7 +1071,7 @@ Sources: [card](https://cyberpunktcg.com/cards/bootleg-black-sapphire-show); [ru
 
 ## Dum Dum: Maelstrom Triggerman
 
-**Question:** Can Dum Dum’s [QUICK] effect choose a friendly Unit with no equipped Gear?
+**Question:** When resolving the [Quick] 1 €$ [Spend Icon:] effect of Dum Dum, can you choose a friendly Unit that has no Gear equipped?
 
 **Answer:** Yes.
 
@@ -1011,7 +1089,7 @@ Sources: [card](https://cyberpunktcg.com/cards/bootleg-black-sapphire-show); [ru
 
 ## Dum Dum: Maelstrom Triggerman
 
-**Question:** If the chosen Unit gains or loses Gear after Dum Dum’s [QUICK] effect resolves, does the power bonus change?
+**Question:** Once you have resolved the [Quick] 1 €$, [Spend] effect of Dum Dum on a friendly Unit equipped with one Gear. If that Gear is defeated during this turn, will the friendly Unit lose the +1 power?
 
 **Answer:** No.
 
@@ -1025,29 +1103,11 @@ Sources: [card](https://cyberpunktcg.com/cards/bootleg-black-sapphire-show); [ru
 
 - [packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts](../packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts) — dum-dum-maelstrom-triggerman FAQ 2
 
-<a id="faq-5f960b7a-2008-4b2c-bbfd-ec852848651f"></a>
-
-## Dying Night: V's Pistol
-
-**Question:** If I choose not to decrease a Gig, can I still ready 2 Eddies at the end of my turn if the equipped Unit is named "V"?
-
-**Answer:** Yes.
-
-**Status:** Behavior tests mapped; CI requires them to pass.
-
-**Official sources:**
-
-- [Dying Night: V's Pistol](https://cyberpunktcg.com/cards/dying-night-v-s-pistol) — `5f960b7a-2008-4b2c-bbfd-ec852848651f`
-
-**Unit tests:**
-
-- [packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts](../packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts) — dying-night-v-s-pistol FAQ 1
-
 <a id="faq-881c635b-268e-4855-8617-a84587951a8f"></a>
 
 ## Dying Night: V's Pistol
 
-**Question:** If this Gear is attached to a Unit named "V" and the Unit attacks but is defeated before the end of the turn, can I still ready 2 Eddies?
+**Question:** Your [Attack] effect on a V equipped with Dying Night resolves, and then that V is defeated. You end your turn. Will you still get to ready 2 Eddies?
 
 **Answer:** Yes.
 
@@ -1069,7 +1129,7 @@ Sources: [card](https://cyberpunktcg.com/cards/dying-night-v-s-pistol); [rules](
 
 ## El Sombrerón: La Venganza Lenta
 
-**Question:** If I control multiple friendly max Gigs, can I choose which one El Sombrerón's effect uses?
+**Question:** When you resolve El Sombrerón's [Attack] effect, can you choose any max Gig if there are multiple?
 
 **Answer:** Yes.
 
@@ -1087,7 +1147,7 @@ Sources: [card](https://cyberpunktcg.com/cards/dying-night-v-s-pistol); [rules](
 
 ## El Sombrerón: La Venganza Lenta
 
-**Question:** If the value of my chosen friendly max Gig changes later in the turn, does El Sombrerón’s gained power change too?
+**Question:** After you resolve El Sombrerón's [Attack] effect, if the chosen max Gig's value changes, will the power gained from the resolved [Attack] effect also change?
 
 **Answer:** No.
 
@@ -1105,9 +1165,9 @@ Sources: [card](https://cyberpunktcg.com/cards/dying-night-v-s-pistol); [rules](
 
 ## El Sombrerón: La Venganza Lenta
 
-**Question:** If I do not control a friendly max Gig can I still pay 2 €$ for El Sombrerón’s effect?
+**Question:** When resolving the [Attack] effect, can you choose not to pay 2 €$ even if you can?
 
-**Answer:** Yes, but El Sombrerón won't gain any power from it.
+**Answer:** Yes.
 
 **Status:** Behavior tests mapped; CI requires them to pass.
 
@@ -1117,15 +1177,15 @@ Sources: [card](https://cyberpunktcg.com/cards/dying-night-v-s-pistol); [rules](
 
 **Unit tests:**
 
-- [packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts](../packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts) — el-sombrero-n-la-venganza-lenta FAQ 3
+- [packages/engine/src/cards/units/el-sombreron-la-venganza-lenta.test.ts](../packages/engine/src/cards/units/el-sombreron-la-venganza-lenta.test.ts) — may decline the payable Attack trigger without paying or gaining power
 
 <a id="faq-6f60b8fc-5126-488c-9aeb-5ee39226a5f0"></a>
 
 ## Evelyn Parker: Beautiful Enigma
 
-**Question:** If a rival Unit chosen by Evenlyn Parker's second effect makes an attack and then readies in the same turn, is it forced to make another attack?
+**Question:** If a Unit with Evelyn Parker's [Spend Icon:] effect makes an attack and is put into the ready position in the same turn, does it have to make another attack if it can?
 
-**Answer:** Yes; as long as the chosen Unit can attack, your Rival cannot end their turn until it attacks.
+**Answer:** Yes.
 
 **Status:** Behavior tests mapped; CI requires them to pass.
 
@@ -1141,9 +1201,9 @@ Sources: [card](https://cyberpunktcg.com/cards/dying-night-v-s-pistol); [rules](
 
 ## Evelyn Parker: Beautiful Enigma
 
-**Question:** If I have a Unit chosen by Evelyn Parker's second effect, do I have to attack with it as soon as possible, or can I play other cards first?
+**Question:** If you have a Unit affected by Evelyn Parker's [Spend Icon:] effect, do you have to attack with that Unit at the start of the Main Phase?
 
-**Answer:** You may do other actions but cannot end your turn if the Unit chosen by Evelyn Parker can still legally declare an attack.
+**Answer:** No. - You may do other actions before declaring an attack with the Unit; you will not be able to end your turn if it is still possible to declare an attack with the Unit.
 
 **Status:** Behavior tests mapped; CI requires them to pass.
 
@@ -1159,7 +1219,7 @@ Sources: [card](https://cyberpunktcg.com/cards/dying-night-v-s-pistol); [rules](
 
 ## Evelyn Parker: Scheming Siren
 
-**Question:** Is Evelyn Parker's [ATTACK] effect mandatory?
+**Question:** When resolving the [Attack] effect, do you have to draw 1?
 
 **Answer:** Yes.
 
@@ -1177,7 +1237,7 @@ Sources: [card](https://cyberpunktcg.com/cards/dying-night-v-s-pistol); [rules](
 
 ## Field Operator
 
-**Question:** Does 0 count as an even number?
+**Question:** If your ☆ (Street Cred) is 0, is that considered an even number?
 
 **Answer:** No.
 
@@ -1209,11 +1269,29 @@ Sources: [card](https://cyberpunktcg.com/cards/dying-night-v-s-pistol); [rules](
 
 - [packages/engine/src/cards/programs/floor-it.test.ts](../packages/engine/src/cards/programs/floor-it.test.ts) — still draws 1 when no rival Unit can be targeted (the Draw is independent of the debuff target)
 
+<a id="faq-cf31b32f-6c76-4290-8d38-81516be33aba"></a>
+
+## Floor It
+
+**Question:** Can you choose a rival Unit with 0 power with this Program's effect?
+
+**Answer:** Yes.
+
+**Status:** Behavior tests mapped; CI requires them to pass.
+
+**Official sources:**
+
+- [Floor It](https://cyberpunktcg.com/cards/floor-it) — `cf31b32f-6c76-4290-8d38-81516be33aba`
+
+**Unit tests:**
+
+- [packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts](../packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts) — Floor It can choose a zero-power rival Unit and still draws
+
 <a id="faq-7cc65141-2888-4258-9e95-b77b60f43754"></a>
 
 ## Fool on the Hill
 
-**Question:** When I reveal the top 2 cards of my deck, are they still considered part of my deck?
+**Question:** When you reveal the top 2 cards of the deck, are they still considered part of the deck before you add them to your hand or trash them?
 
 **Answer:** Yes.
 
@@ -1231,7 +1309,7 @@ Sources: [card](https://cyberpunktcg.com/cards/dying-night-v-s-pistol); [rules](
 
 ## Gilded Matón
 
-**Question:** If my Rival does not have a Unit, may I still defeat a friendly Gear?
+**Question:** When resolving the [Play] effect, can you still defeat a friendly Gear even if there is no rival Unit with cost 3 or less?
 
 **Answer:** Yes.
 
@@ -1249,9 +1327,9 @@ Sources: [card](https://cyberpunktcg.com/cards/dying-night-v-s-pistol); [rules](
 
 ## Gorilla Arms
 
-**Question:** Who steals the Gig with this effect; the player, or the Unit equipped with Gorilla arms?
+**Question:** When you resolve Gorilla Arms' effect, does the Unit equipped with Gorilla Arms trigger and resolve its effect?
 
-**Answer:** The Unit.
+**Answer:** Yes.
 
 **Status:** Behavior tests mapped; CI requires them to pass.
 
@@ -1263,11 +1341,29 @@ Sources: [card](https://cyberpunktcg.com/cards/dying-night-v-s-pistol); [rules](
 
 - [packages/engine/src/cards/gear/gorilla-arms.test.ts](../packages/engine/src/cards/gear/gorilla-arms.test.ts) — attributes a card-driven steal to the host Unit (Change A) and bounds the cascade
 
+<a id="faq-cc4b6cc1-d357-448e-a021-7181a3b51b81"></a>
+
+## Gorilla Arms
+
+**Question:** The first time a Unit steals 2 Gigs by attacking with 10 or more power while equipped with Gorilla Arms. Will you get two triggers from the Gorilla Arms effect?
+
+**Answer:** No.
+
+**Status:** Behavior tests mapped; CI requires them to pass.
+
+**Official sources:**
+
+- [Gorilla Arms](https://cyberpunktcg.com/cards/gorilla-arms) — `cc4b6cc1-d357-448e-a021-7181a3b51b81`
+
+**Unit tests:**
+
+- [packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts](../packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts) — Gorilla Arms triggers only once for a simultaneous two-Gig steal
+
 <a id="faq-9ad7e1cf-9965-4ba0-8503-ac17c897ffbd"></a>
 
 ## Goro Takemura: Hands Unclean
 
-**Question:** Can I use this Legend's [Blocker] in the Legend area?
+**Question:** Can you activate [Blocker] on Goro Takemura during the React step in the legends area?
 
 **Answer:** No.
 
@@ -1285,7 +1381,7 @@ Sources: [card](https://cyberpunktcg.com/cards/dying-night-v-s-pistol); [rules](
 
 ## Goro Takemura: Losing His Way
 
-**Question:** If all my friendly Legends become face-up after I declare an attack, does Goro Takemura's effect trigger?
+**Question:** After you resolve Goro Takemura's [Attack] effect with none of your friendly Legends face-up, will Goro Takemura have +5 later during the same turn if all of your friendly Legends become face-up?
 
 **Answer:** No.
 
@@ -1299,11 +1395,65 @@ Sources: [card](https://cyberpunktcg.com/cards/dying-night-v-s-pistol); [rules](
 
 - [packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts](../packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts) — goro-takemura-losing-his-way FAQ 1
 
+<a id="faq-998c10e4-6f82-4a35-83de-b4178f7f0ce7"></a>
+
+## Goro Takemura: Losing His Way
+
+**Question:** During the same turn after the [Attack] effect on Goro Takemura resolves, if at any point a friendly Legend that is face-up is turned face-down, or is otherwise not face-up but remains friendly, will your Goro Takemura no longer have the +5 power?
+
+**Answer:** No.
+
+**Status:** Behavior tests mapped; CI requires them to pass.
+
+**Official sources:**
+
+- [Goro Takemura: Losing His Way](https://cyberpunktcg.com/cards/goro-takemura-losing-his-way) — `998c10e4-6f82-4a35-83de-b4178f7f0ce7`
+
+**Unit tests:**
+
+- [packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts](../packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts) — Goro retains his resolved bonus when a Legend is turned face-down
+
+<a id="faq-134dcec6-35cc-483b-b461-2962e7959998"></a>
+
+## Goro Takemura: Losing His Way
+
+**Question:** During the same turn, after the [Attack] effect on Goro Takemura resolves when there are no face-up friendly Legends, and later that turn all your friendly Legends are face-up, will Goro Takemura have +5 power?
+
+**Answer:** No.
+
+**Status:** Behavior tests mapped; CI requires them to pass.
+
+**Official sources:**
+
+- [Goro Takemura: Losing His Way](https://cyberpunktcg.com/cards/goro-takemura-losing-his-way) — `134dcec6-35cc-483b-b461-2962e7959998`
+
+**Unit tests:**
+
+- [packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts](../packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts) — Goro's missed Attack bonus does not appear when the last Legend turns face up
+
+<a id="faq-7afe8eca-66ce-4a6d-901c-bb36b456edd7"></a>
+
+## Goro Takemura: Losing His Way
+
+**Question:** When resolving Goro Takemura's [Attack] effect, if there are no friendly Legends in the field or the legends area, does Goro Takemura have +5 power?
+
+**Answer:** No. - If there are 0 friendly Legends, then there are no friendly Legends face-up.
+
+**Status:** Behavior tests mapped; CI requires them to pass.
+
+**Official sources:**
+
+- [Goro Takemura: Losing His Way](https://cyberpunktcg.com/cards/goro-takemura-losing-his-way) — `7afe8eca-66ce-4a6d-901c-bb36b456edd7`
+
+**Unit tests:**
+
+- [packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts](../packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts) — Goro gets no bonus with no friendly Legends
+
 <a id="faq-c40c2c04-c8eb-453b-8a04-2cb0cb4fd1a4"></a>
 
 ## Goro Takemura: Vengeful Bodyguard
 
-**Question:** If I manage to play a Unit during my React step and I give it [BLOCKER] from Goro Takemura, can that friendly Unit use [BLOCKER] immediately?
+**Question:** If you play a Unit during the React step and then give it [Blocker] with Goro Takemura's [Spend Icon:] effect, will you be able to then activate [Blocker] on the Unit you played this turn?
 
 **Answer:** Yes.
 
@@ -1321,7 +1471,7 @@ Sources: [card](https://cyberpunktcg.com/cards/dying-night-v-s-pistol); [rules](
 
 ## Goro Takemura: Vengeful Bodyguard
 
-**Question:** When a friendly Unit uses [BLOCKER] am I forced to discard 1?
+**Question:** When resolving Goro Takemura's second effect, do you have to discard 1?
 
 **Answer:** No.
 
@@ -1339,9 +1489,9 @@ Sources: [card](https://cyberpunktcg.com/cards/dying-night-v-s-pistol); [rules](
 
 ## Goro Takemura: Vengeful Bodyguard
 
-**Question:** If I have no cards in deck may I still discard 1?
+**Question:** If you have no cards in your deck when resolving Goro Takemura's second effect, and you discard 1, do you have to draw 1 and lose the game?
 
-**Answer:** Yes, but you must draw 1 after, so you will lose the game.
+**Answer:** Yes.
 
 **Status:** Behavior tests mapped; CI requires them to pass.
 
@@ -1357,9 +1507,9 @@ Sources: [card](https://cyberpunktcg.com/cards/dying-night-v-s-pistol); [rules](
 
 ## Goro Takemura: Vengeful Bodyguard
 
-**Question:** Does a friendly Unit using [BLOCKER] trigger Goro Takemura's second effect even if it's not a result of first effect?
+**Question:** Does a friendly Unit have to use [Blocker] given to it by the [Quick] 1 €$,[Spend icon:] effect from Goro Takemura to trigger Goro Takemura's second effect?
 
-**Answer:** Yes.
+**Answer:** No.
 
 **Status:** Behavior tests mapped; CI requires them to pass.
 
@@ -1375,9 +1525,9 @@ Sources: [card](https://cyberpunktcg.com/cards/dying-night-v-s-pistol); [rules](
 
 ## Gunpoint Diplomacy
 
-**Question:** Can I choose the order of the two effects?
+**Question:** When giving a friendly Unit these effects, can you choose to "Give this Unit +3 power this turn" before "The next time this Unit attacks this turn, it may attack ready Units"?
 
-**Answer:** No. You must resolve the effect from top to bottom.
+**Answer:** No.
 
 **Status:** Behavior tests mapped; CI requires them to pass.
 
@@ -1411,7 +1561,7 @@ Sources: [card](https://cyberpunktcg.com/cards/dying-night-v-s-pistol); [rules](
 
 ## Hacked Corpo
 
-**Question:** After I trash 3 with this effect do I have to add a Program to hand from those 3?
+**Question:** When you resolve the [Play] effect after you trash 3, do you have to add a Program from among the trashed cards to your hand?
 
 **Answer:** Yes.
 
@@ -1429,7 +1579,7 @@ Sources: [card](https://cyberpunktcg.com/cards/dying-night-v-s-pistol); [rules](
 
 ## Hanako Arasaka: Daughter of the Emperor
 
-**Question:** If either myself or my Rival controls 0 Gigs, can I swap?
+**Question:** When resolving the [Spend Icon:] effect, if either you or a Rival controls 0 Gigs, can you swap?
 
 **Answer:** No.
 
@@ -1447,7 +1597,7 @@ Sources: [card](https://cyberpunktcg.com/cards/dying-night-v-s-pistol); [rules](
 
 ## Hanako Arasaka: Daughter of the Emperor
 
-**Question:** Is swapping Gigs considered stealing?
+**Question:** When you swap a Gig, is it considered stealing a Gig?
 
 **Answer:** No.
 
@@ -1465,9 +1615,9 @@ Sources: [card](https://cyberpunktcg.com/cards/dying-night-v-s-pistol); [rules](
 
 ## Hanako Arasaka: Daughter of the Emperor
 
-**Question:** When I activate this effect, do I get to choose the rival Gig too?
+**Question:** When you resolve the [Spend Icon:] effect, will you choose which Gigs are swapped?
 
-**Answer:** Yes, you choose both Gigs involved in the swap.
+**Answer:** Yes.
 
 **Status:** Behavior tests mapped; CI requires them to pass.
 
@@ -1483,7 +1633,7 @@ Sources: [card](https://cyberpunktcg.com/cards/dying-night-v-s-pistol); [rules](
 
 ## Heywood Ripperdoc
 
-**Question:** May I defeat a Gear if I don't have any Gigs that match cost with value?
+**Question:** When resolving the [Play] effect, can you defeat a Gear even if the cost does not equal the value of a friendly Gig?
 
 **Answer:** Yes.
 
@@ -1501,9 +1651,9 @@ Sources: [card](https://cyberpunktcg.com/cards/dying-night-v-s-pistol); [rules](
 
 ## Industrial Assembly
 
-**Question:** Can I choose to increase a Gig by 0?
+**Question:** When resolving the Program's effect, can you choose 0 when attempting to increase the Gig value?
 
-**Answer:** Yes, but it does not count as "adjusting" a Gig for effects triggered by "adjusting a Gig."
+**Answer:** Yes.
 
 **Status:** Behavior tests mapped; CI requires them to pass.
 
@@ -1519,7 +1669,7 @@ Sources: [card](https://cyberpunktcg.com/cards/dying-night-v-s-pistol); [rules](
 
 ## Industrial Assembly
 
-**Question:** Can I adjust a rival Gig?
+**Question:** When resolving the Program's effect, can you choose a rival's Gig?
 
 **Answer:** Yes.
 
@@ -1533,11 +1683,29 @@ Sources: [card](https://cyberpunktcg.com/cards/dying-night-v-s-pistol); [rules](
 
 - [packages/engine/src/cards/programs/industrial-assembly.test.ts](../packages/engine/src/cards/programs/industrial-assembly.test.ts) — may increase a rival Gig but does not draw for the rival's 8+ value
 
+<a id="faq-8f2d9cb3-7782-4200-b06a-0ac764ed27cb"></a>
+
+## Industrial Assembly
+
+**Question:** Can you play this Program if there are no Gigs to increase?
+
+**Answer:** Yes.
+
+**Status:** Behavior tests mapped; CI requires them to pass.
+
+**Official sources:**
+
+- [Industrial Assembly](https://cyberpunktcg.com/cards/industrial-assembly) — `8f2d9cb3-7782-4200-b06a-0ac764ed27cb`
+
+**Unit tests:**
+
+- [packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts](../packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts) — industrial-assembly resolves on an empty board without a target
+
 <a id="faq-39c1b729-a65b-4cf6-81dd-150719aa38b3"></a>
 
 ## Jacked-In Voodoo Boy
 
-**Question:** If this Unit gains [ADRENALINE] the turn it's played , can it attack even if I haven't played a Program yet?
+**Question:** If this Unit gains [Adrenaline] the turn it's played, but you have not played a Program yet. Can this Unit attack?
 
 **Answer:** No.
 
@@ -1551,11 +1719,29 @@ Sources: [card](https://cyberpunktcg.com/cards/dying-night-v-s-pistol); [rules](
 
 - [packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts](../packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts) — jacked-in-voodoo-boy FAQ 1
 
+<a id="faq-2e7fbbd3-de95-4da6-aae5-b21266ef3d03"></a>
+
+## Jacked-In Voodoo Boy
+
+**Question:** On the same turn after you resolved playing a Program, you play a Jacked-In Voodoo Boy with [Adrenaline]. Can you declare an attack with the Jacked-In Voodoo Boy?
+
+**Answer:** Yes.
+
+**Status:** Behavior tests mapped; CI requires them to pass.
+
+**Official sources:**
+
+- [Jacked-In Voodoo Boy](https://cyberpunktcg.com/cards/jacked-in-voodoo-boy) — `2e7fbbd3-de95-4da6-aae5-b21266ef3d03`
+
+**Unit tests:**
+
+- [packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts](../packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts) — Jacked-In Voodoo Boy attacks with Adrenaline after a prior Program
+
 <a id="faq-739fcd51-c571-4770-9ceb-dc6d7c785842"></a>
 
 ## Jackie Welles: Mama's Favorite
 
-**Question:** When I defeat Jackie Welles instead of a friendly Unit, does the Unit's [DEFEATED] effect trigger?
+**Question:** When Jackie Welles is defeated by his own effect instead of the friendly Unit, will that friendly Unit's [DEFEAT] effect still trigger?
 
 **Answer:** No.
 
@@ -1573,7 +1759,7 @@ Sources: [card](https://cyberpunktcg.com/cards/dying-night-v-s-pistol); [rules](
 
 ## Jackie Welles: Mama's Favorite
 
-**Question:** Can I use this effect if Jackie Welles is in the Field area as a Unit?
+**Question:** Will you be able to defeat Jackie Welles instead of a friendly Unit if Jackie Welles is currently in the field area?
 
 **Answer:** Yes.
 
@@ -1585,13 +1771,13 @@ Sources: [card](https://cyberpunktcg.com/cards/dying-night-v-s-pistol); [rules](
 
 **Unit tests:**
 
-- [packages/engine/src/cards/legends/jackie-welles-mama-s-favorite.test.ts](../packages/engine/src/cards/legends/jackie-welles-mama-s-favorite.test.ts) — can replace its own defeat after going solo and is removed from the game
+- [packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts](../packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts) — Jackie in the field can replace a different Unit's defeat when Adam defeats all other Units
 
 <a id="faq-2d22697d-50af-4372-bffb-29cae81f45cc"></a>
 
 ## Jackie Welles: Mama's Favorite
 
-**Question:** Can I use this effect if Jackie Welles is in the Legends area?
+**Question:** Will you be able to defeat Jackie Welles instead of a friendly Unit if Jackie Welles is currently in the Legends area?
 
 **Answer:** Yes.
 
@@ -1609,7 +1795,7 @@ Sources: [card](https://cyberpunktcg.com/cards/dying-night-v-s-pistol); [rules](
 
 ## Jackie Welles: Mama's Favorite
 
-**Question:** If Jackie Welles would be defeated while it's a Unit, could I use Jackie Welle's effect to defeat himself instead of being defeated the other way?
+**Question:** If Jackie Welles is the only friendly Unit in the field area and would be defeated by your rival's effect. Could you defeat Jackie Welles with his own effect instead of the rival's effect defeating it?
 
 **Answer:** Yes.
 
@@ -1623,11 +1809,29 @@ Sources: [card](https://cyberpunktcg.com/cards/dying-night-v-s-pistol); [rules](
 
 - [packages/engine/src/cards/legends/jackie-welles-mama-s-favorite.test.ts](../packages/engine/src/cards/legends/jackie-welles-mama-s-favorite.test.ts) — can replace its own defeat after going solo and is removed from the game
 
+<a id="faq-f5220c5b-0204-44a8-b552-3fc139179fbb"></a>
+
+## Jackie Welles: Mama's Favorite
+
+**Question:** If your Jackie Welles is in the field Area with another friendly Unit, and your Rival resolves an effect that reads "Defeat all Units," can you use Jackie Welles's second effect to keep the other friendly Unit from being defeated by the Rival's effect?
+
+**Answer:** Yes.
+
+**Status:** Behavior tests mapped; CI requires them to pass.
+
+**Official sources:**
+
+- [Jackie Welles: Mama's Favorite](https://cyberpunktcg.com/cards/jackie-welles-mama-s-favorite) — `f5220c5b-0204-44a8-b552-3fc139179fbb`
+
+**Unit tests:**
+
+- [packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts](../packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts) — Jackie in the field can replace a different Unit's defeat when Adam defeats all other Units
+
 <a id="faq-15b27a52-f1e8-48fb-9c59-ac9d2d4c6824"></a>
 
 ## Jackie Welles: Pour One Out For Me
 
-**Question:** If I've already played a Blue Unit or Gear this turn before Jackie Welles is face-up, then flip Jackie, can I trigger Jackie's effect that turn by playing another Blue Gear or Unit?
+**Question:** If you've played a Blue Unit this turn, then Call a Legend and flip Jackie Welles face up in your legends area. If you play another Blue Unit or Blue Gear this turn, will Jackie Welles's effect trigger?
 
 **Answer:** No.
 
@@ -1645,7 +1849,7 @@ Sources: [card](https://cyberpunktcg.com/cards/dying-night-v-s-pistol); [rules](
 
 ## Jackie Welles: Pour One Out For Me
 
-**Question:** Does playing a Legend from the Legends area to the field, trigger Jackie Welles's effect?
+**Question:** When you play a Blue Legend from the legends area, does it trigger Jackie Welles' effect if it's the first Blue Unit you've played this turn?
 
 **Answer:** Yes.
 
@@ -1663,7 +1867,7 @@ Sources: [card](https://cyberpunktcg.com/cards/dying-night-v-s-pistol); [rules](
 
 ## Jackie Welles: Pour One Out For Me
 
-**Question:** If I choose an already min Gig for Jackie Welles's effect, can I draw 1?
+**Question:** When resolving Jackie Welles's effect, if you choose a Gig already at its minimum value, you can't decrease it. Because it is a min Gig, will you still get the draw 1 even if you don't decrease it?
 
 **Answer:** No.
 
@@ -1717,7 +1921,7 @@ Sources: [card](https://cyberpunktcg.com/cards/dying-night-v-s-pistol); [rules](
 
 ## Japantown Jonin
 
-**Question:** Can Japantown Jonin choose itself with its own [PLAY] effect?
+**Question:** When resolving the [Play] effect, can Japantown Jonin choose itself?
 
 **Answer:** Yes.
 
@@ -1735,9 +1939,9 @@ Sources: [card](https://cyberpunktcg.com/cards/dying-night-v-s-pistol); [rules](
 
 ## Johnny Silverhand: Never Stop Fighting
 
-**Question:** What "This Unit wins all fights against CORPO Units" mean?
+**Question:** What does the text "This Unit wins all fights against CORPO Units." mean?
 
-**Answer:** When Johnny Silvlerhand attacks (or is attacked by) a CORPO Unit,  he always wins the fight, regardless of power. So, Johnny Silverhand defeats the opposing CORPO Unit (as long as he has power 1+).
+**Answer:** This applies when this Unit fights an opposing CORPO Unit. This Unit will always be determined to be the potential winner when comparing power in a fight.
 
 **Status:** Behavior tests mapped; CI requires them to pass.
 
@@ -1754,7 +1958,7 @@ Sources: [card](https://cyberpunktcg.com/cards/dying-night-v-s-pistol); [rules](
 
 ## Johnny Silverhand: Never Stop Fighting
 
-**Question:** If Johnny wins a fight during a Rival’s turn, does he still ready from his effect?
+**Question:** If your Johnny Silverhand wins a fight for the first time during your rival's turn. Will the first effect of Johnny Silverhand trigger?
 
 **Answer:** Yes.
 
@@ -1772,7 +1976,7 @@ Sources: [card](https://cyberpunktcg.com/cards/dying-night-v-s-pistol); [rules](
 
 ## Johnny Silverhand: Never Stop Fighting
 
-**Question:** If Johnny wins his first fight this turn but is already ready, can I use the effect on his next attack instead?
+**Question:** If Johnny Silverhand is in the ready position when the first effect resolves, will the first effect be able to trigger again the next time Johnny Silverhand wins a fight this turn?
 
 **Answer:** No.
 
@@ -1790,9 +1994,9 @@ Sources: [card](https://cyberpunktcg.com/cards/dying-night-v-s-pistol); [rules](
 
 ## Johnny Silverhand: Never Stop Fighting
 
-**Question:** If Johnny has power 0 when he fights a CORPO Unit., does he still defeat the opposing rival Unit?
+**Question:** If Johnny Silverhand has a power of 0 when determining the winner of a fight against an opposing CORPO Unit, will Johnny Silverhand defeat the opposing CORPO Unit?
 
-**Answer:** No. Johnny Silverhand still wins the fight, but Units at power 0 can't defeat other Units in a fight, so neither Unit is defeated.
+**Answer:** No.
 
 **Status:** Behavior tests mapped; CI requires them to pass.
 
@@ -1808,9 +2012,9 @@ Sources: [card](https://cyberpunktcg.com/cards/dying-night-v-s-pistol); [rules](
 
 ## Johnny Silverhand: Rocking Renegade
 
-**Question:** Can I reduce Johnny Silverhand’s effect cost to 0 €$?
+**Question:** Can you activate the [Spend Icon:] for 0 €$ if you have 2 or more friendly Gigs with 8+ value?
 
-**Answer:** Yes, but you still need to spend Johnny Silverhand to activate it.
+**Answer:** Yes.
 
 **Status:** Behavior tests mapped; CI requires them to pass.
 
@@ -1826,7 +2030,7 @@ Sources: [card](https://cyberpunktcg.com/cards/dying-night-v-s-pistol); [rules](
 
 ## Johnny Silverhand: Rocking Renegade
 
-**Question:** Can I use Johnny's effect on a Unit that wasn't played this turn?
+**Question:** When you resolve the [Spend Icon:] effect, can you choose a friendly Unit already in the field from a previous turn?
 
 **Answer:** Yes.
 
@@ -1844,7 +2048,7 @@ Sources: [card](https://cyberpunktcg.com/cards/dying-night-v-s-pistol); [rules](
 
 ## Johnny Silverhand: Rocking Renegade
 
-**Question:** Can a Unit played on a previous turn still attack the rival Gig area if I use Johnny's effect on it?
+**Question:** When you resolve the [Spend Icon:] effect on a friendly Unit that was played on a previous turn. Will that friendly Unit still be able to attack the rival's Gig area?
 
 **Answer:** Yes.
 
@@ -1858,11 +2062,47 @@ Sources: [card](https://cyberpunktcg.com/cards/dying-night-v-s-pistol); [rules](
 
 - [packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts](../packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts) — johnny-silverhand-rocking-renegade FAQ 2
 
+<a id="faq-2e51228f-cea1-4185-9cd0-6a859932232b"></a>
+
+## Johnny Silverhand: Rocking Renegade
+
+**Question:** You activated Johnny Silverhand's [spend icon] effect and chose a friendly ROCKER Unit you played this turn. That same friendly ROCKER Unit is given the effect "The next time this Unit attacks this turn, it may attack ready Units." Can you then declare an attack with the friendly ROCKER Unit towards a ready rival Unit?
+
+**Answer:** Yes. - Once you declare the attack, you can also choose to target a ready Unit as a valid attack target through the given effect of "The next time this Unit attacks this turn, it may attack ready Units."
+
+**Status:** Behavior tests mapped; CI requires them to pass.
+
+**Official sources:**
+
+- [Johnny Silverhand: Rocking Renegade](https://cyberpunktcg.com/cards/johnny-silverhand-rocking-renegade) — `2e51228f-cea1-4185-9cd0-6a859932232b`
+
+**Unit tests:**
+
+- [packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts](../packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts) — Johnny's played-turn permission combines with a later ready-Unit permission for a ROCKER
+
+<a id="faq-2ffc8e87-969a-4e5c-8329-ee8ac132f2bd"></a>
+
+## Johnny Silverhand: Rocking Renegade
+
+**Question:** If a Unit with the effect "A friendly Unit can attack spent rival Units this turn it's played." from Johnny Silverhand is then given the effect "The next time this Unit attacks this turn, it may attack ready Units," will that Unit now be able to declare an attack on ready Units the turn it's played?
+
+**Answer:** Yes.
+
+**Status:** Behavior tests mapped; CI requires them to pass.
+
+**Official sources:**
+
+- [Johnny Silverhand: Rocking Renegade](https://cyberpunktcg.com/cards/johnny-silverhand-rocking-renegade) — `2ffc8e87-969a-4e5c-8329-ee8ac132f2bd`
+
+**Unit tests:**
+
+- [packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts](../packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts) — Johnny's played-turn permission combines with a later ready-Unit permission for a ROCKER
+
 <a id="faq-3dbd8dd8-e076-4ca2-8103-e648718f35e6"></a>
 
 ## Judy Álvarez: Braindance Maestro
 
-**Question:** If I play a Program from my trash, does the first effect still trigger?
+**Question:** If you play a BRAINDANCE Program from your trash, will it trigger the first effect?
 
 **Answer:** Yes.
 
@@ -1880,7 +2120,7 @@ Sources: [card](https://cyberpunktcg.com/cards/dying-night-v-s-pistol); [rules](
 
 ## Judy Álvarez: Braindance Maestro
 
-**Question:** Can I trigger the first effect multiple times in a turn by playing multiple BRAINDANCE Programs?
+**Question:** Does the first effect trigger for each BRAINDANCE Program you play?
 
 **Answer:** Yes.
 
@@ -1898,7 +2138,7 @@ Sources: [card](https://cyberpunktcg.com/cards/dying-night-v-s-pistol); [rules](
 
 ## Judy Álvarez: Braindance Maestro
 
-**Question:** Can I choose the same friendly Unit with this card's first effect each time I play a Program?
+**Question:** When resolving the first effect, can you choose a friendly Unit that you've already chosen for the same effect from this Legend if you resolved it earlier?
 
 **Answer:** Yes.
 
@@ -1916,7 +2156,7 @@ Sources: [card](https://cyberpunktcg.com/cards/dying-night-v-s-pistol); [rules](
 
 ## Judy Álvarez: Braindance Maestro
 
-**Question:** If I play a [QUICK] BRAINDANCE Program as a reaction on my Rival's turn, does first effect trigger?
+**Question:** If you play a BRAINDANCE Program during your rival's turn, does the first effect of your face-up Judy Álvarez Legend trigger?
 
 **Answer:** Yes.
 
@@ -1934,7 +2174,7 @@ Sources: [card](https://cyberpunktcg.com/cards/dying-night-v-s-pistol); [rules](
 
 ## Judy Álvarez: Nothing to Doubt
 
-**Question:** Can I activate this card's effect if I have no cards left in my deck?
+**Question:** Can you activate the [Spend Icon:] effect when your deck has no cards left?
 
 **Answer:** Yes.
 
@@ -1952,7 +2192,7 @@ Sources: [card](https://cyberpunktcg.com/cards/dying-night-v-s-pistol); [rules](
 
 ## Kerry Eurodyne: Axe, Attitude, Audience
 
-**Question:** If I roll a 1 on a friendly Gig and choose to reroll with Kerry Eurodyne's effect, but don't roll a 1 or 20 on that Gig, do I still get the draw effect for the first result?
+**Question:** If you roll a min or max value on a friendly Gig and choose to reroll using Kerry Eurodyne's first effect, but don't roll a min or max value on the reroll, do you still get to trigger Kerry Eurodyne's second effect?
 
 **Answer:** No.
 
@@ -1970,7 +2210,7 @@ Sources: [card](https://cyberpunktcg.com/cards/dying-night-v-s-pistol); [rules](
 
 ## Kerry Eurodyne: The Last Rockerboy
 
-**Question:** Can I activate Kerry's [Spend Icon:] effect the turn I play him?
+**Question:** Can you activate the [Spend Icon:] effect the same turn you play Kerry Eurodyne?
 
 **Answer:** No.
 
@@ -1988,9 +2228,9 @@ Sources: [card](https://cyberpunktcg.com/cards/dying-night-v-s-pistol); [rules](
 
 ## Kerry Eurodyne: The Last Rockerboy
 
-**Question:** Can I activate Kerry’s [Spend Icon:] effect if I do not control an 8+ Gig?
+**Question:** Can you activate the [Spend Icon:] even if you don't control a Gig with 8+ value?
 
-**Answer:** Yes, but you won't get to draw 2.
+**Answer:** Yes. But if you do not have an 8+ value on resolution, you will not be able to draw 2.
 
 **Status:** Behavior tests mapped; CI requires them to pass.
 
@@ -2006,7 +2246,7 @@ Sources: [card](https://cyberpunktcg.com/cards/dying-night-v-s-pistol); [rules](
 
 ## Kerry Eurodyne: The Last Rockerboy
 
-**Question:** If Kerry readies after I activated his [Spend Icon:] effect, can I activate  it again on the same turn?
+**Question:** If you've already activated [Spend Icon:] effect once this turn and your Kerry Eurodyne is put back into the ready position, can you activate [Spend Icon:] again?
 
 **Answer:** Yes.
 
@@ -2024,7 +2264,7 @@ Sources: [card](https://cyberpunktcg.com/cards/dying-night-v-s-pistol); [rules](
 
 ## Kiroshi Optics
 
-**Question:** Do I have to look at at friendly face-down Legend even if I don't want to?
+**Question:** When resolving the [Attack] effect, do you have to look at a friendly face-down Legend?
 
 **Answer:** Yes.
 
@@ -2060,9 +2300,9 @@ Sources: [card](https://cyberpunktcg.com/cards/dying-night-v-s-pistol); [rules](
 
 ## La Llorona: Ghost of the Past
 
-**Question:** Can I use  a different Unit's [BLOCKER] effect after I block with La Llorna to redirect the attack again?
+**Question:** If you already used [Blocker] on another Unit, can you activate [Blocker] again on La Llorona during the same React step?
 
-**Answer:** Yes. There is no limit of how many times you can use [BLOCKER] in one turn.
+**Answer:** Yes.
 
 **Status:** Behavior tests mapped; CI requires them to pass.
 
@@ -2072,7 +2312,7 @@ Sources: [card](https://cyberpunktcg.com/cards/dying-night-v-s-pistol); [rules](
 
 **Unit tests:**
 
-- [packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts](../packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts) — la-llorona-ghost-of-the-past FAQ 2
+- [packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts](../packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts) — La Llorona can block after another Blocker redirects the attack
 
 <a id="faq-287826c0-e5e6-4383-ab1a-a24314ebc44d"></a>
 
@@ -2098,9 +2338,9 @@ Sources: [card](https://cyberpunktcg.com/cards/dying-night-v-s-pistol); [rules](
 
 ## Les Élémens
 
-**Question:** Who chooses?
+**Question:** If there are multiple, who chooses the unit for the bottom-deck?
 
-**Answer:** The Player activating the card Chooses.
+**Answer:** The player who played the Program and activated it's effect.
 
 **Status:** Behavior tests mapped; CI requires them to pass.
 
@@ -2116,7 +2356,7 @@ Sources: [card](https://cyberpunktcg.com/cards/dying-night-v-s-pistol); [rules](
 
 ## Les Élémens
 
-**Question:** Can I play this card if there is no Rival Unit?
+**Question:** Can you play this card if there are no rival Units?
 
 **Answer:** Yes.
 
@@ -2134,7 +2374,7 @@ Sources: [card](https://cyberpunktcg.com/cards/dying-night-v-s-pistol); [rules](
 
 ## Live with the Aftermath
 
-**Question:** Can I play this Program if I do not have a friendly Unit in the field area?
+**Question:** Can you play this Program if you do not have a friendly Unit in the field area?
 
 **Answer:** Yes.
 
@@ -2152,7 +2392,7 @@ Sources: [card](https://cyberpunktcg.com/cards/dying-night-v-s-pistol); [rules](
 
 ## Live with the Aftermath
 
-**Question:** Can I play this Program if there is no rival Unit in the field area?
+**Question:** Can you play this Program if there are no rival Units in the field area?
 
 **Answer:** Yes.
 
@@ -2170,7 +2410,7 @@ Sources: [card](https://cyberpunktcg.com/cards/dying-night-v-s-pistol); [rules](
 
 ## Live with the Aftermath
 
-**Question:** Can I play this Program if there are no Units in the field area?
+**Question:** Can you play this Program if neither player has any Units in their field area?
 
 **Answer:** Yes.
 
@@ -2184,11 +2424,49 @@ Sources: [card](https://cyberpunktcg.com/cards/dying-night-v-s-pistol); [rules](
 
 - [packages/engine/src/cards/programs/live-with-the-aftermath.test.ts](../packages/engine/src/cards/programs/live-with-the-aftermath.test.ts) — pays and trashes itself without a choice when neither player controls a Unit
 
+<a id="faq-302a8e57-a185-4e0d-9dcd-1879e78900a8"></a>
+
+## Lizzy Wizzy: Delicate Weapon
+
+**Question:** When you finish resolving the activated program's effect with Lizzy Wizzy's effect. Will you place the Program in the trash before you bottom-deck it?
+
+**Answer:** No.
+
+**Status:** Behavior tests mapped; CI requires them to pass.
+
+**Official sources:**
+
+- [Lizzy Wizzy: Delicate Weapon](https://cyberpunktcg.com/cards/lizzy-wizzy-delicate-weapon) — `302a8e57-a185-4e0d-9dcd-1879e78900a8`
+
+**Unit tests:**
+
+- [packages/engine/src/cards/units/lizzy-wizzy-delicate-weapon.test.ts](../packages/engine/src/cards/units/lizzy-wizzy-delicate-weapon.test.ts) — plays a cheap Program from trash for free, finishes it, then bottom-decks it
+- [packages/engine/src/cards/units/lizzy-wizzy-delicate-weapon.test.ts](../packages/engine/src/cards/units/lizzy-wizzy-delicate-weapon.test.ts) — does not offer Jackie again when Lizzy bottom-decks Bonnie and Clyde after its defeat resolves
+- [packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts](../packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts) — Lizzy finishes and bottom-decks her Program before the other pending Play trigger
+
+<a id="faq-7160b6d5-6c36-4951-9753-4bff17b3d3e8"></a>
+
+## Lizzy Wizzy: Delicate Weapon
+
+**Question:** If an effect triggers at the same time the [Play] effect from Lizzy Wizzy triggers and go into pending. You choose to resolve the Lizzy Wizzy effect first to play a Program from your trash. Can you resolve the previous pending effect before the played Program resolves?
+
+**Answer:** No.
+
+**Status:** Behavior tests mapped; CI requires them to pass.
+
+**Official sources:**
+
+- [Lizzy Wizzy: Delicate Weapon](https://cyberpunktcg.com/cards/lizzy-wizzy-delicate-weapon) — `7160b6d5-6c36-4951-9753-4bff17b3d3e8`
+
+**Unit tests:**
+
+- [packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts](../packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts) — Lizzy finishes and bottom-decks her Program before the other pending Play trigger
+
 <a id="faq-bd1e1e2f-a20a-40dc-be90-265bfcb367aa"></a>
 
 ## Maelstrom Goons
 
-**Question:** If I steal more than 1 Gig at a time, does my Rival have to discard more than 1?
+**Question:** Will this effect trigger for each Gig stolen when this Unit steals 2 or more Gigs in the Steal step of an attack, while equipped?
 
 **Answer:** Yes.
 
@@ -2202,30 +2480,11 @@ Sources: [card](https://cyberpunktcg.com/cards/dying-night-v-s-pistol); [rules](
 
 - [packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts](../packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts) — maelstrom-goons FAQ 1
 
-<a id="faq-a40d7f07-d5ed-4ae5-88f7-f5e4e4d4b28f"></a>
-
-## Maelstrom Zealots
-
-**Question:** What is "the opposing rival Unit?"
-
-**Answer:** It's the Unit in a fight with your friendly Unit.
-
-**Status:** Behavior tests mapped; CI requires them to pass.
-
-**Official sources:**
-
-- [Maelstrom Zealots](https://cyberpunktcg.com/cards/maelstrom-zealots) — `a40d7f07-d5ed-4ae5-88f7-f5e4e4d4b28f`
-
-**Unit tests:**
-
-- [packages/engine/src/cards/units/maelstrom-zealots.test.ts](../packages/engine/src/cards/units/maelstrom-zealots.test.ts) — defeats the opposing rival Unit when it loses a fight as the attacker
-- [packages/engine/src/cards/units/maelstrom-zealots.test.ts](../packages/engine/src/cards/units/maelstrom-zealots.test.ts) — defeats the opposing attacker when it loses a fight as the defender
-
 <a id="faq-3dc2ff22-518e-4809-ae1e-f778621642f0"></a>
 
 ## Maelstrom Zealots
 
-**Question:** If my Unit loses a fight but has an effect that it cannot be defeated, does it still lose the fight?
+**Question:** If this Unit has an effect, "This Unit cannot be defeated in a fight this turn," can it still lose the fight?
 
 **Answer:** Yes.
 
@@ -2239,13 +2498,32 @@ Sources: [card](https://cyberpunktcg.com/cards/dying-night-v-s-pistol); [rules](
 
 - [packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts](../packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts) — muamar-reyes-el-capita-n FAQ 3
 
+<a id="faq-be847e04-e0f7-4337-9ba1-d3a795024d1c"></a>
+
+## Maelstrom Zealots
+
+**Question:** When your Maelstrom Zealots' effect defeats the opposing rival Unit. Will your Maelstrom Zealots still be defeated in the fight by the opposing Unit?
+
+**Answer:** Yes.
+
+**Status:** Behavior tests mapped; CI requires them to pass.
+
+**Official sources:**
+
+- [Maelstrom Zealots](https://cyberpunktcg.com/cards/maelstrom-zealots) — `be847e04-e0f7-4337-9ba1-d3a795024d1c`
+
+**Unit tests:**
+
+- [packages/engine/src/cards/units/maelstrom-zealots.test.ts](../packages/engine/src/cards/units/maelstrom-zealots.test.ts) — defeats the opposing rival Unit when it loses a fight as the attacker
+- [packages/engine/src/cards/units/maelstrom-zealots.test.ts](../packages/engine/src/cards/units/maelstrom-zealots.test.ts) — defeats the opposing attacker when it loses a fight as the defender
+
 <a id="faq-9d6d9ce9-9dca-42f9-bb90-0e89c5fed80b"></a>
 
 ## Maman Brigitte: Spirit of Death
 
-**Question:** If I can't discard 2 Programs to gain the rest of the effect, can I choose to just discard 1 anyway?
+**Question:** When resolving the [Play] effect, can you discard 1 Program even if you do not get the rest of the effect?
 
-**Answer:** No. You may discard 2 to resolve the full effect or none at all.
+**Answer:** No.
 
 **Status:** Behavior tests mapped; CI requires them to pass.
 
@@ -2261,7 +2539,7 @@ Sources: [card](https://cyberpunktcg.com/cards/dying-night-v-s-pistol); [rules](
 
 ## MaxTac AV
 
-**Question:** Am I forced to Swap Gigs?
+**Question:** When you resolve the [Play] effect, do you have to swap a friendly Gig with a rival Gig?
 
 **Answer:** No.
 
@@ -2277,29 +2555,33 @@ Sources: [card](https://cyberpunktcg.com/cards/dying-night-v-s-pistol); [rules](
 
 <a id="faq-86289bd1-7a4f-4b3e-b588-b8acc2212ad7"></a>
 
-## MaxTac Heavy
+## MaxTac Heavy / Octant / Trauma Team Operatives
 
-**Question:** Does MaxTac Heavy's effect change the cost of the card?
+**Question:** When you play this Unit, the effect only reduces the €$ required to play the card; it does not change its cost value.
 
-**Answer:** No, only the amount you pay.
+**Answer:** Yes.
 
 **Status:** Behavior tests mapped; CI requires them to pass.
 
 **Official sources:**
 
 - [MaxTac Heavy](https://cyberpunktcg.com/cards/maxtac-heavy) — `86289bd1-7a4f-4b3e-b588-b8acc2212ad7`
+- [Octant](https://cyberpunktcg.com/cards/octant) — `79a2970c-40e7-4d7f-a419-57a4b8eb3c76`
+- [Trauma Team Operatives](https://cyberpunktcg.com/cards/trauma-team-operatives) — `b7e62adb-5a98-482e-8ec7-39fc3d176aa1`
 
 **Unit tests:**
 
-- [packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts](../packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts) — maxtac-heavy FAQ 1
+- [packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts](../packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts) — maxtac-heavy FAQ 1 (MaxTac Heavy)
+- [packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts](../packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts) — octant FAQ 1 (Octant)
+- [packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts](../packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts) — trauma-team-operatives FAQ 1 (Trauma Team Operatives)
 
 <a id="faq-36ecf80a-cd64-4a27-91ac-a079e8d4250b"></a>
 
 ## MaxTac Squadron
 
-**Question:** If I ready my Maxtac Squadron with a different end-of-turn effect before I resolve this effect, can I still ready a friendly face-up Legend?
+**Question:** When resolving the first effect of Maxtac, if Maxtac is ready, can you ready a friendly-face-up Legend?
 
-**Answer:** No. To avoid invalidating Maxtac Squadron's effect, resolve it before any effects that would ready it.
+**Answer:** No.
 
 **Status:** Behavior tests mapped; CI requires them to pass.
 
@@ -2315,7 +2597,7 @@ Sources: [card](https://cyberpunktcg.com/cards/dying-night-v-s-pistol); [rules](
 
 ## MaxTac Suppression Team
 
-**Question:** I played a friendly Legend to the field area with [GO SOLO] this turn. Can it attack even if my rival has a Maxtax Suppression Team?
+**Question:** If I played a Legend with [Go Solo], can it declare an attack if my rival has a MaxTac Suppression Team?
 
 **Answer:** No.
 
@@ -2329,11 +2611,65 @@ Sources: [card](https://cyberpunktcg.com/cards/dying-night-v-s-pistol); [rules](
 
 - [packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts](../packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts) — maxtac-suppression-team FAQ 1
 
+<a id="faq-8923c8fb-4c07-4d04-84af-c759285c212a"></a>
+
+## MaxTac Suppression Team
+
+**Question:** If you played a Unit with [Adrenaline] and then defeated a rival's MaxTac Suppression Team that was already in the rival's Field area. Can the Unit with [Adrenaline] that you played now declare an attack?
+
+**Answer:** Yes.
+
+**Status:** Behavior tests mapped; CI requires them to pass.
+
+**Official sources:**
+
+- [MaxTac Suppression Team](https://cyberpunktcg.com/cards/maxtac-suppression-team) — `8923c8fb-4c07-4d04-84af-c759285c212a`
+
+**Unit tests:**
+
+- [packages/engine/src/cards/units/maxtac-suppression-team.test.ts](../packages/engine/src/cards/units/maxtac-suppression-team.test.ts) — stops restricting the rival Unit as soon as MaxTac leaves the field
+
+<a id="faq-5e7e7fa9-d975-45fd-aaaf-27cd449ac788"></a>
+
+## Memory Relapse
+
+**Question:** Can you choose a rival Unit that is already spent when resolving this effect?
+
+**Answer:** Yes.
+
+**Status:** Behavior tests mapped; CI requires them to pass.
+
+**Official sources:**
+
+- [Memory Relapse](https://cyberpunktcg.com/cards/memory-relapse) — `5e7e7fa9-d975-45fd-aaaf-27cd449ac788`
+
+**Unit tests:**
+
+- [packages/engine/src/cards/programs/memory-relapse.test.ts](../packages/engine/src/cards/programs/memory-relapse.test.ts) — targets an already-spent rival Unit: the spend no-ops, the lock holds, and even Street Cred draws
+
+<a id="faq-5c2726d7-d041-482c-bcf3-30c164e23d22"></a>
+
+## Memory Relapse
+
+**Question:** Can you play this Program if there are no rival Units in play?
+
+**Answer:** Yes.
+
+**Status:** Behavior tests mapped; CI requires them to pass.
+
+**Official sources:**
+
+- [Memory Relapse](https://cyberpunktcg.com/cards/memory-relapse) — `5c2726d7-d041-482c-bcf3-30c164e23d22`
+
+**Unit tests:**
+
+- [packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts](../packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts) — memory-relapse resolves on an empty board without a target
+
 <a id="faq-ae3bd50b-b937-4a8a-8c8a-24dab0acd367"></a>
 
 ## Meredith Stout: Stone Cold Corpo
 
-**Question:** If a Rival adjusts or swaps multiple friendly Gigs simultaneously, does Meredith Stout's effect trigger for each of them?
+**Question:** If your Rival adjusts or swaps multiple friendly Gigs simultaneously, will the third effect of Meredith Stout trigger for each swap?
 
 **Answer:** No.
 
@@ -2347,29 +2683,11 @@ Sources: [card](https://cyberpunktcg.com/cards/dying-night-v-s-pistol); [rules](
 
 - [packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts](../packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts) — meredith-stout-stone-cold-corpo FAQ 1
 
-<a id="faq-a6bfa127-ff5b-4aed-a261-fac2be6a71c5"></a>
-
-## Minotaur
-
-**Question:** Can I still play this card if I don't have more Street Cred than my Rival?
-
-**Answer:** Yes.
-
-**Status:** Behavior tests mapped; CI requires them to pass.
-
-**Official sources:**
-
-- [Minotaur](https://cyberpunktcg.com/cards/minotaur) — `a6bfa127-ff5b-4aed-a261-fac2be6a71c5`
-
-**Unit tests:**
-
-- [packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts](../packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts) — minotaur FAQ 1
-
 <a id="faq-1528eec2-100f-4436-9874-d45f3589e9af"></a>
 
 ## Minotaur
 
-**Question:** Do I have to defeat a rival Unit with power 5 or less, even if I don't want to?
+**Question:** When resolving the [Play] effect, do I have to choose a rival Unit to defeat if there is a valid target?
 
 **Answer:** Yes.
 
@@ -2387,23 +2705,37 @@ Sources: [card](https://cyberpunktcg.com/cards/dying-night-v-s-pistol); [rules](
 
 ## Misty Olszewski: Mender of Broken Spirits
 
-**Question:** Do card types include Legends?
+**Question:** At the end of your turn, when choosing a card type. Can you choose Legend as a valid card type?
 
 **Answer:** Yes.
 
 **Status:** Behavior tests mapped; CI requires them to pass.
 
-**Consolidation:** Equivalent wording: both questions ask whether Legends are a valid card type choice.
-
 **Official sources:**
 
 - [Misty Olszewski: Mender of Broken Spirits](https://cyberpunktcg.com/cards/misty-olszewski-mender-of-broken-spirits) — `e82502be-aaff-4d75-bd4b-87e00e760fa1`
-- [Misty Olszewski: Mender of Broken Spirits](https://cyberpunktcg.com/cards/misty-olszewski-mender-of-broken-spirits) — `1d61a391-26ad-484b-9ae5-621df7aa2adc`
-  - Wording: Can I choose "Legends" for this effect?
 
 **Unit tests:**
 
-- [packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts](../packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts) — misty-olszewski-mender-of-broken-spirits FAQ 2 (Misty Olszewski: Mender of Broken Spirits)
+- [packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts](../packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts) — misty-olszewski-mender-of-broken-spirits FAQ 2
+
+<a id="faq-9afdaa8c-8662-4a0d-aced-d69786b199d3"></a>
+
+## Misty Olszewski: Mender of Broken Spirits
+
+**Question:** If Misty has an effect that reads, "This Unit must attack if it can," Can you declare an attack with Misty?
+
+**Answer:** No.
+
+**Status:** Behavior tests mapped; CI requires them to pass.
+
+**Official sources:**
+
+- [Misty Olszewski: Mender of Broken Spirits](https://cyberpunktcg.com/cards/misty-olszewski-mender-of-broken-spirits) — `9afdaa8c-8662-4a0d-aced-d69786b199d3`
+
+**Unit tests:**
+
+- [packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts](../packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts) — Misty still cannot attack after Mox Inciters requires her to attack if able
 
 <a id="faq-e6eaf7b6-9d18-41a9-8e01-d2d060dafc03"></a>
 
@@ -2423,11 +2755,30 @@ Sources: [card](https://cyberpunktcg.com/cards/dying-night-v-s-pistol); [rules](
 
 - [packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts](../packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts) — modded-kusanagi FAQ 1
 
+<a id="faq-4b894ff4-3838-4abf-ab05-67f4f7fc1811"></a>
+
+## Modded Kusanagi
+
+**Question:** At the end of your turn, Modded Kusanagi's effect triggers while it is under Cyberpsychosis. Can you resolve Modded Kusanagi's effect first to return it to your hand, and then avoid being defeated by Cyberpsychosis?
+
+**Answer:** Yes.
+
+**Status:** Behavior tests mapped; CI requires them to pass.
+
+**Official sources:**
+
+- [Modded Kusanagi](https://cyberpunktcg.com/cards/modded-kusanagi) — `4b894ff4-3838-4abf-ab05-67f4f7fc1811`
+
+**Unit tests:**
+
+- [packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts](../packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts) — resolves Modded Kusanagi first at end of turn and leaves the Unit and Gear in that zone
+- [packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts](../packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts) — resolves Cyberpsychosis first at end of turn and leaves the Unit and Gear in that zone
+
 <a id="faq-d0a32e18-0674-4b46-ae37-e4f5dd4ab053"></a>
 
 ## Modded Muramasa
 
-**Question:** If I have less (Street Cred) than a Rival at the end of my turn, am I forced to ready this Unit?
+**Question:** At the end of your turn, if you have less ☆ (Street Cred) than a Rival, do you have to ready this Unit if it is spent?
 
 **Answer:** Yes.
 
@@ -2445,7 +2796,7 @@ Sources: [card](https://cyberpunktcg.com/cards/dying-night-v-s-pistol); [rules](
 
 ## Mox Inciters
 
-**Question:** I use this on my rival's Unit that has an effect that reads "This Unit can't attack." will that Unit be able to make an attack?
+**Question:** If you resolve the [Play] effect on a rival Unit that has the text "This Unit can't attack," will that rival Unit now be able to attack on the Rival's next turn?
 
 **Answer:** No.
 
@@ -2463,7 +2814,7 @@ Sources: [card](https://cyberpunktcg.com/cards/dying-night-v-s-pistol); [rules](
 
 ## MT0D12 Flathead
 
-**Question:** Am I able to sell this card even if it is a Unit?
+**Question:** Can you choose this card to sell even if it is a Unit?
 
 **Answer:** Yes.
 
@@ -2481,11 +2832,15 @@ Sources: [card](https://cyberpunktcg.com/cards/dying-night-v-s-pistol); [rules](
 
 ## MT0D12 Flathead
 
-**Question:** If I have lower Street Cred when I attack with MT0D12 Flathead, but triggered effects or reactions make my Rival's Street Cred lower than mine, can my Rival then block the MT0D12 Flathead's attack?
+**Question:** When you have less ☆ (Street Cred) than a Rival, you declare an attack on that Rival's Gig area. During that attack's React step, your Rival now has more ☆ (Street Cred) than you. Will your Rival now be able to activate [Blocker] on a rival Unit?
 
-**Answer:** No.
+**Answer:** Yes.
 
-**Status:** Behavior tests mapped; CI requires them to pass.
+**Status:** Unresolved source conflict; current-behavior tests only.
+
+**Conflict:** The FAQ gives the attacker less Street Cred both before and during React, yet permits Blocker. The printed ability prevents blocking in that situation.
+
+Sources: [card](https://cyberpunktcg.com/cards/mt0d12-flathead); [rules](https://cyberpunktcg.com/comprehensive-rules).
 
 **Official sources:**
 
@@ -2494,14 +2849,15 @@ Sources: [card](https://cyberpunktcg.com/cards/dying-night-v-s-pistol); [rules](
 **Unit tests:**
 
 - [packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts](../packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts) — mt0d12-flathead FAQ 2
+- [packages/engine/src/cards/units/mt0d12-flathead.test.ts](../packages/engine/src/cards/units/mt0d12-flathead.test.ts) — can't be blocked while friendly Street Cred is less than a Rival's
 
 <a id="faq-63f515ca-17b9-40ee-83ae-30abb4404bb4"></a>
 
 ## Muamar Reyes: El Capitán
 
-**Question:** If I do not have a friendly Unit, do I have to choose the Draw 1 effect?
+**Question:** When you are resolving the [Call] effect of Muamar Reyes, can you choose "A friendly Unit can't be defeated in a fight this turn." even if there are no friendly Units?
 
-**Answer:** No. You can still "choose" the other effect, it just fails.
+**Answer:** Yes. - There will be no Units to choose from at the time of resolution, and you will do as much as you can when resolving the effect.
 
 **Status:** Behavior tests mapped; CI requires them to pass.
 
@@ -2517,7 +2873,7 @@ Sources: [card](https://cyberpunktcg.com/cards/dying-night-v-s-pistol); [rules](
 
 ## Muamar Reyes: El Capitán
 
-**Question:** Does Muamar Reyes's effect each fight the Unit is in this turn?
+**Question:** Does "A friendly Unit can't be defeated in a fight this turn." count for each time that Unit is in a fight this turn?
 
 **Answer:** Yes.
 
@@ -2535,7 +2891,7 @@ Sources: [card](https://cyberpunktcg.com/cards/dying-night-v-s-pistol); [rules](
 
 ## Muamar Reyes: El Capitán
 
-**Question:** If the chosen Unit with Muamar Reye's effect can't be defeated, can it still lose a fight?
+**Question:** If a Unit can't be defeated in a fight, can it still lose?
 
 **Answer:** Yes.
 
@@ -2549,13 +2905,31 @@ Sources: [card](https://cyberpunktcg.com/cards/dying-night-v-s-pistol); [rules](
 
 - [packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts](../packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts) — muamar-reyes-el-capita-n FAQ 3
 
+<a id="faq-58c1eb56-21db-410b-842a-b06c4e931848"></a>
+
+## Muamar Reyes: El Capitán
+
+**Question:** Will Muamar Reyes's effect, "A friendly Unit can't be defeated in a fight this turn," keep a friendly Unit from being defeated by an effect in the Fight step?
+
+**Answer:** No.
+
+**Status:** Behavior tests mapped; CI requires them to pass.
+
+**Official sources:**
+
+- [Muamar Reyes: El Capitán](https://cyberpunktcg.com/cards/muamar-reyes-el-capita-n) — `58c1eb56-21db-410b-842a-b06c4e931848`
+
+**Unit tests:**
+
+- [packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts](../packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts) — Muamar protects against losing a fight but not a defeat effect in that fight
+
 <a id="faq-526169c5-08ff-4dfe-9690-c385754b658c"></a>
 
 ## Nadia: Fighting Through Grief
 
-**Question:** If Nadia attacks the rival Gig area the turn she is played but an effect causes my Rival to have less Gig's than me, does that cancel Nadia's attack?
+**Question:** If you played Nadia this turn while you controlled more Gigs than your rival, and during the same turn your rival now controls more Gigs than you, can you declare an attack with Nadia?
 
-**Answer:** No.
+**Answer:** Yes.
 
 **Status:** Behavior tests mapped; CI requires them to pass.
 
@@ -2565,15 +2939,15 @@ Sources: [card](https://cyberpunktcg.com/cards/dying-night-v-s-pistol); [rules](
 
 **Unit tests:**
 
-- [packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts](../packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts) — nadia-fighting-through-grief FAQ 1
+- [packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts](../packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts) — Nadia can attack after the Rival overtakes her in Gigs
 
 <a id="faq-44cc0af1-c683-4dd4-882e-7eefd4c443b3"></a>
 
 ## NetWatch Netdriver
 
-**Question:** When I spend a Unit equipped with Netwatch Netdriver to declare an attack, do I get Netwatch Netdriver's effect before or after I resolve the attack?
+**Question:** When a friendly Unit equipped with a NetWatch Netdriver is spent when declaring an attack, can you resolve the NetWatch Netdriver's triggered effect before the React step and before the attack ends?
 
-**Answer:** Before.
+**Answer:** Yes.
 
 **Status:** Behavior tests mapped; CI requires them to pass.
 
@@ -2589,9 +2963,9 @@ Sources: [card](https://cyberpunktcg.com/cards/dying-night-v-s-pistol); [rules](
 
 ## NetWatch Netdriver
 
-**Question:** If I spend a Unit equipped with Netwatch Netdriver to declare an attack, and the Unit or Legend has an [ATTACK] effect, do I get Netwatch Netdriver's effect before or after the [ATTACK] effect?
+**Question:** When you spend a friendly Unit with the [ATTACK]  keyword to declare an attack while equipped with NetWatch Netdriver, both effects trigger at the same time. Can you choose the order in which to resolve the two now-pending effects??
 
-**Answer:** You can choose the order you resolve these effects.
+**Answer:** Yes.
 
 **Status:** Behavior tests mapped; CI requires them to pass.
 
@@ -2608,9 +2982,9 @@ Sources: [card](https://cyberpunktcg.com/cards/dying-night-v-s-pistol); [rules](
 
 ## NetWatch Netdriver
 
-**Question:** If I spend a Unit or Legend equipped with Netwatch Netdriver to activate the Unit/Legend's [Spend Icon:] effect, do I resolve Netwatch Netdriver's effect before or after the activated effect?
+**Question:** When you choose to activate the [Spend Icon:] on a friendly Unit or Legend, the equipped NetWatch Netdriver's effect will trigger. Can you resolve the now pending NetWatch Netdriver effect before the activated [Spend Icon:] effect?
 
-**Answer:** After. Resolve the activated [Spend Icon:] effect first.
+**Answer:** No.
 
 **Status:** Behavior tests mapped; CI requires them to pass.
 
@@ -2626,9 +3000,9 @@ Sources: [card](https://cyberpunktcg.com/cards/dying-night-v-s-pistol); [rules](
 
 ## NetWatch Netdriver
 
-**Question:** If I spend a Legend equipped with Netwatch Netdriver to pay a card's cost, do I resolve Netwatch Netdriver's effect before or after I play the card?
+**Question:** When paying the cost to play a card or activate an effect, you spend a friendly face-up Legend, triggering the effect of the equipped NetWatch Netdriver. Can you resolve the now-pending NetWatch Netdriver effect before you finish resolving the activated Program?
 
-**Answer:** After.
+**Answer:** No.
 
 **Status:** Behavior tests mapped; CI requires them to pass.
 
@@ -2644,9 +3018,9 @@ Sources: [card](https://cyberpunktcg.com/cards/dying-night-v-s-pistol); [rules](
 
 ## Nocturne OP55 N1
 
-**Question:** How do I know if my fixer area is empty?
+**Question:** When is the fixer area empty?
 
-**Answer:** If there are no longer any Gig die in the fixer area then the fixer area is now empty.
+**Answer:** When you no longer have a d4, d6, d8, d10, d12 or d20 in the fixer area.
 
 **Status:** Behavior tests mapped; CI requires them to pass.
 
@@ -2663,7 +3037,7 @@ Sources: [card](https://cyberpunktcg.com/cards/dying-night-v-s-pistol); [rules](
 
 ## Nocturne OP55 N1
 
-**Question:** May I chose an effect even if I cannot meet the requirements to fufill the effect?
+**Question:** When choosing an effect, can you select "A Unit can't attack until your next turn" even if there are no Units in the Field?
 
 **Answer:** Yes.
 
@@ -2681,9 +3055,9 @@ Sources: [card](https://cyberpunktcg.com/cards/dying-night-v-s-pistol); [rules](
 
 ## Nocturne OP55 N1
 
-**Question:** If your fixer area is empty am I forced to play this for 1 eddie?
+**Question:** If your fixer area is empty, can you play this Program for 3 €$ instead of 1 €$?
 
-**Answer:** Yes.
+**Answer:** No.
 
 **Status:** Behavior tests mapped; CI requires them to pass.
 
@@ -2695,29 +3069,11 @@ Sources: [card](https://cyberpunktcg.com/cards/dying-night-v-s-pistol); [rules](
 
 - [packages/engine/src/cards/programs/nocturne-op55-n1.test.ts](../packages/engine/src/cards/programs/nocturne-op55-n1.test.ts) — replaces its play cost with 1 €$ when the fixer area is empty
 
-<a id="faq-79a2970c-40e7-4d7f-a419-57a4b8eb3c76"></a>
-
-## Octant
-
-**Question:** Does Octant's effect change the cost of the card?
-
-**Answer:** No, only the amount you pay.
-
-**Status:** Behavior tests mapped; CI requires them to pass.
-
-**Official sources:**
-
-- [Octant](https://cyberpunktcg.com/cards/octant) — `79a2970c-40e7-4d7f-a419-57a4b8eb3c76`
-
-**Unit tests:**
-
-- [packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts](../packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts) — octant FAQ 1
-
 <a id="faq-b91fa741-e2c0-4974-8663-74d7f661d3e3"></a>
 
 ## Offduty Malfini
 
-**Question:** If my Rival does not have a Unit on the field when I play Offduty Malfini, do I still have to spend it?
+**Question:** When resolving the [Play] effect, will this Unit be spent even if there is no rival Unit?
 
 **Answer:** Yes.
 
@@ -2735,7 +3091,7 @@ Sources: [card](https://cyberpunktcg.com/cards/dying-night-v-s-pistol); [rules](
 
 ## Over the Edge
 
-**Question:** Can I use this to defeat a Unit with 0 power if I do not have a friendly D20?
+**Question:** When resolving this effect, can you defeat a Unit with 0 power without a friendly d20?
 
 **Answer:** No.
 
@@ -2753,7 +3109,7 @@ Sources: [card](https://cyberpunktcg.com/cards/dying-night-v-s-pistol); [rules](
 
 ## Over the Edge
 
-**Question:** Can I defeat my own Unit with this effect?
+**Question:** Can you defeat a friendly Unit with this Program's effect?
 
 **Answer:** Yes.
 
@@ -2771,9 +3127,9 @@ Sources: [card](https://cyberpunktcg.com/cards/dying-night-v-s-pistol); [rules](
 
 ## Over the Edge
 
-**Question:** If I do not control a friendly d20, can I play Over the Edge?
+**Question:** If you don't control a friendly d20, can you play Over the Edge?
 
-**Answer:** Yes, but you cannot defeat a Unit.
+**Answer:** Yes.
 
 **Status:** Behavior tests mapped; CI requires them to pass.
 
@@ -2785,13 +3141,31 @@ Sources: [card](https://cyberpunktcg.com/cards/dying-night-v-s-pistol); [rules](
 
 - [packages/engine/src/cards/programs/over-the-edge.test.ts](../packages/engine/src/cards/programs/over-the-edge.test.ts) — ignores a rival d20 and resolves with no target when no friendly d20 exists
 
+<a id="faq-995ef005-e877-4ffd-9fb4-2ac61ab90889"></a>
+
+## Over the Edge
+
+**Question:** Is a d20 in your Fixer area a friendly Gig?
+
+**Answer:** No.
+
+**Status:** Behavior tests mapped; CI requires them to pass.
+
+**Official sources:**
+
+- [Over the Edge](https://cyberpunktcg.com/cards/over-the-edge) — `995ef005-e877-4ffd-9fb4-2ac61ab90889`
+
+**Unit tests:**
+
+- [packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts](../packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts) — Over the Edge cannot use a d20 still in the Fixer area
+
 <a id="faq-7f11608a-92cf-4b9f-a3b0-9d170ef231c7"></a>
 
 ## Overwatch: Panam's Gift
 
-**Question:** If I use this card's [Spend Icon:] effect but my hand is empty, can I still do the rest of the effect?
+**Question:** Can you activate the [Spend Icon:] effect even if your hand is empty?
 
-**Answer:** No, you must discard 1.
+**Answer:** Yes.
 
 **Status:** Behavior tests mapped; CI requires them to pass.
 
@@ -2803,11 +3177,34 @@ Sources: [card](https://cyberpunktcg.com/cards/dying-night-v-s-pistol); [rules](
 
 - [packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts](../packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts) — overwatch-panam-s-gift FAQ 1
 
+<a id="faq-5514dcc7-6fee-4f37-8049-922a23664c21"></a>
+
+## Overwatch: Panam's Gift
+
+**Question:** If an equipped Zetatech Faceplate is triggered and goes into pending when you activate the [Quick] 1 €$ [Spend Icon:] effect. When you resolve the [Spend Icon:] effect, you move the Zetatech Faceplate to another Unit; can you resolve the pending effect from the Zetatech Faceplate?
+
+**Answer:** Yes. The effect went into pending from the Unit the Zetatech Faceplate was equipped with before it was moved, and the Unit will resolve the effect from the Zetatech Faceplate even if it is no longer equipped.
+
+**Status:** Unresolved source conflict; current-behavior tests only.
+
+**Conflict:** The FAQ describes moving Zetatech Faceplate when Overwatch resolves. Overwatch discards a card and defeats a Unit. Panam Palmer: Nomad Cavalry has the Gear movement effect.
+
+Sources: [card](https://cyberpunktcg.com/cards/overwatch-panam-s-gift); [rules](https://cyberpunktcg.com/comprehensive-rules).
+
+**Official sources:**
+
+- [Overwatch: Panam's Gift](https://cyberpunktcg.com/cards/overwatch-panam-s-gift) — `5514dcc7-6fee-4f37-8049-922a23664c21`
+
+**Unit tests:**
+
+- [packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts](../packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts) — Zetatech Faceplate still adjusts a Gig after Panam moves it off its spent host
+- [packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts](../packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts) — overwatch-panam-s-gift FAQ 1
+
 <a id="faq-933f4b48-5e65-48a8-97ba-3a2e255a8b7d"></a>
 
 ## Pacifica Netrunner
 
-**Question:** Do I have to choose a rival Unit with this effect when played?
+**Question:** When resolving the [Play] effect, do you choose a rival Unit already in the Field area?
 
 **Answer:** Yes.
 
@@ -2823,29 +3220,27 @@ Sources: [card](https://cyberpunktcg.com/cards/dying-night-v-s-pistol); [rules](
 
 <a id="faq-2376d51c-ae2c-4eb6-aed9-d25a05d56e09"></a>
 
-## Padre: Man of the Cross / Wakako Okada: Peace and Harmony
+## Padre: Man of the Cross
 
-**Question:** If there are no viable rival Units, do I have to choose the draw effect?
+**Question:** When resolving Padre's [Call] effect, can you choose "Spend a rival Unit" even if there are no rival Units?
 
-**Answer:** No. You can still "choose" the other effect, it just fails.
+**Answer:** Yes.
 
 **Status:** Behavior tests mapped; CI requires them to pass.
 
 **Official sources:**
 
 - [Padre: Man of the Cross](https://cyberpunktcg.com/cards/padre-man-of-the-cross) — `2376d51c-ae2c-4eb6-aed9-d25a05d56e09`
-- [Wakako Okada: Peace and Harmony](https://cyberpunktcg.com/cards/wakako-okada-peace-and-harmony) — `ab2739ef-ffc9-493d-b523-b6823ba1b618`
 
 **Unit tests:**
 
-- [packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts](../packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts) — padre-man-of-the-cross FAQ 1 (Padre: Man of the Cross)
-- [packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts](../packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts) — wakako-okada-peace-and-harmony FAQ 1 (Wakako Okada: Peace and Harmony)
+- [packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts](../packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts) — padre-man-of-the-cross FAQ 1
 
 <a id="faq-afa9a2eb-1766-49c4-95d5-2c1673aae7dd"></a>
 
 ## Padre: Man of the Cross
 
-**Question:** May I use this card's [Spend Icon:] if all Gigs are already the same value?
+**Question:** Can you activate the [Spend Icon:] effect even if all Gigs are the same value?
 
 **Answer:** Yes.
 
@@ -2863,7 +3258,7 @@ Sources: [card](https://cyberpunktcg.com/cards/dying-night-v-s-pistol); [rules](
 
 ## Panam Palmer: Nomad Cavalry
 
-**Question:** Can I move a Gear from this Legend to an unequipped friendly Unit that's already ready?
+**Question:** When resolving the [Spend Icon:] effect, can you move a Gear from this Legend to an unequipped friendly Unit in the ready position?
 
 **Answer:** Yes.
 
@@ -2899,7 +3294,7 @@ Sources: [card](https://cyberpunktcg.com/cards/dying-night-v-s-pistol); [rules](
 
 ## Panam Palmer: Strength Through Family
 
-**Question:** If I already Called a Legend this turn, can I call another Legend with Panam Palmer's effect?
+**Question:** If you've already called a Legend this turn and then play Panam Palmer, can you call a Legend again for free this turn?
 
 **Answer:** No.
 
@@ -2913,13 +3308,31 @@ Sources: [card](https://cyberpunktcg.com/cards/dying-night-v-s-pistol); [rules](
 
 - [packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts](../packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts) — panam-palmer-strength-through-family FAQ 1
 
+<a id="faq-f8a56ec8-e7a1-401b-af72-95415aa2a792"></a>
+
+## Panam Palmer: Strength Through Family
+
+**Question:** When resolving the [Attack] effect, do you count all friendly face-up Legends in the field and the Legends area?
+
+**Answer:** Yes.
+
+**Status:** Behavior tests mapped; CI requires them to pass.
+
+**Official sources:**
+
+- [Panam Palmer: Strength Through Family](https://cyberpunktcg.com/cards/panam-palmer-strength-through-family) — `f8a56ec8-e7a1-401b-af72-95415aa2a792`
+
+**Unit tests:**
+
+- [packages/engine/src/cards/units/panam-palmer-strength-through-family.test.ts](../packages/engine/src/cards/units/panam-palmer-strength-through-family.test.ts) — on Attack discards exactly 1 then draws for friendly face-up Legends in both valid areas
+
 <a id="faq-070c816a-ea6e-43b6-9408-cf976ef42dac"></a>
 
 ## Peace Offering
 
-**Question:** Does the Gig I set need to be part of the value-pair in order to draw 1?
+**Question:** When you choose a Gig's value to set, does it have to be part of the value pair you control to draw 1?
 
-**Answer:** No. Any friendly value-pair satisfies the conditions.
+**Answer:** No.
 
 **Status:** Behavior tests mapped; CI requires them to pass.
 
@@ -2932,13 +3345,31 @@ Sources: [card](https://cyberpunktcg.com/cards/dying-night-v-s-pistol); [rules](
 - [packages/engine/src/cards/programs/peace-offering.test.ts](../packages/engine/src/cards/programs/peace-offering.test.ts) — may decline the copy and still performs the following value-pair draw
 - [packages/engine/src/cards/programs/peace-offering.test.ts](../packages/engine/src/cards/programs/peace-offering.test.ts) — allows selecting an invalid target and still draws from an existing friendly pair
 
+<a id="faq-42eac469-1258-4d90-ae2a-59f9459c5bae"></a>
+
+## Peace Offering
+
+**Question:** Can you play this Program even if you cannot set a Gig to another's value?
+
+**Answer:** Yes.
+
+**Status:** Behavior tests mapped; CI requires them to pass.
+
+**Official sources:**
+
+- [Peace Offering](https://cyberpunktcg.com/cards/peace-offering) — `42eac469-1258-4d90-ae2a-59f9459c5bae`
+
+**Unit tests:**
+
+- [packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts](../packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts) — peace-offering resolves on an empty board without a target
+
 <a id="faq-1f2d750b-a776-4d1c-bc79-a4621ab2cf0d"></a>
 
 ## Pepe Najarro: Working Doubles
 
-**Question:** What's a value-pair?
+**Question:** What is a value-pair?
 
-**Answer:** Two Gigs with the same value within the same Gig area.
+**Answer:** A value-pair is 2 dice with the same value in the same Gig area.
 
 **Status:** Behavior tests mapped; CI requires them to pass.
 
@@ -2955,7 +3386,7 @@ Sources: [card](https://cyberpunktcg.com/cards/dying-night-v-s-pistol); [rules](
 
 ## Placide: Voodoo Sentinel
 
-**Question:** May I discard 1 Program even if there's no rival Unit to bottom-deck?
+**Question:** When resolving the [Play] or [Attack] effects, can you choose to discard 1 Program if there are no rival Units in the Field area?
 
 **Answer:** Yes.
 
@@ -2971,29 +3402,27 @@ Sources: [card](https://cyberpunktcg.com/cards/dying-night-v-s-pistol); [rules](
 
 <a id="faq-29b8e233-81e1-4660-9df8-eb9002af9562"></a>
 
-## Pyramid Song / Towerfall
+## Pyramid Song
 
-**Question:** If I choose both effetcs, can I choose what order I resolve them?
+**Question:** When choosing both effects, can you choose the order in which you do them?
 
-**Answer:** No, you must resolve the top effect first, then the bottom one.
+**Answer:** No.
 
 **Status:** Behavior tests mapped; CI requires them to pass.
 
 **Official sources:**
 
 - [Pyramid Song](https://cyberpunktcg.com/cards/pyramid-song) — `29b8e233-81e1-4660-9df8-eb9002af9562`
-- [Towerfall](https://cyberpunktcg.com/cards/towerfall) — `cabf44d5-8f4c-420e-b149-e408e4fcc699`
 
 **Unit tests:**
 
-- [packages/engine/src/cards/programs/pyramid-song.test.ts](../packages/engine/src/cards/programs/pyramid-song.test.ts) — both path continues after the first target prompt (power-down then bottom-deck) (Pyramid Song)
-- [packages/engine/src/cards/programs/towerfall.test.ts](../packages/engine/src/cards/programs/towerfall.test.ts) — applies both modes when the caster has less Street Cred (Towerfall)
+- [packages/engine/src/cards/programs/pyramid-song.test.ts](../packages/engine/src/cards/programs/pyramid-song.test.ts) — both path continues after the first target prompt (power-down then bottom-deck)
 
 <a id="faq-e18d31dd-7ee1-4494-8098-a72db45bfa2d"></a>
 
 ## Reboot Optics
 
-**Question:** If my Unit loses a fight but isn't defeated due to this effect, does it still count as losing the fight?
+**Question:** If Reboot Optics protects your Unit from being defeated in a fight, will it still lose?
 
 **Answer:** Yes.
 
@@ -3011,7 +3440,7 @@ Sources: [card](https://cyberpunktcg.com/cards/dying-night-v-s-pistol); [rules](
 
 ## Riot Shield
 
-**Question:** Does this effect force my Rival to use [GO SOLO] on their turn if they have enough €$ available?
+**Question:** Does the effect of Riot Shield force my Rival to activate [Go Solo] on their turn if they can?
 
 **Answer:** No.
 
@@ -3026,12 +3455,13 @@ Sources: [card](https://cyberpunktcg.com/cards/dying-night-v-s-pistol); [rules](
 - [packages/engine/src/cards/gear/riot-shield.test.ts](../packages/engine/src/cards/gear/riot-shield.test.ts) — registers a rival Go Solo cost increase while attached
 - [packages/engine/src/cards/gear/riot-shield.test.ts](../packages/engine/src/cards/gear/riot-shield.test.ts) — lets a rival Go Solo once they pay the +2 €$ (the legend funds 1 itself, 6 eddies cover the rest)
 - [packages/engine/src/cards/gear/riot-shield.test.ts](../packages/engine/src/cards/gear/riot-shield.test.ts) — rejects a rival Go Solo when only the printed base cost is available
+- [packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts](../packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts) — Riot Shield does not force the Rival to Go Solo despite enough Eddies
 
 <a id="faq-7b34456c-7332-4134-9650-5864aee59890"></a>
 
 ## Rita Wheeler: No Stupid Questions
 
-**Question:** If I have no cards left in my deck when I spend a friendly Rita Wheeler, do I lose the game?
+**Question:** When resolving the second effect of Rita Wheeler. If there are no cards left in your deck will you have to draw 1 and then lose the game?
 
 **Answer:** Yes.
 
@@ -3049,7 +3479,7 @@ Sources: [card](https://cyberpunktcg.com/cards/dying-night-v-s-pistol); [rules](
 
 ## River Ward: Detective on the Hunt
 
-**Question:** Can I activate River Ward’s [QUICK] [Spend Icon:] effect if I have no Gear cards in hand?
+**Question:** Can you activate the [QUICK][Spend Icon:] effect on River Ward and fail to play a Gear from your hand?
 
 **Answer:** Yes.
 
@@ -3067,7 +3497,7 @@ Sources: [card](https://cyberpunktcg.com/cards/dying-night-v-s-pistol); [rules](
 
 ## River Ward: Detective on the Hunt
 
-**Question:** Does the Gear have to be equipped to this Legend?
+**Question:** When you play a Gear with cost 2 or less from your hand for free. Does it have to be played to this Legend?
 
 **Answer:** No.
 
@@ -3085,7 +3515,7 @@ Sources: [card](https://cyberpunktcg.com/cards/dying-night-v-s-pistol); [rules](
 
 ## River Ward: Detective on the Hunt
 
-**Question:** Do you have to Trash the top card after searching?
+**Question:** When resolving River Ward's second effect, do you have to trash 1?
 
 **Answer:** Yes.
 
@@ -3103,7 +3533,7 @@ Sources: [card](https://cyberpunktcg.com/cards/dying-night-v-s-pistol); [rules](
 
 ## River Ward: Detective on the Hunt
 
-**Question:** Do I keep the card not Trashed on top of my deck?
+**Question:** When resolving the second effect of River Ward, will you put the card that wasn't trashed back on top of your deck?
 
 **Answer:** Yes.
 
@@ -3121,7 +3551,7 @@ Sources: [card](https://cyberpunktcg.com/cards/dying-night-v-s-pistol); [rules](
 
 ## Rogue Amendiares: Preem Solo
 
-**Question:** Does Rogue Amendiares' effect trigger if she steals a Gig herself?
+**Question:** When you steal a gig with Rogue Amendiares, does the second effect trigger?
 
 **Answer:** Yes.
 
@@ -3133,13 +3563,13 @@ Sources: [card](https://cyberpunktcg.com/cards/dying-night-v-s-pistol); [rules](
 
 **Unit tests:**
 
-- [packages/engine/src/cards/legends/rogue-amendiares-preem-solo.test.ts](../packages/engine/src/cards/legends/rogue-amendiares-preem-solo.test.ts) — resolves once per Gig when a friendly Legend simultaneously steals one even and one odd Gig
+- [packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts](../packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts) — Rogue Preem Solo triggers on the Gig she steals herself
 
 <a id="faq-c66b9c47-a74d-4293-89ae-3d04bbb5bf92"></a>
 
 ## Rogue Amendiares: Preem Solo
 
-**Question:** Does Rogue Amendiares' effect work while face-up in the Legend area?
+**Question:** When Rogue Amendiares is face-up in your Legends area and you steal a gig with a friendly Legend. Will you trigger Rogue Amendiares' second effect?
 
 **Answer:** Yes.
 
@@ -3154,11 +3584,31 @@ Sources: [card](https://cyberpunktcg.com/cards/dying-night-v-s-pistol); [rules](
 - [packages/engine/src/cards/legends/rogue-amendiares-preem-solo.test.ts](../packages/engine/src/cards/legends/rogue-amendiares-preem-solo.test.ts) — draws 1 when a friendly Legend steals an even Gig
 - [packages/engine/src/cards/legends/rogue-amendiares-preem-solo.test.ts](../packages/engine/src/cards/legends/rogue-amendiares-preem-solo.test.ts) — makes a Rival discard 1 when a friendly Legend steals an odd Gig
 
+<a id="faq-b0f84fb0-46ee-4b99-ba25-565731cebbc8"></a>
+
+## Rogue Amendiares: Preem Solo / Royce: Psycho on the Edge
+
+**Question:** What happens to a Gear equipped to a Legend when the Legend is defeated?
+
+**Answer:** When a Legend leaves the field or the legend's area, its equipped Gear follows the Legend to that new area; Gear cannot be equipped in the trash. So, when you remove the Legend from play, the Gear remains in the trash.
+
+**Status:** Behavior tests mapped; CI requires them to pass.
+
+**Official sources:**
+
+- [Rogue Amendiares: Preem Solo](https://cyberpunktcg.com/cards/rogue-amendiares-preem-solo) — `b0f84fb0-46ee-4b99-ba25-565731cebbc8`
+- [Royce: Psycho on the Edge](https://cyberpunktcg.com/cards/royce-psycho-on-the-edge) — `903ccbd0-d2d9-46e0-9ffc-cd5ebddef04a`
+
+**Unit tests:**
+
+- [packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts](../packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts) — rogue-amendiares-preem-solo leaves equipped Gear in the trash when defeated (Rogue Amendiares: Preem Solo)
+- [packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts](../packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts) — royce-psycho-on-the-edge leaves equipped Gear in the trash when defeated (Royce: Psycho on the Edge)
+
 <a id="faq-9ce8258b-6b6a-4157-9054-7923068292d5"></a>
 
 ## Rogue Amendiares: Queen of the Afterlife
 
-**Question:** If I manage to play Rogue Amendiares on my Rival's turn, can I use her [QUICK] effect that turn?
+**Question:** If you play Rogue Amendiares on your rival's turn during the React step. Will you be able to activate the [QUICK] 2 €$, [SPEND ICON:] effect this turn?
 
 **Answer:** No.
 
@@ -3172,11 +3622,66 @@ Sources: [card](https://cyberpunktcg.com/cards/dying-night-v-s-pistol); [rules](
 
 - [packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts](../packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts) — rogue-amendiares-queen-of-the-afterlife FAQ 1
 
+<a id="faq-587d8011-4472-47ec-a36a-bfaea64d61da"></a>
+
+## Rogue Amendiares: Queen of the Afterlife
+
+**Question:** If a friendly Unit steals a Gig with a value less than its power for the first time this turn, and then you play Rogue Amendiares to the field area. Then, if another friendly Unit steals a Gig with a value lower than its power, will you trigger Rogue Amendiares' first effect?
+
+**Answer:** No.
+
+**Status:** Behavior tests mapped; CI requires them to pass.
+
+**Official sources:**
+
+- [Rogue Amendiares: Queen of the Afterlife](https://cyberpunktcg.com/cards/rogue-amendiares-queen-of-the-afterlife) — `587d8011-4472-47ec-a36a-bfaea64d61da`
+
+**Unit tests:**
+
+- [packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts](../packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts) — Rogue cannot ready Eddies for a second qualifying steal (late entry)
+- [packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts](../packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts) — Saul's attacking bonus counts for Rogue even after the attacker and the Gig change
+
+<a id="faq-30697bfe-be0f-4a0a-8de4-09f71eb30bbe"></a>
+
+## Rogue Amendiares: Queen of the Afterlife
+
+**Question:** The first effect of Rogue Amendiares has already resolved this turn from another friendly Unit stealing a Gig with value less than its power. If another friendly Unit steals a Gig with value less than its power this turn, will the first effect of Rogue Amendiares trigger again?
+
+**Answer:** No.
+
+**Status:** Behavior tests mapped; CI requires them to pass.
+
+**Official sources:**
+
+- [Rogue Amendiares: Queen of the Afterlife](https://cyberpunktcg.com/cards/rogue-amendiares-queen-of-the-afterlife) — `30697bfe-be0f-4a0a-8de4-09f71eb30bbe`
+
+**Unit tests:**
+
+- [packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts](../packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts) — Rogue cannot ready Eddies for a second qualifying steal (same copy)
+
+<a id="faq-8d449d55-52c2-4586-ae43-1f796902a3fa"></a>
+
+## Rogue Amendiares: Queen of the Afterlife
+
+**Question:** During this turn, you've already resolved the first effect of a friendly Rogue Amendiares, Queen of the Afterlife, in play; then you play another Rogue Amendiares. If another friendly Unit steals a Gig with a value less than its power this turn, will it trigger the effect of the Rogue Amendiares you played this turn?
+
+**Answer:** No. - The first effect of Rogue Amendiares triggers only on "The first time another friendly Unit steals a Gig with value less than its power each turn"; any other time this turn would be the second time, and so forth.
+
+**Status:** Behavior tests mapped; CI requires them to pass.
+
+**Official sources:**
+
+- [Rogue Amendiares: Queen of the Afterlife](https://cyberpunktcg.com/cards/rogue-amendiares-queen-of-the-afterlife) — `8d449d55-52c2-4586-ae43-1f796902a3fa`
+
+**Unit tests:**
+
+- [packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts](../packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts) — Rogue cannot ready Eddies for a second qualifying steal (second copy)
+
 <a id="faq-506cd2e9-d647-404d-a713-14e340241fcc"></a>
 
 ## Royce: Don't Call Me Simon
 
-**Question:** Do I have to defeat a rival Unit even if I don't want to?
+**Question:** When you resolve the [Play] effect, do you have to defeat a rival Unit if there is a valid target?
 
 **Answer:** Yes.
 
@@ -3194,7 +3699,7 @@ Sources: [card](https://cyberpunktcg.com/cards/dying-night-v-s-pistol); [rules](
 
 ## Royce: Don't Call Me Simon
 
-**Question:** If a rival Unit’s power is reduced to 2 or 3 by another effect this turn, can Royce defeat it?
+**Question:** If a rival Unit's base power of 4 has been lowered by -2 through an effect. Can you defeat that rival Unit with Royce's [Play] effect?
 
 **Answer:** Yes.
 
@@ -3213,9 +3718,9 @@ Sources: [card](https://cyberpunktcg.com/cards/dying-night-v-s-pistol); [rules](
 
 ## Royce: Psycho on the Edge
 
-**Question:** Can I equip Gear to Royce in the Legends area?
+**Question:** Can you equip a Gear to your face-up Royce in the Legends area?
 
-**Answer:** Yes, you can equip face-up Legends in the Legends area.
+**Answer:** Yes.
 
 **Status:** Behavior tests mapped; CI requires them to pass.
 
@@ -3231,7 +3736,7 @@ Sources: [card](https://cyberpunktcg.com/cards/dying-night-v-s-pistol); [rules](
 
 ## Royce: Psycho on the Edge
 
-**Question:** Does the Royce +2 power for each equipped Gear apply while he is still in the Legend area?
+**Question:** During your turn, will your Royce have +2 power for each of its equipped while in the Legends area?
 
 **Answer:** Yes.
 
@@ -3245,29 +3750,11 @@ Sources: [card](https://cyberpunktcg.com/cards/dying-night-v-s-pistol); [rules](
 
 - [packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts](../packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts) — royce-psycho-on-the-edge FAQ 1
 
-<a id="faq-903ccbd0-d2d9-46e0-9ffc-cd5ebddef04a"></a>
-
-## Royce: Psycho on the Edge
-
-**Question:** What happens to a Gear on a Legend when the Legend is removed from play?
-
-**Answer:** When a Legend leaves the field or Legends area, its attached Gear follows the Legend to that area, then is no longer equipped in the new area. So, the Gear remains in that new area when you remove the Legend from play.
-
-**Status:** Behavior tests mapped; CI requires them to pass.
-
-**Official sources:**
-
-- [Royce: Psycho on the Edge](https://cyberpunktcg.com/cards/royce-psycho-on-the-edge) — `903ccbd0-d2d9-46e0-9ffc-cd5ebddef04a`
-
-**Unit tests:**
-
-- [packages/engine/src/cards/legends/royce-psycho-on-the-edge.test.ts](../packages/engine/src/cards/legends/royce-psycho-on-the-edge.test.ts) — is removed from the game rather than trashed after GO SOLO when it leaves the field
-
 <a id="faq-76746ab1-b325-427c-a8ca-499dcff97fb3"></a>
 
 ## Ruthless Lowlife
 
-**Question:** If this Unit is chosen by Mox Inciters to attack but there's no spent rival Unit, is this Unit forced to make an attack on the rival's Gig area?
+**Question:** If your Ruthless Lowlife has been given the effect "A rival Unit must attack next turn if it can," and there are no rival Units. Can your Ruthless Lowlife attack the rival Gig area?
 
 **Answer:** No.
 
@@ -3285,7 +3772,7 @@ Sources: [card](https://cyberpunktcg.com/cards/dying-night-v-s-pistol); [rules](
 
 ## Saburo Arasaka: Stubborn Patriarch
 
-**Question:** Do my Friendly Arasaka Units have +1 power while in the fight or steal step?
+**Question:** Do your friendly ARASAKA Units have +1 power during the Fight and Steal step when attacking?
 
 **Answer:** Yes.
 
@@ -3304,7 +3791,7 @@ Sources: [card](https://cyberpunktcg.com/cards/dying-night-v-s-pistol); [rules](
 
 ## Safety Override
 
-**Question:** Do I need to choose a Unit on the field for this Program to effect?
+**Question:** When you resolve the effect of Safety Override, do you need to choose a friendly Unit currently in the Field area?
 
 **Answer:** Yes.
 
@@ -3321,6 +3808,25 @@ Sources: [card](https://cyberpunktcg.com/cards/safety-override); [rules](https:/
 **Unit tests:**
 
 - [packages/engine/src/cards/programs/safety-override.test.ts](../packages/engine/src/cards/programs/safety-override.test.ts) — is consumed after one friendly loss (single use)
+
+<a id="faq-b9a0ac9f-8d03-47e3-beb8-6f064cee49c0"></a>
+
+## Safety Override
+
+**Question:** When the Safety Override effect on a friendly Unit defeats an opposing Unit, will your friendly Unit still be defeated by losing the fight?
+
+**Answer:** Yes.
+
+**Status:** Behavior tests mapped; CI requires them to pass.
+
+**Official sources:**
+
+- [Safety Override](https://cyberpunktcg.com/cards/safety-override) — `b9a0ac9f-8d03-47e3-beb8-6f064cee49c0`
+
+**Unit tests:**
+
+- [packages/engine/src/cards/programs/safety-override.test.ts](../packages/engine/src/cards/programs/safety-override.test.ts) — can be played as a QUICK reaction and defeats the rival attacker when the defender loses
+- [packages/engine/src/cards/programs/safety-override.test.ts](../packages/engine/src/cards/programs/safety-override.test.ts) — defeats the opposing rival Unit when a friendly Unit loses a fight
 
 <a id="faq-2507570b-3a3a-4c5e-bb34-451ebf248cc4"></a>
 
@@ -3340,11 +3846,29 @@ Sources: [card](https://cyberpunktcg.com/cards/safety-override); [rules](https:/
 
 - [packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts](../packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts) — sandayu-oda-hanako-s-guardian FAQ 1
 
+<a id="faq-0ae5584d-2dcc-4dd3-811e-953c63363cf9"></a>
+
+## Sandayu Oda: Hanako's Guardian
+
+**Question:** Does "This Unit can attack rival Units the turn it's played" effect allow Oda to attack a ready rival Unit?
+
+**Answer:** No. You still need to attack a spent rival Unit to make a valid attack.
+
+**Status:** Behavior tests mapped; CI requires them to pass.
+
+**Official sources:**
+
+- [Sandayu Oda: Hanako's Guardian](https://cyberpunktcg.com/cards/sandayu-oda-hanako-s-guardian) — `0ae5584d-2dcc-4dd3-811e-953c63363cf9`
+
+**Unit tests:**
+
+- [packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts](../packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts) — sandayu-oda-hanako-s-guardian grants no attack on a ready Unit
+
 <a id="faq-66f0aa50-b90c-4bf0-9a02-ddfbec146375"></a>
 
 ## Sandevistan
 
-**Question:** At the end of my turn do I have to ready this Unit or Legend even if I don't want to?
+**Question:** If Sandevistan is equipped to a friendly Unit or Legend that is spent at the end of your turn, will you have to ready that Unit or Legend when the effect from the Sandevistan resolves?
 
 **Answer:** Yes.
 
@@ -3363,7 +3887,7 @@ Sources: [card](https://cyberpunktcg.com/cards/safety-override); [rules](https:/
 
 ## Sasha Yakovleva: Won't Let You Down
 
-**Question:** If I attack the rival Gig area with Sasha but she has 0 power, does she steal a Gig?
+**Question:** During the steal step of an attack, if Sasha has a power of 0, will Sasha be able to steal a Gig?
 
 **Answer:** No.
 
@@ -3381,9 +3905,9 @@ Sources: [card](https://cyberpunktcg.com/cards/safety-override); [rules](https:/
 
 ## Sasha Yakovleva: Won't Let You Down
 
-**Question:** When I declare an attack with Sasha Yakovleva, can I use her [ATTACK] effect before I choose a target?
+**Question:** Will you be able to trigger and resolve the [Attack] effect before you declare a valid attack target with Sasha Yakovleva?
 
-**Answer:** No. You must declare the attack target before revealing the card for her [ATTACK] effect.
+**Answer:** No.
 
 **Status:** Behavior tests mapped; CI requires them to pass.
 
@@ -3399,7 +3923,7 @@ Sources: [card](https://cyberpunktcg.com/cards/safety-override); [rules](https:/
 
 ## Satori: Sword of Saburo
 
-**Question:** If a friendly Unit equipped with Satori fights a Unit of the same power and they defeat each other, do I still draw 1?
+**Question:** Your Unit, equipped with Satori, loses a fight and is defeated, but the opposing Unit also loses and is defeated. Will the Satori effect still trigger because the opposing Unit also loses?
 
 **Answer:** No.
 
@@ -3417,7 +3941,7 @@ Sources: [card](https://cyberpunktcg.com/cards/safety-override); [rules](https:/
 
 ## Satori: Sword of Saburo
 
-**Question:** If my Unit equipped with Satori is attacked by a rival Unit and my Unit wins the fight, do I draw 1?
+**Question:** If a friendly Unit equipped with Satori wins a fight from an attack by a rival Unit. Will the Satori effect trigger when the equipped friendly Unit wins this fight?
 
 **Answer:** Yes.
 
@@ -3435,7 +3959,7 @@ Sources: [card](https://cyberpunktcg.com/cards/safety-override); [rules](https:/
 
 ## Saul Bright: Stormrider
 
-**Question:** Do other Units keep the +2 power while fighting and stealing too?
+**Question:** Will other friendly Units have +2 power during the attack's fight and steal steps?
 
 **Answer:** Yes.
 
@@ -3447,13 +3971,15 @@ Sources: [card](https://cyberpunktcg.com/cards/safety-override); [rules](https:/
 
 **Unit tests:**
 
-- [packages/engine/src/cards/units/saul-bright-stormrider.test.ts](../packages/engine/src/cards/units/saul-bright-stormrider.test.ts) — costs exactly 8 to play and enters with Lag
+- [packages/engine/src/cards/units/saul-bright-stormrider.test.ts](../packages/engine/src/cards/units/saul-bright-stormrider.test.ts) — buffs another friendly Unit only while it attacks and never buffs Saul himself
+- [packages/engine/src/cards/units/saul-bright-stormrider.test.ts](../packages/engine/src/cards/units/saul-bright-stormrider.test.ts) — gives another friendly attacking Unit +2 power and readies up to 3 Units
+- [packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts](../packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts) — Saul's attacking bonus counts for Rogue even after the attacker and the Gig change
 
 <a id="faq-461379b1-06dd-4753-91b2-1fdabc5024e0"></a>
 
 ## Screw: Lovelorn Fool
 
-**Question:** If I have another Unit in my trash, do I have to add it to my hand  even if I don't want to?
+**Question:** Will you have to add another Unit from your trash when resolving the [Defeated] effect?
 
 **Answer:** Yes.
 
@@ -3471,7 +3997,7 @@ Sources: [card](https://cyberpunktcg.com/cards/safety-override); [rules](https:/
 
 ## Screw: Lovelorn Fool
 
-**Question:** Can Screw's effect add a different copy of Screw from my trash to my hand?
+**Question:** When you resolve the [Defeated] effect, can you add another Screw, Lovelorn Fool from your trash to your hand?
 
 **Answer:** Yes.
 
@@ -3489,9 +4015,9 @@ Sources: [card](https://cyberpunktcg.com/cards/safety-override); [rules](https:/
 
 ## Shattered Memories
 
-**Question:** If neither player has cards in hand when I play Shattered Memories, what happens?
+**Question:** Will you be able to play this Program if either player has no cards in their hand?
 
-**Answer:** Each player may still choose to draw 5, and the total number of discarded cards equals 0.
+**Answer:** Yes.
 
 **Status:** Behavior tests mapped; CI requires them to pass.
 
@@ -3507,7 +4033,7 @@ Sources: [card](https://cyberpunktcg.com/cards/safety-override); [rules](https:/
 
 ## Sketchy Ripper
 
-**Question:** When I search the top 3 cards of my deck, can I choose not to reveal any cards and bottom-deck them all even if there's a Gear among them?
+**Question:** When you search the top 3 cards of your deck with the [Attack] effect, can you choose not to reveal any cards, even if there is a valid target, and then bottom-deck them in a random order?
 
 **Answer:** Yes.
 
@@ -3519,13 +4045,13 @@ Sources: [card](https://cyberpunktcg.com/cards/safety-override); [rules](https:/
 
 **Unit tests:**
 
-- [packages/engine/src/cards/units/sketchy-ripper.test.ts](../packages/engine/src/cards/units/sketchy-ripper.test.ts) — searches the top 3 on attack, reveals a Gear, and adds it to hand
+- [packages/engine/src/cards/units/sketchy-ripper.test.ts](../packages/engine/src/cards/units/sketchy-ripper.test.ts) — can choose no Gear and still resolves the attack trigger
 
 <a id="faq-c41cdb0c-25d6-47ec-8c4c-5bb900a14b3e"></a>
 
 ## Swordwise Huscle
 
-**Question:** If this Unit gains 5+ power while fighting or after I declare an attack or in a fight. Do I draw 1?
+**Question:** If the [Attack] effect has finished resolving with this Unit at 3 power and then, during the attack, this Unit has 5+ power. Can you draw 1 from the effect?
 
 **Answer:** No.
 
@@ -3543,7 +4069,7 @@ Sources: [card](https://cyberpunktcg.com/cards/safety-override); [rules](https:/
 
 ## Synapse Burnout
 
-**Question:** Does this effect count friendly face-up Legends in the field area?
+**Question:** When this friendly Unit is in a fight, does it have +1 power for each friendly face-up Legend in the Legends and Field area?
 
 **Answer:** Yes.
 
@@ -3561,7 +4087,7 @@ Sources: [card](https://cyberpunktcg.com/cards/safety-override); [rules](https:/
 
 ## Synapse Burnout
 
-**Question:** If I use this on a friendly Legend in that field area that is now a also a Unit, does the Legend count itself for a +1?
+**Question:** If you use this on a friendly face-up Legend that was played to the Field area, will that Legend get +1 while fighting rival Units this turn?
 
 **Answer:** Yes.
 
@@ -3579,7 +4105,7 @@ Sources: [card](https://cyberpunktcg.com/cards/safety-override); [rules](https:/
 
 ## Take Control
 
-**Question:** Does this apply to Units stealing Gigs through effects outside of attacking?
+**Question:** When a rival Unit attempts to steal a Gig through an effect, it steals 1 fewer Gig this turn while under the effect of Take Control.
 
 **Answer:** Yes.
 
@@ -3597,9 +4123,9 @@ Sources: [card](https://cyberpunktcg.com/cards/safety-override); [rules](https:/
 
 ## Take Control
 
-**Question:** If I use Take Control on a rival Unit that would normally steal 1 Gig but is equipped with Gorilla Arms, how many Gigs does it actually steal?
+**Question:** When a friendly Unit equipped with a Gorilla Arms at 9 power attempts to steal a Gig from an attack but can only steal 0 Gigs due to a rival's Take Control effect, will the equipped Gorilla Arms trigger off the Unit's attempt to steal the Gig?
 
-**Answer:** 0 Gigs. Take Control's effect prevents the rival Unit from stealing a Gig, which means Gorilla Arms does not activate.
+**Answer:** No.
 
 **Status:** Behavior tests mapped; CI requires them to pass.
 
@@ -3615,7 +4141,7 @@ Sources: [card](https://cyberpunktcg.com/cards/safety-override); [rules](https:/
 
 ## T-Bug: Amateur Philosopher
 
-**Question:** Do I have to reveal the friendly face-down Legends I look at?
+**Question:** Do you have to reveal the friendly face-down Legend you look at when resolving this Unit's [Defeated] effect?
 
 **Answer:** No.
 
@@ -3634,7 +4160,7 @@ Sources: [card](https://cyberpunktcg.com/cards/safety-override); [rules](https:/
 
 ## T-Bug: Amateur Philosopher
 
-**Question:** Do I have to look at my Legends even if I don't want to?
+**Question:** When resolving this Unit's [Defeated] effect, do you have to look at all your friendly face-down Legends?
 
 **Answer:** Yes.
 
@@ -3652,7 +4178,7 @@ Sources: [card](https://cyberpunktcg.com/cards/safety-override); [rules](https:/
 
 ## Tetratronic Rippler
 
-**Question:** When searching the top card of the deck is the card still currently counted as being in the deck?
+**Question:** When resolving the effect to search the top card of your deck. Is the card you're searching for still counted as part of the deck?
 
 **Answer:** Yes.
 
@@ -3664,15 +4190,88 @@ Sources: [card](https://cyberpunktcg.com/cards/safety-override); [rules](https:/
 
 **Unit tests:**
 
+- [packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts](../packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts) — tetratronic-rippler FAQ 5
+
+<a id="faq-a241cffa-c134-4ea5-9692-c155375f63c3"></a>
+
+## Tetratronic Rippler
+
+**Question:** When a friendly Unit equipped with a Tetratronic Rippler is spent when declaring an attack, can you resolve the Tetratronic Rippler's triggered effect before the React step and before the attack ends?
+
+**Answer:** Yes.
+
+**Status:** Behavior tests mapped; CI requires them to pass.
+
+**Official sources:**
+
+- [Tetratronic Rippler](https://cyberpunktcg.com/cards/tetratronic-rippler) — `a241cffa-c134-4ea5-9692-c155375f63c3`
+
+**Unit tests:**
+
 - [packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts](../packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts) — tetratronic-rippler FAQ 1
+
+<a id="faq-07efe66d-4a02-424c-9d9f-a15163f36191"></a>
+
+## Tetratronic Rippler
+
+**Question:** When you spend a friendly Unit with the [Attack] keyword to declare an attack while equipped with Tetratronic Rippler, both effects trigger at the same time. Can you choose the order in which to resolve the two now-pending effects?
+
+**Answer:** Yes.
+
+**Status:** Behavior tests mapped; CI requires them to pass.
+
+**Official sources:**
+
+- [Tetratronic Rippler](https://cyberpunktcg.com/cards/tetratronic-rippler) — `07efe66d-4a02-424c-9d9f-a15163f36191`
+
+**Unit tests:**
+
+- [packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts](../packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts) — tetratronic-rippler FAQ 2 (spend first)
+- [packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts](../packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts) — tetratronic-rippler FAQ 2 (attack first)
+
+<a id="faq-b577753b-b94c-4429-9fab-a209ef0aac85"></a>
+
+## Tetratronic Rippler
+
+**Question:** When you choose to activate the [Spend Icon:]  on a friendly Unit or Legend, the equipped Tetratronic Rippler's effect will trigger. Can you resolve the now pending Tetratronic Rippler effect before the activated [spend icon:] effect?
+
+**Answer:** No.
+
+**Status:** Behavior tests mapped; CI requires them to pass.
+
+**Official sources:**
+
+- [Tetratronic Rippler](https://cyberpunktcg.com/cards/tetratronic-rippler) — `b577753b-b94c-4429-9fab-a209ef0aac85`
+
+**Unit tests:**
+
+- [packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts](../packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts) — tetratronic-rippler FAQ 3
+
+<a id="faq-0e2f7008-09dc-4eda-ae31-750c16f84419"></a>
+
+## Tetratronic Rippler
+
+**Question:** When paying the cost to play a card or activate an effect, you spend a friendly face-up Legend, triggering the effect of the equipped Tetratronic Rippler. Can you resolve the now-pending Tetratronic Rippler effect before you finish resolving the activated Program?
+
+**Answer:** No.
+
+**Status:** Behavior tests mapped; CI requires them to pass.
+
+**Official sources:**
+
+- [Tetratronic Rippler](https://cyberpunktcg.com/cards/tetratronic-rippler) — `0e2f7008-09dc-4eda-ae31-750c16f84419`
+
+**Unit tests:**
+
+- [packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts](../packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts) — tetratronic-rippler FAQ 4
 
 <a id="faq-8151aa53-358f-4d39-b3f6-58b165127b8e"></a>
 
 ## The Heist
 
-**Question:** If I trash 1 or more Gears from this effect, do I have to add one to my hand even if I don't want to?
+**Question:** When resolving this effect, you trash at least one Gear; can you choose not to add a Gear to your hand?
 
-**Answer:** Yes.
+**Answer:** No.
 
 **Status:** Behavior tests mapped; CI requires them to pass.
 
@@ -3688,9 +4287,9 @@ Sources: [card](https://cyberpunktcg.com/cards/safety-override); [rules](https:/
 
 ## The Heist
 
-**Question:** If I choose a Gear with cost equal to the value of a friendly Gig, do I have to play it for free, or can I just add it to my hand?
+**Question:** When you resolve this effect, you trash a Gear with a cost equal to the value of a friendly Gig. When you choose the Gear, do you have to play it for free instead of adding it to your hand?
 
-**Answer:** You may add it to your hand if you don't want to play it immediately. (But if you play it later, you must pay its cost normally.)
+**Answer:** No.
 
 **Status:** Behavior tests mapped; CI requires them to pass.
 
@@ -3706,9 +4305,9 @@ Sources: [card](https://cyberpunktcg.com/cards/safety-override); [rules](https:/
 
 ## The Relic: Experimental Biochip
 
-**Question:** When a Unit or Legend equipped with The Relic is defeated, do I move any equipped Gear on it to the bottom-deck, too?
+**Question:** When you resolve the [Defeated] effect to bottom-deck the equipped Unit or Legend, will the Gear that moved with it to the trash also be bottom-decked?
 
-**Answer:** No. The Unit/Legend moves to the trash first, so any Gear (including The Relic) remains in the trash when you bottom-deck the Unit/Legend.
+**Answer:** No.
 
 **Status:** Behavior tests mapped; CI requires them to pass.
 
@@ -3724,7 +4323,7 @@ Sources: [card](https://cyberpunktcg.com/cards/safety-override); [rules](https:/
 
 ## Three Mouths, One Desire
 
-**Question:** When searching the top 3 cards of my deck, are the cards still considered part of the deck?
+**Question:** While you are searching the top 3 cards of your deck with this Program's effect, do those cards still count toward your deck count?
 
 **Answer:** Yes.
 
@@ -3738,11 +4337,29 @@ Sources: [card](https://cyberpunktcg.com/cards/safety-override); [rules](https:/
 
 - [packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts](../packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts) — three-mouths-one-desire FAQ 1
 
+<a id="faq-1267e60c-913c-4e6a-8f12-b785b77b6cd5"></a>
+
+## Three Mouths, One Desire
+
+**Question:** When resolving this Program's effect, if you have a min Gig, do you have to add 1 card from those searched to your hand?
+
+**Answer:** Yes.
+
+**Status:** Behavior tests mapped; CI requires them to pass.
+
+**Official sources:**
+
+- [Three Mouths, One Desire](https://cyberpunktcg.com/cards/three-mouths-one-desire) — `1267e60c-913c-4e6a-8f12-b785b77b6cd5`
+
+**Unit tests:**
+
+- [packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts](../packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts) — Three Mouths requires at least one card even with a min Gig
+
 <a id="faq-2a2fadce-85ca-49cd-a9a5-76a77e5cf615"></a>
 
 ## Towerfall
 
-**Question:** IfI have the same amount of Street Cred as a Rival, do I get both effects?
+**Question:** If you have the same Street Cred value as your Rival, can you choose both options for the Program's effect?
 
 **Answer:** No.
 
@@ -3756,29 +4373,29 @@ Sources: [card](https://cyberpunktcg.com/cards/safety-override); [rules](https:/
 
 - [packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts](../packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts) — towerfall FAQ 1
 
-<a id="faq-b7e62adb-5a98-482e-8ec7-39fc3d176aa1"></a>
+<a id="faq-cabf44d5-8f4c-420e-b149-e408e4fcc699"></a>
 
-## Trauma Team Operatives
+## Towerfall
 
-**Question:** Does Trauma Team Operatives' effect change the cost of the card?
+**Question:** When you have to choose both effects of this Program instead of one, you must resolve the "Give all rival Units -5 power this turn" before you resolve the "Bottom-deck all rival Units with power 0.
 
-**Answer:** No, only the amount you pay.
+**Answer:** Yes.
 
 **Status:** Behavior tests mapped; CI requires them to pass.
 
 **Official sources:**
 
-- [Trauma Team Operatives](https://cyberpunktcg.com/cards/trauma-team-operatives) — `b7e62adb-5a98-482e-8ec7-39fc3d176aa1`
+- [Towerfall](https://cyberpunktcg.com/cards/towerfall) — `cabf44d5-8f4c-420e-b149-e408e4fcc699`
 
 **Unit tests:**
 
-- [packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts](../packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts) — trauma-team-operatives FAQ 1
+- [packages/engine/src/cards/programs/towerfall.test.ts](../packages/engine/src/cards/programs/towerfall.test.ts) — applies both modes when the caster has less Street Cred
 
 <a id="faq-cc187a60-e949-4ff2-a8d2-38adf6ff32e9"></a>
 
 ## Trust No One
 
-**Question:** Does the Gig I decrease with the effect have to be the min Gig I use for the draw 1 effect condition?
+**Question:** Does the Gig you chose to decrease when resolving this effect have to be the min Gig required to draw 1?
 
 **Answer:** No.
 
@@ -3792,11 +4409,29 @@ Sources: [card](https://cyberpunktcg.com/cards/safety-override); [rules](https:/
 
 - [packages/engine/src/cards/programs/trust-no-one.test.ts](../packages/engine/src/cards/programs/trust-no-one.test.ts) — may decline the Gig decrease and still draws for an existing friendly min Gig
 
+<a id="faq-d731ae05-e1b3-4811-a67f-6512e9a00146"></a>
+
+## Trust No One
+
+**Question:** Can you play this Program if there are no Gigs to decrease?
+
+**Answer:** Yes.
+
+**Status:** Behavior tests mapped; CI requires them to pass.
+
+**Official sources:**
+
+- [Trust No One](https://cyberpunktcg.com/cards/trust-no-one) — `d731ae05-e1b3-4811-a67f-6512e9a00146`
+
+**Unit tests:**
+
+- [packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts](../packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts) — trust-no-one resolves on an empty board without a target
+
 <a id="faq-0c12a0d1-b75a-4269-b1b5-68d5e80acf4b"></a>
 
 ## Tyger's Whisper
 
-**Question:** If I don't Call a Legend for free when I play this card, can I Call a Legend for free later instead?
+**Question:** If you do not Call a Legend for free when resolving the [Play] effect. If you use the Call a Legend game action later this turn, can you do it for free?
 
 **Answer:** No.
 
@@ -3814,7 +4449,7 @@ Sources: [card](https://cyberpunktcg.com/cards/safety-override); [rules](https:/
 
 ## Tyger's Whisper
 
-**Question:** If I manage to play Tyger's Whisper on my Rival's turn, can I Call a Legend for free through its [PLAY] effect?
+**Question:** If you play this Unit on your rival's turn, will you be able to Call a Legend for free when resolving the [Play] effect?
 
 **Answer:** Yes.
 
@@ -3832,7 +4467,7 @@ Sources: [card](https://cyberpunktcg.com/cards/safety-override); [rules](https:/
 
 ## Tyger's Whisper
 
-**Question:** If I already Called a Legend this turn, can I call another Legend with Tyger's Whisper's [PLAY] effect?
+**Question:** If you already Called a Legend once this turn, can you Call a Legend for free when resolving the [Play] effect?
 
 **Answer:** No.
 
@@ -3850,7 +4485,7 @@ Sources: [card](https://cyberpunktcg.com/cards/safety-override); [rules](https:/
 
 ## Unlikely Bond
 
-**Question:** If I play this when there are no rival Units do I still have to bottom deck a friendly Unit?
+**Question:** When resolving this Program's effect, if there are no spent rival Units, do you have to bottom-deck a ready friendly Unit?
 
 **Answer:** Yes.
 
@@ -3868,7 +4503,7 @@ Sources: [card](https://cyberpunktcg.com/cards/safety-override); [rules](https:/
 
 ## Valentino Guerrera
 
-**Question:** If Valentino Guerrera attacks a ready rival Unit with [BLOCKER], can the attacked Unit use its own [BLOCKER] effect?
+**Question:** If your Valentino Guerra attacks a rival Unit with [BLOCKER] that is in the ready position, can the attacked rival Unit in the ready position activate [BLOCKER] during the React step?
 
 **Answer:** No.
 
@@ -3886,7 +4521,7 @@ Sources: [card](https://cyberpunktcg.com/cards/safety-override); [rules](https:/
 
 ## Valentino Street Racer
 
-**Question:** If I give a friendly Unit [ADRENALINE] on my Rival's turn, can it make an attack?
+**Question:** If you play this Unit on your rival's turn and give another friendly Unit with cost 5 or less [Adrenaline], can you now attack with that Unit on your rival's turn?
 
 **Answer:** No.
 
@@ -3904,7 +4539,7 @@ Sources: [card](https://cyberpunktcg.com/cards/safety-override); [rules](https:/
 
 ## V: Corporate Exile
 
-**Question:** Can I play this Legend to the Field area without using the [GO SOLO] keyword?
+**Question:** Can you play this Legend to the Field area by paying its cost instead of paying the cost to activate the [Go Solo] keyword?
 
 **Answer:** Yes.
 
@@ -3922,7 +4557,7 @@ Sources: [card](https://cyberpunktcg.com/cards/safety-override); [rules](https:/
 
 ## Viktor Vektor: Drop Your Illusions
 
-**Question:** If I have a way to play a Gear on my rival's turn, do I still get the  -3 €$ discount?
+**Question:** If you play a CYBERWARE Gear on your rival's turn, will you still get the -3 €$ effect?
 
 **Answer:** Yes.
 
@@ -3940,9 +4575,9 @@ Sources: [card](https://cyberpunktcg.com/cards/safety-override); [rules](https:/
 
 ## Viktor Vektor: Drop Your Illusions
 
-**Question:** When I play my first Cyberware each turn, do I have to pay the reduced amount even if I would prefer to pay full price?
+**Question:** When playing your first CYBERWARE Gear this turn can you choose not to have the -3 €$ reduction?
 
-**Answer:** Yes, the discount is mandatory.
+**Answer:** No.
 
 **Status:** Behavior tests mapped; CI requires them to pass.
 
@@ -3954,11 +4589,29 @@ Sources: [card](https://cyberpunktcg.com/cards/safety-override); [rules](https:/
 
 - [packages/engine/src/cards/units/viktor-vektor-drop-your-illusions.test.ts](../packages/engine/src/cards/units/viktor-vektor-drop-your-illusions.test.ts) — reduces the first Cyberware Gear played each turn by 3 €$, minimum 1
 
+<a id="faq-9047f2f5-b97d-47ae-964c-11e58ed5e4b6"></a>
+
+## Viktor Vektor: Drop Your Illusions
+
+**Question:** When you play your first CYBERWARE Gear each turn for -3 €$, does it also reduce the cost value of the Gear you play?
+
+**Answer:** No.
+
+**Status:** Behavior tests mapped; CI requires them to pass.
+
+**Official sources:**
+
+- [Viktor Vektor: Drop Your Illusions](https://cyberpunktcg.com/cards/viktor-vektor-drop-your-illusions) — `9047f2f5-b97d-47ae-964c-11e58ed5e4b6`
+
+**Unit tests:**
+
+- [packages/engine/src/cards/units/viktor-vektor-drop-your-illusions.test.ts](../packages/engine/src/cards/units/viktor-vektor-drop-your-illusions.test.ts) — reduces the first Cyberware Gear played each turn by 3 €$, minimum 1
+
 <a id="faq-03d7a874-2d53-4fc9-9f7d-905cebcedcc7"></a>
 
 ## Viktor Vektor: Sit Down and Relax
 
-**Question:** When I search the top 5 cards of my deck, can I choose not to reveal any cards and bottom-deck them all even if there's a viable Gear among them?
+**Question:** When you search the top 5 cards of your deck with the [Call] effect, can you choose not to reveal any cards, even if there is a valid target, and instead put them on the bottom of the deck in random order?
 
 **Answer:** Yes.
 
@@ -3976,9 +4629,9 @@ Sources: [card](https://cyberpunktcg.com/cards/safety-override); [rules](https:/
 
 ## Viktor Vektor: You Might Feel a Little Pinch
 
-**Question:** Can I choose not to use Viktor Vektor's [PLAY] effect?
+**Question:** When you resolve the [Play] effect, can you choose not to play a CYBERWARE Gear costing 2 or less from your trash for free?
 
-**Answer:** No, the effect is mandatory. If you can do it, you must.
+**Answer:** No.
 
 **Status:** Behavior tests mapped; CI requires them to pass.
 
@@ -3994,9 +4647,9 @@ Sources: [card](https://cyberpunktcg.com/cards/safety-override); [rules](https:/
 
 ## V: Roamer of the Badlands
 
-**Question:** If V steals multiple Gigs in one attack, can V increase each stolen Gig?
+**Question:** If your V with 10 or more power steals 2 Gigs through an attack, will the first effect of V trigger for each of the Gigs stolen?
 
-**Answer:** Yes, as this card specifies 'A Gig' so each Gig that gets stolen may be increased by the effect.
+**Answer:** Yes.
 
 **Status:** Behavior tests mapped; CI requires them to pass.
 
@@ -4012,9 +4665,9 @@ Sources: [card](https://cyberpunktcg.com/cards/safety-override); [rules](https:/
 
 ## V: Streetkid
 
-**Question:** When I trash 3, do I need to add a BRAINDANCE Program from the cards I trashed?
+**Question:** After you Trash 3 with the [Call] effect will you be forced to add 1 BRAINDANCE Program from the trash to your hand if there is a valid target?
 
-**Answer:** No. You can add any BRAINDANCE Program from your trash.
+**Answer:** Yes.
 
 **Status:** Behavior tests mapped; CI requires them to pass.
 
@@ -4030,9 +4683,9 @@ Sources: [card](https://cyberpunktcg.com/cards/safety-override); [rules](https:/
 
 ## V: Streetkid
 
-**Question:** If there are fewer than 3 cards in my deck, can I still call V?
+**Question:** If you have only 2 cards left in your deck when you resolve the [Call] effect, will you be forced to trash them?
 
-**Answer:** Yes. Trash as many cards as possible, instead.
+**Answer:** Yes.
 
 **Status:** Behavior tests mapped; CI requires them to pass.
 
@@ -4048,7 +4701,7 @@ Sources: [card](https://cyberpunktcg.com/cards/safety-override); [rules](https:/
 
 ## V: Streetkid
 
-**Question:** If V’s [CALL] effect trashes multiple BRAINDANCE Programs,  can I choose more than 1?
+**Question:** Can you add 1 for each BRAINDANCE Program that is trashed with the [Call] effect?
 
 **Answer:** No.
 
@@ -4062,11 +4715,29 @@ Sources: [card](https://cyberpunktcg.com/cards/safety-override); [rules](https:/
 
 - [packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts](../packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts) — v-streetkid FAQ 3
 
+<a id="faq-ab2739ef-ffc9-493d-b523-b6823ba1b618"></a>
+
+## Wakako Okada: Peace and Harmony
+
+**Question:** When you are resolving the [Call] effect of Wakako Okada, can you choose "Give a rival Unit -2 power this turn" even if there are no rival Units?
+
+**Answer:** Yes.
+
+**Status:** Behavior tests mapped; CI requires them to pass.
+
+**Official sources:**
+
+- [Wakako Okada: Peace and Harmony](https://cyberpunktcg.com/cards/wakako-okada-peace-and-harmony) — `ab2739ef-ffc9-493d-b523-b6823ba1b618`
+
+**Unit tests:**
+
+- [packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts](../packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts) — wakako-okada-peace-and-harmony FAQ 1
+
 <a id="faq-8bbbcb97-0cb0-41b9-a674-7647d6085163"></a>
 
 ## Wakako Okada: Peace and Harmony
 
-**Question:** Can I use this card's [Spend Icon:] effect on an already min Gig?
+**Question:** When you resolve the [Spend Icon:] effect on Wakako Okada, can you choose a min Gig?
 
 **Answer:** Yes.
 
@@ -4078,35 +4749,33 @@ Sources: [card](https://cyberpunktcg.com/cards/safety-override); [rules](https:/
 
 **Unit tests:**
 
-- [packages/engine/src/cards/legends/wakako-okada-peace-and-harmony.test.ts](../packages/engine/src/cards/legends/wakako-okada-peace-and-harmony.test.ts) — may decrease the chosen Gig by zero
+- [packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts](../packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts) — Wakako can choose a min Gig and leave its value at one
 
 <a id="faq-972b7a64-cc96-4e31-8e7f-5718d319914a"></a>
 
-## We Gotta Live Together / Zetatech Berserk
+## We Gotta Live Together
 
-**Question:** Does this card's effect change the cost of the card?
+**Question:** If you spend 3 €$ to play this Program, will the cost value change from 5 to 3?
 
-**Answer:** No, only the amount you pay.
+**Answer:** No.
 
 **Status:** Behavior tests mapped; CI requires them to pass.
 
 **Official sources:**
 
 - [We Gotta Live Together](https://cyberpunktcg.com/cards/we-gotta-live-together) — `972b7a64-cc96-4e31-8e7f-5718d319914a`
-- [Zetatech Berserk](https://cyberpunktcg.com/cards/zetatech-berserk) — `fc46987c-3869-4d97-b73b-686e1e08120e`
 
 **Unit tests:**
 
-- [packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts](../packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts) — we-gotta-live-together FAQ 1 (We Gotta Live Together)
-- [packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts](../packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts) — zetatech-berserk FAQ 1 (Zetatech Berserk)
+- [packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts](../packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts) — we-gotta-live-together FAQ 1
 
 <a id="faq-abf24590-be16-41a4-9314-05cf9964a483"></a>
 
 ## We Gotta Live Together
 
-**Question:** Can I choose to play this card for it's full cost if my Rival has 2 or more Gigs?
+**Question:** Can you choose to spend 5 €$ instead of 3 €$ if your Rival controls at least 2 more gigs than you?
 
-**Answer:** No, the discount is mandatory.
+**Answer:** No.
 
 **Status:** Behavior tests mapped; CI requires them to pass.
 
@@ -4122,7 +4791,7 @@ Sources: [card](https://cyberpunktcg.com/cards/safety-override); [rules](https:/
 
 ## Westbrook Netrunner
 
-**Question:** If my Rival plays a Legend to the field after I play Westbrook Netrunner, can the Legend steal a Gig with value less than their power?
+**Question:** If your Rival plays a Legend to the Field area after you played a Westbrook Netrunner, can the Rival Legend steal a gig with a lower value than its power?
 
 **Answer:** No.
 
@@ -4140,9 +4809,9 @@ Sources: [card](https://cyberpunktcg.com/cards/safety-override); [rules](https:/
 
 ## Westbrook Netrunner
 
-**Question:** If Westbrook Netrunner is defeated before my next turn, is its effect still active?
+**Question:** You played a Westbrook Netrunner, resolved its [Play] effect, and ended your turn. During your rival's next turn, they use an effect to defeat your Westbrook Netrunner. Can the rival Legends now steal a Gig with a value lower than their power during that turn?
 
-**Answer:** Yes.
+**Answer:** No.
 
 **Status:** Behavior tests mapped; CI requires them to pass.
 
@@ -4158,7 +4827,7 @@ Sources: [card](https://cyberpunktcg.com/cards/safety-override); [rules](https:/
 
 ## Wild in the Streets
 
-**Question:** Can I play this card if there are no spent Units on the field?
+**Question:** Can you pay the cost to play this Program even if no Units are spent in the Field areas?
 
 **Answer:** Yes.
 
@@ -4176,7 +4845,7 @@ Sources: [card](https://cyberpunktcg.com/cards/safety-override); [rules](https:/
 
 ## Wild in the Streets
 
-**Question:** Can I choose a friendly Unit with this effect?
+**Question:** Can you choose a friendly Unit with the Wild in the Streets effect?
 
 **Answer:** Yes.
 
@@ -4194,7 +4863,7 @@ Sources: [card](https://cyberpunktcg.com/cards/safety-override); [rules](https:/
 
 ## Wild in the Streets
 
-**Question:** If I play this Program and there is only a spent friendly Unit in the Field areas. Will I have to choose my Unit?
+**Question:** If you play this Program and there is only a spent friendly Unit in the Field area. Will you then be forced to choose and defeat your own spent Unit?
 
 **Answer:** Yes.
 
@@ -4212,7 +4881,7 @@ Sources: [card](https://cyberpunktcg.com/cards/safety-override); [rules](https:/
 
 ## Wraith Marauders
 
-**Question:** When this card steals a Gig do I have to ready another friendly Unit even if I don't want to?
+**Question:** When you steal a Gig with a Wraith Marauders, does the effect force you to ready a friendly Unit with power equal to the Gig's value?
 
 **Answer:** Yes.
 
@@ -4230,7 +4899,7 @@ Sources: [card](https://cyberpunktcg.com/cards/safety-override); [rules](https:/
 
 ## Yorinobu Arasaka: Embracing Destruction
 
-**Question:** If I've already attacked with an ARASAKA Unit this turn before Yorinobu Arasaka is face-up, then flip Yorinobu, can I trigger Yorinobu's effect that turn by attacking with another ARASAKA Unit?
+**Question:** You've already attacked with a friendly ARASAKA Unit this turn and then called a friendly Yorinobu Arasaka Legend face-up. Can Yorinobu Arasaka's effect trigger if you attack with another friendly ARASAKA Unit this turn?
 
 **Answer:** No.
 
@@ -4244,11 +4913,29 @@ Sources: [card](https://cyberpunktcg.com/cards/safety-override); [rules](https:/
 
 - [packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts](../packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts) — yorinobu-arasaka-embracing-destruction FAQ 1
 
+<a id="faq-05b95e35-b2a6-4f3d-a7a4-01c4ad87e196"></a>
+
+## Yorinobu Arasaka: Embracing Destruction
+
+**Question:** If you've already attacked with a friendly ARASAKA Unit this turn, will Yorinobu Arasaka's effect trigger a second time if another friendly ARASAKA Unit attacks?
+
+**Answer:** No.
+
+**Status:** Behavior tests mapped; CI requires them to pass.
+
+**Official sources:**
+
+- [Yorinobu Arasaka: Embracing Destruction](https://cyberpunktcg.com/cards/yorinobu-arasaka-embracing-destruction) — `05b95e35-b2a6-4f3d-a7a4-01c4ad87e196`
+
+**Unit tests:**
+
+- [packages/engine/src/cards/legends/yorinobu-arasaka-embracing-destruction.test.ts](../packages/engine/src/cards/legends/yorinobu-arasaka-embracing-destruction.test.ts) — triggers only for the first friendly Arasaka Unit attack each turn
+
 <a id="faq-16ff9b92-68eb-4215-9e05-eaa8bcd9afa4"></a>
 
 ## Yorinobu Arasaka: Steel Dragon
 
-**Question:** If the Unit played by Yorinobu has [ADRENALINE], can it attack the rival Gig area this turn?
+**Question:** If the Unit Yorinobu is playing has [ADRENALINE], can it attack the rival Gig area this turn?
 
 **Answer:** Yes.
 
@@ -4266,7 +4953,7 @@ Sources: [card](https://cyberpunktcg.com/cards/safety-override); [rules](https:/
 
 ## Yorinobu Arasaka: Steel Dragon
 
-**Question:** Does Yorinobu count itself for “the first time an ARASAKA Unit is defeated each turn”?
+**Question:** When Yorinobu Arasaka is defeated, if it's the first time an ARASAKA Unit is defeated this turn, will Yorinobu Arasaka's effect trigger?
 
 **Answer:** Yes.
 
@@ -4285,7 +4972,7 @@ Sources: [card](https://cyberpunktcg.com/cards/safety-override); [rules](https:/
 
 ## Yorinobu Arasaka: Steel Dragon
 
-**Question:** If a friendly Arasaka Unit was defeated previusly during my turn and then play Yorinobu Arasaka. If another friendly Arasaka Unit is then defeated this turn. Will I draw 1 off Yorinobu's effect?
+**Question:** If an ARASAKA Unit was defeated this turn and you then play a Yorinobu Arasaka, will Yorinobu Arasaka's effect trigger if another ARASAKA Unit is defeated this turn?
 
 **Answer:** No.
 
@@ -4299,13 +4986,49 @@ Sources: [card](https://cyberpunktcg.com/cards/safety-override); [rules](https:/
 
 - [packages/engine/src/cards/units/yorinobu-arasaka-steel-dragon.test.ts](../packages/engine/src/cards/units/yorinobu-arasaka-steel-dragon.test.ts) — does not draw if an Arasaka Unit was defeated before Yorinobu entered play this turn
 
+<a id="faq-e9b2a0af-407e-4b34-801e-1bd130e0e099"></a>
+
+## Yorinobu Arasaka: Steel Dragon
+
+**Question:** Does the [Play] effect of Yorinobu Arasaka, "It can attack rival Units this turn," allow the Unit to declare an attack on a ready rival Unit this turn?
+
+**Answer:** No. You still need a spent rival Unit as a valid attack target.
+
+**Status:** Behavior tests mapped; CI requires them to pass.
+
+**Official sources:**
+
+- [Yorinobu Arasaka: Steel Dragon](https://cyberpunktcg.com/cards/yorinobu-arasaka-steel-dragon) — `e9b2a0af-407e-4b34-801e-1bd130e0e099`
+
+**Unit tests:**
+
+- [packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts](../packages/engine/tests/comprehensive-rules/retail-card-faq.test.ts) — yorinobu-arasaka-steel-dragon grants no attack on a ready Unit
+
+<a id="faq-fc46987c-3869-4d97-b73b-686e1e08120e"></a>
+
+## Zetatech Berserk
+
+**Question:** When you play this Gear, the effect only reduces the €$ required to play the card; it does not change its cost value.
+
+**Answer:** Yes.
+
+**Status:** Behavior tests mapped; CI requires them to pass.
+
+**Official sources:**
+
+- [Zetatech Berserk](https://cyberpunktcg.com/cards/zetatech-berserk) — `fc46987c-3869-4d97-b73b-686e1e08120e`
+
+**Unit tests:**
+
+- [packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts](../packages/engine/tests/comprehensive-rules/card-faq-regressions.test.ts) — zetatech-berserk FAQ 1
+
 <a id="faq-a4b85193-1647-4001-a076-846f54d54481"></a>
 
 ## Zetatech Faceplate
 
-**Question:** When I spend a Unit equipped with Zetatech Faceplate to declare an attack, do I get Zetatech Faceplate's effect before or after I resolve the attack?
+**Question:** When a friendly Unit equipped with a Zetatech Faceplate is spent when declaring an attack, can you resolve the Zetatech Faceplate's triggered effect before the React step and before the attack ends?
 
-**Answer:** Before. Adjust the Gig for Zetatech Faceplate's effect before moving on to your Rival's react step.
+**Answer:** Yes.
 
 **Status:** Behavior tests mapped; CI requires them to pass.
 
@@ -4321,9 +5044,9 @@ Sources: [card](https://cyberpunktcg.com/cards/safety-override); [rules](https:/
 
 ## Zetatech Faceplate
 
-**Question:** If I spend a Unit equipped with Zetatech Faceplate to declare an attack, and the Unit or Legend has an [ATTACK] effect, do I get Zetatech Faceplacte's effect before or after the [ATTACK] effect?
+**Question:** When you spend a friendly Unit with the [Attack] keyword to declare an attack while equipped with Zetatech Faceplate, both effects trigger at the same time. Can you choose the order in which to resolve the two now-pending effects?
 
-**Answer:** You can choose the order you resolve these effects.
+**Answer:** Yes.
 
 **Status:** Behavior tests mapped; CI requires them to pass.
 
@@ -4340,9 +5063,9 @@ Sources: [card](https://cyberpunktcg.com/cards/safety-override); [rules](https:/
 
 ## Zetatech Faceplate
 
-**Question:** If I spend a Unit or Legend equipped with Zetatech Faceplate to activate the Unit/Legend's [Spend Icon:] effect, do I get Zetatech Faceplate's effect before or after the activated effect?
+**Question:** When you choose to activate the [Spend Icon:] on a friendly Unit or Legend, the equipped Zetatech Faceplate's effect will trigger. Can you resolve the now pending Zetatech Faceplate effect before the activated [Spend Icon] effect?
 
-**Answer:** After. Resolve the activated [Spend Icon:] effect first.
+**Answer:** No.
 
 **Status:** Behavior tests mapped; CI requires them to pass.
 
@@ -4358,9 +5081,9 @@ Sources: [card](https://cyberpunktcg.com/cards/safety-override); [rules](https:/
 
 ## Zetatech Faceplate
 
-**Question:** If I spend a Legend equipped with Zetatech Faceplate to pay a card's cost, do I get Zetatech Faceplate's effect before or after I play the card?
+**Question:** When paying the cost to play a card or activate an effect, you spend a friendly face-up Legend, triggering the effect of the equipped Zetatech Faceplate. Can you resolve the now-pending Zetatech Faceplate effect before you finish resolving the activated Program?
 
-**Answer:** After. Play the card first, then adjust the Gig.
+**Answer:** No.
 
 **Status:** Behavior tests mapped; CI requires them to pass.
 

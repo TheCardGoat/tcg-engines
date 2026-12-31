@@ -3,5 +3,8 @@ declare module "*.css" {
   export default classes;
 }
 interface ImportMeta {
-  readonly env: { readonly VITE_SIMULATOR_SOUND_ASSET_BASE?: string };
+  readonly env: {
+    readonly VITE_SIMULATOR_SOUND_ASSET_BASE?: string;
+    readonly VITE_SIMULATOR_KENNEY_AUDIO_BASE?: string;
+  };
 }

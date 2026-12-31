@@ -10,12 +10,12 @@ export const fireTheCannonsI18n: Record<Languages, I18nProperties> = {
     text: "Füge einem Charakter deiner Wahl 2 Schaden zu.",
   },
   fr: {
-    name: "ALLUMEZ LES MÊCHES !",
+    name: "Allumez les Mêches !",
     text: "Choisissez un personnage et infligez-lui 2 dommages.",
   },
   it: {
-    name: "Fire the Cannons!",
-    text: "Deal 2 damage to chosen character.",
+    name: "Fuoco alle Polveri!",
+    text: "Infliggi 2 danni a un personaggio a tua scelta.",
   },
   es: {
     name: "¡Disparen los cañones!",

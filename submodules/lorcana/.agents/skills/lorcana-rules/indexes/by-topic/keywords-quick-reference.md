@@ -1,6 +1,6 @@
 # Keywords Quick Reference - By Topic Index
 
-**Comprehensive Rules Version 2.0.1** - Effective February 5, 2026
+**[Comprehensive Rules 2.3.0](https://files.disneylorcana.com/CRUpdate_EN_Oct-2026.pdf) index** - Effective October 16, 2026
 
 ## Overview
 
@@ -14,7 +14,8 @@ This topic provides a quick reference for all keyword abilities in Disney Lorcan
 | ------------------- | --------- | ------------------------------------------------------ | -------- |
 | **Alert**           | Static    | Ignores Evasive challenging restriction                | No       |
 | **Bodyguard**       | Static    | Enter exerted; must be challenged if able              | No       |
-| **Boost +N**        | Activated | Put top card under this (once/turn)                    | Yes (+N) |
+| **Boost N** | Sequential | Pay N to place the top card underneath once per turn | No |
+| **Adventurous** | Static | Cannot challenge or end the turn ready and able to quest | No |
 | **Challenger +N**   | Static    | +N Ⓒ while challenging                                 | Yes (+N) |
 | **Evasive**         | Static    | Can't be challenged except by Evasive                  | No       |
 | **Reckless**        | Static    | Can't quest; can't end turn if ready and can challenge | No       |
@@ -75,7 +76,7 @@ This topic provides a quick reference for all keyword abilities in Disney Lorcan
 
 **"Damage that would be dealt to this character or location is reduced by N."**
 
-- Reduces damage dealt
+- If Resist reduces a hit to zero, the source still deals damage and the recipient takes none (1.9.5).
 - Stacks (+N ability)
 - Doesn't affect damage counters put onto card
 
@@ -148,11 +149,11 @@ This topic provides a quick reference for all keyword abilities in Disney Lorcan
 
 ## Other Keywords
 
-### Boost +N (8.4)
+### Boost N (8.4)
 
 **"Once during your turn, you may pay N to put top card of your deck facedown under this card."**
 
-- Activated ability
+- Sequential effect available at activated-ability timing
 - Can use once per turn per source
 - Facedown card can't be looked at
 - Cards under aren't in play
@@ -165,12 +166,12 @@ This topic provides a quick reference for all keyword abilities in Disney Lorcan
 
 - Stack with other effects that provide +N
 - Multiple instances combine their values
-- Examples: Challenger +N, Resist +N, Boost +N
+- Examples: Challenger +N, Resist +N
 
 **Keywords without +N:**
 
 - Don't stack with themselves
-- If card has keyword and gains it again, only first applies
+- If card has keyword and gains it again, keep the instance with the longest duration
 - Examples: Evasive, Rush, Ward, Alert, Support
 
 ---
@@ -214,3 +215,7 @@ This topic provides a quick reference for all keyword abilities in Disney Lorcan
 ---
 
 _See full rules in: `references/disney-lorcana-comprehensive-rules/Disney-Lorcana-Comprehensive-Rules.md`_
+
+## 8.16 Adventurous
+
+The character cannot challenge. Its player cannot declare the end of their turn while the character is ready and able to quest. Singing and exerting for abilities remain legal (8.16.1–4).

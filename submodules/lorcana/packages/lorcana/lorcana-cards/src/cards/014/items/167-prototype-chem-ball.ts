@@ -25,6 +25,21 @@ export const prototypeChemBall: ItemCard = {
   rarity: "common",
   cost: 1,
   inkable: true,
+  externalIds: {
+    lorcast: "crd_c29b1e4f9b1c4581ad32ef04088b7f12",
+    tcgPlayer: "722517",
+  },
+  text: [
+    {
+      title: "DESTABILIZE",
+      description: "{E}, 2 {I} — Banish this item.",
+    },
+    {
+      title: "ENIGMA BURST",
+      description:
+        "During your turn, when this item is banished, you may get 1 ink drop. If you do, chosen character of yours gains Resist +1 until the start of your next turn. (Damage dealt to them is reduced by 1. You may remove an ink drop to pay 1 {I}.)",
+    },
+  ],
   abilities: [
     {
       id: "oxw-1",
@@ -85,17 +100,6 @@ export const prototypeChemBall: ItemCard = {
       },
       sourceZones: ["play"],
       text: "Enigma Burst During your turn, when this item is banished, you may get 1 ink drop. If you do, chosen character of yours gains Resist +1 until the start of your next turn. (Damage dealt to them is reduced by 1. You may remove an ink drop to pay 1 {I}.)",
-    },
-  ],
-  text: [
-    {
-      title: "Destabilize",
-      description: "{E}, 2 {I} — Banish this item.",
-    },
-    {
-      title: "Enigma Burst",
-      description:
-        "During your turn, when this item is banished, you may get 1 ink drop. If you do, chosen character of yours gains Resist +1 until the start of your next turn. (Damage dealt to them is reduced by 1. You may remove an ink drop to pay 1 {I}.)",
     },
   ],
   i18n: prototypeChemBallI18n,

@@ -76,7 +76,7 @@
   "lorcana.outcome.loreLost": "{playerId} ha perso {amount} lore.",
   "lorcana.outcome.inkDropsGained": "{playerId} ha guadagnato {amount} goccia(e) di inchiostro.",
   "lorcana.outcome.inkDropsRemoved": "{playerId} ha rimosso {amount} goccia(e) di inchiostro.",
-  "lorcana.outcome.triggeredAbilitySkipped": "{abilityName} su {sourceCardId} e stata saltata: nessun bersaglio valido.",
+  "lorcana.outcome.triggeredAbilitySkipped": "{playerId} non aveva bersagli validi per l’abilità {abilityName} di {sourceCardId}, quindi l’abilità è stata saltata.",
   "lorcana.outcome.cardExerted": "{cardId} e stato girato.",
   "lorcana.outcome.inkwellCardsExerted": "{playerId} ha girato {amount} carta/e nel calamaio.",
   "lorcana.outcome.cardReadied": "{cardId} e stato raddrizzato.",
@@ -93,6 +93,6 @@
   "lorcana.private.setup.mulligan.detail": "Mulliganed {mulliganed}. Ha pescato {drawn}.",
   "lorcana.private.effect.lookAtInkwell.detail": "Ha visto {cardIds}.",
   "lorcana.private.effect.resolve.scrySelection.detail": "Ha finito di ordinare le carte per {sourceCardId}: {selection}.",
-  "lorcana.outcome.revealedCardToHand": "{revealedCardId} rivelato e messo nella mano di {targetPlayerId}.",
+  "lorcana.outcome.revealedCardToHand": "Per effetto di {playerId}, {targetPlayerId} ha rivelato la carta {revealedCardId} e l’ha aggiunta alla propria mano.",
   "lorcana.effect.resolve.optionalSelection.freePlay.named": "Ha risolto {abilityName} di {sourceCardId}, giocando {targets} gratuitamente."
 }

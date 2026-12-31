@@ -34,6 +34,8 @@ export interface TargetResolutionContext {
   sourceCardId: CardInstanceId;
   /** The card instance that caused the current triggering event, when any. */
   eventSourceCardId?: CardInstanceId;
+  /** A conditional branch can depend on the zone of the original deployment. */
+  deployedFromZone?: string;
   /**
    * The card instance that `owner: "self"` target filters should resolve
    * against. For unit / base / command / resource sources this is the same
@@ -48,6 +50,11 @@ export interface TargetResolutionContext {
   opponentPlayerId: PlayerId;
   /** Whether this source player caused an opponent discard this turn. */
   opponentDiscardedByYourEffectThisTurn: boolean;
+  unitEffectResourcesPaidThisTurn?: number;
+  drewByEffectThisTurn?: boolean;
+  enemyAttackedThisTurn?: boolean;
+  readiedOwnResourceByEffectThisTurn?: boolean;
+  pairedUnitDestroyedEnemyInBattleThisTurn?: boolean;
   /** Traits of friendly cards whose effects destroyed one of this player's Units this turn. */
   friendlyUnitDestroyedByFriendlyCardTraitsThisTurn?: ReadonlySet<string>;
 
@@ -83,12 +90,9 @@ export interface TargetResolutionContext {
   getCardType(card: RuntimeCard): CardType;
   /** Numeric AP (attack power), or undefined for non-unit cards */
   getCardAP(card: RuntimeCard): number | undefined;
-  /** Numeric HP (hit points), or undefined for cards without HP */
+  /** Effective maximum HP before damage counters, or undefined for cards without HP. */
   getCardHP(card: RuntimeCard): number | undefined;
-  /**
-   * Current remaining HP after damage counters, when available. Falls back
-   * callers should use printed/effective HP from getCardHP.
-   */
+  /** Remaining HP after damage. A static context with no damage may omit this. */
   getCardRemainingHP?(card: RuntimeCard): number | undefined;
   /** The printed cost of the card */
   getCardCost(card: RuntimeCard): number;
@@ -211,6 +215,14 @@ function compare(
 // ── Attribute Filter ─────────────────────────────────────────────────────────
 
 /**
+ * Q96 applies to numeric gates, comparisons with another card and rank.
+ * https://www.gundam-gcg.com/en/rules/faqs/list.php?sub_category=HP
+ */
+function currentHP(card: RuntimeCard, ctx: TargetResolutionContext): number | undefined {
+  return ctx.getCardRemainingHP?.(card) ?? ctx.getCardHP(card);
+}
+
+/**
  * Resolve a numeric AttributeFilter RHS. Accepts either a printed literal
  * or a `SourceStatRef` sentinel, which reads the corresponding stat off the
  * effect source (via `ctx.selfIdentityCardId` so pilot-resident effects'
@@ -234,7 +246,7 @@ function resolveNumericRhs(
   if (!self) return undefined;
   switch (value.stat) {
     case "hp":
-      return ctx.getCardHP(self);
+      return currentHP(self, ctx);
     case "ap":
       return ctx.getCardAP(self);
     case "cost":
@@ -258,6 +270,15 @@ function findUnitPairedWithPilot(
   return undefined;
 }
 
+/** A named Link condition is distinct from a matching trait or an active Link. */
+export function printedLinkIncludesName(printed: string | undefined, name: string): boolean {
+  if (!printed) return false;
+  const expected = name.trim().toLowerCase();
+  return Array.from(printed.matchAll(/\[([^\]]+)\]/g)).some(
+    (match) => match[1]!.trim().toLowerCase() === expected,
+  );
+}
+
 export function evaluateAttributeFilter(
   filter: DeepReadonly<AttributeFilter>,
   card: RuntimeCard,
@@ -265,7 +286,7 @@ export function evaluateAttributeFilter(
 ): boolean {
   switch (filter.attribute) {
     case "hp": {
-      const hp = ctx.getCardHP(card);
+      const hp = currentHP(card, ctx);
       const rhs = resolveNumericRhs(filter.value, ctx);
       return hp !== undefined && rhs !== undefined && compare(hp, filter.comparison, rhs);
     }
@@ -291,6 +312,10 @@ export function evaluateAttributeFilter(
       const zone = ctx.getCardZone(card);
       if (filter.comparison === "eq") return zone === filter.value;
       return zone !== filter.value;
+    }
+    case "linkName": {
+      const printed = card.definition.type === "unit" ? card.definition.linkCondition : undefined;
+      return printedLinkIncludesName(printed, filter.value);
     }
     case "name": {
       const name = ctx.getCardName(card);
@@ -660,7 +685,7 @@ function numericProperty(
     case "ap":
       return ctx.getCardAP(card);
     case "hp":
-      return ctx.getCardHP(card);
+      return currentHP(card, ctx);
   }
 }
 
@@ -877,6 +902,16 @@ export function evaluateCondition(
     }
     case "opponentDiscardedByYourEffectThisTurn":
       return ctx.opponentDiscardedByYourEffectThisTurn;
+    case "unitEffectResourcesPaidThisTurn":
+      return (ctx.unitEffectResourcesPaidThisTurn ?? 0) >= condition.minimum;
+    case "noEnemyUnitsAttackedThisTurn":
+      return ctx.enemyAttackedThisTurn === false;
+    case "drewByEffectThisTurn":
+      return ctx.drewByEffectThisTurn === true;
+    case "hasNotReadiedOwnResourceByEffectThisTurn":
+      return !ctx.readiedOwnResourceByEffectThisTurn;
+    case "pairedUnitDestroyedEnemyInBattleThisTurn":
+      return ctx.pairedUnitDestroyedEnemyInBattleThisTurn === true;
     case "friendlyUnitDestroyedByFriendlyTraitThisTurn":
       return (
         ctx.friendlyUnitDestroyedByFriendlyCardTraitsThisTurn?.has(condition.trait.toLowerCase()) ??
@@ -970,9 +1005,7 @@ export function evaluateCondition(
       return ctx.getCardColor(pilot) === condition.color;
     }
     case "deployedFromZone":
-      // Event-scoped condition. The pending-effect/executor layer evaluates
-      // this with trigger context; the pure target DSL has no event payload.
-      return false;
+      return ctx.deployedFromZone === condition.zone;
     case "eventCardIsSelf":
       // Event-scoped condition. The pending-effect/executor layer evaluates
       // this with trigger context; the pure target DSL has no event payload.
@@ -989,6 +1022,7 @@ export function evaluateCondition(
       // Event-scoped condition. The pending-effect/executor layer evaluates
       // this with trigger context; the pure target DSL has no event payload.
       return false;
+    case "eventAttackTargetsSelf":
     case "eventAttackTargetsUnit":
       // Event-scoped condition. The pending-effect/executor layer evaluates
       // the attack target carried by the trigger payload.
@@ -1050,10 +1084,7 @@ export function evaluateCondition(
       const selfId = ctx.selfIdentityCardId ?? ctx.sourceCardId;
       const self = ctx.getCardById(selfId);
       if (self === undefined) return false;
-      const val =
-        condition.stat === "ap"
-          ? ctx.getCardAP(self)
-          : (ctx.getCardRemainingHP?.(self) ?? ctx.getCardHP(self));
+      const val = condition.stat === "ap" ? ctx.getCardAP(self) : currentHP(self, ctx);
       return val !== undefined && compare(val, condition.comparison, condition.value);
     }
 

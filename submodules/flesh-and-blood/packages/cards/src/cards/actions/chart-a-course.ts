@@ -18,11 +18,8 @@ export const chartACourse = definePitchFamily(fabPitchFamilies["chart-a-course"]
         },
         duration: "this-turn",
         appliesTo: {
-          next: {
-            typeBox: {
-              subtypes: ["Attack"],
-            },
-          },
+          next: {},
+          events: ["attack"],
           ordinal: 1,
         },
       },

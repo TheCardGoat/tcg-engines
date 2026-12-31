@@ -23,7 +23,7 @@ describe("Be Our Guest", () => {
     const testEngine = LorcanaMultiplayerTestEngine.createWithFixture({
       hand: [beOurGuest],
       inkwell: beOurGuest.cost,
-      deck: initialDeckOrder,
+      deck: initialDeckOrder.toReversed(),
     });
 
     const getDeckDefinitionIdsAuthoritative = () =>
@@ -34,7 +34,9 @@ describe("Be Our Guest", () => {
     expect(testEngine.asPlayerOne().getCardsInZone("deck", PLAYER_ONE).count).toBe(
       initialDeckOrder.length,
     );
-    expect(getDeckDefinitionIdsAuthoritative()).toEqual(initialDeckOrder.map((card) => card.id));
+    expect(getDeckDefinitionIdsAuthoritative()).toEqual(
+      initialDeckOrder.toReversed().map((card) => card.id),
+    );
 
     const orderAfterLookingAtCards = [aladdinPrinceAli, healingGlow, tinkerBellPeterPansAlly];
     testEngine.asPlayerOne().playCard(beOurGuest, {

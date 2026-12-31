@@ -77,14 +77,32 @@ export const reluctantBreath: GrandArchiveCard<GrandArchiveAbilityDefinition, "c
             },
           ],
           condition: {
-            kind: "collection-exists",
-            collection: {
-              zones: ["field"],
-              player: "each-opponent",
-              filter: {
-                kind: "type",
-                oneOf: ["ALLY"],
-              },
+            kind: "player-zone-count",
+            players: "each-opponent",
+            quantifier: "any",
+            zone: "field",
+            filter: {
+              kind: "type",
+              oneOf: ["ALLY"],
+            },
+            operator: "gte",
+            value: {
+              kind: "calculate",
+              operator: "add",
+              operands: [
+                {
+                  kind: "count",
+                  collection: {
+                    zones: ["field"],
+                    player: "controller",
+                    filter: {
+                      kind: "type",
+                      oneOf: ["ALLY"],
+                    },
+                  },
+                },
+                2,
+              ],
             },
           },
           effect: {

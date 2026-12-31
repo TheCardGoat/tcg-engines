@@ -1,5 +1,6 @@
 import type { CharacterCard } from "@tcg/lorcana-types";
 import { miriamMendelsohnFrontrowFanI18n } from "./006-miriam-mendelsohn-front-row-fan.i18n";
+
 import { support } from "../../../helpers/abilities/support";
 
 export const miriamMendelsohnFrontrowFan: CharacterCard = {
@@ -32,6 +33,7 @@ export const miriamMendelsohnFrontrowFan: CharacterCard = {
   inkable: true,
   externalIds: {
     lorcast: "crd_0c333590c11346f4a50aa8b0c93d88d8",
+    tcgPlayer: "722356",
   },
   text: "Support",
   classifications: ["Storyborn", "Ally"],

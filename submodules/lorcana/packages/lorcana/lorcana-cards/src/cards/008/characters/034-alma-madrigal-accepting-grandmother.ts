@@ -63,6 +63,7 @@ export const almaMadrigalAcceptingGrandmother: CharacterCard = {
         on: "YOUR_CHARACTERS",
         timing: "whenever",
         restrictions: [
+          { type: "once-per-song" },
           {
             type: "once-per-turn",
           },

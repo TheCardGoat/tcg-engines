@@ -25,6 +25,21 @@ export const blindingChemBall: ItemCard = {
   rarity: "uncommon",
   cost: 1,
   inkable: true,
+  externalIds: {
+    lorcast: "crd_fba2215c482b467c9cd7adbd90f8f63a",
+    tcgPlayer: "722516",
+  },
+  text: [
+    {
+      title: "DESTABILIZE",
+      description: "{E}, 2 {I} — Banish this item.",
+    },
+    {
+      title: "BRILLIANT BURST",
+      description:
+        "During your turn, when this item is banished, you may get 1 ink drop. If you do, chosen character gets -2 {S} this turn. (You may remove an ink drop to pay 1 {I}.)",
+    },
+  ],
   abilities: [
     {
       id: "FkS-1",
@@ -79,17 +94,6 @@ export const blindingChemBall: ItemCard = {
       },
       sourceZones: ["play"],
       text: "Brilliant Burst During your turn, when this item is banished, you may get 1 ink drop. If you do, chosen character gets -2 {S} this turn. (You may remove an ink drop to pay 1 {I}.)",
-    },
-  ],
-  text: [
-    {
-      title: "Destabilize",
-      description: "{E}, 2 {I} — Banish this item.",
-    },
-    {
-      title: "Brilliant Burst",
-      description:
-        "During your turn, when this item is banished, you may get 1 ink drop. If you do, chosen character gets -2 {S} this turn. (You may remove an ink drop to pay 1 {I}.)",
     },
   ],
   i18n: blindingChemBallI18n,

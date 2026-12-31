@@ -4,7 +4,7 @@ const textByColor = {
   red: "You may put a card from your hand on top of your deck rather than pay this card's {r} cost.\nYour next Shadow attack this turn gets +4{p}. Go again\nBlood Debt",
   yellow:
     "You may put a card from your hand on top of your deck rather than pay this card's {r} cost.\nYour next Shadow attack this turn gets +3{p}. Go again\nBlood Debt",
-  blue: "You may put a card from your hand on top of your deck rather than pay this card's {r} cost.\nYour next Shadow attack this turn gets +1{p}. Go again\nBlood Debt",
+  blue: "You may put a card from your hand on top of your deck rather than pay this card's {r} cost.\nYour next Shadow attack this turn gets +2{p}. Go again\nBlood Debt",
 } as const;
 export const darkestHourI18n = defineFamilyI18n(darkestHour, {
   en: {

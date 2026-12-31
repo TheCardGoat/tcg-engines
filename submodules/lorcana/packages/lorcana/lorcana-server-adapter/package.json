@@ -14,18 +14,24 @@
       "types": "./src/index.ts",
       "default": "./src/index.ts"
     },
-    "./deck-interchange": "./src/deck-interchange.ts"
+    "./player-interactions": "./src/player-interactions.ts",
+    "./deck-interchange": "./src/deck-interchange.ts",
+    "./api": {
+      "types": "./src/api.ts",
+      "default": "./src/api.ts"
+    }
   },
   "scripts": {
-    "typecheck": "tsc --noEmit",
+    "typecheck": "bun check --no-script",
     "format": "bun x oxfmt --write ./src",
-    "lint": "vp lint ./src",
-    "check-types": "tsc --noEmit",
+    "lint": "bun lint --no-script ./src",
+    "check-types": "bun check --no-script",
     "test": "bun test --pass-with-no-tests"
   },
   "dependencies": {
     "@tcg/lorcana-cards": "workspace:*",
     "@tcg/lorcana-engine": "workspace:*",
+    "@tcg/lorcana-interaction": "workspace:*",
     "@tcg/lorcana-types": "workspace:*",
     "@tcg/protocol": "link:../../../../agnostic-simulator/packages/protocol",
     "@tcg/shared": "link:../../../../agnostic-simulator/packages/shared"

@@ -1,0 +1,361 @@
+.hwa-board {
+  overflow: hidden;
+}
+.hwa-mat {
+  position: relative;
+  width: 100%;
+  background: #18272b;
+}
+.hwa-mat > div:first-child {
+  position: absolute !important;
+  inset: 0;
+}
+.hwa-board-hits {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.hwa-board-hits button {
+  position: absolute;
+  background: transparent;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  color: #e2e8de;
+  pointer-events: auto;
+}
+.hwa-board-hits button:enabled:hover {
+  background: #e7edd511;
+  border-color: #bdc5ab;
+}
+.hwa-district {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 3px;
+}
+.hwa-slot-label {
+  position: absolute;
+  left: -9%;
+  right: -9%;
+  bottom: -1px;
+  border-radius: 2px;
+  background: #10181bf2;
+  color: #e7eeea;
+  padding: 2px;
+  font-size: clamp(8px, 0.67vw, 12px);
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+.hwa-slot[data-target],
+.hwa-slot[data-selected],
+.hwa-slot[data-encounter] {
+  border: 2px solid var(--gold);
+}
+.hwa-slot[data-encounter] {
+  outline: 2px dashed #efa384;
+  outline-offset: 3px;
+}
+.hwa-target-plus {
+  display: inline-flex;
+  padding: 0 4px;
+  background: #c5aa70;
+  color: #201b12;
+  font-weight: 750;
+}
+.hwa-mat[data-fallback] .hwa-slot {
+  border-color: #6a7f7d;
+  background: #243437;
+}
+.hwa-mat[data-fallback] .hwa-slot[data-target] {
+  border-color: var(--gold);
+}
+.hwa-gpu-note {
+  padding: 5px 8px;
+  color: var(--muted);
+  display: block;
+}
+.hwa-grid-tabs {
+  display: flex;
+  border-bottom: 1px solid var(--line);
+}
+.hwa-grid-tabs button {
+  flex: 1;
+  border-radius: 0;
+  border: 0;
+}
+.hwa-grid-tabs button[aria-pressed="true"] {
+  border-bottom: 2px solid var(--gold);
+}
+.hwa-board {
+  position: relative;
+  border: 1px solid #86b1ae55;
+  border-radius: 14px;
+  box-shadow: 0 18px 56px #030c1899;
+}
+.hwa-mat {
+  isolation: isolate;
+  background:
+    linear-gradient(90deg, #12323845, #100e2333 50%, #53302650),
+    #203644 url("/hubworld-aidalon/simulator/art/banner") center 48% / cover;
+}
+.hwa-district[data-command] {
+  box-shadow: inset 0 0 0 1px #e6ca793f;
+}
+.hwa-slot[data-dragging] {
+  opacity: 0.35;
+}
+.hwa-slot[data-draggable],
+.hwa-hand-hit[data-draggable] {
+  cursor: grab;
+}
+.hwa-board-hits .hwa-slot[data-over] {
+  border: 2px solid #f6dd8d;
+  box-shadow:
+    0 0 22px #f8d86a99,
+    inset 0 0 12px #f8d86a66;
+}
+.hwa-board-hits .hwa-slot[data-target] {
+  background: #d3b65b23;
+  border: 1px dashed #f8d77f;
+}
+.hwa-slot .hwa-slot-label {
+  font-weight: 600;
+  background: #0c2027df;
+  border-radius: 3px;
+}
+.hwa-hand-hit {
+  appearance: none;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+}
+.hwa-hand-hit img,
+.hwa-drag-face img {
+  -webkit-user-drag: none;
+}
+.hwa-hand-hit:focus-visible {
+  outline: 3px solid #f8dc91;
+  outline-offset: 3px;
+}
+.hwa-card-tile[data-dragging] {
+  opacity: 0.35;
+}
+.hwa-drag-overlay,
+.hwa-drag-grip {
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.hwa-drag-grip {
+  display: grid;
+  place-items: center;
+  transform: rotate(clamp(-3deg, var(--drag-tilt, 0deg), 3deg));
+  transition: transform var(--tcg-motion-control, 110ms) ease-out;
+}
+.hwa-drag-grip[data-still] {
+  transform: none;
+  transition: none;
+}
+.hwa-held-art {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  color: #fff3da;
+  background: #233740;
+  border-radius: 5%;
+  box-shadow:
+    0 0 0 1px #ffe2a6,
+    0 9px 18px #24162980;
+}
+/* The grip follows the pointer. The face lifts independently of the fan angle. */
+.hwa-drag-grip:not([data-still]) .hwa-drag-face {
+  animation: hwa-card-lift var(--tcg-motion-layout, 170ms) cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+@keyframes hwa-card-lift {
+  from {
+    translate: 0 0;
+    box-shadow:
+      0 0 0 1px #ffe2a6,
+      0 2px 3px #24162966;
+  }
+  to {
+    translate: 0 -3px;
+    box-shadow:
+      0 0 0 1px #ffe2a6,
+      0 3px 4px #24162955,
+      0 15px 20px #24162999;
+  }
+}
+.hwa-returning .hwa-drag-grip:not([data-still]) .hwa-drag-face {
+  animation: none;
+  translate: 0 -3px;
+  box-shadow:
+    0 0 0 1px #ffe2a6,
+    0 2px 5px #24162966;
+}
+.hwa-landing-card {
+  position: fixed;
+  z-index: 999;
+  pointer-events: none;
+}
+.hwa-landing-card .hwa-held-art {
+  box-shadow: none;
+}
+.hwa-held-art > .sim-card-face {
+  width: 100%;
+  height: 100%;
+}
+.hwa-held-art > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.hwa-held-art[data-board] img {
+  object-fit: cover;
+  object-position: center 65%;
+}
+
+.hwa-board-hits .hwa-slot[data-over] {
+  border: 2px solid #fff1ad;
+  outline: 2px solid #e2bc60;
+  outline-offset: 4px;
+}
+.hwa-board-hits .hwa-slot-inspect {
+  display: grid;
+  place-items: center;
+  min-width: 20px;
+  min-height: 20px;
+  opacity: 0;
+  pointer-events: none;
+  border-radius: 50%;
+  border-color: #cabf9d;
+  background: #11242c;
+}
+:is(.hwa-slot, .hwa-district):where(:hover, :focus-visible) + .hwa-slot-inspect,
+.hwa-board-hits .hwa-slot-inspect:where(:focus-visible, :hover) {
+  opacity: 1;
+  pointer-events: auto;
+  background: #16272b;
+}
+@media (hover: none) {
+  .hwa-board-hits .hwa-slot-inspect {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+.hwa-board-hits button[data-window-source]:not([data-target]),
+.hwa-grid-tabs button[data-window-source] {
+  box-shadow:
+    inset 0 0 0 2px #8cdacb,
+    0 0 12px #80ccb83b;
+}
+
+/* Gold indicates a legal action; coral traces a delve through the grid. */
+.hwa-hand-hit[data-playable]:not([aria-pressed="true"]) .sim-card-face,
+.hwa-board-hits .hwa-slot[data-playable]:not([data-target]):not([data-selected]) {
+  outline: 2px solid var(--gold);
+  outline-offset: -1px;
+  box-shadow: 0 0 6px #f4cd6866;
+}
+.hwa-hand-hit[aria-pressed="true"] .sim-card-face {
+  outline: 3px double #fff4bb;
+  outline-offset: -3px;
+  filter: brightness(1.09);
+}
+.hwa-board-hits .hwa-slot[data-selected] {
+  outline: 3px double #fff4bb;
+}
+.hwa-mat {
+  background-image:
+    linear-gradient(#101e2b61, #0b18246b), url("/hubworld-aidalon/simulator/art/banner");
+}
+.hwa-cache {
+  position: absolute;
+  background: #192b30;
+  color: #fff0c4;
+  border: 1px solid var(--gold);
+  border-radius: 4px;
+  padding: 2px 4px;
+  line-height: 1;
+  font-size: 11px;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  top: 2px;
+  left: 2px;
+}
+.hwa-slot[data-dragging] .hwa-slot-label,
+.hwa-slot[data-dragging] .hwa-cache,
+.hwa-card-tile[data-dragging] .hwa-hand-hit .sim-card-face {
+  visibility: hidden;
+}
+.hwa-slot[data-over]::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--gold) 0 0) top left,
+    linear-gradient(var(--gold) 0 0) top right,
+    linear-gradient(var(--gold) 0 0) bottom left,
+    linear-gradient(var(--gold) 0 0) bottom right;
+  background-repeat: no-repeat;
+  background-size: 11px 4px;
+}
+.hwa-delve-route,
+.hwa-effect-link {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  fill: none;
+  stroke: #ffd1ab;
+  stroke-width: 2;
+  filter: drop-shadow(0 1px 2px #071317);
+}
+.hwa-route-ahead {
+  stroke-dasharray: 3 4;
+}
+.hwa-delve-route circle,
+.hwa-effect-link circle {
+  fill: #283136;
+}
+.hwa-delve-route [data-current] {
+  fill: #ffe2b7;
+  stroke: #a64c27;
+}
+.hwa-delve-tab {
+  color: #ffd1ab;
+  font-size: 0.8em;
+}
+.hwa-effect-link {
+  z-index: 1;
+  stroke: #a7e7dc;
+  stroke-dasharray: 4 3;
+}
+.hwa-grid-tabs button[data-has-target] {
+  color: var(--gold);
+}
+
+.hwa-hand-hit {
+  position: relative;
+}
+
+@media (min-width: 701px) and (max-height: 540px) and (orientation: landscape) {
+  .hwa-cache {
+    top: 0;
+    left: -7px;
+    padding: 1px 2px;
+    font-size: 9px;
+  }
+}

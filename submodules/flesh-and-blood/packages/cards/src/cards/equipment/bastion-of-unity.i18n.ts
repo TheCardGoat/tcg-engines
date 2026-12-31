@@ -6,7 +6,7 @@ export const bastionOfUnityI18n: FleshAndBloodCardI18n = {
     en: {
       name: "Bastion of Unity",
       text: "Unity - When this defends together with a card from hand, this gets +1{d} until end of turn.\nTemper",
-      typeText: "Warrior Equipment - Off-hand",
+      typeText: "Warrior Equipment - Off-Hand",
     },
   },
 };

@@ -40,6 +40,22 @@ export const swuTheTwinsWeDontWantWar = {
       rarity: "rare",
       imageUrl: "https://cdn.starwarsunlimited.com//08010127_EN_The_Twins_c77cee0b15.png",
     },
+    {
+      id: "3211731469",
+      artId: "swu-db:3211731469",
+      setCode: "ASH",
+      collectorNumber: "629",
+      rarity: "rare",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/629.png",
+    },
+    {
+      id: "4913680944",
+      artId: "swu-db:4913680944",
+      setCode: "ASH",
+      collectorNumber: "391",
+      rarity: "rare",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/391.png",
+    },
   ],
   abilities: [
     {

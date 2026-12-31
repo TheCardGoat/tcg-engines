@@ -35,6 +35,7 @@ export const centralKeywordContracts = {
   unblockable: "Unblockable attack declarations ignore Taunt",
   spellshroud: "Spellshroud prevents spell targeting but not attack declarations",
   omnishroud: "Omnishroud prevents activation targeting while attacks may still declare it",
+  "active-memory": "Active Memory sacrifices a controlled object to pay one memory",
   "floating-memory": "Floating Memory pays one memory from the graveyard during materialization",
   reservable: "Reservable rests a ready object to pay one reserve",
   efficiency: "Efficiency reduces a card's reserve cost by the champion's level",
@@ -50,8 +51,9 @@ export const centralKeywordContracts = {
   renewable: "Renewable returns a banished regalia to its owner's material deck",
   preserve: "Preserve returns a destroyed ally to its owner's material deck",
   "link-shield": "Link Shield destroys the shield instead of its damaged linked ally",
+  "exalted-resonance": "Exalted Resonance permits only Exalted when another player enables it",
   exalted:
-    "Exalted permits playing Exalted-element cards only while a champion enables another advanced element",
+    "Exalted permits playing Exalted-element cards while a champion enables any advanced element",
 } satisfies Partial<Record<GrandArchiveKeywordName, string>>;
 
 export function validateCentralKeywordEvidence(sources: Readonly<Record<string, string>>): void {

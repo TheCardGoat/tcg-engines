@@ -1,5 +1,7 @@
 export interface SimulatorClickOptions {
   force?: boolean;
+  button?: "left" | "right";
+  position?: { x: number; y: number };
 }
 
 export type SimulatorAriaRole =
@@ -90,6 +92,7 @@ export interface SimulatorDomElement {
 }
 
 export interface SimulatorDomDriver {
+  pressEscape(): Promise<void>;
   locator(selector: string): SimulatorDomElement;
   getByTestId(testId: string): SimulatorDomElement;
   getByRole(role: SimulatorAriaRole, options?: { name?: string | RegExp }): SimulatorDomElement;

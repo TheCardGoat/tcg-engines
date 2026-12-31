@@ -1,7 +1,7 @@
 import type { FabMatchState } from "../../state.ts";
 import type { FabEndTurnProcedure } from "../../rules/process.ts";
 import type { FabEventTransactionOptions } from "../../kernel/process-runner/index.ts";
-import { handleEndPhase, handleDecay, handleBloodDebt, handleHeave } from "./stages/cleanup.ts";
+import { handleEndPhase, handleHeave } from "./stages/cleanup.ts";
 import { handleTraverse, handleReturnIntimidated, handleArsenal } from "./stages/board.ts";
 import { handlePitchOrder, handleReturnPitch } from "./stages/pitch.ts";
 import {
@@ -32,10 +32,6 @@ export function advanceFabEndTurnProcedure(
   switch (stage) {
     case "end-phase":
       return handleEndPhase(ctx);
-    case "decay":
-      return handleDecay(ctx);
-    case "blood-debt":
-      return handleBloodDebt(ctx);
     case "heave":
       return handleHeave(ctx);
     case "traverse":

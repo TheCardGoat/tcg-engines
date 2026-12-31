@@ -32,7 +32,6 @@ export const welcomeToNightCityRetailViktorVektorDropYourIllusions = defineCyber
             appliesTo: {
               selector: "card",
               controller: "friendly",
-              zones: ["hand"],
               cardTypes: ["gear"],
               classifications: ["Cyberware"],
             },

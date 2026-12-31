@@ -6,23 +6,23 @@ than movement of game objects.
 
 ## Authoritative action motion
 
-| Motion                        | Engine source              | Protocol step                    | Previous renderer                     | Current motion                                                  |
-| ----------------------------- | -------------------------- | -------------------------------- | ------------------------------------- | --------------------------------------------------------------- |
-| Card play and zone move       | `cardMove`                 | `entityTransfer`                 | Motion DOM portal                     | Physical lift, arc, continuous size change, settle, shadow      |
-| Draw and enter                | `cardEnter`                | `entityTransfer`                 | Motion DOM portal                     | Same physical grammar, one 800 ms card movement at a time       |
-| Defeat, sell, discard, detach | `cardExit`                 | `entityTransfer`                 | Motion DOM portal and legacy sell CSS | Same physical grammar to the resolved destination               |
-| Gear attach                   | `cardAttach`               | `entityTransfer`                 | Motion DOM portal                     | Lift and settle onto the host card                              |
-| Reveal into a zone            | `cardReveal`               | `entityTransfer`                 | Motion DOM portal flip                | Three-timed travel with a synchronized two-sided card face      |
-| Gig gain, return, and steal   | `gigMove`                  | `entityTransfer`                 | Motion DOM portal                     | Physical die lift and settle using the card-transition clock    |
-| Call Legend flip              | `legendReveal`             | `entityStateChange(face)`        | Motion DOM portal                     | Lift, smooth 3D flip, and settle                                |
-| Spend and ready               | `entityStateChange`        | `entityStateChange(orientation)` | Native CSS rotation                   | 550 ms lifted quaternion-style turn, parallel with payment/draw |
-| Eddie and Gig value change    | `resourceFloat`            | `valueDelta`                     | Motion DOM text                       | Floating value label without a ring                             |
-| Turn handoff                  | `phaseChange(turn)`        | `phaseChange`                    | Motion DOM banner                     | Three sweep with synchronized phase label                       |
-| Ability and choice activation | `actionEmphasis`           | `emphasize(pulse)`               | None                                  | Visible pulse at the source card or zone                        |
-| Effect targeting              | `effectTarget`             | `effect`                         | None                                  | Source-to-target cue without explanatory text                   |
-| Attack and blocker choice     | `combat`, `combatRedirect` | `combat`                         | Pending combat line                   | Attack line and blocker redirect cue                            |
-| Deck shuffle                  | `randomization`            | `randomization(shuffle)`         | None                                  | Deck motion                                                     |
-| Top-deck placement            | `actionEmphasis`           | `emphasize(pulse)`               | None                                  | Deck pulse                                                      |
+| Motion                        | Engine source              | Protocol step                    | Previous renderer                     | Current motion                                               |
+| ----------------------------- | -------------------------- | -------------------------------- | ------------------------------------- | ------------------------------------------------------------ |
+| Card play and zone move       | `cardMove`                 | `entityTransfer`                 | Motion DOM portal                     | Physical lift, arc, continuous size change, settle, shadow   |
+| Draw and enter                | `cardEnter`                | `entityTransfer`                 | Motion DOM portal                     | 392 ms flights at normal speed, staggered by up to 350 ms    |
+| Defeat, sell, discard, detach | `cardExit`                 | `entityTransfer`                 | Motion DOM portal and legacy sell CSS | Same physical grammar to the resolved destination            |
+| Gear attach                   | `cardAttach`               | `entityTransfer`                 | Motion DOM portal                     | Lift and settle onto the host card                           |
+| Reveal into a zone            | `cardReveal`               | `entityTransfer`                 | Motion DOM portal flip                | Three-timed travel with a synchronized two-sided card face   |
+| Gig gain, return, and steal   | `gigMove`                  | `entityTransfer`                 | Motion DOM portal                     | Physical die lift and settle using the card-transition clock |
+| Call Legend flip              | `legendReveal`             | `entityStateChange(face)`        | Motion DOM portal                     | Lift, smooth 3D flip, and settle                             |
+| Spend and ready               | `entityStateChange`        | `entityStateChange(orientation)` | Native CSS rotation                   | 200 ms turn at normal speed, parallel with payment/draw      |
+| Eddie and Gig value change    | `resourceFloat`            | `valueDelta`                     | Motion DOM text                       | Floating value label without a ring                          |
+| Turn handoff                  | `phaseChange(turn)`        | `phaseChange`                    | Motion DOM banner                     | Three sweep with synchronized phase label                    |
+| Ability and choice activation | `actionEmphasis`           | `emphasize(pulse)`               | None                                  | Visible pulse at the source card or zone                     |
+| Effect targeting              | `effectTarget`             | `effect`                         | None                                  | Source-to-target cue without explanatory text                |
+| Attack and blocker choice     | `combat`, `combatRedirect` | `combat`                         | Pending combat line                   | Attack line and blocker redirect cue                         |
+| Deck shuffle                  | `randomization`            | `randomization(shuffle)`         | None                                  | Deck motion                                                  |
+| Top-deck placement            | `actionEmphasis`           | `emphasize(pulse)`               | None                                  | Deck pulse                                                   |
 
 `cardLand` and `gameResult` are not emitted as separate plan steps. Card movement already covers
 the landing beat; the match result has its own UI. The pending combat line remains visible while a
@@ -30,24 +30,20 @@ player chooses a target, then the animation plan shows the committed attack or r
 
 ## Signature card-effect FX (`CyberpunkCardEffectFxLayer`)
 
-A dedicated overlay classifies compiled plans (`effect-fx.ts`) and plays cinematic, sound-backed
-moments on top of the motion above. Classification is pure and channel-driven — no zone inference:
+The overlay uses the start times from the compiled plan. Each label lasts at least one
+shared feedback interval (560 ms at normal speed). The overlay does not block input.
 
-| FX moment   | Detection channel                                                            | Visual                                                        | Sound (WebAudio synth)    |
-| ----------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------- | ------------------------- |
-| Defeat      | `entityTransfer` with the `card.destroy` cue (adapter stamps `exitReason: "defeated"` exits) | Red rim flicker, glitch slices, shard scatter, "DEFEATED" tag | Crunchy pitch collapse + shatter noise + data scatter |
-| Cannot attack | `emphasize` with negative tone (engine emits it for `ruleGranted: cantAttack`, label "CAN'T ATTACK") | Corner target brackets, scan sweep, stamped label | Servo clamp + rejected double beep |
-| Go Solo     | `entityTransfer` from a `legendArea` zone to `field` for a legend            | Light pillar, impact ring, sparks, "GO SOLO" tag              | Power-up riser + slam + sparkle |
-| Board wipe  | ≥2 simultaneous defeats overlapping a negative `effect` step's targets       | Full-frame flash + expanding shockwave from the source card, vignette, "ADAM SMASHER · TOTAL DEFEAT" caption, board shake | Charge riser then sub-drop detonation |
+| Event         | Trigger                                                       | Visual                                              | Cue from the selected sound pack   |
+| ------------- | ------------------------------------------------------------- | --------------------------------------------------- | ---------------------------------- |
+| Defeat        | An exit with the `card.destroy` cue                           | Red rim, glitch, shards and defeat label            | `card.destroy`                     |
+| Cannot attack | A negative `emphasize` step for an entity                     | Target brackets, scan and label                     | `combat.block`                     |
+| Go Solo       | A legend moves from `legendArea` to `field`                   | Light pillar, ring, sparks and label                | `card.play`                        |
+| Board wipe    | Two or more defeats outside combat attributed to Adam Smasher | Flash, shockwave, caption and board shake at impact | `effect.trigger` then `combat.hit` |
 
-Wipe attribution names the source card when its canonical id starts with `adam-smasher`; other
-mass defeats get the generic "FIELD SWEPT" treatment. Combat mutual kills share the defeats but
-never the negative effect beat, so ordinary fights never trigger the spectacle. Per-unit defeat
-sounds are suppressed for wiped units (the detonation covers them); the generic `card.destroy`
-cue is filtered from the shared scheduler (`omitCyberpunkOwnedAudioCues`) so the default blip and
-the FX synth never double up. All synth sounds respect the simulator sound-volume setting, are
-skipped entirely in unsupported environments (SSR/jsdom), and every visual has a
-`prefers-reduced-motion` fallback.
+A board wipe replaces the individual defeat sounds with one charge and one impact.
+Other mass defeats keep their individual cues. The overlay skips cues that the shared
+scheduler already plays. With animations off or reduced motion enabled, the shared
+scheduler plays the grouped cues immediately and the overlay stays hidden.
 
 ## Persistent interaction and status feedback
 

@@ -1,3 +1,7 @@
+import {
+  CyberpunkCardFace,
+  cyberpunkCatalogCardProps,
+} from "../components/GameBoard/CyberpunkCardFace";
 import { useEffect, useState, useRef, type ReactNode } from "react";
 import { Alert, Button, Modal, Popover } from "@mantine/core";
 import {
@@ -74,11 +78,10 @@ function sameQuantities(left: readonly Quantity[], right: readonly Quantity[]): 
   return a.size === b.size && [...a].every(([key, count]) => b.get(key) === count);
 }
 
-function cardImage(cardId: string): string | undefined {
+function catalogCard(cardId: string) {
   const canonicalId = getCyberpunkCanonicalForCardId(cardId) ?? cardId;
   return (
-    getCardBySlug(canonicalId)?.imageUrl ??
-    cyberpunkCards.find((candidate) => candidate.slug === canonicalId)?.imageUrl
+    getCardBySlug(canonicalId) ?? cyberpunkCards.find((candidate) => candidate.slug === canonicalId)
   );
 }
 
@@ -95,10 +98,7 @@ function CardPreviewTrigger({
 }) {
   const [opened, setOpened] = useState(false);
   const hasHover = useHasHover();
-  const canonicalId = getCyberpunkCanonicalForCardId(cardId) ?? cardId;
-  const card =
-    getCardBySlug(canonicalId) ??
-    cyberpunkCards.find((candidate) => candidate.slug === canonicalId);
+  const card = catalogCard(cardId);
   return (
     <Popover
       opened={opened}
@@ -133,7 +133,7 @@ function CardPreviewTrigger({
       </Popover.Target>
       <Popover.Dropdown>
         <div className={styles.previewImage}>
-          {card?.imageUrl ? <img src={card.imageUrl} alt={`${name} card`} /> : <span>{name}</span>}
+          <CyberpunkCardFace {...cyberpunkCatalogCardProps(card, name)} />
         </div>
         <div className={styles.previewCaption}>
           <strong>{name}</strong>
@@ -470,11 +470,8 @@ function DeckSection({
         ) : (
           visibleEntries.map((entry, index) => {
             const name = cards.get(entry.cardId)?.card.name ?? entry.cardId;
-            const image = cardImage(entry.cardId);
-            const canonicalId = getCyberpunkCanonicalForCardId(entry.cardId) ?? entry.cardId;
-            const cardColor =
-              getCardBySlug(canonicalId)?.color ??
-              cyberpunkCards.find((candidate) => candidate.slug === canonicalId)?.color;
+            const definition = catalogCard(entry.cardId);
+            const cardColor = definition?.color;
             const otherCount =
               counterpart.find(
                 (candidate) =>
@@ -528,11 +525,10 @@ function DeckSection({
               >
                 <span className={styles.cardBody}>
                   <CardPreviewTrigger cardId={entry.cardId} name={name} className={styles.cardArt}>
-                    {image ? (
-                      <img src={image} alt="" loading={index < 4 ? "eager" : "lazy"} />
-                    ) : (
-                      <span aria-hidden="true">{name.slice(0, 1)}</span>
-                    )}
+                    <CyberpunkCardFace
+                      {...cyberpunkCatalogCardProps(definition, name)}
+                      imageLoading={index < 4 ? "eager" : "lazy"}
+                    />
                   </CardPreviewTrigger>
                   <span className={styles.cardText}>
                     <CardPreviewTrigger
@@ -609,7 +605,7 @@ function ParticipantPanel({
       </div>
       <div className={styles.legendList}>
         {legends.map((entry) => {
-          const image = cardImage(entry.cardId);
+          const definition = catalogCard(entry.cardId);
           return (
             <CardPreviewTrigger
               cardId={entry.cardId}
@@ -617,11 +613,7 @@ function ParticipantPanel({
               className={styles.legendArt}
               key={entry.cardId}
             >
-              {image ? (
-                <img src={image} alt="" />
-              ) : (
-                <span aria-hidden="true">{entry.card.name.slice(0, 1)}</span>
-              )}
+              <CyberpunkCardFace {...cyberpunkCatalogCardProps(definition, entry.card.name)} />
             </CardPreviewTrigger>
           );
         })}

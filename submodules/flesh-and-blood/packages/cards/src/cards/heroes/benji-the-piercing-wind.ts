@@ -63,11 +63,8 @@ export const benjiThePiercingWind = defineCard(
             },
             duration: "this-turn",
             appliesTo: {
-              next: {
-                typeBox: {
-                  subtypes: ["Attack"],
-                },
-              },
+              next: {},
+              events: ["attack"],
             },
           },
         },

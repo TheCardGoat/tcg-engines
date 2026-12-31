@@ -38,6 +38,22 @@ export const swuTheConflictWithin = {
       rarity: "uncommon",
       imageUrl: "https://cdn.starwarsunlimited.com//08010088_EN_The_Conflict_Within_27d1a927a3.png",
     },
+    {
+      id: "0768390356",
+      artId: "swu-db:0768390356",
+      setCode: "ASH",
+      collectorNumber: "352",
+      rarity: "uncommon",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/352.png",
+    },
+    {
+      id: "2427523318",
+      artId: "swu-db:2427523318",
+      setCode: "ASH",
+      collectorNumber: "590",
+      rarity: "uncommon",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/590.png",
+    },
   ],
   abilities: [
     ability.triggered(

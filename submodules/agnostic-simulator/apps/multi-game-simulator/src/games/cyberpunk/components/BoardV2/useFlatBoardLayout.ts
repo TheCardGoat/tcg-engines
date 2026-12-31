@@ -1,5 +1,6 @@
 import { useLayoutEffect, useState, type CSSProperties, type RefObject } from "react";
 import { TABLE_HEIGHT, TABLE_WIDTH } from "./layout";
+import { boardViewport } from "./viewport";
 
 /** Screen-space instruments share one scale and edge inset, independent of the camera. */
 export function useFlatBoardLayout(ref: RefObject<HTMLDivElement | null>) {
@@ -30,18 +31,22 @@ export function useFlatBoardLayout(ref: RefObject<HTMLDivElement | null>) {
   const scale = Math.min(size.width / TABLE_WIDTH, size.height / TABLE_HEIGHT, 1.25);
   const x = (size.width / scale - TABLE_WIDTH) / 2;
   const y = (size.height / scale - TABLE_HEIGHT) / 2;
+  const transform = `translate(${x * scale}px, ${y * scale}px) scale(${scale})`;
+  const { hudScale } = boardViewport(size.width, size.height);
   return {
-    anchors: { x, top: y, bottom: y, field: 0 },
+    transform,
+    hudScale,
+    anchors: { x, top: y, bottom: y, field: -48 },
     scale,
     // Phones render the table under half scale; compact swaps in the denser
     // instrument columns and larger cards instead of shrinking everything.
     compact: scale <= 0.55,
     style: {
-      transform: `translate(${x * scale}px, ${y * scale}px) scale(${scale})`,
+      transform,
       "--edge-x": `${x}px`,
       "--edge-top": `${y}px`,
       "--edge-bottom": `${y}px`,
-      "--hud-scale": Math.min(1.5, Math.max(1, 0.68 / scale)),
+      "--hud-scale": hudScale,
     } as CSSProperties,
   };
 }

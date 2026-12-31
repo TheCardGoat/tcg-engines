@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { registerFabCardDefinition } from "./cards.ts";
+import { registerFabCardDefinition, toFabCardDefinition } from "./cards.ts";
+import { seasonedSaviour } from "../../cards/src/cards/equipment/seasoned-saviour.ts";
 import { fabObjectInstanceId, fabPlayerId } from "./game/identity.ts";
 import {
   FAB_FACE_DOWN,
@@ -9,6 +10,7 @@ import {
   projectFabViewerState,
   type FabCardsMaps,
 } from "./index.ts";
+import type { FabCommand } from "./moves.ts";
 import { projectFabViewerResources } from "./view.ts";
 import {
   CATALOG_TEST_DEFINITIONS,
@@ -88,45 +90,90 @@ describe("FabMatchRuntime", () => {
     expect(state.gameEnded).toBe(false);
   });
 
-  it("runs turn 1's Start Phase before opening action priority", () => {
-    const firstHero = "first-hero";
-    const secondHero = "second-hero";
-    const tunic = "first-tunic";
-    const firstDeck = Array.from({ length: 4 }, (_, index) => `first-deck-${index}`);
-    const secondDeck = Array.from({ length: 4 }, (_, index) => `second-deck-${index}`);
-    const canonicalIdsByInstance = {
-      [firstHero]: catalogIds.bravo,
-      [secondHero]: catalogIds.rhinar,
-      [tunic]: catalogIds.fyendalTunic,
-      ...Object.fromEntries(firstDeck.map((id) => [id, catalogIds.snatch])),
-      ...Object.fromEntries(secondDeck.map((id) => [id, catalogIds.snatch])),
-    };
-    const state = FabTestEngine.createStateForRulesTest({
-      seed: "initial-start-phase",
-      player1Id: PLAYER_A,
-      player2Id: PLAYER_B,
-      cardsMaps: {
-        canonicalIdsByInstance,
-        owners: {
-          [PLAYER_A]: [firstHero, tunic, ...firstDeck],
-          [PLAYER_B]: [secondHero, ...secondDeck],
+  it.each([0, 1, 2])(
+    "runs turn 1's Start Phase before opening action priority (%i equip triggers)",
+    (count) => {
+      const withEquipTrigger = count > 0;
+      const both = count === 2;
+      const firstHero = "first-hero";
+      const secondHero = "second-hero";
+      const tunic = "first-tunic";
+      const firstDeck = Array.from({ length: 4 }, (_, index) => `first-deck-${index}`);
+      const secondDeck = Array.from({ length: 4 }, (_, index) => `second-deck-${index}`);
+      const canonicalIdsByInstance = {
+        [firstHero]: catalogIds.bravo,
+        [secondHero]: catalogIds.bravo,
+        [tunic]: catalogIds.fyendalTunic,
+        ...(withEquipTrigger ? { shield: seasonedSaviour.canonicalId } : {}),
+        ...(both ? { otherShield: seasonedSaviour.canonicalId } : {}),
+        ...Object.fromEntries(firstDeck.map((id) => [id, catalogIds.snatch])),
+        ...Object.fromEntries(secondDeck.map((id) => [id, catalogIds.snatch])),
+      };
+      const state = FabTestEngine.createStateForRulesTest({
+        seed: "initial-start-phase",
+        player1Id: PLAYER_A,
+        player2Id: PLAYER_B,
+        cardsMaps: {
+          canonicalIdsByInstance,
+          owners: {
+            [PLAYER_A]: [firstHero, tunic, ...(withEquipTrigger ? ["shield"] : []), ...firstDeck],
+            [PLAYER_B]: [secondHero, ...(both ? ["otherShield"] : []), ...secondDeck],
+          },
         },
-      },
-      heroes: { [PLAYER_A]: catalogIds.bravo, [PLAYER_B]: catalogIds.rhinar },
-      deckInstanceIds: { [PLAYER_A]: firstDeck, [PLAYER_B]: secondDeck },
-      startingArena: { [PLAYER_A]: { chest: [tunic] } },
-      cardDefinitions: CATALOG_TEST_DEFINITIONS,
-      skipInitialStartPhase: false,
-    });
-    const game = FabTestEngine.fromState(state);
-    const Bravo = game.as(catalogTestCards.bravo);
+        heroes: { [PLAYER_A]: catalogIds.bravo, [PLAYER_B]: catalogIds.bravo },
+        deckInstanceIds: { [PLAYER_A]: firstDeck, [PLAYER_B]: secondDeck },
+        startingArena: {
+          [PLAYER_A]: { chest: [tunic], weapon2: withEquipTrigger ? ["shield"] : [] },
+          [PLAYER_B]: { weapon2: both ? ["otherShield"] : [] },
+        },
+        cardDefinitions: {
+          ...CATALOG_TEST_DEFINITIONS,
+          [seasonedSaviour.canonicalId]: toFabCardDefinition(seasonedSaviour),
+        },
+        skipInitialStartPhase: false,
+      });
+      // CR 4.2.1: verify production seating before harness assistance.
+      const opening = new FabMatchRuntime(state);
+      expect(opening.getState().stateID).toBe(state.stateID);
+      if (both) {
+        // CR 4.1.8a: the first player orders simultaneous equip triggers.
+        const decision = opening.getState().decision;
+        expect(decision).toMatchObject({
+          kind: "option",
+          actorId: PLAYER_A,
+          continuation: { kind: "trigger-first-player" },
+        });
+        if (decision?.kind !== "option") throw new Error("Missing first controller decision.");
+        expect(decision.options.map((option) => option.id).sort()).toEqual([PLAYER_A, PLAYER_B]);
+        const order: FabCommand = {
+          move: "answer-decision",
+          decisionId: decision.decisionId,
+          stateVersion: decision.stateVersion,
+          answer: { kind: "option", optionIds: [PLAYER_B] },
+        };
+        expect(opening.applyCommand(PLAYER_B, order).success).toBe(false);
+        expect(opening.applyCommand(PLAYER_A, order).success).toBe(true);
+      }
+      expect(opening.getState().phase).toBe("start");
+      expect(opening.getState().decision).toMatchObject({
+        kind: "boolean",
+        actorId: PLAYER_A,
+        stateVersion: state.stateID + (both ? 1 : 0),
+      });
+      expect(opening.enumerateMoves(PLAYER_A)).not.toContain("pass");
+      expect(opening.enumerateMoves(PLAYER_B)).not.toContain("pass");
+      expect(opening.getState().players[PLAYER_A]!.actionPoints).toBe(0);
+      const game = FabTestEngine.fromRuntime(opening);
+      const Bravo = game.as(catalogTestCards.bravo, 1);
+      if (withEquipTrigger) expect(game.objectState("shield")?.defenseCounterTotal).toBe(-2);
+      if (both) expect(game.objectState("otherShield")?.defenseCounterTotal).toBe(-2);
+      Bravo.chooseBoolean(true);
 
-    game.untilIdle({ optionals: "accept" });
-
-    expectFabCard(Bravo, catalogTestCards.fyendalTunic).toHaveCounters(1, "energy");
-    expectFabPlayer(Bravo).toHaveAP(1);
-    expectWait(game).toBeIdle();
-  });
+      expectFabCard(Bravo, catalogTestCards.fyendalTunic).toHaveCounters(1, "energy");
+      expectFabPlayer(Bravo).toHaveAP(1);
+      expectWait(game).toBeIdle();
+    },
+  );
 
   it("shuffles deterministically from the seed", () => {
     const input = {
@@ -400,7 +447,9 @@ describe("FabMatchRuntime", () => {
 
     const opponentView = projectFabViewerState(state, { role: "player", actorId: PLAYER_A });
     expect(opponentView.subcardsByHostId[publicHost!]).toEqual([publicSubcard]);
-    expect(opponentView.subcardsByHostId[privateHost!]).toEqual([FAB_FACE_DOWN]);
+    // A masked child list still exposed its parent's instance id and the
+    // number of cards under a private object. Neither belongs in a public frame.
+    expect(opponentView.subcardsByHostId).not.toHaveProperty(privateHost!);
     expect(opponentView.players[PLAYER_B]!.zones.under).toEqual([]);
     expect(
       projectFabViewerResources(state, { role: "player", actorId: PLAYER_A }).cardInstances,
@@ -411,6 +460,23 @@ describe("FabMatchRuntime", () => {
 
     const ownerView = projectFabViewerState(state, { role: "player", actorId: PLAYER_B });
     expect(ownerView.subcardsByHostId[privateHost!]).toEqual([privateSubcard]);
+
+    // Turn the visible host face down in its public zone (CR 3.0.4c, 3.0.14d).
+    state.objects[publicHost!] = {
+      ...state.objects[publicHost!]!,
+      markers: [{ kind: "face-down" }],
+    };
+    const spectator = projectFabViewerState(state, { role: "spectator" });
+    expect(spectator.subcardsByHostId).toEqual({});
+    expect(spectator.players[PLAYER_B]!.zones.arena).toEqual([FAB_FACE_DOWN]);
+    const hidden = projectFabViewerResources(state, { role: "spectator" });
+    expect(hidden.cardInstances).not.toHaveProperty(publicSubcard!);
+    expect(hidden.cardInstances).not.toHaveProperty(publicHost!);
+    expect(
+      projectFabViewerState(state, { role: "player", actorId: PLAYER_B }).subcardsByHostId[
+        publicHost!
+      ],
+    ).toEqual([publicSubcard]);
   });
 
   it("projects evaluated combat values without persisting derived combat caches", () => {

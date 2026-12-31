@@ -35,6 +35,22 @@ export const swuWipeThemOut = {
       rarity: "uncommon",
       imageUrl: "https://cdn.starwarsunlimited.com//08010137_EN_Wipe_Them_Out_47c1fa0ff1.png",
     },
+    {
+      id: "2756707900",
+      artId: "swu-db:2756707900",
+      setCode: "ASH",
+      collectorNumber: "401",
+      rarity: "uncommon",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/401.png",
+    },
+    {
+      id: "7958031241",
+      artId: "swu-db:7958031241",
+      setCode: "ASH",
+      collectorNumber: "639",
+      rarity: "uncommon",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/639.png",
+    },
   ],
   abilities: [
     {

@@ -85,6 +85,13 @@ export const immaterialDissolution: GrandArchiveCard<GrandArchiveAbilityDefiniti
                 amount: 3,
               },
               unique: true,
+              aggregateConstraint: {
+                property: "reserve-cost",
+                operation: "sum",
+                operator: "lte",
+                value: 4,
+                basis: "base",
+              },
               candidates: {
                 kind: "object",
                 zones: ["field"],

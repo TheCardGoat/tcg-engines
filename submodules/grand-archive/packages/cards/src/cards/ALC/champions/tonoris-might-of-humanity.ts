@@ -53,40 +53,30 @@ export const tonorisMightOfHumanity: GrandArchiveCard<GrandArchiveAbilityDefinit
             },
           },
           effect: {
-            kind: "create-delayed-trigger",
-            trigger: {
-              kind: "event",
-              event: {
-                name: "attack-declared",
-                subject: {
-                  kind: "source",
-                },
+            kind: "continuous",
+            subjects: {
+              kind: "attacks-by",
+              attacker: {
+                kind: "source",
               },
             },
-            limit: 1,
-            expires: {
-              kind: "this-turn",
+            affectedSet: "dynamic",
+            duration: {
+              kind: "next-attack-this-turn",
+              attacker: {
+                kind: "source",
+              },
             },
-            effect: {
-              kind: "continuous",
-              subjects: {
-                kind: "current-attack",
-              },
-              affectedSet: "locked",
-              duration: {
-                kind: "this-attack",
-              },
-              layer: {
-                layer: "E",
-                modifies: "stat",
-                sublayer: "modifier",
-              },
-              change: {
-                kind: "numeric",
-                property: "power",
-                operation: "add",
-                amount: 3,
-              },
+            layer: {
+              layer: "E",
+              modifies: "stat",
+              sublayer: "modifier",
+            },
+            change: {
+              kind: "numeric",
+              property: "power",
+              operation: "add",
+              amount: 3,
             },
           },
         },

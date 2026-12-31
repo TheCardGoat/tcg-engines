@@ -31,9 +31,9 @@ export const potionOfMight: ItemCard = {
   },
   text: [
     {
-      title: "VILE CONCOCTION 1",
+      title: "VILE CONCOCTION",
       description:
-        "{I}, Banish this item — Chosen character gets +3 {S} this turn. If a Villain character is chosen, they get +4 {S} instead.",
+        "1 {I}, Banish this item — Chosen character gets +3 {S} this turn. If a Villain character is chosen, they get +4 {S} instead.",
     },
   ],
   abilities: [

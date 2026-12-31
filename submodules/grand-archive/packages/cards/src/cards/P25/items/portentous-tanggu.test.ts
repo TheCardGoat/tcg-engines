@@ -10,3 +10,8 @@ describe("portentousTanggu — banish to draw", () => {
     destination: "memory",
   });
 });
+
+import { proveGuoJiaEntryQuest } from "../../../testing/guo-jia-entry-quest.ts";
+/** @covers mb3iqw3kc6-a1 */
+describe("Portentous Tanggu — entry quest", () =>
+  proveGuoJiaEntryQuest(portentousTanggu, "mb3iqw3kc6-a1", true));

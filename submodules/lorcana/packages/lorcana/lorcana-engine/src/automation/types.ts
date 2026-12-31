@@ -75,6 +75,7 @@ export type AutomatedActionCandidate =
   | {
       family: "resolveEffect";
       effectId: string;
+      enterPlayExerted?: boolean;
       choiceIndex?: number;
       destinations?: AutomatedActionDestinationSelection[];
       namedCard?: string;

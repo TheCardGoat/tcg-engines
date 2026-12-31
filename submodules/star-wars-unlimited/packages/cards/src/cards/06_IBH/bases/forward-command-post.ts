@@ -8,6 +8,7 @@ export const swuForwardCommandPost = {
   id: "0479107180",
   rarity: "special",
   aspects: ["vigilance"],
+  traits: ["hoth"],
   types: ["base"],
   setId: {
     set: "IBH",

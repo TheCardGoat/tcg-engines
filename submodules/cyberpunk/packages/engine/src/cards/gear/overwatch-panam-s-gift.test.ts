@@ -43,7 +43,7 @@ describe("Overwatch: Panam's Gift", () => {
       printNumber: "093",
       keywords: ["quick"],
       rulesText:
-        "{Quick} 1 €$, {Spend} Discard 1. Defeat a spent rival Unit with cost equal to or less than the discarded card's cost.",
+        "(Equip to a friendly Unit or face-up Legend.)\n{Quick} 1 €$, {Spend} Discard 1. Defeat a spent rival Unit with cost equal to or less than the discarded card's cost.",
       attachment: {
         target: {
           selector: "card",
@@ -351,84 +351,36 @@ describe("Overwatch: Panam's Gift", () => {
     });
   });
 
-  it("does not offer the ability when all discard choices are too cheap for the spent rival Unit", () => {
+  it.each([
+    {
+      boundary: "the discard costs too little",
+      discard: welcomeToNightCityRetailRebootOptics,
+      spent: true,
+    },
+    {
+      boundary: "the rival Unit is ready",
+      discard: welcomeToNightCityRetailMoxInciters,
+      spent: false,
+    },
+  ])("pays and discards but skips defeat when $boundary", ({ discard, spent }) => {
+    const host = welcomeToNightCityRetailSaulBrightStormrider;
+    const rival = welcomeToNightCityRetailSwordwiseHuscle;
     const engine = CyberpunkTestEngine.createWithFixture(
-      {
-        hand: [welcomeToNightCityRetailRebootOptics],
-        field: [
-          {
-            card: welcomeToNightCityRetailSaulBrightStormrider,
-            spent: false,
-            attachedGears: [welcomeToNightCityRetailOverwatchPanamSGift],
-          },
-        ],
-        eddies: 1,
-      },
-      {
-        field: [{ card: welcomeToNightCityRetailSwordwiseHuscle, spent: true }],
-      },
+      { hand: [discard], field: [{ card: host, attachedGears: [overwatch] }], eddies: 1 },
+      { field: [{ card: rival, spent }] },
     );
-    const gearId = engine.findCardId(welcomeToNightCityRetailOverwatchPanamSGift, "field", P1);
-
-    expect(activateAbilityCandidates(engine)).not.toContainEqual({
-      cardId: gearId as string,
-      abilityIndex: 1,
-    });
-    expect(
-      engine.executeMove(
-        "activateAbility",
-        { args: { cardId: gearId as string, abilityIndex: 1 } },
-        P1,
-      ),
-    ).toMatchObject({
-      success: false,
-      errorCode: "NO_VALID_TARGETS",
-    });
-    expect(engine.getEddies(P1)).toBe(1);
-    expect(engine.getCard(welcomeToNightCityRetailRebootOptics, "hand", P1)).toBeDefined();
-    expect(
-      engine.getCard(welcomeToNightCityRetailSaulBrightStormrider, "field", P1).meta.spent,
-    ).toBe(false);
-  });
-
-  it("does not offer the ability when the only rival Unit in range is ready", () => {
-    const engine = CyberpunkTestEngine.createWithFixture(
-      {
-        hand: [welcomeToNightCityRetailMoxInciters],
-        field: [
-          {
-            card: welcomeToNightCityRetailSaulBrightStormrider,
-            spent: false,
-            attachedGears: [welcomeToNightCityRetailOverwatchPanamSGift],
-          },
-        ],
-        eddies: 1,
-      },
-      {
-        field: [{ card: welcomeToNightCityRetailSwordwiseHuscle, spent: false }],
-      },
+    expect(activateAbilityCandidates(engine)).toContainEqual(
+      expect.objectContaining({
+        cardId: engine.findCardId(overwatch, "field", P1),
+        abilityIndex: 1,
+      }),
     );
-    const gearId = engine.findCardId(welcomeToNightCityRetailOverwatchPanamSGift, "field", P1);
-
-    expect(activateAbilityCandidates(engine)).not.toContainEqual({
-      cardId: gearId as string,
-      abilityIndex: 1,
-    });
-    expect(
-      engine.executeMove(
-        "activateAbility",
-        { args: { cardId: gearId as string, abilityIndex: 1 } },
-        P1,
-      ),
-    ).toMatchObject({
-      success: false,
-      errorCode: "NO_VALID_TARGETS",
-    });
-    expect(engine.getEddies(P1)).toBe(1);
-    expect(engine.getCard(welcomeToNightCityRetailMoxInciters, "hand", P1)).toBeDefined();
-    expect(
-      engine.getCard(welcomeToNightCityRetailSaulBrightStormrider, "field", P1).meta.spent,
-    ).toBe(false);
+    engine.activateAbility(overwatch, 1, { as: P1 });
+    engine.expectNoPendingChoice();
+    expect(engine.getEddies(P1)).toBe(0);
+    expect(engine.getCard(discard, "trash", P1)).toBeDefined();
+    expect(engine.getCard(host, "field", P1).meta.spent).toBe(true);
+    expect(engine.getCard(rival, "field", P2).meta.spent).toBe(spent);
   });
 
   it("does not offer and rejects the ability without an available Eddie", () => {

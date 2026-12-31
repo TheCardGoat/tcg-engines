@@ -1,9 +1,13 @@
 import { describe, expect, it } from "vite-plus/test";
+import files from "../src/project-images.generated.json" with { type: "json" };
 
 import {
   cards,
   getMergedCyberpunkCards,
+  getCyberpunkPrintingInfo,
+  getCyberpunkPrintingImageUrl,
   getMergedCyberpunkCardsById,
+  CYBERPUNK_CATALOG_ONLY_SLUGS,
   RUNTIME_SET_CODES,
 } from "../src/index.ts";
 
@@ -29,7 +33,9 @@ describe("printings integrity", () => {
     const runtimeSetCodes = new Set<string>(RUNTIME_SET_CODES);
     const bySlug = new Map(getMergedCyberpunkCards().map((card) => [card.slug, card]));
     const missing: string[] = [];
-    for (const raw of cards.filter((card) => runtimeSetCodes.has(card.set.code))) {
+    for (const raw of cards.filter(
+      (card) => runtimeSetCodes.has(card.set.code) && !CYBERPUNK_CATALOG_ONLY_SLUGS.has(card.slug),
+    )) {
       const canonical = bySlug.get(raw.slug);
       if (!canonical) {
         missing.push(`${raw.set.code}:${raw.slug} has no canonical card`);
@@ -52,14 +58,22 @@ describe("printings integrity", () => {
     }
   });
 
-  it("keeps every merged printing image on the deterministic CDN pattern", () => {
+  it("uses only inventoried images for the selected printing and all art choices", () => {
+    const urls = new Set(files.map((key) => CARD_IMAGE_BASE_URL + key));
+    const native = new Map(
+      cards.flatMap((card) => card.printings.map((p) => [p.id, p.imageUrl] as const)),
+    );
     for (const card of getMergedCyberpunkCards()) {
       for (const printing of card.printings) {
-        expect(
-          printing.imageUrl.startsWith(CARD_IMAGE_BASE_URL),
-          `${card.slug} printing ${printing.id}`,
-        ).toBe(true);
+        const original = native.get(printing.id);
+        expect(original, printing.id).toBeTruthy();
+        const expected = original && urls.has(original) ? original : "";
+        expect(printing.imageUrl, printing.id).toBe(expected);
+        expect(getCyberpunkPrintingInfo(printing.id)?.imageUrl, printing.id).toBe(expected);
       }
+      const selected = card.printings.find((p) => p.id === card.selectedPrintingId);
+      expect(card.imageUrl, card.slug).toBe(selected?.imageUrl);
     }
+    expect(getCyberpunkPrintingImageUrl("PRM01", "unlisted")).toBe("");
   });
 });

@@ -223,6 +223,29 @@ describe("CR 2.12.3a / CR 7 source identity", () => {
       affected: [fusedCard, matchingReveal, otherReveal],
       data: { actorId: "p1", object: fusedCard, revealed: [matchingReveal, otherReveal] },
     };
+    const specificCard: FabTrigger = {
+      kind: "event",
+      event: {
+        name: "fuse",
+        actor: { kind: "player", player: "ability-controller" },
+        observes: {
+          kind: "event-object",
+          selector: "fused-card",
+          relationship: { kind: "any" },
+          filter: { name: "Not Savage Feast" },
+        },
+      },
+    };
+    // A name present only among the revealed cards cannot describe the
+    // played card. Observers of the reveals use the plural selector below.
+    expect(
+      collectEventTriggers(
+        state,
+        { batchId: event.batchId, processId: event.processId, events: [event] },
+        [source(fusedCard, "specific-card", specificCard)],
+        { evaluateStateCondition: () => false },
+      ).pendingTriggers,
+    ).toHaveLength(0);
     const anyReveal: FabTrigger = {
       kind: "event",
       event: {

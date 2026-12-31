@@ -137,6 +137,7 @@ export type GrandArchiveCondition =
       readonly value: GrandArchiveAmount;
     }
   | { readonly kind: "event-origin"; readonly zone: import("./primitives.ts").GrandArchiveZone }
+  | { readonly kind: "game-state"; readonly state: string }
   | { readonly kind: "activation-state"; readonly state: GrandArchiveActivationState }
   | {
       /** True when a bound, pending card activation originated in this zone. */
@@ -228,14 +229,24 @@ export type GrandArchiveCondition =
       readonly kind: "champion-matches-source";
       readonly characteristic: "class" | "element" | "lineage-name";
     }
+  | {
+      readonly kind: "elements-enabled";
+      readonly player: GrandArchiveRelativePlayer;
+      readonly elements: readonly import("../index.ts").GrandArchiveElement[];
+    }
   | { readonly kind: "champion-lineage-is"; readonly name: string }
   | {
       readonly kind: "history";
       readonly event: import("./primitives.ts").GrandArchiveObservableEventName;
       readonly window: "this-turn" | "this-phase" | "this-attack" | "this-resolution" | "game";
       readonly actor?: GrandArchiveRelativePlayer;
+      /** Controller immediately before the historical zone change, including borrowed units. */
+      readonly previousController?: GrandArchiveRelativePlayer;
       /** Relate the historical event to a current object under evaluation. */
       readonly subject?: GrandArchiveSubject;
+      readonly subjectController?: GrandArchiveRelativePlayer;
+      /** The owner of a moved card determines whose banishment it entered. */
+      readonly subjectOwner?: GrandArchiveRelativePlayer;
       readonly recipient?: GrandArchiveSubject;
       /** Restrict the historical event to one originating source. */
       readonly source?: GrandArchiveSubject;

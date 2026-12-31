@@ -109,29 +109,15 @@ export const huajiOfHeavensRise: GrandArchiveCard<GrandArchiveAbilityDefinition,
               {
                 kind: "attempt",
                 effect: {
-                  kind: "conditional",
-                  condition: {
-                    kind: "subject-matches",
-                    subject: {
-                      kind: "champion",
-                      player: "controller",
-                    },
-                    filter: {
-                      kind: "element",
-                      oneOf: ["EXIA"],
-                    },
-                  },
-                  then: {
-                    kind: "optional",
+                  kind: "optional",
+                  player: "controller",
+                  allOrNothing: true,
+                  effect: {
+                    kind: "pay",
                     player: "controller",
-                    allOrNothing: true,
-                    effect: {
-                      kind: "pay",
-                      player: "controller",
-                      cost: {
-                        kind: "pay-reserve",
-                        amount: 3,
-                      },
+                    cost: {
+                      kind: "pay-reserve",
+                      amount: 3,
                     },
                   },
                 },
@@ -151,6 +137,17 @@ export const huajiOfHeavensRise: GrandArchiveCard<GrandArchiveAbilityDefinition,
                 },
               },
             ],
+          },
+          interveningCondition: {
+            kind: "subject-matches",
+            subject: {
+              kind: "champion",
+              player: "controller",
+            },
+            filter: {
+              kind: "element",
+              oneOf: ["EXIA"],
+            },
           },
         },
       ],

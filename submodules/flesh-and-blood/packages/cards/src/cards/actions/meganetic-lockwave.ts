@@ -15,7 +15,7 @@ export const meganeticLockwave = definePitchFamily(fabPitchFamilies["meganetic-l
             target: {
               selector: "object",
               declared: "at-resolution",
-              player: "attack-target",
+              playerTarget: { selector: "any-hero" },
               zones: ["permanent"],
               filter: {
                 typeBox: {
@@ -26,7 +26,7 @@ export const meganeticLockwave = definePitchFamily(fabPitchFamilies["meganetic-l
                 type: "x",
               },
             },
-            chooser: "attack-target",
+            chooser: { binding: "declared-zone-player" },
             outputBinding: "them",
           },
           {
@@ -41,6 +41,7 @@ export const meganeticLockwave = definePitchFamily(fabPitchFamilies["meganetic-l
             type: "rule-modification",
             mode: "require",
             action: "defend",
+            subject: { selector: "binding", binding: "it" },
             filter: {
               typeBox: {
                 types: ["Equipment"],

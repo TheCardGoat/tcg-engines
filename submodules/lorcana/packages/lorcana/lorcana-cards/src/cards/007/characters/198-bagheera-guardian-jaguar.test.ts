@@ -41,7 +41,7 @@ describe("Bagheera - Guardian Jaguar", () => {
     });
   });
 
-  describe("YOU MUST BE BRAVE — When this character is banished during an opponent's turn, deal 2 damage to each opposing character.", () => {
+  describe("YOU'VE GOT TO BE BRAVE — When this character is banished during an opponent's turn, deal 2 damage to each opposing character.", () => {
     it("deals 2 damage to each opposing character when banished on opponent's turn", () => {
       const testEngine = LorcanaMultiplayerTestEngine.createWithFixture(
         {
@@ -67,7 +67,7 @@ describe("Bagheera - Guardian Jaguar", () => {
       // Bagheera should be banished
       expect(testEngine.asPlayerOne().getCardZone(bagheeraGuardianJaguar)).toBe("discard");
 
-      // YOU MUST BE BRAVE triggers (mandatory)
+      // YOU'VE GOT TO BE BRAVE triggers (mandatory)
       expect(testEngine.asPlayerOne().getBagCount()).toBe(1);
       expect(
         testEngine

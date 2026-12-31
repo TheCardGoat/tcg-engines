@@ -149,7 +149,7 @@ describe("PR 2295 retail cards visual fixture", () => {
     }
   });
 
-  test("activates attached Overwatch from Saul's visible action menu", async () => {
+  test("discards from the visible hand to activate Overwatch attached to Saul", async () => {
     ensureJsdomAnimationSupport();
     window.matchMedia ??= () =>
       ({
@@ -191,33 +191,19 @@ describe("PR 2295 retail cards visual fixture", () => {
         true,
       );
 
-      const saulCard = requiredElement<HTMLElement>(
+      requiredElement<HTMLElement>(
         view.container,
         `[data-testid="card"][data-instance-id="${saul.instanceId}"]`,
       );
-      // The host's action menu is browser-check territory; drive the attached
-      // ability through its exposed move candidate (cardId:abilityIndex).
-      void saulCard;
       await pom.activateAbility(overwatch.instanceId, 1, CYBERPUNK_P1);
 
       await pom.expectPendingChoiceType(CYBERPUNK_P1, "chooseTarget");
-      // The hand-target choice now opens the choice modal directly.
-      const modalTarget = await waitFor(() =>
-        requiredElement<HTMLButtonElement>(document.body, '[data-testid="target-modal-card"]'),
+      // The visible hand is itself the target picker.
+      expectEqual(
+        "Overwatch discard leaves the hand accessible",
+        document.body.querySelector('[data-testid="choice-modal-sheet"]'),
+        null,
       );
-      expectEqual("Overwatch target modal remains available", modalTarget.disabled, false);
-      fireEvent.click(
-        requiredElement<HTMLButtonElement>(document.body, '[data-testid="choice-modal-minimize"]'),
-      );
-      await waitFor(() => {
-        const choiceSheet = requiredElement<HTMLElement>(
-          document.body,
-          '[data-testid="choice-modal-sheet"]',
-        );
-        if (getComputedStyle(choiceSheet.parentElement!).display !== "none") {
-          throw new Error("Expected minimized target modal to leave the board clickable.");
-        }
-      });
       const discardChoices = await pom.getEligibleTargetIds(CYBERPUNK_P1);
       const mox = await pom.getCardInZoneByDefinitionId(
         "hand",
@@ -232,7 +218,7 @@ describe("PR 2295 retail cards visual fixture", () => {
       fireEvent.click(
         requiredElement<HTMLElement>(
           view.container,
-          `[data-testid="card"][data-instance-id="${mox.instanceId}"]`,
+          `[data-testid="hand-card"] [data-testid="card"][data-choice-eligible="true"][data-instance-id="${mox.instanceId}"]`,
         ),
       );
       await waitFor(() => pom.getCardInZoneByInstanceId("trash", CYBERPUNK_P1, mox.instanceId));

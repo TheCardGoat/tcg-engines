@@ -15,6 +15,7 @@ import {
   type InteractionSubmissionValue,
 } from "@tcg/protocol";
 import {
+  memo,
   useCallback,
   useLayoutEffect,
   useId,
@@ -30,7 +31,8 @@ import {
   type ReactNode,
 } from "react";
 import { AnimatedEntityNode, useSuppressClickAfterDrag } from "@tcg/simulator-ui";
-import { useCardPreview, type CardPreviewDetails } from "../CardPreview/CardPreviewContext";
+import { cyberpunkZoneCardDetails } from "./CyberpunkCardFace";
+import { useCardPreview } from "../CardPreview/CardPreviewContext";
 import { useHasHover } from "../../../../lib/media-query";
 import { CardImage } from "./CardImage";
 import { CardNameToken } from "../CardDisplay/CardNameToken";
@@ -168,7 +170,8 @@ interface CardProps {
   onCardClick?: (cardId: string | undefined) => void;
 }
 
-export function Card({
+// Zone animation phases must not rebuild unchanged interactive card bodies.
+export const Card = memo(function Card({
   imageUrl,
   name,
   definitionId,
@@ -784,10 +787,10 @@ export function Card({
         // surfaced via `data-actionable` / `data-action-hint` and would
         // conflict with the wrapper for an off-turn ready unit.
       };
-  const previewDetails: CardPreviewDetails | undefined =
+  const previewDetails =
     faceDown && !peeked
       ? undefined
-      : {
+      : cyberpunkZoneCardDetails({
           name,
           cardType,
           cost,
@@ -796,21 +799,15 @@ export function Card({
           effectivePower,
           classifications,
           keywords,
-          rules: [
-            ...keywords.map(formatPreviewKeyword),
-            ...(rulesText ? [rulesText] : []),
-            ...effectiveRules
-              .filter((rule) => !keywords.includes(rule))
-              .map((rule) => `Effective: ${formatPreviewKeyword(rule)}.`),
-          ],
+          rulesText,
+          effectiveRules,
           costEffects,
           activeEffects,
           hasSellTag,
-        };
-  const hoverPreviewable =
-    !activeSource && !disablePreview && hasHover && Boolean(imageUrl) && Boolean(previewDetails);
+        });
+  const hoverPreviewable = !activeSource && !disablePreview && hasHover && Boolean(previewDetails);
   const showHoverPreview = useCallback(() => {
-    if (!hoverPreviewable || !imageUrl) return;
+    if (!hoverPreviewable) return;
     showCardPreview({
       imageUrl,
       face: "public",
@@ -1048,7 +1045,7 @@ export function Card({
       ) : null}
     </CardDragDropShell>
   );
-}
+});
 
 interface CardDragDropShellProps extends ComponentPropsWithoutRef<"div"> {
   readonly entityId?: string;
@@ -1137,15 +1134,6 @@ function CardDragDropShell({
   );
 }
 
-function formatPreviewKeyword(rule: string): string {
-  return rule
-    .replace(/([a-z])([A-Z])/g, "$1 $2")
-    .replace(/-/g, " ")
-    .trim()
-    .replace(/\s+/g, " ")
-    .toUpperCase();
-}
-
 function AttachedGear({
   gear,
   side,
@@ -1219,26 +1207,7 @@ function AttachedGear({
     resolveGearTarget();
   };
 
-  const gearPreviewDetails: CardPreviewDetails = {
-    name: gear.name,
-    cardType: gear.cardType,
-    cost: gear.cost,
-    effectiveCost: gear.effectiveCost,
-    power: gear.power,
-    effectivePower: gear.effectivePower,
-    classifications: gear.classifications,
-    keywords: gear.keywords,
-    rules: [
-      ...(gear.keywords?.map(formatPreviewKeyword) ?? []),
-      ...(gear.rulesText ? [gear.rulesText] : []),
-      ...(gear.effectiveRules
-        ?.filter((rule) => !(gear.keywords ?? []).includes(rule))
-        .map((rule) => `Effective: ${formatPreviewKeyword(rule)}.`) ?? []),
-    ],
-    costEffects: gear.costEffects,
-    activeEffects: gear.activeEffects,
-    hasSellTag: gear.hasSellTag,
-  };
+  const gearPreviewDetails = cyberpunkZoneCardDetails(gear);
   const { show: showGearPreview, hide: hideGearPreview } = useCardPreview();
   const gearBody = (
     <>

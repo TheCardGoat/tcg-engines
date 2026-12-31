@@ -18,6 +18,16 @@ export type FabDoubleFacedCardSpec =
 export const FAB_DOUBLE_FACED_CARD_SPECS: readonly FabDoubleFacedCardSpec[] = [
   {
     kind: "twin",
+    frontCanonicalId: "6fdbbRdJnpTdgbHqmdtJm",
+    backCanonicalId: "dB7CprqC9mgQTBqnQtjz8",
+  },
+  {
+    kind: "twin",
+    frontCanonicalId: "8HF69TPRhGhp9GCkjrqJz",
+    backCanonicalId: "9TcBHhhCRpnM8z8p67PBM",
+  },
+  {
+    kind: "twin",
     frontCanonicalId: "WqTTMjDgKKCp7Lnb7LH6d",
     backCanonicalId: "8qdmprPg7kckn8ktMTKQh",
   },
@@ -31,6 +41,12 @@ export const FAB_DOUBLE_FACED_CARD_SPECS: readonly FabDoubleFacedCardSpec[] = [
     family: "construct",
     frontCanonicalId: "RNCWjkhhdhrHCNRncqznq",
     backCanonicalId: "hHTFWRhbq9F7CwwbQqNQ8",
+  },
+  {
+    kind: "flip",
+    family: "figment",
+    frontCanonicalId: "8GKgwfTFGfL7rPznmPKDB",
+    backCanonicalId: "BPBGnPJNMhNq77TfLcr6d",
   },
   {
     kind: "flip",

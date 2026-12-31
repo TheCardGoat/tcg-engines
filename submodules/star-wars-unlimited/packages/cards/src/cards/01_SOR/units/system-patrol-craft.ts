@@ -44,14 +44,6 @@ export const swuSystemPatrolCraft = {
       imageUrl: "https://cdn.starwarsunlimited.com/SWH_01_066_System_Patrol_Craft_d9eed83dab.png",
     },
     {
-      id: "SHD_063",
-      artId: "322",
-      setCode: "SHD",
-      collectorNumber: "63",
-      rarity: "common",
-      imageUrl: "https://cdn.starwarsunlimited.com/SWH_01_066_System_Patrol_Craft_d9eed83dab.png",
-    },
-    {
       id: "7852499827",
       artId: "322",
       setCode: "SOR",

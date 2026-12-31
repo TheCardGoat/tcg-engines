@@ -13,17 +13,12 @@ export const seasonedSaviour = defineCard(fabCardIdentitiesByCanonicalId["MmJd7J
         event: {
           name: "equip",
           actor: {
-            kind: "any",
+            kind: "player",
+            player: "ability-controller",
           },
           observes: {
-            kind: "event-object",
+            kind: "source",
             selector: "moved-object",
-            relationship: {
-              kind: "any",
-            },
-            filter: {
-              name: "Seasoned Saviour",
-            },
           },
         },
       },

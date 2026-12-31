@@ -79,6 +79,32 @@ describe("Dig for Souls (AMA011) AAA", () => {
     expect(deck[deck.length - 1]).toBe(restlessMagisterRed.canonicalId);
   });
 
+  it("moves a chosen Zombie from the looked cards without revealing or shuffling the deck", () => {
+    const game = FabTestEngine.start(
+      {
+        hero: malice,
+        hand: [digForSoulsRed],
+        deck: [snatchRed, nimblismBlue, restlessMagisterRed],
+        resourcePoints: 1,
+        actionPoints: 1,
+      },
+      { hero: dash, hand: [], life: 20, deck: 6 },
+      FAB_MANUAL_HARNESS,
+    );
+    const Malice = game.as(malice);
+    Malice.play(digForSoulsRed, { xValue: 1 });
+    game.advanceToDecision(Malice, "entity-target");
+    Malice.targetRequired(restlessMagisterRed);
+    game.untilIdle({ ordering: "listed" });
+    expectFabCard(Malice, restlessMagisterRed).toBeIn("graveyard");
+    expect(Malice.zone("deck")).toEqual([snatchRed.canonicalId, nimblismBlue.canonicalId]);
+    expect(
+      game
+        .committedEvents()
+        .filter((e) => e.name === "search" || e.name === "shuffle-zone" || e.name === "reveal"),
+    ).toHaveLength(0);
+  });
+
   it("boundary: X=2 takes the whole two-card cohort to the bottom in any order", () => {
     const game = FabTestEngine.start(
       {

@@ -1,0 +1,230 @@
+[
+  {
+    "id": "impact:1",
+    "kind": "combat-impact",
+    "phase": "started",
+    "at": 10252.800000000745
+  },
+  {
+    "label": "played",
+    "payload": {
+      "cue": "combat.hit",
+      "assetUrl": "https://cdn.tcg.online/public/riftbound/audio/fantasy-deck-builder/v1/combat-hit.6d0b519113b11a62.mp3",
+      "gain": 1
+    },
+    "at": 10424.39999999851
+  },
+  {
+    "label": "started",
+    "payload": {
+      "cue": "combat.hit",
+      "playbackId": 1063,
+      "timingSource": "howler-callback",
+      "contextState": "running",
+      "volume": 75
+    },
+    "at": 10448
+  },
+  {
+    "id": "impact:1",
+    "kind": "combat-impact",
+    "phase": "settled",
+    "at": 10791
+  },
+  {
+    "id": "ordered:1:2",
+    "kind": "action-feedback",
+    "phase": "started",
+    "at": 10816.5
+  },
+  {
+    "label": "played",
+    "payload": {
+      "cue": "relation.change"
+    },
+    "at": 10974
+  },
+  {
+    "label": "started",
+    "payload": {
+      "cue": "relation.change",
+      "playbackId": 1064,
+      "timingSource": "howler-callback",
+      "contextState": "running",
+      "volume": 75
+    },
+    "at": 10995.300000000745
+  },
+  {
+    "id": "ordered:1:2",
+    "kind": "action-feedback",
+    "phase": "settled",
+    "at": 11191.10000000149
+  },
+  {
+    "id": "impact:1",
+    "kind": "combat-impact",
+    "phase": "started",
+    "at": 11210.39999999851
+  },
+  {
+    "id": "fixture:unit",
+    "kind": "board-pose",
+    "phase": "started",
+    "at": 11228.5
+  },
+  {
+    "id": "fixture:gear",
+    "kind": "board-pose",
+    "phase": "started",
+    "at": 11228.5
+  },
+  {
+    "label": "played",
+    "payload": {
+      "cue": "combat.hit",
+      "assetUrl": "https://cdn.tcg.online/public/riftbound/audio/fantasy-deck-builder/v1/combat-hit.6d0b519113b11a62.mp3",
+      "gain": 1
+    },
+    "at": 11339.800000000745
+  },
+  {
+    "label": "started",
+    "payload": {
+      "cue": "combat.hit",
+      "playbackId": 1065,
+      "timingSource": "howler-callback",
+      "contextState": "running",
+      "volume": 75
+    },
+    "at": 11362.60000000149
+  },
+  {
+    "id": "fixture:unit",
+    "kind": "board-pose",
+    "phase": "released",
+    "at": 11506.89999999851
+  },
+  {
+    "id": "fixture:unit",
+    "kind": "board-pose",
+    "phase": "settled",
+    "at": 11507
+  },
+  {
+    "id": "fixture:gear",
+    "kind": "board-pose",
+    "phase": "released",
+    "at": 11507
+  },
+  {
+    "id": "fixture:gear",
+    "kind": "board-pose",
+    "phase": "settled",
+    "at": 11507
+  },
+  {
+    "id": "impact:1",
+    "kind": "combat-impact",
+    "phase": "settled",
+    "at": 11723.60000000149
+  },
+  {
+    "id": "ordered:1:4",
+    "kind": "action-feedback",
+    "phase": "started",
+    "at": 11745.699999999255
+  },
+  {
+    "label": "played",
+    "payload": {
+      "cue": "relation.change"
+    },
+    "at": 11906.699999999255
+  },
+  {
+    "label": "started",
+    "payload": {
+      "cue": "relation.change",
+      "playbackId": 1066,
+      "timingSource": "howler-callback",
+      "contextState": "running",
+      "volume": 75
+    },
+    "at": 11927.60000000149
+  },
+  {
+    "id": "ordered:1:4",
+    "kind": "action-feedback",
+    "phase": "settled",
+    "at": 12123.699999999255
+  },
+  {
+    "id": "impact:1",
+    "kind": "combat-impact",
+    "phase": "started",
+    "at": 12143.5
+  },
+  {
+    "id": "fixture:unit",
+    "kind": "board-pose",
+    "phase": "started",
+    "at": 12174.10000000149
+  },
+  {
+    "id": "fixture:gear",
+    "kind": "board-pose",
+    "phase": "started",
+    "at": 12174.199999999255
+  },
+  {
+    "label": "played",
+    "payload": {
+      "cue": "combat.hit",
+      "assetUrl": "https://cdn.tcg.online/public/riftbound/audio/fantasy-deck-builder/v1/combat-hit.6d0b519113b11a62.mp3",
+      "gain": 1
+    },
+    "at": 12273.699999999255
+  },
+  {
+    "label": "started",
+    "payload": {
+      "cue": "combat.hit",
+      "playbackId": 1067,
+      "timingSource": "howler-callback",
+      "contextState": "running",
+      "volume": 75
+    },
+    "at": 12295.300000000745
+  },
+  {
+    "id": "fixture:unit",
+    "kind": "board-pose",
+    "phase": "released",
+    "at": 12457.60000000149
+  },
+  {
+    "id": "fixture:unit",
+    "kind": "board-pose",
+    "phase": "settled",
+    "at": 12457.60000000149
+  },
+  {
+    "id": "fixture:gear",
+    "kind": "board-pose",
+    "phase": "released",
+    "at": 12457.60000000149
+  },
+  {
+    "id": "fixture:gear",
+    "kind": "board-pose",
+    "phase": "settled",
+    "at": 12457.60000000149
+  },
+  {
+    "id": "impact:1",
+    "kind": "combat-impact",
+    "phase": "settled",
+    "at": 12657.699999999255
+  }
+]

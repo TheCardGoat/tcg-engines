@@ -9,9 +9,9 @@ export const judyHoppsDayCampInstructorI18n: Record<Languages, I18nProperties> =
         title: "Support",
       },
       {
-        title: "LEND",
+        title: "LEND A PAW",
         description:
-          "A PAW When you play this character, if you played another character this turn, you may put the top card of your deck into your inkwell facedown and exerted.",
+          "When you play this character, if you played another character this turn, you may put the top card of your deck into your inkwell facedown and exerted.",
       },
     ],
   },
@@ -68,9 +68,9 @@ export const judyHoppsDayCampInstructorI18n: Record<Languages, I18nProperties> =
         title: "Support",
       },
       {
-        title: "LEND",
+        title: "LEND A PAW",
         description:
-          "A PAW When you play this character, if you played another character this turn, you may put the top card of your deck into your inkwell facedown and exerted.",
+          "When you play this character, if you played another character this turn, you may put the top card of your deck into your inkwell facedown and exerted.",
       },
     ],
   },

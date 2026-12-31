@@ -25,6 +25,10 @@ export const creativeInspiration: ActionCard = {
   rarity: "rare",
   cost: 7,
   inkable: true,
+  externalIds: {
+    lorcast: "crd_3b105b57a69e4fa7b59c5bf1c50ce712",
+    tcgPlayer: "722415",
+  },
   text: "Draw 4 cards.",
   abilities: [
     {

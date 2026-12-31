@@ -10,7 +10,11 @@ import {
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { buildInteractionSubmission, type InteractionAction } from "@tcg/protocol";
+import {
+  buildInteractionSubmission,
+  type InteractionAction,
+  type InteractionSubmission,
+} from "@tcg/protocol";
 import { grandArchivePlayerId, grandArchiveObjectId } from "@tcg/grand-archive-engine/runtime";
 import { GrandArchiveTestEngine } from "@tcg/grand-archive-engine/testing";
 import { GrandArchiveMatchRuntime } from "@tcg/grand-archive-engine/simulator";
@@ -18,13 +22,23 @@ import {
   GrandArchiveServerEngine,
   projectGrandArchiveSimulator,
 } from "@tcg/grand-archive-server-adapter";
-import { libraryWitch, savageSlash, spiritOfFire, spiritOfWind } from "@tcg/grand-archive-cards";
+import {
+  flameSweep,
+  libraryWitch,
+  savageSlash,
+  spiritOfFire,
+  spiritOfWind,
+} from "@tcg/grand-archive-cards";
 import { GrandArchiveSimulatorProviders } from "./App";
-import { GRAND_ARCHIVE_VISUAL_FIXTURES } from "./fixtures";
+import { createAttackTargetingFixtureServer, GRAND_ARCHIVE_VISUAL_FIXTURES } from "./fixtures";
 import { GrandArchiveTabletop } from "./GrandArchiveTabletop";
 import { GrandArchiveHands } from "./GrandArchiveHands";
 import { GrandArchiveInteractionLayer } from "./GrandArchiveInteractionLayer";
-import { grandArchiveHarnessFixture, type GrandArchiveHarnessFixture } from "./fixtureProjection";
+import {
+  grandArchiveHarnessFixture,
+  type GrandArchiveHarnessFixture,
+  withGrandArchiveAttackControls,
+} from "./fixtureProjection";
 
 afterEach(() => {
   cleanup();
@@ -43,7 +57,7 @@ const declaration = nativeView.actions.find(
 )!;
 
 function mount(current: GrandArchiveHarnessFixture = fixture) {
-  const submit = vi.fn(() => true);
+  const submit = vi.fn((_submission: InteractionSubmission) => true);
   const undo = vi.fn();
   const element = (value: GrandArchiveHarnessFixture) => (
     <GrandArchiveSimulatorProviders>
@@ -64,11 +78,27 @@ function mount(current: GrandArchiveHarnessFixture = fixture) {
     update: (value: GrandArchiveHarnessFixture) => rendered.rerender(element(value)),
   };
 }
-function cardButton(id: string) {
-  const region = screen.getByRole("region", { name: /Your hand/ });
-  const button = region.querySelector<HTMLButtonElement>(`button[data-sim-entity-id="${id}"]`);
-  if (!button) throw new Error(`Missing hand card ${id}`);
-  return button;
+function concreteAttackFixture() {
+  const fixture = withGrandArchiveAttackControls(
+    GRAND_ARCHIVE_VISUAL_FIXTURES.find((entry) => entry.id === "attack-targeting")!,
+    false,
+  );
+  const interaction = fixture.interactions.find(
+    (entry) => entry.movePreview.command === "declare-attack",
+  )!;
+  const action = fixture.interactionView!.actions.find((entry) => entry.id === interaction.id)!;
+  expect(action.requiresPreview).toBeFalsy();
+  return { fixture, interaction, action };
+}
+
+function cardButton(id: string, region = screen.getByRole("region", { name: /Your hand/ })) {
+  // The context menu owns idle faces. The selection control owns active drafts.
+  const controls = within(region)
+    .getAllByRole("button")
+    .filter((card) => card.dataset.simEntityId === id);
+  expect(controls, `Hand controls for ${id}`).toHaveLength(1);
+  expect(controls[0]!.tabIndex).toBe(0);
+  return controls[0]!;
 }
 function liveCardButton(id: string) {
   const button = document.querySelector<HTMLButtonElement>(
@@ -139,64 +169,70 @@ describe("Grand Archive shared hands", () => {
   });
 
   it("guides attack targeting on the field and clears the guide on cancel or state change", async () => {
-    const current = GRAND_ARCHIVE_VISUAL_FIXTURES.find((entry) => entry.id === "attack-targeting")!;
-    const attack = current.interactions.find(
-      (entry) => entry.movePreview.command === "declare-attack",
-    )!;
-    const action = current.interactionView!.actions.find((entry) => entry.id === attack.id)!;
+    const { fixture: current, interaction: attack, action } = concreteAttackFixture();
     const { submit, update } = mount({
       ...current,
       interactions: [attack],
       interactionView: { ...current.interactionView!, actions: [action] },
     });
-    const source = document.querySelector<HTMLButtonElement>(
-      `.ga-seat-zone--field button[data-sim-entity-id="${attack.sourceEntityId}"]`,
-    )!;
+    const fieldButton = (id: string) =>
+      document.querySelector<HTMLButtonElement>(
+        `.ga-seat-zone--field button[data-sim-entity-id="${id}"]`,
+      )!;
+    const source = fieldButton(attack.sourceEntityId!);
     fireEvent.click(source);
     expect(screen.getByText("Choose attack targets")).toBeTruthy();
     expect(source.closest(".ga-role-card")?.getAttribute("data-attack-role")).toBe("source");
     const input = action.inputs.find((input) => input.id === "attack-targets");
     if (!input || input.kind !== "entity-selection") throw new Error("Expected attack targets");
     for (const candidate of input.candidates.filter((candidate) => candidate.enabled !== false)) {
-      const target = document.querySelector<HTMLButtonElement>(
-        `.ga-seat-zone--field button[data-sim-entity-id="${candidate.entity.instanceId}"]`,
-      )!;
+      const target = fieldButton(candidate.entity.instanceId);
       expect(target.closest(".ga-role-card")?.getAttribute("data-attack-role")).toBe("candidate");
     }
     const targetId = input.candidates.find((candidate) => candidate.enabled !== false)!.entity
       .instanceId;
-    const target = document.querySelector<HTMLButtonElement>(
-      `.ga-seat-zone--field button[data-sim-entity-id="${targetId}"]`,
-    )!;
+    const target = fieldButton(targetId);
+    // Hover draws the candidate arrow. A single legal defender submits on click.
+    vi.spyOn(source, "getBoundingClientRect").mockReturnValue(new DOMRect(40, 400, 80, 110));
+    vi.spyOn(target, "getBoundingClientRect").mockReturnValue(new DOMRect(140, 50, 80, 110));
+    const guide = screen.getByTestId("ga-attack-guide");
+    expect(guide.querySelector("path")).toBeNull();
     fireEvent.mouseEnter(target);
-    fireEvent.click(target);
-    expect(target.closest(".ga-role-card")?.getAttribute("data-attack-role")).toBe("target");
-    expect(screen.getByText("Choose the defending player")).toBeTruthy();
-    expect(submit).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole("button", { name: "Choose none" }));
-    expect(submit).toHaveBeenCalledWith(
-      expect.objectContaining({
-        actionId: action.id,
-        values: expect.objectContaining({
-          attacker: [attack.sourceEntityId],
-          "attack-targets": [targetId],
-          "delegated-player": [],
-        }),
-      }),
-    );
-    fireEvent.click(source);
+    await waitFor(() => expect(guide.querySelector("path")).toBeTruthy());
     fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
     expect(document.querySelector("[data-attack-role]")).toBeNull();
+    expect(guide.querySelector("path")).toBeNull();
     fireEvent.click(source);
-    update({
+    const nextVersion = current.table.status.stateVersion + 1;
+    const next = {
       ...current,
       table: {
         ...current.table,
-        status: { ...current.table.status, stateVersion: current.table.status.stateVersion + 1 },
+        status: { ...current.table.status, stateVersion: nextVersion },
       },
-    });
+    };
+    update(next);
     expect(document.querySelector("[data-attack-role]")).toBeNull();
-    expect(submit).toHaveBeenCalledTimes(1);
+    expect(submit).not.toHaveBeenCalled();
+    // The table changed first. A fresh action can only be sent when the
+    // interaction view catches up to the authoritative state version.
+    update({
+      ...next,
+      interactionView: { ...current.interactionView!, stateVersion: nextVersion },
+    });
+    fireEvent.click(fieldButton(attack.sourceEntityId!));
+    fireEvent.click(fieldButton(targetId));
+    await waitFor(() => expect(submit).toHaveBeenCalledTimes(1));
+    expect(submit).toHaveBeenCalledWith(
+      expect.objectContaining({
+        actionId: action.id,
+        stateVersion: nextVersion,
+        values: {
+          attacker: [attack.sourceEntityId],
+          "attack-targets": [targetId],
+        },
+      }),
+    );
   });
 
   it("publishes board card interaction state through data-card-interaction", () => {
@@ -227,63 +263,90 @@ describe("Grand Archive shared hands", () => {
   it.each(["first-card", "second-card", "sidebar"] as const)(
     "preserves attacker choice from %s with multiple legal attackers",
     async (entry) => {
-      const original = GRAND_ARCHIVE_VISUAL_FIXTURES.find(
-        (fixture) => fixture.id === "attack-targeting",
+      const server = createAttackTargetingFixtureServer();
+      const current = grandArchiveHarnessFixture(
+        "attack-targeting",
+        "Attack",
+        "Choose attacker",
+        projectGrandArchiveSimulator(
+          server.program,
+          server.runtime.state,
+          grandArchivePlayerId("p1"),
+        ),
+      );
+      const action = current.interactionView!.actions.find(
+        (item) => item.intent === "attack" && item.requiresPreview,
       )!;
-      const interaction = original.interactions.find(
-        (item) => item.movePreview.command === "declare-attack",
-      )!;
-      const action = original.interactionView!.actions.find((item) => item.id === interaction.id)!;
-      const attacker = action.inputs.find((input) => input.id === "attacker");
-      const targets = action.inputs.find((input) => input.id === "attack-targets");
-      if (attacker?.kind !== "entity-selection" || targets?.kind !== "entity-selection")
-        throw new Error("Missing attack choices");
-      expect(attacker.candidates.length).toBeGreaterThan(1);
-      const current = {
-        ...original,
-        interactions: [interaction],
-        interactionView: { ...original.interactionView!, actions: [action] },
-      };
-      const submit = vi.fn(() => true);
+      const submit = vi.fn(
+        (submission: InteractionSubmission) =>
+          server.submitInteraction("p1", submission, {
+            gameId: "ga-attack",
+            sourceAuthority: "client",
+          }).success,
+      );
       render(
         <GrandArchiveSimulatorProviders>
-          <GrandArchiveTabletop fixture={current} onSubmitProtocolInteraction={submit} />
+          <GrandArchiveTabletop
+            fixture={current}
+            onSubmitProtocolInteraction={submit}
+            onPreviewProtocolInteraction={async (request) =>
+              server.previewInteraction("p1", request)
+            }
+          />
         </GrandArchiveSimulatorProviders>,
       );
-      for (const candidate of attacker.candidates)
-        expect(liveCardButton(candidate.entity.instanceId)).toBeTruthy();
-      const chosenId = attacker.candidates[entry === "first-card" ? 0 : 1]!.entity.instanceId;
+      const own = current.table.zones.find((zone) => zone.id === "p1:field")!;
+      const opposing = current.table.zones.find((zone) => zone.id === "p2:field")!;
+      const allies = current.entities.filter(
+        (entity) =>
+          own.entityIds.includes(entity.id) &&
+          ["Port Smuggler", "Woodland Squirrels"].includes(entity.title),
+      );
+      expect(allies).toHaveLength(2);
+      for (const ally of allies) expect(liveCardButton(ally.id)).toBeTruthy();
+      const chosenId = allies[entry === "first-card" ? 0 : 1]!.id;
       if (entry === "sidebar") {
         openActivity();
         fireEvent.click(screen.getByRole("tab", { name: "Now" }));
-        fireEvent.click(within(screen.getByLabelText("Legal actions")).getByRole("button"));
+        fireEvent.click(
+          within(screen.getByLabelText("Legal actions")).getByRole("button", {
+            name: /Declare attack/i,
+          }),
+        );
         expect(screen.queryByText("Choose attack targets")).toBeNull();
         await selectAccessibleCard(chosenId);
       } else {
         fireEvent.click(liveCardButton(chosenId));
       }
-      expect(screen.getByText("Choose attack targets")).toBeTruthy();
-      const targetId = targets.candidates[0]!.entity.instanceId;
+      fireEvent.click(await screen.findByRole("button", { name: "No weapon" }));
+      fireEvent.click(await screen.findByRole("button", { name: "Choose targets" }));
+      await screen.findByText("Choose attack targets");
+      const targetId = opposing.entityIds[0]!;
       await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+      expect(submit).not.toHaveBeenCalled();
       await selectAccessibleCard(targetId);
-      fireEvent.click(screen.getByRole("button", { name: "Choose none" }));
+      await waitFor(() => expect(submit).toHaveBeenCalledTimes(1));
       expect(submit).toHaveBeenCalledWith(
         expect.objectContaining({
           actionId: action.id,
-          values: expect.objectContaining({ attacker: [chosenId], "attack-targets": [targetId] }),
+          values: {
+            attacker: [chosenId],
+            weapons: [],
+            "attack-kind": ["targeted"],
+            "attack-targets": [targetId],
+          },
         }),
       );
+      expect(submit).toHaveReturnedWith(true);
+      expect(server.runtime.state.combat).toMatchObject({
+        attackerId: chosenId,
+        targetIds: [targetId],
+      });
     },
   );
 
   it("does not mark an attack intent source as the selected attacker", () => {
-    const original = GRAND_ARCHIVE_VISUAL_FIXTURES.find(
-      (fixture) => fixture.id === "attack-targeting",
-    )!;
-    const interaction = original.interactions.find(
-      (item) => item.movePreview.command === "declare-attack",
-    )!;
-    const action = original.interactionView!.actions.find((item) => item.id === interaction.id)!;
+    const { fixture: original, interaction, action } = concreteAttackFixture();
     const attacker = action.inputs.find((input) => input.id === "attacker")!;
     const decision = { ...action, inputs: [{ ...attacker, id: "attack" }] };
     const { submit } = mount({
@@ -432,11 +495,7 @@ describe("Grand Archive shared hands", () => {
       interactionView: { ...base.interactionView!, actions: [action] },
     });
     const material = screen.getByRole("region", { name: /Your material deck/ });
-    fireEvent.click(
-      material.querySelector<HTMLButtonElement>(
-        `button[data-sim-entity-id="${action.source!.instanceId}"]`,
-      )!,
-    );
+    fireEvent.click(cardButton(action.source!.instanceId, material));
     expect(screen.getByRole("region", { name: /Your hand/ })).toBeTruthy();
     expect(screen.queryByRole("region", { name: /Your material deck/ })).toBeNull();
     expect(screen.getByRole("button", { name: /^Material deck ·/ }).hasAttribute("disabled")).toBe(
@@ -466,11 +525,7 @@ describe("Grand Archive shared hands", () => {
       legalSources.size,
     );
     expect(material.querySelectorAll('[data-card-interaction="idle"]').length).toBeGreaterThan(0);
-    fireEvent.click(
-      material.querySelector<HTMLButtonElement>(
-        `button[data-sim-entity-id="${interaction.sourceEntityId}"]`,
-      )!,
-    );
+    fireEvent.click(cardButton(interaction.sourceEntityId!, material));
     if (action.inputs.length === 0) {
       expect(submit).toHaveBeenCalledExactlyOnceWith(
         buildInteractionSubmission({ view: current.interactionView!, action, values: {} }),
@@ -617,8 +672,10 @@ describe("Grand Archive shared hands", () => {
     expect(screen.getByText(/You have Opportunity. Respond/)).toBeTruthy();
     expect(screen.queryByRole("button", { name: /^Cancel/ })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Prompt controls" }));
-    fireEvent.click(screen.getByRole("button", { name: /Show details/ }));
-    expect(screen.getByText(/Cardistry/)).toBeTruthy();
+    const showDetails = screen.getByRole("button", { name: /Show details/ });
+    const detailsId = showDetails.getAttribute("aria-controls")!;
+    fireEvent.click(showDetails);
+    expect(document.getElementById(detailsId)?.textContent).toContain("Cardistry");
     fireEvent.keyDown(document.body, { code: "Space", key: " " });
     const pass = current.interactionView!.actions.find(
       (action) => action.intent === "pass" && action.enabled,
@@ -1003,9 +1060,11 @@ describe("Grand Archive shared hands", () => {
         name: "Hand zone",
       }),
     ).toBeTruthy();
-    const backs = within(opponent).getAllByRole("button", { name: /Hidden card/ });
+    const backs = within(opponent).getAllByLabelText("Hidden card");
     expect(backs).toHaveLength(7);
     expect(backs.every((back) => back.tabIndex === -1)).toBe(true);
+    expect(within(opponent).queryByRole("button")).toBeNull();
+    expect(opponent.querySelector("[data-sim-entity-id]")).toBeNull();
     expect(opponent.querySelector("[data-definition-id]")).toBeNull();
     fireEvent.click(backs[0]!);
     fireEvent.contextMenu(backs[0]!, { button: 2 });
@@ -1151,9 +1210,9 @@ describe("Grand Archive shared hands", () => {
     fireEvent.click(cardButton(ids[0]!));
     expect(submit).not.toHaveBeenCalled();
     fireEvent.click(cardButton(ids[1]!));
-    await screen.findByRole("radio", { name: "Second mode" });
+    await screen.findByRole("button", { name: "Second mode" });
     expect(submit).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole("radio", { name: "Second mode" }));
+    fireEvent.click(screen.getByRole("button", { name: "Second mode" }));
     await waitFor(() =>
       expect(submit).toHaveBeenCalledWith(
         buildInteractionSubmission({
@@ -1165,13 +1224,15 @@ describe("Grand Archive shared hands", () => {
     );
   });
 
-  it("cancels drafts and discards them after an authoritative state change", () => {
+  it("cancels drafts and discards them after an authoritative state change", async () => {
     const current = withAction(declaration);
     const { submit, update } = mount(current);
     fireEvent.click(cardButton(declaration.source!.instanceId));
     fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
     expect(screen.queryByTestId("interaction-resolution-prompt")).toBeNull();
-    fireEvent.click(cardButton(declaration.source!.instanceId));
+    // The shared menu registers the restored hand controls on DOM mutation.
+    fireEvent.click(await waitFor(() => cardButton(declaration.source!.instanceId)));
+    expect(screen.getByTestId("interaction-resolution-prompt")).toBeTruthy();
     update({
       ...current,
       table: {
@@ -1210,11 +1271,15 @@ describe("Grand Archive resolved-attack decision recovery", () => {
     server: GrandArchiveServerEngine,
     actorId: string,
     intent: string,
+    definitionId?: string,
   ): boolean {
     const view = server.getInteractionView(actorId);
     const action = view.actions.find(
       (candidate) =>
-        candidate.enabled && candidate.inputs.length === 0 && candidate.intent === intent,
+        candidate.enabled &&
+        candidate.inputs.length === 0 &&
+        candidate.intent === intent &&
+        (!definitionId || candidate.source?.definitionId === definitionId),
     );
     if (!action) return false;
     return server.submitInteraction(
@@ -1230,14 +1295,21 @@ describe("Grand Archive resolved-attack decision recovery", () => {
     ).success;
   }
 
-  /** Activating Savage Slash resolves into a declare-resolved-attack decision for p1. */
-  function attackDecisionServer(): GrandArchiveServerEngine {
+  function attackDecisionServer(attack = savageSlash): GrandArchiveServerEngine {
+    const { layout } = attack;
+    if (
+      layout.kind !== "single-faced" ||
+      layout.face.cost?.kind !== "reserve" ||
+      typeof layout.face.cost.amount !== "number"
+    )
+      throw new Error("Expected an Attack with a fixed reserve cost");
+    const payment = Array.from({ length: layout.face.cost.amount }, () => libraryWitch);
     const game = GrandArchiveTestEngine.startFixture({
       playerOne: {
         id: "p1",
         name: "You",
         champion: spiritOfFire,
-        zones: { hand: [savageSlash, libraryWitch, libraryWitch] },
+        zones: { hand: [attack, ...payment] },
       },
       playerTwo: {
         id: "p2",
@@ -1251,8 +1323,8 @@ describe("Grand Archive resolved-attack decision recovery", () => {
       game.program,
       new GrandArchiveMatchRuntime(game.program, game.state),
     );
-    if (!submitInputFreeIntent(server, "p1", "play-card")) {
-      throw new Error("Could not activate Savage Slash");
+    if (!submitInputFreeIntent(server, "p1", "play-card", attack.canonicalId)) {
+      throw new Error("Could not activate the attack");
     }
     for (let count = 0; count < 12 && !server.runtime.state.decision; count++) {
       const wait = server.runtime.waitState();
@@ -1294,16 +1366,21 @@ describe("Grand Archive resolved-attack decision recovery", () => {
     });
   }
 
-  function promptButton(pattern: RegExp): HTMLButtonElement | undefined {
-    return [...document.querySelectorAll<HTMLButtonElement>("button")].find(
-      (button) => pattern.test(button.textContent ?? "") && !button.hasAttribute("disabled"),
-    );
+  function submittedAttack(
+    server: GrandArchiveServerEngine,
+    submit: ReturnType<typeof mount>["submit"],
+    targets: readonly string[],
+  ) {
+    const submission = submit.mock.calls[0]![0];
+    const accepted = server.submitInteraction("p1", submission, dispatchContext);
+    expect(accepted.success).toBe(true);
+    expect(server.runtime.state.combat?.targetIds).toEqual(targets);
   }
 
-  /** Clicks attacker then target and finishes the decision through its prompt controls. */
+  /** Choose one defending unit for an ordinary attack. */
   async function answerAttackDecision(
     current: GrandArchiveHarnessFixture,
-    submit: ReturnType<typeof vi.fn>,
+    submit: ReturnType<typeof mount>["submit"],
   ) {
     const action = decisionActionOf(current);
     const attacker = action.inputs.find((input) => input.id === "attackerId");
@@ -1322,25 +1399,16 @@ describe("Grand Archive resolved-attack decision recovery", () => {
       }
     });
     fireEvent.click(targetableButtons().find((button) => button.dataset.simEntityId === targetId)!);
-    // The decision advances attacker -> target(s) (Confirm) -> defending player.
-    const finishControl = () =>
-      promptButton(/^confirm$/i) ??
-      promptButton(/use selected/i) ??
-      promptButton(/choose none/i) ??
-      promptButton(/^select /i);
-    for (let step = 0; step < 6 && submit.mock.calls.length === 0; step++) {
-      const control = finishControl();
-      if (!control) break;
-      fireEvent.click(control);
-    }
-    await waitFor(() => expect(submit).toHaveBeenCalled());
-    expect(submit.mock.calls[0]![0]).toMatchObject({
-      actionId: action.id,
-      values: expect.objectContaining({
-        attackerId: [attackerId],
-        targetIds: expect.arrayContaining([targetId]),
-      }),
+    expect(targets.min).toBe(1);
+    expect(targets.max).toBe(1);
+    expect(document.querySelector(".ga-player-target")).toBeNull();
+    const submission = buildInteractionSubmission({
+      view: current.interactionView!,
+      action,
+      values: { attackerId: [attackerId], targetIds: [targetId] },
     });
+    await waitFor(() => expect(submit).toHaveBeenCalledExactlyOnceWith(submission));
+    return targetId;
   }
 
   it(
@@ -1351,60 +1419,49 @@ describe("Grand Archive resolved-attack decision recovery", () => {
       const current = decisionFixture(server, "ga-decision-direct");
       const { submit } = mount(current);
       await waitFor(() => expect(targetableButtons().length).toBeGreaterThan(0));
-      await answerAttackDecision(current, submit);
+      const targetId = await answerAttackDecision(current, submit);
+      submittedAttack(server, submit, [targetId]);
     },
     ENGINE_DECISION_TIMEOUT,
   );
 
   it(
-    "publishes the defending-player seat as a targetable control with guiding copy",
+    "publishes the defending-player seat as a targetable control with guiding copy for Cleave",
     async () => {
-      const server = attackDecisionServer();
+      const server = attackDecisionServer(flameSweep);
       const current = decisionFixture(server, "ga-decision-seat");
       const { submit } = mount(current);
       await waitFor(() => expect(targetableButtons().length).toBeGreaterThan(0));
       const action = decisionActionOf(current);
       const attackerInput = action.inputs.find((input) => input.id === "attackerId");
       if (attackerInput?.kind !== "entity-selection") throw new Error("Expected attacker choice");
-      const targetsInput = action.inputs.find((input) => input.id === "targetIds");
-      if (targetsInput?.kind !== "entity-selection") throw new Error("Expected target choice");
       const attackerId = attackerInput.candidates.find((c) => c.enabled !== false)!.entity
         .instanceId;
-      const targetId = targetsInput.candidates.find((c) => c.enabled !== false)!.entity.instanceId;
       fireEvent.click(
         targetableButtons().find((button) => button.dataset.simEntityId === attackerId)!,
       );
-      await waitFor(() => {
-        if (!targetableButtons().some((button) => button.dataset.simEntityId === targetId)) {
-          throw new Error("Attack target was not projected");
-        }
+      // Cleave chooses a player with no individual targets (Declaring an Attack 2.c.i).
+      expect(action.inputs.map((input) => input.id)).toEqual(["attackerId", "cleavePlayerId"]);
+      const seat = await within(screen.getByTestId("ga-player-table-top")).findByRole("button", {
+        name: "Select Opponent",
       });
-      fireEvent.click(
-        targetableButtons().find((button) => button.dataset.simEntityId === targetId)!,
-      );
-      // targetIds is 1..2 in this fixture: confirm the single target to advance.
-      const confirmTarget = promptButton(/^(confirm|use selected)$/i);
-      if (confirmTarget) fireEvent.click(confirmTarget);
-      // Terminal step: the defending player is a seat button, not a card — it
-      // must carry the shared interaction attribute and name itself in the copy.
-      await waitFor(() => {
-        const seat = document.querySelector<HTMLButtonElement>(".ga-player-target");
-        if (!seat || seat.getAttribute("data-card-interaction") !== "targetable") {
-          throw new Error("Defending-player seat is not published as targetable");
-        }
-      });
+      expect(seat.getAttribute("data-card-interaction")).toBe("targetable");
       expect(screen.getByText("Select a highlighted player.")).toBeTruthy();
-      fireEvent.click(document.querySelector<HTMLButtonElement>(".ga-player-target")!);
-      await waitFor(() => expect(submit).toHaveBeenCalled());
-      expect(submit).toHaveBeenCalledWith(
-        expect.objectContaining({
-          actionId: action.id,
-          values: expect.objectContaining({
-            attackerId: [attackerId],
-            targetIds: expect.arrayContaining([targetId]),
-          }),
-        }),
+      expect(submit).not.toHaveBeenCalled();
+      fireEvent.click(seat);
+      const submission = buildInteractionSubmission({
+        view: current.interactionView!,
+        action,
+        values: { attackerId: [attackerId], cleavePlayerId: ["p2"] },
+      });
+      await waitFor(() => expect(submit).toHaveBeenCalledExactlyOnceWith(submission));
+      submittedAttack(
+        server,
+        submit,
+        server.runtime.state.zones[grandArchivePlayerId("p2")]!.field,
       );
+      expect(server.runtime.state.combat?.cleavePlayerId).toBe("p2");
+      expect(server.runtime.state.combat?.targetIds).toHaveLength(2);
     },
     ENGINE_DECISION_TIMEOUT,
   );
@@ -1413,13 +1470,7 @@ describe("Grand Archive resolved-attack decision recovery", () => {
     "keeps the decision answerable when the stale-draft invalidation wipes the auto-begun draft",
     async () => {
       const server = attackDecisionServer();
-      const before = GRAND_ARCHIVE_VISUAL_FIXTURES.find(
-        (entry) => entry.id === "attack-targeting",
-      )!;
-      const interaction = before.interactions.find(
-        (entry) => entry.movePreview.command === "declare-attack",
-      )!;
-      const action = before.interactionView!.actions.find((entry) => entry.id === interaction.id)!;
+      const { fixture: before, interaction, action } = concreteAttackFixture();
       const { submit, update } = mount({
         ...before,
         id: "ga-decision-race",
@@ -1438,7 +1489,8 @@ describe("Grand Archive resolved-attack decision recovery", () => {
       const current = decisionFixture(server, "ga-decision-race");
       update(current);
       await waitFor(() => expect(targetableButtons().length).toBeGreaterThan(0));
-      await answerAttackDecision(current, submit);
+      const targetId = await answerAttackDecision(current, submit);
+      submittedAttack(server, submit, [targetId]);
     },
     ENGINE_DECISION_TIMEOUT,
   );

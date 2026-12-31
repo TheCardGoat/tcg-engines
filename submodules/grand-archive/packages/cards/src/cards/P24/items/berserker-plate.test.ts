@@ -1,3 +1,4 @@
+import { cardScenario, copies } from "../../../testing/card-scenario.ts";
 import { describe, expect, it } from "vitest";
 import { GrandArchiveTestEngine } from "@tcg/grand-archive-engine/testing";
 import { deriveGrandArchiveNumericProperty } from "@tcg/grand-archive-engine/runtime";
@@ -8,7 +9,7 @@ import {
   createClassBonusTestChampion,
   enableAllTestElements,
 } from "../../../testing/class-bonus-test-champion.ts";
-import { advanceToMain, passEffectsStack } from "../../../testing/decisions.ts";
+import { advanceToMain, passEffectsStack, advanceToPhase } from "../../../testing/decisions.ts";
 
 /** @covers ci00l7pqcx-a1 */
 describe("Berserker Plate life", () => {
@@ -62,3 +63,25 @@ describe("Berserker Plate life", () => {
       expect(life(q.id)).toBe(15);
     });
 });
+
+/** @covers ci00l7pqcx-a2 */
+for (const matching of [true, false])
+  it(`deals unpreventable damage before drawing at every friendly recollection, class=${matching}`, () => {
+    const { game, p, q, object } = cardScenario(berserkerPlate, {
+      matching,
+      firstPlayer: "playerTwo",
+      zones: { field: [berserkerPlate], "main-deck": copies(6) },
+      opponent: { "main-deck": copies(6) },
+    });
+    const hero = p.zone("field")[0]!,
+      foe = q.zone("field")[0]!;
+    for (const turn of [1, 2]) {
+      const draw = p.zone("main-deck")[0]!;
+      advanceToPhase(game, p.id, "recollection");
+      passEffectsStack(game);
+      expect(object(draw).zone).toBe("hand");
+      expect(object(hero).damage).toBe(3 * turn);
+      expect(object(foe).damage).toBe(0);
+      advanceToMain(game, q.id);
+    }
+  });

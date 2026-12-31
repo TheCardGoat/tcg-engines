@@ -38,6 +38,22 @@ export const swuUnfetteredAmbition = {
       rarity: "rare",
       imageUrl: "https://cdn.starwarsunlimited.com//08010182_EN_Unfettered_Ambition_6fad37d52c.png",
     },
+    {
+      id: "6471379217",
+      artId: "swu-db:6471379217",
+      setCode: "ASH",
+      collectorNumber: "446",
+      rarity: "rare",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/446.png",
+    },
+    {
+      id: "6739772068",
+      artId: "swu-db:6739772068",
+      setCode: "ASH",
+      collectorNumber: "684",
+      rarity: "rare",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/684.png",
+    },
   ],
   abilities: [
     ability.whenPlayed({

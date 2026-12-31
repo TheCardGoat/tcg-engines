@@ -66,6 +66,7 @@ export const ravagingTempest: GrandArchiveCard<GrandArchiveAbilityDefinition, "c
                   kind: "draw",
                   player: {
                     controllerOf: "banished-ally",
+                    inZone: "field",
                   },
                   amount: 1,
                 },

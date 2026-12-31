@@ -1,5 +1,14 @@
-import { grandArchiveSelectionNumericProperty as targetNumericProperty } from "./selection-values.ts";
+import { scopeGrandArchiveTargets } from "@tcg/grand-archive-types";
+import { abilityObservesNamedTrigger } from "../../rules/abilities/named-trigger-family.ts";
+import { itemEffect, selectedModes } from "../effects/stack-item-effects.ts";
+import { GRAND_ARCHIVE_ELEMENTS } from "@tcg/grand-archive-types";
+import {
+  grandArchiveSelectionMeetsAggregate,
+  grandArchiveSelectionNumericProperty as targetNumericProperty,
+} from "./selection-values.ts";
+import { grandArchiveMayActivateCompiledCard } from "../../game/object-state.ts";
 import type {
+  GrandArchivePrintedCost,
   GrandArchiveAbilityCost,
   GrandArchiveCardResolution,
   GrandArchiveEffect,
@@ -29,17 +38,26 @@ import {
 import type { GrandArchiveCommand } from "../../commands/commands.ts";
 import {
   assertGrandArchiveReservePaymentDistinct,
+  grandArchiveFixedPayment,
   payGrandArchiveAbilityCost,
+  type GrandArchivePayableCost,
+  replaceGrandArchiveReservePayments,
+  combineGrandArchivePaymentCosts,
   payGrandArchiveReserveCost,
 } from "./costs.ts";
 import type { GrandArchiveEventMeta, GrandArchiveProposedEvent } from "../../kernel/events.ts";
-import { grandArchivePlayerEnabledElements } from "../../game/elements.ts";
+import {
+  grandArchiveElementMatchesCategory,
+  grandArchivePlayerEnabledElements,
+} from "../../game/elements.ts";
 import {
   deriveGrandArchivePlayerProperty,
   evaluateGrandArchiveAmount,
   withGrandArchiveDerivedVariables,
   evaluateGrandArchiveCondition,
   grandArchiveDefinitionMatchesCardFilter,
+  grandArchiveEvaluationObject,
+  grandArchiveMasteryMatchesSourceFilter,
   matchesGrandArchiveCardFilter,
   resolveGrandArchivePlayers,
   resolveGrandArchiveSubjectObjects,
@@ -47,6 +65,8 @@ import {
   type GrandArchiveEvaluationContext,
   type GrandArchiveExecutionBinding,
 } from "../effects/evaluation.ts";
+import { prepareGrandArchiveSharedReserve } from "./shared-reserve.ts";
+import { copiedBaseObject } from "../effects/object-creation.ts";
 import { grandArchiveObjectId, grandArchiveStackItemId } from "../../game/identity.ts";
 import type {
   GrandArchiveObjectId,
@@ -56,20 +76,27 @@ import type {
 import {
   evaluateGrandArchiveActiveKeywordAmount,
   grandArchiveObjectActiveAbilities,
+  keywordGrantIsForbidden,
   grandArchiveObjectActiveKeywordInstances,
   grandArchiveObjectActiveKeywords,
   grandArchiveObjectHasActiveKeyword,
   grandArchivePlayerControlsActiveKeyword,
   type GrandArchiveActiveKeywordInstance,
 } from "../../rules/abilities/intrinsic-keywords.ts";
+import { grandArchiveReflexiveTriggerEvent } from "../../rules/abilities/reflexive-triggers.ts";
 import { GrandArchiveTransactionKernel } from "../../kernel/kernel.ts";
-import { grandArchiveLinkTargetDeclaration } from "../../game/link.ts";
+import {
+  grandArchiveLinkTargetDeclaration,
+  assertGrandArchiveSacrificeGroup,
+  grandArchiveMaximumSacrificeGroupSize,
+} from "../../game/link.ts";
 import type { GrandArchiveMatchProgram } from "../../kernel/match-program.ts";
 import type {
   GrandArchiveActivationPaymentRecord,
   GrandArchiveCardInstance,
   GrandArchiveDeclaredTarget,
   GrandArchiveMatchState,
+  GrandArchivePendingTrigger,
   GrandArchiveStackItem,
 } from "../../game/model.ts";
 import { grandArchiveObjectObeysController } from "../../game/obedience.ts";
@@ -82,11 +109,29 @@ import {
   composeGrandArchiveCardResolution,
 } from "./play-restrictions.ts";
 import { grandArchivePlayerHasState } from "../../rules/state/player-continuous.ts";
-import { applyGrandArchivePaymentContributions } from "./payment-contributions.ts";
+import {
+  applyGrandArchivePaymentContributions,
+  grandArchiveFixedMemoryPayment,
+  ruleUsesFloatingMemorySource,
+  type GrandArchivePaymentContributionInspector,
+} from "./payment-contributions.ts";
+import {
+  assertMemoryMethod,
+  assertDistinctMemoryObjects,
+  declaredMemoryObjects,
+  declaredMemoryPaymentEvents,
+  eligibleMemorySources,
+  type GrandArchiveMemorySources,
+} from "./memory-payment.ts";
 import { shuffleGrandArchiveObjects } from "../../game/random.ts";
 import {
   collectGrandArchiveActionRules,
+  ruleGrantsPermissionToPlayer,
+  grandArchiveViewerKnowsBanishedCard,
+  grandArchiveGrantedKeywordInstancesForAction,
   collectGrandArchiveCostRules,
+  grandArchiveCostReplacementUsageKey,
+  collectGrandArchiveCardPaymentRules,
   collectGrandArchivePaymentContributionRules,
   combineGrandArchiveCosts,
   grandArchiveRuleModificationAppliesToRequest,
@@ -95,6 +140,14 @@ import {
   type GrandArchiveRuleRequest,
 } from "../../rules/state/rule-modifications.ts";
 import { grandArchivePlayerZoneObjectIds } from "../../game/zone-ownership.ts";
+
+import {
+  grandArchiveActiveMasteryAbilities,
+  grandArchivePlayerMastery,
+  grandArchiveMasterySourceSubtypes,
+  grandArchiveMasteryAbilityActivationCount,
+} from "../../game/mastery.ts";
+import type { GrandArchiveMasteryState } from "../../game/model.ts";
 
 type ActivateCardCommand = Extract<GrandArchiveCommand, { readonly move: "activate-card" }>;
 type ActivateAbilityCommand = Extract<GrandArchiveCommand, { readonly move: "activate-ability" }>;
@@ -187,11 +240,11 @@ type ActivatedAbilityCostModifier = NonNullable<
 
 function activatedAbilityLimitUsageKey(
   state: GrandArchiveMatchState,
-  source: GrandArchiveCardInstance,
+  source: { readonly key: string; readonly controllerId: GrandArchivePlayerId },
   ability: Extract<GrandArchiveExecutableAbility, { readonly kind: "activated" }>,
 ): string | undefined {
   if (!ability.limit) return undefined;
-  const abilityKey = `object:${source.id}:${source.incarnation}:ability:${ability.id}`;
+  const abilityKey = `${source.key}:ability:${ability.id}`;
   switch (ability.limit.per) {
     case "source-instance":
       return `${abilityKey}:source-instance`;
@@ -206,7 +259,7 @@ function activatedAbilityLimitUsageKey(
 
 function assertActivatedAbilityLimitAvailable(
   state: GrandArchiveMatchState,
-  source: GrandArchiveCardInstance,
+  source: { readonly key: string; readonly controllerId: GrandArchivePlayerId },
   ability: Extract<GrandArchiveExecutableAbility, { readonly kind: "activated" }>,
 ): string | undefined {
   if (!ability.limit) return undefined;
@@ -251,21 +304,6 @@ function activationPaymentRecords(
   );
 }
 
-function assertIndependentPaymentSourcesDistinct(
-  groups: readonly (readonly GrandArchiveProposedEvent[])[],
-): void {
-  const used = new Set<GrandArchiveObjectId>();
-  for (const group of groups) {
-    const groupIds = new Set(activationPaymentRecords(group).map((record) => record.objectId));
-    for (const objectId of groupIds) {
-      if (used.has(objectId)) {
-        throw new Error(`Object ${objectId} cannot pay more than one independent cost source`);
-      }
-      used.add(objectId);
-    }
-  }
-}
-
 function isAlternativeActivationKeyword(
   keyword: GrandArchiveKeyword,
 ): keyword is AlternativeActivationKeyword {
@@ -273,12 +311,17 @@ function isAlternativeActivationKeyword(
 }
 
 export interface GrandArchiveCardActivationContext {
+  /** Server-side offers validated in turn order, never supplied on the command. */
+  readonly sharedReserve?: readonly import("../../game/model.ts").GrandArchiveReserveOffer[];
   readonly starcalling?: {
     readonly cardIds: readonly GrandArchiveObjectId[];
     readonly grantedKeyword?: GrandArchiveKeyword;
   };
   readonly effect?: {
     readonly payCosts?: boolean;
+    readonly asSongCopy?: true;
+    readonly waiveReserveCost?: true;
+    readonly reservePaymentMethod?: import("../../game/model.ts").GrandArchiveReserveCounterPayment;
     readonly ignoreElementRequirements?: boolean;
     readonly speed?: "fast" | "slow";
     readonly costModifiers?: readonly {
@@ -427,7 +470,20 @@ function effectiveActivatedAbilityCost(
         return current;
     }
   };
+  if (cost.kind === "one-of") {
+    const [first, second, ...rest] = cost.costs;
+    const apply = (part: GrandArchiveAbilityCost) =>
+      effectiveActivatedAbilityCost(part, modifiers, evaluation, rules);
+    return { kind: "one-of", costs: [apply(first), apply(second), ...rest.map(apply)] };
+  }
   const modified = modify(cost);
+  if (reserveComponents === 0) {
+    // A non-reserve price such as "Banish this object" starts at zero
+    // reserve. A surcharge adds a payment without replacing the other costs.
+    const extra = modify({ kind: "pay-reserve", amount: 0 });
+    if (extra.kind === "pay-reserve" && extra.amount === 0) return modified;
+    return { kind: "all", costs: [extra, modified] };
+  }
   if (reserveComponents !== 1) {
     throw new GrandArchiveUnsupportedRuleError(
       `activated-ability modifiers require one reserve cost, found ${reserveComponents}`,
@@ -438,7 +494,7 @@ function effectiveActivatedAbilityCost(
 
 function numericCostAfterRules(
   base: number,
-  costKind: "memory" | "reserve",
+  costKind: Exclude<GrandArchivePrintedCost["kind"], "none">,
   costComponent: "activation" | "materialization",
   rules: readonly GrandArchiveAppliedRule[],
   builtInAdjustment = 0,
@@ -470,6 +526,7 @@ function replacementCostFromRules(
   base: GrandArchiveAbilityCost | undefined,
   mandatoryRules: readonly GrandArchiveAppliedRule[],
   optionalRules: readonly GrandArchiveAppliedRule[],
+  elementWaiver?: GrandArchiveAbilityCost,
 ): GrandArchiveAbilityCost | undefined {
   const mandatory = mandatoryRules.flatMap((rule): readonly GrandArchiveAbilityCost[] => {
     if (rule.effect.mode !== "replace-cost") return [];
@@ -485,6 +542,9 @@ function replacementCostFromRules(
     }
     return [rule.effect.cost];
   });
+  // Keep the existing replacement indexes stable. An optional elemental
+  // waiver changes the price of the normal activation, never a replacement.
+  if (elementWaiver) optional.push(elementWaiver);
   const choices = mandatory.length > 0 ? mandatory : base ? [base, ...optional] : optional;
   const [first, second, ...rest] = choices;
   if (!first) return undefined;
@@ -542,9 +602,10 @@ function addedCostsFromRules(
 function assertActionRuleLegality(
   rules: readonly GrandArchiveAppliedRule[],
   actionLabel: string,
+  Failure: new (message: string) => Error = Error,
 ): void {
   if (rules.some((rule) => rule.effect.mode === "forbid")) {
-    throw new Error(`${actionLabel} is forbidden by an active rule`);
+    throw new Failure(`${actionLabel} is forbidden by an active rule`);
   }
   for (const rule of rules) {
     if (rule.effect.mode !== "require") continue;
@@ -567,7 +628,7 @@ function assertActionRuleLegality(
       );
     }
     if (!conditionSatisfied || !destinationSatisfied) {
-      throw new Error(`${actionLabel} does not satisfy an active requirement`);
+      throw new Failure(`${actionLabel} does not satisfy an active requirement`);
     }
   }
 }
@@ -576,6 +637,7 @@ function assertPlayerCanPlayCard(
   program: GrandArchiveMatchProgram,
   state: GrandArchiveMatchState,
   playerId: GrandArchivePlayerId,
+  Failure: new (message: string) => Error = Error,
 ): void {
   if (
     grandArchiveRemainingPlayerActionAllowance({
@@ -584,20 +646,8 @@ function assertPlayerCanPlayCard(
       evaluation: { program, state, controllerId: playerId, bindings: {} },
     }) <= 0
   ) {
-    throw new Error("Player has reached their card play limit for this turn");
+    throw new Failure("Player has reached their card play limit for this turn");
   }
-}
-
-export function ruleGrantsPermissionToPlayer(
-  rule: GrandArchiveAppliedRule,
-  playerId: GrandArchivePlayerId,
-): boolean {
-  if (rule.effect.mode !== "allow") return false;
-  return (
-    rule.effect.actor !== undefined ||
-    rule.effect.subject?.kind === "player" ||
-    rule.evaluation.controllerId === playerId
-  );
 }
 
 export function grandArchiveChampionLevelUpRequirements(
@@ -677,120 +727,6 @@ export function grandArchiveLevelUpCandidates(
   });
 }
 
-function normalizedBrewCharacteristic(value: string): string {
-  return value.trim().toLocaleLowerCase("en-US");
-}
-
-function brewIngredientMatchesRequirement(
-  program: GrandArchiveMatchProgram,
-  state: GrandArchiveMatchState,
-  objectId: GrandArchiveObjectId,
-  requirement: BrewKeyword["requirements"][number],
-): boolean {
-  const object = state.objects[objectId];
-  if (!object) return false;
-  const characteristics = grandArchiveObjectCurrentCharacteristics(program, state, object);
-  const expected = normalizedBrewCharacteristic(requirement.value);
-  return requirement.kind === "name"
-    ? characteristics.names.some((name) => normalizedBrewCharacteristic(name) === expected)
-    : characteristics.subtypes.some(
-        (subtype) => normalizedBrewCharacteristic(subtype) === expected,
-      );
-}
-
-function brewRequirementsCanAssign(
-  program: GrandArchiveMatchProgram,
-  state: GrandArchiveMatchState,
-  ingredientIds: readonly GrandArchiveObjectId[],
-  slots: readonly BrewKeyword["requirements"][number][],
-  slotIndex = 0,
-  used = new Set<GrandArchiveObjectId>(),
-): boolean {
-  if (slotIndex === slots.length) return used.size === ingredientIds.length;
-  const slot = slots[slotIndex]!;
-  for (const ingredientId of ingredientIds) {
-    if (
-      used.has(ingredientId) ||
-      !brewIngredientMatchesRequirement(program, state, ingredientId, slot)
-    ) {
-      continue;
-    }
-    used.add(ingredientId);
-    if (brewRequirementsCanAssign(program, state, ingredientIds, slots, slotIndex + 1, used)) {
-      return true;
-    }
-    used.delete(ingredientId);
-  }
-  return false;
-}
-
-function brewPaymentEvents(
-  program: GrandArchiveMatchProgram,
-  state: GrandArchiveMatchState,
-  playerId: GrandArchivePlayerId,
-  keyword: BrewKeyword,
-  ingredientIds: readonly GrandArchiveObjectId[],
-  evaluation: GrandArchiveEvaluationContext,
-): readonly GrandArchiveProposedEvent[] {
-  if (new Set(ingredientIds).size !== ingredientIds.length) {
-    throw new Error("A Brew ingredient cannot be sacrificed more than once");
-  }
-  const slots = keyword.requirements.flatMap((requirement) => {
-    const count = evaluateGrandArchiveAmount(requirement.count, evaluation);
-    if (!Number.isInteger(count) || count < 0) {
-      throw new Error("A Brew ingredient count must be a non-negative integer");
-    }
-    return Array.from({ length: count }, () => requirement);
-  });
-  if (ingredientIds.length !== slots.length) {
-    throw new Error(`Brew requires exactly ${slots.length} ingredients`);
-  }
-  const ingredients = ingredientIds.map((objectId) => {
-    const object = state.objects[objectId];
-    if (!object || object.controllerId !== playerId || object.zone !== "field") {
-      throw new Error("Brew ingredients must be controlled objects on the field");
-    }
-    if (grandArchiveObjectHasActiveKeyword(program, state, object, "immortality")) {
-      throw new Error("An object with Immortality cannot be sacrificed to Brew");
-    }
-    return object;
-  });
-  const ingredientNames = ingredients.map((object) =>
-    normalizedBrewCharacteristic(
-      grandArchiveObjectCurrentCharacteristics(program, state, object).names[0]!,
-    ),
-  );
-  if (
-    keyword.nameConstraint === "same" &&
-    ingredientNames.some((name) => name !== ingredientNames[0])
-  ) {
-    throw new Error("This Brew cost requires ingredients with the same name");
-  }
-  if (
-    keyword.nameConstraint === "different" &&
-    new Set(ingredientNames).size !== ingredientNames.length
-  ) {
-    throw new Error("This Brew cost requires ingredients with different names");
-  }
-  if (!brewRequirementsCanAssign(program, state, ingredientIds, slots)) {
-    throw new Error("The selected objects do not satisfy the Brew ingredient list");
-  }
-  return ingredients.map((object) => {
-    const characteristics = grandArchiveObjectCurrentCharacteristics(program, state, object);
-    return {
-      type: "object-moved" as const,
-      objectId: object.id,
-      from: "field" as const,
-      to:
-        characteristics.supertypes.includes("REGALIA") || characteristics.types.includes("CHAMPION")
-          ? ("banishment" as const)
-          : ("graveyard" as const),
-      actorId: playerId,
-      cause: { kind: "rule" as const, rule: "pay-brew-alternative-cost" },
-    };
-  });
-}
-
 export function grandArchiveTargetingContext(
   kind: NonNullable<GrandArchiveEvaluationContext["targeting"]>["kind"],
   sourceSubtypes: readonly string[],
@@ -855,6 +791,7 @@ function selectionCountBounds(
 }
 
 export { selectionCountBounds as grandArchiveSelectionCountBounds };
+export { selectionCountRequiresAll as grandArchiveSelectionRequiresAll };
 
 function selectionCountRequiresAll(
   declaration: { readonly count: GrandArchiveSelectionCount },
@@ -913,6 +850,64 @@ export interface GrandArchiveDeclaredModes {
   };
 }
 
+/** Preserve the same source, LKI and captured bindings for form projection and submission. */
+export function grandArchiveTriggerAnnouncementEvaluation(
+  program: GrandArchiveMatchProgram,
+  state: GrandArchiveMatchState,
+  pending: GrandArchivePendingTrigger,
+  variables: Readonly<Partial<Record<"X" | "Y" | "Z", number>>> = {},
+): GrandArchiveEvaluationContext {
+  return {
+    program,
+    state,
+    controllerId: pending.controllerId,
+    ...(pending.sourceId
+      ? {
+          sourceId: pending.sourceId,
+          abilityBearerId: pending.sourceId,
+          sourceIdentityId: pending.sourceId,
+          sourceIncarnation: pending.sourceIncarnation,
+        }
+      : {}),
+    ...(pending.sourceLkiEventId
+      ? {
+          sourceLkiEventId: pending.sourceLkiEventId,
+          sourceInformationBasis: "last-known" as const,
+        }
+      : {}),
+    bindings: pending.bindings,
+    variables: { ...pending.variables, ...variables },
+  };
+}
+
+export function grandArchiveTriggerAnnouncementContext(
+  program: GrandArchiveMatchProgram,
+  state: GrandArchiveMatchState,
+  pending: GrandArchivePendingTrigger,
+  variables: Readonly<Partial<Record<"X" | "Y" | "Z", number>>> = {},
+) {
+  const evaluation = grandArchiveTriggerAnnouncementEvaluation(program, state, pending, variables);
+  const source = pending.sourceId
+    ? grandArchiveEvaluationObject(pending.sourceId, evaluation, true)
+    : undefined;
+  const sourceSubtypes = source
+    ? grandArchiveObjectCurrentCharacteristics(program, state, source).subtypes
+    : grandArchiveMasterySourceSubtypes(program, pending.masterySource);
+  const modeDeclaration = getGrandArchiveAnnouncementModes(
+    pending.ability.modes,
+    pending.ability.effect,
+    evaluation,
+  );
+  const cascade = "cascade" in pending.ability ? pending.ability.cascade : undefined;
+  const cascadeModes = cascade
+    ? pending.selectedModeIds.flatMap((modeId) => {
+        const mode = cascade.modes.find((entry) => entry.id === modeId);
+        return mode ? [mode] : [];
+      })
+    : [];
+  return { evaluation, sourceSubtypes, modeDeclaration, cascade, cascadeModes };
+}
+
 function grandArchiveModeTrackingObjectId(
   evaluation: GrandArchiveEvaluationContext,
 ): GrandArchiveObjectId | undefined {
@@ -959,14 +954,21 @@ function grandArchiveModeTracking(
   const tracked = evaluation.state.trackedCharacteristics[objectId];
   const previouslyChosenIds =
     tracked?.incarnation === object.incarnation ? (tracked.values[effect.trackChosenAs] ?? []) : [];
-  return { objectId, key: effect.trackChosenAs, previouslyChosenIds };
+  const cycleComplete =
+    effect.resetAfterAllChosen &&
+    effect.modes.every((mode) => previouslyChosenIds.includes(mode.id));
+  return {
+    objectId,
+    key: effect.trackChosenAs,
+    previouslyChosenIds: cycleComplete ? [] : previouslyChosenIds,
+  };
 }
 
 function effectContainsAnnouncementModes(effect: GrandArchiveEffect | undefined): boolean {
   if (!effect) return false;
   switch (effect.kind) {
     case "select-modes":
-      return true;
+      return effect.declared !== "resolution";
     case "sequence":
       return effect.effects.some(effectContainsAnnouncementModes);
     case "conditional":
@@ -993,6 +995,7 @@ function effectAnnouncementModes(
 ): readonly GrandArchiveAnnouncementModes[] {
   switch (effect.kind) {
     case "select-modes":
+      if (effect.declared === "resolution") return [];
       const tracking = grandArchiveModeTracking(effect, evaluation);
       return [
         {
@@ -1059,6 +1062,7 @@ export function declareGrandArchiveModes(
   declaration: GrandArchiveAnnouncementModes | undefined,
   submitted: readonly string[] | undefined,
   evaluation: GrandArchiveEvaluationContext,
+  purpose: "announce" | "inspect" = "announce",
 ): GrandArchiveDeclaredModes {
   if (!declaration) {
     if ((submitted?.length ?? 0) > 0) throw new Error("Activation declares no modes");
@@ -1076,6 +1080,21 @@ export function declareGrandArchiveModes(
     }
     if (!Number.isFinite(bounds.maximum)) {
       throw new GrandArchiveUnsupportedRuleError("unbounded random mode selection");
+    }
+    if (eligible.length < bounds.minimum) throw new Error("Too few eligible random modes");
+    if (purpose === "inspect") {
+      // The player submits no mode IDs. Quote the common declaration only
+      // when no sampled outcome changes variables, targets or spell status.
+      if (
+        eligible.some(
+          (mode) =>
+            mode.variables?.length ||
+            mode.targets?.length ||
+            grandArchiveEffectPerformsAsSpell(mode.effect),
+        )
+      )
+        throw new GrandArchiveUnsupportedRuleError("random mode with dependent announcement");
+      return { ids: [], modes: [] };
     }
     const shuffled = shuffleGrandArchiveObjects(
       eligible.map((mode) => mode.id),
@@ -1097,6 +1116,10 @@ export function declareGrandArchiveModes(
   if (ids.length < bounds.minimum || ids.length > bounds.maximum) {
     throw new Error("Activation has an illegal number of selected modes");
   }
+  // Playing Cards — Resolution, General Rule 2: selecting modes does not
+  // reorder their printed instructions. Preserve repeated selections.
+  modes.sort((left, right) => eligible.indexOf(left) - eligible.indexOf(right));
+  ids = modes.map((mode) => mode.id);
   const tracking = declaration.tracking
     ? {
         objectId: declaration.tracking.objectId,
@@ -1116,7 +1139,9 @@ export function grandArchiveAnnouncementModesHaveLegalSelection(
   );
   const bounds = selectionCountBounds({ count: declaration.choose }, evaluation);
   if (bounds.minimum === 0) return true;
-  return declaration.allowRepeat ? eligible.length > 0 : eligible.length >= bounds.minimum;
+  return declaration.allowRepeat && !declaration.random
+    ? eligible.length > 0
+    : eligible.length >= bounds.minimum;
 }
 
 export function grandArchiveModeTrackingEvents(
@@ -1137,18 +1162,31 @@ export function grandArchiveModeTrackingEvents(
   ];
 }
 
+/** Repeated modes share the activation's target namespace. Use the same
+ * declaration and reference rules as independently compiled paragraphs. */
+export function grandArchiveScopedModes(modes: readonly GrandArchiveModeEffect[]) {
+  if (new Set(modes.map((mode) => mode.id)).size === modes.length) return modes;
+  return scopeGrandArchiveTargets(modes).map((mode) => {
+    if (!mode) throw new GrandArchiveUnsupportedRuleError("unsupported repeated target reference");
+    return mode;
+  });
+}
+
 export function collectGrandArchiveModeTargets(
   base: readonly GrandArchiveTargetDeclaration[] | undefined,
   modes: readonly GrandArchiveModeEffect[],
 ): readonly GrandArchiveTargetDeclaration[] {
-  const declarations = [...(base ?? []), ...modes.flatMap((mode) => mode.targets ?? [])];
+  const declarations = [
+    ...(base ?? []),
+    ...grandArchiveScopedModes(modes).flatMap((mode) => mode.targets ?? []),
+  ];
   if (new Set(declarations.map((declaration) => declaration.id)).size !== declarations.length) {
     throw new Error("Selected modes contain duplicate target declaration ids");
   }
   return declarations;
 }
 
-function collectGrandArchiveCardTargets(
+export function collectGrandArchiveCardTargets(
   program: GrandArchiveMatchProgram,
   state: GrandArchiveMatchState,
   card: import("../../game/model.ts").GrandArchiveCardInstance,
@@ -1174,9 +1212,10 @@ export function validateGrandArchiveChosenVariables(
     if (declaration.kind !== "chosen") continue;
     const value = evaluation.variables?.[declaration.symbol];
     const minimum = evaluateGrandArchiveAmount(declaration.minimum, evaluation);
-    const maximum = declaration.maximum
-      ? evaluateGrandArchiveAmount(declaration.maximum, evaluation)
-      : Number.POSITIVE_INFINITY;
+    const maximum =
+      declaration.maximum !== undefined
+        ? evaluateGrandArchiveAmount(declaration.maximum, evaluation)
+        : Number.POSITIVE_INFINITY;
     if (value === undefined || !Number.isSafeInteger(value) || value < minimum || value > maximum) {
       throw new Error(`Variable ${declaration.symbol} has not been legally declared`);
     }
@@ -1188,6 +1227,7 @@ function grandArchiveStackItemMatchesClassification(
   classification: {
     readonly itemTypes?: readonly ("ability" | "card-activation" | "materialization")[];
     readonly abilityKinds?: readonly ("activated" | "triggered")[];
+    readonly abilityLabel?: string;
     readonly sourceFilter?: import("@tcg/grand-archive-types").GrandArchiveCardFilter;
   },
   evaluation: GrandArchiveEvaluationContext,
@@ -1212,12 +1252,23 @@ function grandArchiveStackItemMatchesClassification(
           : undefined;
     if (!abilityKind || !classification.abilityKinds.includes(abilityKind)) return false;
   }
+  if (classification.abilityLabel !== undefined) {
+    if (
+      (item.kind !== "activated-ability" && item.kind !== "triggered-ability") ||
+      item.ability.label?.name.toLowerCase() !== classification.abilityLabel.toLowerCase()
+    )
+      return false;
+  }
   if (classification.sourceFilter) {
     const source = item.sourceId ? evaluation.state.objects[item.sourceId] : undefined;
-    if (
-      !source ||
-      !matchesGrandArchiveCardFilter(source, classification.sourceFilter, evaluation)
-    ) {
+    const matches = item.masterySource
+      ? grandArchiveMasteryMatchesSourceFilter(
+          item.masterySource,
+          classification.sourceFilter,
+          evaluation,
+        )
+      : source && matchesGrandArchiveCardFilter(source, classification.sourceFilter, evaluation);
+    if (!matches) {
       return false;
     }
   }
@@ -1276,8 +1327,49 @@ export function isGrandArchiveTargetCandidate(
         )
       : grandArchiveStackItemMatchesClassification(item, candidates, evaluation);
     if (!classificationMatches) return false;
+    if (
+      candidates.triggerName &&
+      (item.kind !== "triggered-ability" ||
+        !abilityObservesNamedTrigger(item.ability, candidates.triggerName))
+    )
+      return false;
+    if (candidates.spell) {
+      if (
+        item.kind !== "activated-ability" &&
+        item.kind !== "triggered-ability" &&
+        item.kind !== "card-activation"
+      )
+        return false;
+      const { program, state } = evaluation;
+      const source = item.sourceId
+        ? grandArchiveEvaluationObject(
+            item.sourceId,
+            {
+              program,
+              state,
+              sourceId: item.sourceId,
+              sourceIncarnation: item.sourceIncarnation,
+              sourceLkiEventId: item.sourceLkiEventId,
+              controllerId: item.controllerId,
+              bindings: item.bindings,
+            },
+            true,
+          )
+        : undefined;
+      const spell = grandArchiveTargetingContext(
+        item.kind,
+        source
+          ? grandArchiveObjectCurrentCharacteristics(program, state, source).subtypes
+          : grandArchiveMasterySourceSubtypes(program, item.masterySource),
+        [itemEffect(item), ...selectedModes(item).map((mode) => mode.effect)],
+        item.kind === "triggered-ability" &&
+          "resolutionAs" in item.ability &&
+          item.ability.resolutionAs === "spell",
+      );
+      if (!spell.sourceIsSpell) return false;
+    }
     if (candidates.controller) {
-      const controllers = resolveGrandArchivePlayers(candidates.controller, evaluation);
+      const controllers = resolveCandidatePlayers(candidates.controller, evaluation);
       if (!controllers.includes(item.controllerId)) return false;
     }
     if (
@@ -1298,11 +1390,7 @@ export function isGrandArchiveTargetCandidate(
       (candidate) => candidate.id === targetId,
     );
     if (!player || player.lost) return false;
-    const eligible = new Set(
-      isRelativePlayerList(candidates.players)
-        ? candidates.players.flatMap((candidate) => resolveCandidatePlayers(candidate, evaluation))
-        : resolveGrandArchivePlayers(candidates.players, evaluation),
-    );
+    const eligible = eligibleSelectionPlayers(candidates, evaluation);
     if (!eligible.has(player.id)) return false;
     if (
       evaluation.targeting?.sourceIsSpell &&
@@ -1430,7 +1518,7 @@ export function isGrandArchiveTargetCandidate(
         );
       }
       if (candidates.player) {
-        const players = resolveGrandArchivePlayers(candidates.player, evaluation);
+        const players = resolveCandidatePlayers(candidates.player, evaluation);
         const relationship = candidates.relationship;
         switch (relationship) {
           case "owned-by":
@@ -1504,9 +1592,19 @@ export function declareGrandArchiveTargets(
     if (options.allowResolutionShortfall) {
       const exact = exactSelectionCount(declaration, contextualEvaluation);
       if (exact !== undefined) {
-        const available = potentialGrandArchiveTargetIds(contextualEvaluation.state).filter(
+        const eligible = potentialGrandArchiveTargetIds(contextualEvaluation.state).filter(
           (targetId) => isGrandArchiveTargetCandidate(targetId, declaration, contextualEvaluation),
-        ).length;
+        );
+        const available = declaration.sacrificeGroup
+          ? grandArchiveMaximumSacrificeGroupSize(
+              evaluation.program,
+              evaluation.state,
+              eligible.flatMap((id) => {
+                const object = targetObject(id, contextualEvaluation);
+                return object ? [object.id] : [];
+              }),
+            )
+          : eligible.length;
         if (available < exact) bounds = { minimum: available, maximum: available };
       }
     }
@@ -1556,7 +1654,7 @@ export interface GrandArchiveTargetDeclarationResult {
   readonly random?: GrandArchiveMatchState["random"];
 }
 
-function potentialGrandArchiveTargetIds(
+export function potentialGrandArchiveTargetIds(
   state: GrandArchiveMatchState,
 ): readonly GrandArchiveTargetId[] {
   return [
@@ -1590,7 +1688,7 @@ export function declareGrandArchiveTargetsWithRandom(
   submitted: Readonly<Record<string, readonly GrandArchiveTargetId[]>> | undefined,
   evaluation: GrandArchiveEvaluationContext,
 ): GrandArchiveTargetDeclarationResult {
-  if (!declarations?.length) {
+  if (!declarations?.some((declaration) => declaration.method === "random")) {
     return { targets: declareGrandArchiveTargets(declarations, submitted, evaluation) };
   }
   const declaredIds = new Set(declarations.map((declaration) => declaration.id));
@@ -1600,6 +1698,7 @@ export function declareGrandArchiveTargetsWithRandom(
 
   const targets: GrandArchiveDeclaredTarget[] = [];
   const bindings: Record<string, readonly GrandArchiveTargetId[]> = {};
+  const alreadyTargeted = new Set<GrandArchiveTargetId>();
   let random = evaluation.state.random;
   let usedRandom = false;
   for (const declaration of declarations) {
@@ -1620,8 +1719,10 @@ export function declareGrandArchiveTargetsWithRandom(
           "random target declaration requires an exact finite count",
         );
       }
-      const eligible = potentialGrandArchiveTargetIds(evaluation.state).filter((targetId) =>
-        isGrandArchiveTargetCandidate(targetId, declaration, contextualEvaluation),
+      const eligible = potentialGrandArchiveTargetIds(evaluation.state).filter(
+        (targetId) =>
+          (declaration.allowRepeated || !alreadyTargeted.has(targetId)) &&
+          isGrandArchiveTargetCandidate(targetId, declaration, contextualEvaluation),
       );
       if (eligible.length < bounds.minimum) {
         throw new Error(`Random target ${declaration.id} has too few eligible candidates`);
@@ -1639,7 +1740,11 @@ export function declareGrandArchiveTargetsWithRandom(
     if (!declared) throw new Error(`Target ${declaration.id} was not declared`);
     targets.push(declared);
     bindings[declaration.id] = declared.targetIds;
+    declared.targetIds.forEach((id) => alreadyTargeted.add(id));
   }
+  // The per-step check above supplies dependent bindings; the complete check
+  // also enforces uniqueness across separately declared target groups.
+  declareGrandArchiveTargets(declarations, bindings, evaluation);
   return { targets, ...(usedRandom ? { random } : {}) };
 }
 
@@ -1757,6 +1862,33 @@ function resolutionChoiceUsesOrderedEdge(selection: GrandArchiveResolutionChoice
   );
 }
 
+/** Store the achievable sacrifice count on the pending choice so all consumers
+ * offer the same shortfall and restored answers use the same constraint. */
+export function constrainGrandArchiveSacrificeChoice(
+  selection: GrandArchiveResolutionChoice,
+  evaluation: GrandArchiveEvaluationContext,
+): GrandArchiveResolutionChoice {
+  if (!selection.sacrificeGroup || selectionCountRequiresAll(selection, evaluation))
+    return selection;
+  const eligible = orderedGrandArchiveResolutionCandidateIds(selection, evaluation);
+  const maximum = grandArchiveMaximumSacrificeGroupSize(
+    evaluation.program,
+    evaluation.state,
+    eligible,
+  );
+  if (maximum === eligible.length) return selection;
+  const bounds = selectionCountBounds(selection, evaluation);
+  const minimum = Math.min(bounds.minimum, maximum);
+  const limit = Math.min(bounds.maximum, maximum);
+  return {
+    ...selection,
+    count:
+      minimum === limit
+        ? { kind: "exactly", amount: minimum }
+        : { kind: "between", minimum, maximum: limit },
+  };
+}
+
 /**
  * Returns the forced live object selection, or `undefined` when a player still
  * controls a membership choice. Ordering decisions are handled by callers.
@@ -1773,7 +1905,19 @@ export function deterministicallyDeclareGrandArchiveResolutionChoice(
   ) {
     return undefined;
   }
+  // A computed zero still has exactly one answer even if the zone has cards.
+  const bounds = selectionCountBounds(selection, evaluation);
+  if (bounds.minimum === 0 && bounds.maximum === 0)
+    return declareGrandArchiveObjectChoice(selection, [], evaluation);
   const eligible = orderedGrandArchiveResolutionCandidateIds(selection, evaluation);
+  // A dependent pair is not a forced two-object choice: even if these are the
+  // only candidates, the player must choose which one fulfills the shortfall.
+  if (
+    selection.sacrificeGroup &&
+    grandArchiveMaximumSacrificeGroupSize(evaluation.program, evaluation.state, eligible) <
+      eligible.length
+  )
+    return undefined;
   if (selection.ordered && eligible.length > 1) return undefined;
   if (options.mayFailToFind && eligible.length > 0) return undefined;
   let selected: readonly GrandArchiveObjectId[] | undefined;
@@ -1859,7 +2003,8 @@ function validateGrandArchiveTargetGroupConstraints(
     !declaration.singleZoneOwner &&
     !declaration.allShareCharacteristic &&
     !declaration.aggregateConstraint &&
-    !declaration.extreme
+    !declaration.extreme &&
+    !declaration.sacrificeGroup
   ) {
     return;
   }
@@ -1868,6 +2013,12 @@ function validateGrandArchiveTargetGroupConstraints(
   if (selected.length !== objects.length) {
     throw new Error("A grouped target constraint requires object targets");
   }
+  if (declaration.sacrificeGroup)
+    assertGrandArchiveSacrificeGroup(
+      evaluation.program,
+      evaluation.state,
+      selected.map((object) => object.id),
+    );
   if (declaration.singleZoneOwner && new Set(selected.map((object) => object.ownerId)).size > 1) {
     throw new Error(`Target ${declaration.id} must use one zone owner`);
   }
@@ -1885,20 +2036,12 @@ function validateGrandArchiveTargetGroupConstraints(
       throw new Error(`Target ${declaration.id} must share ${declaration.allShareCharacteristic}`);
     }
   }
-  if (declaration.aggregateConstraint) {
-    const aggregate = declaration.aggregateConstraint;
-    let total = 0;
-    for (const object of selected) {
-      const value = targetNumericProperty(object, aggregate.property, aggregate.basis, evaluation);
-      if (value === undefined) {
-        throw new Error(`Target ${declaration.id} lacks ${aggregate.property}`);
-      }
-      total += value;
-    }
-    const expected = evaluateGrandArchiveAmount(aggregate.value, evaluation);
-    if (!compareChoiceNumber(total, aggregate.operator, expected)) {
-      throw new Error(`Target ${declaration.id} fails its aggregate constraint`);
-    }
+  if (
+    declaration.aggregateConstraint &&
+    (declaration.count.kind !== "up-to" || selected.length > 0) &&
+    !grandArchiveSelectionMeetsAggregate(selected, declaration.aggregateConstraint, evaluation)
+  ) {
+    throw new Error(`Target ${declaration.id} fails its aggregate constraint`);
   }
   if (declaration.extreme && selected.length > 0) {
     const extreme = declaration.extreme;
@@ -1940,7 +2083,7 @@ function submittedObjectIds(
 
 /** Candidate lists describe eligible players, not a previously declared single opponent. */
 function resolveCandidatePlayers(
-  player: import("@tcg/grand-archive-types").GrandArchiveRelativePlayer,
+  player: import("@tcg/grand-archive-types").GrandArchivePlayerSet,
   evaluation: GrandArchiveEvaluationContext,
 ): readonly GrandArchivePlayerId[] {
   if (player === "opponent" || player === "another-player")
@@ -1952,12 +2095,82 @@ function resolveCandidatePlayers(
   return resolveGrandArchivePlayers(player, evaluation);
 }
 
+function eligibleSelectionPlayers(
+  candidates: Extract<GrandArchiveTargetDeclaration["candidates"], { kind: "player" }>,
+  evaluation: GrandArchiveEvaluationContext,
+): ReadonlySet<GrandArchivePlayerId> {
+  const eligible = new Set(
+    isRelativePlayerList(candidates.players)
+      ? candidates.players.flatMap((player) => resolveCandidatePlayers(player, evaluation))
+      : resolveGrandArchivePlayers(candidates.players, evaluation),
+  );
+  if (candidates.excludingPlayer) {
+    for (const id of resolveCandidatePlayers(candidates.excludingPlayer, evaluation))
+      eligible.delete(id);
+  }
+  return eligible;
+}
+
 function isRelativePlayerList(
   players:
     | readonly import("@tcg/grand-archive-types").GrandArchiveRelativePlayer[]
     | import("@tcg/grand-archive-types").GrandArchivePlayerSet,
 ): players is readonly import("@tcg/grand-archive-types").GrandArchiveRelativePlayer[] {
   return Array.isArray(players);
+}
+
+/** Discovery and submission must use the same set of characteristic values. */
+export function grandArchiveCharacteristicChoices(
+  candidates: Extract<GrandArchiveResolutionChoice["candidates"], { kind: "characteristic" }>,
+  evaluation: GrandArchiveEvaluationContext,
+): ReadonlySet<string> {
+  const filter = candidates.optionsFrom;
+  // Element 4 defines basic elements independently of either player's deck.
+  if (candidates.characteristic === "element" && filter?.kind === "element-category") {
+    return new Set(
+      GRAND_ARCHIVE_ELEMENTS.filter((element) =>
+        grandArchiveElementMatchesCategory(element, filter.value),
+      ),
+    );
+  }
+  const available = new Set<string>();
+  for (const [definitionId, card] of Object.entries(evaluation.program.cardsById)) {
+    if (candidates.characteristic === "card-name" && card.definitionKind !== "card") {
+      continue;
+    }
+    if (
+      candidates.optionsFrom &&
+      !grandArchiveDefinitionMatchesCardFilter(definitionId, candidates.optionsFrom, evaluation)
+    ) {
+      continue;
+    }
+    const faces =
+      card.layout.kind === "single-faced"
+        ? [card.layout.face]
+        : [card.layout.defaultFace, card.layout.flipFace];
+    for (const face of faces) {
+      switch (candidates.characteristic) {
+        case "card-name":
+          available.add(face.name);
+          break;
+        case "type":
+          face.typeLine.types.forEach((value) => available.add(value));
+          break;
+        case "class":
+          face.typeLine.classes.forEach((value) => available.add(value));
+          break;
+        case "element":
+          face.elements.forEach((value) => available.add(value));
+          break;
+        case "subtype":
+          face.typeLine.subtypes.forEach((value) => available.add(value));
+          break;
+        default:
+          assertNever(candidates.characteristic);
+      }
+    }
+  }
+  return available;
 }
 
 export function declareGrandArchiveResolutionChoice(
@@ -1977,9 +2190,10 @@ export function declareGrandArchiveResolutionChoice(
       throw new Error("Number choice requires a safe integer");
     }
     const minimum = evaluateGrandArchiveAmount(candidates.minimum, evaluation);
-    const maximum = candidates.maximum
-      ? evaluateGrandArchiveAmount(candidates.maximum, evaluation)
-      : Number.POSITIVE_INFINITY;
+    const maximum =
+      candidates.maximum !== undefined
+        ? evaluateGrandArchiveAmount(candidates.maximum, evaluation)
+        : Number.POSITIVE_INFINITY;
     if (answer < minimum || answer > maximum) throw new Error("Number choice is out of range");
     return answer;
   }
@@ -2019,43 +2233,7 @@ export function declareGrandArchiveResolutionChoice(
     if (submitted.length < bounds.minimum || submitted.length > bounds.maximum) {
       throw new Error("Characteristic choice has an illegal selection count");
     }
-    const available = new Set<string>();
-    for (const [definitionId, card] of Object.entries(evaluation.program.cardsById)) {
-      if (candidates.characteristic === "card-name" && card.definitionKind !== "card") {
-        continue;
-      }
-      if (
-        candidates.optionsFrom &&
-        !grandArchiveDefinitionMatchesCardFilter(definitionId, candidates.optionsFrom, evaluation)
-      ) {
-        continue;
-      }
-      const faces =
-        card.layout.kind === "single-faced"
-          ? [card.layout.face]
-          : [card.layout.defaultFace, card.layout.flipFace];
-      for (const face of faces) {
-        switch (candidates.characteristic) {
-          case "card-name":
-            available.add(face.name);
-            break;
-          case "type":
-            face.typeLine.types.forEach((value) => available.add(value));
-            break;
-          case "class":
-            face.typeLine.classes.forEach((value) => available.add(value));
-            break;
-          case "element":
-            face.elements.forEach((value) => available.add(value));
-            break;
-          case "subtype":
-            face.typeLine.subtypes.forEach((value) => available.add(value));
-            break;
-          default:
-            assertNever(candidates.characteristic);
-        }
-      }
-    }
+    const available = grandArchiveCharacteristicChoices(candidates, evaluation);
     if (submitted.some((value) => !available.has(value))) {
       throw new Error("Characteristic choice is not available");
     }
@@ -2152,11 +2330,7 @@ export function declareGrandArchiveResolutionChoice(
     if (!selection.allowRepeated && new Set(submitted).size !== submitted.length) {
       throw new Error("A player cannot be selected twice");
     }
-    const eligible = new Set(
-      isRelativePlayerList(candidates.players)
-        ? candidates.players.flatMap((player) => resolveCandidatePlayers(player, evaluation))
-        : resolveGrandArchivePlayers(candidates.players, evaluation),
-    );
+    const eligible = eligibleSelectionPlayers(candidates, evaluation);
     for (const playerId of submitted) {
       if (!eligible.has(playerId)) throw new Error("Player choice contains an ineligible player");
       if (candidates.zoneCount) {
@@ -2289,33 +2463,35 @@ function printedReservePayment(
   ).events;
 }
 
-function printedMemoryPayment(
-  program: GrandArchiveMatchProgram,
-  state: GrandArchiveMatchState,
-  playerId: GrandArchivePlayerId,
-  amount: number,
+/** Materialization 3.3 requires Floating Memory before every other cost. Independent
+ * selections can be committed locally before memory is sampled. A selection that
+ * relies on the result of random payment must still use the resulting state. */
+export interface GrandArchivePrintedMemoryPaymentInspector {
+  /** Stop eligibility checks before the first transaction or random payment. */
+  readonly beforePayment?: (fixed: ReturnType<typeof grandArchiveFixedMemoryPayment>) => never;
+  readonly sources: (
+    amount: number,
+    evaluation: GrandArchiveEvaluationContext,
+    eligible: Required<GrandArchiveMemorySources>,
+    minimum: number,
+  ) => void;
+  readonly beforeRandom: (
+    amount: number,
+    evaluation: GrandArchiveEvaluationContext,
+    requirements: readonly GrandArchiveAppliedRule[],
+    additionalCost: GrandArchiveAbilityCost | undefined,
+  ) => void;
+}
+
+function printedMemoryPolicy(
+  printedPrice: number,
   paymentEvaluation: GrandArchiveEvaluationContext,
-  floatingMemoryCardIds: readonly GrandArchiveObjectId[] = [],
-  random: GrandArchiveMatchState["random"] = state.random,
-): readonly GrandArchiveProposedEvent[] {
-  if (
-    new Set(floatingMemoryCardIds).size !== floatingMemoryCardIds.length ||
-    floatingMemoryCardIds.length > amount
-  ) {
-    throw new Error("Floating Memory payment must use distinct cards up to the memory cost");
-  }
-  for (const objectId of floatingMemoryCardIds) {
-    const object = state.objects[objectId];
-    if (!object || object.ownerId !== playerId || object.zone !== "graveyard") {
-      throw new Error("Floating Memory payment cards must be in the payer's graveyard");
-    }
-    if (!grandArchiveObjectHasActiveKeyword(program, state, object, "floating-memory")) {
-      throw new Error("Selected graveyard card does not have active Floating Memory");
-    }
-  }
-  const candidate = paymentEvaluation.sourceId
-    ? state.objects[paymentEvaluation.sourceId]
-    : undefined;
+  contributionRules: readonly GrandArchiveAppliedRule[],
+  addedCosts: readonly GrandArchiveAbilityCost[],
+  Failure: new (message: string) => Error,
+) {
+  const { controllerId: playerId, state, sourceId } = paymentEvaluation;
+  const candidate = sourceId ? state.objects[sourceId] : undefined;
   if (!candidate) throw new Error("Memory payment requires its activating card");
   const requirements = collectGrandArchiveActionRules({
     action: "pay-cost",
@@ -2325,66 +2501,175 @@ function printedMemoryPayment(
     fromZone: candidate.zone,
     evaluation: paymentEvaluation,
   }).filter((rule) => rule.effect.mode === "require" && rule.effect.costKind === "memory");
-  for (const rule of requirements) {
-    const filter = rule.effect.paymentSourceFilter;
-    if (!filter) continue;
-    // A Floating Memory requirement restricts the payment method, not merely
-    // the printed keyword on a randomly banished memory card.
-    if (
-      filter.kind === "has-keyword" &&
-      filter.keyword === "floating-memory" &&
-      floatingMemoryCardIds.length !== amount
-    ) {
-      throw new Error("This memory cost must be paid entirely using Floating Memory");
-    }
-    for (const id of floatingMemoryCardIds) {
-      const object = state.objects[id];
-      if (
-        !object ||
-        !matchesGrandArchiveCardFilter(object, filter, {
-          ...rule.evaluation,
-          candidateId: id,
-        })
-      )
-        throw new Error("Memory payment source does not satisfy its required filter");
+  const onlyFloating = requirements.some(ruleUsesFloatingMemorySource);
+  const onlyActive = requirements.some(
+    (rule) =>
+      rule.effect.paymentSourceFilter?.kind === "has-keyword" &&
+      rule.effect.paymentSourceFilter.keyword === "active-memory",
+  );
+  const allowedContributions = onlyActive
+    ? []
+    : onlyFloating
+      ? contributionRules.filter(ruleUsesFloatingMemorySource)
+      : contributionRules;
+  // Sealed Blade's restriction also covers additional costs. Combine plain
+  // memory amounts so one declaration names every distinct payment card.
+  // Keep a cost that records its own payment separate for the later effect.
+  let amount = printedPrice;
+  const separateCosts: GrandArchiveAbilityCost[] = [];
+  function addCost(extra: GrandArchiveAbilityCost): void {
+    if (!onlyFloating) separateCosts.push(extra);
+    else if (extra.kind === "all") extra.costs.forEach(addCost);
+    else if (extra.kind !== "pay-memory")
+      throw new Failure("Floating Memory cannot pay a non-memory additional cost");
+    else if (extra.bindResultAs) separateCosts.push(extra);
+    else {
+      const increase = evaluateGrandArchiveAmount(extra.amount, paymentEvaluation);
+      if (!Number.isSafeInteger(increase) || increase < 0)
+        throw new Error("Memory cost requires a non-negative safe integer");
+      amount += increase;
     }
   }
-  const remainingAmount = amount - floatingMemoryCardIds.length;
-  const memory = state.zones[playerId].memory;
-  if (memory.length < remainingAmount) {
+  addedCosts.forEach(addCost);
+  return { requirements, onlyFloating, onlyActive, allowedContributions, separateCosts, amount };
+}
+
+function fixedPrintedMemoryPayment(
+  policy: ReturnType<typeof printedMemoryPolicy>,
+  evaluation: GrandArchiveEvaluationContext,
+) {
+  if (policy.separateCosts.length > 1) return undefined;
+  const { program, state, controllerId } = evaluation;
+  const sources = eligibleMemorySources(program, state, controllerId, policy.requirements);
+  const memory =
+    policy.onlyFloating || policy.onlyActive ? 0 : state.zones[controllerId].memory.length;
+  return grandArchiveFixedMemoryPayment(
+    policy.amount,
+    evaluation,
+    memory,
+    new Map([
+      ...sources.floatingMemoryCardIds.map((id) => [id, "graveyard"] as const),
+      ...sources.activeMemoryObjectIds.map((id) => [id, "field"] as const),
+    ]),
+    policy.separateCosts[0],
+    policy.allowedContributions,
+  );
+}
+
+function payPrintedMemoryCost(
+  cost: Extract<GrandArchiveAbilityCost, { readonly kind: "pay-memory" }>,
+  command: ActivateCardCommand | MaterializeCommand,
+  paymentEvaluation: GrandArchiveEvaluationContext,
+  policy: ReturnType<typeof printedMemoryPolicy>,
+  random: GrandArchiveMatchState["random"],
+  inspectContributions?: GrandArchivePaymentContributionInspector,
+  inspectMemory?: GrandArchivePrintedMemoryPaymentInspector,
+  additionalCost?: GrandArchiveAbilityCost,
+  beforeRandomCost?: (
+    evaluation: GrandArchiveEvaluationContext,
+  ) => ReturnType<typeof payGrandArchiveAbilityCost>,
+): {
+  readonly events: readonly GrandArchiveProposedEvent[];
+  readonly paidBindings: GrandArchiveEvaluationContext["bindings"];
+  readonly paymentState: GrandArchiveMatchState;
+} {
+  const { program, state, controllerId: playerId } = paymentEvaluation;
+  // Printed memory uses keyword payments and scoped contributions. Top-level
+  // declarations belong only to an additional cost; never silently discard them.
+  if (
+    !additionalCost &&
+    ((command.reservePayment?.length ?? 0) > 0 ||
+      (command.costSelections?.length ?? 0) > 0 ||
+      (command.costPaymentOrders?.length ?? 0) > 0 ||
+      command.costOptionIndex !== undefined ||
+      command.payOptionalCost !== undefined)
+  ) {
+    throw new Error("Memory payment includes additional-cost declarations that are not required");
+  }
+  const amount = evaluateGrandArchiveAmount(cost.amount, paymentEvaluation);
+  if (!Number.isSafeInteger(amount) || amount < 0)
+    throw new Error("Memory cost requires a non-negative safe integer");
+  const { requirements, onlyFloating, onlyActive, allowedContributions } = policy;
+  inspectMemory?.beforePayment?.(fixedPrintedMemoryPayment(policy, paymentEvaluation));
+  inspectMemory?.sources(
+    amount,
+    paymentEvaluation,
+    eligibleMemorySources(program, state, playerId, requirements),
+    onlyActive || (onlyFloating && !allowedContributions.length) ? amount : 0,
+  );
+  const memoryEvents = declaredMemoryPaymentEvents(
+    program,
+    state,
+    playerId,
+    amount,
+    command,
+    requirements,
+  );
+  const kernel = new GrandArchiveTransactionKernel();
+  const afterDeclared = kernel.transact({ ...state, random }, memoryEvents).state;
+  const contribution = applyGrandArchivePaymentContributions(
+    { ...cost, amount: amount - memoryEvents.length },
+    allowedContributions,
+    command.paymentContributions,
+    { ...paymentEvaluation, state: afterDeclared },
+    command,
+    inspectContributions,
+  );
+  if (contribution.cost.kind !== "pay-memory") throw new Error("Expected remaining memory cost");
+  const remainingAmount = evaluateGrandArchiveAmount(contribution.cost.amount, paymentEvaluation);
+  const early = beforeRandomCost?.({ ...paymentEvaluation, state: contribution.paymentState });
+  const paymentState = early
+    ? kernel.transact(contribution.paymentState, early.events).state
+    : contribution.paymentState;
+  const events = [...memoryEvents, ...contribution.events, ...(early?.events ?? [])];
+  const paidBindings = { ...contribution.paidBindings, ...early?.paidBindings };
+  assertMemoryMethod(
+    requirements,
+    amount,
+    command.activeMemoryObjectIds?.length ?? 0,
+    remainingAmount,
+  );
+  const memory = paymentState.zones[playerId].memory;
+  if (memory.length < remainingAmount)
     throw new Error(`Memory payment requires ${remainingAmount} cards in memory`);
+  inspectMemory?.beforeRandom(
+    remainingAmount,
+    { ...paymentEvaluation, state: paymentState },
+    requirements,
+    early ? undefined : additionalCost,
+  );
+  if (remainingAmount === 0) {
+    return {
+      events,
+      paidBindings,
+      paymentState,
+    };
   }
-  const shuffled = shuffleGrandArchiveObjects(memory, random);
+  const shuffled = shuffleGrandArchiveObjects(memory, paymentState.random);
+  const paid = shuffled.value.slice(0, remainingAmount);
   for (const rule of requirements) {
     const filter = rule.effect.paymentSourceFilter;
     if (!filter) continue;
-    for (const id of shuffled.value.slice(0, remainingAmount)) {
-      const object = state.objects[id];
+    for (const id of paid) {
+      const object = paymentState.objects[id];
       if (
         !object ||
         !matchesGrandArchiveCardFilter(object, filter, {
           ...rule.evaluation,
+          state: paymentState,
           candidateId: id,
         })
       )
         throw new Error("Memory payment source does not satisfy its required filter");
     }
   }
-  return [
-    ...floatingMemoryCardIds.map((objectId) => ({
-      type: "object-moved" as const,
-      objectId,
-      from: "graveyard" as const,
-      to: "banishment" as const,
-      actorId: playerId,
-      cause: { kind: "rule" as const, rule: "pay-floating-memory" },
-    })),
+  const randomEvents: readonly GrandArchiveProposedEvent[] = [
     {
       type: "random-state-changed",
       random: shuffled.random,
       cause: { kind: "rule", rule: "random-memory-payment" },
     },
-    ...shuffled.value.slice(0, remainingAmount).map((objectId) => ({
+    ...paid.map((objectId) => ({
       type: "object-moved" as const,
       objectId,
       from: "memory" as const,
@@ -2393,66 +2678,11 @@ function printedMemoryPayment(
       cause: { kind: "rule" as const, rule: "pay-card-memory-cost" },
     })),
   ];
-}
-
-/** Floating Memory is paid first; other non-random contributions still precede random payment. */
-function orderMemoryPaymentEvents(
-  memoryEvents: readonly GrandArchiveProposedEvent[],
-  floatingMemoryCount: number,
-  contributionEvents: readonly GrandArchiveProposedEvent[],
-): readonly GrandArchiveProposedEvent[] {
-  return [
-    ...memoryEvents.slice(0, floatingMemoryCount),
-    ...contributionEvents,
-    ...memoryEvents.slice(floatingMemoryCount),
-  ];
-}
-
-function kindlePaymentEvents(
-  program: GrandArchiveMatchProgram,
-  state: GrandArchiveMatchState,
-  playerId: GrandArchivePlayerId,
-  sourceId: GrandArchiveObjectId,
-  selectedIds: readonly GrandArchiveObjectId[],
-  maximum: number,
-  reserveAmount: number,
-): readonly GrandArchiveProposedEvent[] {
-  if (!Number.isSafeInteger(maximum) || maximum < 0) {
-    throw new Error("Kindle requires a non-negative integer allowance");
-  }
-  if (new Set(selectedIds).size !== selectedIds.length) {
-    throw new Error("A Kindle payment card cannot be banished more than once");
-  }
-  if (selectedIds.length > maximum) {
-    throw new Error(`Kindle permits at most ${maximum} graveyard cards`);
-  }
-  if (selectedIds.length > reserveAmount) {
-    throw new Error("Kindle cannot pay more than the activation's reserve cost");
-  }
-  return selectedIds.map((objectId): GrandArchiveProposedEvent => {
-    const object = state.objects[objectId];
-    if (
-      !object ||
-      object.id === sourceId ||
-      object.ownerId !== playerId ||
-      object.zone !== "graveyard"
-    ) {
-      throw new Error("Kindle payment cards must be other cards in the activator's graveyard");
-    }
-    if (
-      !grandArchiveObjectCurrentCharacteristics(program, state, object).elements.includes("FIRE")
-    ) {
-      throw new Error("Kindle payment cards must have the fire element");
-    }
-    return {
-      type: "object-moved",
-      objectId,
-      from: "graveyard",
-      to: "banishment",
-      actorId: playerId,
-      cause: { kind: "rule", rule: "pay-reserve-cost-with-kindle" },
-    };
-  });
+  return {
+    events: [...events, ...randomEvents],
+    paidBindings,
+    paymentState: kernel.transact(paymentState, randomEvents).state,
+  };
 }
 
 function imbuePaymentCardIds(
@@ -2554,11 +2784,26 @@ function evaluateImbueAnnouncement(
   return { invoked: true, imbued, revealedCardIds };
 }
 
-/** Shared by activation admission and optional effect acceptance. */
+/** Element permissions apply to activation, bestowment and materialization. */
 export function grandArchiveCardHasActivationElements(
   card: GrandArchiveCardInstance,
   evaluation: GrandArchiveEvaluationContext,
 ): boolean {
+  return grandArchiveCardActivationElementCosts(card, evaluation) !== undefined;
+}
+
+/** Checking Elements (1.2) determines the available prices before the cost
+ * calculation (1.7). One permission can waive more than one element. */
+export function grandArchiveCardActivationElementCosts(
+  card: GrandArchiveCardInstance,
+  evaluation: GrandArchiveEvaluationContext,
+):
+  | {
+      requiredIncrease: number;
+      optionalIncrease?: number;
+      additionalCost?: GrandArchiveAbilityCost;
+    }
+  | undefined {
   const { program, state, controllerId: playerId } = evaluation;
   const characteristics = grandArchiveObjectCurrentCharacteristics(program, state, card);
   const enabled = grandArchivePlayerEnabledElements(program, state, playerId);
@@ -2570,24 +2815,172 @@ export function grandArchiveCardHasActivationElements(
     fromZone: card.zone,
     evaluation,
   }).filter((rule) => ruleGrantsPermissionToPlayer(rule, playerId));
-  return characteristics.elements.every(
+  const missing = characteristics.elements.filter(
     (element) =>
-      enabled.has(element) ||
-      ignoredElementRules.some(
-        (rule) =>
-          rule.effect.elementRequirement === undefined ||
-          rule.effect.elementRequirement === element,
+      !enabled.has(element) &&
+      !(
+        element === "EXALTED" &&
+        grandArchiveObjectHasActiveKeyword(program, state, card, "exalted-resonance") &&
+        state.turnOrder.some(
+          (id) =>
+            id !== playerId &&
+            !state.players[id]?.lost &&
+            grandArchivePlayerEnabledElements(program, state, id).has("EXALTED"),
+        )
+      ) &&
+      !ignoredElementRules.some(
+        ({ effect }) =>
+          !effect.cost && (!effect.elementRequirement || effect.elementRequirement === element),
       ),
+  );
+  const paid = ignoredElementRules.find(
+    ({ effect }) =>
+      effect.cost &&
+      missing.every(
+        (element) => !effect.elementRequirement || effect.elementRequirement === element,
+      ),
+  );
+  if (!paid) return missing.length ? undefined : { requiredIncrease: 0 };
+  if (paid.effect.cost?.kind === "select-and-move") {
+    const cost = paid.effect.cost;
+    return {
+      requiredIncrease: 0,
+      additionalCost: missing.length
+        ? cost
+        : {
+            kind: "optional",
+            cost,
+            bindPaidAs: "ignored-element-requirements",
+          },
+    };
+  }
+  if (paid.effect.cost?.kind !== "pay-reserve") {
+    throw new GrandArchiveUnsupportedRuleError("non-reserve element waiver");
+  }
+  const increase = evaluateGrandArchiveAmount(paid.effect.cost.amount, paid.evaluation);
+  return missing.length
+    ? { requiredIncrease: increase }
+    : { requiredIncrease: 0, optionalIncrease: increase };
+}
+
+/** The same rest waiver must govern discovery, admission, and committed payment. */
+function attackActivationRequiresRest(
+  card: GrandArchiveCardInstance,
+  playerId: GrandArchivePlayerId,
+  evaluation: GrandArchiveEvaluationContext,
+  paysCosts: boolean,
+): boolean {
+  if (!paysCosts) return false;
+  const rules = collectGrandArchiveCostRules({
+    action: "activate",
+    activationKind: "card",
+    playerId,
+    candidateId: card.id,
+    fromZone: card.zone,
+    costComponent: "rest-attacker",
+    evaluation,
+  });
+  return !rules.some(
+    (rule) =>
+      rule.effect.costComponent === "rest-attacker" &&
+      rule.effect.mode === "modify-cost" &&
+      rule.effect.costOperation === "set" &&
+      rule.effect.amount !== undefined &&
+      evaluateGrandArchiveAmount(rule.effect.amount, rule.evaluation) === 0,
   );
 }
 
-export function proposeGrandArchiveCardActivation(
+/** Selection for an attack's additional cost, not an attack-target declaration. */
+function assertGrandArchiveAttackUnit(
+  program: GrandArchiveMatchProgram,
+  state: GrandArchiveMatchState,
+  playerId: GrandArchivePlayerId,
+  attacker: GrandArchiveCardInstance | undefined,
+  keywords: readonly GrandArchiveKeyword[],
+  paysCosts: boolean,
+): void {
+  if (
+    !attacker ||
+    attacker.zone !== "field" ||
+    attacker.controllerId !== playerId ||
+    (paysCosts && attacker.states.has("rested"))
+  ) {
+    throw new Error(
+      paysCosts
+        ? "An Attack activation must select an awake controlled unit"
+        : "An Attack activation must select a controlled unit",
+    );
+  }
+  const characteristics = grandArchiveObjectCurrentCharacteristics(program, state, attacker);
+  const commands = keywords.filter(
+    (keyword): keyword is Extract<GrandArchiveKeyword, { readonly name: "command" }> =>
+      keyword.name === "command",
+  );
+  if (commands.length) {
+    if (
+      !characteristics.types.includes("ALLY") ||
+      !commands.some((keyword) => characteristics.subtypes.includes(keyword.subtype.toUpperCase()))
+    ) {
+      const subtypes = [...new Set(commands.map((keyword) => keyword.subtype))].join(" or ");
+      throw new Error(`Command requires ${paysCosts ? "an awake" : "a"} ${subtypes} ally`);
+    }
+  } else if (!characteristics.types.includes("CHAMPION")) {
+    throw new Error("A non-Command Attack must rest the activator's champion");
+  }
+}
+
+/** Returns undefined for non-attacks. Source authority and timing remain preparation's responsibility. */
+export function listGrandArchiveCardAttackUnits(
+  program: GrandArchiveMatchProgram,
+  state: GrandArchiveMatchState,
+  playerId: GrandArchivePlayerId,
+  cardId: GrandArchiveObjectId,
+  paysCosts = true,
+): readonly GrandArchiveObjectId[] | undefined {
+  const card = state.objects[cardId];
+  if (!card) throw new Error("The activated card does not exist");
+  if (!grandArchiveObjectCurrentCharacteristics(program, state, card).types.includes("ATTACK"))
+    return undefined;
+  const keywords = grandArchiveObjectActiveKeywords(program, state, card);
+  const paysAttackerRest = attackActivationRequiresRest(
+    card,
+    playerId,
+    baseEvaluation(program, state, playerId, card.id, undefined),
+    paysCosts,
+  );
+  return Object.values(state.objects).flatMap((attacker) => {
+    try {
+      assertGrandArchiveAttackUnit(program, state, playerId, attacker, keywords, paysAttackerRest);
+      return [attacker.id];
+    } catch (error) {
+      if (error instanceof Error && error.constructor === Error) return [];
+      throw error;
+    }
+  });
+}
+
+/** “Cards you activate have …” applies to this action, including its announcement. */
+export function grandArchiveCardActivationKeywordInstances(
+  program: GrandArchiveMatchProgram,
+  state: GrandArchiveMatchState,
+  playerId: GrandArchivePlayerId,
+  card: GrandArchiveCardInstance,
+): readonly GrandArchiveActiveKeywordInstance[] {
+  return [
+    ...grandArchiveObjectActiveKeywordInstances(program, state, card),
+    ...grandArchiveGrantedKeywordInstancesForAction(program, state, playerId, "activate", card.id),
+  ];
+}
+
+export class GrandArchiveIneligibleActivationError extends Error {}
+
+export function prepareGrandArchiveCardActivationAnnouncement(
   program: GrandArchiveMatchProgram,
   state: GrandArchiveMatchState,
   playerId: GrandArchivePlayerId,
   command: ActivateCardCommand,
   activationContext: GrandArchiveCardActivationContext = {},
-): GrandArchiveActivationProposal {
+) {
   const activatedViaStarcalling = command.activationMethod === "starcalling";
   const activatedViaBrew = command.activationMethod === "brew";
   const effectGranted = activationContext.effect !== undefined;
@@ -2597,7 +2990,36 @@ export function proposeGrandArchiveCardActivation(
   }
   const card = state.objects[command.cardId];
   if (!card) throw new Error("The activated card does not exist");
+  if (
+    !effectGranted &&
+    card.zone === "banishment" &&
+    card.facing === "face-down" &&
+    !grandArchiveViewerKnowsBanishedCard(program, state, playerId, card)
+  ) {
+    throw new GrandArchiveIneligibleActivationError(
+      "A private banished card cannot identify itself through activation",
+    );
+  }
   const face = grandArchiveObjectFace(program, card);
+  if (activationContext.effect?.asSongCopy) {
+    // The preview refers to the physical Song. Only its temporary copy enters the stack.
+    const pending = state.resolution?.pendingActivation;
+    if (
+      !pending?.asSongCopy ||
+      pending.playerId !== playerId ||
+      pending.cardId !== (card.copy?.sourceObjectId ?? card.id) ||
+      card.zone !== "song-deck" ||
+      card.ownerId !== playerId ||
+      !face.typeLine.supertypes.includes("UNLOCKABLE") ||
+      !face.typeLine.subtypes.includes("SONG") ||
+      face.cost.kind !== "aria" ||
+      !paysCosts ||
+      activationContext.effect.ignoreElementRequirements
+    )
+      throw new Error("Casella Sings requires the selected Song from your Song deck");
+  } else if (face.typeLine.supertypes.includes("UNLOCKABLE") || face.cost.kind === "aria") {
+    throw new Error("An Unlockable Song must be activated as a copy from an unlocked Song deck");
+  }
   const characteristics = grandArchiveObjectCurrentCharacteristics(program, state, card);
   const storedEmpower = state.players[playerId]?.states.empower;
   const empowerAmount =
@@ -2639,15 +3061,24 @@ export function proposeGrandArchiveCardActivation(
     fromZone: card.zone,
     evaluation,
   });
-  assertActionRuleLegality([...activationActionRules, ...playActionRules], "Card activation");
-  assertPlayerCanPlayCard(program, state, playerId);
+  assertActionRuleLegality(
+    [...activationActionRules, ...playActionRules],
+    "Card activation",
+    GrandArchiveIneligibleActivationError,
+  );
+  assertPlayerCanPlayCard(program, state, playerId, GrandArchiveIneligibleActivationError);
   const activationAllows = [...activationActionRules, ...playActionRules].filter((rule) =>
     ruleGrantsPermissionToPlayer(rule, playerId),
   );
   if (!effectGranted && card.controllerId !== playerId && activationAllows.length === 0) {
     throw new Error("Player does not control this card and has no permission to activate it");
   }
-  const activeKeywordInstances = grandArchiveObjectActiveKeywordInstances(program, state, card);
+  const activeKeywordInstances = grandArchiveCardActivationKeywordInstances(
+    program,
+    state,
+    playerId,
+    card,
+  );
   const activeKeywords = activeKeywordInstances.map((instance) => instance.keyword);
   const imbueKeywords = activeKeywordInstances.filter(
     (instance): instance is ImbueKeywordInstance => instance.keyword.name === "imbue",
@@ -2684,76 +3115,30 @@ export function proposeGrandArchiveCardActivation(
     return instance;
   });
   const paysPrepare = selectedPrepareKeywords.length > 0;
-  let prepareChampion: import("../../game/model.ts").GrandArchiveCardInstance | undefined;
-  const prepareAmounts: number[] = [];
-  if (paysPrepare) {
-    for (const instance of selectedPrepareKeywords) {
-      const keyword = instance.keyword;
-      const printedAbility = flattenGrandArchiveAbilities(face.abilities).find(
-        (ability) =>
-          ability.kind === "static" &&
-          ability.staticKind === "intrinsic" &&
-          ability.keyword === keyword,
-      );
-      if (printedAbility?.variables) {
-        validateGrandArchiveChosenVariables(printedAbility.variables, [], evaluation);
-      }
-      const amount = evaluateGrandArchiveActiveKeywordAmount(instance, keyword.value, evaluation);
-      if (!Number.isSafeInteger(amount) || amount < 0) {
-        throw new Error("Prepare requires a non-negative integer counter cost");
-      }
-      prepareAmounts.push(amount);
-    }
-    prepareChampion = Object.values(state.objects).find(
-      (object) =>
-        object.controllerId === playerId &&
-        object.zone === "field" &&
-        grandArchiveObjectCurrentCharacteristics(program, state, object).types.includes("CHAMPION"),
+  const prepareEvaluation = evaluation;
+  const prepareVariables = selectedPrepareKeywords.flatMap((instance) => {
+    const ability = flattenGrandArchiveAbilities(face.abilities).find(
+      (ability) =>
+        ability.kind === "static" &&
+        ability.staticKind === "intrinsic" &&
+        ability.keyword === instance.keyword,
     );
-    const totalPrepareAmount = prepareAmounts.reduce((total, amount) => total + amount, 0);
-    if (!prepareChampion || (prepareChampion.counters.preparation ?? 0) < totalPrepareAmount) {
-      throw new Error(
-        `Selected Prepare costs require ${totalPrepareAmount} preparation counters on your champion`,
-      );
-    }
-  }
+    return ability?.variables ?? [];
+  });
   const isAttackCard = characteristics.types.includes("ATTACK");
-  const activeCommandKeywords = activeKeywords.filter(
-    (keyword): keyword is Extract<GrandArchiveKeyword, { readonly name: "command" }> =>
-      keyword.name === "command",
-  );
   const attackAttacker = command.attackAttackerId
     ? state.objects[command.attackAttackerId]
     : undefined;
+  const paysAttackerRest = attackActivationRequiresRest(card, playerId, evaluation, paysCosts);
   if (isAttackCard) {
-    if (
-      !attackAttacker ||
-      attackAttacker.zone !== "field" ||
-      attackAttacker.controllerId !== playerId ||
-      attackAttacker.states.has("rested")
-    ) {
-      throw new Error("An Attack activation must select an awake controlled unit");
-    }
-    const attackerCharacteristics = grandArchiveObjectCurrentCharacteristics(
+    assertGrandArchiveAttackUnit(
       program,
       state,
+      playerId,
       attackAttacker,
+      activeKeywords,
+      paysAttackerRest,
     );
-    if (activeCommandKeywords.length > 0) {
-      if (
-        !attackerCharacteristics.types.includes("ALLY") ||
-        !activeCommandKeywords.some((keyword) =>
-          attackerCharacteristics.subtypes.includes(keyword.subtype.toUpperCase()),
-        )
-      ) {
-        const allowedSubtypes = [
-          ...new Set(activeCommandKeywords.map((keyword) => keyword.subtype)),
-        ].join(" or ");
-        throw new Error(`Command requires an awake ${allowedSubtypes} ally`);
-      }
-    } else if (!attackerCharacteristics.types.includes("CHAMPION")) {
-      throw new Error("A non-Command Attack must rest the activator's champion");
-    }
   } else if (command.attackAttackerId !== undefined) {
     throw new Error("Only an Attack card activation may select an attack unit");
   }
@@ -2810,6 +3195,7 @@ export function proposeGrandArchiveCardActivation(
     }
   } else if (
     card.zone !== "hand" &&
+    !grandArchiveMayActivateCompiledCard(card, playerId) &&
     !activationAllows.some((rule) => rule.effect.fromZone === card.zone)
   ) {
     throw new Error("No active rule permits this card to be activated from its current zone");
@@ -2825,7 +3211,11 @@ export function proposeGrandArchiveCardActivation(
     fromZone: card.zone,
     evaluation,
   });
-  assertActionRuleLegality(fastActivationRules, "Fast activation");
+  assertActionRuleLegality(
+    fastActivationRules,
+    "Fast activation",
+    GrandArchiveIneligibleActivationError,
+  );
   const speed =
     activationContext.effect?.speed ??
     (fastActivationRules.some((rule) => ruleGrantsPermissionToPlayer(rule, playerId)) ||
@@ -2840,11 +3230,13 @@ export function proposeGrandArchiveCardActivation(
   ) {
     throw new Error("Slow cards require the turn player's empty-stack Main phase");
   }
-  if (
-    !activationContext.effect?.ignoreElementRequirements &&
-    !grandArchiveCardHasActivationElements(card, evaluation)
-  ) {
-    throw new Error("The activator does not have every required element enabled");
+  const elementCosts = activationContext.effect?.ignoreElementRequirements
+    ? { requiredIncrease: 0 }
+    : grandArchiveCardActivationElementCosts(card, evaluation);
+  if (!elementCosts) {
+    throw new GrandArchiveIneligibleActivationError(
+      "The activator does not have every required element enabled",
+    );
   }
   const imbueAnnouncement = evaluateImbueAnnouncement(
     program,
@@ -2870,10 +3262,292 @@ export function proposeGrandArchiveCardActivation(
     face,
     evaluation,
   );
+  return {
+    activatedViaStarcalling,
+    activatedViaBrew,
+    effectGranted,
+    paysCosts,
+    card,
+    face,
+    characteristics,
+    empowerAmount,
+    elysianAuraAmount,
+    evaluation,
+    activationAllows,
+    elementCosts,
+    activeKeywordInstances,
+    activeKeywords,
+    kindleKeywords,
+    kindleVariables: kindleKeywords.flatMap(
+      (instance) =>
+        flattenGrandArchiveAbilities(face.abilities).find(
+          (ability) =>
+            ability.kind === "static" &&
+            ability.staticKind === "intrinsic" &&
+            ability.keyword === instance.keyword,
+        )?.variables ?? [],
+    ),
+    prepareKeywords,
+    selectedPrepareKeywords,
+    prepareVariables,
+    prepareEvaluation,
+    paysPrepare,
+    attackAttacker,
+    paysAttackerRest,
+    activatedViaEphemerate,
+    alternativeKeyword,
+    alternativeVariables: alternativeKeyword
+      ? (flattenGrandArchiveAbilities(face.abilities).find(
+          (ability) =>
+            ability.kind === "static" &&
+            ability.staticKind === "intrinsic" &&
+            ability.keyword === alternativeKeyword,
+        )?.variables ?? [])
+      : [],
+    activeBrewKeywords,
+    imbueAnnouncement,
+    imbueKeywords,
+    imbueVariables: imbueKeywords.flatMap((instance) => {
+      const ability = flattenGrandArchiveAbilities(face.abilities).find(
+        (ability) =>
+          ability.kind === "static" &&
+          ability.staticKind === "intrinsic" &&
+          ability.keyword === instance.keyword,
+      );
+      return ability?.variables ?? [];
+    }),
+    resolution,
+    announcedCardResolutionAbilities,
+  };
+}
+
+export function proposeGrandArchiveCardActivation(
+  program: GrandArchiveMatchProgram,
+  state: GrandArchiveMatchState,
+  playerId: GrandArchivePlayerId,
+  command: ActivateCardCommand,
+  activationContext: GrandArchiveCardActivationContext = {},
+): GrandArchiveActivationProposal {
+  return createGrandArchiveCardActivationProposal(
+    program,
+    state,
+    playerId,
+    command,
+    activationContext,
+  );
+}
+
+/** Read-only inspection of the cost selected by canonical activation preparation.
+ * The visitor may stop an incomplete preview by throwing; it cannot replace payment. */
+export function inspectGrandArchiveCardActivationPayments(
+  program: GrandArchiveMatchProgram,
+  state: GrandArchiveMatchState,
+  playerId: GrandArchivePlayerId,
+  command: ActivateCardCommand,
+  inspect: (
+    cost: GrandArchivePayableCost,
+    evaluation: GrandArchiveEvaluationContext,
+    costOptionLabels?: readonly string[],
+  ) => void,
+  contributions?: GrandArchivePaymentContributionInspector,
+  memory?: GrandArchivePrintedMemoryPaymentInspector,
+  activationContext: GrandArchiveCardActivationContext = {},
+): GrandArchiveActivationProposal {
+  return createGrandArchiveCardActivationProposal(
+    program,
+    state,
+    playerId,
+    command,
+    activationContext,
+    inspect,
+    contributions,
+    memory,
+  );
+}
+
+function createGrandArchiveCardActivationProposal(
+  program: GrandArchiveMatchProgram,
+  state: GrandArchiveMatchState,
+  playerId: GrandArchivePlayerId,
+  command: ActivateCardCommand,
+  activationContext: GrandArchiveCardActivationContext = {},
+  inspectPayment?: (
+    cost: GrandArchivePayableCost,
+    evaluation: GrandArchiveEvaluationContext,
+    costOptionLabels?: readonly string[],
+  ) => void,
+  inspectContributions?: GrandArchivePaymentContributionInspector,
+  inspectMemory?: GrandArchivePrintedMemoryPaymentInspector,
+): GrandArchiveActivationProposal {
+  const ordinary = (preparedState: GrandArchiveMatchState, announcement: ActivateCardCommand) =>
+    proposeAnnouncedCard(
+      program,
+      preparedState,
+      playerId,
+      announcement,
+      activationContext,
+      inspectPayment,
+      inspectContributions,
+      inspectMemory,
+    );
+  if (!activationContext.effect?.asSongCopy) return ordinary(state, command);
+
+  const original = state.objects[command.cardId];
+  if (!original || original.zone !== "song-deck" || original.ownerId !== playerId || original.copy)
+    throw new Error("Casella Sings requires an original Song in your Song deck");
+  // Copy 1.b and 1.e. Prepare all payment and target choices against a new card
+  // in the same zone. Publish no creation, payment, or reveal until all succeed.
+  const copy = copiedBaseObject(
+    program,
+    original,
+    playerId,
+    original.zone,
+    state.nextObjectOrdinal,
+    false,
+  );
+  const cause = { kind: "rule" as const, rule: "casella-sings" };
+  const creation: GrandArchiveProposedEvent = {
+    type: "object-created",
+    object: copy,
+    cause,
+    actorId: playerId,
+  };
+  const prepared = new GrandArchiveTransactionKernel().transact(state, [creation]).state;
+  const proposal = ordinary(prepared, { ...command, cardId: copy.id });
+  const events: GrandArchiveProposedEvent[] = [creation, ...proposal.events];
+  if (original.facing === "face-down") {
+    events.push({
+      type: "object-facing-changed",
+      objectId: original.id,
+      facing: "face-up",
+      actorId: playerId,
+      cause,
+    });
+  }
+  return { ...proposal, events };
+}
+
+function proposeAnnouncedCard(
+  program: GrandArchiveMatchProgram,
+  state: GrandArchiveMatchState,
+  playerId: GrandArchivePlayerId,
+  command: ActivateCardCommand,
+  activationContext: GrandArchiveCardActivationContext = {},
+  inspectPayment?: (
+    cost: GrandArchivePayableCost,
+    evaluation: GrandArchiveEvaluationContext,
+    costOptionLabels?: readonly string[],
+  ) => void,
+  inspectContributions?: GrandArchivePaymentContributionInspector,
+  inspectMemory?: GrandArchivePrintedMemoryPaymentInspector,
+): GrandArchiveActivationProposal {
+  const {
+    activatedViaStarcalling,
+    activatedViaBrew,
+    effectGranted,
+    paysCosts,
+    card,
+    face,
+    characteristics,
+    empowerAmount,
+    elysianAuraAmount,
+    evaluation,
+    activationAllows,
+    elementCosts,
+    activeKeywordInstances,
+    activeKeywords,
+    kindleKeywords,
+    selectedPrepareKeywords,
+    prepareEvaluation,
+    paysPrepare,
+    attackAttacker,
+    paysAttackerRest,
+    activatedViaEphemerate,
+    alternativeKeyword,
+    alternativeVariables,
+    activeBrewKeywords,
+    imbueAnnouncement,
+    resolution,
+    announcedCardResolutionAbilities,
+  } = prepareGrandArchiveCardActivationAnnouncement(
+    program,
+    state,
+    playerId,
+    command,
+    activationContext,
+  );
+  if (
+    face.cost.kind !== "none" &&
+    typeof face.cost.amount !== "number" &&
+    (!paysCosts || (face.cost.kind === "reserve" && activationContext.effect?.waiveReserveCost)) &&
+    command.variables?.[face.cost.amount.symbol] !== 0
+  ) {
+    throw new Error("A waived variable base cost must be declared as zero");
+  }
+  let prepareChampion: import("../../game/model.ts").GrandArchiveCardInstance | undefined;
+  const prepareAmounts: number[] = [];
+  if (paysPrepare) {
+    for (const instance of selectedPrepareKeywords) {
+      const keyword = instance.keyword;
+      const printedAbility = flattenGrandArchiveAbilities(face.abilities).find(
+        (ability) =>
+          ability.kind === "static" &&
+          ability.staticKind === "intrinsic" &&
+          ability.keyword === keyword,
+      );
+      if (printedAbility?.variables) {
+        validateGrandArchiveChosenVariables(printedAbility.variables, [], prepareEvaluation);
+      }
+      const amount = evaluateGrandArchiveActiveKeywordAmount(
+        instance,
+        keyword.value,
+        prepareEvaluation,
+      );
+      if (!Number.isSafeInteger(amount) || amount < 0) {
+        throw new Error("Prepare requires a non-negative integer counter cost");
+      }
+      prepareAmounts.push(amount);
+    }
+    prepareChampion = Object.values(state.objects).find(
+      (object) =>
+        object.controllerId === playerId &&
+        object.zone === "field" &&
+        grandArchiveObjectCurrentCharacteristics(program, state, object).types.includes("CHAMPION"),
+    );
+    const totalPrepareAmount = prepareAmounts.reduce((total, amount) => total + amount, 0);
+    if (!prepareChampion || (prepareChampion.counters.preparation ?? 0) < totalPrepareAmount) {
+      throw new Error(
+        `Selected Prepare costs require ${totalPrepareAmount} preparation counters on your champion`,
+      );
+    }
+  }
+  if (
+    activationContext.effect?.reservePaymentMethod &&
+    ((command.paymentContributions?.length ?? 0) > 0 ||
+      (command.kindleCardIds?.length ?? 0) > 0 ||
+      (command.reservePayment?.length ?? 0) > 0)
+  ) {
+    throw new Error(
+      "This activation must pay reserve costs using the effect's counter payment method",
+    );
+  }
+  const payCost = (
+    cost: GrandArchivePayableCost,
+    declaration: ActivateCardCommand,
+    context: GrandArchiveEvaluationContext,
+    costOptionLabels?: readonly string[],
+  ) => {
+    const payable = activationContext.effect?.reservePaymentMethod
+      ? replaceGrandArchiveReservePayments(cost, activationContext.effect.reservePaymentMethod)
+      : cost;
+    inspectPayment?.(payable, context, costOptionLabels);
+    return payGrandArchiveAbilityCost(payable, declaration, context);
+  };
   const modes = declareGrandArchiveModes(
     getGrandArchiveAnnouncementModes(resolution?.modes, resolution?.effect, evaluation),
     command.modeIds,
     evaluation,
+    inspectPayment ? "inspect" : "announce",
   );
   validateGrandArchiveChosenVariables(resolution?.variables, modes.modes, evaluation);
   const targetDeclarations = collectGrandArchiveCardTargets(
@@ -2891,20 +3565,15 @@ export function proposeGrandArchiveCardActivation(
     ]),
   });
   assertGrandArchiveReservePaymentDistinct(command.reservePayment ?? []);
-  if (
-    new Set(command.floatingMemoryCardIds ?? []).size !==
-    (command.floatingMemoryCardIds?.length ?? 0)
-  ) {
-    throw new Error("A Floating Memory card cannot be used twice");
-  }
+  assertDistinctMemoryObjects(command);
   if (
     (activatedViaBrew ||
       activatedViaEphemerate ||
       activatedViaStarcalling ||
       face.cost.kind !== "memory") &&
-    (command.floatingMemoryCardIds?.length ?? 0) > 0
+    declaredMemoryObjects(command).length > 0
   ) {
-    throw new Error("Floating Memory can only pay a memory cost");
+    throw new Error("Active or Floating Memory can only pay a memory cost");
   }
   const paymentEvaluation: GrandArchiveEvaluationContext = {
     ...evaluation,
@@ -2931,6 +3600,7 @@ export function proposeGrandArchiveCardActivation(
     playerId,
     candidateId: card.id,
     fromZone: card.zone,
+    activationOrigin: card,
     evaluation: paymentEvaluation,
   };
   const activationCostRules = [
@@ -2953,16 +3623,21 @@ export function proposeGrandArchiveCardActivation(
     playerId,
     candidateId: card.id,
     fromZone: card.zone,
+    activationOrigin: card,
     evaluation: paymentEvaluation,
   });
-  const paymentContributionRules = collectGrandArchivePaymentContributionRules({
+  const cardPaymentRules = collectGrandArchiveCardPaymentRules({
     action: "pay-cost",
     activationKind: "card",
     playerId,
     candidateId: card.id,
     fromZone: card.zone,
+    activationOrigin: card,
     evaluation: paymentEvaluation,
   });
+  const paymentContributionRules = cardPaymentRules.filter(
+    (rule) => rule.effect.mode === "payment-contribution",
+  );
   const chosenReplacementRule = paysCosts
     ? selectedReplacementRule(
         !activatedViaBrew &&
@@ -2974,6 +3649,7 @@ export function proposeGrandArchiveCardActivation(
     : undefined;
   const usesZonePermission =
     card.zone !== "hand" &&
+    !grandArchiveMayActivateCompiledCard(card, playerId) &&
     !effectGranted &&
     !activatedViaBrew &&
     !activatedViaEphemerate &&
@@ -2981,7 +3657,27 @@ export function proposeGrandArchiveCardActivation(
   const zonePermissions = activationAllows.filter((rule) => rule.effect.fromZone === card.zone);
   const permissionCosts =
     usesZonePermission && !zonePermissions.some((rule) => !rule.effect.cost)
-      ? zonePermissions.flatMap((rule) => (rule.effect.cost ? [rule.effect.cost] : []))
+      ? zonePermissions.flatMap((rule) => {
+          const cost = rule.effect.cost;
+          if (!cost) return [];
+          // A Regalia permission can introduce the reserve activation cost even
+          // though the printed cost is memory. Apply reserve modifiers to that
+          // component instead of silently testing them only against memory.
+          if (cost.kind === "pay-reserve" && face.cost.kind !== "reserve") {
+            return [
+              {
+                ...cost,
+                amount: numericCostAfterRules(
+                  evaluateGrandArchiveAmount(cost.amount, rule.evaluation),
+                  "reserve",
+                  "activation",
+                  activationCostRules,
+                ),
+              },
+            ];
+          }
+          return [cost];
+        })
       : [];
   const [firstPermissionCost, secondPermissionCost, ...otherPermissionCosts] = permissionCosts;
   const permissionCost: GrandArchiveAbilityCost | undefined = firstPermissionCost
@@ -2994,6 +3690,7 @@ export function proposeGrandArchiveCardActivation(
     : undefined;
   const ruleAdditionalCosts = [
     ...addedCostsFromRules(activationCostRules),
+    ...(elementCosts.additionalCost ? [elementCosts.additionalCost] : []),
     ...(permissionCost ? [permissionCost] : []),
   ];
   const kindleCardIds = command.kindleCardIds ?? [];
@@ -3036,6 +3733,30 @@ export function proposeGrandArchiveCardActivation(
         return total + amount;
       }, 0)
     : 0;
+  const withKindle = (cost: GrandArchiveAbilityCost): GrandArchivePayableCost => {
+    if (!kindleKeywords.length || mandatoryReplacementCostActive || optionalReplacementCostSelected)
+      return cost;
+    if (cost.kind === "pay-reserve")
+      return {
+        kind: "pay-reserve-with-kindle",
+        cost,
+        maximum: kindleMaximum,
+        selectedIds: command.kindleCardIds,
+      };
+    // The first choice remains the original cost when optional replacements exist.
+    if (
+      cost.kind === "one-of" &&
+      optionalReplacementCostRules.some((rule) => rule.effect.mode === "replace-cost")
+    ) {
+      return {
+        kind: "one-of",
+        costs: cost.costs.map((choice, index) => (index === 0 ? withKindle(choice) : choice)),
+      };
+    }
+    if (kindleCardIds.length > 0)
+      throw new GrandArchiveUnsupportedRuleError("Kindle with a non-reserve alternative cost");
+    return cost;
+  };
   let paymentEvents: readonly GrandArchiveProposedEvent[];
   let paidBindings: GrandArchiveEvaluationContext["bindings"];
   if (!paysCosts) {
@@ -3043,7 +3764,7 @@ export function proposeGrandArchiveCardActivation(
       command.brewIngredientIds !== undefined ||
       (command.reservePayment?.length ?? 0) > 0 ||
       (command.kindleCardIds?.length ?? 0) > 0 ||
-      (command.floatingMemoryCardIds?.length ?? 0) > 0 ||
+      declaredMemoryObjects(command).length > 0 ||
       (command.paymentContributions?.length ?? 0) > 0 ||
       (command.costSelections?.length ?? 0) > 0 ||
       (command.costPaymentOrders?.length ?? 0) > 0 ||
@@ -3060,6 +3781,7 @@ export function proposeGrandArchiveCardActivation(
     if (!alternativeKeyword) {
       throw new Error("Alternative activation ability is no longer available");
     }
+    validateGrandArchiveChosenVariables(alternativeVariables, modes.modes, paymentEvaluation);
     const alternativeCost = effectiveAlternativeActivationCost(
       alternativeKeyword,
       paymentEvaluation,
@@ -3080,29 +3802,6 @@ export function proposeGrandArchiveCardActivation(
         ),
       };
     }
-    let kindleEvents: readonly GrandArchiveProposedEvent[] = [];
-    if (kindleCardIds.length > 0) {
-      if (payableAlternativeCost.kind !== "pay-reserve") {
-        throw new GrandArchiveUnsupportedRuleError("Kindle with a non-reserve alternative cost");
-      }
-      const alternativeAmount = evaluateGrandArchiveAmount(
-        payableAlternativeCost.amount,
-        paymentEvaluation,
-      );
-      kindleEvents = kindlePaymentEvents(
-        program,
-        state,
-        playerId,
-        card.id,
-        kindleCardIds,
-        kindleMaximum,
-        alternativeAmount,
-      );
-      payableAlternativeCost = {
-        ...payableAlternativeCost,
-        amount: alternativeAmount - kindleCardIds.length,
-      };
-    }
     const primaryCost = replacementCostFromRules(
       payableAlternativeCost,
       activationCostRules,
@@ -3116,16 +3815,51 @@ export function proposeGrandArchiveCardActivation(
       command.paymentContributions,
       paymentEvaluation,
       command,
+      inspectContributions,
     );
-    const combinedCost = combineGrandArchiveCosts([
-      contribution.cost,
+    const combinedCost = combineGrandArchivePaymentCosts([
+      withKindle(contribution.cost),
       ...ruleAdditionalCosts,
       ...(resolution?.additionalCost ? [resolution.additionalCost] : []),
     ]);
     if (!combinedCost) throw new GrandArchiveUnsupportedRuleError("activation without costs");
-    const payment = payGrandArchiveAbilityCost(combinedCost, command, paymentEvaluation);
-    assertIndependentPaymentSourcesDistinct([kindleEvents, contribution.events, payment.events]);
-    paymentEvents = [...kindleEvents, ...contribution.events, ...payment.events];
+    // A zero-cost replacement may still consume a limited-use rule. Preserve
+    // its identity in previews rather than merging identical numeric prices.
+    const replacementRules = activationCostRules.filter(
+      (rule) => rule.effect.mode === "replace-cost",
+    );
+    const optionalRules = optionalReplacementCostRules.filter(
+      (rule) => rule.effect.mode === "replace-cost",
+    );
+    const ruleLabel = (rule: GrandArchiveAppliedRule): string => {
+      const source = rule.evaluation.sourceId
+        ? rule.evaluation.state.objects[rule.evaluation.sourceId]
+        : undefined;
+      const name = source ? grandArchiveObjectFace(program, source).name : "Replacement effect";
+      const occurrence = rule.effect.occurrence;
+      return occurrence?.window === "this-turn"
+        ? `${name} — uses ${occurrence.count === 1 ? "once" : occurrence.count} per turn replacement`
+        : `${name} replacement`;
+    };
+    const costOptionLabels =
+      primaryCost.kind === "one-of"
+        ? replacementRules.length > 0
+          ? replacementRules.map(ruleLabel)
+          : [
+              activatedViaStarcalling ? "Starcalling cost" : "Ephemerate cost",
+              ...optionalRules.map(ruleLabel),
+            ]
+        : undefined;
+    const payment = payCost(
+      combinedCost,
+      command,
+      {
+        ...paymentEvaluation,
+        state: contribution.paymentState,
+      },
+      costOptionLabels,
+    );
+    paymentEvents = [...contribution.events, ...payment.events];
     paidBindings = { ...contribution.paidBindings, ...payment.paidBindings };
   } else if (activatedViaBrew) {
     if (kindleCardIds.length > 0) {
@@ -3134,45 +3868,23 @@ export function proposeGrandArchiveCardActivation(
     if ((command.paymentContributions?.length ?? 0) > 0) {
       throw new Error("Payment contributions cannot pay a Brew alternative cost");
     }
-    const ingredientIds = command.brewIngredientIds ?? [];
-    let brewEvents: readonly GrandArchiveProposedEvent[] | undefined;
-    let brewFailure: Error | undefined;
-    for (const keyword of activeBrewKeywords) {
-      try {
-        brewEvents = brewPaymentEvents(
-          program,
-          state,
-          playerId,
-          keyword,
-          ingredientIds,
-          paymentEvaluation,
-        );
-        break;
-      } catch (error) {
-        if (error instanceof Error) brewFailure = error;
-        else throw error;
-      }
-    }
-    if (!brewEvents) {
-      throw brewFailure ?? new Error("The declared Brew cost cannot be paid");
-    }
-    const additionalCost = combineGrandArchiveCosts([
+    const brewCost: GrandArchivePayableCost = {
+      kind: "brew",
+      keywords: activeBrewKeywords,
+      ingredientIds: command.brewIngredientIds,
+    };
+    const costs: GrandArchivePayableCost[] = [
+      brewCost,
       ...ruleAdditionalCosts,
       ...(resolution?.additionalCost ? [resolution.additionalCost] : []),
-    ]);
-    const additionalPayment = additionalCost
-      ? payGrandArchiveAbilityCost(additionalCost, command, paymentEvaluation)
-      : { events: [], paidBindings: {}, paidUnits: 0 };
-    if (
-      !additionalCost &&
-      ((command.reservePayment?.length ?? 0) > 0 ||
-        (command.costSelections?.length ?? 0) > 0 ||
-        (command.costPaymentOrders?.length ?? 0) > 0)
-    ) {
-      throw new Error("A Brew activation includes payment declarations that are not required");
-    }
-    paymentEvents = [...brewEvents, ...additionalPayment.events];
-    paidBindings = additionalPayment.paidBindings;
+    ];
+    const payment = payCost(
+      costs.length === 1 ? brewCost : { kind: "all", costs },
+      command,
+      paymentEvaluation,
+    );
+    paymentEvents = payment.events;
+    paidBindings = payment.paidBindings;
   } else {
     const declaredAmount =
       face.cost.kind === "none"
@@ -3214,7 +3926,7 @@ export function proposeGrandArchiveCardActivation(
       activationContext.effect?.costModifiers,
       paymentEvaluation,
     );
-    const numericAmount = (() => {
+    const calculateAmount = (elementIncrease: number) => {
       if (face.cost.kind === "none") return undefined;
       if (declaredAmount === undefined) {
         throw new Error(`Variable ${face.cost.kind} cost must be declared`);
@@ -3224,124 +3936,138 @@ export function proposeGrandArchiveCardActivation(
         face.cost.kind,
         "activation",
         activationCostRules,
-        aeneanProgressionIncrease - efficiencyReduction + effectCostModification.adjustment,
+        aeneanProgressionIncrease -
+          efficiencyReduction +
+          effectCostModification.adjustment +
+          elementIncrease,
       );
-    })();
+    };
+    const numericAmount = calculateAmount(elementCosts.requiredIncrease);
     if (kindleCardIds.length > 0 && face.cost.kind !== "reserve") {
       throw new Error("Kindle can only pay a reserve activation cost");
     }
-    const kindleEvents =
-      face.cost.kind === "reserve" && numericAmount !== undefined
-        ? kindlePaymentEvents(
-            program,
-            state,
-            playerId,
-            card.id,
-            kindleCardIds,
-            kindleMaximum,
-            numericAmount,
-          )
-        : [];
+    // Reserve removal is the last numeric adjustment (Card Activation 1.7.4).
+    // Additional costs are combined below and must still be paid (1.8).
     const payableNumericAmount =
-      numericAmount === undefined ? undefined : numericAmount - kindleCardIds.length;
+      face.cost.kind === "reserve" && activationContext.effect?.waiveReserveCost
+        ? 0
+        : numericAmount;
     const baseCost: GrandArchiveAbilityCost | undefined =
       face.cost.kind === "reserve" && payableNumericAmount !== undefined
         ? { kind: "pay-reserve", amount: payableNumericAmount }
         : face.cost.kind === "memory" && payableNumericAmount !== undefined
           ? { kind: "pay-memory", amount: payableNumericAmount }
-          : undefined;
+          : face.cost.kind === "aria" && payableNumericAmount !== undefined
+            ? {
+                kind: "remove-counter",
+                subject: { kind: "champion", player: "controller" },
+                counter: "aria",
+                amount: payableNumericAmount,
+              }
+            : undefined;
     const primaryCost = replacementCostFromRules(
       baseCost,
       activationCostRules,
       optionalReplacementCostRules,
+      elementCosts.optionalIncrease !== undefined &&
+        face.cost.kind === "reserve" &&
+        !activationContext.effect?.waiveReserveCost
+        ? { kind: "pay-reserve", amount: calculateAmount(elementCosts.optionalIncrease)! }
+        : undefined,
     );
     if (!primaryCost && (command.paymentContributions?.length ?? 0) > 0) {
       throw new Error("Card activation has no reserve or memory cost to contribute toward");
     }
-    const contribution = primaryCost
-      ? applyGrandArchivePaymentContributions(
-          primaryCost,
-          paymentContributionRules,
-          command.paymentContributions,
-          paymentEvaluation,
-          command,
-        )
-      : undefined;
-    const contributedPrimaryCost = contribution?.cost;
-    const nonMemoryCosts = combineGrandArchiveCosts([
-      ...(contributedPrimaryCost ? [contributedPrimaryCost] : []),
-      ...ruleAdditionalCosts,
-      ...(resolution?.additionalCost ? [resolution.additionalCost] : []),
-    ]);
     if (
       face.cost.kind === "memory" &&
-      contributedPrimaryCost?.kind === "pay-memory" &&
+      primaryCost?.kind === "pay-memory" &&
       !activationCostRules.some((rule) => rule.effect.mode === "replace-cost") &&
       optionalReplacementCostRules.length === 0
     ) {
-      if (payableNumericAmount === undefined) {
-        throw new GrandArchiveUnsupportedRuleError("memory activation without a numeric cost");
-      }
-      const remainingMemoryAmount = evaluateGrandArchiveAmount(
-        contributedPrimaryCost.amount,
+      const policy = printedMemoryPolicy(
+        evaluateGrandArchiveAmount(primaryCost.amount, paymentEvaluation),
         paymentEvaluation,
+        paymentContributionRules,
+        [
+          ...ruleAdditionalCosts,
+          ...(resolution?.additionalCost ? [resolution.additionalCost] : []),
+        ],
+        GrandArchiveIneligibleActivationError,
       );
-      const memoryEvents = printedMemoryPayment(
-        program,
-        state,
-        playerId,
-        remainingMemoryAmount,
+      const extraCost = combineGrandArchiveCosts(policy.separateCosts);
+      const memoryPayment = payPrintedMemoryCost(
+        { ...primaryCost, amount: policy.amount },
+        command,
         paymentEvaluation,
-        command.floatingMemoryCardIds,
+        policy,
         modes.random ?? state.random,
+        inspectContributions,
+        inspectMemory,
+        extraCost,
       );
-      const extraCost = combineGrandArchiveCosts([
+      const extraPayment = extraCost
+        ? payCost(extraCost, command, { ...paymentEvaluation, state: memoryPayment.paymentState })
+        : { events: [], paidBindings: {}, paidUnits: 0 };
+      paymentEvents = [...memoryPayment.events, ...extraPayment.events];
+      paidBindings = { ...memoryPayment.paidBindings, ...extraPayment.paidBindings };
+    } else {
+      const contribution = primaryCost
+        ? applyGrandArchivePaymentContributions(
+            primaryCost,
+            paymentContributionRules,
+            command.paymentContributions,
+            paymentEvaluation,
+            command,
+            inspectContributions,
+          )
+        : undefined;
+      const shared =
+        contribution?.cost.kind === "pay-reserve" &&
+        !activationContext.effect?.reservePaymentMethod &&
+        cardPaymentRules.some((rule) => rule.effect.mode === "share-reserve")
+          ? prepareGrandArchiveSharedReserve(
+              contribution.cost,
+              { ...paymentEvaluation, state: contribution.paymentState },
+              command,
+              activationContext.sharedReserve,
+            )
+          : undefined;
+      const contributedPrimaryCost = shared?.cost ?? contribution?.cost;
+      const nonMemoryCosts = combineGrandArchivePaymentCosts([
+        ...(contributedPrimaryCost ? [withKindle(contributedPrimaryCost)] : []),
         ...ruleAdditionalCosts,
         ...(resolution?.additionalCost ? [resolution.additionalCost] : []),
       ]);
-      const extraPayment = extraCost
-        ? payGrandArchiveAbilityCost(extraCost, command, paymentEvaluation)
-        : { events: [], paidBindings: {}, paidUnits: 0 };
-      assertIndependentPaymentSourcesDistinct([
-        kindleEvents,
-        contribution?.events ?? [],
-        memoryEvents,
-        extraPayment.events,
-      ]);
-      paymentEvents = [
-        ...kindleEvents,
-        ...orderMemoryPaymentEvents(
-          memoryEvents,
-          command.floatingMemoryCardIds?.length ?? 0,
-          contribution?.events ?? [],
-        ),
-        ...extraPayment.events,
-      ];
-      paidBindings = { ...contribution?.paidBindings, ...extraPayment.paidBindings };
-    } else if (nonMemoryCosts) {
-      if ((command.floatingMemoryCardIds?.length ?? 0) > 0) {
-        throw new GrandArchiveUnsupportedRuleError(
-          "Floating Memory with a replacement or composite activation cost",
+      if (nonMemoryCosts) {
+        if (declaredMemoryObjects(command).length > 0) {
+          throw new GrandArchiveUnsupportedRuleError(
+            "Active or Floating Memory with a replacement or composite activation cost",
+          );
+        }
+        const payment = payCost(
+          nonMemoryCosts,
+          command,
+          contribution
+            ? { ...paymentEvaluation, state: shared?.paymentState ?? contribution.paymentState }
+            : paymentEvaluation,
         );
+        paymentEvents = [
+          ...(contribution?.events ?? []),
+          ...(shared?.events ?? []),
+          ...payment.events,
+        ];
+        paidBindings = { ...contribution?.paidBindings, ...payment.paidBindings };
+      } else {
+        if (
+          (command.reservePayment?.length ?? 0) > 0 ||
+          (command.costSelections?.length ?? 0) > 0 ||
+          (command.costPaymentOrders?.length ?? 0) > 0
+        ) {
+          throw new Error("Card activation includes payment declarations that are not required");
+        }
+        paymentEvents = [];
+        paidBindings = {};
       }
-      const payment = payGrandArchiveAbilityCost(nonMemoryCosts, command, paymentEvaluation);
-      assertIndependentPaymentSourcesDistinct([
-        kindleEvents,
-        contribution?.events ?? [],
-        payment.events,
-      ]);
-      paymentEvents = [...kindleEvents, ...(contribution?.events ?? []), ...payment.events];
-      paidBindings = { ...contribution?.paidBindings, ...payment.paidBindings };
-    } else {
-      if (
-        (command.reservePayment?.length ?? 0) > 0 ||
-        (command.costSelections?.length ?? 0) > 0 ||
-        (command.costPaymentOrders?.length ?? 0) > 0
-      ) {
-        throw new Error("Card activation includes payment declarations that are not required");
-      }
-      paymentEvents = kindleEvents;
-      paidBindings = {};
     }
   }
   if (imbueAnnouncement.invoked) {
@@ -3376,7 +4102,7 @@ export function proposeGrandArchiveCardActivation(
   }
   const activationPayment = [
     ...activationPaymentRecords(paymentEvents),
-    ...(paysCosts && attackAttacker ? [{ objectId: attackAttacker.id }] : []),
+    ...(paysAttackerRest && attackAttacker ? [{ objectId: attackAttacker.id }] : []),
   ];
   const activationStates = [
     ...(paysPrepare ? (["prepared"] as const) : []),
@@ -3386,10 +4112,24 @@ export function proposeGrandArchiveCardActivation(
     ...(activatedViaEphemerate ? (["ephemeral"] as const) : []),
     ...(activatedViaStarcalling ? (["starcalled"] as const) : []),
   ];
-  const permissionResult = activationResultFromRules([
+  const replacementUsageKey = chosenReplacementRule
+    ? grandArchiveCostReplacementUsageKey(chosenReplacementRule, playerId)
+    : undefined;
+  const replacementUsageEvents: readonly GrandArchiveProposedEvent[] = replacementUsageKey
+    ? [
+        {
+          type: "replacement-limit-used",
+          usageKey: replacementUsageKey,
+          actorId: playerId,
+          cause: { kind: "rule", rule: "cost-replacement-selected" },
+        },
+      ]
+    : [];
+  const appliedRules = [
     ...activationAllows,
     ...(chosenReplacementRule ? [chosenReplacementRule] : []),
-  ]);
+  ];
+  const permissionResult = activationResultFromRules(appliedRules);
   const keywordEntryState = alternativeKeyword?.activationResult?.entryState;
   const activationResult: GrandArchiveCardActivationResult = {
     entryStateChanges: [
@@ -3430,7 +4170,8 @@ export function proposeGrandArchiveCardActivation(
     const paymentCompletedState = new GrandArchiveTransactionKernel().transact(state, [
       entryEvent,
       ...paymentEvents,
-      ...(paysCosts && attackAttacker
+      ...replacementUsageEvents,
+      ...(paysAttackerRest && attackAttacker
         ? [
             {
               type: "object-state-changed" as const,
@@ -3554,6 +4295,7 @@ export function proposeGrandArchiveCardActivation(
     selectedModeIds: modes.ids,
     cardId: card.id,
     originZone: card.zone,
+    ...(card.zone === "banishment" && card.states.has("compiled") ? { fromCompiled: true } : {}),
     paidCostKind: !paysCosts
       ? "none"
       : activatedViaBrew || activatedViaEphemerate || activatedViaStarcalling
@@ -3581,6 +4323,28 @@ export function proposeGrandArchiveCardActivation(
     variables: command.variables ?? {},
     bindings: paidBindings,
   };
+  const triggers: GrandArchiveProposedEvent[] = [];
+  for (const rule of appliedRules) {
+    const consequence = rule.effect.activationResult?.onActivation;
+    if (!consequence) continue;
+    const { sourceId, controllerId, bindings, variables } = rule.evaluation;
+    if (!sourceId)
+      throw new GrandArchiveUnsupportedRuleError("activation trigger without a source");
+    triggers.push(
+      grandArchiveReflexiveTriggerEvent(
+        state,
+        { sourceId },
+        consequence,
+        {
+          controllerId,
+          bindings,
+          variables: variables ?? {},
+          cause: { kind: "stack-item", stackItemId: stackItem.id },
+        },
+        triggers.length,
+      ),
+    );
+  }
   return {
     stackItem,
     events: [
@@ -3679,7 +4443,9 @@ export function proposeGrandArchiveCardActivation(
           ]
         : []),
       ...paymentEvents,
-      ...(paysCosts && attackAttacker
+      ...replacementUsageEvents,
+      ...triggers,
+      ...(paysAttackerRest && attackAttacker
         ? [
             {
               type: "object-state-changed" as const,
@@ -3801,26 +4567,7 @@ export function proposeGrandArchiveBoonBestowment(
   });
   assertActionRuleLegality([...bestowActionRules, ...playActionRules], "Boon bestowment");
   assertPlayerCanPlayCard(program, state, playerId);
-  const enabled = grandArchivePlayerEnabledElements(program, state, playerId);
-  const ignoredElementRules = collectGrandArchiveActionRules({
-    action: "ignore-element-requirement",
-    activationKind: "card",
-    playerId,
-    candidateId: card.id,
-    fromZone: card.zone,
-    evaluation,
-  }).filter((rule) => ruleGrantsPermissionToPlayer(rule, playerId));
-  if (
-    characteristics.elements.some(
-      (element) =>
-        !enabled.has(element) &&
-        !ignoredElementRules.some(
-          (rule) =>
-            rule.effect.elementRequirement === undefined ||
-            rule.effect.elementRequirement === element,
-        ),
-    )
-  ) {
+  if (!grandArchiveCardHasActivationElements(card, evaluation)) {
     throw new Error("The player does not have every element required to bestow this boon");
   }
   if (face.cost.kind !== "reserve") {
@@ -3907,8 +4654,10 @@ export function proposeGrandArchiveBoonBestowment(
     ...(resolution?.additionalCost ? [resolution.additionalCost] : []),
   ]);
   if (!totalCost) throw new GrandArchiveUnsupportedRuleError("bestowment without costs");
-  const payment = payGrandArchiveAbilityCost(totalCost, command, paymentEvaluation);
-  assertIndependentPaymentSourcesDistinct([contribution.events, payment.events]);
+  const payment = payGrandArchiveAbilityCost(totalCost, command, {
+    ...paymentEvaluation,
+    state: contribution.paymentState,
+  });
   const paymentEvents = [...contribution.events, ...payment.events];
   const activationPayment = activationPaymentRecords(paymentEvents);
   const stackItem: GrandArchiveStackItem = {
@@ -3979,13 +4728,57 @@ export function proposeGrandArchiveBoonBestowment(
   };
 }
 
+export type GrandArchiveAbilityActivationSource =
+  | { readonly kind: "object"; readonly object: GrandArchiveCardInstance }
+  | { readonly kind: "mastery"; readonly mastery: GrandArchiveMasteryState };
+export interface GrandArchiveResolvedAbilityActivationSource {
+  readonly state: GrandArchiveMatchState;
+  readonly command: ActivateAbilityCommand;
+  readonly ability: Extract<GrandArchiveExecutableAbility, { readonly kind: "activated" }>;
+  readonly source: GrandArchiveAbilityActivationSource;
+  /** Tentative source preparation, such as separating a base champion for Lineage Release. */
+  readonly events: readonly GrandArchiveProposedEvent[];
+}
+
 export function proposeGrandArchiveAbilityActivation(
   program: GrandArchiveMatchProgram,
   state: GrandArchiveMatchState,
   playerId: GrandArchivePlayerId,
   command: ActivateAbilityCommand,
 ): GrandArchiveActivationProposal {
+  const resolved = resolveGrandArchiveAbilityActivationSource(program, state, playerId, command);
+  const proposal = proposeAbilityFromSource(
+    program,
+    resolved.state,
+    playerId,
+    resolved.command,
+    resolved.ability,
+    resolved.source,
+  );
+  return { ...proposal, events: [...resolved.events, ...proposal.events] };
+}
+
+/** Resolves the live ability source without enumerating declarations or paying costs.
+ * This is source discovery, not proof that a completed activation is legal. */
+export function resolveGrandArchiveAbilityActivationSource(
+  program: GrandArchiveMatchProgram,
+  state: GrandArchiveMatchState,
+  playerId: GrandArchivePlayerId,
+  command: ActivateAbilityCommand,
+): GrandArchiveResolvedAbilityActivationSource {
   if (state.opportunity?.holderId !== playerId) throw new Error("Player does not have Opportunity");
+  if (command.masteryName !== undefined) {
+    const mastery = grandArchivePlayerMastery(state, playerId, command.masteryName);
+    if (!mastery) throw new Error("Player does not have the named mastery");
+    const ability = grandArchiveActiveMasteryAbilities(program, state, playerId).find(
+      (
+        candidate,
+      ): candidate is Extract<GrandArchiveExecutableAbility, { readonly kind: "activated" }> =>
+        candidate.kind === "activated" && candidate.id === command.abilityId,
+    );
+    if (!ability) throw new Error("Activated ability does not exist on the mastery");
+    return { state, command, ability, source: { kind: "mastery", mastery }, events: [] };
+  }
   const source = state.objects[command.sourceId];
   if (!source) throw new Error("Ability source does not exist");
   const face = grandArchiveObjectFace(program, source);
@@ -4028,6 +4821,7 @@ export function proposeGrandArchiveAbilityActivation(
         cascadeCounts: {},
         counters: {},
         damage: 0,
+        temporaryDamage: 0,
         incarnation: 1,
         objectVersion: 1,
       },
@@ -4035,11 +4829,11 @@ export function proposeGrandArchiveAbilityActivation(
       cause: { kind: "rule", rule: "separate-base-champion-card" },
     };
     const preview = new GrandArchiveTransactionKernel().transact(state, [separation]).state;
-    const proposal = proposeGrandArchiveAbilityActivation(program, preview, playerId, {
+    const resolved = resolveGrandArchiveAbilityActivationSource(program, preview, playerId, {
       ...command,
       sourceId: cardId,
     });
-    return { ...proposal, events: [separation, ...proposal.events] };
+    return { ...resolved, events: [separation, ...resolved.events] };
   }
   if (ability.keyword?.name === "lineage-release") {
     const host = source.hostId ? state.objects[source.hostId] : undefined;
@@ -4062,8 +4856,47 @@ export function proposeGrandArchiveAbilityActivation(
   }
   const executionObject = grandArchiveAbilityExecutionObject(state, source, ability);
   if (!executionObject) throw new Error("Ability execution source does not exist");
+  return {
+    state,
+    command,
+    ability,
+    source: { kind: "object", object: executionObject },
+    events: [],
+  };
+}
+
+export function grandArchiveAbilityActivationEvaluation(
+  program: GrandArchiveMatchProgram,
+  state: GrandArchiveMatchState,
+  playerId: GrandArchivePlayerId,
+  command: ActivateAbilityCommand,
+  ability: Extract<GrandArchiveExecutableAbility, { readonly kind: "activated" }>,
+  source: GrandArchiveAbilityActivationSource,
+) {
+  const executionObject = source.kind === "object" ? source.object : undefined;
+  const masterySource =
+    source.kind === "mastery" ? { playerId, name: source.mastery.name } : undefined;
+  const sourceBindings: GrandArchiveEvaluationContext["bindings"] =
+    source.kind === "mastery"
+      ? {
+          masterySourcePlayer: [playerId],
+          masterySourceName: source.mastery.name,
+          masterySourceTimestamp: source.mastery.timestamp,
+        }
+      : {};
+  const ruleSource =
+    source.kind === "object"
+      ? { candidateId: source.object.id, fromZone: source.object.zone }
+      : { masterySource: { playerId, name: source.mastery.name } };
   const evaluation: GrandArchiveEvaluationContext = {
-    ...baseEvaluation(program, state, playerId, executionObject.id, command.variables),
+    program,
+    state,
+    controllerId: playerId,
+    ...(executionObject
+      ? { sourceId: executionObject.id, abilityBearerId: executionObject.id }
+      : {}),
+    bindings: sourceBindings,
+    variables: command.variables ?? {},
     abilityId: ability.id,
   };
   const abilityIdentity = {
@@ -4072,12 +4905,52 @@ export function proposeGrandArchiveAbilityActivation(
       : {}),
     ...(ability.label ? { label: ability.label.name } : {}),
   };
+  return {
+    executionObject,
+    masterySource,
+    sourceBindings,
+    ruleSource,
+    evaluation,
+    abilityIdentity,
+  };
+}
+
+export function grandArchiveAbilityActivationCascade(
+  state: GrandArchiveMatchState,
+  playerId: GrandArchivePlayerId,
+  ability: Extract<GrandArchiveExecutableAbility, { readonly kind: "activated" }>,
+  source: GrandArchiveAbilityActivationSource,
+) {
+  const cascadeCount = ability.cascade
+    ? (source.kind === "object"
+        ? (source.object.cascadeCounts[ability.id] ?? 0)
+        : grandArchiveMasteryAbilityActivationCount(state, playerId, source.mastery, ability.id)) +
+      1
+    : undefined;
+  const cascadeMode =
+    ability.cascade && cascadeCount !== undefined
+      ? ability.cascade.modes.find((mode) => mode.counts.includes(cascadeCount))
+      : undefined;
+  // Activated Abilities 3 also applies when Cascade assigns the mode.
+  if (ability.cascade && !cascadeMode) {
+    throw new Error("No legal Cascade mode remains for this activation");
+  }
+  return { cascadeCount, cascadeModes: cascadeMode ? [cascadeMode] : [] };
+}
+
+export function assertGrandArchiveAbilityActivationAuthority(
+  program: GrandArchiveMatchProgram,
+  state: GrandArchiveMatchState,
+  playerId: GrandArchivePlayerId,
+  ability: Extract<GrandArchiveExecutableAbility, { readonly kind: "activated" }>,
+  context: ReturnType<typeof grandArchiveAbilityActivationEvaluation>,
+): void {
+  const { executionObject, ruleSource, abilityIdentity, evaluation } = context;
   const actionRules = collectGrandArchiveActionRules({
     action: "activate",
     activationKind: "ability",
     playerId,
-    candidateId: executionObject.id,
-    fromZone: executionObject.zone,
+    ...ruleSource,
     abilityIdentity,
     evaluation,
   });
@@ -4086,26 +4959,63 @@ export function proposeGrandArchiveAbilityActivation(
     ruleGrantsPermissionToPlayer(rule, playerId),
   );
   if (
+    executionObject &&
     executionObject.controllerId !== playerId &&
     ability.activationAuthority !== "any-player" &&
     !hasGrantedAuthority
   ) {
     throw new Error("Player cannot activate an ability of this source");
   }
-  if (!grandArchiveObjectObeysController(program, state, executionObject)) {
+  if (executionObject && !grandArchiveObjectObeysController(program, state, executionObject)) {
     throw new Error("Player cannot activate an ability of a disobedient ally");
   }
+}
+
+export function prepareGrandArchiveAbilityActivationPayment(
+  program: GrandArchiveMatchProgram,
+  state: GrandArchiveMatchState,
+  playerId: GrandArchivePlayerId,
+  command: ActivateAbilityCommand,
+  ability: Extract<GrandArchiveExecutableAbility, { readonly kind: "activated" }>,
+  source:
+    | { readonly kind: "object"; readonly object: GrandArchiveCardInstance }
+    | { readonly kind: "mastery"; readonly mastery: GrandArchiveMasteryState },
+  inspectContributions?: GrandArchivePaymentContributionInspector,
+) {
+  const {
+    executionObject,
+    masterySource,
+    sourceBindings,
+    ruleSource,
+    evaluation,
+    abilityIdentity,
+  } = grandArchiveAbilityActivationEvaluation(program, state, playerId, command, ability, source);
+  assertGrandArchiveAbilityActivationAuthority(program, state, playerId, ability, {
+    executionObject,
+    masterySource,
+    sourceBindings,
+    ruleSource,
+    evaluation,
+    abilityIdentity,
+  });
   const activationLimitUsageKey = assertActivatedAbilityLimitAvailable(
     state,
-    executionObject,
+    source.kind === "object"
+      ? {
+          key: `object:${source.object.id}:${source.object.incarnation}`,
+          controllerId: source.object.controllerId,
+        }
+      : {
+          key: `mastery:${playerId}:${source.mastery.name}:${source.mastery.timestamp}`,
+          controllerId: playerId,
+        },
     ability,
   );
   const fastRules = collectGrandArchiveActionRules({
     action: "activate-fast",
     activationKind: "ability",
     playerId,
-    candidateId: executionObject.id,
-    fromZone: executionObject.zone,
+    ...ruleSource,
     abilityIdentity,
     evaluation,
   });
@@ -4136,23 +5046,23 @@ export function proposeGrandArchiveAbilityActivation(
   if (ability.cascade && (command.modeIds?.length ?? 0) > 0) {
     throw new Error("A Cascade mode is selected automatically and cannot be declared");
   }
-  const cascadeCount = ability.cascade
-    ? (executionObject.cascadeCounts[ability.id] ?? 0) + 1
-    : undefined;
-  const cascadeMode =
-    ability.cascade && cascadeCount !== undefined
-      ? ability.cascade.modes.find((mode) => mode.counts.includes(cascadeCount))
-      : undefined;
+  const { cascadeCount, cascadeModes } = grandArchiveAbilityActivationCascade(
+    state,
+    playerId,
+    ability,
+    source,
+  );
   const modes = ability.cascade
     ? {
-        ids: cascadeMode ? [cascadeMode.id] : [],
-        modes: cascadeMode ? [cascadeMode] : [],
+        ids: cascadeModes.map((mode) => mode.id),
+        modes: cascadeModes,
         random: undefined,
       }
     : declareGrandArchiveModes(
         getGrandArchiveAnnouncementModes(ability.modes, ability.effect, evaluation),
         command.modeIds,
         evaluation,
+        inspectContributions ? "inspect" : "announce",
       );
   validateGrandArchiveChosenVariables(ability.variables, modes.modes, evaluation);
   const targets = declareGrandArchiveTargets(
@@ -4162,22 +5072,26 @@ export function proposeGrandArchiveAbilityActivation(
       ...evaluation,
       targeting: grandArchiveTargetingContext(
         "activated-ability",
-        grandArchiveObjectCurrentCharacteristics(program, state, executionObject).subtypes,
+        executionObject
+          ? grandArchiveObjectCurrentCharacteristics(program, state, executionObject).subtypes
+          : grandArchiveMasterySourceSubtypes(program, masterySource),
         [ability.effect, ...modes.modes.map((mode) => mode.effect)],
       ),
     },
   );
   const paymentEvaluation: GrandArchiveEvaluationContext = {
     ...evaluation,
-    bindings: Object.fromEntries(targets.map((target) => [target.binding, target.targetIds])),
+    bindings: {
+      ...sourceBindings,
+      ...Object.fromEntries(targets.map((target) => [target.binding, target.targetIds])),
+    },
     declaredTargetIds: targets.flatMap((target) => target.targetIds),
   };
   const abilityCostRules = collectGrandArchiveCostRules({
     action: "activate",
     activationKind: "ability",
     playerId,
-    candidateId: executionObject.id,
-    fromZone: executionObject.zone,
+    ...ruleSource,
     abilityIdentity,
     evaluation: paymentEvaluation,
   });
@@ -4186,8 +5100,7 @@ export function proposeGrandArchiveAbilityActivation(
     activationKind: "ability",
     costComponent: "activation",
     playerId,
-    candidateId: executionObject.id,
-    fromZone: executionObject.zone,
+    ...ruleSource,
     abilityIdentity,
     evaluation: paymentEvaluation,
   });
@@ -4195,8 +5108,7 @@ export function proposeGrandArchiveAbilityActivation(
     action: "pay-cost",
     activationKind: "ability",
     playerId,
-    candidateId: executionObject.id,
-    fromZone: executionObject.zone,
+    ...ruleSource,
     abilityIdentity,
     evaluation: paymentEvaluation,
   });
@@ -4220,6 +5132,7 @@ export function proposeGrandArchiveAbilityActivation(
     command.paymentContributions,
     paymentEvaluation,
     command,
+    inspectContributions,
   );
   const totalAbilityCost = combineGrandArchiveCosts([
     contribution.cost,
@@ -4228,20 +5141,62 @@ export function proposeGrandArchiveAbilityActivation(
   if (!totalAbilityCost) {
     throw new GrandArchiveUnsupportedRuleError("activated ability without costs");
   }
+  return {
+    executionObject,
+    masterySource,
+    sourceBindings,
+    activationLimitUsageKey,
+    cascadeCount,
+    modes,
+    targets,
+    paymentEvaluation: { ...paymentEvaluation, state: contribution.paymentState },
+    contribution,
+    totalAbilityCost,
+  };
+}
+
+function proposeAbilityFromSource(
+  program: GrandArchiveMatchProgram,
+  state: GrandArchiveMatchState,
+  playerId: GrandArchivePlayerId,
+  command: ActivateAbilityCommand,
+  ability: Extract<GrandArchiveExecutableAbility, { readonly kind: "activated" }>,
+  source:
+    | { readonly kind: "object"; readonly object: GrandArchiveCardInstance }
+    | { readonly kind: "mastery"; readonly mastery: GrandArchiveMasteryState },
+): GrandArchiveActivationProposal {
+  const {
+    executionObject,
+    masterySource,
+    sourceBindings,
+    activationLimitUsageKey,
+    cascadeCount,
+    modes,
+    targets,
+    paymentEvaluation,
+    contribution,
+    totalAbilityCost,
+  } = prepareGrandArchiveAbilityActivationPayment(
+    program,
+    state,
+    playerId,
+    command,
+    ability,
+    source,
+  );
   const payment = payGrandArchiveAbilityCost(totalAbilityCost, command, paymentEvaluation);
-  assertIndependentPaymentSourcesDistinct([contribution.events, payment.events]);
   const paymentEvents = [...contribution.events, ...payment.events];
   const activationPayment = activationPaymentRecords(paymentEvents);
   const sourcePaymentZoneChanges = paymentEvents.filter(
     (event) =>
       event.type === "object-moved" &&
-      event.objectId === executionObject.id &&
+      event.objectId === executionObject?.id &&
       event.from !== event.to,
   ).length;
   // Choices made by this source must survive sacrificing it as an activation cost.
-  const tracked = state.trackedCharacteristics[executionObject.id];
+  const tracked = executionObject ? state.trackedCharacteristics[executionObject.id] : undefined;
   const trackedBindings =
-    tracked?.incarnation === executionObject.incarnation
+    tracked && executionObject && tracked.incarnation === executionObject.incarnation
       ? Object.fromEntries(
           Object.entries(tracked.values).map(([key, values]) => [`tracked:${key}`, values]),
         )
@@ -4250,8 +5205,12 @@ export function proposeGrandArchiveAbilityActivation(
     id: grandArchiveStackItemId(`stack-${state.nextStackOrdinal}`),
     kind: "activated-ability",
     controllerId: playerId,
-    sourceId: executionObject.id,
-    sourceIncarnation: executionObject.incarnation + sourcePaymentZoneChanges,
+    ...(executionObject
+      ? {
+          sourceId: executionObject.id,
+          sourceIncarnation: executionObject.incarnation + sourcePaymentZoneChanges,
+        }
+      : { masterySource }),
     selectedModeIds: modes.ids,
     ability,
     ...(activationLimitUsageKey ? { activationLimitUsageKey } : {}),
@@ -4265,7 +5224,12 @@ export function proposeGrandArchiveAbilityActivation(
     activationPayment,
     championLevelModifier: 0,
     variables: command.variables ?? {},
-    bindings: { ...trackedBindings, ...contribution.paidBindings, ...payment.paidBindings },
+    bindings: {
+      ...sourceBindings,
+      ...trackedBindings,
+      ...contribution.paidBindings,
+      ...payment.paidBindings,
+    },
   };
   return {
     stackItem,
@@ -4279,7 +5243,7 @@ export function proposeGrandArchiveAbilityActivation(
             },
           ]
         : []),
-      ...(cascadeCount !== undefined
+      ...(cascadeCount !== undefined && executionObject
         ? [
             {
               type: "cascade-advanced" as const,
@@ -4316,37 +5280,59 @@ export function proposeGrandArchiveAbilityActivation(
   };
 }
 
-class GrandArchiveUnpayableMaterializationError extends Error {}
+export class GrandArchiveIneligibleMaterializationError extends Error {}
+type MaterializationPayment = NonNullable<ReturnType<typeof grandArchiveFixedPayment>>;
+class GrandArchiveMaterializationAssessmentComplete extends Error {
+  constructor(readonly payments: readonly MaterializationPayment[] | undefined) {
+    super();
+  }
+}
 
-/** A sufficient resource-shortfall proof, never a bounded search for legal declarations. */
-export function grandArchiveEffectMaterializationIsUnpayable(
+/** Reuse the production quote for both choice admission and legal command discovery.
+ * Undefined means the declaration is not fixed, never that a card cannot be played. */
+export function grandArchiveMaterializationPayments(
   program: GrandArchiveMatchProgram,
   state: GrandArchiveMatchState,
   playerId: GrandArchivePlayerId,
-  cardId: GrandArchiveObjectId,
-  context: GrandArchiveMaterializationContext,
-): boolean {
+  command: MaterializeCommand,
+  context?: GrandArchiveMaterializationContext,
+): readonly MaterializationPayment[] | undefined {
   try {
-    proposeGrandArchiveMaterialization(
+    inspectGrandArchiveMaterializationPayments(
       program,
       state,
       playerId,
-      { move: "materialize", cardId },
+      command,
+      {
+        beforePayment(payments) {
+          throw new GrandArchiveMaterializationAssessmentComplete(payments);
+        },
+        cost() {
+          throw new Error("Assessment cannot perform a payment");
+        },
+      },
       context,
     );
   } catch (error) {
-    return error instanceof GrandArchiveUnpayableMaterializationError;
+    if (error instanceof GrandArchiveMaterializationAssessmentComplete) return error.payments;
+    if (error instanceof GrandArchiveIneligibleMaterializationError) return [];
+    if (
+      error instanceof GrandArchiveUnsupportedRuleError ||
+      (error instanceof Error && error.constructor === Error)
+    )
+      return undefined;
+    throw error;
   }
-  return false;
+  return undefined;
 }
 
-export function proposeGrandArchiveMaterialization(
+export function prepareGrandArchiveMaterializationAnnouncement(
   program: GrandArchiveMatchProgram,
   state: GrandArchiveMatchState,
   playerId: GrandArchivePlayerId,
   command: MaterializeCommand,
   materializationContext?: GrandArchiveMaterializationContext,
-): GrandArchiveActivationProposal {
+) {
   const effectGranted = materializationContext?.kind === "effect";
   if (!effectGranted) {
     if (
@@ -4367,17 +5353,23 @@ export function proposeGrandArchiveMaterialization(
     throw new Error("Natural materialization requires a card from the player's material deck");
   }
   if (effectGranted && card.zone === "effects-stack") {
-    throw new Error("A card already on the Effects Stack cannot be materialized again");
+    throw new GrandArchiveIneligibleMaterializationError(
+      "A card already on the Effects Stack cannot be materialized again",
+    );
   }
   const face = grandArchiveObjectFace(program, card);
   const characteristics = grandArchiveObjectCurrentCharacteristics(program, state, card);
   const isChampion = characteristics.types.includes("CHAMPION");
   const isRegalia = characteristics.supertypes.includes("REGALIA");
   if (!isChampion && !isRegalia) {
-    throw new Error("Only champions and regalia may be naturally materialized");
+    throw new GrandArchiveIneligibleMaterializationError(
+      "Only champions and regalia may be naturally materialized",
+    );
   }
   if (face.cost.kind !== "memory") {
-    throw new Error("Only cards with memory costs can be materialized");
+    throw new GrandArchiveIneligibleMaterializationError(
+      "Only cards with memory costs can be materialized",
+    );
   }
   const currentChampion = isChampion
     ? Object.values(state.objects).find(
@@ -4409,10 +5401,17 @@ export function proposeGrandArchiveMaterialization(
     fromZone: card.zone,
     evaluation,
   });
-  assertActionRuleLegality([...materializeActionRules, ...playActionRules], "Materialization");
-  assertPlayerCanPlayCard(program, state, playerId);
+  assertActionRuleLegality(
+    [...materializeActionRules, ...playActionRules],
+    "Materialization",
+    GrandArchiveIneligibleMaterializationError,
+  );
+  assertPlayerCanPlayCard(program, state, playerId, GrandArchiveIneligibleMaterializationError);
   if (isChampion) {
-    if (!currentChampion) throw new Error("Player does not control a champion lineage");
+    if (!currentChampion)
+      throw new GrandArchiveIneligibleMaterializationError(
+        "Player does not control a champion lineage",
+      );
     const levelEvaluation: GrandArchiveEvaluationContext = {
       ...evaluation,
       sourceId: currentChampion.id,
@@ -4428,7 +5427,11 @@ export function proposeGrandArchiveMaterialization(
       fromZone: currentChampion.zone,
       evaluation: levelEvaluation,
     });
-    assertActionRuleLegality(levelUpRules, "Champion level-up");
+    assertActionRuleLegality(
+      levelUpRules,
+      "Champion level-up",
+      GrandArchiveIneligibleMaterializationError,
+    );
     const requirements = grandArchiveChampionLevelUpRequirements(
       program,
       state,
@@ -4439,36 +5442,23 @@ export function proposeGrandArchiveMaterialization(
       ruleGrantsPermissionToPlayer(rule, playerId),
     );
     if (!requirements.lineageSatisfied) {
-      throw new Error("Champion materialization does not satisfy its Lineage restriction");
+      throw new GrandArchiveIneligibleMaterializationError(
+        "Champion materialization does not satisfy its Lineage restriction",
+      );
     }
     if (!requirements.nextBaseLevel && !hasLevelUpPermission) {
-      throw new Error("Champion materialization must be the next base level");
+      throw new GrandArchiveIneligibleMaterializationError(
+        "Champion materialization must be the next base level",
+      );
     }
   }
   // Champion / Leveling Up 3: materializing a champion ignores element requirements.
   // Regalia still require their elements unless an explicit permission waives them.
   if (!isChampion && !materializationContext?.ignoreElementRequirements) {
-    const enabled = grandArchivePlayerEnabledElements(program, state, playerId);
-    const ignoredElementRules = collectGrandArchiveActionRules({
-      action: "ignore-element-requirement",
-      activationKind: "card",
-      playerId,
-      candidateId: card.id,
-      fromZone: card.zone,
-      evaluation,
-    }).filter((rule) => ruleGrantsPermissionToPlayer(rule, playerId));
-    if (
-      characteristics.elements.some(
-        (element) =>
-          !enabled.has(element) &&
-          !ignoredElementRules.some(
-            (rule) =>
-              rule.effect.elementRequirement === undefined ||
-              rule.effect.elementRequirement === element,
-          ),
-      )
-    ) {
-      throw new Error("The player does not have every element required to materialize this card");
+    if (!grandArchiveCardHasActivationElements(card, evaluation)) {
+      throw new GrandArchiveIneligibleMaterializationError(
+        "The player does not have every element required to materialize this card",
+      );
     }
   }
   const resolution = composeGrandArchiveCardResolution(face, evaluation);
@@ -4476,10 +5466,99 @@ export function proposeGrandArchiveMaterialization(
     face,
     evaluation,
   );
+  return {
+    effectGranted,
+    card,
+    face,
+    printedCost: face.cost,
+    characteristics,
+    evaluation,
+    resolution,
+    announcedCardResolutionAbilities,
+  };
+}
+
+export interface GrandArchiveMaterializationPaymentInspector {
+  /** Only assessment requests fixed payments. Stop before any payment or payment RNG. */
+  readonly beforePayment?: (payments: readonly MaterializationPayment[] | undefined) => never;
+  readonly cost: (cost: GrandArchivePayableCost, evaluation: GrandArchiveEvaluationContext) => void;
+  readonly printedAlternative?: (
+    costs: readonly GrandArchiveAbilityCost[],
+    selected: boolean,
+  ) => void;
+  readonly contributions?: GrandArchivePaymentContributionInspector;
+  readonly memory?: GrandArchivePrintedMemoryPaymentInspector;
+}
+
+export function proposeGrandArchiveMaterialization(
+  program: GrandArchiveMatchProgram,
+  state: GrandArchiveMatchState,
+  playerId: GrandArchivePlayerId,
+  command: MaterializeCommand,
+  materializationContext?: GrandArchiveMaterializationContext,
+): GrandArchiveActivationProposal {
+  return createGrandArchiveMaterializationProposal(
+    program,
+    state,
+    playerId,
+    command,
+    materializationContext,
+  );
+}
+
+/** Read-only visitors run canonical preparation and may stop before random payment. */
+export function inspectGrandArchiveMaterializationPayments(
+  program: GrandArchiveMatchProgram,
+  state: GrandArchiveMatchState,
+  playerId: GrandArchivePlayerId,
+  command: MaterializeCommand,
+  inspect: GrandArchiveMaterializationPaymentInspector,
+  materializationContext?: GrandArchiveMaterializationContext,
+): GrandArchiveActivationProposal {
+  return createGrandArchiveMaterializationProposal(
+    program,
+    state,
+    playerId,
+    command,
+    materializationContext,
+    inspect,
+  );
+}
+
+function createGrandArchiveMaterializationProposal(
+  program: GrandArchiveMatchProgram,
+  state: GrandArchiveMatchState,
+  playerId: GrandArchivePlayerId,
+  command: MaterializeCommand,
+  materializationContext?: GrandArchiveMaterializationContext,
+  inspect?: GrandArchiveMaterializationPaymentInspector,
+): GrandArchiveActivationProposal {
+  const {
+    effectGranted,
+    card,
+    face,
+    printedCost,
+    characteristics,
+    evaluation,
+    resolution,
+    announcedCardResolutionAbilities,
+  } = prepareGrandArchiveMaterializationAnnouncement(
+    program,
+    state,
+    playerId,
+    command,
+    materializationContext,
+  );
+  const availableModes = getGrandArchiveAnnouncementModes(
+    resolution?.modes,
+    resolution?.effect,
+    evaluation,
+  );
   const modes = declareGrandArchiveModes(
-    getGrandArchiveAnnouncementModes(resolution?.modes, resolution?.effect, evaluation),
+    availableModes,
     command.modeIds,
     evaluation,
+    inspect ? "inspect" : "announce",
   );
   validateGrandArchiveChosenVariables(resolution?.variables, modes.modes, evaluation);
   const targetDeclarations = collectGrandArchiveCardTargets(
@@ -4529,29 +5608,38 @@ export function proposeGrandArchiveMaterialization(
   });
   const paysCosts = materializationContext?.payCosts !== false;
   const printedAmount =
-    typeof face.cost.amount === "number"
-      ? face.cost.amount
-      : command.variables?.[face.cost.amount.symbol];
-  if (paysCosts && (printedAmount === undefined || printedAmount < 0))
-    throw new Error("Variable materialization cost must be declared");
+    typeof printedCost.amount === "number"
+      ? printedCost.amount
+      : command.variables?.[printedCost.amount.symbol];
+  if (typeof printedCost.amount !== "number" && !paysCosts && printedAmount !== 0)
+    throw new Error("A waived variable base cost must be declared as zero");
+  if (printedAmount === undefined || !Number.isSafeInteger(printedAmount) || printedAmount < 0)
+    throw new Error("Variable materialization cost must be declared as a non-negative integer");
   const effectCostModification = effectGrantedNumericCostModification(
     materializationContext?.costModifiers,
     paymentEvaluation,
   );
-  const amount = numericCostAfterRules(
-    effectCostModification.setTo ?? printedAmount ?? 0,
+  const printedPrice = numericCostAfterRules(
+    effectCostModification.setTo ?? printedAmount,
     "memory",
     "materialization",
     materializationCostRules,
     effectCostModification.adjustment,
   );
   assertGrandArchiveReservePaymentDistinct(command.reservePayment ?? []);
-  if (
-    new Set(command.floatingMemoryCardIds ?? []).size !==
-    (command.floatingMemoryCardIds?.length ?? 0)
-  ) {
-    throw new Error("A Floating Memory card cannot be used twice");
-  }
+  assertDistinctMemoryObjects(command);
+  const addedCosts = [
+    ...addedCostsFromRules(materializationCostRules),
+    ...(resolution?.additionalCost ? [resolution.additionalCost] : []),
+  ];
+  const policy = printedMemoryPolicy(
+    printedPrice,
+    paymentEvaluation,
+    paymentContributionRules,
+    paysCosts ? addedCosts : [],
+    GrandArchiveIneligibleMaterializationError,
+  );
+  const { amount, separateCosts } = policy;
   const baseCost: GrandArchiveAbilityCost = { kind: "pay-memory", amount };
   const primaryCost = replacementCostFromRules(
     baseCost,
@@ -4561,40 +5649,24 @@ export function proposeGrandArchiveMaterialization(
   if (!primaryCost) {
     throw new GrandArchiveUnsupportedRuleError("materialization without a payable cost");
   }
-  const addedCosts = [
-    ...addedCostsFromRules(materializationCostRules),
-    ...(resolution?.additionalCost ? [resolution.additionalCost] : []),
-  ];
-  // An effect cannot require a declaration that has no possible memory payment.
-  // Restrict this proof to a fixed cost without alternative declarations or payment
-  // methods. Count every active Floating Memory card as an upper bound: restrictions
-  // may reduce that pool, but cannot make an insufficient pool sufficient.
-  if (
-    effectGranted &&
-    paysCosts &&
-    typeof face.cost.amount === "number" &&
-    primaryCost.kind === "pay-memory" &&
-    (resolution?.variables?.length ?? 0) === 0 &&
-    modes.modes.length === 0 &&
-    targetDeclarations.length === 0 &&
-    !grandArchiveObjectActiveAbilities(program, state, card).some(
-      (ability) => "variables" in ability && (ability.variables?.length ?? 0) > 0,
-    ) &&
-    !materializationCostRules.some((rule) => rule.effect.mode === "replace-cost") &&
-    optionalReplacementCostRules.length === 0 &&
-    paymentContributionRules.length === 0
-  ) {
-    const floatingMemory = Object.values(state.objects).filter(
-      (object) =>
-        object.ownerId === playerId &&
-        object.zone === "graveyard" &&
-        grandArchiveObjectHasActiveKeyword(program, state, object, "floating-memory"),
-    ).length;
-    if (state.zones[playerId].memory.length + floatingMemory < amount) {
-      throw new GrandArchiveUnpayableMaterializationError(
-        `Memory payment requires ${amount} cards in memory`,
-      );
+  const hasAlternative = primaryCost.kind === "one-of" && primaryCost.costs[0] === baseCost;
+  if (inspect?.beforePayment) {
+    if (!paysCosts) return inspect.beforePayment([{}]);
+    if ((primaryCost.kind !== "pay-memory" && !hasAlternative) || separateCosts.length > 1)
+      return inspect.beforePayment(undefined);
+    const fixed = fixedPrintedMemoryPayment(policy, paymentEvaluation);
+    if (fixed === undefined) return inspect.beforePayment(undefined);
+    const payments: MaterializationPayment[] = fixed ? [fixed] : [];
+    if (primaryCost.kind === "one-of") {
+      if (addedCosts.length) return inspect.beforePayment(undefined);
+      for (const [index, cost] of primaryCost.costs.entries()) {
+        if (index === 0) continue;
+        const alternative = grandArchiveFixedPayment(cost, paymentEvaluation, new Map(), 0);
+        if (alternative === undefined) return inspect.beforePayment(undefined);
+        if (alternative) payments.push({ ...alternative, costOptionIndex: index });
+      }
     }
+    return inspect.beforePayment(payments);
   }
 
   let paymentEvents: readonly GrandArchiveProposedEvent[];
@@ -4602,7 +5674,7 @@ export function proposeGrandArchiveMaterialization(
   if (!paysCosts) {
     if (
       (command.reservePayment?.length ?? 0) > 0 ||
-      (command.floatingMemoryCardIds?.length ?? 0) > 0 ||
+      declaredMemoryObjects(command).length > 0 ||
       (command.paymentContributions?.length ?? 0) > 0 ||
       (command.costSelections?.length ?? 0) > 0 ||
       (command.costPaymentOrders?.length ?? 0) > 0 ||
@@ -4614,66 +5686,79 @@ export function proposeGrandArchiveMaterialization(
     paymentEvents = [];
     paidBindings = {};
   } else {
-    const contribution = applyGrandArchivePaymentContributions(
-      primaryCost,
-      paymentContributionRules,
-      command.paymentContributions,
-      paymentEvaluation,
-      command,
-    );
-    if (
-      contribution.cost.kind === "pay-memory" &&
-      !materializationCostRules.some((rule) => rule.effect.mode === "replace-cost") &&
-      optionalReplacementCostRules.length === 0
-    ) {
-      const remainingAmount = evaluateGrandArchiveAmount(
-        contribution.cost.amount,
+    const usePrintedCost = hasAlternative && (command.costOptionIndex ?? 0) === 0;
+    if (primaryCost === baseCost || usePrintedCost) {
+      // Choosing the ordinary branch of an alternative does not disable Floating Memory.
+      if (usePrintedCost && primaryCost.kind === "one-of")
+        inspect?.printedAlternative?.(primaryCost.costs, command.costOptionIndex !== undefined);
+      const additionalCost = combineGrandArchiveCosts(separateCosts);
+      const payAdditional = additionalCost
+        ? (context: GrandArchiveEvaluationContext) => {
+            inspect?.cost(additionalCost, context);
+            return payGrandArchiveAbilityCost(additionalCost, command, context);
+          }
+        : undefined;
+      // These choices cannot consume a random memory card or require the
+      // resulting banished card. Show and validate them before sampling.
+      const early =
+        additionalCost?.kind === "select-and-sacrifice" ||
+        (additionalCost?.kind === "select-and-move" &&
+          !additionalCost.random &&
+          ["graveyard", "material-deck", "hand"].includes(additionalCost.from) &&
+          additionalCost.to !== "memory");
+      const memoryPayment = payPrintedMemoryCost(
+        baseCost,
+        usePrintedCost ? { ...command, costOptionIndex: undefined } : command,
         paymentEvaluation,
-      );
-      const memoryEvents = printedMemoryPayment(
-        program,
-        state,
-        playerId,
-        remainingAmount,
-        paymentEvaluation,
-        command.floatingMemoryCardIds,
+        policy,
         modes.random ?? state.random,
+        inspect?.contributions,
+        inspect?.memory,
+        additionalCost,
+        early ? payAdditional : undefined,
       );
-      const additionalCost = combineGrandArchiveCosts(addedCosts);
-      const additionalPayment = additionalCost
-        ? payGrandArchiveAbilityCost(additionalCost, command, paymentEvaluation)
-        : { events: [], paidBindings: {}, paidUnits: 0 };
-      assertIndependentPaymentSourcesDistinct([
-        contribution.events,
-        memoryEvents,
-        additionalPayment.events,
-      ]);
-      paymentEvents = [
-        ...orderMemoryPaymentEvents(
-          memoryEvents,
-          command.floatingMemoryCardIds?.length ?? 0,
-          contribution.events,
-        ),
-        ...additionalPayment.events,
-      ];
-      paidBindings = { ...contribution.paidBindings, ...additionalPayment.paidBindings };
+      const additionalPayment =
+        payAdditional && !early
+          ? payAdditional({ ...paymentEvaluation, state: memoryPayment.paymentState })
+          : { events: [], paidBindings: {}, paidUnits: 0 };
+      paymentEvents = [...memoryPayment.events, ...additionalPayment.events];
+      paidBindings = { ...memoryPayment.paidBindings, ...additionalPayment.paidBindings };
     } else {
-      if ((command.floatingMemoryCardIds?.length ?? 0) > 0) {
-        throw new GrandArchiveUnsupportedRuleError(
-          "Floating Memory with a replacement or composite materialization cost",
-        );
+      const contribution = applyGrandArchivePaymentContributions(
+        primaryCost,
+        paymentContributionRules,
+        command.paymentContributions,
+        paymentEvaluation,
+        command,
+        inspect?.contributions,
+      );
+      if (declaredMemoryObjects(command).length > 0) {
+        throw new Error("Active or Floating Memory cannot pay a replaced materialization cost");
       }
       const totalCost = combineGrandArchiveCosts([contribution.cost, ...addedCosts]);
       if (!totalCost) {
         throw new GrandArchiveUnsupportedRuleError("materialization without costs");
       }
-      const payment = payGrandArchiveAbilityCost(totalCost, command, paymentEvaluation);
-      assertIndependentPaymentSourcesDistinct([contribution.events, payment.events]);
+      inspect?.cost(totalCost, { ...paymentEvaluation, state: contribution.paymentState });
+      const payment = payGrandArchiveAbilityCost(totalCost, command, {
+        ...paymentEvaluation,
+        state: contribution.paymentState,
+      });
       paymentEvents = [...contribution.events, ...payment.events];
       paidBindings = { ...contribution.paidBindings, ...payment.paidBindings };
     }
   }
-  const activationPayment = activationPaymentRecords([...paymentEvents]);
+  // The card moves to the stack before its costs are paid. Associate all
+  // banished payments with that incarnation, including Floating Memory.
+  const paymentSource = { sourceId: card.id, sourceIncarnation: card.incarnation + 1 };
+  paymentEvents = paymentEvents.map((event) =>
+    event.type === "object-moved" &&
+    event.to === "banishment" &&
+    (!event.banishedBy || event.banishedBy.sourceId === card.id)
+      ? { ...event, banishedBy: paymentSource }
+      : event,
+  );
+  const activationPayment = activationPaymentRecords(paymentEvents);
   const stackItem: GrandArchiveStackItem = {
     id: grandArchiveStackItemId(`stack-${state.nextStackOrdinal}`),
     kind: "materialization",

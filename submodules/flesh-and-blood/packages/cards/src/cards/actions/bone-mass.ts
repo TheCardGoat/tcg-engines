@@ -32,7 +32,7 @@ export const boneMass = definePitchFamily(fabPitchFamilies["bone-mass"], {
               count: 1,
             },
           },
-          then: plusPower(1, { appliesTo: { next: { typeBox: { subtypes: ["Attack"] } } } }),
+          then: plusPower(1, { appliesTo: { next: {}, events: ["attack"] } }),
         },
       },
     },

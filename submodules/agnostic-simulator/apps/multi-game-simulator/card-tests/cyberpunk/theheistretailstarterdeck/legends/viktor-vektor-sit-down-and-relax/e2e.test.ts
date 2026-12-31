@@ -33,7 +33,7 @@ test("Viktor Vektor (Retail) - call searches top deck for gear", async ({ page }
     theHeistRetailStarterDeckViktorVektorSitDownAndRelax.id,
   );
   await pom.expectEddies(CYBERPUNK_P1, 2);
-  await pom.expectPendingChoiceType(CYBERPUNK_P1, "searchDeck");
+  await pom.expectPendingChoiceType(CYBERPUNK_P1, "scry");
 
   const revealed = await pom.getSearchDeckRevealedCardIds(CYBERPUNK_P1);
   expectEqual("Viktor reveal count", revealed.length, 5);

@@ -80,32 +80,6 @@ export const ruinousPillarsOfQidao: GrandArchiveCard<GrandArchiveAbilityDefiniti
               },
             },
           },
-          targets: [
-            {
-              id: "target-1",
-              kind: "target",
-              declared: "announcement",
-              chooser: "controller",
-              count: {
-                kind: "exactly",
-                amount: 1,
-              },
-              unique: true,
-              candidates: {
-                kind: "object",
-                zones: ["field"],
-                relationship: "controlled-by",
-                player: "opponent",
-                filter: {
-                  kind: "not",
-                  filter: {
-                    kind: "type",
-                    oneOf: ["CHAMPION"],
-                  },
-                },
-              },
-            },
-          ],
           effect: {
             kind: "reflexive",
             action: {
@@ -122,6 +96,32 @@ export const ruinousPillarsOfQidao: GrandArchiveCard<GrandArchiveAbilityDefiniti
               },
               bindResultAs: "destroyed-object",
             },
+            targets: [
+              {
+                id: "target-1",
+                kind: "target",
+                declared: "announcement",
+                chooser: "controller",
+                count: {
+                  kind: "exactly",
+                  amount: 1,
+                },
+                unique: true,
+                candidates: {
+                  kind: "object",
+                  zones: ["field"],
+                  relationship: "controlled-by",
+                  player: "opponent",
+                  filter: {
+                    kind: "not",
+                    filter: {
+                      kind: "type",
+                      oneOf: ["CHAMPION"],
+                    },
+                  },
+                },
+              },
+            ],
           },
         },
       ],

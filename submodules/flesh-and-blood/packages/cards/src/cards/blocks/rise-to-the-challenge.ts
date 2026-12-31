@@ -69,7 +69,7 @@ export const riseToTheChallenge = definePitchFamily(fabPitchFamilies["rise-to-th
         class: "effect",
         type: "discard-self",
       },
-      effect: plusPower(2, { appliesTo: { next: { typeBox: { subtypes: ["Attack"] } } } }),
+      effect: plusPower(2, { appliesTo: { next: {}, events: ["attack"] } }),
     },
   }),
 });

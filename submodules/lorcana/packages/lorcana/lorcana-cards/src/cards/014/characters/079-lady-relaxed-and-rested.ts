@@ -1,5 +1,6 @@
 import type { CharacterCard } from "@tcg/lorcana-types";
 import { ladyRelaxedAndRestedI18n } from "./079-lady-relaxed-and-rested.i18n";
+
 import { ward } from "../../../helpers/abilities/ward";
 
 export const ladyRelaxedAndRested: CharacterCard = {
@@ -30,6 +31,10 @@ export const ladyRelaxedAndRested: CharacterCard = {
   willpower: 1,
   lore: 1,
   inkable: false,
+  externalIds: {
+    lorcast: "crd_3434242dace14f349276b7c1c229562a",
+    tcgPlayer: "722429",
+  },
   text: "Ward",
   classifications: ["Storyborn", "Hero"],
   abilities: [ward],

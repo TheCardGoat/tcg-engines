@@ -39,16 +39,19 @@ describe("CR real-card: attack, fight, steal, react", () => {
       "9.4.4",
       "9.15",
       "9.16",
-      "9.17",
-      "9.17.1",
-      "9.17.1.1",
-      "9.17.2",
-      "9.19",
-      "9.19.1",
-      "9.19.1.1",
-      "11.21",
-      "11.21.1",
-      "9.26.2",
+      "11.4",
+      "11.4.2",
+      "11.4.2.2",
+      "11.4.1",
+      "11.4.1.1",
+      "11.4.1.1.1",
+      "11.4.1.2",
+      "11.4.2.3",
+      "11.4.2.3",
+      "11.6.1",
+      "11.25",
+      "11.25.1",
+      "9.21.2",
     );
     const engine = CyberpunkTestEngine.createWithFixture(
       { field: [{ card: welcomeToNightCityRetailSwordwiseHuscle, hasLag: false }] },
@@ -74,7 +77,7 @@ describe("CR real-card: attack, fight, steal, react", () => {
   });
 
   it("ends the attack when the attacker is no longer on the field", () => {
-    cover("9.26", "9.26.1");
+    cover("9.21", "9.21.1");
     const engine = CyberpunkTestEngine.createWithFixture(
       { field: [{ card: welcomeToNightCityRetailFieldOperator, hasLag: false }] },
       { field: [{ card: welcomeToNightCityRetailRidingNomad, spent: true, hasLag: false }] },
@@ -93,7 +96,7 @@ describe("CR real-card: attack, fight, steal, react", () => {
   });
 
   it("ends the attack before the fight if the defender leaves the field", () => {
-    cover("9.6", "9.13", "9.26.2", "9.27", "9.27.1", "9.27.2", "10.16", "10.16.1");
+    cover("9.6", "9.13", "9.21.2", "9.22", "9.22.1", "9.22.2", "10.16", "10.16.1");
     const engine = CyberpunkTestEngine.createWithFixture(
       {
         field: [
@@ -134,7 +137,7 @@ describe("CR real-card: attack, fight, steal, react", () => {
   });
 
   it("still resolves other attack-window pending effects after the defender leaves", () => {
-    cover("9.28");
+    cover("9.23");
     const engine = CyberpunkTestEngine.createWithFixture(
       {
         field: [
@@ -207,7 +210,7 @@ describe("CR real-card: attack, fight, steal, react", () => {
   });
 
   it("ties a fight when both Units have equal power, defeating both", () => {
-    cover("9.17.3", "9.19.1", "9.19.1.1");
+    cover("11.4.1.3", "11.4.2.3", "11.6.1");
     const engine = CyberpunkTestEngine.createWithFixture(
       { field: [{ card: welcomeToNightCityRetailSwordwiseHuscle, hasLag: false }] },
       { field: [{ card: welcomeToNightCityRetailSwordwiseHuscle, spent: true }] },
@@ -235,24 +238,25 @@ describe("CR real-card: attack, fight, steal, react", () => {
       "5.12",
       "5.12.3",
       "5.12.4",
-      "6.7",
-      "6.7.1",
-      "6.7.1.1",
-      "6.7.2",
-      "6.7.2.1",
-      "6.7.2.2",
-      "6.7.3",
+      "6.8",
+      "11.5",
+      "11.5.1.1",
+      "11.5.1.1.1",
+      "11.5.1",
+      "11.5.1.4",
+      "11.5.1.6",
+      "11.5.1.7",
       "9.3.2.2",
       "9.4.5",
-      "9.21",
-      "9.22",
-      "9.23",
-      "9.23.2",
-      "9.23.2.1",
-      "9.23.2.2",
-      "9.23.3",
-      "9.23.5",
-      "9.23.5.1",
+      "9.18",
+      "9.19",
+      "9.20",
+      "9.20.1",
+      "9.20.1.1",
+      "9.20.1.2",
+      "11.5.1.4",
+      "11.5.1.6",
+      "11.5.1.6.1",
     );
     const steal = CyberpunkTestEngine.createWithFixture(
       { field: [{ card: welcomeToNightCityRetailSwordwiseHuscle, hasLag: false }] },
@@ -293,16 +297,16 @@ describe("CR real-card: attack, fight, steal, react", () => {
       "9.10.1",
       "9.12",
       "9.14",
-      "11.11.2.2",
-      "11.24",
-      "11.24.1",
-      "11.24.2",
-      "11.24.3",
-      "11.26",
-      "11.26.1",
-      "11.26.1.1",
-      "11.26.2",
-      "11.26.3",
+      "11.14.2.2",
+      "11.28",
+      "11.28.1",
+      "11.28.2",
+      "11.28.3",
+      "11.30",
+      "11.30.1",
+      "11.30.1.1",
+      "11.30.2",
+      "11.30.3",
       "9.11",
     );
     const engine = CyberpunkTestEngine.createWithFixture(
@@ -345,7 +349,7 @@ describe("CR real-card: attack, fight, steal, react", () => {
   });
 
   it("does not allow a non-QUICK Program as a reaction", () => {
-    cover("9.10", "11.26.1");
+    cover("9.10", "11.30.1");
     const engine = CyberpunkTestEngine.createWithFixture(
       { field: [{ card: welcomeToNightCityRetailSwordwiseHuscle, hasLag: false }] },
       {

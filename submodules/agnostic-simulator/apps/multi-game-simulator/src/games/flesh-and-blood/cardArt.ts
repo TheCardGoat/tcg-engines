@@ -9,6 +9,10 @@ export type {
   FabCardPresentationRecord,
   FabPrintingPresentationRecord,
 } from "@tcg/flesh-and-blood-cards/presentation";
+/** Viewer-safe standard card back used for hidden FAB cards, including opponent hands. */
+export const FAB_CARD_BACK_URL =
+  "https://cdn.tcg.online/public/fab/simulator/card-back/fab-card-back.webp";
+
 /** Canonical aspect ratios for FAB card imagery; the single source for every surface. */
 export const FAB_CARD_IMAGE_ASPECT_RATIOS = {
   /** Printed card face. */
@@ -142,6 +146,21 @@ export function createFabCardArtResolver(
       if (record) return record;
     }
     return undefined;
+  }
+
+  // Recovery and rendering must agree about identity. A genuine catalog ID
+  // takes precedence over a name, while a pregame hero may have only a name.
+  function missingPresentationIds(definitions: readonly FabPresentationDefinition[]): string[] {
+    return definitions
+      .filter((definition) => {
+        if (isFabFixtureArtPlaceholder(definition.canonicalId)) return false;
+        if (definition.presentationReference) return !recordForIdentity(definition.canonicalId);
+        if (recordForIdentity(definition)) return false;
+        return !definition.base?.names.some((name) =>
+          recordForIdentity({ canonicalId: definition.canonicalId, name }),
+        );
+      })
+      .map((definition) => definition.canonicalId);
   }
 
   function canonicalIdForPrinting(printingId: string): string | undefined {
@@ -291,6 +310,7 @@ export function createFabCardArtResolver(
   }
 
   return {
+    missingPresentationIds,
     nameForFabCardIdentity,
     imageUrlForFabCard,
     imageAspectRatioForFabCard,

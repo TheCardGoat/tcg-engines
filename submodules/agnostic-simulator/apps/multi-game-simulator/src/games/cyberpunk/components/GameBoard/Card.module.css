@@ -26,8 +26,8 @@
   aspect-ratio: 5 / 7;
   cursor: grab;
   transition:
-    filter 180ms,
-    transform 120ms;
+    filter var(--tcg-motion-panel, 180ms),
+    transform var(--tcg-motion-control, 120ms);
 }
 
 .stack[data-draggable="true"] {
@@ -327,7 +327,7 @@
   position: relative;
   z-index: 100;
   height: 100%;
-  transition: transform 0.15s;
+  transition: transform var(--tcg-motion-tap, 0.15s);
 }
 
 .tappedUnit {
@@ -358,7 +358,7 @@
 .gearVisual {
   position: absolute;
   inset: 0;
-  transition: transform 140ms ease;
+  transition: transform var(--tcg-motion-control, 140ms) ease;
 }
 
 .gearStrip {
@@ -576,6 +576,10 @@
 }
 
 .statFrame {
+  /* These are game artwork, not selectable document images. */
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
   position: absolute;
   inset: 0;
   width: 100%;
@@ -621,8 +625,8 @@
   text-transform: none;
   transform: translateY(-4px) scale(0.98);
   transition:
-    opacity 0.12s ease,
-    transform 0.12s ease;
+    opacity var(--tcg-motion-control, 0.12s) ease,
+    transform var(--tcg-motion-control, 0.12s) ease;
 }
 
 .costMenu::before {
@@ -676,6 +680,10 @@
 }
 
 :global([data-testid="hand-card"][data-affordable="false"]) .costBadge .statFrame {
+  /* These are game artwork, not selectable document images. */
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
   opacity: 0.62;
   filter: grayscale(0.55) drop-shadow(0 0 7px rgb(255 61 94 / 72%));
 }
@@ -724,8 +732,8 @@
   pointer-events: none;
   opacity: 0;
   transition:
-    opacity 0.12s ease,
-    transform 0.12s ease;
+    opacity var(--tcg-motion-control, 0.12s) ease,
+    transform var(--tcg-motion-control, 0.12s) ease;
 }
 
 .abilityBadge::before {
@@ -882,8 +890,8 @@
   pointer-events: none;
   text-transform: none;
   transition:
-    opacity 0.12s ease,
-    transform 0.12s ease;
+    opacity var(--tcg-motion-control, 0.12s) ease,
+    transform var(--tcg-motion-control, 0.12s) ease;
   transform: translateY(4px) scale(0.98);
 }
 

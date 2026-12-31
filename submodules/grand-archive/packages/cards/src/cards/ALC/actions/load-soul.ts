@@ -31,31 +31,31 @@ export const loadSoul: GrandArchiveCard<GrandArchiveAbilityDefinition, "card"> =
           kind: "card-resolution",
           text: "Materialize a Bullet card from your material deck, then you may put two durability counters on a Gun weapon you control. If you do, put Load Soul on the bottom of your champion's lineage.",
           effect: {
-            kind: "choose",
-            selection: {
-              id: "bullet-card",
-              kind: "choice",
-              declared: "resolution",
-              chooser: "controller",
-              count: {
-                kind: "exactly",
-                amount: 1,
-              },
-              candidates: {
-                kind: "card",
-                zones: ["material-deck"],
-                relationship: "zone-of",
-                player: "controller",
-                filter: {
-                  kind: "subtype",
-                  oneOf: ["BULLET"],
+            kind: "sequence",
+            effects: [
+              {
+                kind: "choose",
+                selection: {
+                  id: "bullet-card",
+                  kind: "choice",
+                  declared: "resolution",
+                  chooser: "controller",
+                  count: {
+                    kind: "exactly",
+                    amount: 1,
+                  },
+                  candidates: {
+                    kind: "card",
+                    zones: ["material-deck"],
+                    relationship: "zone-of",
+                    player: "controller",
+                    filter: {
+                      kind: "subtype",
+                      oneOf: ["BULLET"],
+                    },
+                  },
                 },
-              },
-            },
-            effect: {
-              kind: "sequence",
-              effects: [
-                {
+                effect: {
                   kind: "materialize-card",
                   subject: {
                     kind: "bound",
@@ -63,75 +63,75 @@ export const loadSoul: GrandArchiveCard<GrandArchiveAbilityDefinition, "card"> =
                   },
                   payCosts: true,
                 },
-                {
-                  kind: "optional",
-                  player: "controller",
-                  allOrNothing: true,
-                  effect: {
-                    kind: "choose",
-                    selection: {
-                      id: "gun-weapon",
-                      kind: "choice",
-                      declared: "resolution",
-                      chooser: "controller",
-                      count: {
-                        kind: "exactly",
-                        amount: 1,
-                      },
-                      candidates: {
-                        kind: "object",
-                        zones: ["field"],
-                        relationship: "controlled-by",
-                        player: "controller",
-                        filter: {
-                          kind: "all",
-                          filters: [
-                            {
-                              kind: "type",
-                              oneOf: ["WEAPON"],
-                            },
-                            {
-                              kind: "subtype",
-                              oneOf: ["GUN"],
-                            },
-                          ],
-                        },
-                      },
+              },
+              {
+                kind: "optional",
+                player: "controller",
+                allOrNothing: true,
+                effect: {
+                  kind: "choose",
+                  selection: {
+                    id: "gun-weapon",
+                    kind: "choice",
+                    declared: "resolution",
+                    chooser: "controller",
+                    count: {
+                      kind: "exactly",
+                      amount: 1,
                     },
-                    effect: {
-                      kind: "sequence",
-                      effects: [
-                        {
-                          kind: "add-counter",
-                          subject: {
-                            kind: "bound",
-                            binding: "gun-weapon",
+                    candidates: {
+                      kind: "object",
+                      zones: ["field"],
+                      relationship: "controlled-by",
+                      player: "controller",
+                      filter: {
+                        kind: "all",
+                        filters: [
+                          {
+                            kind: "type",
+                            oneOf: ["WEAPON"],
                           },
-                          counter: "durability",
-                          amount: 2,
-                        },
-                        {
-                          kind: "move",
-                          subject: {
-                            kind: "source",
+                          {
+                            kind: "subtype",
+                            oneOf: ["GUN"],
                           },
-                          destination: {
-                            zone: "inner-lineage",
-                            host: {
-                              kind: "champion",
-                              player: "controller",
-                            },
-                            placement: {
-                              kind: "bottom",
-                            },
-                          },
-                        },
-                      ],
+                        ],
+                      },
                     },
                   },
+                  effect: {
+                    kind: "sequence",
+                    effects: [
+                      {
+                        kind: "add-counter",
+                        subject: {
+                          kind: "bound",
+                          binding: "gun-weapon",
+                        },
+                        counter: "durability",
+                        amount: 2,
+                      },
+                      {
+                        kind: "move",
+                        subject: {
+                          kind: "source",
+                        },
+                        destination: {
+                          zone: "inner-lineage",
+                          host: {
+                            kind: "champion",
+                            player: "controller",
+                          },
+                          placement: {
+                            kind: "bottom",
+                          },
+                        },
+                      },
+                    ],
+                  },
                 },
-              ],
-            },
+              },
+            ],
           },
         },
         {

@@ -254,6 +254,7 @@ export function findRemovalReplacements(
         continue;
       if (
         !replacedEvents.has(effect.replacedEvent) ||
+        (effect.replacedEvent === "takeDamage" && source.controller !== targetController) ||
         (effect.oncePerTurn && source.usedEffectKeys.includes(effectKey))
       ) {
         continue;

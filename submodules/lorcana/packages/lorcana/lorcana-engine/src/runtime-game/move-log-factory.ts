@@ -700,6 +700,8 @@ function convertProjectedEntry(
         playerId,
         cardId: v.cardId as CardInstanceId,
         shiftTargetId: v.shiftTargetId as CardInstanceId,
+        ...(typeof v.cardName === "string" && { cardName: v.cardName }),
+        ...(typeof v.shiftTargetName === "string" && { shiftTargetName: v.shiftTargetName }),
       });
       appendOutcomeMessages(visible, playerId, outcomes);
       return visible;

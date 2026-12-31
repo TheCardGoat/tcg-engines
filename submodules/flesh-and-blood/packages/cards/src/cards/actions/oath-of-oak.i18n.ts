@@ -4,7 +4,10 @@ import { oathOfOak } from "./oath-of-oak.ts";
 export const oathOfOakI18n = defineFamilyI18n(oathOfOak, {
   en: {
     name: "Oath of Oak",
-    text: "Create 3 Embodiment of Earth tokens.",
+    text: (count) =>
+      count === 1
+        ? "Create an Embodiment of Earth token."
+        : `Create ${count} Embodiment of Earth tokens.`,
     typeText: "Earth Action",
   },
 });

@@ -8,6 +8,7 @@ export const swuCommandCenter = {
   id: "0507674993",
   rarity: "common",
   aspects: ["command"],
+  traits: ["death star"],
   types: ["base"],
   setId: {
     set: "SOR",
@@ -32,6 +33,14 @@ export const swuCommandCenter = {
       collectorNumber: "23",
       rarity: "common",
       imageUrl: "https://cdn.starwarsunlimited.com/SWH_01_023_Command_Center_Base_c455f9e940.png",
+    },
+    {
+      id: "7200757934",
+      artId: "swu-db:7200757934",
+      setCode: "SOR",
+      collectorNumber: "289",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/SOR/289.png",
     },
   ],
 } satisfies SwuBaseCard;

@@ -40,7 +40,8 @@ describe("Afterparty at Lizzie's (Retail) optional gig target — F8 regression"
         const button = view.container.querySelector<HTMLButtonElement>(
           '[data-testid="prompt-target-pass"]',
         );
-        if (!button) throw new Error("Expected the optional target prompt to offer a decline button.");
+        if (!button)
+          throw new Error("Expected the optional target prompt to offer a decline button.");
         return button;
       });
       expectEqual("optional target decline enabled before selection", decline.disabled, false);

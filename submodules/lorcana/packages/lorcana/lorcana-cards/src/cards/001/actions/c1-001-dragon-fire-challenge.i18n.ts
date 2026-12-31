@@ -6,16 +6,16 @@ export const dragonFireC1ChallengeI18n: Record<Languages, I18nProperties> = {
     text: "Banish chosen character.",
   },
   de: {
-    name: "Dragon Fire",
-    text: "Banish chosen character.",
+    name: "Drachenfeuer",
+    text: "Verbanne einen Charakter deiner Wahl.",
   },
   fr: {
-    name: "Dragon Fire",
-    text: "Banish chosen character.",
+    name: "Feu du Dragon",
+    text: "Choisissez un personnage et bannissez-le.",
   },
   it: {
-    name: "Dragon Fire",
-    text: "Banish chosen character.",
+    name: "Fuoco di Drago",
+    text: "Esilia un personaggio a tua scelta.",
   },
   es: {
     name: "Fuego de dragón",

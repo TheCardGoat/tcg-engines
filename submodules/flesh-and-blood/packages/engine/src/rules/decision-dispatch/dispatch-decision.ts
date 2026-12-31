@@ -7,6 +7,7 @@ import type { FabLayerResolutionResult } from "./result.ts";
 import type { LayerDecisionHelpers } from "./decisions/context.ts";
 import { handleOptional } from "./decisions/optional.ts";
 import { handleOpt } from "./decisions/opt.ts";
+import { handleOrderSubjects } from "./decisions/order-subjects.ts";
 import { handleReorderDeck } from "./decisions/reorder-deck.ts";
 import { handleChoice } from "./decisions/choice.ts";
 import { handleSearch } from "./decisions/search.ts";
@@ -49,6 +50,8 @@ export function dispatchLayerDecision(ctx: LayerDecisionDispatchCtx): FabLayerRe
       return handleOptional({ ...ctx, decision: ctx.decision });
     case "opt":
       return handleOpt({ ...ctx, decision: ctx.decision });
+    case "order-subjects":
+      return handleOrderSubjects({ ...ctx, decision: ctx.decision });
     case "reorder-deck":
       return handleReorderDeck({ ...ctx, decision: ctx.decision });
     case "group-choice":

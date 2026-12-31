@@ -7,7 +7,7 @@
  * - Lorcast API: Card text with symbols ({S}, {I}, {D})
  *
  * Usage:
- *   bun packages/lorcana-cards/scripts/fetch-inputs.ts
+ *   bun scripts/fetch-inputs.ts [--out path]
  */
 
 import fs from "node:fs";
@@ -21,32 +21,100 @@ const LORCAST_SETS_URL = "https://api.lorcast.com/v0/sets";
 const SUPPORTED_LOCALES = ["en", "de", "fr", "it"] as const;
 type SupportedLocale = (typeof SUPPORTED_LOCALES)[number];
 
-interface LorcastSet {
-  id: string;
-  code: string;
-  name: string;
+function catalogFile(locale: SupportedLocale) {
+  return locale === "en" ? "ravensburger-input.json" : "ravensburger-input-" + locale + ".json";
 }
 
-interface LorcastSetsResponse {
-  results: LorcastSet[];
+const lorcastFile = "lorcast-input.json";
+const inputFiles = [...SUPPORTED_LOCALES.map(catalogFile), lorcastFile];
+
+function rows(value: unknown, label: string): unknown[] {
+  if (!Array.isArray(value) || !value.length) throw new Error("Missing or empty " + label);
+  return value;
 }
 
-/**
- * Ensure output directory exists
- */
-function ensureOutputDir(): void {
-  if (!fs.existsSync(OUTPUT_DIR)) {
-    fs.mkdirSync(OUTPUT_DIR, { recursive: true });
+function field(value: unknown, key: string): unknown {
+  if (typeof value !== "object" || value === null || !Object.hasOwn(value, key)) {
+    throw new Error("Missing " + key);
   }
+  return Reflect.get(value, key);
 }
 
-/**
- * Write JSON file with pretty formatting
- */
-function writeJson(filename: string, data: unknown): void {
-  const filePath = path.join(OUTPUT_DIR, filename);
-  fs.writeFileSync(filePath, JSON.stringify(data, null, 2), "utf-8");
-  console.log(`  ✅ ${filename}`);
+function uniqueIds(entries: unknown[], key: string): Set<string> {
+  const ids = new Set<string>();
+  for (const entry of entries) {
+    const id = field(entry, key);
+    if (
+      key === "culture_invariant_id"
+        ? !Number.isSafeInteger(id)
+        : typeof id !== "string" || !id.trim()
+    ) {
+      throw new Error("Invalid " + key);
+    }
+    if (ids.has(String(id))) throw new Error("Duplicate " + key + " " + id);
+    ids.add(String(id));
+  }
+  return ids;
+}
+
+function inputIds(filename: string, value: unknown): Set<string> {
+  if (filename === lorcastFile) return uniqueIds(rows(value, filename), "id");
+  const sets = uniqueIds(rows(field(value, "card_sets"), "card_sets"), "id");
+  const cards = field(value, "cards");
+  const playable = ["actions", "characters", "items", "locations"].flatMap((key) =>
+    rows(field(cards, key), key),
+  );
+  for (const card of playable) {
+    const identifier = field(card, "card_identifier");
+    if (typeof identifier !== "string" || !identifier.trim())
+      throw new Error("Missing card_identifier");
+    for (const set of rows(field(card, "card_sets"), "card_sets")) {
+      if (typeof set !== "string" || !sets.has(set)) throw new Error("Unknown set " + set);
+    }
+  }
+  return uniqueIds(playable, "culture_invariant_id");
+}
+
+// Fail before replacing any input, even when a partial page still returns HTTP 200.
+// A real removal needs a review against an isolated --out snapshot.
+export function saveInputs(directory: string, inputs: ReadonlyMap<string, unknown>): void {
+  const previous = new Map<string, string>();
+  for (const filename of inputFiles) {
+    const next = inputIds(filename, inputs.get(filename));
+    const file = path.join(directory, filename);
+    if (!fs.existsSync(file)) continue;
+    const original = fs.readFileSync(file, "utf8");
+    previous.set(filename, original);
+    const removed = [...inputIds(filename, JSON.parse(original))].filter((id) => !next.has(id));
+    if (removed.length) {
+      throw new Error(
+        filename + " lost " + removed.length + " IDs, including " + removed.slice(0, 5).join(", "),
+      );
+    }
+  }
+
+  fs.mkdirSync(directory, { recursive: true });
+  const stage = fs.mkdtempSync(path.join(directory, ".fetch-"));
+  const installed: string[] = [];
+  try {
+    for (const filename of inputFiles) {
+      fs.writeFileSync(path.join(stage, filename), JSON.stringify(inputs.get(filename), null, 2));
+    }
+    for (const filename of inputFiles) {
+      fs.renameSync(path.join(stage, filename), path.join(directory, filename));
+      installed.push(filename);
+    }
+  } catch (error) {
+    for (const filename of installed) {
+      const file = path.join(directory, filename);
+      const old = previous.get(filename);
+      if (old === undefined) fs.unlinkSync(file);
+      else fs.writeFileSync(file, old);
+    }
+    throw error;
+  } finally {
+    fs.rmSync(stage, { recursive: true, force: true });
+  }
 }
 
 /**
@@ -55,7 +123,7 @@ function writeJson(filename: string, data: unknown): void {
 async function fetchWithRetry(url: string, retries = 3, delay = 1000): Promise<Response> {
   for (let i = 0; i < retries; i++) {
     try {
-      const response = await fetch(url);
+      const response = await fetch(url, { signal: AbortSignal.timeout(45_000) });
       if (response.ok) {
         return response;
       }
@@ -75,74 +143,45 @@ async function fetchWithRetry(url: string, retries = 3, delay = 1000): Promise<R
       await new Promise((r) => setTimeout(r, delay));
     }
   }
+  throw new Error("Too many rate limits for " + url);
 }
 
 /**
  * Fetch Ravensburger card catalog for a specific locale
  */
-async function fetchRavensburgerLocale(locale: SupportedLocale): Promise<void> {
-  const url = `${RAVENSBURGER_BASE_URL}/${locale}`;
-  console.log(`\n📦 Fetching Ravensburger catalog (${locale.toUpperCase()})...`);
-  console.log(`  URL: ${url}`);
-
-  const response = await fetchWithRetry(url);
-  const data = await response.json();
-
-  // Save with locale suffix (en is the primary/default)
-  const filename =
-    locale === "en" ? "ravensburger-input.json" : `ravensburger-input-${locale}.json`;
-  writeJson(filename, data);
-
-  // Count cards
-  const cards = data.cards || {};
-  const total =
-    (cards.characters?.length || 0) +
-    (cards.locations?.length || 0) +
-    (cards.items?.length || 0) +
-    (cards.actions?.length || 0);
-  console.log(`  📊 ${total} cards, ${data.card_sets?.length || 0} sets`);
-}
-
-/**
- * Fetch Ravensburger card catalog for all supported locales
- */
-async function fetchRavensburger(): Promise<void> {
-  console.log("\n🌍 Fetching Ravensburger catalogs for all locales...");
-
-  // Fetch all locales sequentially to avoid rate limiting
+async function fetchRavensburger(inputs: Map<string, unknown>): Promise<void> {
   for (const locale of SUPPORTED_LOCALES) {
-    await fetchRavensburgerLocale(locale);
-    // Small delay between locales
-    if (locale !== SUPPORTED_LOCALES[SUPPORTED_LOCALES.length - 1]) {
-      await new Promise((r) => setTimeout(r, 500));
-    }
+    const url = RAVENSBURGER_BASE_URL + "/" + locale;
+    console.log("Fetching " + url);
+    const response = await fetchWithRetry(url);
+    inputs.set(catalogFile(locale), await response.json());
+    if (locale !== SUPPORTED_LOCALES.at(-1)) await Bun.sleep(500);
   }
-
-  console.log(`\n✅ Fetched all ${SUPPORTED_LOCALES.length} locales`);
 }
 
 /**
  * Fetch all cards from Lorcast API (all sets)
  */
-async function fetchLorcast(): Promise<void> {
+async function fetchLorcast(inputs: Map<string, unknown>): Promise<void> {
   console.log("\n📖 Fetching Lorcast cards...");
 
   // First, get all sets
   console.log(`  Fetching sets from ${LORCAST_SETS_URL}...`);
   const setsResponse = await fetchWithRetry(LORCAST_SETS_URL);
-  const setsData = (await setsResponse.json()) as LorcastSetsResponse;
-  const sets = setsData.results || [];
-  console.log(`  Found ${sets.length} sets`);
+  const sets = uniqueIds(rows(field(await setsResponse.json(), "results"), "Lorcast sets"), "id");
 
   // Fetch cards from each set (fail-fast: no partial success if any set API fails)
   const allCards: unknown[] = [];
 
   for (const set of sets) {
-    const url = `https://api.lorcast.com/v0/sets/${set.id}/cards`;
-    console.log(`  Fetching ${set.name} (${set.code})...`);
+    const url = `https://api.lorcast.com/v0/sets/${encodeURIComponent(set)}/cards`;
+    console.log(`  Fetching ${set}...`);
 
     const response = await fetchWithRetry(url);
-    const cards = (await response.json()) as unknown[];
+    const cards = rows(await response.json(), "Lorcast set " + set);
+    if (cards.some((card) => field(field(card, "set"), "id") !== set)) {
+      throw new Error("Wrong Lorcast set returned for " + set);
+    }
     allCards.push(...cards);
     console.log(`    → ${cards.length} cards`);
 
@@ -150,7 +189,7 @@ async function fetchLorcast(): Promise<void> {
     await new Promise((r) => setTimeout(r, 200));
   }
 
-  writeJson("lorcast-input.json", allCards);
+  inputs.set(lorcastFile, allCards);
   console.log(`  📊 ${allCards.length} total cards`);
 }
 
@@ -160,16 +199,15 @@ async function fetchLorcast(): Promise<void> {
 async function main(): Promise<void> {
   console.log("🔄 Fetching card data from APIs...");
 
-  ensureOutputDir();
-
-  try {
-    await Promise.all([fetchRavensburger(), fetchLorcast()]);
-    console.log("\n🎉 Done fetching inputs!");
-  } catch (error) {
-    console.error("\n❌ Error fetching inputs:", error);
-    process.exit(1);
+  const args = process.argv.slice(2);
+  if (args.length && (args.length !== 2 || args[0] !== "--out" || !args[1]?.trim())) {
+    throw new Error("Usage: bun scripts/fetch-inputs.ts [--out directory]");
   }
+  const output = args.length ? path.resolve(args[1]) : OUTPUT_DIR;
+  const inputs = new Map<string, unknown>();
+  await Promise.all([fetchRavensburger(inputs), fetchLorcast(inputs)]);
+  saveInputs(output, inputs);
+  console.log("Saved all inputs to " + output);
 }
 
-// Run the script
-main();
+if (import.meta.main) await main();

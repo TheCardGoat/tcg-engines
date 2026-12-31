@@ -10,6 +10,7 @@ export const swuShipbreakingYard = {
   id: "2034527101",
   rarity: "rare",
   aspects: ["aggression"],
+  traits: ["bracca"],
   types: ["base"],
   setId: {
     set: "LAW",

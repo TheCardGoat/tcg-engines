@@ -1,3 +1,4 @@
+import { abilityObservesNamedTrigger } from "./named-trigger-family.ts";
 import { continuousEffectSourceContext } from "../state/continuous-source.ts";
 import type {
   GrandArchiveCharacteristicChange,
@@ -22,10 +23,12 @@ import {
   grandArchiveCardIsObject,
   grandArchiveObjectFace,
   grandArchiveObjectPrintedAbilities,
+  grandArchivePrintedStaticEffects,
 } from "../../game/card-runtime.ts";
 import {
   grandArchiveContinuousEffectAffectsObject,
   grandArchiveContinuousEffectIsActive,
+  grandArchiveStaticEffectMayAffectObject,
   grandArchiveObjectTimestamp,
 } from "../state/continuous.ts";
 import {
@@ -79,6 +82,11 @@ interface AbilityModifier {
   readonly instance?: GrandArchiveContinuousEffectInstance;
   /** Printed/mastery ability whose own gate determines whether its static effect exists. */
   readonly sourceAbility?: FlatAbility;
+  /** Printed attachment gates remain owned by the attachment, not its host. */
+  readonly restrictionContext?: Pick<
+    GrandArchiveEvaluationContext,
+    "controllerId" | "sourceId" | "abilityBearerId"
+  >;
   readonly evaluation: GrandArchiveEvaluationContext;
   readonly applicationLayer: GrandArchiveDependencyLayer;
   readonly dependent: boolean;
@@ -120,6 +128,12 @@ export interface GrandArchiveAbilityDerivationContext {
 }
 
 interface GrandArchiveDefaultAbilityDerivationCache {
+  canChangeAbilityList?: boolean;
+  hostedKeywordSources?: readonly GrandArchiveCardInstance[];
+  printedKeywordBaseline?: readonly (readonly [
+    GrandArchiveObjectId,
+    readonly GrandArchiveKeyword[],
+  ])[];
   functionalStaticSources?: readonly {
     readonly source: GrandArchiveCardInstance;
     readonly ability: Extract<FlatAbility, { kind: "static"; staticKind: "effects" }>;
@@ -166,16 +180,7 @@ function defaultAbilityDerivationCache(
 function functionalStaticSources(program: GrandArchiveMatchProgram, state: GrandArchiveMatchState) {
   const cache = defaultAbilityDerivationCache(program, state);
   if (cache.functionalStaticSources) return cache.functionalStaticSources;
-  const printed = Object.values(state.objects).flatMap((source) => {
-    const face = grandArchiveObjectFace(program, source);
-    return grandArchiveObjectPrintedAbilities(program, source, state).flatMap((ability) =>
-      ability.kind === "static" &&
-      ability.staticKind === "effects" &&
-      grandArchiveAbilityIsFunctional(face, ability, source)
-        ? [{ source, ability }]
-        : [],
-    );
-  });
+  const printed = grandArchivePrintedStaticEffects(program, state);
   // Publish the printed baseline before deriving recipients of resolved static-ability
   // grants. Those derivations consult this same source list; the explicit context keeps
   // their partial results out of the default per-object caches.
@@ -328,7 +333,12 @@ function withObjectKeywordOverride(
   object: GrandArchiveCardInstance,
   keywords: readonly GrandArchiveKeyword[],
 ): GrandArchiveEvaluationContext {
-  const baselineKeywords = Object.values(evaluation.state.objects).map(
+  const cache = defaultAbilityDerivationCache(evaluation.program, evaluation.state);
+  // Printed faces are independent of the recursive derivation context. Only
+  // this baseline is shared; each evaluation still applies its own overrides.
+  const baselineKeywords = (cache.printedKeywordBaseline ??= Object.values(
+    evaluation.state.objects,
+  ).map(
     (candidate) =>
       [
         candidate.id,
@@ -338,7 +348,7 @@ function withObjectKeywordOverride(
           ),
         ),
       ] as const,
-  );
+  ));
   return {
     ...evaluation,
     keywordOverrides: new Map([
@@ -402,7 +412,10 @@ function abilityModifierCurrentlyApplies(
   return (
     (!modifier.instance || grandArchiveContinuousEffectIsActive(modifier.instance, evaluation)) &&
     (!modifier.sourceAbility ||
-      (restrictionsAreSatisfied(modifier.sourceAbility, evaluation) &&
+      (restrictionsAreSatisfied(modifier.sourceAbility, {
+        ...evaluation,
+        ...modifier.restrictionContext,
+      }) &&
         (!sourceAbilityCondition ||
           evaluateGrandArchiveCondition(sourceAbilityCondition, evaluation)))) &&
     (!modifier.effect.condition ||
@@ -500,7 +513,8 @@ function applyKeywordModifier(
       if (change.filter?.abilityKinds && !change.filter.abilityKinds.includes("static")) {
         return instances;
       }
-      if (change.filter?.abilityId || change.filter?.label) return instances;
+      if (change.filter?.abilityId || change.filter?.label || change.filter?.triggerName)
+        return instances;
       if (!change.filter?.keyword) return [];
       return instances.filter((instance) => instance.keyword.name !== change.filter?.keyword);
     }
@@ -536,7 +550,8 @@ function keywordValuesAfterAbilityModifier(
       if (change.filter?.abilityKinds && !change.filter.abilityKinds.includes("static")) {
         return keywords;
       }
-      if (change.filter?.abilityId || change.filter?.label) return keywords;
+      if (change.filter?.abilityId || change.filter?.label || change.filter?.triggerName)
+        return keywords;
       if (!change.filter?.keyword) return [];
       return keywords.filter((keyword) => keyword.name !== change.filter?.keyword);
     case "copy-abilities":
@@ -631,10 +646,10 @@ function selectNextAbilityModifier(
   return (independent ?? layerApplicable[0]!).index;
 }
 
-function keywordGrantIsForbidden(
+export function keywordGrantIsForbidden(
   object: GrandArchiveCardInstance,
   keyword: GrandArchiveKeyword,
-  modifier: AbilityModifier,
+  modifier: Pick<AbilityModifier, "evaluation" | "timestamp">,
 ): boolean {
   return collectGrandArchiveActionRules({
     action: "grant-keyword",
@@ -722,14 +737,17 @@ function collectAbilityModifiers(
   for (const { source, ability } of functionalStaticSources(program, state)) {
     // Gates on unrelated static effects can derive characteristics, which in
     // turn derive granted abilities. Only evaluate gates for this layer.
+    const executionObject = grandArchiveAbilityExecutionObject(state, source, ability);
+    if (!executionObject) continue;
     if (
       !ability.effects.some(
-        (effect) => effect.kind === "continuous" && isAbilityModifierChange(effect.change),
+        (effect) =>
+          effect.kind === "continuous" &&
+          isAbilityModifierChange(effect.change) &&
+          grandArchiveStaticEffectMayAffectObject(effect, executionObject, object, state),
       )
     )
       continue;
-    const executionObject = grandArchiveAbilityExecutionObject(state, source, ability);
-    if (!executionObject) continue;
     const evaluation = withGrandArchiveDerivedVariables(ability.variables, {
       program,
       state,
@@ -739,11 +757,15 @@ function collectAbilityModifiers(
       bindings: {},
       ...derivationContext,
     });
+    const restrictionContext =
+      ability.executionSource === "linked-object"
+        ? { controllerId: source.controllerId, sourceId: source.id, abilityBearerId: source.id }
+        : undefined;
     const gateDependsOnLayerD = abilityGateDependsOnLayerD(ability);
     if (
       resolvedLayerDRemovalSuppressesAbility(program, state, source, ability, derivationContext) ||
       (!gateDependsOnLayerD &&
-        (!restrictionsAreSatisfied(ability, evaluation) ||
+        (!restrictionsAreSatisfied(ability, { ...evaluation, ...restrictionContext }) ||
           (ability.condition && !evaluateGrandArchiveCondition(ability.condition, evaluation))))
     ) {
       continue;
@@ -764,6 +786,7 @@ function collectAbilityModifiers(
         affectedObjectIds: [],
         affectedObjectIncarnations: {},
         sourceAbility: ability,
+        ...(restrictionContext ? { restrictionContext } : {}),
         evaluation,
         applicationLayer: modifierLayerFromAbilityGate(effect, ability),
         dependent: grandArchiveContinuousHasLayerDependency(effect) || gateDependsOnLayerD,
@@ -904,6 +927,11 @@ function abilityMatchesRemoval(
 ): boolean {
   if (!filter) return true;
   if (filter.abilityId && ability.id !== filter.abilityId) return false;
+  if (
+    filter.triggerName &&
+    (ability.kind !== "triggered" || !abilityObservesNamedTrigger(ability, filter.triggerName))
+  )
+    return false;
   if (filter.label && (!("label" in ability) || ability.label?.name !== filter.label)) {
     return false;
   }
@@ -964,6 +992,37 @@ function transformActivatedAbilityToOnDeath(
     : { ...common, cascade: cascade! };
 }
 
+/**
+ * A grant or loss of keywords alone never changes the list of abilities.
+ * Skip evaluating those grants when reading that list (not when reading
+ * keywords). Otherwise a grant gated on a player state re-enters the player
+ * state scan for every static source. If anything can change abilities,
+ * keep all keyword dependencies in the usual layer ordering.
+ */
+function canChangeAbilityList(program: GrandArchiveMatchProgram, state: GrandArchiveMatchState) {
+  const cache = defaultAbilityDerivationCache(program, state);
+  if (cache.canChangeAbilityList !== undefined) return cache.canChangeAbilityList;
+  const changesAbilities = (change: GrandArchiveCharacteristicChange) =>
+    isAbilityModifierChange(change) &&
+    change.kind !== "grant-keyword" &&
+    change.kind !== "remove-keyword";
+  const modifies = (ability: GrandArchiveExecutableAbility) =>
+    ability.kind === "static" &&
+    ability.staticKind === "effects" &&
+    ability.effects.some(
+      (effect) => effect.kind === "continuous" && changesAbilities(effect.change),
+    );
+  cache.canChangeAbilityList =
+    state.continuousEffects.some(
+      ({ effect }) => effect.kind === "continuous" && changesAbilities(effect.change),
+    ) ||
+    functionalStaticSources(program, state).some(({ ability }) => modifies(ability)) ||
+    state.turnOrder.some((playerId) =>
+      grandArchiveActiveMasteryAbilities(program, state, playerId).some(modifies),
+    );
+  return cache.canChangeAbilityList;
+}
+
 function deriveGrandArchiveObjectActiveAbilities(
   program: GrandArchiveMatchProgram,
   state: GrandArchiveMatchState,
@@ -977,9 +1036,11 @@ function deriveGrandArchiveObjectActiveAbilities(
   }
   const nextPath = new Set(derivationPath).add(object.id);
   let abilities = grandArchiveObjectPrintedAbilities(program, object, state);
-  const pending = collectAbilityModifiers(program, state, object, derivationContext).filter(
-    (modifier) => !excludedModifierIds.has(modifier.id),
-  );
+  const pending = canChangeAbilityList(program, state)
+    ? collectAbilityModifiers(program, state, object, derivationContext).filter(
+        (modifier) => !excludedModifierIds.has(modifier.id),
+      )
+    : [];
   let modifierKeywords = keywordsFromAbilities(abilities);
   while (pending.length > 0) {
     const modifierIndex = selectNextAbilityModifier(
@@ -1157,7 +1218,18 @@ export function grandArchiveObjectActiveKeywordInstances(
       );
     }
   });
-  const hostedKeywords = Object.values(state.objects).flatMap(
+  // Source eligibility is independent of the recipient and derivation context.
+  // Keep gates and execution-host matching below, but do not rescan the catalog
+  // of in-game objects once for every recipient.
+  const sourceCache = defaultAbilityDerivationCache(program, state);
+  const hostedKeywordSources = (sourceCache.hostedKeywordSources ??= Object.values(
+    state.objects,
+  ).filter((origin) =>
+    grandArchiveObjectPrintedAbilities(program, origin, state).some(
+      (ability) => ability.executionSource !== undefined && abilityKeywords(ability).length > 0,
+    ),
+  ));
+  const hostedKeywords = hostedKeywordSources.flatMap(
     (origin): readonly GrandArchiveActiveKeywordInstance[] => {
       if (origin.id === object.id) return [];
       const face = grandArchiveObjectFace(program, origin);

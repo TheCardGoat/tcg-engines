@@ -25,11 +25,15 @@ function hasGoSolo(card: StructuredCardDefinition): boolean {
 }
 
 describe("CR catalog constraints", () => {
-  it("catalogues only Rebecca: Having a Moment without a tag", () => {
+  it("tracks every textless promo without a printed classification", () => {
     const missing = structuredCards
       .filter((card) => card.classifications.length === 0)
       .map((card) => card.displayName);
-    expect(missing).toEqual(["Rebecca: Having a Moment"]);
+    expect(missing.sort()).toEqual([
+      "David Martinez: Built Different",
+      "Guts: Rebecca's Carnage",
+      "Rebecca: Having a Moment",
+    ]);
   });
 
   it("prints GO SOLO on every numeric-cost Legend, so Lag-on-play is always overridden", () => {

@@ -11,6 +11,7 @@ import {
   commitPersistedReclashMove,
   executeFabEventJournalTransaction,
   suspendForReplacementConsequenceTarget,
+  suspendReplacementCostTarget,
 } from "../transaction/index.ts";
 import {
   persistedReplacementCostTargetIds,
@@ -36,7 +37,7 @@ function resumeAbilityStepIfCommitted(
     NonNullable<FabMatchState["rulesProcess"]>["effectPaymentContinuation"]
   >,
 ): FabMatchState {
-  if (!result.committed) return result.state;
+  if (!result.committed || result.state.gameEnded) return result.state;
   if (paymentContinuation) {
     if (!options.resumeEffectPayment)
       throw new Error("The resolution-effect payment has no runtime resumer.");
@@ -534,46 +535,6 @@ export function resumeFabReplacementCostConsequence(
       result.batches.flatMap((batch) => batch.events),
     );
   return resumeAbilityStepIfCommitted(result, abilityContinuation, options, paymentContinuation);
-}
-
-function suspendReplacementCostTarget(
-  state: FabMatchState,
-  continuation: Extract<
-    FabDecisionContinuation,
-    { readonly kind: "replacement-player" | "replacement-cost-target" }
-  >,
-  candidate: NonNullable<FabMatchState["rulesProcess"]>["replacementCandidates"][number],
-): FabMatchState {
-  const targetIds = persistedReplacementCostTargetIds(state, candidate);
-  if (targetIds.length === 0)
-    throw new Error("The selected optional replacement cost has no legal target.");
-  state.counters.decision += 1;
-  state.decision = {
-    decisionId: `decision-${state.counters.decision}`,
-    stateVersion: state.stateID,
-    actorId: continuation.playerId,
-    kind: "entity-target",
-    label: "Choose a card or permanent for the replacement prevention cost.",
-    min: 1,
-    max: 1,
-    candidates: targetIds.map((instanceId) => ({
-      instanceId,
-      label: instanceId,
-      target: {
-        kind: "object" as const,
-        ref: { instanceId, incarnation: state.objects[instanceId]!.incarnation },
-      },
-    })),
-    continuation: {
-      kind: "replacement-cost-target",
-      processId: continuation.processId,
-      playerId: continuation.playerId,
-      replacementId: candidate.replacementId,
-      ...(continuation.eventGroupId ? { eventGroupId: continuation.eventGroupId } : {}),
-      ...(continuation.sequencePrefix ? { sequencePrefix: continuation.sequencePrefix } : {}),
-    },
-  };
-  return state;
 }
 
 export function resumeFabReplacementOrdering(

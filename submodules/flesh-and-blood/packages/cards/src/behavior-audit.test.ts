@@ -1,3 +1,4 @@
+import { FAB_OBSERVABLE_EVENT_NAMES } from "@tcg/flesh-and-blood-types";
 import { describe, expect, it } from "vitest";
 
 import { auditCardBehaviors, defaultCardSourceDirectories } from "../scripts/behavior-audit.ts";
@@ -8,9 +9,10 @@ describe("card behavior inventory", () => {
 
     expect(inventory.generatedAt).toBe("source-derived");
     expect(inventory.cardModules).toBeGreaterThan(4_000);
-    // 59 committed events: the synthetic `enter-or-leave-arena` name was
-    // removed in favor of explicit `any-of` enter/leave-arena patterns.
-    expect(inventory.canonicalTriggerNames).toHaveLength(59);
+    expect([...inventory.canonicalTriggerNames].sort()).toEqual(
+      [...FAB_OBSERVABLE_EVENT_NAMES].sort(),
+    );
+    expect(inventory.canonicalTriggerNames).toEqual(expect.arrayContaining(["cut", "awaken"]));
     expect(inventory.behaviorOccurrences.length).toBeGreaterThan(5_000);
     expect(inventory.behaviorKeys.length).toBeGreaterThan(100);
   }, 60_000);

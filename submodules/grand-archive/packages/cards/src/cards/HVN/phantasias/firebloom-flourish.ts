@@ -103,40 +103,37 @@ export const firebloomFlourish: GrandArchiveCard<GrandArchiveAbilityDefinition, 
             },
           ],
           effect: {
-            kind: "conditional",
-            condition: {
-              kind: "compare",
-              comparison: {
-                left: {
-                  kind: "player-property",
-                  player: "controller",
-                  property: "influence",
-                },
-                operator: "lte",
-                right: 4,
+            kind: "sequence",
+            effects: [
+              {
+                kind: "draw",
+                player: "controller",
+                amount: 1,
+                to: "memory",
               },
-            },
-            then: {
-              kind: "sequence",
-              effects: [
-                {
-                  kind: "draw",
+              {
+                kind: "add-counter",
+                subject: {
+                  kind: "champion",
                   player: "controller",
-                  amount: 1,
-                  to: "memory",
                 },
-                {
-                  kind: "add-counter",
-                  subject: {
-                    kind: "champion",
-                    player: "controller",
-                  },
-                  counter: {
-                    named: "glimmer",
-                  },
-                  amount: 1,
+                counter: {
+                  named: "glimmer",
                 },
-              ],
+                amount: 1,
+              },
+            ],
+          },
+          interveningCondition: {
+            kind: "compare",
+            comparison: {
+              left: {
+                kind: "player-property",
+                player: "controller",
+                property: "influence",
+              },
+              operator: "lte",
+              right: 4,
             },
           },
         },

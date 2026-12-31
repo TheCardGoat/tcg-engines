@@ -4,14 +4,13 @@ official_source:
   url: "https://rules.gatcg.com/game-mechanics/game-mechanics-damage-prevention"
   relation: "current_index"
 ---
-
 # Game Mechanics - Damage Prevention
 
 #### General Rules:
 
 1. Damage prevention, usually provided by replacement effects, can either reduce, wholly or in part, the damage that would be taken by a unit.
 2. Prevention effects can also be continuous effects.
-3. Damage prevention will follow the order of determining replacement effects as described under [Replacement Effects](/game-mechanics/game-mechanics-types-of-effects/types-of-effects-replacement-effects.md).
+3. Damage prevention will follow the order of determining replacement effects as described under [Replacement Effects](https://rules.gatcg.com/game-mechanics/game-mechanics-types-of-effects/types-of-effects-replacement-effects.md).
 4. Damage prevention may be characterized by damage types, such as attack or non-combat damage. If a type is specified, the prevention effect will only reduce the damage of that type. If no type is specified, damage prevention will act upon any type of damage, regardless of type.
 5. Damage prevention quantities can be divided into categories of “shielding” versus “instance” damage prevention effects.
    1. Shielding damage prevention effects will create a damage buffer that absorbs a certain amount of damage. In this case, the buffer will only be reduced if the damage prevented is greater than zero. Any damage exceeding the buffered/shielded amount will still be dealt as normal.

@@ -8,7 +8,7 @@ import { getCardById, type Skill } from "@tcg-engines/naruto-cards";
 import { cardOf, effectivePower, findCharacter } from "@tcg-engines/naruto-engine";
 import type { GameState, PlayerId } from "@tcg-engines/naruto-engine";
 
-import { cardImageUrl, supportTimingLabel } from "../projection/labels.ts";
+import { supportTimingLabel } from "../projection/labels.ts";
 import animations from "./animations.module.css";
 import classes from "./board.module.css";
 import { NarutoCardImage } from "./NarutoCardImage.tsx";
@@ -138,9 +138,8 @@ export function Inspector({ state, uid, zone, owner }: InspectorProps) {
         >
           <NarutoCardImage
             className={classes.inspectorArt}
-            src={cardImageUrl(inspected.cardId)}
-            alt=""
-            fallbackLabel={inspected.title}
+            cardId={inspected.cardId}
+            title={inspected.title}
           />
           <div>
             <p className={classes.inspectorName}>{inspected.title}</p>

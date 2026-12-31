@@ -28,7 +28,7 @@ export const recedeToMistform = definePitchFamily(fabPitchFamilies["recede-to-mi
                 hasKeyword: "cloaked",
               },
               count: {
-                type: "any-number",
+                type: "x",
               },
             },
             outputBinding: "it",

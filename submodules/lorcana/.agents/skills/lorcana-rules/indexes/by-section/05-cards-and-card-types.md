@@ -1,6 +1,6 @@
 # Section 5: Cards and Card Types
 
-**Comprehensive Rules Version 2.0.1** - Rule References 5.1-5.6
+**[Comprehensive Rules 2.3.0](https://files.disneylorcana.com/CRUpdate_EN_Oct-2026.pdf) index** - Rule References 5.1-5.6
 
 ## Overview
 

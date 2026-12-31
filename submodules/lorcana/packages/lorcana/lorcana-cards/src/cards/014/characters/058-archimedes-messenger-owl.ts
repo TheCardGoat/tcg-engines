@@ -1,5 +1,6 @@
 import type { CharacterCard } from "@tcg/lorcana-types";
 import { archimedesMessengerOwlI18n } from "./058-archimedes-messenger-owl.i18n";
+
 import { rush } from "../../../helpers/abilities/rush";
 
 export const archimedesMessengerOwl: CharacterCard = {
@@ -32,6 +33,7 @@ export const archimedesMessengerOwl: CharacterCard = {
   inkable: false,
   externalIds: {
     lorcast: "crd_4012002528b34eadbcf056855a3e1412",
+    tcgPlayer: "722408",
   },
   text: [
     {

@@ -1,6 +1,6 @@
 import {
   welcomeToNightCityRetailKiroshiOptics,
-  welcomeToNightCityRetailEvelynParkerBeautifulEnigma,
+  welcomeToNightCityRetailAfterpartyAtLizzieS,
   welcomeToNightCityRetailMeredithStoutStoneColdCorpo,
 } from "@tcg/cyberpunk-cards";
 
@@ -21,28 +21,25 @@ export const unitMeredithStoutStoneColdCorpoBehavior: CyberpunkFixtureBehavior =
       CYBERPUNK_P1,
       welcomeToNightCityRetailMeredithStoutStoneColdCorpo.id,
     );
-    const evelyn = await pom.getCardInZoneByIndex("legendArea", CYBERPUNK_P2, 0);
+    await pom.takeControl(CYBERPUNK_P2);
+    const program = await pom.getCardInZoneByDefinitionId(
+      "hand",
+      CYBERPUNK_P2,
+      welcomeToNightCityRetailAfterpartyAtLizzieS.id,
+    );
     const p1Gig = (await pom.getGigDice(CYBERPUNK_P1))[0];
     if (!p1Gig) {
       throw new Error("Expected Meredith fixture to start with a friendly gig.");
     }
 
     await pom.expectTrashSize(CYBERPUNK_P1, 2);
-    await pom.callLegend(evelyn.instanceId, CYBERPUNK_P2);
-    const calledEvelyn = await pom.getCardInZoneByInstanceId(
-      "legendArea",
-      CYBERPUNK_P2,
-      evelyn.instanceId,
-    );
-    expectEqual(
-      "Evelyn definition after call",
-      calledEvelyn.definitionId,
-      welcomeToNightCityRetailEvelynParkerBeautifulEnigma.id,
-    );
-
-    await pom.expectGigValue(p1Gig.id, 1);
-    await pom.expectPendingChoiceType(CYBERPUNK_P1, "chooseCardToMove");
-    const recoverChoices = await pom.getChoiceCardIds(CYBERPUNK_P1);
+    await pom.expectGigValue(p1Gig.id, 3);
+    await pom.playCardFromHand(program.instanceId, CYBERPUNK_P2);
+    await pom.resolveAdjustGig(p1Gig.id, 2, CYBERPUNK_P2);
+    await pom.expectGigValue(p1Gig.id, 2);
+    await pom.takeControl(CYBERPUNK_P1);
+    await pom.expectPendingChoiceType(CYBERPUNK_P1, "chooseTarget");
+    const recoverChoices = await pom.getEligibleTargetIds(CYBERPUNK_P1);
     const recoverDefinitions = await getChoiceDefinitionIds(pom, recoverChoices);
     expectIncludes(
       "Meredith recovery choices",
@@ -55,7 +52,7 @@ export const unitMeredithStoutStoneColdCorpoBehavior: CyberpunkFixtureBehavior =
     if (!kiroshiId) {
       throw new Error("Expected Kiroshi Optics to be recoverable by Meredith.");
     }
-    await pom.resolveCardToMove(kiroshiId, CYBERPUNK_P1);
+    await pom.resolveEffectTarget([kiroshiId], CYBERPUNK_P1);
 
     await pom.expectPendingChoiceType(CYBERPUNK_P1, null);
     await pom.expectHandSize(CYBERPUNK_P1, 1);

@@ -53,6 +53,7 @@ export const katsu = defineCard(fabCardIdentitiesByCanonicalId["QnGJNBGBFw98q9n9
             steps: [
               {
                 type: "search",
+                shuffle: true,
                 zones: ["deck"],
                 filter: {
                   hasKeyword: "combo",

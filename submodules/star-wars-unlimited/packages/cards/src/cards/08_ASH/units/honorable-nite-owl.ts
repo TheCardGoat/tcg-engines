@@ -39,6 +39,22 @@ export const swuHonorableNiteOwl = {
       rarity: "common",
       imageUrl: "https://cdn.starwarsunlimited.com//08010154_EN_Honorable_Nite_Owl_90b8d12d7d.png",
     },
+    {
+      id: "3989394962",
+      artId: "swu-db:3989394962",
+      setCode: "ASH",
+      collectorNumber: "656",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/656.png",
+    },
+    {
+      id: "9309455372",
+      artId: "swu-db:9309455372",
+      setCode: "ASH",
+      collectorNumber: "418",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/418.png",
+    },
   ],
   abilities: [
     {

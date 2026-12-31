@@ -1,4 +1,8 @@
-import { proposeGrandArchiveAttackDeclaration } from "../../combat/combat.ts";
+import { grandArchiveDecisionId } from "../../../game/identity.ts";
+import {
+  planGrandArchiveAttackDeclaration,
+  proposeGrandArchiveAttackDeclaration,
+} from "../../combat/combat.ts";
 import type {
   GrandArchiveCommandFailure,
   GrandArchiveCommandSuccess,
@@ -8,6 +12,10 @@ import type { GrandArchiveCommandFor } from "../../../commands/command-router.ts
 import type { GrandArchiveCommandHandlerContext } from "../../../commands/handler-context.ts";
 import type { GrandArchiveProposedEvent } from "../../../kernel/events.ts";
 import { GrandArchiveUnsupportedRuleError } from "../../effects/evaluation.ts";
+import {
+  grandArchiveOpportunityIsSuppressed,
+  openGrandArchiveOpportunity,
+} from "../../game-flow/opportunity.ts";
 import type { GrandArchivePlayerId } from "../../../game/identity.ts";
 import { GrandArchiveDecisionAnswerCodec } from "../answer-codec.ts";
 import type { GrandArchiveDecisionFor, GrandArchiveDecisionResolver } from "../types.ts";
@@ -89,8 +97,10 @@ class GrandArchiveCombatDeclarationDecisionHandler {
     const attackerId = decision.attackerCandidates.find(
       (candidate) => candidate === answer.attackerId,
     );
-    const targetIds = decision.targetCandidates.filter((candidate) =>
-      submittedTargetIds.includes(candidate),
+    // Taunt is checked in declaration order. The order of object creation
+    // in the candidate list is unrelated to the player's selection.
+    const targetIds = submittedTargetIds.flatMap((id) =>
+      decision.targetCandidates.filter((candidate) => candidate === id),
     );
     const cleavePlayerId =
       "cleavePlayerId" in answer && typeof answer.cleavePlayerId === "string"
@@ -176,42 +186,128 @@ class GrandArchiveCombatDeclarationDecisionHandler {
     if (!defenderId) {
       return this.#failure("illegal-command", "Delegated defender is no longer legal");
     }
+    const declaration = {
+      move: "declare-attack" as const,
+      attackerId: decision.attackerId,
+      targetIds: [defenderId, ...decision.additionalTargetIds],
+      ...(decision.attackCardId ? { attackCardId: decision.attackCardId } : {}),
+      weaponIds: decision.weaponIds,
+    };
+    const cleared: GrandArchiveProposedEvent = {
+      type: "decision-cleared",
+      decisionId: decision.id,
+      actorId: playerId,
+      cause: { kind: "command", move: "answer-decision" },
+    };
     try {
-      return this.#commit([
+      const plan = planGrandArchiveAttackDeclaration(
+        this.#program,
+        this.#state,
+        decision.attackingPlayerId,
+        declaration,
         {
-          type: "decision-cleared",
-          decisionId: decision.id,
+          ...(decision.resolvedAttack ? { resolvedAttack: true as const } : {}),
+          delegationResolved: true,
+        },
+      );
+      if (plan.kind !== "attack") throw new Error("The defender has already been selected");
+      if (!plan.costs.length) return this.#commit([cleared, ...plan.complete()]);
+      return this.#commit([
+        cleared,
+        {
+          type: "decision-created",
+          decision: {
+            id: grandArchiveDecisionId(`decision-${this.#state.nextDecisionOrdinal}`),
+            kind: "pay-delegated-attack",
+            playerId: decision.attackingPlayerId,
+            attackerId: declaration.attackerId,
+            targetIds: declaration.targetIds,
+            weaponIds: declaration.weaponIds,
+            ...(declaration.attackCardId ? { attackCardId: declaration.attackCardId } : {}),
+            resolvedAttack: decision.resolvedAttack,
+            stateVersion: this.#state.stateVersion,
+          },
           actorId: playerId,
           cause: { kind: "command", move: "answer-decision" },
         },
-        ...proposeGrandArchiveAttackDeclaration(
-          this.#program,
-          this.#state,
-          decision.attackingPlayerId,
-          {
-            move: "declare-attack",
-            attackerId: decision.attackerId,
-            targetIds: [defenderId, ...decision.additionalTargetIds],
-            ...(decision.attackCardId ? { attackCardId: decision.attackCardId } : {}),
-            weaponIds: decision.weaponIds,
-            ...(decision.reservePayment ? { reservePayment: decision.reservePayment } : {}),
-            ...(decision.costSelections ? { costSelections: decision.costSelections } : {}),
-            ...(decision.costPaymentOrders
-              ? { costPaymentOrders: decision.costPaymentOrders }
-              : {}),
-            ...(decision.costOptionIndex !== undefined
-              ? { costOptionIndex: decision.costOptionIndex }
-              : {}),
-            ...(decision.payOptionalCost !== undefined
-              ? { payOptionalCost: decision.payOptionalCost }
-              : {}),
-          },
-          {
-            ...(decision.resolvedAttack ? { resolvedAttack: true as const } : {}),
-            delegationResolved: true,
-          },
-        ),
       ]);
+    } catch (error) {
+      return this.#activationFailure(error);
+    }
+  }
+
+  public resolveDelegatedPayment(
+    decision: GrandArchiveDecisionFor<"pay-delegated-attack">,
+    command: GrandArchiveCommandFor<"answer-decision">,
+    playerId: GrandArchivePlayerId,
+  ): GrandArchiveCommandTransition {
+    const cleared: GrandArchiveProposedEvent = {
+      type: "decision-cleared",
+      decisionId: decision.id,
+      actorId: playerId,
+      cause: { kind: "command", move: "answer-decision" },
+    };
+    if (command.answer === "decline") {
+      // Declaring an Attack 1.4 and 2.5.1. The defender was chosen, so a
+      // declined tax counts as an attempt but commits no declaration costs.
+      const events: GrandArchiveProposedEvent[] = [
+        cleared,
+        {
+          type: "attack-declaration-attempted",
+          attackerId: decision.attackerId,
+          targetIds: decision.targetIds,
+          declared: false,
+          failureReason: "Attack payment declined",
+          actorId: playerId,
+          cause: { kind: "command", move: "answer-decision" },
+        },
+      ];
+      if (decision.resolvedAttack) {
+        const intent = decision.attackCardId && this.#state.objects[decision.attackCardId];
+        if (
+          !intent ||
+          intent.zone !== "intent" ||
+          intent.hostId !== decision.attackerId ||
+          intent.controllerId !== playerId
+        )
+          return this.#failure("illegal-command", "The resolved attack has no matching intent");
+        events.push({
+          type: "object-moved",
+          objectId: intent.id,
+          from: "intent",
+          to: "graveyard",
+          cause: { kind: "rule", rule: "resolved-attack-fizzled-without-declaration" },
+        });
+        if (!grandArchiveOpportunityIsSuppressed(this.#state))
+          events.push({
+            type: "opportunity-opened",
+            window: openGrandArchiveOpportunity(this.#state, playerId, "stack-item-resolved"),
+            cause: { kind: "rule", rule: "resolved-attack-fizzled-without-declaration" },
+          });
+      }
+      return this.#commit(events);
+    }
+    const payment = this.#answers.parseCostPaymentAnswer(command.answer);
+    if (!payment) return this.#failure("illegal-command", "Attack payment is malformed");
+    try {
+      const events = proposeGrandArchiveAttackDeclaration(
+        this.#program,
+        this.#state,
+        playerId,
+        {
+          move: "declare-attack",
+          attackerId: decision.attackerId,
+          targetIds: decision.targetIds,
+          weaponIds: decision.weaponIds,
+          ...(decision.attackCardId ? { attackCardId: decision.attackCardId } : {}),
+          ...payment,
+        },
+        {
+          delegationResolved: true,
+          ...(decision.resolvedAttack ? { resolvedAttack: true as const } : {}),
+        },
+      );
+      return this.#commit([cleared, ...events]);
     } catch (error) {
       return this.#activationFailure(error);
     }
@@ -239,8 +335,15 @@ export const resolveGrandArchiveDelegatedDefenderDecision: GrandArchiveDecisionR
 export const grandArchiveCombatDeclarationDecisionResolvers = {
   "declare-resolved-attack": resolveGrandArchiveDeclaredAttackDecision,
   "choose-delegated-defender": resolveGrandArchiveDelegatedDefenderDecision,
+  "pay-delegated-attack": ({ match, decision, command, playerId }) =>
+    new GrandArchiveCombatDeclarationDecisionHandler(match).resolveDelegatedPayment(
+      decision,
+      command,
+      playerId,
+    ),
 } satisfies {
   readonly [Kind in
     | "declare-resolved-attack"
-    | "choose-delegated-defender"]: GrandArchiveDecisionResolver<Kind>;
+    | "choose-delegated-defender"
+    | "pay-delegated-attack"]: GrandArchiveDecisionResolver<Kind>;
 };

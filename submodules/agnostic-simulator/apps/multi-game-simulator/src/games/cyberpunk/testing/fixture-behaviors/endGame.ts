@@ -1,5 +1,9 @@
 import { CYBERPUNK_P1, CYBERPUNK_P2, type CyberpunkSimulatorPom } from "../cyberpunk-simulator-pom";
-import { expectEqual, type CyberpunkFixtureBehavior } from "./cyberpunk-fixture-behavior";
+import {
+  expectDefined,
+  expectEqual,
+  type CyberpunkFixtureBehavior,
+} from "./cyberpunk-fixture-behavior";
 
 async function expectEndGameFixtureState(pom: CyberpunkSimulatorPom): Promise<void> {
   expectEqual("endGame phase", await pom.getPhase(), "main");
@@ -11,7 +15,7 @@ async function expectEndGameFixtureState(pom: CyberpunkSimulatorPom): Promise<vo
   await pom.expectPendingChoiceType(CYBERPUNK_P1, null);
   await pom.expectPendingChoiceType(CYBERPUNK_P2, null);
 
-  await pom.expectHandSize(CYBERPUNK_P1, 3);
+  await pom.expectHandSize(CYBERPUNK_P1, 9);
   await pom.expectFieldSize(CYBERPUNK_P1, 4);
   await pom.expectFaceDownLegendsCount(CYBERPUNK_P1, 1);
   await pom.expectFixerDiceCount(CYBERPUNK_P1, 2);
@@ -27,7 +31,7 @@ async function expectEndGameFixtureState(pom: CyberpunkSimulatorPom): Promise<vo
 
 export const endGameBehavior: CyberpunkFixtureBehavior = {
   scenarioId: "endGame",
-  label: "End game - fully revealed",
+  label: "End game - order gear effects before passing to the rival",
   references: [
     "packages/engine/tests/win-condition-gigs.test.ts",
     "packages/engine/tests/win-condition-overtime.test.ts",
@@ -36,6 +40,20 @@ export const endGameBehavior: CyberpunkFixtureBehavior = {
     await expectEndGameFixtureState(pom);
 
     await pom.passPhase(CYBERPUNK_P1);
+    await pom.expectPendingChoiceType(CYBERPUNK_P1, "chooseTrigger");
+    const triggers = await pom.getPendingTriggerOptions(CYBERPUNK_P1);
+    expectEqual("end of turn triggers", triggers.length, 2);
+    const sandevistan = expectDefined(
+      "Sandevistan trigger",
+      triggers.find((option) => option.cardName === "Sandevistan"),
+    );
+    const pistol = expectDefined(
+      "Dying Night trigger",
+      triggers.find((option) => option.cardName === "Dying Night: V's Pistol"),
+    );
+    expectEqual("Sandevistan is required", sandevistan.optional, false);
+    expectEqual("Dying Night is required", pistol.optional, false);
+    await pom.resolveTrigger(sandevistan.triggerId, CYBERPUNK_P1);
 
     expectEqual("phase after dense board pass", await pom.getPhase(), "start");
     expectEqual(

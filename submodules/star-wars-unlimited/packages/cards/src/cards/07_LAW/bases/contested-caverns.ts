@@ -11,6 +11,7 @@ export const swuContestedCaverns = {
   id: "0121172430",
   rarity: "common",
   aspects: ["aggression"],
+  traits: ["quarzite"],
   types: ["base"],
   setId: {
     set: "LAW",

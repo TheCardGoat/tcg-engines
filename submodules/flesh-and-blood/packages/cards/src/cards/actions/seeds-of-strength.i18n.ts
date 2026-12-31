@@ -5,7 +5,7 @@ export const seedsOfStrengthI18n = defineFamilyI18n(seedsOfStrength, {
   en: {
     name: "Seeds of Strength",
     text: (parameter) =>
-      `Create ${parameter.base} Might tokens.\nEarth Bond - If an Earth card was pitched to play this, instead create ${parameter.earth} Might tokens`,
+      `Create ${parameter.base === 1 ? "a Might token" : `${parameter.base} Might tokens`}.\nEarth Bond - If an Earth card was pitched to play this, instead create ${parameter.earth} Might tokens`,
     typeText: "Elemental Guardian Action",
   },
 });

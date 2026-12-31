@@ -39,6 +39,22 @@ export const swuPalaceChefDroid = {
       rarity: "common",
       imageUrl: "https://cdn.starwarsunlimited.com//08010073_EN_Palace_Chef_Droid_fff1cb86c4.png",
     },
+    {
+      id: "2382630781",
+      artId: "swu-db:2382630781",
+      setCode: "ASH",
+      collectorNumber: "575",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/575.png",
+    },
+    {
+      id: "8910566220",
+      artId: "swu-db:8910566220",
+      setCode: "ASH",
+      collectorNumber: "337",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/337.png",
+    },
   ],
   abilities: [
     {

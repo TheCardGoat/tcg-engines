@@ -1,10 +1,10 @@
+import { anyDamageTarget } from "../shared/targets.ts";
 import { definePitchFamily } from "../../authoring/pitch-family.ts";
 
 import { fabPitchFamilies } from "../../generated/card-identities/actions/aethersling.generated.ts";
 
 import { goAgain } from "../shared/keywords.ts";
 
-/** Model notes (hand-authored): deals 4 arcane to a hero (printed any target); go again only after the optional hero tap. */
 export const aethersling = definePitchFamily(fabPitchFamilies["aethersling"], {
   keywords: [],
   abilities: () => ({
@@ -14,9 +14,7 @@ export const aethersling = definePitchFamily(fabPitchFamilies["aethersling"], {
         type: "deal-damage",
         damageType: "arcane",
         amount: 4,
-        target: {
-          selector: "any-hero",
-        },
+        target: anyDamageTarget,
       },
     },
     ifDealsDamageMayHeroIfDoGetsGo: {

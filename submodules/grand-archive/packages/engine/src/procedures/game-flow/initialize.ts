@@ -23,6 +23,8 @@ interface GrandArchivePlayerSetupBase {
   readonly name: string;
   readonly mainDeck: readonly GrandArchiveDeckEntry[];
   readonly materialDeck: readonly GrandArchiveDeckEntry[];
+  /** An unlocked private deck, registered separately from main, material and sideboard. */
+  readonly songDeck?: readonly GrandArchiveDeckEntry[];
   readonly startingChampionDefinitionId: string;
 }
 
@@ -195,13 +197,18 @@ function assertPrintedFormatRestrictions(
   }
 }
 
-type GrandArchiveStartingDeckLocation = "main-deck" | "material-deck" | "pantheon";
+type GrandArchiveStartingDeckLocation = "main-deck" | "material-deck" | "pantheon" | "song-deck";
 
 function startingDeckLocation(
   program: GrandArchiveMatchProgram,
   definitionId: string,
 ): GrandArchiveStartingDeckLocation {
   const face = faceOf(requireGrandArchiveCard(program, definitionId));
+  if (face.typeLine.supertypes.includes("UNLOCKABLE")) {
+    if (!face.typeLine.subtypes.includes("SONG"))
+      throw new Error(`Unknown unlockable deck for ${face.name}`);
+    return "song-deck";
+  }
   if (face.typeLine.types.includes("LESSER BOON") || face.typeLine.types.includes("GREATER BOON")) {
     return "pantheon";
   }
@@ -270,7 +277,7 @@ function assertSideboardIsLegal(
   if (definitions.length > 15) throw new Error("Standard sideboard cannot exceed 15 cards");
   const points = definitions.reduce(
     (total, definitionId) =>
-      total + (startingDeckLocation(program, definitionId) === "material-deck" ? 3 : 1),
+      total + (startingDeckLocation(program, definitionId) === "main-deck" ? 1 : 3),
     0,
   );
   if (points > 15) throw new Error("Standard sideboard cannot exceed 15 points");
@@ -290,6 +297,20 @@ function assertRegaliaNameCopyLimit(
   assertNameCopyLimit(program, regalia, 1, "material");
 }
 
+export function hasGrandArchiveSongDeck(
+  program: GrandArchiveMatchProgram,
+  startingMaterial: readonly string[],
+): boolean {
+  return startingMaterial.some((id) =>
+    flattenGrandArchiveAbilities(faceOf(requireGrandArchiveCard(program, id)).abilities).some(
+      (ability) =>
+        ability.kind === "game-setup" &&
+        ability.rule.kind === "unlock-deck" &&
+        ability.rule.zone === "song-deck",
+    ),
+  );
+}
+
 export function assertGrandArchiveDeckConstruction(
   program: GrandArchiveMatchProgram,
   mode: GrandArchiveGameMode,
@@ -302,6 +323,7 @@ export function assertGrandArchiveDeckConstruction(
   const main = expandDeck(setup.mainDeck);
   const material = expandDeck(setup.materialDeck);
   const sideboard = expandDeck(setup.sideboard ?? []);
+  const songs = expandDeck(setup.songDeck ?? []);
   const mainMinimum = mode === "draft" ? 30 : 60;
   if (main.length < mainMinimum) {
     throw new Error(
@@ -311,7 +333,19 @@ export function assertGrandArchiveDeckConstruction(
   assertPhysicalDeckCards(program, main);
   assertPhysicalDeckCards(program, material);
   assertPhysicalDeckCards(program, sideboard);
-  assertPrintedFormatRestrictions(program, mode, [...main, ...material, ...sideboard]);
+  assertPhysicalDeckCards(program, songs);
+  assertPrintedFormatRestrictions(program, mode, [...main, ...material, ...sideboard, ...songs]);
+  if (songs.length > 4) throw new Error("A Song deck cannot exceed four cards");
+  if (songs.length && !hasGrandArchiveSongDeck(program, material))
+    throw new Error("Song deck is locked");
+  for (const id of songs)
+    if (startingDeckLocation(program, id) !== "song-deck")
+      throw new Error("Only Unlockable Songs may start in the Song deck");
+  if (
+    new Set(songs.map((id) => faceOf(requireGrandArchiveCard(program, id)).name)).size !==
+    songs.length
+  )
+    throw new Error("Song deck cards must have different names");
   assertSideboardIsLegal(program, mode, sideboard);
   const materialMaximum =
     (mode === "draft" ? 10 : 12) + startingDeckMaximumAdjustment(program, setup, "material-deck");
@@ -348,7 +382,9 @@ export function assertGrandArchiveDeckConstruction(
       throw new Error(
         location === "material-deck"
           ? `${face.name} must start in the material deck`
-          : `${face.name} must start in the Pantheon`,
+          : location === "song-deck"
+            ? `${face.name} must start in the Song deck`
+            : `${face.name} must start in the Pantheon`,
       );
     }
   }
@@ -422,6 +458,14 @@ export function createGrandArchiveMatchInitialState(
       );
     }
   }
+  // Base the shared window on supported rules, never on a player's hidden deck.
+  const preShuffle =
+    !options.skipPregameForTests &&
+    Object.values(program.cardsById).some((card) =>
+      flattenGrandArchiveAbilities(faceOf(card).abilities).some(
+        (ability) => ability.kind === "game-setup" && ability.rule.kind === "pre-shuffle",
+      ),
+    );
   const turnOrder = orderedSetups.map((player) => grandArchivePlayerId(player.id));
   const players: Record<GrandArchivePlayerId, GrandArchivePlayerState> = {};
   const zones: Record<
@@ -466,6 +510,7 @@ export function createGrandArchiveMatchInitialState(
           ? { durability: face.stats.durability }
           : {},
       damage: 0,
+      temporaryDamage: 0,
       incarnation: 1,
       objectVersion: 1,
     };
@@ -512,12 +557,16 @@ export function createGrandArchiveMatchInitialState(
       options.skipPregameForTests ? "field" : "material-deck",
     );
 
+    for (const id of expandDeck(setup.songDeck ?? [])) createObject(id, playerId, "song-deck");
+
     const mainObjectIds = startingMainDefinitions.map((definitionId) =>
       createObject(definitionId, playerId, "main-deck"),
     );
-    const shuffled = shuffleGrandArchiveObjects(mainObjectIds, random);
-    random = shuffled.random;
-    zones[playerId]["main-deck"] = shuffled.value;
+    if (!preShuffle) {
+      const shuffled = shuffleGrandArchiveObjects(mainObjectIds, random);
+      random = shuffled.random;
+      zones[playerId]["main-deck"] = shuffled.value;
+    }
 
     if (input.mode === "pantheon") {
       const pantheon = setup.pantheon;
@@ -581,7 +630,7 @@ export function createGrandArchiveMatchInitialState(
     pregame: options.skipPregameForTests
       ? null
       : {
-          stage: "player-actions",
+          stage: preShuffle ? "pre-shuffle" : "player-actions",
           currentPlayerIndex: 0,
           startingChampionIds,
           pantheonBarrierDefinitionIds,

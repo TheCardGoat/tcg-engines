@@ -243,23 +243,19 @@ describe("FAB lifecycle baseline across compact restore", () => {
     const ponderId = fixture.findCardInZone(actorId, "arena", ponder.canonicalId);
     const handBefore = fixture.getState().containers.zonesByPlayerId[actorId]!.hand.length;
 
-    const ended = fixture.getRuntime().applyCommand(actorId, { move: "end-turn" });
-    expect(ended).toMatchObject({ success: true });
-    expect(fixture.getState().rulesStack).toHaveLength(1);
-
     const uninterrupted = fixture.getRuntime();
-    const restored = restore(uninterrupted);
-    for (let passes = 0; uninterrupted.getState().activePlayerId === actorId; passes += 1) {
-      if (passes >= 12)
-        throw new Error("End phase did not settle within the bounded pass sequence.");
-      if (uninterrupted.getState().decision?.continuation.kind === "turn-arsenal") {
-        declineArsenalBoth(uninterrupted, restored);
-        continue;
-      }
-      const priorityPlayerId = uninterrupted.getState().priority?.holderPlayerId;
-      if (!priorityPlayerId) throw new Error("A pending end-phase layer must have priority.");
-      applyBoth(uninterrupted, restored, priorityPlayerId, { move: "pass" });
-    }
+    // Ponder resolves without a response window. Compare the private draw
+    // and both receipts, then resume at the next actual player decision.
+    applyBoth(uninterrupted, restore(uninterrupted), actorId, {
+      move: "end-turn",
+      chooseArsenal: true,
+    });
+    expect(uninterrupted.getState().rulesStack).toHaveLength(0);
+    expect(uninterrupted.getState().phase).toBe("end");
+    expect(uninterrupted.getState().containers.zonesByPlayerId[actorId]!.hand).toHaveLength(
+      handBefore + 1,
+    );
+    declineArsenalBoth(uninterrupted, restore(uninterrupted));
 
     expect(uninterrupted.getState().activePlayerId).toBe(nextPlayerId);
     expect(uninterrupted.getState().containers.zonesByPlayerId[actorId]!.arena).not.toContain(

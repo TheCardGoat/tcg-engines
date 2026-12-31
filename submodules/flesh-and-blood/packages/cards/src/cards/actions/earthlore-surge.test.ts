@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { FabTestEngine } from "@tcg/flesh-and-blood-engine/testing";
 import { briar } from "../heroes/briar.ts";
 import { dash } from "../heroes/dash.ts";
-import { earthloreSurgeRed } from "./earthlore-surge.ts";
+import { earthloreSurgeRed, earthloreSurgeYellow, earthloreSurgeBlue } from "./earthlore-surge.ts";
 import { brutalAssaultBlue } from "./brutal-assault.ts";
 
 const manual = { autoPassPriority: false, autoPitch: false, pitchStack: "manual" } as const;
@@ -10,11 +10,15 @@ const manual = { autoPassPriority: false, autoPitch: false, pitchStack: "manual"
 // earthlore-surge-red (ELE137) — Earth Action, cost 2, go again.
 // Printed: "The next attack action card you play this turn gains +5{p}."
 describe("Earthlore Surge family AAA", () => {
-  it("happy: the next attack action card gains +5{p}", () => {
+  it.each([
+    { card: earthloreSurgeRed, expected: 9 },
+    { card: earthloreSurgeYellow, expected: 8 },
+    { card: earthloreSurgeBlue, expected: 7 },
+  ])("$card.slug increases the next attack action", ({ card, expected }) => {
     const game = FabTestEngine.start(
       {
         hero: briar,
-        hand: [earthloreSurgeRed, brutalAssaultBlue],
+        hand: [card, brutalAssaultBlue],
         resourcePoints: 6,
         actionPoints: 1,
         deck: 6,
@@ -24,11 +28,10 @@ describe("Earthlore Surge family AAA", () => {
     );
     const Briar = game.as(briar);
 
-    Briar.play(earthloreSurgeRed);
+    Briar.play(card);
     game.helpers.resolveUntilIdle();
     Briar.attackWith(brutalAssaultBlue);
-    // Brutal Assault base power 4 + 5 from Earthlore Surge = 9.
-    expect(game.combat()?.activeLink?.attackPower).toBe(9);
+    expect(game.combat()?.activeLink?.attackPower).toBe(expected);
   });
 
   it("boundary: without Earthlore Surge the attack is at its printed base power", () => {

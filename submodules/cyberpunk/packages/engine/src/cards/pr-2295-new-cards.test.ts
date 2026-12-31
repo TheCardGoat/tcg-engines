@@ -190,7 +190,7 @@ describe("Welcome to Night City Retail PR #2295 cards", () => {
         legendArea: [
           { card: welcomeToNightCityRetailKerryEurodyneAxeAttitudeAudience, faceDown: false },
         ],
-        fixerDice: ["d4"],
+        fixerDice: ["d4", "d20"],
       },
       {},
       { autoGainGig: false, seed: "kerry-min-roll" },

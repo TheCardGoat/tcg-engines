@@ -29,13 +29,13 @@ export const sonataFantasmia = definePitchFamily(fabPitchFamilies["sonata-fantas
       },
       effect: {
         type: "discard",
+        random: true,
         target: {
           selector: "object",
-          declared: "on-stack",
-          player: "any",
+          declared: "at-resolution",
+          playerTarget: { selector: "any-hero" },
           zones: ["hand"],
           count: 3,
-          random: true,
         },
       },
     },

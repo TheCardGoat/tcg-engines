@@ -1,6 +1,6 @@
 import type { FabEffect } from "@tcg/flesh-and-blood-types";
 import type { FabEffectProposalResult, ProposalContext } from "../shared.ts";
-import { unsupported } from "../shared.ts";
+import { prependRandomIndex, unsupported } from "../shared.ts";
 import { proposeEffect } from "../propose-effect.ts";
 import { nextRandom } from "../../../random.ts";
 
@@ -20,21 +20,23 @@ export function proposeChooseAndCreateToken(
 
   const key = ctx.effectPath.join(".");
   let chosen = ctx.effectOptions[key];
-  if (effect.random === true || chosen === undefined) {
-    if (effect.random === true) {
-      const roll = nextRandom(state.rngState);
-      // Proposal is pure w.r.t. match state mutation — peek only; the create
-      // path does not require consuming RNG here for the non-random default.
-      chosen = effect.options[Math.floor(roll.value * effect.options.length)]!;
-    } else {
-      chosen = effect.options[0]!;
-    }
-  }
+  const index = effect.random
+    ? Math.floor(nextRandom(state.rngState).value * effect.options.length)
+    : null;
+  if (index !== null) chosen = effect.options[index]!;
+  else if (chosen === undefined) chosen = effect.options[0]!;
   if (!effect.options.includes(chosen)) {
     return unsupported(effect, "choose-and-create-token selection not in options");
   }
 
-  return proposeEffect(
+  const creation = (token: string): FabEffect => ({
+    type: "create-token",
+    token,
+    controller: effect.controller ?? effect.chooser,
+    creator: effect.creator ?? "effect-controller",
+    count: 1,
+  });
+  const result = proposeEffect(
     {
       ...ctx,
       effectPath: [...ctx.effectPath, 0],
@@ -48,12 +50,12 @@ export function proposeChooseAndCreateToken(
         },
       },
     },
-    {
-      type: "create-token",
-      token: chosen,
-      controller: effect.controller ?? effect.chooser,
-      creator: effect.creator ?? "effect-controller",
-      count: 1,
-    },
+    effect.create === "unchosen"
+      ? {
+          type: "sequence",
+          steps: effect.options.filter((token) => token !== chosen).map(creation),
+        }
+      : creation(chosen),
   );
+  return index === null ? result : prependRandomIndex(ctx, effect.options.length, index, result);
 }

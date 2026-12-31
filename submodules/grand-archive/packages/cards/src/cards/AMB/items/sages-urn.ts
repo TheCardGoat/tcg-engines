@@ -38,32 +38,29 @@ export const sagesUrn: GrandArchiveCard<GrandArchiveAbilityDefinition, "card"> =
             },
           },
           effect: {
-            kind: "conditional",
-            condition: {
-              kind: "compare",
-              comparison: {
-                left: {
-                  kind: "counter-count",
-                  subject: {
-                    kind: "source",
-                  },
-                  counter: {
-                    named: "age",
-                  },
-                },
-                operator: "lt",
-                right: 4,
-              },
+            kind: "add-counter",
+            subject: {
+              kind: "source",
             },
-            then: {
-              kind: "add-counter",
-              subject: {
-                kind: "source",
+            counter: {
+              named: "age",
+            },
+            amount: 1,
+          },
+          interveningCondition: {
+            kind: "compare",
+            comparison: {
+              left: {
+                kind: "counter-count",
+                subject: {
+                  kind: "source",
+                },
+                counter: {
+                  named: "age",
+                },
               },
-              counter: {
-                named: "age",
-              },
-              amount: 1,
+              operator: "lt",
+              right: 4,
             },
           },
         },

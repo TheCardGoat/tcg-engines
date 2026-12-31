@@ -1,0 +1,3206 @@
+{
+  "format": "Each character is a seed index. W=win; L=loss; X=invalid. First and second share the seed index. Every stage uses seed/rival/index.",
+  "engineRevision": "7d85db6d0b",
+  "games": 6560,
+  "invalid": 0,
+  "uniqueDecks": 81,
+  "campaigns": {
+    "v1": {
+      "authored": {
+        "seed": "meta-nov12-v1/authored",
+        "pilot": "greedy",
+        "games": 432,
+        "invalid": 0,
+        "matchups": [
+          {
+            "candidate": "authored-overwatch-recharge-control",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "WLLL",
+            "second": "LLLL"
+          },
+          {
+            "candidate": "authored-overwatch-recharge-control",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WLWL",
+            "second": "LLLL"
+          },
+          {
+            "candidate": "authored-overwatch-recharge-control",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "WWWL",
+            "second": "LLWW"
+          },
+          {
+            "candidate": "authored-alt-gears-multiplied-economy",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "LLLL",
+            "second": "LLLL"
+          },
+          {
+            "candidate": "authored-alt-gears-multiplied-economy",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WWLW",
+            "second": "LWLL"
+          },
+          {
+            "candidate": "authored-alt-gears-multiplied-economy",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "LWWL",
+            "second": "WLWL"
+          },
+          {
+            "candidate": "authored-yorinobu-two-units-for-one",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "WWLL",
+            "second": "LWLW"
+          },
+          {
+            "candidate": "authored-yorinobu-two-units-for-one",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WLWW",
+            "second": "LWWL"
+          },
+          {
+            "candidate": "authored-yorinobu-two-units-for-one",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "WWWL",
+            "second": "WWWW"
+          },
+          {
+            "candidate": "authored-cyberpsychosis-deadman-burst-insurance",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "LWLW",
+            "second": "WLWW"
+          },
+          {
+            "candidate": "authored-cyberpsychosis-deadman-burst-insurance",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "LWWW",
+            "second": "LLWL"
+          },
+          {
+            "candidate": "authored-cyberpsychosis-deadman-burst-insurance",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "WWWL",
+            "second": "WLWW"
+          },
+          {
+            "candidate": "authored-johnny-fight-ready-steal",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "WWWL",
+            "second": "WWWL"
+          },
+          {
+            "candidate": "authored-johnny-fight-ready-steal",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "LWLL",
+            "second": "LWWW"
+          },
+          {
+            "candidate": "authored-johnny-fight-ready-steal",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "WWWW",
+            "second": "WLWW"
+          },
+          {
+            "candidate": "authored-hanako-netdriver-gigs-draw-engine",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "WLLW",
+            "second": "LLLL"
+          },
+          {
+            "candidate": "authored-hanako-netdriver-gigs-draw-engine",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WWWW",
+            "second": "LLWL"
+          },
+          {
+            "candidate": "authored-hanako-netdriver-gigs-draw-engine",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "LLWL",
+            "second": "WLLW"
+          },
+          {
+            "candidate": "authored-oda-industrial-assembly-pairs-plateaus",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "LWLW",
+            "second": "WWLW"
+          },
+          {
+            "candidate": "authored-oda-industrial-assembly-pairs-plateaus",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WWWW",
+            "second": "LWWL"
+          },
+          {
+            "candidate": "authored-oda-industrial-assembly-pairs-plateaus",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "WWWL",
+            "second": "WLLW"
+          },
+          {
+            "candidate": "authored-judy-top-deck-discount",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "LLLL",
+            "second": "LLLL"
+          },
+          {
+            "candidate": "authored-judy-top-deck-discount",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "LLWL",
+            "second": "LLLL"
+          },
+          {
+            "candidate": "authored-judy-top-deck-discount",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "LWLL",
+            "second": "LLLL"
+          },
+          {
+            "candidate": "authored-relic-placide-surgical-reanimation",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "LLLL",
+            "second": "LWLL"
+          },
+          {
+            "candidate": "authored-relic-placide-surgical-reanimation",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "LLLL",
+            "second": "LLLL"
+          },
+          {
+            "candidate": "authored-relic-placide-surgical-reanimation",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "LLLL",
+            "second": "WLWW"
+          },
+          {
+            "candidate": "authored-relic-smasher-total-sweep",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "LWLW",
+            "second": "LLLL"
+          },
+          {
+            "candidate": "authored-relic-smasher-total-sweep",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WWLL",
+            "second": "LLLL"
+          },
+          {
+            "candidate": "authored-relic-smasher-total-sweep",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "LWWL",
+            "second": "WLLW"
+          },
+          {
+            "candidate": "authored-ryg-low-cost-value",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "WLWW",
+            "second": "WLWW"
+          },
+          {
+            "candidate": "authored-ryg-low-cost-value",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WWWW",
+            "second": "LWWW"
+          },
+          {
+            "candidate": "authored-ryg-low-cost-value",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "WWWW",
+            "second": "WWWW"
+          },
+          {
+            "candidate": "authored-ryb-low-cost-tempo",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "WWLW",
+            "second": "WLLW"
+          },
+          {
+            "candidate": "authored-ryb-low-cost-tempo",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WWWW",
+            "second": "WWWW"
+          },
+          {
+            "candidate": "authored-ryb-low-cost-tempo",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "WWWL",
+            "second": "WLWW"
+          },
+          {
+            "candidate": "authored-rry-llorona-steel-dragon",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "WLWL",
+            "second": "WWWL"
+          },
+          {
+            "candidate": "authored-rry-llorona-steel-dragon",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WWWW",
+            "second": "WWLL"
+          },
+          {
+            "candidate": "authored-rry-llorona-steel-dragon",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "WWWL",
+            "second": "WLWW"
+          },
+          {
+            "candidate": "authored-bbg-towerfall-control",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "WWLL",
+            "second": "LLLL"
+          },
+          {
+            "candidate": "authored-bbg-towerfall-control",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "LWWW",
+            "second": "LWWL"
+          },
+          {
+            "candidate": "authored-bbg-towerfall-control",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "WLWW",
+            "second": "WLWL"
+          },
+          {
+            "candidate": "authored-rry-detonate-gear-curve",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "WWWL",
+            "second": "LLLW"
+          },
+          {
+            "candidate": "authored-rry-detonate-gear-curve",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WWWW",
+            "second": "LWWW"
+          },
+          {
+            "candidate": "authored-rry-detonate-gear-curve",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "WWWL",
+            "second": "WLWW"
+          },
+          {
+            "candidate": "meta-4y2r-smasher-tempo",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "LWLW",
+            "second": "LWWL"
+          },
+          {
+            "candidate": "meta-4y2r-smasher-tempo",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WLLW",
+            "second": "LLWW"
+          },
+          {
+            "candidate": "meta-4y2r-smasher-tempo",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "LWLL",
+            "second": "WLLW"
+          },
+          {
+            "candidate": "meta-4b2g-towerfall-control",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "WWLW",
+            "second": "LLLW"
+          },
+          {
+            "candidate": "meta-4b2g-towerfall-control",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WLLW",
+            "second": "LWWL"
+          },
+          {
+            "candidate": "meta-4b2g-towerfall-control",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "WWLW",
+            "second": "WWLW"
+          },
+          {
+            "candidate": "meta-4r2g-smasher-steel-dragon",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "LWLL",
+            "second": "LWLW"
+          },
+          {
+            "candidate": "meta-4r2g-smasher-steel-dragon",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WWLW",
+            "second": "LLWL"
+          },
+          {
+            "candidate": "meta-4r2g-smasher-steel-dragon",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "LWWL",
+            "second": "WLLW"
+          }
+        ]
+      },
+      "generation-1": {
+        "seed": "meta-nov12-v1/generation-1",
+        "pilot": "greedy",
+        "games": 480,
+        "invalid": 0,
+        "matchups": [
+          {
+            "candidate": "authored-ryg-low-cost-value",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "WLWW",
+            "second": "WWWW"
+          },
+          {
+            "candidate": "authored-ryg-low-cost-value",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WWWW",
+            "second": "WWWW"
+          },
+          {
+            "candidate": "authored-ryg-low-cost-value",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "WWWW",
+            "second": "WWWW"
+          },
+          {
+            "candidate": "authored-ryb-low-cost-tempo",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "WLWL",
+            "second": "WWWW"
+          },
+          {
+            "candidate": "authored-ryb-low-cost-tempo",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WWWL",
+            "second": "WLWW"
+          },
+          {
+            "candidate": "authored-ryb-low-cost-tempo",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "WWWL",
+            "second": "WWWW"
+          },
+          {
+            "candidate": "authored-rry-llorona-steel-dragon",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "LWWL",
+            "second": "LLLW"
+          },
+          {
+            "candidate": "authored-rry-llorona-steel-dragon",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WWWW",
+            "second": "WLLW"
+          },
+          {
+            "candidate": "authored-rry-llorona-steel-dragon",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "LWWW",
+            "second": "WLWL"
+          },
+          {
+            "candidate": "authored-johnny-fight-ready-steal",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "LLLL",
+            "second": "LLWW"
+          },
+          {
+            "candidate": "authored-johnny-fight-ready-steal",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WLLW",
+            "second": "WLWW"
+          },
+          {
+            "candidate": "authored-johnny-fight-ready-steal",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "WLWW",
+            "second": "LWWL"
+          },
+          {
+            "candidate": "brew-8ddc261c2fc0",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "WLWW",
+            "second": "WLWW"
+          },
+          {
+            "candidate": "brew-8ddc261c2fc0",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WWWW",
+            "second": "WLWW"
+          },
+          {
+            "candidate": "brew-8ddc261c2fc0",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "WWWW",
+            "second": "WWWW"
+          },
+          {
+            "candidate": "brew-096a536e6b6a",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "WWWL",
+            "second": "WWWW"
+          },
+          {
+            "candidate": "brew-096a536e6b6a",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WWWW",
+            "second": "WLLW"
+          },
+          {
+            "candidate": "brew-096a536e6b6a",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "WWWW",
+            "second": "WWWW"
+          },
+          {
+            "candidate": "brew-406d2fe3ff3f",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "WLLL",
+            "second": "LLLW"
+          },
+          {
+            "candidate": "brew-406d2fe3ff3f",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "LWLW",
+            "second": "WLLW"
+          },
+          {
+            "candidate": "brew-406d2fe3ff3f",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "LWLW",
+            "second": "WWWL"
+          },
+          {
+            "candidate": "brew-18e88ef26e98",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "WLLL",
+            "second": "LLWL"
+          },
+          {
+            "candidate": "brew-18e88ef26e98",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WWWW",
+            "second": "WLWW"
+          },
+          {
+            "candidate": "brew-18e88ef26e98",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "WLLW",
+            "second": "WLWW"
+          },
+          {
+            "candidate": "brew-2c142c6a8f99",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "WWWL",
+            "second": "WWWW"
+          },
+          {
+            "candidate": "brew-2c142c6a8f99",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WWWW",
+            "second": "WWLW"
+          },
+          {
+            "candidate": "brew-2c142c6a8f99",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "WWWW",
+            "second": "WWWW"
+          },
+          {
+            "candidate": "brew-91ec557a7e99",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "WLWL",
+            "second": "WWWW"
+          },
+          {
+            "candidate": "brew-91ec557a7e99",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WWWL",
+            "second": "WLLW"
+          },
+          {
+            "candidate": "brew-91ec557a7e99",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "WWWW",
+            "second": "WWWW"
+          },
+          {
+            "candidate": "brew-26eed301c3c8",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "WLWL",
+            "second": "LWLW"
+          },
+          {
+            "candidate": "brew-26eed301c3c8",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WWWW",
+            "second": "WLLL"
+          },
+          {
+            "candidate": "brew-26eed301c3c8",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "LWWW",
+            "second": "WWWW"
+          },
+          {
+            "candidate": "brew-b27cad429fa8",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "WLLL",
+            "second": "LLLW"
+          },
+          {
+            "candidate": "brew-b27cad429fa8",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "LWLL",
+            "second": "WLLL"
+          },
+          {
+            "candidate": "brew-b27cad429fa8",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "LWLW",
+            "second": "LWWL"
+          },
+          {
+            "candidate": "brew-83209efc79bf",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "WLWL",
+            "second": "WLLW"
+          },
+          {
+            "candidate": "brew-83209efc79bf",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WWWW",
+            "second": "WLWW"
+          },
+          {
+            "candidate": "brew-83209efc79bf",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "LWWW",
+            "second": "WLWW"
+          },
+          {
+            "candidate": "brew-5b429a248054",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "WLWL",
+            "second": "WWWW"
+          },
+          {
+            "candidate": "brew-5b429a248054",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WWWL",
+            "second": "WLWW"
+          },
+          {
+            "candidate": "brew-5b429a248054",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "WWWL",
+            "second": "WWWW"
+          },
+          {
+            "candidate": "brew-fa5131ee909e",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "LLWL",
+            "second": "WLLL"
+          },
+          {
+            "candidate": "brew-fa5131ee909e",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WWWW",
+            "second": "WLLW"
+          },
+          {
+            "candidate": "brew-fa5131ee909e",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "LWWW",
+            "second": "WLWW"
+          },
+          {
+            "candidate": "brew-48bc11067484",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "LLLL",
+            "second": "LLWW"
+          },
+          {
+            "candidate": "brew-48bc11067484",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WLLW",
+            "second": "WLWW"
+          },
+          {
+            "candidate": "brew-48bc11067484",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "WLLW",
+            "second": "LWWL"
+          },
+          {
+            "candidate": "brew-54dde6ea8bfe",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "WLWL",
+            "second": "WWWW"
+          },
+          {
+            "candidate": "brew-54dde6ea8bfe",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WWWW",
+            "second": "WLLW"
+          },
+          {
+            "candidate": "brew-54dde6ea8bfe",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "LWWW",
+            "second": "WWWW"
+          },
+          {
+            "candidate": "brew-831e6de4c3ad",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "WWWL",
+            "second": "LLLW"
+          },
+          {
+            "candidate": "brew-831e6de4c3ad",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WWWW",
+            "second": "WLLW"
+          },
+          {
+            "candidate": "brew-831e6de4c3ad",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "LWWW",
+            "second": "LWWL"
+          },
+          {
+            "candidate": "brew-e67c6318e447",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "LLLL",
+            "second": "LLWW"
+          },
+          {
+            "candidate": "brew-e67c6318e447",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "LLLW",
+            "second": "WLWW"
+          },
+          {
+            "candidate": "brew-e67c6318e447",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "WLLL",
+            "second": "LWWL"
+          },
+          {
+            "candidate": "brew-08e7c0489409",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "WLWL",
+            "second": "WLWW"
+          },
+          {
+            "candidate": "brew-08e7c0489409",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WWWW",
+            "second": "WLWW"
+          },
+          {
+            "candidate": "brew-08e7c0489409",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "WWWW",
+            "second": "WWWW"
+          }
+        ]
+      },
+      "generation-2": {
+        "seed": "meta-nov12-v1/generation-2",
+        "pilot": "greedy",
+        "games": 480,
+        "invalid": 0,
+        "matchups": [
+          {
+            "candidate": "authored-ryg-low-cost-value",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "WWLL",
+            "second": "WWWW"
+          },
+          {
+            "candidate": "authored-ryg-low-cost-value",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WWLW",
+            "second": "WWWW"
+          },
+          {
+            "candidate": "authored-ryg-low-cost-value",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "LLWW",
+            "second": "WWWW"
+          },
+          {
+            "candidate": "brew-096a536e6b6a",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "WWWL",
+            "second": "LWLW"
+          },
+          {
+            "candidate": "brew-096a536e6b6a",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WLWL",
+            "second": "WWWL"
+          },
+          {
+            "candidate": "brew-096a536e6b6a",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "WWWW",
+            "second": "WWWW"
+          },
+          {
+            "candidate": "brew-2c142c6a8f99",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "WWWL",
+            "second": "WLWW"
+          },
+          {
+            "candidate": "brew-2c142c6a8f99",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WWLL",
+            "second": "WWWW"
+          },
+          {
+            "candidate": "brew-2c142c6a8f99",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "LLWW",
+            "second": "WWWW"
+          },
+          {
+            "candidate": "brew-8ddc261c2fc0",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "WWLL",
+            "second": "WWWW"
+          },
+          {
+            "candidate": "brew-8ddc261c2fc0",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WWLL",
+            "second": "WWWW"
+          },
+          {
+            "candidate": "brew-8ddc261c2fc0",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "LWWW",
+            "second": "WWLW"
+          },
+          {
+            "candidate": "brew-28ccff72fd50",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "WWWL",
+            "second": "WWWL"
+          },
+          {
+            "candidate": "brew-28ccff72fd50",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WLLW",
+            "second": "WWWW"
+          },
+          {
+            "candidate": "brew-28ccff72fd50",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "WWWW",
+            "second": "WWWW"
+          },
+          {
+            "candidate": "brew-71b2ceed17ec",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "WLWL",
+            "second": "LWLW"
+          },
+          {
+            "candidate": "brew-71b2ceed17ec",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WWWW",
+            "second": "WWWL"
+          },
+          {
+            "candidate": "brew-71b2ceed17ec",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "WLWW",
+            "second": "WWWW"
+          },
+          {
+            "candidate": "brew-fc0e1b261e52",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "WWWL",
+            "second": "WLWL"
+          },
+          {
+            "candidate": "brew-fc0e1b261e52",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WLWL",
+            "second": "WWWW"
+          },
+          {
+            "candidate": "brew-fc0e1b261e52",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "LLWW",
+            "second": "WWWL"
+          },
+          {
+            "candidate": "brew-2b924e82ef2c",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "WWLL",
+            "second": "WWWW"
+          },
+          {
+            "candidate": "brew-2b924e82ef2c",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WLLL",
+            "second": "WWWW"
+          },
+          {
+            "candidate": "brew-2b924e82ef2c",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "WLWW",
+            "second": "WWWW"
+          },
+          {
+            "candidate": "brew-e3ab59006c95",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "WWLL",
+            "second": "WWWW"
+          },
+          {
+            "candidate": "brew-e3ab59006c95",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WWLW",
+            "second": "WWWW"
+          },
+          {
+            "candidate": "brew-e3ab59006c95",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "WWWW",
+            "second": "WWWW"
+          },
+          {
+            "candidate": "brew-81b883103136",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "WWWL",
+            "second": "LWLW"
+          },
+          {
+            "candidate": "brew-81b883103136",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WLWL",
+            "second": "WWWL"
+          },
+          {
+            "candidate": "brew-81b883103136",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "WWWW",
+            "second": "WWWW"
+          },
+          {
+            "candidate": "brew-919f9c246ba9",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "WWWL",
+            "second": "WLWW"
+          },
+          {
+            "candidate": "brew-919f9c246ba9",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WLWL",
+            "second": "WWWW"
+          },
+          {
+            "candidate": "brew-919f9c246ba9",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "LLWW",
+            "second": "WWWW"
+          },
+          {
+            "candidate": "brew-5cef542d5d28",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "WWLL",
+            "second": "WWWW"
+          },
+          {
+            "candidate": "brew-5cef542d5d28",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WLLL",
+            "second": "WWWW"
+          },
+          {
+            "candidate": "brew-5cef542d5d28",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "LWWW",
+            "second": "WWLW"
+          },
+          {
+            "candidate": "brew-e7aadcb47d2f",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "WWLL",
+            "second": "WLWW"
+          },
+          {
+            "candidate": "brew-e7aadcb47d2f",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WWLW",
+            "second": "WWWW"
+          },
+          {
+            "candidate": "brew-e7aadcb47d2f",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "LLWW",
+            "second": "WWLW"
+          },
+          {
+            "candidate": "brew-434b1415c94e",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "WWWL",
+            "second": "LWLW"
+          },
+          {
+            "candidate": "brew-434b1415c94e",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WLLL",
+            "second": "WWWW"
+          },
+          {
+            "candidate": "brew-434b1415c94e",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "WLWW",
+            "second": "WWWW"
+          },
+          {
+            "candidate": "brew-7e9b3bffaf6e",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "LWLL",
+            "second": "LWWW"
+          },
+          {
+            "candidate": "brew-7e9b3bffaf6e",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WWWL",
+            "second": "WWWW"
+          },
+          {
+            "candidate": "brew-7e9b3bffaf6e",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "LLWW",
+            "second": "WWWW"
+          },
+          {
+            "candidate": "brew-b62cc2fbc717",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "WWLL",
+            "second": "WWLL"
+          },
+          {
+            "candidate": "brew-b62cc2fbc717",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WWWL",
+            "second": "WLWW"
+          },
+          {
+            "candidate": "brew-b62cc2fbc717",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "WLWW",
+            "second": "WWWL"
+          },
+          {
+            "candidate": "brew-36e451429b72",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "WWLL",
+            "second": "WWWW"
+          },
+          {
+            "candidate": "brew-36e451429b72",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WLWL",
+            "second": "WWWW"
+          },
+          {
+            "candidate": "brew-36e451429b72",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "LLWW",
+            "second": "WWWW"
+          },
+          {
+            "candidate": "brew-05195ea860be",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "WWWL",
+            "second": "LLLL"
+          },
+          {
+            "candidate": "brew-05195ea860be",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WLWL",
+            "second": "LWLL"
+          },
+          {
+            "candidate": "brew-05195ea860be",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "WLWW",
+            "second": "LLLL"
+          },
+          {
+            "candidate": "brew-cb25c3f78b4d",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "WWWW",
+            "second": "WWLW"
+          },
+          {
+            "candidate": "brew-cb25c3f78b4d",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WLWL",
+            "second": "WWWL"
+          },
+          {
+            "candidate": "brew-cb25c3f78b4d",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "WLWW",
+            "second": "WWLL"
+          },
+          {
+            "candidate": "brew-a08744e7fba1",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "WWLL",
+            "second": "WWWL"
+          },
+          {
+            "candidate": "brew-a08744e7fba1",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WLLW",
+            "second": "WWWW"
+          },
+          {
+            "candidate": "brew-a08744e7fba1",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "WWWW",
+            "second": "WWWW"
+          }
+        ]
+      },
+      "selection-greedy": {
+        "seed": "meta-nov12-v1/selection-greedy",
+        "pilot": "greedy",
+        "games": 576,
+        "invalid": 0,
+        "matchups": [
+          {
+            "candidate": "brew-e3ab59006c95",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "WLWLLWLWWLWL",
+            "second": "WWWLWWWWLWWW"
+          },
+          {
+            "candidate": "brew-e3ab59006c95",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WWWWWWWWWWWW",
+            "second": "WWWWWWWWWWLW"
+          },
+          {
+            "candidate": "brew-e3ab59006c95",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "LWLLLWWLWWWW",
+            "second": "WWWWWWWWWWWW"
+          },
+          {
+            "candidate": "brew-096a536e6b6a",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "WWLLLWLWWLWL",
+            "second": "WLWLWWWWLWWW"
+          },
+          {
+            "candidate": "brew-096a536e6b6a",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WWWWWWWWWWWW",
+            "second": "WWWWWWWWWLWW"
+          },
+          {
+            "candidate": "brew-096a536e6b6a",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "LWLLLWWWWWWW",
+            "second": "WWLWLWWWWWWW"
+          },
+          {
+            "candidate": "brew-28ccff72fd50",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "LLLLLWLWLLWL",
+            "second": "WWWWWLLWWWWW"
+          },
+          {
+            "candidate": "brew-28ccff72fd50",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WWWWLWWWWWWW",
+            "second": "WWWWWWWWWWWW"
+          },
+          {
+            "candidate": "brew-28ccff72fd50",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "LWLWWLWLWWWW",
+            "second": "WWWWLWWWWWWW"
+          },
+          {
+            "candidate": "authored-ryg-low-cost-value",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "WLWLLWLWLLWW",
+            "second": "WWWLWWWWLWWW"
+          },
+          {
+            "candidate": "authored-ryg-low-cost-value",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WWWWWWWWWWWW",
+            "second": "WWWWWWWWWWWW"
+          },
+          {
+            "candidate": "authored-ryg-low-cost-value",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "LWWLLWWWWWWW",
+            "second": "WWLWWWLWWWWW"
+          },
+          {
+            "candidate": "authored-ryb-low-cost-tempo",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "WLLWLWLLLLWL",
+            "second": "WWWLWWWWLWWW"
+          },
+          {
+            "candidate": "authored-ryb-low-cost-tempo",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WWWWWWWWWWLW",
+            "second": "WWWWWWWLWWWW"
+          },
+          {
+            "candidate": "authored-ryb-low-cost-tempo",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "WWLLLLWWLWWW",
+            "second": "WWWWWWWWWWWW"
+          },
+          {
+            "candidate": "authored-rry-llorona-steel-dragon",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "WLLWLLWLWLLW",
+            "second": "LWLWWLLLLWWL"
+          },
+          {
+            "candidate": "authored-rry-llorona-steel-dragon",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "LWWWWWWWWWWL",
+            "second": "WLWWWWLWWLWW"
+          },
+          {
+            "candidate": "authored-rry-llorona-steel-dragon",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "WWLLWWWWWWWW",
+            "second": "WWLWWWLWLWWL"
+          },
+          {
+            "candidate": "authored-johnny-fight-ready-steal",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "LWLLWWLLLLLW",
+            "second": "WLWLWLWLWWWW"
+          },
+          {
+            "candidate": "authored-johnny-fight-ready-steal",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WWWWWWLWWWLW",
+            "second": "WWWWWWLWWLWW"
+          },
+          {
+            "candidate": "authored-johnny-fight-ready-steal",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "LWLLLLWWLLLW",
+            "second": "WLWWLWWLWWLL"
+          },
+          {
+            "candidate": "authored-rry-detonate-gear-curve",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "WWLWLWWWWLLL",
+            "second": "LLWLWLLLLWWW"
+          },
+          {
+            "candidate": "authored-rry-detonate-gear-curve",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "LWWWWWWWWWWL",
+            "second": "WWWWWWLLWWWW"
+          },
+          {
+            "candidate": "authored-rry-detonate-gear-curve",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "LWLLWWWWWWWW",
+            "second": "WLLWLWLWLWWL"
+          }
+        ]
+      },
+      "selection-tactical": {
+        "seed": "meta-nov12-v1/selection-tactical",
+        "pilot": "tactical-lite",
+        "games": 120,
+        "invalid": 0,
+        "matchups": [
+          {
+            "candidate": "authored-ryg-low-cost-value",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "LLLL",
+            "second": "LLLL"
+          },
+          {
+            "candidate": "authored-ryg-low-cost-value",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "LWWW",
+            "second": "WWLW"
+          },
+          {
+            "candidate": "authored-ryg-low-cost-value",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "WWWW",
+            "second": "LWLL"
+          },
+          {
+            "candidate": "brew-e3ab59006c95",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "LLWW",
+            "second": "LLLW"
+          },
+          {
+            "candidate": "brew-e3ab59006c95",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WWWW",
+            "second": "WWLW"
+          },
+          {
+            "candidate": "brew-e3ab59006c95",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "WWWW",
+            "second": "LWLL"
+          },
+          {
+            "candidate": "brew-096a536e6b6a",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "LLWL",
+            "second": "LLLL"
+          },
+          {
+            "candidate": "brew-096a536e6b6a",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "LWWL",
+            "second": "LWLW"
+          },
+          {
+            "candidate": "brew-096a536e6b6a",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "WWLL",
+            "second": "LWLW"
+          },
+          {
+            "candidate": "authored-ryb-low-cost-tempo",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "LWWL",
+            "second": "LLLW"
+          },
+          {
+            "candidate": "authored-ryb-low-cost-tempo",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WWWL",
+            "second": "WWLW"
+          },
+          {
+            "candidate": "authored-ryb-low-cost-tempo",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "WWLW",
+            "second": "WWWL"
+          },
+          {
+            "candidate": "brew-28ccff72fd50",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "LLLL",
+            "second": "LLLW"
+          },
+          {
+            "candidate": "brew-28ccff72fd50",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WLLW",
+            "second": "WWWW"
+          },
+          {
+            "candidate": "brew-28ccff72fd50",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "WWWL",
+            "second": "WLLW"
+          }
+        ]
+      },
+      "holdout-greedy": {
+        "seed": "meta-nov12-v1/holdout-greedy",
+        "pilot": "greedy",
+        "games": 720,
+        "invalid": 0,
+        "matchups": [
+          {
+            "candidate": "brew-e3ab59006c95",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "WWWLWWLWWWWWWLWLLWLLWLLWLLLLLLLWWLLWWWLW",
+            "second": "WWWWWWLWWWLLWLWWWWWLWWWWLWWWWWWLWWWWWLWL"
+          },
+          {
+            "candidate": "brew-e3ab59006c95",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WWWLLWLWWWWLWWWWWWWWWWWWWWWWWWWWWWWWWLLL",
+            "second": "WLWWWWWWWWLWWWWWWWWLWWWWLWWWWLWWWWWWWWWL"
+          },
+          {
+            "candidate": "brew-e3ab59006c95",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "LWWWWWWWLWWWWLLWWWWLLWLWLWWLWWLLWWLWWLWW",
+            "second": "WWWWWWLWWWWWWWLWWWWWWWWWWWWWWWWWWWLWWWWW"
+          },
+          {
+            "candidate": "authored-ryb-low-cost-tempo",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "WWWWWLWLWWWLWLLLWWLLLWLWLLLLLWLWLWLWWWLW",
+            "second": "WWWWWWLWWWLWWWWWWWWWLWLWLWWLWWWWWWWWWWWL"
+          },
+          {
+            "candidate": "authored-ryb-low-cost-tempo",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "LWLLWWLLLWWLLWWLWWWWWWWWWWWWWWWLWLLWWLLW",
+            "second": "WWWWWWLWWWWWLWWWWWWLWWWLLWWWWLWWWWWWWWLW"
+          },
+          {
+            "candidate": "authored-ryb-low-cost-tempo",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "LWWWWWWWWWLLWWWWWWWLLWLWWWWLWLWLWWWWWWWW",
+            "second": "WWLWWWWWWWWWWWWLWWWWWWWWWWWLWWWWWWLWWWWW"
+          },
+          {
+            "candidate": "authored-ryg-low-cost-value",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "WWWLLWLLWWLLWLLLLWLLWLLLWLLLWLLWWWWWWWLW",
+            "second": "WWWWWLWWWWLWWWWWWLWWWWLWWWLWWWWWWWWWWWWL"
+          },
+          {
+            "candidate": "authored-ryg-low-cost-value",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "LWLWWLLWLWLWWWWLWWWWWWWWWWWWLWWWWWLWWWWW",
+            "second": "WLWWWWWWWWLWWWWWWWWWWWWWWWWWWLWWWWWWWWWL"
+          },
+          {
+            "candidate": "authored-ryg-low-cost-value",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "LWWWWLWWWWLWWWLWWWWLLWLWLWWWLWWLWWWWWWWW",
+            "second": "WWWWWWLWWWWWWWWWWWWWWWWWLWWWWWWWWLLWWWWW"
+          }
+        ],
+        "comparisons": [
+          {
+            "baseline": "authored-ryb-low-cost-tempo",
+            "lift": 0.012500000000000004,
+            "low": -0.05000000000000001,
+            "high": 0.075
+          },
+          {
+            "baseline": "authored-ryg-low-cost-value",
+            "lift": -0.012500000000000002,
+            "low": -0.07083333333333333,
+            "high": 0.04166666666666668
+          }
+        ]
+      },
+      "holdout-tactical": {
+        "seed": "meta-nov12-v1/holdout-tactical",
+        "pilot": "tactical-lite",
+        "games": 288,
+        "invalid": 0,
+        "matchups": [
+          {
+            "candidate": "brew-e3ab59006c95",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "WLWLLLLLLLWLWLWL",
+            "second": "LWLLLLWLWLLLLWWL"
+          },
+          {
+            "candidate": "brew-e3ab59006c95",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WWLWWLWLWWWLLWLW",
+            "second": "WWWWWLWWWLLWWWWL"
+          },
+          {
+            "candidate": "brew-e3ab59006c95",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "LWWWLLWWWLWLLWWL",
+            "second": "LLWLWLLWLWLWLLWL"
+          },
+          {
+            "candidate": "authored-ryb-low-cost-tempo",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "WLLLLLLWWLLLLLWL",
+            "second": "WLLWLLLWLWLLLLWL"
+          },
+          {
+            "candidate": "authored-ryb-low-cost-tempo",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WWLWWLWLLWLLWWWW",
+            "second": "WWWWWWWWWWWWLWWL"
+          },
+          {
+            "candidate": "authored-ryb-low-cost-tempo",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "LLWWLWWWWLWLLWLL",
+            "second": "LLLLWWLLLWLLLLWW"
+          },
+          {
+            "candidate": "authored-ryg-low-cost-value",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "WLWWLLLWLLLLWLLL",
+            "second": "LLLLWLLLLLLLLWWL"
+          },
+          {
+            "candidate": "authored-ryg-low-cost-value",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WWLWLWWLWWLLLWLW",
+            "second": "WWWWWWWWWLLWLWLL"
+          },
+          {
+            "candidate": "authored-ryg-low-cost-value",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "LWLWLLLWWLWLLLLL",
+            "second": "LLLLWWWLWWLLLLWL"
+          }
+        ],
+        "comparisons": [
+          {
+            "baseline": "authored-ryb-low-cost-tempo",
+            "lift": 0.010416666666666666,
+            "low": -0.09375,
+            "high": 0.11458333333333333
+          },
+          {
+            "baseline": "authored-ryg-low-cost-value",
+            "lift": 0.08333333333333333,
+            "low": -0.020833333333333332,
+            "high": 0.17708333333333334
+          }
+        ]
+      }
+    },
+    "v2": {
+      "screen": {
+        "seed": "meta-nov12-v2/screen",
+        "pilot": "tactical-lite",
+        "games": 432,
+        "invalid": 0,
+        "matchups": [
+          {
+            "candidate": "authored-rry-detonate-gear-curve",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "WLLL",
+            "second": "LWWW"
+          },
+          {
+            "candidate": "authored-rry-detonate-gear-curve",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WW",
+            "second": "WW"
+          },
+          {
+            "candidate": "authored-rry-detonate-gear-curve",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "LL",
+            "second": "WL"
+          },
+          {
+            "candidate": "authored-rry-llorona-steel-dragon",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "WLLL",
+            "second": "LWLW"
+          },
+          {
+            "candidate": "authored-rry-llorona-steel-dragon",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WW",
+            "second": "WW"
+          },
+          {
+            "candidate": "authored-rry-llorona-steel-dragon",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "WL",
+            "second": "WW"
+          },
+          {
+            "candidate": "authored-johnny-fight-ready-steal",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "LLWL",
+            "second": "LWWL"
+          },
+          {
+            "candidate": "authored-johnny-fight-ready-steal",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "LW",
+            "second": "LW"
+          },
+          {
+            "candidate": "authored-johnny-fight-ready-steal",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "WL",
+            "second": "WL"
+          },
+          {
+            "candidate": "brew-e3ab59006c95",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "WLLW",
+            "second": "WWLW"
+          },
+          {
+            "candidate": "brew-e3ab59006c95",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WW",
+            "second": "WW"
+          },
+          {
+            "candidate": "brew-e3ab59006c95",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "WL",
+            "second": "WL"
+          },
+          {
+            "candidate": "authored-ryb-low-cost-tempo",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "WLWL",
+            "second": "LWLL"
+          },
+          {
+            "candidate": "authored-ryb-low-cost-tempo",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WL",
+            "second": "WW"
+          },
+          {
+            "candidate": "authored-ryb-low-cost-tempo",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "LL",
+            "second": "LL"
+          },
+          {
+            "candidate": "meta-4r2g-smasher-steel-dragon",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "LLLW",
+            "second": "WWLW"
+          },
+          {
+            "candidate": "meta-4r2g-smasher-steel-dragon",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WW",
+            "second": "LL"
+          },
+          {
+            "candidate": "meta-4r2g-smasher-steel-dragon",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "LL",
+            "second": "WW"
+          },
+          {
+            "candidate": "authored-cyberpsychosis-deadman-burst-insurance",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "LLLL",
+            "second": "LLWL"
+          },
+          {
+            "candidate": "authored-cyberpsychosis-deadman-burst-insurance",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WL",
+            "second": "WW"
+          },
+          {
+            "candidate": "authored-cyberpsychosis-deadman-burst-insurance",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "LL",
+            "second": "LL"
+          },
+          {
+            "candidate": "ryg-det",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "WLLL",
+            "second": "WWLL"
+          },
+          {
+            "candidate": "ryg-det",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WW",
+            "second": "WW"
+          },
+          {
+            "candidate": "ryg-det",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "WL",
+            "second": "LL"
+          },
+          {
+            "candidate": "ryg-edge",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "WLLL",
+            "second": "WWLL"
+          },
+          {
+            "candidate": "ryg-edge",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WW",
+            "second": "WW"
+          },
+          {
+            "candidate": "ryg-edge",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "LL",
+            "second": "LL"
+          },
+          {
+            "candidate": "ryg-meredith",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "WLWL",
+            "second": "LLLL"
+          },
+          {
+            "candidate": "ryg-meredith",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WW",
+            "second": "LL"
+          },
+          {
+            "candidate": "ryg-meredith",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "LL",
+            "second": "LL"
+          },
+          {
+            "candidate": "ryg-memory",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "WLLL",
+            "second": "WWLL"
+          },
+          {
+            "candidate": "ryg-memory",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WW",
+            "second": "WW"
+          },
+          {
+            "candidate": "ryg-memory",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "LL",
+            "second": "LL"
+          },
+          {
+            "candidate": "ryg-guard",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "WLWL",
+            "second": "WWWW"
+          },
+          {
+            "candidate": "ryg-guard",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WW",
+            "second": "LW"
+          },
+          {
+            "candidate": "ryg-guard",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "LL",
+            "second": "LW"
+          },
+          {
+            "candidate": "ryg-llorona",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "WLWL",
+            "second": "WLWL"
+          },
+          {
+            "candidate": "ryg-llorona",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WW",
+            "second": "WW"
+          },
+          {
+            "candidate": "ryg-llorona",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "WL",
+            "second": "WL"
+          },
+          {
+            "candidate": "ryg-river",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "WLLW",
+            "second": "WLLL"
+          },
+          {
+            "candidate": "ryg-river",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "LW",
+            "second": "WW"
+          },
+          {
+            "candidate": "ryg-river",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "LL",
+            "second": "LW"
+          },
+          {
+            "candidate": "ryb-det",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "WLWL",
+            "second": "LWLL"
+          },
+          {
+            "candidate": "ryb-det",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WW",
+            "second": "WW"
+          },
+          {
+            "candidate": "ryb-det",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "WW",
+            "second": "LL"
+          },
+          {
+            "candidate": "ryb-edge",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "WLLL",
+            "second": "LWLL"
+          },
+          {
+            "candidate": "ryb-edge",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WL",
+            "second": "WW"
+          },
+          {
+            "candidate": "ryb-edge",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "LW",
+            "second": "LL"
+          },
+          {
+            "candidate": "ryb-meredith",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "WLLW",
+            "second": "WWWL"
+          },
+          {
+            "candidate": "ryb-meredith",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WW",
+            "second": "WW"
+          },
+          {
+            "candidate": "ryb-meredith",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "LL",
+            "second": "LL"
+          },
+          {
+            "candidate": "johnny-det",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "LLWL",
+            "second": "LWLL"
+          },
+          {
+            "candidate": "johnny-det",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "LW",
+            "second": "LW"
+          },
+          {
+            "candidate": "johnny-det",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "LW",
+            "second": "WL"
+          },
+          {
+            "candidate": "johnny-edge",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "LWLL",
+            "second": "LLWW"
+          },
+          {
+            "candidate": "johnny-edge",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WW",
+            "second": "WL"
+          },
+          {
+            "candidate": "johnny-edge",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "WW",
+            "second": "WL"
+          },
+          {
+            "candidate": "johnny-meredith",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "WLLL",
+            "second": "LWWL"
+          },
+          {
+            "candidate": "johnny-meredith",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WW",
+            "second": "WL"
+          },
+          {
+            "candidate": "johnny-meredith",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "WL",
+            "second": "WW"
+          },
+          {
+            "candidate": "johnny-racer",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "WLLL",
+            "second": "WLLL"
+          },
+          {
+            "candidate": "johnny-racer",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WW",
+            "second": "WL"
+          },
+          {
+            "candidate": "johnny-racer",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "WW",
+            "second": "LL"
+          },
+          {
+            "candidate": "johnny-smasher",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "LLWL",
+            "second": "LLLL"
+          },
+          {
+            "candidate": "johnny-smasher",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WW",
+            "second": "LL"
+          },
+          {
+            "candidate": "johnny-smasher",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "WL",
+            "second": "WW"
+          },
+          {
+            "candidate": "rry-det3",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "WLLL",
+            "second": "LWLW"
+          },
+          {
+            "candidate": "rry-det3",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WW",
+            "second": "WW"
+          },
+          {
+            "candidate": "rry-det3",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "LL",
+            "second": "WW"
+          },
+          {
+            "candidate": "rry-huscle",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "WLLL",
+            "second": "WWWW"
+          },
+          {
+            "candidate": "rry-huscle",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WW",
+            "second": "WW"
+          },
+          {
+            "candidate": "rry-huscle",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "LL",
+            "second": "LW"
+          },
+          {
+            "candidate": "rry-royce",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "WLLL",
+            "second": "WWWW"
+          },
+          {
+            "candidate": "rry-royce",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WW",
+            "second": "WW"
+          },
+          {
+            "candidate": "rry-royce",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "LL",
+            "second": "WW"
+          },
+          {
+            "candidate": "rry-river",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "LLLL",
+            "second": "LWWW"
+          },
+          {
+            "candidate": "rry-river",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WW",
+            "second": "WW"
+          },
+          {
+            "candidate": "rry-river",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "LL",
+            "second": "WW"
+          },
+          {
+            "candidate": "rrg-zealots",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "WLLL",
+            "second": "WWLL"
+          },
+          {
+            "candidate": "rrg-zealots",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WW",
+            "second": "LW"
+          },
+          {
+            "candidate": "rrg-zealots",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "LL",
+            "second": "LW"
+          }
+        ]
+      },
+      "selection": {
+        "seed": "meta-nov12-v2/selection",
+        "pilot": "tactical-lite",
+        "games": 480,
+        "invalid": 0,
+        "matchups": [
+          {
+            "candidate": "brew-e3ab59006c95",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "WWLWLLLLWW",
+            "second": "LLLLWLWLLL"
+          },
+          {
+            "candidate": "brew-e3ab59006c95",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "LLWLWLWWLL",
+            "second": "WLWLWWLWWW"
+          },
+          {
+            "candidate": "brew-e3ab59006c95",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "WWLWLLLWLW",
+            "second": "LLLLLLLLWW"
+          },
+          {
+            "candidate": "rry-royce",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "WWLLWWLLLL",
+            "second": "LLWWWLWWWW"
+          },
+          {
+            "candidate": "rry-royce",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WLWLWWWWLW",
+            "second": "WWLLWWWWWW"
+          },
+          {
+            "candidate": "rry-royce",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "WWLWWLWWLW",
+            "second": "LLLWWWWLWW"
+          },
+          {
+            "candidate": "authored-rry-llorona-steel-dragon",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "LWLLLWLLLW",
+            "second": "WLWLLLWWWL"
+          },
+          {
+            "candidate": "authored-rry-llorona-steel-dragon",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WLWLWWWWWW",
+            "second": "WWWLWLLWWW"
+          },
+          {
+            "candidate": "authored-rry-llorona-steel-dragon",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "WWWWWLWLLW",
+            "second": "WLLWLWWLWW"
+          },
+          {
+            "candidate": "ryg-llorona",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "LWLWWLWLWW",
+            "second": "LLWLLLWWLW"
+          },
+          {
+            "candidate": "ryg-llorona",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WLWLLLWLLL",
+            "second": "WWWLWWLWWW"
+          },
+          {
+            "candidate": "ryg-llorona",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "WWLWLLLWLW",
+            "second": "LLLWLWLWWW"
+          },
+          {
+            "candidate": "johnny-edge",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "WLLLLWWLWL",
+            "second": "WLWLLLLWLL"
+          },
+          {
+            "candidate": "johnny-edge",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WWWWWWWWLW",
+            "second": "WWLWWWWWWW"
+          },
+          {
+            "candidate": "johnny-edge",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "WWLWWLLWLL",
+            "second": "WLLLWWWWLL"
+          },
+          {
+            "candidate": "johnny-meredith",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "LLLLLLLWLL",
+            "second": "WLWLLLLWLL"
+          },
+          {
+            "candidate": "johnny-meredith",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WWWLWLWLWW",
+            "second": "WLLWWWLWWL"
+          },
+          {
+            "candidate": "johnny-meredith",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "WWWWWLLWWW",
+            "second": "LWLLLWWWWL"
+          },
+          {
+            "candidate": "rry-det3",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "LWLWLWLLLL",
+            "second": "WLWWLLWWWL"
+          },
+          {
+            "candidate": "rry-det3",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "LLLLWLWWWL",
+            "second": "WWLLWWLWWW"
+          },
+          {
+            "candidate": "rry-det3",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "WWWWWLWLLW",
+            "second": "WLLWWWWWWW"
+          },
+          {
+            "candidate": "authored-rry-detonate-gear-curve",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "WWLLWWLWLW",
+            "second": "LLWWLLWLWL"
+          },
+          {
+            "candidate": "authored-rry-detonate-gear-curve",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WLLLWWWWLW",
+            "second": "WWLLWWWWWW"
+          },
+          {
+            "candidate": "authored-rry-detonate-gear-curve",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "WWLWWLWWLW",
+            "second": "LLLWWWWLWW"
+          }
+        ]
+      },
+      "holdout-tactical": {
+        "seed": "meta-nov12-v2/holdout-tactical",
+        "pilot": "tactical-lite",
+        "games": 540,
+        "invalid": 0,
+        "matchups": [
+          {
+            "candidate": "rry-royce",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "LWLWLLWLWLLLWLWLWWLLLLLLLLWWWW",
+            "second": "WLWLLWLWLWWWLWLWLWLLWWWLWWLLLW"
+          },
+          {
+            "candidate": "rry-royce",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WLLWWWWWWLWWWWLWWWWWWWWWWWWWWW",
+            "second": "WWWWWWWWWWWLWWWWWWLWWWWWWWWLWW"
+          },
+          {
+            "candidate": "rry-royce",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "LLWWWWWWWWLWWLLWWLWWLWLWLLLWWW",
+            "second": "WWWLWWWWWWWLWWWWWWWWWWWWLLWWWW"
+          },
+          {
+            "candidate": "brew-e3ab59006c95",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "LLWLWWLLWWWLWLWLLWLLLLWWWLWLWL",
+            "second": "WLLLLLWWLWWLLLLLLWLLLLLLLLLLLW"
+          },
+          {
+            "candidate": "brew-e3ab59006c95",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WWLWWLWLWLWWWWWWWWLWWWWWWWWWWW",
+            "second": "LWWWWWWWWWWLWLLWWWLWWLWWWWWWWL"
+          },
+          {
+            "candidate": "brew-e3ab59006c95",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "LWWWWWWWLWWLWWLWLLWWLWLLWLWWLW",
+            "second": "LLLLWLLLLWLWLLLWLLLWLLLWLLLLLW"
+          },
+          {
+            "candidate": "authored-rry-detonate-gear-curve",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "LWLWWLWLWLLLWLWLWWLLLLWLLWWWWL",
+            "second": "WLWLLWLWLWWWLWLWLLWWWWLWWLLLLW"
+          },
+          {
+            "candidate": "authored-rry-detonate-gear-curve",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WWWWWWWWWWWLWLWWWWWWWWLWWWWWWW",
+            "second": "WWWWWWWWLWWWWWWWWWLLWWWWWWWLWL"
+          },
+          {
+            "candidate": "authored-rry-detonate-gear-curve",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "WLWWWWWWWWLWWLLWWLWLLWLWLLWWLW",
+            "second": "WLWWWWLWWWWLWLWWWLWWWWWWWLWWLW"
+          }
+        ],
+        "comparisons": [
+          {
+            "baseline": "brew-e3ab59006c95",
+            "lift": 0.1722222222222222,
+            "low": 0.10555555555555556,
+            "high": 0.2388888888888889
+          },
+          {
+            "baseline": "authored-rry-detonate-gear-curve",
+            "lift": 0.011111111111111113,
+            "low": -0.049999999999999996,
+            "high": 0.06666666666666667
+          }
+        ]
+      },
+      "holdout-greedy": {
+        "seed": "meta-nov12-v2/holdout-greedy",
+        "pilot": "greedy",
+        "games": 432,
+        "invalid": 0,
+        "matchups": [
+          {
+            "candidate": "rry-royce",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "LWLWLLLLWWWWLLLWLLWWWWWL",
+            "second": "WWWLWWWWLLLLWWWLLWLLLWLW"
+          },
+          {
+            "candidate": "rry-royce",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "LWWWWLWWWWWWWLWWWWWLWLWW",
+            "second": "WWWLWWWWWLWWWLWWWWWWWWLW"
+          },
+          {
+            "candidate": "rry-royce",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "WLWWLWWWLLWLLWWWWWWWWWWW",
+            "second": "WWWWWWLLWWLWLWLWWWWWLLWW"
+          },
+          {
+            "candidate": "brew-e3ab59006c95",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "WLLWLWWLLWWWWLLWWLWWLWWL",
+            "second": "LWWLWWWWLLWWWWWWLLWWWWWL"
+          },
+          {
+            "candidate": "brew-e3ab59006c95",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "LWWWWLWWLWWWWWWWWWWWLWWW",
+            "second": "WWWLWWWWWWWWWWWWWWWWWWWW"
+          },
+          {
+            "candidate": "brew-e3ab59006c95",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "LWWWWWWLWWWWWWWWWWWWWWWW",
+            "second": "WWWWWWWWWWWWWWWWWWWWWWWW"
+          },
+          {
+            "candidate": "authored-rry-detonate-gear-curve",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "LWLWLLLLWWWWLLLWLLWWWLWL",
+            "second": "WLWLWWWWLLLLWWWLWWLLLWLW"
+          },
+          {
+            "candidate": "authored-rry-detonate-gear-curve",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "LWWWWLWLWWWWWLWWWWWLWLWW",
+            "second": "WWWLWWWWWLLWWLWWWWWWWWLW"
+          },
+          {
+            "candidate": "authored-rry-detonate-gear-curve",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "WLWWWWLWLLWWLWWWWLWWWWWW",
+            "second": "WWWWWWLLWWWWLWLWWWLWLLWW"
+          }
+        ],
+        "comparisons": [
+          {
+            "baseline": "brew-e3ab59006c95",
+            "lift": -0.14583333333333334,
+            "low": -0.2222222222222222,
+            "high": -0.06944444444444443
+          },
+          {
+            "baseline": "authored-rry-detonate-gear-curve",
+            "lift": 0.020833333333333332,
+            "low": -0.020833333333333332,
+            "high": 0.06944444444444443
+          }
+        ]
+      },
+      "scout": {
+        "seed": "meta-nov12-v2/scout",
+        "pilot": "tactical-lite",
+        "games": 216,
+        "invalid": 0,
+        "matchups": [
+          {
+            "candidate": "authored-overwatch-recharge-control",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "LL",
+            "second": "LL"
+          },
+          {
+            "candidate": "authored-overwatch-recharge-control",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "LL",
+            "second": "LL"
+          },
+          {
+            "candidate": "authored-overwatch-recharge-control",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "LL",
+            "second": "LL"
+          },
+          {
+            "candidate": "authored-alt-gears-multiplied-economy",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "LL",
+            "second": "LL"
+          },
+          {
+            "candidate": "authored-alt-gears-multiplied-economy",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "LL",
+            "second": "LW"
+          },
+          {
+            "candidate": "authored-alt-gears-multiplied-economy",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "LL",
+            "second": "LW"
+          },
+          {
+            "candidate": "authored-yorinobu-two-units-for-one",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "LL",
+            "second": "LL"
+          },
+          {
+            "candidate": "authored-yorinobu-two-units-for-one",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "LL",
+            "second": "WW"
+          },
+          {
+            "candidate": "authored-yorinobu-two-units-for-one",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "LL",
+            "second": "LL"
+          },
+          {
+            "candidate": "authored-cyberpsychosis-deadman-burst-insurance",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "WL",
+            "second": "LL"
+          },
+          {
+            "candidate": "authored-cyberpsychosis-deadman-burst-insurance",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WL",
+            "second": "WW"
+          },
+          {
+            "candidate": "authored-cyberpsychosis-deadman-burst-insurance",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "LW",
+            "second": "WL"
+          },
+          {
+            "candidate": "authored-johnny-fight-ready-steal",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "WW",
+            "second": "LL"
+          },
+          {
+            "candidate": "authored-johnny-fight-ready-steal",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WW",
+            "second": "LW"
+          },
+          {
+            "candidate": "authored-johnny-fight-ready-steal",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "LW",
+            "second": "WW"
+          },
+          {
+            "candidate": "authored-hanako-netdriver-gigs-draw-engine",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "LL",
+            "second": "LL"
+          },
+          {
+            "candidate": "authored-hanako-netdriver-gigs-draw-engine",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "LL",
+            "second": "LL"
+          },
+          {
+            "candidate": "authored-hanako-netdriver-gigs-draw-engine",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "LW",
+            "second": "LL"
+          },
+          {
+            "candidate": "authored-oda-industrial-assembly-pairs-plateaus",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "LL",
+            "second": "LL"
+          },
+          {
+            "candidate": "authored-oda-industrial-assembly-pairs-plateaus",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "LL",
+            "second": "WW"
+          },
+          {
+            "candidate": "authored-oda-industrial-assembly-pairs-plateaus",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "LW",
+            "second": "WL"
+          },
+          {
+            "candidate": "authored-judy-top-deck-discount",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "LL",
+            "second": "LL"
+          },
+          {
+            "candidate": "authored-judy-top-deck-discount",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WL",
+            "second": "WW"
+          },
+          {
+            "candidate": "authored-judy-top-deck-discount",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "LL",
+            "second": "WL"
+          },
+          {
+            "candidate": "authored-relic-placide-surgical-reanimation",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "LL",
+            "second": "LL"
+          },
+          {
+            "candidate": "authored-relic-placide-surgical-reanimation",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "LL",
+            "second": "LW"
+          },
+          {
+            "candidate": "authored-relic-placide-surgical-reanimation",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "LL",
+            "second": "LW"
+          },
+          {
+            "candidate": "authored-relic-smasher-total-sweep",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "LL",
+            "second": "LL"
+          },
+          {
+            "candidate": "authored-relic-smasher-total-sweep",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "LL",
+            "second": "LW"
+          },
+          {
+            "candidate": "authored-relic-smasher-total-sweep",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "LL",
+            "second": "LL"
+          },
+          {
+            "candidate": "authored-ryg-low-cost-value",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "LW",
+            "second": "LL"
+          },
+          {
+            "candidate": "authored-ryg-low-cost-value",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "LL",
+            "second": "LW"
+          },
+          {
+            "candidate": "authored-ryg-low-cost-value",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "LL",
+            "second": "WL"
+          },
+          {
+            "candidate": "authored-ryb-low-cost-tempo",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "WW",
+            "second": "LW"
+          },
+          {
+            "candidate": "authored-ryb-low-cost-tempo",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "LL",
+            "second": "WW"
+          },
+          {
+            "candidate": "authored-ryb-low-cost-tempo",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "LL",
+            "second": "WL"
+          },
+          {
+            "candidate": "authored-rry-llorona-steel-dragon",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "LL",
+            "second": "WW"
+          },
+          {
+            "candidate": "authored-rry-llorona-steel-dragon",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "LW",
+            "second": "LW"
+          },
+          {
+            "candidate": "authored-rry-llorona-steel-dragon",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "LW",
+            "second": "LW"
+          },
+          {
+            "candidate": "authored-bbg-towerfall-control",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "LL",
+            "second": "LW"
+          },
+          {
+            "candidate": "authored-bbg-towerfall-control",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "LL",
+            "second": "LW"
+          },
+          {
+            "candidate": "authored-bbg-towerfall-control",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "LL",
+            "second": "WL"
+          },
+          {
+            "candidate": "authored-rry-detonate-gear-curve",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "LL",
+            "second": "WW"
+          },
+          {
+            "candidate": "authored-rry-detonate-gear-curve",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "LL",
+            "second": "WW"
+          },
+          {
+            "candidate": "authored-rry-detonate-gear-curve",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "LL",
+            "second": "WW"
+          },
+          {
+            "candidate": "meta-4y2r-smasher-tempo",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "LL",
+            "second": "WW"
+          },
+          {
+            "candidate": "meta-4y2r-smasher-tempo",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "LL",
+            "second": "LW"
+          },
+          {
+            "candidate": "meta-4y2r-smasher-tempo",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "LL",
+            "second": "WL"
+          },
+          {
+            "candidate": "meta-4b2g-towerfall-control",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "LL",
+            "second": "WL"
+          },
+          {
+            "candidate": "meta-4b2g-towerfall-control",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "LL",
+            "second": "WW"
+          },
+          {
+            "candidate": "meta-4b2g-towerfall-control",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "LL",
+            "second": "WW"
+          },
+          {
+            "candidate": "meta-4r2g-smasher-steel-dragon",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "LL",
+            "second": "LL"
+          },
+          {
+            "candidate": "meta-4r2g-smasher-steel-dragon",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "LW",
+            "second": "LW"
+          },
+          {
+            "candidate": "meta-4r2g-smasher-steel-dragon",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "LL",
+            "second": "WW"
+          }
+        ]
+      },
+      "full-tactical": {
+        "seed": "meta-nov12-v2/full-tactical",
+        "pilot": "tactical",
+        "games": 96,
+        "invalid": 0,
+        "matchups": [
+          {
+            "candidate": "rry-royce",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "LLWWWLWL",
+            "second": "LLLLWLLW"
+          },
+          {
+            "candidate": "rry-royce",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WWWWWWWW",
+            "second": "WWWLLLWW"
+          },
+          {
+            "candidate": "rry-royce",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "WLLWWWLW",
+            "second": "LWWLWWLW"
+          },
+          {
+            "candidate": "authored-rry-detonate-gear-curve",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "LLWWWWWW",
+            "second": "WWLLLLLL"
+          },
+          {
+            "candidate": "authored-rry-detonate-gear-curve",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WWWWWWWW",
+            "second": "WWWWWLWW"
+          },
+          {
+            "candidate": "authored-rry-detonate-gear-curve",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "WLWLWWLW",
+            "second": "LLWLWWWL"
+          }
+        ],
+        "comparisons": [
+          {
+            "lift": -0.0625,
+            "low": -0.1875,
+            "high": 0.0625
+          }
+        ]
+      }
+    },
+    "v3": {
+      "screen": {
+        "seed": "meta-nov12-v3/screen",
+        "pilot": "tactical-lite",
+        "games": 308,
+        "invalid": 0,
+        "matchups": [
+          {
+            "candidate": "authored-rry-detonate-gear-curve",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "WWLLL",
+            "second": "LLWWW"
+          },
+          {
+            "candidate": "authored-rry-detonate-gear-curve",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WWW",
+            "second": "WWW"
+          },
+          {
+            "candidate": "authored-rry-detonate-gear-curve",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "LWW",
+            "second": "WWW"
+          },
+          {
+            "candidate": "rry-royce",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "LLLLL",
+            "second": "LLWWW"
+          },
+          {
+            "candidate": "rry-royce",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WWW",
+            "second": "WLW"
+          },
+          {
+            "candidate": "rry-royce",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "LWL",
+            "second": "WWW"
+          },
+          {
+            "candidate": "brew-e3ab59006c95",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "LWWLL",
+            "second": "LLLLL"
+          },
+          {
+            "candidate": "brew-e3ab59006c95",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WLW",
+            "second": "LLW"
+          },
+          {
+            "candidate": "brew-e3ab59006c95",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "WWW",
+            "second": "LLL"
+          },
+          {
+            "candidate": "royce-removal",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "LLWWL",
+            "second": "WLWLW"
+          },
+          {
+            "candidate": "royce-removal",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WWW",
+            "second": "LLW"
+          },
+          {
+            "candidate": "royce-removal",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "LWL",
+            "second": "WWL"
+          },
+          {
+            "candidate": "royce-llorona",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "WLWWL",
+            "second": "LLWWW"
+          },
+          {
+            "candidate": "royce-llorona",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WWW",
+            "second": "WLW"
+          },
+          {
+            "candidate": "royce-llorona",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "LWL",
+            "second": "WWW"
+          },
+          {
+            "candidate": "royce-huscle",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "WLLLL",
+            "second": "WWWLW"
+          },
+          {
+            "candidate": "royce-huscle",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WWW",
+            "second": "WWW"
+          },
+          {
+            "candidate": "royce-huscle",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "LWL",
+            "second": "WWW"
+          },
+          {
+            "candidate": "royce-fang",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "LLLLL",
+            "second": "WLLWL"
+          },
+          {
+            "candidate": "royce-fang",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WWW",
+            "second": "LWW"
+          },
+          {
+            "candidate": "royce-fang",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "WWW",
+            "second": "WWW"
+          },
+          {
+            "candidate": "royce-satori",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "LLWWL",
+            "second": "WLWLW"
+          },
+          {
+            "candidate": "royce-satori",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WWW",
+            "second": "LLL"
+          },
+          {
+            "candidate": "royce-satori",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "LWL",
+            "second": "WWL"
+          },
+          {
+            "candidate": "royce-safety",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "LLWWL",
+            "second": "WWWLL"
+          },
+          {
+            "candidate": "royce-safety",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WWW",
+            "second": "WWL"
+          },
+          {
+            "candidate": "royce-safety",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "LWW",
+            "second": "WWW"
+          },
+          {
+            "candidate": "royce-heist",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "LLLWL",
+            "second": "WLWLW"
+          },
+          {
+            "candidate": "royce-heist",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WWW",
+            "second": "WLW"
+          },
+          {
+            "candidate": "royce-heist",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "LWW",
+            "second": "WWW"
+          },
+          {
+            "candidate": "royce-cyber",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "LLLLL",
+            "second": "LLWLW"
+          },
+          {
+            "candidate": "royce-cyber",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WWW",
+            "second": "WLW"
+          },
+          {
+            "candidate": "royce-cyber",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "LWL",
+            "second": "WWW"
+          },
+          {
+            "candidate": "royce-royce",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "WLLLL",
+            "second": "LLWLW"
+          },
+          {
+            "candidate": "royce-royce",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WWW",
+            "second": "WLW"
+          },
+          {
+            "candidate": "royce-royce",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "LWL",
+            "second": "WWL"
+          },
+          {
+            "candidate": "royce-river",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "LLLWL",
+            "second": "WLWWW"
+          },
+          {
+            "candidate": "royce-river",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WWW",
+            "second": "LWL"
+          },
+          {
+            "candidate": "royce-river",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "LWL",
+            "second": "WWW"
+          },
+          {
+            "candidate": "royce-viktor",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "WWLWL",
+            "second": "LLWWW"
+          },
+          {
+            "candidate": "royce-viktor",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WWW",
+            "second": "LWL"
+          },
+          {
+            "candidate": "royce-viktor",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "LWW",
+            "second": "WWW"
+          }
+        ]
+      },
+      "selection": {
+        "seed": "meta-nov12-v3/selection",
+        "pilot": "tactical-lite",
+        "games": 240,
+        "invalid": 0,
+        "matchups": [
+          {
+            "candidate": "authored-rry-detonate-gear-curve",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "WLWLWWWW",
+            "second": "LWLWLLLL"
+          },
+          {
+            "candidate": "authored-rry-detonate-gear-curve",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WLWLWWWW",
+            "second": "WLWLLWWW"
+          },
+          {
+            "candidate": "authored-rry-detonate-gear-curve",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "WWWLLLWL",
+            "second": "LWWWWWWW"
+          },
+          {
+            "candidate": "royce-safety",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "WLLWWWWL",
+            "second": "LLLWLLLL"
+          },
+          {
+            "candidate": "royce-safety",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WLWLLWWW",
+            "second": "WWLWLWLL"
+          },
+          {
+            "candidate": "royce-safety",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "LWLWLWWL",
+            "second": "WWLLWWWW"
+          },
+          {
+            "candidate": "royce-huscle",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "WLWWWWLL",
+            "second": "LWWWWLLL"
+          },
+          {
+            "candidate": "royce-huscle",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WLWLWLWW",
+            "second": "WWWLWWWW"
+          },
+          {
+            "candidate": "royce-huscle",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "LWWLLLWL",
+            "second": "LWWWWWWW"
+          },
+          {
+            "candidate": "royce-llorona",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "LLWLWWLW",
+            "second": "LLLLLLLL"
+          },
+          {
+            "candidate": "royce-llorona",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "LLWLWLLW",
+            "second": "WWLWWWWW"
+          },
+          {
+            "candidate": "royce-llorona",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "LWLLLWLL",
+            "second": "LWWWWWWW"
+          },
+          {
+            "candidate": "rry-royce",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "WLWLWWWW",
+            "second": "LWWLWLLL"
+          },
+          {
+            "candidate": "rry-royce",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WWWLWWWW",
+            "second": "WWWLLWLW"
+          },
+          {
+            "candidate": "rry-royce",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "LWLLLLWL",
+            "second": "LWWWWWWW"
+          }
+        ]
+      },
+      "holdout-tactical": {
+        "seed": "meta-nov12-v3/holdout-tactical",
+        "pilot": "tactical-lite",
+        "games": 432,
+        "invalid": 0,
+        "matchups": [
+          {
+            "candidate": "royce-huscle",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "WLWLWWLLWWWWWWLWLLLWLLLL",
+            "second": "LWWLWWWWLWLLWLWLWWWLWWWW"
+          },
+          {
+            "candidate": "royce-huscle",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WWWWWLWLLWWWWWWWWWLWWWWL",
+            "second": "WWLWWWWWWWWLWWWWWLWWWLWW"
+          },
+          {
+            "candidate": "royce-huscle",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "WWWWWWWLWWWLLWWWWLWLWWLL",
+            "second": "WLWWWWWLWWWWWWWWLWWWLWWL"
+          },
+          {
+            "candidate": "rry-royce",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "WLLLLWLLWWWWWWLWLLLLLLLL",
+            "second": "LWWLWWWWLWWLLLWLWWWLWWWW"
+          },
+          {
+            "candidate": "rry-royce",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WWWWWLWLLWWWLWWWWWWWWWWW",
+            "second": "WWLWWWWWWWLLWWLWWLWWWWWW"
+          },
+          {
+            "candidate": "rry-royce",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "WWLWWWLLWLWLWWWWLWWLLWLW",
+            "second": "LLWWWWWWLWWWWWWWWWWWWWWL"
+          },
+          {
+            "candidate": "authored-rry-detonate-gear-curve",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "WLLLLWLLLLWWWWLWLWLLLLLL",
+            "second": "LWWWWLWWWWLLLLWLWLWWWWWW"
+          },
+          {
+            "candidate": "authored-rry-detonate-gear-curve",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WWWWWLWLLWWWLWWWWLWWWLWW",
+            "second": "WWWLWWWLWWLWWLLWWWWWWWWW"
+          },
+          {
+            "candidate": "authored-rry-detonate-gear-curve",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "WWLWWWWLWLWLWLWLWWWLLLLW",
+            "second": "LWWWWWWLWWWWWWWWWWWWLWWW"
+          }
+        ],
+        "comparisons": [
+          {
+            "baseline": "rry-royce",
+            "lift": 0.027777777777777776,
+            "low": -0.03472222222222222,
+            "high": 0.09027777777777779
+          },
+          {
+            "baseline": "authored-rry-detonate-gear-curve",
+            "lift": 0.04861111111111111,
+            "low": -0.027777777777777776,
+            "high": 0.125
+          }
+        ]
+      },
+      "full-tactical": {
+        "seed": "meta-nov12-v3/full-tactical",
+        "pilot": "tactical",
+        "games": 144,
+        "invalid": 0,
+        "matchups": [
+          {
+            "candidate": "royce-huscle",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "LWLWWLLWWLLW",
+            "second": "LLLLLWLWLLWW"
+          },
+          {
+            "candidate": "royce-huscle",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WWWLWWWWWWWW",
+            "second": "WWLWWLWWWLWW"
+          },
+          {
+            "candidate": "royce-huscle",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "WWWWWWLLWWWW",
+            "second": "WLLWWLWWLLWW"
+          },
+          {
+            "candidate": "authored-rry-detonate-gear-curve",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "LWLWWWWWWLLW",
+            "second": "WLWLLLLLLWWL"
+          },
+          {
+            "candidate": "authored-rry-detonate-gear-curve",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WWWLWWWWWWWW",
+            "second": "WWWLWWWWWWWW"
+          },
+          {
+            "candidate": "authored-rry-detonate-gear-curve",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "WWWWLWLLWWWW",
+            "second": "WWLLWWWWLLLW"
+          }
+        ],
+        "comparisons": [
+          {
+            "baseline": "authored-rry-detonate-gear-curve",
+            "lift": -0.041666666666666664,
+            "low": -0.1388888888888889,
+            "high": 0.05555555555555555
+          }
+        ]
+      }
+    },
+    "v4": {
+      "huscle-ablation": {
+        "seed": "meta-nov12-v4/huscle-ablation",
+        "pilot": "tactical",
+        "games": 144,
+        "invalid": 0,
+        "matchups": [
+          {
+            "candidate": "rry-huscle",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "LWWWLLWLLWLW",
+            "second": "LWLLWWLWWLWW"
+          },
+          {
+            "candidate": "rry-huscle",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WWWWWWWWWWWW",
+            "second": "WWWWWWWLWWWL"
+          },
+          {
+            "candidate": "rry-huscle",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "WWLWWWLLLLLW",
+            "second": "LLLWLLLWLLLL"
+          },
+          {
+            "candidate": "authored-rry-detonate-gear-curve",
+            "rival": "authored-rry-detonate-gear-curve",
+            "first": "WLWWLLLLLWLL",
+            "second": "LWLLWWWWWLWW"
+          },
+          {
+            "candidate": "authored-rry-detonate-gear-curve",
+            "rival": "meta-4b2g-towerfall-control",
+            "first": "WWLWWWWWWWWW",
+            "second": "WWLLWWWLWLWW"
+          },
+          {
+            "candidate": "authored-rry-detonate-gear-curve",
+            "rival": "meta-4r2g-smasher-steel-dragon",
+            "first": "WWLWWWLLLWWW",
+            "second": "LLLWLLLWLLLL"
+          }
+        ],
+        "comparisons": [
+          {
+            "baseline": "authored-rry-detonate-gear-curve",
+            "lift": 0.027777777777777776,
+            "low": -0.05555555555555556,
+            "high": 0.125
+          }
+        ]
+      }
+    }
+  }
+}

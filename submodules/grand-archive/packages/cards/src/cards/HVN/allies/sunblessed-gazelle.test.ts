@@ -1,3 +1,5 @@
+import { damageScenario } from "../../../testing/damage-scenario.ts";
+import { copies } from "../../../testing/card-scenario.ts";
 import { describe, expect, it } from "vitest";
 import { GrandArchiveTestEngine } from "@tcg/grand-archive-engine/testing";
 import {
@@ -93,3 +95,22 @@ describe("Sunblessed Gazelle", () => {
     check();
   });
 });
+
+/** @covers 4ilomec3u3-a2 */
+for (const influence of [2, 3, 4, 5])
+  for (const damage of [1, 5])
+    it(`draws and recovers up to three when influence is low, influence=${influence}, damage=${damage}`, () => {
+      const { p, q, game, object, pay } = damageScenario(sunblessedGazelle, damage, {
+        reserve: 2,
+        zones: { hand: [sunblessedGazelle], memory: copies(influence - 2), "main-deck": copies(3) },
+        opponent: { hand: copies(5) },
+      });
+      const top = p.zone("main-deck")[0]!,
+        hero = p.zone("field")[0]!;
+      p.activate(sunblessedGazelle, { reservePayment: pay(2) });
+      passEffectsStack(game);
+      expect(p.zone("memory")).toHaveLength(influence);
+      expect(object(top).zone).toBe(influence <= 3 ? "hand" : "main-deck");
+      expect(object(hero).damage).toBe(influence <= 3 ? Math.max(0, damage - 3) : damage);
+      expect(q.zone("hand")).toHaveLength(5);
+    });

@@ -68,6 +68,7 @@ export const burningBladeDance = definePitchFamily(fabPitchFamilies["burning-bla
                       steps: [
                         {
                           type: "deal-damage",
+                          sourceHitsIfDealt: true,
                           damageType: "generic",
                           amount: 1,
                           target: {
@@ -77,29 +78,13 @@ export const burningBladeDance = definePitchFamily(fabPitchFamilies["burning-bla
                             selector: "object",
                             declared: "on-stack",
                             player: "controller",
-                            zones: ["permanent"],
+                            zones: ["weapon", "permanent", "combat-chain"],
                             filter: {
                               typeBox: {
                                 subtypes: ["Dagger"],
                               },
                             },
                             count: 1,
-                          },
-                        },
-                        {
-                          type: "conditional",
-                          condition: {
-                            type: "binding-numeric",
-                            binding: "damage-dealt-this-way",
-                            comparison: { op: "gt", value: 0 },
-                          },
-                          then: {
-                            type: "set-status",
-                            status: "hit",
-                            target: {
-                              selector: "binding",
-                              binding: "it",
-                            },
                           },
                         },
                         {

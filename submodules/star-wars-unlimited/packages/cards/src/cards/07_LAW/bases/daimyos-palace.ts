@@ -11,6 +11,7 @@ export const swuDaimyosPalace = {
   id: "5043366366",
   rarity: "common",
   aspects: ["vigilance"],
+  traits: ["tatooine"],
   types: ["base"],
   setId: {
     set: "LAW",

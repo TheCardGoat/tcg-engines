@@ -39,6 +39,13 @@ export const ZONE_CONFIGS: Record<CardZone, ZoneConfig> = {
     ordered: true,
     ownerScoped: true,
   },
+  resolving: {
+    id: "resolving",
+    name: "Resolving Program",
+    visibility: "public",
+    ordered: false,
+    ownerScoped: true,
+  },
   legendArea: {
     id: "legendArea",
     name: "Legend Area",

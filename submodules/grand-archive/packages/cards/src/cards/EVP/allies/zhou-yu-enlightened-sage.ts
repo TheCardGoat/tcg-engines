@@ -114,35 +114,32 @@ export const zhouYuEnlightenedSage: GrandArchiveCard<GrandArchiveAbilityDefiniti
             },
           ],
           effect: {
-            kind: "conditional",
-            condition: {
-              kind: "collection-exists",
-              collection: {
-                zones: ["field"],
-                player: "controller",
-                filter: {
-                  kind: "any",
-                  filters: [
-                    {
-                      kind: "subtype",
-                      oneOf: ["BOOK"],
-                    },
-                    {
-                      kind: "subtype",
-                      oneOf: ["SCRIPTURE"],
-                    },
-                  ],
-                },
-              },
+            kind: "add-counter",
+            subject: {
+              kind: "champion",
+              player: "controller",
             },
-            then: {
-              kind: "add-counter",
-              subject: {
-                kind: "champion",
-                player: "controller",
+            counter: "enlighten",
+            amount: 1,
+          },
+          interveningCondition: {
+            kind: "collection-exists",
+            collection: {
+              zones: ["field"],
+              player: "controller",
+              filter: {
+                kind: "any",
+                filters: [
+                  {
+                    kind: "subtype",
+                    oneOf: ["BOOK"],
+                  },
+                  {
+                    kind: "subtype",
+                    oneOf: ["SCRIPTURE"],
+                  },
+                ],
               },
-              counter: "enlighten",
-              amount: 1,
             },
           },
         },

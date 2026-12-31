@@ -41,6 +41,7 @@
   "flesh-and-blood.search.found": "{playerId} found {cardName}.",
   "flesh-and-blood.look": "{playerId} looked at a card.",
   "flesh-and-blood.look.private": "{playerId} looked at {cardName}.",
+  "flesh-and-blood.cut": "{playerId} cut their deck.",
   "flesh-and-blood.opt": "{playerId} opted a card.",
   "flesh-and-blood.opt.cards": "{playerId} put {topCount} card{topPlural} on top and {bottomCount} card{bottomPlural} on the bottom.",
   "flesh-and-blood.opt.private": "{playerId} ordered the top as {topNames} (drawn first to last) and the bottom as {bottomNames}.",

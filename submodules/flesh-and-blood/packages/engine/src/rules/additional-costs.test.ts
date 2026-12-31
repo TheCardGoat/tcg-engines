@@ -1,4 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
+import { barbedBarrageRed } from "../../../cards/src/cards/actions/barbed-barrage.ts";
+import { azalea } from "../../../cards/src/cards/heroes/azalea.ts";
+import { deathDealer } from "../../../cards/src/cards/shared/test-recipients.ts";
 import { alphaRampageRed } from "../../../cards/src/cards/actions/alpha-rampage.ts";
 import { boneyardMarauderRed } from "../../../cards/src/cards/actions/boneyard-marauder.ts";
 import { blizzardBlue } from "../../../cards/src/cards/instants/blizzard.ts";
@@ -208,6 +211,73 @@ describe("FAB additional-cost legal commands", () => {
         ),
       ).toBe(false);
     });
+
+    it.each([
+      { ally: false, resources: 4, paired: 0 },
+      { ally: true, resources: 3, paired: 0 },
+      { ally: true, resources: 4, paired: 2 },
+    ])(
+      "enumerates only affordable and complete target declarations (ally $ally, resources $resources)",
+      ({ ally, resources, paired }) => {
+        const game = FabTestEngine.start(
+          {
+            hero: azalea,
+            weapon1: [deathDealer],
+            arsenal: [barbedBarrageRed],
+            hand: [],
+            resourcePoints: resources,
+            deck: 6,
+          },
+          { hero: dash, hand: [], arena: ally ? [cintariSellsword] : [], deck: 6 },
+        );
+        const actor = game.as(azalea);
+        const defender = game.as(dash);
+        const arrow = actor.findCardInZone("arsenal", barbedBarrageRed);
+        const commands = listLegalCommands(game.getRuntime(), actor.id).filter(
+          (c) => c.move === "begin-play" && c.payload.instanceId === arrow,
+        );
+        const paid = commands.filter((c) => c.payload.paidOptionalCostAbilityIds);
+        expect(commands).toHaveLength((ally ? 2 : 1) + paired);
+        expect(paid).toHaveLength(paired);
+        if (!ally) return;
+        const second = defender.findCardInZone("arena", cintariSellsword);
+        const request = {
+          actorId: actor.id,
+          from: "arsenal" as const,
+          instanceId: arrow,
+          attackTargetId: defender.id,
+          additionalAttackTargetId: second,
+        };
+        const quote = quoteFabPlay(game.getState(), request);
+        expect(quote.resourceCost).toBe(4);
+        if (!paired) {
+          expect(quote).toMatchObject({ allowed: false, reasonCode: "insufficient_resources" });
+          return;
+        }
+        expect(quote.allowed).toBe(true);
+        expect(paid.map((c) => [c.payload.target, c.payload.additionalTarget])).toEqual(
+          expect.arrayContaining([
+            [second, defender.id],
+            [defender.id, second],
+          ]),
+        );
+        const choice = paid[0]!;
+        const { additionalTarget, ...incomplete } = choice.payload;
+        expect(game.getRuntime().dispatch(choice.move, actor.id, incomplete)).toMatchObject({
+          accepted: false,
+          errorCode: "illegal_attack_target",
+        });
+        expect(
+          game
+            .getRuntime()
+            .dispatch(choice.move, actor.id, { ...choice.payload, paidOptionalCostAbilityIds: [] }),
+        ).toMatchObject({ accepted: false, errorCode: "illegal_attack_target" });
+        expect(game.getRuntime().dispatch(choice.move, actor.id, choice.payload)).toMatchObject({
+          accepted: true,
+        });
+        expect(game.getState().players[actor.id]?.resourcePoints).toBe(0);
+      },
+    );
 
     it("offers authored generic optional additional costs as explicit pay or decline declarations", () => {
       const game = FabTestEngine.start(

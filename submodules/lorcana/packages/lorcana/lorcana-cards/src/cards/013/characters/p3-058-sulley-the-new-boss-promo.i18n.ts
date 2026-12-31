@@ -61,15 +61,15 @@ export const sulleyTheNewBossP3PromoI18n: Record<Languages, I18nProperties> = {
   },
   es: {
     name: "Sulley",
-    version: "The New Boss",
+    version: "El nuevo jefe",
     text: [
       {
-        title: "Bodyguard",
+        title: "Guardaespaldas",
       },
       {
-        title: "REHIRE",
+        title: "RECONTRATAR",
         description:
-          "When you play this character, you may return a character card from your discard to your hand.",
+          "Cuando juegas con este personaje, puedes devolver una carta de personaje de tu descarte a tu mano.",
       },
     ],
   },

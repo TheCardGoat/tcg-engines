@@ -44,11 +44,8 @@ export const hitAndRun = definePitchFamily(fabPitchFamilies["hit-and-run"], {
         },
         duration: "this-turn",
         appliesTo: {
-          next: {
-            typeBox: {
-              subtypes: ["Attack"],
-            },
-          },
+          next: {},
+          events: ["attack"],
         },
       },
     },

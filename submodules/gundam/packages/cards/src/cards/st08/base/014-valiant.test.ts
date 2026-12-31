@@ -109,7 +109,8 @@ describe("Valiant (ST08-014)", () => {
       });
       const p1 = engine.asPlayer(PLAYER_ONE);
       const unitId = p1.getCardsInZone("battleArea")[0]!;
-      expectSuccess(p1.deployBase(st08Valiant014, { targets: [unitId] }));
+      expectSuccess(p1.deployBase(st08Valiant014));
+      expectSuccess(p1.resolveEffect({ targets: [unitId] }));
       expect(p1.getVisibleCard(unitId)).toMatchObject({ effectiveAp: 4 });
       expect(p1.getHand()).toHaveLength(0);
     });
@@ -121,12 +122,12 @@ describe("Valiant (ST08-014)", () => {
         resourceArea: activeResources(2),
       });
       const p1 = engine.asPlayer(PLAYER_ONE);
-      const shieldsBefore = p1.getCardsInZone("shieldArea").length;
+      const shieldsBefore = p1.shieldCount();
       const handBefore = p1.getHand().length;
       expectSuccess(p1.deployBase(st08Valiant014));
       expect(p1.getCardsInZone("baseSection")).toHaveLength(1);
       expect(p1.getBoardView().pendingChoice).toBeUndefined();
-      expect(p1.getCardsInZone("shieldArea").length).toBe(shieldsBefore - 1);
+      expect(p1.shieldCount()).toBe(shieldsBefore - 1);
       expect(p1.getHand().length).toBe(handBefore);
     });
 
@@ -167,7 +168,8 @@ describe("Valiant (ST08-014)", () => {
       const p1 = engine.asPlayer(PLAYER_ONE);
       const p2 = engine.asPlayer(PLAYER_TWO);
       const unitId = p1.getCardsInZone("battleArea")[0]!;
-      expectSuccess(p1.deployBase(st08Valiant014, { targets: [unitId] }));
+      expectSuccess(p1.deployBase(st08Valiant014));
+      expectSuccess(p1.resolveEffect({ targets: [unitId] }));
       expectSuccess(p1.passPhase());
       expectSuccess(p2.passActionStep());
       expectSuccess(p1.passActionStep());

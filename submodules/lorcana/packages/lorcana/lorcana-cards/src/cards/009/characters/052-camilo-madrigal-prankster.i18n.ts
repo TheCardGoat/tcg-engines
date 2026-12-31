@@ -4,7 +4,13 @@ export const camiloMadrigalPranksterI18n: Record<Languages, I18nProperties> = {
   en: {
     name: "Camilo Madrigal",
     version: "Prankster",
-    text: "MANY FORMS At the start of your turn, you may choose one:\n- This character gets +1 {L} this turn.\n- This character gains Challenger +2 this turn.",
+    text: [
+      {
+        title: "MANY FORMS",
+        description:
+          "At the start of your turn, you may choose one:\n- This character gets +1 {L} this turn.\n- This character gains Challenger +2 this turn.",
+      },
+    ],
   },
   de: {
     name: "Camilo Madrigal",
@@ -29,7 +35,7 @@ export const camiloMadrigalPranksterI18n: Record<Languages, I18nProperties> = {
     text: [
       {
         title: "Métamorphoses",
-        description: "Au début de votre tour, choisissez entre:",
+        description: "Au début de votre tour, vous pouvez choisir entre:",
       },
       {
         title: "• Ce personnage gagne +1 {L} pour le reste de ce tour.",

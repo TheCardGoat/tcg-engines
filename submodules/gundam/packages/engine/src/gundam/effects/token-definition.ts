@@ -1,4 +1,30 @@
+import { TOKEN_PRINTINGS } from "@tcg/gundam-token-data";
 import type { CardEffect, TokenSpec, UnitCard } from "@tcg/gundam-types";
+
+/** Infer a printing only when every gameplay field matches one simple Unit token.
+ * Tokens with additional effects require an explicit reference from the card.
+ */
+function findPrinting(spec: TokenSpec): UnitCard | undefined {
+  if (spec.printedCardNumber) return TOKEN_PRINTINGS[spec.printedCardNumber];
+  if (spec.cantTargetPlayer || spec.restrictions?.length) return undefined;
+  const keywords = spec.keywordEffects ?? [];
+  const matches = Object.values(TOKEN_PRINTINGS).filter(
+    (card): card is UnitCard =>
+      card !== undefined &&
+      card.name === spec.name &&
+      card.ap === spec.ap &&
+      card.hp === spec.hp &&
+      !card.effects?.length &&
+      card.traits.length === spec.traits.length &&
+      card.traits.every((trait, index) => trait === spec.traits[index]) &&
+      card.keywordEffects.length === keywords.length &&
+      card.keywordEffects.every(
+        ({ keyword, value }, index) =>
+          keyword === keywords[index]?.keyword && value === keywords[index]?.value,
+      ),
+  );
+  return matches.length === 1 ? matches[0] : undefined;
+}
 
 /**
  * Build the runtime Unit definition shared by the authoritative engine and
@@ -8,7 +34,7 @@ import type { CardEffect, TokenSpec, UnitCard } from "@tcg/gundam-types";
 export function buildTokenUnitDefinition(
   tokenSpec: TokenSpec,
   syntheticId: string,
-  printed?: UnitCard,
+  printed: UnitCard | undefined = findPrinting(tokenSpec),
 ): UnitCard {
   const cardNumber = printed?.cardNumber ?? tokenSpec.printedCardNumber ?? syntheticId;
   const canonicalId = cardNumber.replace(/[-_]p\d+$/i, "");
@@ -94,5 +120,6 @@ function tokenDisplayText(tokenSpec: TokenSpec): string {
       text.push("This Unit can't be paired with a Pilot.");
     }
   }
+  if (tokenSpec.restrictions?.includes("cannotAttack")) text.push("This Unit can't attack.");
   return text.join(" ") || "-";
 }

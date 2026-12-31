@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vite-plus/test";
 
 import {
+  cards as scrapedCards,
+  CYBERPUNK_CATALOG_ONLY_SLUGS,
   CYBERPUNK_LEGACY_ART_ID_TO_ART_ID,
+  defaultCyberpunkPrintingId,
   getCyberpunkArtIdForPrinting,
   getCyberpunkFreeArtIdsForCanonical,
   getMergedCyberpunkCards,
@@ -10,15 +13,28 @@ import {
 } from "../src/index.ts";
 
 describe("Cyberpunk appearance catalog", () => {
-  it("maps every canonical printing to one reviewed appearance and keeps a free appearance", () => {
-    const cards = getMergedCyberpunkCards();
-    const printings = cards.flatMap((card) => card.printings);
-    const artIds = new Set(printings.map((printing) => printing.artId));
+  it("uses the first free printing in merged order only for playable canonicals", () => {
+    for (const card of getMergedCyberpunkCards()) {
+      const [freeArtId] = getCyberpunkFreeArtIdsForCanonical(card.canonicalId);
+      const expected = card.printings.find((printing) => printing.artId === freeArtId);
+      expect(expected, card.canonicalId).toBeDefined();
+      expect(defaultCyberpunkPrintingId(card.canonicalId), card.canonicalId).toBe(expected?.id);
+    }
+    for (const slug of CYBERPUNK_CATALOG_ONLY_SLUGS) {
+      expect(defaultCyberpunkPrintingId(slug), slug).toBeNull();
+    }
+  });
 
-    expect(cards).toHaveLength(152);
-    expect(printings).toHaveLength(536);
-    expect(artIds).toHaveLength(290);
-    expect(Object.keys(CYBERPUNK_LEGACY_ART_ID_TO_ART_ID)).toHaveLength(printings.length);
+  it("maps every canonical printing to one reviewed appearance and keeps a free appearance", () => {
+    const cards = [
+      ...getMergedCyberpunkCards(),
+      ...scrapedCards.filter((card) => CYBERPUNK_CATALOG_ONLY_SLUGS.has(card.slug)),
+    ];
+    const printings = cards.flatMap((card) => card.printings);
+
+    expect(Object.keys(CYBERPUNK_LEGACY_ART_ID_TO_ART_ID).sort()).toEqual(
+      printings.map((printing) => printing.id).sort(),
+    );
 
     for (const card of cards) {
       const freeArtIds = getCyberpunkFreeArtIdsForCanonical(card.canonicalId);

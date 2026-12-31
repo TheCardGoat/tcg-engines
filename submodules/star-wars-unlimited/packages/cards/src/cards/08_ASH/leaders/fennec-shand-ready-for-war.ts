@@ -43,6 +43,22 @@ export const swuFennecShandReadyForWar = {
       rarity: "rare",
       imageUrl: "https://cdn.starwarsunlimited.com//08010002_EN_Fennec_Shand_Leader_d3ee03d11a.png",
     },
+    {
+      id: "7478211858",
+      artId: "swu-db:7478211858",
+      setCode: "ASH",
+      collectorNumber: "266",
+      rarity: "rare",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/266.png",
+    },
+    {
+      id: "9816151028",
+      artId: "swu-db:9816151028",
+      setCode: "ASH",
+      collectorNumber: "768",
+      rarity: "rare",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/768.png",
+    },
   ],
   abilities: [
     {

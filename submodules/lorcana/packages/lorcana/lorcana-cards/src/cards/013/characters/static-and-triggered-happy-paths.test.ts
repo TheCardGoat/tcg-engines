@@ -785,11 +785,15 @@ describe("Set 13 static and triggered happy paths", () => {
       }),
     ).toBeSuccessfulCommand();
 
+    // Songs have a payment-method choice before their own target selection.
+    expect(testEngine.asPlayerOne().resolveNextPending({ choiceIndex: 0 })).toBeSuccessfulCommand();
     expect(
       testEngine.asPlayerOne().resolvePendingByCard(likeABirdInTheSky, {
         targets: [songTarget],
       }),
     ).toBeSuccessfulCommand();
+    expect(testEngine.asPlayerOne().getCardLore(songTarget)).toBe(songTarget.lore + 1);
+    expect(testEngine.asPlayerOne().hasKeyword(songTarget, "Evasive")).toBe(true);
     expect(testEngine.asPlayerOne().getCardZone(likeABirdInTheSky)).toBe("discard");
   });
 

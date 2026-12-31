@@ -28,6 +28,8 @@ const scenarios = [
   ["spatial", "2 · Board targeting"],
   ["disabled-target", "3 · Unavailable targets"],
   ["options", "4 · Effect choices"],
+  ["colors", "4a · Color choices"],
+  ["search-many", "4b · Long choice search"],
   ["boolean", "5 · Optional effect"],
   ["ordering", "6 · Card order"],
   ["partition", "7 · Destinations"],
@@ -64,7 +66,12 @@ export default function SharedPromptFixture() {
         <a href={buildMountedHref("/simulator-ui-fixtures/interactions")}>Interaction inventory</a>
         <label>
           Scenario{" "}
-          <select value={id} onChange={(event) => setSearch({ case: event.target.value })}>
+          <select
+            value={id}
+            onChange={(event) =>
+              setSearch({ ...Object.fromEntries(search), case: event.target.value })
+            }
+          >
             {scenarios.map(([value, label]) => (
               <option key={value} value={value}>
                 {label}
@@ -253,6 +260,7 @@ function FixtureBoard({
           viewerId="player"
           cards={cards}
           source={source}
+          reducedMotion={reduced}
           onInspect={(card) => {
             surface.minimize();
             inspection.inspect(card);

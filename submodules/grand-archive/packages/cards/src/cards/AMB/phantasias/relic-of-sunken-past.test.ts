@@ -42,7 +42,7 @@ describe("Relic of Sunken Past — recollection sacrifice", () => {
         game.state.stack.some(
           (item) => item.kind === "triggered-ability" && item.ability.id === "dqqwey9xys-a1",
         ),
-      ).toBe(true);
+      ).toBe(water >= 3);
       passEffectsStack(game);
       if (water < 3) {
         expect(game.state.objects[source.objectId]!.zone).toBe("field");

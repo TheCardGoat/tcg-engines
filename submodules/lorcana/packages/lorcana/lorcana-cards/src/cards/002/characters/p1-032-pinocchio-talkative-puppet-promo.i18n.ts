@@ -13,21 +13,23 @@ export const pinocchioTalkativePuppetP1PromoI18n: Record<Languages, I18nProperti
   },
   de: {
     name: "Pinocchio",
-    version: "Talkative Puppet",
+    version: "Redselige Marionette",
     text: [
       {
-        title: "Telling Lies",
-        description: "When you play this character, you may exert chosen opposing character.",
+        title: "Lügengeschichten",
+        description:
+          "Wenn du diesen Charakter ausspielst, darfst du einen gegnerischen Charakter deiner Wahl erschöpfen.",
       },
     ],
   },
   fr: {
     name: "Pinocchio",
-    version: "Talkative Puppet",
+    version: "Marionnette bavarde",
     text: [
       {
-        title: "Telling Lies",
-        description: "When you play this character, you may exert chosen opposing character.",
+        title: "En plein mensonge",
+        description:
+          "Lorsque vous jouez ce personnage, vous pouvez choisir un personnage adverse et l'épuiser.",
       },
     ],
   },

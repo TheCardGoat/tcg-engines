@@ -44,10 +44,7 @@ export function grandArchiveObjectPrintedAbilities(
     object.baseLineageCardId ||
     !object.activeDefinitionId ||
     object.activeDefinitionId === object.definitionId ||
-    !face.typeLine.types.includes("CHAMPION") ||
-    !Object.values(state.objects).some(
-      (card) => card.zone === "inner-lineage" && card.hostId === object.id,
-    )
+    !face.typeLine.types.includes("CHAMPION")
   )
     return abilities;
   const base = requireGrandArchiveCard(program, object.definitionId);
@@ -65,7 +62,12 @@ export function grandArchiveObjectPrintedAbilities(
         functionalZones: ["field"],
       }),
     );
-  return inherited.length ? [...abilities, ...inherited] : abilities;
+  if (!inherited.length) return abilities;
+  // Only cards with inheritable abilities need to inspect their lineage.
+  const hasLineage = Object.values(state.objects).some(
+    (card) => card.zone === "inner-lineage" && card.hostId === object.id,
+  );
+  return hasLineage ? [...abilities, ...inherited] : abilities;
 }
 
 /** Immutable definition arrays can share one flattened view for their lifetime. */
@@ -115,6 +117,7 @@ const ACTION_CARD_ZONES = [
   "graveyard",
   "banishment",
   "material-deck",
+  "song-deck",
   "effects-stack",
   "intent",
 ] as const satisfies readonly GrandArchiveZone[];
@@ -211,6 +214,47 @@ export function grandArchiveAbilityIsFunctional(
   );
 }
 
+type PrintedStaticEffect = {
+  readonly source: GrandArchiveCardInstance;
+  readonly ability: Extract<FlatGrandArchiveAbility, { kind: "static"; staticKind: "effects" }>;
+};
+
+// Printed functionality depends on the face, zone, and lineage. A move creates
+// a new object table. Grants, removals and copies are applied separately.
+const printedEffectsByObjects = new WeakMap<
+  GrandArchiveMatchState["objects"],
+  WeakMap<GrandArchiveMatchProgram, readonly PrintedStaticEffect[]>
+>();
+
+export function grandArchivePrintedStaticEffects(
+  program: GrandArchiveMatchProgram,
+  state: GrandArchiveMatchState,
+): readonly PrintedStaticEffect[] {
+  let programs = printedEffectsByObjects.get(state.objects);
+  if (!programs) {
+    programs = new WeakMap();
+    printedEffectsByObjects.set(state.objects, programs);
+  }
+  const cached = programs.get(program);
+  if (cached) return cached;
+  const printed: PrintedStaticEffect[] = [];
+  for (const source of Object.values(state.objects)) {
+    const face = grandArchiveObjectFace(program, source);
+    // A champion may still inherit abilities from its base definition.
+    if (!face.abilities.length && !source.activeDefinitionId) continue;
+    for (const ability of grandArchiveObjectPrintedAbilities(program, source, state)) {
+      if (
+        ability.kind === "static" &&
+        ability.staticKind === "effects" &&
+        grandArchiveAbilityIsFunctional(face, ability, source)
+      )
+        printed.push({ source, ability });
+    }
+  }
+  programs.set(program, printed);
+  return printed;
+}
+
 /**
  * Resolves the rules object that owns and executes an ability whose text is
  * printed on a hosted card. The printed card remains the ability origin for
@@ -301,6 +345,9 @@ export function grandArchiveEffectPerformsAsSpell(
       );
     case "attempt":
       return grandArchiveEffectPerformsAsSpell(effect.effect);
+    case "reflexive":
+      // The consequence is a separate stack item with its own targeting context.
+      return grandArchiveEffectPerformsAsSpell(effect.action);
     case "bind-value":
       return grandArchiveEffectPerformsAsSpell(effect.effect);
     case "select-modes":

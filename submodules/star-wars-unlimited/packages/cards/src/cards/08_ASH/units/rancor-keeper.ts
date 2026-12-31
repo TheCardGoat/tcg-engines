@@ -39,6 +39,22 @@ export const swuRancorKeeper = {
       rarity: "uncommon",
       imageUrl: "https://cdn.starwarsunlimited.com//08010032_EN_Rancor_Keeper_ab6d602d02.png",
     },
+    {
+      id: "1800807457",
+      artId: "swu-db:1800807457",
+      setCode: "ASH",
+      collectorNumber: "296",
+      rarity: "uncommon",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/296.png",
+    },
+    {
+      id: "3554195816",
+      artId: "swu-db:3554195816",
+      setCode: "ASH",
+      collectorNumber: "534",
+      rarity: "uncommon",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/534.png",
+    },
   ],
   abilities: [
     ability.triggered(

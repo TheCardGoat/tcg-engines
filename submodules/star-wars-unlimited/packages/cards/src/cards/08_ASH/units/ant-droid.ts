@@ -38,6 +38,22 @@ export const swuAntDroid = {
       rarity: "common",
       imageUrl: "https://cdn.starwarsunlimited.com//08010116_EN_Ant_Droid_4d5013bf68.png",
     },
+    {
+      id: "3954373079",
+      artId: "swu-db:3954373079",
+      setCode: "ASH",
+      collectorNumber: "618",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/618.png",
+    },
+    {
+      id: "6866891529",
+      artId: "swu-db:6866891529",
+      setCode: "ASH",
+      collectorNumber: "380",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/380.png",
+    },
   ],
   abilities: [
     {

@@ -2,7 +2,11 @@ import { describe, expect, it } from "vitest";
 import { GrandArchiveTestEngine } from "@tcg/grand-archive-engine/testing";
 
 import { createClassBonusTestChampion } from "../../../testing/class-bonus-test-champion.ts";
-import { answerDecision, passEffectsStack } from "../../../testing/decisions.ts";
+import {
+  answerDecision,
+  declareResolvedAttack,
+  passEffectsStack,
+} from "../../../testing/decisions.ts";
 import { woodlandSquirrels } from "../../DOA/allies/woodland-squirrels.ts";
 import { umbraSight } from "../actions/umbra-sight.ts";
 import { subjugatingLash } from "./subjugating-lash.ts";
@@ -58,19 +62,14 @@ describe("Subjugating Lash — twelve-damage power threshold", () => {
           .slice(0, 2)
           .map((card) => ({ kind: "card", cardId: card.objectId })),
       });
-      expect(game.resolveStackUntilChoice()).toBe("decision");
+      passEffectsStack(game);
+      expect(game.state.decision?.kind).toBe("declare-resolved-attack");
+      expect(game.legalCommands(player.id)).toHaveLength(1);
       const attack = player.card(subjugatingLash, { zone: "intent" });
-      player.executeLegal(
-        (candidate) =>
-          candidate.command.move === "answer-decision" &&
-          typeof candidate.command.answer === "object" &&
-          candidate.command.answer !== null &&
-          "attackerId" in candidate.command.answer &&
-          candidate.command.answer.attackerId === ownChampion.objectId &&
-          !("delegatePlayerId" in candidate.command.answer) &&
-          "targetIds" in candidate.command.answer &&
-          Array.isArray(candidate.command.answer.targetIds) &&
-          candidate.command.answer.targetIds.includes(opponentChampion.objectId),
+      declareResolvedAttack(
+        game,
+        ownChampion.objectId,
+        opponentChampion.objectId,
         "declare Subjugating Lash against the opposing champion",
       );
       expect(game.state.combat?.intentIds).toContain(attack.objectId);

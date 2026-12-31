@@ -7,7 +7,7 @@
   "scripts": {
     "play-cli": "bun ./src/cli.ts",
     "test": "vp test run",
-    "check-types": "vp check --no-fmt src"
+    "check-types": "bun lint --no-script src"
   },
   "dependencies": {
     "@tcg/op-engine": "link:../../../one-piece/packages/engine"

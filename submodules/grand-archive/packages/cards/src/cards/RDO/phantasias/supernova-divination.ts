@@ -103,62 +103,75 @@ export const supernovaDivination: GrandArchiveCard<GrandArchiveAbilityDefinition
                   },
                 },
                 then: {
-                  kind: "reflexive",
-                  action: {
-                    kind: "sacrifice",
-                    subject: {
-                      kind: "source",
-                    },
-                  },
-                  consequence: {
-                    kind: "sequence",
-                    effects: [
-                      {
-                        kind: "continuous",
-                        subjects: {
-                          kind: "each",
-                          collection: {
-                            zones: ["field"],
-                            player: "each-opponent",
-                            filter: {
-                              kind: "type",
-                              oneOf: ["ALLY", "CHAMPION"],
-                            },
-                          },
-                        },
-                        affectedSet: "locked",
-                        duration: {
-                          kind: "this-turn",
-                        },
-                        layer: {
-                          layer: "D",
-                          modifies: "ability",
-                        },
-                        change: {
-                          kind: "remove-abilities",
-                        },
-                      },
-                      {
-                        kind: "deal-damage",
-                        source: {
+                  kind: "sequence",
+                  effects: [
+                    {
+                      kind: "attempt",
+                      effect: {
+                        kind: "sacrifice",
+                        subject: {
                           kind: "source",
                         },
-                        recipient: {
-                          kind: "each",
-                          collection: {
-                            zones: ["field"],
-                            player: "each-opponent",
-                            filter: {
-                              kind: "type",
-                              oneOf: ["ALLY", "CHAMPION"],
+                      },
+                      bindSucceededAs: "prior-effect-succeeded",
+                    },
+                    {
+                      kind: "conditional",
+                      condition: {
+                        kind: "effect-succeeded",
+                        binding: "prior-effect-succeeded",
+                      },
+                      then: {
+                        kind: "sequence",
+                        effects: [
+                          {
+                            kind: "continuous",
+                            subjects: {
+                              kind: "each",
+                              collection: {
+                                zones: ["field"],
+                                player: "each-opponent",
+                                filter: {
+                                  kind: "type",
+                                  oneOf: ["ALLY", "CHAMPION"],
+                                },
+                              },
+                            },
+                            affectedSet: "locked",
+                            duration: {
+                              kind: "this-turn",
+                            },
+                            layer: {
+                              layer: "D",
+                              modifies: "ability",
+                            },
+                            change: {
+                              kind: "remove-abilities",
                             },
                           },
-                        },
-                        amount: 25,
-                        preventable: false,
+                          {
+                            kind: "deal-damage",
+                            source: {
+                              kind: "source",
+                            },
+                            recipient: {
+                              kind: "each",
+                              collection: {
+                                zones: ["field"],
+                                player: "each-opponent",
+                                filter: {
+                                  kind: "type",
+                                  oneOf: ["ALLY", "CHAMPION"],
+                                },
+                              },
+                            },
+                            amount: 25,
+                            preventable: false,
+                          },
+                        ],
                       },
-                    ],
-                  },
+                    },
+                  ],
                 },
               },
             ],

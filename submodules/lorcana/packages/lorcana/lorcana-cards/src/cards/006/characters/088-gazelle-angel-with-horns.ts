@@ -35,9 +35,9 @@ export const gazelleAngelWithHorns: CharacterCard = {
   },
   text: [
     {
-      title: "YOU ARE",
+      title: "YOU CAN REALLY MOVE",
       description:
-        "A REALLY HOT DANCER When you play this character, chosen character gains Evasive until the start of your next turn.",
+        "When you play this character, chosen character gains Evasive until the start of your next turn.",
     },
   ],
   classifications: ["Dreamborn", "Ally"],
@@ -55,8 +55,8 @@ export const gazelleAngelWithHorns: CharacterCard = {
         type: "gain-keyword",
       },
       id: "1b1-1",
-      name: "YOU ARE A REALLY HOT DANCER",
-      text: "YOU ARE A REALLY HOT DANCER When you play this character, chosen character gains Evasive until the start of your next turn.",
+      name: "YOU CAN REALLY MOVE",
+      text: "YOU CAN REALLY MOVE When you play this character, chosen character gains Evasive until the start of your next turn.",
       trigger: {
         event: "play",
         on: "SELF",

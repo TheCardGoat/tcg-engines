@@ -25,6 +25,21 @@ export const piratePlane: ItemCard = {
   rarity: "uncommon",
   cost: 3,
   inkable: true,
+  externalIds: {
+    lorcast: "crd_96d9fb2155ac46969887a04a058af78a",
+    tcgPlayer: "722552",
+  },
+  text: [
+    {
+      title: "DODGE THIS!",
+      description: "When you play this item, you may deal 1 damage to chosen character.",
+    },
+    {
+      title: "BARREL ROLL",
+      description:
+        "{E}, 1 {I} — Chosen character gains Alert this turn. (They can challenge as if they had Evasive.)",
+    },
+  ],
   abilities: [
     {
       id: "osH-1",
@@ -57,17 +72,6 @@ export const piratePlane: ItemCard = {
         target: "CHOSEN_CHARACTER",
       },
       text: "Barrel Roll {E}, 1 {I} — Chosen character gains Alert this turn. (They can challenge as if they had Evasive.)",
-    },
-  ],
-  text: [
-    {
-      title: "Dodge This!",
-      description: "When you play this item, you may deal 1 damage to chosen character.",
-    },
-    {
-      title: "Barrel Roll",
-      description:
-        "{E}, 1 {I} — Chosen character gains Alert this turn. (They can challenge as if they had Evasive.)",
     },
   ],
   i18n: piratePlaneI18n,

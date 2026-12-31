@@ -3,7 +3,7 @@ import { CyberpunkTestEngine, P1 } from "@cyberpunk-engine/testing/index.ts";
 import {
   welcomeToNightCityRetailHanakoArasakaInAGildedCage,
   welcomeToNightCityRetailCorpoSecurity, // cost 2
-  welcomeToNightCityRetailFieldOperator, // cost 2
+  welcomeToNightCityRetailFieldOperator, // cost 3
   welcomeToNightCityRetailMantisBlades, // cost 1
   welcomeToNightCityRetailRebootOptics, // cost 2
   welcomeToNightCityRetailSwordwiseHuscle, // cost 3
@@ -14,8 +14,6 @@ const hanako = welcomeToNightCityRetailHanakoArasakaInAGildedCage; // unit, cost
 describe("Hanako Arasaka — In a Gilded Cage", () => {
   describe("{PLAY} Search top 4, reveal cards with cost == a friendly Gig value, add to hand", () => {
     it("adds cards whose cost matches a friendly Gig value to hand; bottom-decks the rest", () => {
-      // Friendly gig value 2. Top 4: CorpoSec(2), FieldOperator(2), MantisBlades(1),
-      // RebootOptics(2). All three cost-2 cards match; Mantis Blades (cost 1) does not.
       const engine = CyberpunkTestEngine.createWithFixture(
         {
           hand: [hanako],
@@ -32,6 +30,11 @@ describe("Hanako Arasaka — In a Gilded Cage", () => {
         { preserveDeckOrder: true },
       );
       engine.playCard(hanako);
+      engine.resolveScryTo(
+        "hand",
+        [welcomeToNightCityRetailCorpoSecurity, welcomeToNightCityRetailRebootOptics],
+        { as: P1 },
+      );
       // Hanako entered the field.
       expect(engine.getCardsInZone("field", P1).map((c) => c.definitionId)).toContain(hanako.id);
       // Friendly gig value 2. CorpoSec(2) and RebootOptics(2) match -> hand.
@@ -56,6 +59,7 @@ describe("Hanako Arasaka — In a Gilded Cage", () => {
         { preserveDeckOrder: true },
       );
       engine.playCard(hanako);
+      engine.resolveScryTo("hand", [welcomeToNightCityRetailCorpoSecurity], { as: P1 });
       const hand = engine.getCardsInZone("hand", P1).map((c) => c.definitionId);
       expect(hand).toContain(welcomeToNightCityRetailCorpoSecurity.id); // cost 2 matches
       expect(hand).not.toContain(welcomeToNightCityRetailSwordwiseHuscle.id); // cost 3 no match
@@ -81,6 +85,11 @@ describe("Hanako Arasaka — In a Gilded Cage", () => {
         { preserveDeckOrder: true },
       );
       engine.playCard(hanako);
+      engine.resolveScryTo(
+        "hand",
+        [welcomeToNightCityRetailCorpoSecurity, welcomeToNightCityRetailSwordwiseHuscle],
+        { as: P1 },
+      );
       const hand = engine.getCardsInZone("hand", P1).map((c) => c.definitionId);
       expect(hand).toContain(welcomeToNightCityRetailCorpoSecurity.id); // cost 2 == gig 2
       expect(hand).toContain(welcomeToNightCityRetailSwordwiseHuscle.id); // cost 3 == gig 3
@@ -101,6 +110,7 @@ describe("Hanako Arasaka — In a Gilded Cage", () => {
         { preserveDeckOrder: true },
       );
       engine.playCard(hanako);
+      engine.resolveScryTo("hand", [], { as: P1 });
       // Neither cost 3 nor cost 1 equals 2 -> nothing added to hand from the search.
       const hand = engine.getCardsInZone("hand", P1).map((c) => c.definitionId);
       expect(hand).not.toContain(welcomeToNightCityRetailSwordwiseHuscle.id);

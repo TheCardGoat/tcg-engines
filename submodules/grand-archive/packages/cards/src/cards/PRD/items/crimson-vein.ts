@@ -23,7 +23,7 @@ export const crimsonVein: GrandArchiveCard<GrandArchiveAbilityDefinition, "card"
       elements: ["EXIA"],
       stats: {},
       rulesText:
-        "[Class Bonus] Crimson Vein enters the field with three blood counters on it.\n\nWhenever you recover, put a blood counter on Crimson Vein.\n\nYour champion gets +XLIFE, where X is the amount of blood counters on Crimson Vein.\n\n\n\n",
+        "[Class Bonus] Crimson Vein enters the field with three blood counters on it.\n\nWhenever you recover, put a blood counter on Crimson Vein.\n\nYour champion gets +XLIFE, where X is the amount of blood counters on Crimson Vein.",
       abilities: [
         {
           id: "QwF7kvdpFz-a1",

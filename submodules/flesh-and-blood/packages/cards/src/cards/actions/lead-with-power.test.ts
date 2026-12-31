@@ -9,14 +9,18 @@ import { dash } from "../heroes/dash.ts";
 import { bravo } from "../heroes/bravo.ts";
 import { snatchRed } from "./snatch.ts";
 import { clashOfMightBlue } from "./clash-of-might.ts";
-import { leadWithPowerRed } from "./lead-with-power.ts";
+import { leadWithPowerRed, leadWithPowerYellow, leadWithPowerBlue } from "./lead-with-power.ts";
 
 describe("lead-with-power family AAA", () => {
-  it("happy: next Brute or Guardian attack gets +3{p} and creates a Might token", () => {
+  it.each([
+    { card: leadWithPowerRed, expected: 7 },
+    { card: leadWithPowerYellow, expected: 6 },
+    { card: leadWithPowerBlue, expected: 5 },
+  ])("$card.slug increases a qualifying attack and creates Might", ({ card, expected }) => {
     const game = FabTestEngine.start(
       {
         hero: bravo,
-        hand: [leadWithPowerRed, clashOfMightBlue],
+        hand: [card, clashOfMightBlue],
         resourcePoints: 3,
         actionPoints: 1,
         deck: 6,
@@ -25,16 +29,16 @@ describe("lead-with-power family AAA", () => {
     );
     const Bravo = game.as(bravo);
 
-    Bravo.play(leadWithPowerRed);
+    Bravo.play(card);
     game.helpers.resolveUntilIdle();
 
     expect(Bravo.zone("arena")).toContain("token:might");
-    expectFabCard(Bravo, leadWithPowerRed).toBeIn("graveyard");
+    expectFabCard(Bravo, card).toBeIn("graveyard");
     expectFabPlayer(Bravo).toHaveAP(1);
 
     Bravo.playAttack(clashOfMightBlue);
 
-    expectCombat(game).toHaveAttackPower(7);
+    expectCombat(game).toHaveAttackPower(expected);
   });
 
   it("boundary: a Generic attack does not get +3{p}", () => {

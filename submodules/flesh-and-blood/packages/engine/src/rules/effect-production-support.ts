@@ -33,8 +33,8 @@ export const FAB_EFFECT_PRODUCTION_SUPPORT = {
   conditional: partial("canonical condition branches", "unmodeled conditions"),
   optional: partial("persisted boolean decision and then branch", "unsupported child leaves"),
   "for-each": partial(
-    "deterministic hero sets with iteration-subject binding + nested effects",
-    "object-cohort iteration beyond hero sets",
+    "deterministic hero and all-object sets, including different names and nested effects",
+    "non-deterministic subject selection",
   ),
   "remove-counters": partial(
     "constant count and deterministic targets",
@@ -90,6 +90,10 @@ export const FAB_EFFECT_PRODUCTION_SUPPORT = {
     "dynamic destinations or targets",
   ),
   "bind-aura": partial("a resolving Aura bound to one controlled Ally", "invalid sources or hosts"),
+  cut: partial(
+    "CR 8.5.59 controller deck, hidden order preserved",
+    "cutting another player’s deck",
+  ),
   "reorder-deck": partial(
     "known binding cohorts returning to their controller's deck",
     "unresolved bindings and cross-player deck ownership",
@@ -139,16 +143,16 @@ export const FAB_EFFECT_PRODUCTION_SUPPORT = {
     "interactive multi-card chooser UI",
   ),
   "choose-new-targets": partial(
-    "CR 1.8.5f retarget of the live attack to original legal targets (unique auto-bind, empty no-op, public chooser)",
-    "retarget of non-attack targeted sources (arcane pings still on the stack)",
+    "CR 1.8.5f live attack and declared damage effect targets on the stack (unique auto-bind, empty no-op, public chooser)",
+    "retargeting effects that do not deal damage",
   ),
   "choose-same-name-group": partial(
     "bounded at-resolution pool, nonempty exact-name cohort, and ordered remainder",
     "dynamic or unbounded source pools",
   ),
   "contract-task": partial(
-    "complete-contract observation when task already satisfied",
-    "persistent contract progress tracking",
+    "Per-event banish, hit and token creation for each attack on the open chain (CR 8.5.39).",
+    "Multi-step tasks and contracts on non-attacking permanents",
   ),
   "contract-watch": unsupported("condition+effect contract watch"),
   "start-game": unsupported("pregame effect procedure"),
@@ -196,6 +200,10 @@ export const FAB_EFFECT_PRODUCTION_SUPPORT = {
   reclash: partial(
     "typed replacement-only continuation of an exact provisional clash outcome",
     "standalone resolution outside a clash-outcome replacement",
+  ),
+  "remove-from-game": partial(
+    "self-replacement on a graveyard destination, including discard",
+    "standalone resolution outside a graveyard replacement",
   ),
   "swap-clash-reveals": partial(
     "replacement-only clash reveal swap (you reveal their top, they reveal yours)",

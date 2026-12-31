@@ -5,6 +5,7 @@ node_modules/
 dist/
 .svelte-kit/
 .turbo/
+.vite-hooks/
 coverage/
 test-results/
 playwright-report/
@@ -26,3 +27,14 @@ playwright-report/
 .idea/
 .vscode/*
 !.vscode/extensions.json
+
+# Local validation and issue triage
+/output/
+/artifacts/
+.playwright-cli/
+.triage/
+**/docs/exec-plans/active/cyberpunk-practice-readiness/
+bug_reports[._]*
+.public-export-report.txt
+*.iml
+/submodules/gundam/tools/bot-bench/reports/

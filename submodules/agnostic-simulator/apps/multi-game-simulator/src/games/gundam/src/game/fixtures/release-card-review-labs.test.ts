@@ -1,3 +1,4 @@
+import * as catalog from "@tcg/gundam-cards";
 import { asPlayerId, pilotSatisfiesUnitLinkCondition } from "@tcg/gundam-engine";
 import { describe, expect, it } from "vite-plus/test";
 
@@ -28,7 +29,18 @@ function definitionsIn(
 
 describe("release card review labs", () => {
   it("excludes release cards without a structured effect", () => {
-    expect(RELEASE_REVIEW_CARDS).toHaveLength(122);
+    const sets = Object.groupBy(RELEASE_REVIEW_CARDS, (card) => card.cardNumber.split("-")[0]!);
+    expect(
+      Object.fromEntries(Object.entries(sets).map(([code, cards]) => [code, cards?.length])),
+    ).toEqual({
+      ST10: 11,
+      GD05: 111,
+      ST11: 12,
+      ST12: 13,
+      GD06: 112,
+      ST13: 13,
+      ST14: 12,
+    });
     expect(RELEASE_REVIEW_ENTRIES.every(({ card }) => (card.effects?.length ?? 0) > 0)).toBe(true);
 
     const reviewedCardNumbers = RELEASE_REVIEW_CARDS.map((card) => card.cardNumber);
@@ -561,6 +573,110 @@ describe("release card review labs", () => {
       expect(command?.type).toBe("command");
       expect(command?.traits).toContain("special move");
     } finally {
+      dev.bot?.dispose();
+    }
+  });
+
+  it("covers every structured card from GD05 and ST10 onward", () => {
+    const expected: string[] = [];
+    for (const entry of Object.values(catalog)) {
+      if (
+        !entry ||
+        typeof entry !== "object" ||
+        !("cardNumber" in entry) ||
+        typeof entry.cardNumber !== "string" ||
+        !("effects" in entry) ||
+        !Array.isArray(entry.effects) ||
+        !entry.effects.length
+      )
+        continue;
+      const match = /^(GD|ST)(\d+)-\d{3}$/u.exec(entry.cardNumber);
+      if (match && Number(match[2]) >= (match[1] === "GD" ? 5 : 10))
+        expected.push(entry.cardNumber);
+    }
+    expect(RELEASE_REVIEW_CARDS.map((card) => card.cardNumber).sort()).toEqual(expected.sort());
+  });
+
+  it.each(["GD06-086", "GD06-100"])("pays the reduced pairing cost in %s", (code) => {
+    const dev = loadReleaseCardReviewLab(code, "pair");
+    const adapter = createEngineAdapter({
+      runtime: dev.runtime,
+      staticResources: dev.staticResources,
+      viewerId: dev.p1Id,
+    });
+    const unsubscribe = adapter.subscribe(() => {});
+    try {
+      const pilot = definitionsIn(dev, DEV_PLAYER_ONE, "hand").find(
+        ({ definition }) => definition.cardNumber === code,
+      );
+      const host = definitionsIn(dev, DEV_PLAYER_ONE, "battleArea").find(
+        ({ definition }) => definition.type === "unit",
+      );
+      if (!pilot || !host || host.definition.type !== "unit")
+        throw new Error("Missing pairing choices");
+      expect(pilot.definition.cost).toBe(1);
+      if (code === "GD06-086") expect(host.definition.linkCondition).toContain("[Mashymre Cello]");
+      else {
+        expect(host.definition.traits).toContain("dianna counter");
+        expect(host.definition.level).toBeGreaterThanOrEqual(5);
+      }
+      const resources = () =>
+        definitionsIn(dev, DEV_PLAYER_ONE, "resourceArea")
+          .filter(
+            ({ instanceId }) =>
+              !dev.runtime.getState().ctx.zones.private.cardMeta[instanceId]?.exhausted,
+          )
+          .map(({ instanceId }) => instanceId);
+      const before = resources();
+      expect(before.length).toBeGreaterThan(0);
+      const paired = adapter.submit("assignPilot", {
+        pilotId: pilot.instanceId,
+        unitId: host.instanceId,
+      });
+      expect(paired.ok, JSON.stringify(paired)).toBe(true);
+      expect(dev.runtime.getState().G.pilotAssignments[host.instanceId]).toBe(pilot.instanceId);
+      expect(resources()).toEqual(before);
+    } finally {
+      unsubscribe();
+      dev.bot?.dispose();
+    }
+  });
+
+  it("resolves Neo Lorrnoke against a Unit at the paired AP limit", () => {
+    const dev = loadReleaseCardReviewLab("GD06-092", "when-paired");
+    const adapter = createEngineAdapter({
+      runtime: dev.runtime,
+      staticResources: dev.staticResources,
+      viewerId: dev.p1Id,
+    });
+    const unsubscribe = adapter.subscribe(() => {});
+    try {
+      const [pilot] = definitionsIn(dev, DEV_PLAYER_ONE, "hand");
+      const [host] = definitionsIn(dev, DEV_PLAYER_ONE, "battleArea");
+      const [target] = definitionsIn(dev, DEV_PLAYER_TWO, "battleArea");
+      if (
+        pilot?.definition.type !== "pilot" ||
+        host?.definition.type !== "unit" ||
+        target?.definition.type !== "unit"
+      )
+        throw new Error("Missing pairing choices");
+      expect(pilot.definition.cardNumber).toBe("GD06-092");
+      expect(
+        host.definition.traits.some((trait) => trait === "orb" || trait === "phantom pain"),
+      ).toBe(true);
+      expect(target.definition.ap).toBeGreaterThan(host.definition.ap);
+      expect(target.definition.ap).toBe(host.definition.ap + pilot.definition.apBonus);
+      const pair = adapter.submit("assignPilot", {
+        pilotId: pilot.instanceId,
+        unitId: host.instanceId,
+      });
+      expect(pair.ok, JSON.stringify(pair)).toBe(true);
+      expect(dev.runtime.getState().G.damage[target.instanceId] ?? 0).toBe(0);
+      const resolved = adapter.submit("resolveEffect", { targets: [target.instanceId] });
+      expect(resolved.ok, JSON.stringify(resolved)).toBe(true);
+      expect(dev.runtime.getState().G.damage[target.instanceId]).toBe(1);
+    } finally {
+      unsubscribe();
       dev.bot?.dispose();
     }
   });

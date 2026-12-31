@@ -35,6 +35,22 @@ export const swuOperationCinder = {
       rarity: "rare",
       imageUrl: "https://cdn.starwarsunlimited.com//08010151_EN_Operation_Cinder_02443471ff.png",
     },
+    {
+      id: "0174008741",
+      artId: "swu-db:0174008741",
+      setCode: "ASH",
+      collectorNumber: "415",
+      rarity: "rare",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/415.png",
+    },
+    {
+      id: "5325199837",
+      artId: "swu-db:5325199837",
+      setCode: "ASH",
+      collectorNumber: "653",
+      rarity: "rare",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/653.png",
+    },
   ],
   abilities: [
     {

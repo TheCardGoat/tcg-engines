@@ -47,6 +47,7 @@ function fixture() {
     catalog: { cards },
     manifest,
     runtimeRegistry,
+    i18n: new Map(),
     resolvePrinting: (printingId) => cardsByPrintingId.get(printingId),
   };
 }
@@ -118,4 +119,185 @@ test("reports every issue by default and caps only explicit summary output", () 
   assert.equal("issueSamples" in full, false);
   assert.equal(compact.issueSamples.printings.length, 20);
   assert.equal("issues" in compact, false);
+});
+
+function pitchFixture() {
+  const input = fixture();
+  for (const [index, card] of input.catalog.cards.entries()) {
+    const bonus = 3 - index;
+    card.functionalTextPlain = "The next attack gets +" + bonus + "{p}.";
+    const ability = {
+      id: card.canonicalId + ":boost",
+      text: card.functionalTextPlain,
+      effect: { type: "modify-numeric", amount: bonus },
+    };
+    input.runtimeRegistry.set(card.canonicalId, {
+      ...card,
+      base: { abilities: [ability], keywords: [] },
+    });
+    input.i18n.set(card.canonicalId, { locales: { en: { text: card.functionalTextPlain } } });
+  }
+  return input;
+}
+
+test("compares changed printed amounts across all three pitch pairs", () => {
+  const result = auditCardCatalogSync(pitchFixture());
+  assert.equal(result.ok, true);
+  assert.deepEqual(result.layers.printedValues, { checkedCards: 3, comparedPairs: 3, issues: [] });
+});
+
+test("per-card IDs and localized ability text do not imply different effects", () => {
+  const input = pitchFixture();
+  input.runtimeRegistry.get(canonicalIds.blue).base.abilities[0].effect.amount = 3;
+  const result = auditCardCatalogSync(input);
+  assert.equal(result.ok, false);
+  assert.deepEqual(
+    result.layers.printedValues.issues.map((issue) => issue.code),
+    ["identical-pitch-effects"],
+  );
+  assert.equal(result.layers.printedValues.issues[0].slug, "head-jab-blue");
+});
+
+test("checks English numbers even if the effects are distinct and the wording differs", () => {
+  const input = pitchFixture();
+  input.i18n.get(canonicalIds.yellow).locales.en.text = "Your next attack gains +3{p}.";
+  const result = auditCardCatalogSync(input);
+  assert.equal(result.ok, false);
+  assert.deepEqual(
+    result.layers.printedValues.issues.map((issue) => issue.code),
+    ["printed-value-mismatch"],
+  );
+  assert.equal(result.layers.printedValues.issues[0].printed, "+2 {p}");
+});
+
+test("reports a changed resource cost and symbol outside a pitch family", () => {
+  const input = fixture();
+  input.catalog.cards[0].functionalTextPlain = "Pay {r}{r}{r}.";
+  input.i18n.set(canonicalIds.red, { locales: { en: { text: "Pay {p}{p}." } } });
+  const result = auditCardCatalogSync(input);
+  assert.equal(result.ok, false);
+  assert.equal(result.layers.printedValues.issues[0].code, "printed-value-mismatch");
+});
+
+test("checks keyword values and accepts identical effects when only printed stats change", () => {
+  const input = pitchFixture();
+  for (const [i, card] of input.catalog.cards.entries()) {
+    const text = i === 0 ? "Ward 3" : "Ward 2";
+    card.functionalTextPlain = text;
+    input.i18n.get(card.canonicalId).locales.en.text = text;
+    input.runtimeRegistry.get(card.canonicalId).base = {
+      abilities: [],
+      keywords: [{ name: "ward", value: i === 0 ? 3 : 2 }],
+    };
+  }
+  const result = auditCardCatalogSync(input);
+  assert.equal(result.ok, true);
+  assert.equal(result.layers.printedValues.comparedPairs, 2);
+});
+
+test("reports missing English for a card that has printed rules", () => {
+  const input = pitchFixture();
+  input.i18n.delete(canonicalIds.yellow);
+  const result = auditCardCatalogSync(input);
+  assert.equal(result.ok, false);
+  assert.equal(result.layers.printedValues.issues[0].code, "missing-english-text");
+});
+
+test("a trigger for this card being destroyed must identify the source", () => {
+  const input = pitchFixture();
+  const card = input.catalog.cards.find((card) => card.canonicalId === canonicalIds.red);
+  const event = { name: "destroy", observes: { kind: "none" } };
+  input.runtimeRegistry.get(canonicalIds.red).base.abilities = [
+    { kind: "static", staticKind: "triggered", trigger: { kind: "event", event } },
+  ];
+  const problems = () =>
+    auditCardCatalogSync(input).layers.printedValues.issues.map((i) => [i.code, i.slug]);
+  const setText = (text) => {
+    card.functionalTextPlain = text;
+    input.i18n.get(canonicalIds.red).locales.en.text = text;
+  };
+  setText("Phantasm\nWhen this is destroyed, create an Ash token.");
+  assert.deepEqual(problems(), [["unscoped-self-destroy", "head-jab-red"]]);
+  event.observes = { kind: "source", selector: "moved-object" };
+  assert.deepEqual(problems(), []);
+  setText("Whenever a card is destroyed, create an Ash token.");
+  event.observes = { kind: "none" };
+  assert.deepEqual(problems(), []);
+});
+
+test("unqualified next attacks include weapons, while an attack action card can require a subtype", () => {
+  const input = pitchFixture();
+  const effect = input.runtimeRegistry.get(canonicalIds.red).base.abilities[0].effect;
+  effect.appliesTo = { next: { typeBox: { subtypes: ["Attack"] } } };
+  const problems = () =>
+    auditCardCatalogSync(input).layers.printedValues.issues.map((i) => [i.code, i.slug]);
+  assert.deepEqual(problems(), [["attack-excludes-proxies", "head-jab-red"]]);
+  effect.appliesTo = { next: {}, events: ["attack"] };
+  assert.deepEqual(problems(), []);
+  effect.appliesTo = { next: { typeBox: { subtypes: ["Attack"] } } };
+  const card = input.catalog.cards.find((card) => card.canonicalId === canonicalIds.red);
+  for (const text of [
+    "When this hits a hero, their first attack during their next turn gets -4{p}.",
+    "This card's next attack this turn gets go again.",
+    "Your attacks this turn get dominate.",
+    "Whenever this deals damage, if it was fused, attacks get +1{p} this combat chain.",
+  ]) {
+    card.functionalTextPlain = text;
+    input.i18n.get(canonicalIds.red).locales.en.text = text;
+    assert.deepEqual(problems(), [["attack-excludes-proxies", "head-jab-red"]], text);
+  }
+  card.functionalTextPlain = "Your next attack action card gets +3{p}.";
+  input.i18n.get(canonicalIds.red).locales.en.text = card.functionalTextPlain;
+  assert.deepEqual(problems(), []);
+});
+
+test("recognizes source triggers inside granted abilities, independent of printed numbers", () => {
+  const input = pitchFixture();
+  const event = {
+    name: "attack",
+    observes: { kind: "event-object", selector: "attack", filter: { name: "This" } },
+  };
+  input.runtimeRegistry.get(canonicalIds.red).base.abilities.push({
+    effect: {
+      type: "grant-property",
+      property: { kind: "ability", ability: { trigger: { kind: "event", event } } },
+    },
+  });
+  const result = auditCardCatalogSync(input);
+  assert.equal(result.ok, false);
+  assert.deepEqual(
+    result.layers.printedValues.issues.map((i) => [i.code, i.slug]),
+    [["literal-self-trigger", "head-jab-red"]],
+  );
+  event.observes.filter.name = "Dawnblade";
+  assert.equal(auditCardCatalogSync(input).ok, true);
+  event.observes = { kind: "source", selector: "attack" };
+  assert.equal(auditCardCatalogSync(input).ok, true);
+});
+
+test("checks printed X coefficients and constant parts at runtime, including zero", () => {
+  const input = fixture();
+  const card = input.catalog.cards[0];
+  Object.assign(card, { cost: 0, costXMultiplier: 2 });
+  const read = (cost, multiplier) => {
+    input.runtimeRegistry.set(card.canonicalId, {
+      canonicalId: card.canonicalId,
+      base: {
+        numeric: { cost },
+        ...(multiplier === undefined ? {} : { costXMultiplier: multiplier }),
+      },
+    });
+    return auditCardCatalogSync(input).layers.exports.issues.map((issue) => issue.code);
+  };
+  assert.deepEqual(read(0, 2), []);
+  for (const [amount, x] of [
+    [1, 2],
+    [0, undefined],
+    [0, 1],
+    [undefined, 2],
+  ]) {
+    assert.deepEqual(read(amount, x), ["runtime-cost-mismatch"]);
+  }
+  delete card.costXMultiplier;
+  assert.deepEqual(read(0, 1), ["runtime-cost-mismatch"]);
 });

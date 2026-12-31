@@ -4,13 +4,12 @@ official_source:
   url: "https://rules.gatcg.com/game-mechanics/game-mechanics-types-of-effects/types-of-effects-continuous-effects"
   relation: "current_index"
 ---
-
 # Types of Effects - Continuous Effects
 
 #### General Rules:
 
 1. Continuous effects can be generated due to resolved cards or abilities and can modify properties, stats, or other characteristics of cards, objects, activations, and materialization and can modify or set rules of the game or can affect players for defined or indefinite durations.
-2. The duration of continuous effects is typically described by the rules text of the card that creates that effect. If no such duration is specified, the continuous effect lasts until the end of the game or until the object source of the ability leaves the field. The duration of continuous effects may be modified by conditions, typically using the wording “as long as,” which will update the "on-or-off" mode of that ability during [State-based](/game-mechanics/game-mechanics-miscellaneous-topics/state-based-checks-and-effects.md) checks.
+2. The duration of continuous effects is typically described by the rules text of the card that creates that effect. If no such duration is specified, the continuous effect lasts until the end of the game or until the object source of the ability leaves the field. The duration of continuous effects may be modified by conditions, typically using the wording “as long as,” which will update the "on-or-off" mode of that ability during [State-based](https://rules.gatcg.com/game-mechanics/game-mechanics-miscellaneous-topics/state-based-checks-and-effects.md) checks.
 3. There is no frame of time in which a player can act where cards, objects, activations, and materializations would not be under modifying continuous effects.
 
 #### Instanced Effects
@@ -20,7 +19,7 @@ official_source:
 
 #### Static Effects
 
-1. If a continuous effect that modifies or sets rules in a game of Grand Archive is statically applied, the game will apply that effect to all cards within the described set at all times. These are known as "Static Effects" and can affect cards, objects, activations, and materializations that were not initially present when the object or card that created the effect first began. These effects can use language such as "have" and "are." See [here](/glossary/game-terms.md#have-gain-get-become-are).
+1. If a continuous effect that modifies or sets rules in a game of Grand Archive is statically applied, the game will apply that effect to all cards within the described set at all times. These are known as "Static Effects" and can affect cards, objects, activations, and materializations that were not initially present when the object or card that created the effect first began. These effects can use language such as "have" and "are." See [here](https://rules.gatcg.com/glossary/game-terms.md#have-gain-get-become-are).
 
 {% hint style="info" %}
 E.g., inspiring Call is an example of an instanced continuous effect specifies that "allies you control get +1 power." Any allies that enter after the fact would not receive the +1 power as this effect is generated at the resolution of Inspiring Call. On the Other hand, Claude's ability to give all Automaton allies you control the abilities of Taunt and "On Death: Glimpse 3" is a continuous static ability. Allies that fit the set of "Automaton allies you control" will benefit from the ability, even if those allies entered play after Claude did. (I.e., those Automaton allies have a later [timestamp](#timestamps).)

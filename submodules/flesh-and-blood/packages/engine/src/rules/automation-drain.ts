@@ -55,30 +55,24 @@ export function drainFabAutomation(
       // non-automatable decision still stops both pass drains below).
       const decisionAnswers = drainDecisionAutomation(() => runtime.getState(), answerDecision);
       automaticActions.push(
-        ...decisionAnswers.map(
-          (automaticDecision): FabAutomationAction => ({
-            kind: "decision",
-            ...automaticDecision,
-          }),
-        ),
+        ...decisionAnswers.map((automaticDecision): FabAutomationAction => ({
+          kind: "decision",
+          ...automaticDecision,
+        })),
       );
       const triggerPasses = drainOptionalTriggerAutomation(() => runtime.getState(), passPriority);
       automaticActions.push(
-        ...triggerPasses.map(
-          (automaticPass): FabAutomationAction => ({
-            kind: "trigger",
-            ...automaticPass,
-          }),
-        ),
+        ...triggerPasses.map((automaticPass): FabAutomationAction => ({
+          kind: "trigger",
+          ...automaticPass,
+        })),
       );
       const priorityPasses = drainPriorityAutomation(runtime, passPriority);
       automaticActions.push(
-        ...priorityPasses.map(
-          (automaticPass): FabAutomationAction => ({
-            kind: "priority",
-            ...automaticPass,
-          }),
-        ),
+        ...priorityPasses.map((automaticPass): FabAutomationAction => ({
+          kind: "priority",
+          ...automaticPass,
+        })),
       );
       if (decisionAnswers.length + triggerPasses.length + priorityPasses.length === 0) break;
       const state = runtime.getState();

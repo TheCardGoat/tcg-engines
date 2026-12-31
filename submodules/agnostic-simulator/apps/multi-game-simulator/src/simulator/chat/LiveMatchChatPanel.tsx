@@ -1,9 +1,15 @@
 import { CHAT_PRESET_KEYS, CHAT_PRESETS } from "@tcg/simulator-runtime/chat";
-import { ChatPanel } from "@tcg/simulator-ui";
+import { ChatPanel, type ChatPanelProps } from "@tcg/simulator-ui";
 import { useSimulatorLiveChat } from "../providers/live-chat-context";
 
 /** Presentation only; the match provider owns history and socket subscriptions. */
-export function LiveMatchChatPanel({ canSend = true }: { canSend?: boolean }) {
+export function LiveMatchChatPanel({
+  canSend = true,
+  ...consent
+}: Pick<
+  ChatPanelProps,
+  "readOnly" | "canSend" | "canRequestFreeText" | "onRequestFreeText" | "freeTextProposalPending"
+>) {
   const { messages, freeTextEnabled, sendPreset, sendText } = useSimulatorLiveChat();
   return (
     <ChatPanel
@@ -13,6 +19,7 @@ export function LiveMatchChatPanel({ canSend = true }: { canSend?: boolean }) {
       freeTextEnabled={freeTextEnabled}
       onSendPreset={sendPreset}
       onSendText={sendText}
+      {...consent}
       compact
     />
   );

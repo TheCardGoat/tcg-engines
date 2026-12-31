@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  expectFabCard,
   expectFabPlayer,
   FAB_MANUAL_HARNESS,
   FabTestEngine,
@@ -8,7 +9,7 @@ import { dash } from "../heroes/dash.ts";
 import { dromai } from "../heroes/dromai.ts";
 import { ash } from "../tokens/ash.ts";
 import { nimblismBlue } from "./nimblism.ts";
-import { dustupRed } from "./dustup.ts";
+import { dustupRed, dustupYellow, dustupBlue } from "./dustup.ts";
 
 /**
  * Dustup (DRO014) — Draconic Illusionist Action - Attack. Red 0-cost 4{p}/3{d}.
@@ -17,19 +18,37 @@ import { dustupRed } from "./dustup.ts";
  */
 
 describe("Dustup (DRO014) AAA", () => {
-  it("happy: when this hits, create an Ash then transform it into an Aether Ashwing", () => {
+  it.each([dustupRed, dustupYellow, dustupBlue])(
+    "can transform the only Ash created by a hit from $slug",
+    (card) => {
+      const game = FabTestEngine.start(
+        { hero: dromai, hand: [card], actionPoints: 1, deck: 6 },
+        { hero: dash, hand: [], deck: 6 },
+        FAB_MANUAL_HARNESS,
+      );
+      const Dromai = game.as(dromai);
+      Dromai.playAttack(card);
+      game.closeCombat({ entityTargets: "maximum" });
+      expectFabPlayer(Dromai).toHaveTokenCount("ash", 0);
+      const wing = Dromai.cardIn("arena", "token:aether-ashwing");
+      const material = game.getState().containers.subcardsByHostId[wing.instanceId] ?? [];
+      expect(material).toHaveLength(1);
+      expect(game.getState().objects[material[0]!]?.canonicalId).toBe("token:ash");
+      expectFabCard(Dromai, wing).toHaveKeyword("phantasm");
+    },
+  );
+
+  it("can leave the created Ash in the arena without transforming it", () => {
     const game = FabTestEngine.start(
       { hero: dromai, hand: [dustupRed], actionPoints: 1, deck: 6 },
-      { hero: dash, life: 20, hand: [], deck: 6 },
+      { hero: dash, hand: [], deck: 6 },
       FAB_MANUAL_HARNESS,
     );
     const Dromai = game.as(dromai);
-
     Dromai.playAttack(dustupRed);
-    game.closeCombat({ entityTargets: "maximum" });
-
-    expect(Dromai.zone("arena")).toContain("token:ash");
+    game.closeCombat({ entityTargets: "minimum" });
     expectFabPlayer(Dromai).toHaveTokenCount("ash", 1);
+    expect(Dromai.zone("arena")).not.toContain("token:aether-ashwing");
   });
 
   it("boundary: a blocked miss creates no Ash and no Ashwing", () => {

@@ -4,7 +4,13 @@ export const peterPanLostBoyLeaderI18n: Record<Languages, I18nProperties> = {
   en: {
     name: "Peter Pan",
     version: "Lost Boy Leader",
-    text: "I CAME TO LISTEN TO THE STORIES Once per turn, when this character moves to a location, gain lore equal to that location's {L}.",
+    text: [
+      {
+        title: "I CAME TO LISTEN TO THE STORIES",
+        description:
+          "Once per turn, when this character moves to a location, gain lore equal to that location's {L}.",
+      },
+    ],
   },
   de: {
     name: "Peter Pan",

@@ -1,6 +1,5 @@
 import { createGatewayConnectionManager, type GatewayConnectionManager } from "@tcg/gateway-client";
-import { normalizeOrigin } from "@tcg/simulator-runtime/gateway";
-import type { RuntimeApiEnv } from "../../runtime/gameRuntimeApi";
+import { gatewayOrigin } from "../../runtime/gameRuntimeApi";
 
 /**
  * Module-level singleton: the ONE source of truth for gateway sockets in the
@@ -21,17 +20,10 @@ export type GatewayManagerAnalyticsSink = (
 
 let analyticsSink: GatewayManagerAnalyticsSink | null = null;
 
-function resolveGatewayOrigin(): string {
-  const env = import.meta.env as RuntimeApiEnv;
-  const explicit = env.VITE_GAME_SERVER_WS_URL ?? env.VITE_GATEWAY_WS_URL;
-  // The manager appends `/${slug}` internally, so hand it the bare origin.
-  return normalizeOrigin(explicit ?? "wss://gateway.tcg.online");
-}
-
 export function getGatewayManager(): GatewayConnectionManager {
   if (!manager) {
     manager = createGatewayConnectionManager({
-      gatewayOrigin: resolveGatewayOrigin(),
+      gatewayOrigin: gatewayOrigin(),
       onAnalytics: (event, payload) => analyticsSink?.(event, payload),
       // Socket.IO already owns transport liveness. This application ping is
       // only latency telemetry, so sample it without generating a request

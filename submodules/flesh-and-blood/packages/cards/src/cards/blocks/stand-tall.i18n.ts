@@ -5,7 +5,7 @@ export const standTallYellowI18n: FleshAndBloodCardI18n = {
   locales: {
     en: {
       name: "Stand Tall",
-      text: "While this is defending, whenever the attacking hero plays or activates a reaction this chain link, this gets +2{p}.",
+      text: "While this is defending, whenever the attacking hero plays or activates a reaction this chain link, this gets +2{d}.",
       typeText: "Warrior Block",
     },
   },

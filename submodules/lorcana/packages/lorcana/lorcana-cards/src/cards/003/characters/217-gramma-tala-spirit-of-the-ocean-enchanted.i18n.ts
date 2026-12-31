@@ -23,7 +23,7 @@ export const grammaTalaSpiritOfTheOceanEnchantedI18n: Record<Languages, I18nProp
           "<Gestaltwandel> 5 (Du kannst 5 {I} zahlen, um diesen Charakter auf einen deiner Gramma-Tala-Charaktere auszuspielen.)",
       },
       {
-        title: "Weißt du, wer du bist?",
+        title: "Weißt du jetzt, wer du bist?",
         description:
           "Jedes Mal, wenn eine Karte in deinen Tintenvorrat gelegt wird, sammelst du 1 Legende.",
       },

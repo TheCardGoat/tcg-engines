@@ -10,11 +10,15 @@ export const radiantForcefield = definePitchFamily(fabPitchFamilies["radiant-for
         type: "prevention",
         preventionKind: "fixed",
         amount: 1,
-        optionalCost: {
-          class: "effect",
+        additionalModification: {
           type: "banish",
-          from: "soul",
-          count: 1,
+          target: {
+            selector: "object",
+            declared: "at-resolution",
+            player: "controller",
+            zones: ["soul"],
+            count: 1,
+          },
         },
         duration: "while-in-arena",
       },

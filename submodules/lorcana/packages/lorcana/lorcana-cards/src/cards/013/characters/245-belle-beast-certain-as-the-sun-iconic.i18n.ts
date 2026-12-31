@@ -13,9 +13,9 @@ export const belleBeastCertainAsTheSunIconicI18n: Record<Languages, I18nProperti
         description: "Whenever this character quests, ready all cards in your inkwell.",
       },
       {
-        title: "APPRECIATIVE AUDIENCE 6",
+        title: "APPRECIATIVE AUDIENCE",
         description:
-          "{I} — Ready your other characters. They can't quest for the rest of this turn.",
+          "6 {I} — Ready your other characters. They can't quest for the rest of this turn.",
       },
     ],
   },
@@ -64,7 +64,8 @@ export const belleBeastCertainAsTheSunIconicI18n: Record<Languages, I18nProperti
     version: "Come il Sole ad Est",
     text: [
       {
-        title: "<Trasformazione> 6 {I}",
+        title:
+          "<Trasformazione> 6 {I} (Puoi pagare 6 {I} per giocare questa carta sopra a uno dei tuoi personaggi chiamato Belle o La Bestia.)",
       },
       {
         title: "Danza Suggestiva",

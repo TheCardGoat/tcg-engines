@@ -234,23 +234,20 @@ describe("retail aggregate visual benches", () => {
         "true",
       );
 
-      const resolvingCard = view.container.querySelector<HTMLElement>(
-        '[data-testid="resolving-program"]',
-      );
+      // The Unit stays on the field. Its trigger highlights that card instead
+      // of showing a second copy on the resolving plane.
       expectEqual(
-        "Augmented Negotiators resolving trigger source",
-        resolvingCard?.getAttribute("data-card-id"),
-        augmentedNegotiators.instanceId,
-      );
-      expectEqual(
-        "Augmented Negotiators resolving trigger type",
-        resolvingCard?.getAttribute("data-card-type"),
+        "Augmented Negotiators source type",
+        sourceCard?.getAttribute("data-card-type"),
         "unit",
       );
-      // The resolving stage hides the visible label; it reads via aria-label.
-      if (!resolvingCard?.getAttribute("aria-label")?.includes("Blocker trigger")) {
-        throw new Error("Expected resolving source helper text to say Blocker trigger.");
-      }
+      expectEqual(
+        "duplicate Augmented Negotiators on the resolving plane",
+        view.container.querySelector(
+          `[data-testid="resolving-program"][data-card-id="${augmentedNegotiators.instanceId}"]`,
+        ),
+        null,
+      );
 
       const discardId = pendingChoice.payload.eligibleIds?.[0];
       if (!discardId) {

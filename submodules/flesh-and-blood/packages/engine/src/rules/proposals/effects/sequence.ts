@@ -6,6 +6,7 @@ import type { FabEffectProposalResult, ProposalContext } from "../shared.ts";
 import {
   conditionHolds,
   layerWithEventBindings,
+  layerWithTokenRecipient,
   liveReanchorBindings,
   proposedObjectResetCount,
   withObjectIncarnationOffset,
@@ -51,6 +52,16 @@ export function proposeSequence(
     const stepGroups = result.eventGroups ?? (result.events.length > 0 ? [result.events] : []);
     eventGroups.push(...stepGroups);
     resolvingLayer = layerWithEventBindings(resolvingLayer, result.events);
+    if (effective.type === "create-token") {
+      resolvingLayer = layerWithTokenRecipient(
+        stepCtx.state,
+        resolvingLayer,
+        effective,
+        stepCtx.targetPath,
+        stepCtx.effectTargets,
+        stepCtx.effectPath,
+      );
+    }
     if (result.events.length > 0) {
       const preview = reduceFabEventJournal(
         workingState,
@@ -78,10 +89,12 @@ export function proposeSequence(
                 event.data.amount > 0,
             ),
           );
+          let damageDealt = 0;
           const heroKeys = new Set<string>();
           for (const batch of preview.batches) {
             for (const event of batch.events) {
               if (event.name !== "deal-damage" || event.data.amount <= 0) continue;
+              damageDealt += event.data.amount;
               const damageTarget = event.data.target;
               if ("kind" in damageTarget && damageTarget.kind === "hero") {
                 heroKeys.add(damageTarget.playerId);
@@ -101,6 +114,7 @@ export function proposeSequence(
             ...resolvingLayer,
             bindings: {
               ...resolvingLayer.bindings,
+              "damage-dealt-this-way": damageDealt,
               "dealt-damage-to-hero": dealtDamageToHero ? "true" : "false",
               "heroes-dealt-damage-this-way-count": heroKeys.size,
             },

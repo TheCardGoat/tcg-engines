@@ -286,7 +286,7 @@ export function activationDestroyRequirements(
       target: {
         selector: "object",
         declared: "at-resolution",
-        player: "controller",
+        player: cost.player ?? "controller",
         zones: destroyUnderThis ? ["under"] : ["permanent"],
         ...(cost.filter && !destroyUnderThis ? { filter: cost.filter } : {}),
         count,

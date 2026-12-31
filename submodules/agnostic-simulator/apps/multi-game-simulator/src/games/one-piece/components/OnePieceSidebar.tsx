@@ -18,6 +18,7 @@ import classes from "./OnePieceTabletopBoard.module.css";
 
 export interface OnePieceSidebarProps {
   readonly board: OnePieceStaticBoard;
+  readonly controllerLabel?: string;
   readonly actions?: readonly LegalCommandDescriptor[];
   readonly onAction?: (action: LegalCommandDescriptor) => void;
   readonly onReportBug?: () => void;
@@ -25,12 +26,13 @@ export interface OnePieceSidebarProps {
 
 export function OnePieceSidebar({
   board,
+  controllerLabel,
   actions = [],
   onAction,
   onReportBug,
 }: OnePieceSidebarProps) {
-  const player = toParticipant(board, "player");
-  const opponent = toParticipant(board, "opponent");
+  const player = toParticipant(board, "player", controllerLabel ? "P1" : "YOU");
+  const opponent = toParticipant(board, "opponent", controllerLabel ? "P2" : "OP");
   const matchActions = useOnePieceMatchActions(actions, onAction);
 
   return (
@@ -39,6 +41,14 @@ export function OnePieceSidebar({
         className={classes.matchSidebar}
         data-testid="one-piece-sidebar"
         opponent={opponent}
+        context={
+          controllerLabel && (
+            <p className={classes.practiceControllerStatus} role="status">
+              Play both sides · controlling {controllerLabel}
+            </p>
+          )
+        }
+        contextLabel="Practice controls"
         self={{
           ...player,
           actions: (
@@ -193,6 +203,7 @@ function useOnePieceMatchActions(
 function toParticipant(
   board: OnePieceStaticBoard,
   id: "player" | "opponent",
+  shortLabel: string,
 ): SimulatorMatchParticipant {
   const seat = board.table.seats.find((candidate) => candidate.id === id);
   const isSelf = id === "player";
@@ -200,12 +211,17 @@ function toParticipant(
     id,
     role: isSelf ? "self" : "opponent",
     name: seat?.label ?? (isSelf ? "Player" : "Opponent"),
-    shortLabel: isSelf ? "YOU" : "OP",
+    shortLabel,
     active: board.table.status.activeSeatId === id,
     priority: board.table.status.activeSeatId === id,
     status: board.table.status.activeSeatId === id ? "Active" : "Waiting",
-    clock: seat?.timerMs === undefined ? "—" : formatTimer(seat.timerMs),
-    meta: seat?.role === "agent" ? "Automated rival" : isSelf ? "Local player" : "Rival",
+    clock: seat?.timerMs === undefined ? undefined : formatTimer(seat.timerMs),
+    meta:
+      seat?.role === "agent"
+        ? "Automated rival"
+        : seat?.role === "human"
+          ? "Local player"
+          : "Rival",
     metrics: (seat?.counters ?? []).slice(0, 4).map((counter, index) => ({
       id: `${counter.label}-${index}`,
       label: counter.label,

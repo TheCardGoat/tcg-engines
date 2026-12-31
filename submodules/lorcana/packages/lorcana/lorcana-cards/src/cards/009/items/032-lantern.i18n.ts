@@ -21,12 +21,12 @@ export const lanternI18n: Record<Languages, I18nProperties> = {
     ],
   },
   fr: {
-    name: "LANTERNE",
+    name: "Lanterne",
     text: [
       {
-        title: "LUMIÈRES D'ANNIVERSAIRE",
+        title: "Lumières d'anniversaire",
         description:
-          "{E} — Le prochain personnage que vous jouez durant ce tour coûte 1 {I} de moins.",
+          "{E} — Le prochain personnage que vous jouez ce tour-ci vous coûte 1 {I} de moins.",
       },
     ],
   },

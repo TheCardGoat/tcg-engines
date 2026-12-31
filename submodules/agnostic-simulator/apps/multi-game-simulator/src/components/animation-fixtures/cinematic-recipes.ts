@@ -15,9 +15,12 @@ export interface CinematicRecipe {
   readonly category: string;
   readonly description: string;
   readonly steps: readonly AnimationStepV2[];
+  readonly renderHost?: boolean;
+  readonly initiallyHidden?: boolean;
   readonly moved?: boolean;
   readonly exited?: readonly string[];
   readonly hidden?: boolean;
+  readonly enhanced?: boolean;
   readonly rotation?: number;
 }
 
@@ -29,16 +32,15 @@ const transfer: AnimationStepV2 = {
   to,
   sourceFace: "public",
   destinationFace: "public",
-  durationMs: 600,
+  audioCue: "card.move",
 };
 
 export const CINEMATIC_RECIPES: readonly CinematicRecipe[] = [
-  ...SCENE_RECIPES,
   {
     id: "move",
     title: "Card transfer",
     category: "Movement",
-    description: "Move one identity between registered zones.",
+    description: "Move the source card from the origin to the destination.",
     moved: true,
     steps: [transfer],
   },
@@ -47,8 +49,9 @@ export const CINEMATIC_RECIPES: readonly CinematicRecipe[] = [
     title: "Draw and reveal",
     category: "Movement",
     description: "Travel from an anonymous back to a public destination.",
+    initiallyHidden: true,
     moved: true,
-    steps: [{ ...transfer, sourceFace: "hidden" }],
+    steps: [{ ...transfer, sourceFace: "hidden", audioCue: "card.draw" }],
   },
   {
     id: "hide-move",
@@ -71,8 +74,9 @@ export const CINEMATIC_RECIPES: readonly CinematicRecipe[] = [
     title: "Attach underneath",
     category: "Movement",
     description: "Land beneath the destination layer.",
+    renderHost: true,
     moved: true,
-    steps: [{ ...transfer, destinationPresentation: "underlay" }],
+    steps: [{ ...transfer, destinationPresentation: "underlay", audioCue: "card.play" }],
   },
   {
     id: "rotate",
@@ -91,7 +95,7 @@ export const CINEMATIC_RECIPES: readonly CinematicRecipe[] = [
         destinationFace: "public",
         fromRotationDeg: 0,
         toRotationDeg: 90,
-        durationMs: 400,
+        audioCue: "card.exhaust",
       },
     ],
   },
@@ -110,7 +114,26 @@ export const CINEMATIC_RECIPES: readonly CinematicRecipe[] = [
         change: "face",
         sourceFace: "public",
         destinationFace: "hidden",
-        durationMs: 600,
+        audioCue: "card.move",
+      },
+    ],
+  },
+  {
+    id: "appearance",
+    title: "Change appearance",
+    category: "Card state",
+    description: "Apply a new frame to the source card in place.",
+    enhanced: true,
+    steps: [
+      {
+        id: "appearance",
+        type: "entityStateChange",
+        entity: source,
+        at: source,
+        change: "appearance",
+        sourceFace: "public",
+        destinationFace: "public",
+        audioCue: "status.apply",
       },
     ],
   },
@@ -134,11 +157,12 @@ export const CINEMATIC_RECIPES: readonly CinematicRecipe[] = [
     id: "connection",
     title: "Effect connection",
     category: "Targeting",
-    description: "The existing default effect arrow.",
+    description: "Trace the link from the source card to target A.",
     steps: [
       {
         id: "connection",
         type: "effect",
+        audioCue: "effect.trigger",
         source,
         targets: [target],
         showText: false,
@@ -146,22 +170,25 @@ export const CINEMATIC_RECIPES: readonly CinematicRecipe[] = [
       },
     ],
   },
-  ...CINEMATIC_INVENTORY.map((item): CinematicRecipe => ({
-    ...item,
-    steps: [
-      {
-        id: item.id,
-        type: "effect",
-        cinematic: item.id,
-        source,
-        targets:
-          item.category === "Area" ? [center] : item.id === "chain" ? [target, other] : [target],
-        tone: item.category === "Recovery" ? "positive" : "neutral",
-        showText: false,
-        durationMs: item.durationMs,
-      },
-    ],
-  })),
+  ...CINEMATIC_INVENTORY.map(
+    (item): CinematicRecipe => ({
+      ...item,
+      steps: [
+        {
+          id: item.id,
+          type: "effect",
+          cinematic: item.id,
+          audioCue: "effect.trigger",
+          source,
+          targets:
+            item.category === "Area" ? [center] : item.id === "chain" ? [target, other] : [target],
+          tone: item.category === "Recovery" ? "positive" : "neutral",
+          showText: false,
+          durationMs: item.durationMs,
+        },
+      ],
+    }),
+  ),
   {
     id: "source-reveal",
     title: "Staged source card",
@@ -176,27 +203,38 @@ export const CINEMATIC_RECIPES: readonly CinematicRecipe[] = [
         presentation: "source-card",
         sourceFace: "public",
         label: "Source effect",
+        showText: false,
+        audioCue: "effect.trigger",
+        audioOffsetMs: 264,
         durationMs: 1200,
       },
     ],
   },
-  {
-    id: "combat",
-    title: "Combat exchange",
-    category: "Impact",
-    description: "Use the existing shared combat presentation.",
-    steps: [
-      {
-        id: "combat",
-        type: "combat",
-        source,
-        target,
-        reason: "resolved",
-        showText: false,
-        durationMs: 1000,
-      },
-    ],
-  },
+  ...(["declared", "blocked", "resolved"] as const).map(
+    (reason): CinematicRecipe => ({
+      id: reason === "resolved" ? "combat" : "combat-" + reason,
+      title: "Combat · " + reason,
+      category: "Impact",
+      description: "Check the line and impact between the attacker and the defender.",
+      steps: [
+        {
+          id: "combat",
+          type: "combat",
+          source,
+          target,
+          reason,
+          showText: false,
+          durationMs: 1000,
+          audioCue:
+            reason === "declared"
+              ? "combat.start"
+              : reason === "blocked"
+                ? "combat.block"
+                : "combat.hit",
+        },
+      ],
+    }),
+  ),
   {
     id: "gain",
     title: "Value gain",
@@ -210,6 +248,7 @@ export const CINEMATIC_RECIPES: readonly CinematicRecipe[] = [
         delta: 2,
         fromValue: 3,
         toValue: 5,
+        audioCue: "stat.increase",
         tone: "positive",
         durationMs: 800,
       },
@@ -228,6 +267,7 @@ export const CINEMATIC_RECIPES: readonly CinematicRecipe[] = [
         delta: -2,
         fromValue: 5,
         toValue: 3,
+        audioCue: "stat.decrease",
         tone: "negative",
         durationMs: 800,
       },
@@ -245,6 +285,7 @@ export const CINEMATIC_RECIPES: readonly CinematicRecipe[] = [
         from: "Opponent turn",
         to: "Your turn",
         variant: "turn",
+        audioCue: "turn.change",
         turnNumber: 2,
         durationMs: 1000,
       },
@@ -262,26 +303,37 @@ export const CINEMATIC_RECIPES: readonly CinematicRecipe[] = [
         from: "Start",
         to: "Main",
         variant: "phase",
+        audioCue: "phase.change",
         durationMs: 800,
       },
     ],
   },
-  ...(["shuffle", "die", "coin", "selection"] as const).map((kind): CinematicRecipe => ({
-    id: kind,
-    title: `Randomization: ${kind}`,
-    category: "Announcements",
-    description: "Present an engine-resolved random result; the renderer does not roll.",
-    steps: [
-      {
-        id: kind,
-        type: "randomization",
-        kind,
-        at: target,
-        resultLabel: kind === "die" ? "4" : kind === "coin" ? "Heads" : "Ready",
-        durationMs: 900,
-      },
-    ],
-  })),
+  ...(["shuffle", "die", "coin", "selection"] as const).map(
+    (kind): CinematicRecipe => ({
+      id: kind,
+      title: `Randomization: ${kind}`,
+      category: "Announcements",
+      description: "Show the fixed result from the fixture.",
+      steps: [
+        {
+          id: kind,
+          type: "randomization",
+          kind,
+          audioCue:
+            kind === "die"
+              ? "random.die"
+              : kind === "coin"
+                ? "random.coin"
+                : kind === "shuffle"
+                  ? "deck.shuffle"
+                  : "choice.confirm",
+          at: target,
+          resultLabel: kind === "die" ? "4" : kind === "coin" ? "Heads" : "Ready",
+          durationMs: 900,
+        },
+      ],
+    }),
+  ),
   {
     id: "comparison",
     title: "Value comparison",
@@ -303,7 +355,7 @@ export const CINEMATIC_RECIPES: readonly CinematicRecipe[] = [
   },
   {
     id: "result",
-    title: "Game result",
+    title: "Draw result",
     category: "Announcements",
     description: "Show a terminal result.",
     steps: [
@@ -316,6 +368,29 @@ export const CINEMATIC_RECIPES: readonly CinematicRecipe[] = [
       },
     ],
   },
+  ...(["fixture", "opponent"] as const).map(
+    (winner): CinematicRecipe => ({
+      id: "winner-" + winner,
+      title: winner === "fixture" ? "Victory" : "Defeat",
+      category: "Announcements",
+      description: "Check the result and sound from the local player's seat.",
+      steps: [
+        {
+          type: "gameResult",
+          id: "result",
+          outcome: "winner",
+          winner: { kind: "player", id: winner },
+        },
+      ],
+    }),
+  ),
+  {
+    id: "hold",
+    title: "Timed pause",
+    category: "Sequences",
+    description: "Wait one beat. The board and sound should stay still.",
+    steps: [{ id: "wait", type: "hold", durationMs: 600 }],
+  },
   {
     id: "sequence",
     title: "Arrival → effect → recovery",
@@ -323,7 +398,7 @@ export const CINEMATIC_RECIPES: readonly CinematicRecipe[] = [
     description: "One timeline: transfer, arrival rings, projectile, then value feedback.",
     moved: true,
     steps: [
-      transfer,
+      { ...transfer, audioCue: "card.play" },
       {
         id: "arrival",
         type: "effect",
@@ -337,6 +412,7 @@ export const CINEMATIC_RECIPES: readonly CinematicRecipe[] = [
         id: "shot",
         type: "effect",
         cinematic: "projectile",
+        audioCue: "effect.trigger",
         source: to,
         targets: [target],
         startAtMs: 1000,
@@ -351,10 +427,14 @@ export const CINEMATIC_RECIPES: readonly CinematicRecipe[] = [
         delta: 2,
         tone: "positive",
         startAtMs: 1850,
+        fromValue: 8,
+        toValue: 10,
+        audioCue: "stat.increase",
         durationMs: 650,
       },
     ],
   },
+  ...SCENE_RECIPES,
 ];
 
 export function cinematicFixturePlan(recipe: CinematicRecipe, id: string): AnimationPlanV2 {

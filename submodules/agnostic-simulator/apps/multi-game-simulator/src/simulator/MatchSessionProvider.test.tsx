@@ -1,3 +1,6 @@
+vi.mock("../components/competition/CompetitionAnnouncements", () => ({
+  CompetitionAnnouncements: () => null,
+}));
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MantineProvider } from "@mantine/core";
 import { FabFirstPlayerChoice } from "../games/flesh-and-blood/FabFirstPlayerChoice";
@@ -27,7 +30,9 @@ vi.mock("../lib/gateway/root-socket", () => ({
       listeners.add(listener);
       gateway.listeners.set(event, listeners);
       gateway.events.set(event, (value) => {
-        for (const callback of [...listeners]) callback(value);
+        // A handler may re-subscribe while handling this event.
+        const recipients = Array.from(listeners);
+        for (const callback of recipients) callback(value);
       });
       return () => {
         listeners.delete(listener);
@@ -469,7 +474,8 @@ describe("preparation over WebSocket", () => {
       // The server may have committed confirmation; its acknowledgement is lost.
     });
     vi.mocked(fetch).mockImplementation(async (_url, options) => {
-      const body = JSON.parse(String(options?.body));
+      if (typeof options?.body !== "string") throw new Error("Expected a JSON request body");
+      const body = JSON.parse(options.body);
       return Response.json({
         status: "accepted",
         matchId: "m1",
@@ -513,9 +519,10 @@ describe("preparation over WebSocket", () => {
     expect(socketCommand).toBeDefined();
     expect(fetch).toHaveBeenCalledTimes(1);
     const [url, options] = vi.mocked(fetch).mock.calls[0]!;
-    expect(String(url)).toContain("/matches/m1/pregame");
+    expect(url instanceof Request ? url.url : url.toString()).toContain("/matches/m1/pregame");
     expect(options?.method).toBe("PUT");
-    expect({ matchId: "m1", ...JSON.parse(String(options?.body)) }).toEqual(socketCommand);
+    if (typeof options?.body !== "string") throw new Error("Expected a JSON request body");
+    expect({ matchId: "m1", ...JSON.parse(options.body) }).toEqual(socketCommand);
     expect(outcomes).toEqual(["accepted"]);
     expect(logBrowserInfo).toHaveBeenCalledWith("preparation.command_fallback", {
       reason: "socket_reply_failed",

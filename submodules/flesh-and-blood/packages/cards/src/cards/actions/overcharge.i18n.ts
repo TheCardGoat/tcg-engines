@@ -5,7 +5,8 @@ export const overchargeI18n = defineFamilyI18n(overcharge, {
   en: {
     name: "Overcharge",
     typeText: "Lightning Action - Attack",
-    text: "If you've played an instant card this chain link, this gets +3{p}.\nGo again",
+    text: (bonus) =>
+      `If you've played an instant card this chain link, this gets +${bonus}{p}.\nGo again`,
   },
 });
 

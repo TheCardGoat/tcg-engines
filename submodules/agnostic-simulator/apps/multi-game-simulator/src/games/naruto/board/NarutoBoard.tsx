@@ -34,7 +34,7 @@ import type { Action, GameState, PlayerId } from "@tcg-engines/naruto-engine";
 import { BugReportDialog } from "../../../runtime/BugReportDialog.tsx";
 import type { BugReportContext } from "../../../runtime/bugReportApi.ts";
 import { intentToAction, legalAttackTargets, type ActionPill } from "../projection/interactions.ts";
-import { cardImageUrl, phaseLabel } from "../projection/labels.ts";
+import { phaseLabel } from "../projection/labels.ts";
 import { projectSimulator, type NarutoParticipantNames } from "../projection/projectSimulator.ts";
 import { AttackArrow } from "./AttackArrow.tsx";
 import { ChoiceModal } from "./ChoiceModal.tsx";
@@ -571,13 +571,7 @@ function NarutoDragPreview({
   if (!card || !card.visible) return null;
   return (
     <div className={classes.dragPreview} aria-hidden="true">
-      <NarutoCardImage
-        className={classes.dragPreviewArt}
-        src={cardImageUrl(card.cardId)}
-        alt=""
-        draggable={false}
-        fallbackLabel={card.name}
-      />
+      <NarutoCardImage className={classes.dragPreviewArt} cardId={card.cardId} title={card.name} />
     </div>
   );
 }

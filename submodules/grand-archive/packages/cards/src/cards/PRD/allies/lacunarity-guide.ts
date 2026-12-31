@@ -78,52 +78,47 @@ export const lacunarityGuide: GrandArchiveCard<GrandArchiveAbilityDefinition, "c
         },
         {
           id: "6rheGKZGyG-a2",
-          kind: "card-resolution",
+          kind: "static",
+          staticKind: "effects",
           text: "You may sacrifice two Fractal phantasias rather than pay the memory cost of champion cards you materialize.",
-          effect: {
-            kind: "optional",
-            player: "controller",
-            allOrNothing: true,
-            effect: {
-              kind: "choose",
-              selection: {
-                id: "sacrificed-object",
-                kind: "choice",
-                declared: "resolution",
-                chooser: "controller",
+          effects: [
+            {
+              kind: "rule-modification",
+              mode: "replace-cost",
+              action: "pay-cost",
+              actor: "controller",
+              filter: {
+                kind: "type",
+                oneOf: ["CHAMPION"],
+              },
+              costComponent: "materialization",
+              costKind: "memory",
+              cost: {
+                kind: "select-and-sacrifice",
+                player: "controller",
                 count: {
                   kind: "exactly",
-                  amount: 1,
+                  amount: 2,
                 },
-                candidates: {
-                  kind: "object",
-                  zones: ["field"],
-                  relationship: "controlled-by",
-                  player: "controller",
-                  filter: {
-                    kind: "all",
-                    filters: [
-                      {
-                        kind: "type",
-                        oneOf: ["PHANTASIA"],
-                      },
-                      {
-                        kind: "subtype",
-                        oneOf: ["FRACTAL"],
-                      },
-                    ],
-                  },
+                filter: {
+                  kind: "all",
+                  filters: [
+                    {
+                      kind: "type",
+                      oneOf: ["PHANTASIA"],
+                    },
+                    {
+                      kind: "subtype",
+                      oneOf: ["FRACTAL"],
+                    },
+                  ],
                 },
               },
-              effect: {
-                kind: "sacrifice",
-                subject: {
-                  kind: "bound",
-                  binding: "sacrificed-object",
-                },
+              duration: {
+                kind: "while-source-in-functional-zone",
               },
             },
-          },
+          ],
         },
       ],
     },

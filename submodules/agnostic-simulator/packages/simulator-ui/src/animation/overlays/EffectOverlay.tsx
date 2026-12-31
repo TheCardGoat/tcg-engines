@@ -11,6 +11,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 
+import { CARD_PRESENTATION_LAYERS } from "../../components/CardPresentationPlane";
 import { TargetingArrow } from "../../components/TargetingArrow";
 import { SimulatorEntityVisual } from "../components/SimulatorEntityVisual";
 import { useAnimationRegistryVersion } from "../hooks/useAnimationRegistryVersion";
@@ -30,6 +31,7 @@ import { CinematicEffect } from "./CinematicEffect";
 
 export interface EffectArrowProps {
   readonly sourceId?: string;
+  readonly color?: string;
   readonly id: string;
   readonly source: { readonly x: number; readonly y: number };
   readonly destination: { readonly x: number; readonly y: number };
@@ -61,7 +63,14 @@ export function sourceCardEffectTiming(durationMs: number): SourceCardEffectTimi
   };
 }
 
-export function EffectArrow({ id, source, destination, startAtMs, durationMs }: EffectArrowProps) {
+export function EffectArrow({
+  id,
+  source,
+  destination,
+  startAtMs,
+  durationMs,
+  color,
+}: EffectArrowProps) {
   return (
     <motion.g
       data-animation-effect-arrow="true"
@@ -80,7 +89,7 @@ export function EffectArrow({ id, source, destination, startAtMs, durationMs }: 
         x2={destination.x}
         y2={destination.y}
         curved={false}
-        color="var(--game-accent, #5eead4)"
+        color={color ?? "var(--game-accent, #5eead4)"}
         variant="effect"
       />
     </motion.g>
@@ -325,105 +334,112 @@ export function EffectOverlay() {
         {items.map(
           ({ compiled, sourceCardCenter, sourceEntity, sourceEntryRect, sourceExitRect }) =>
             compiled.step.presentation === "source-card" && sourceCardCenter && sourceEntity ? (
-              <motion.div
-                key={compiled.step.id}
-                className={classes.sourceCardEffect}
-                data-animation-overlay="source-card-effect"
-                data-effect-tone={compiled.step.tone ?? "neutral"}
-                initial={{
-                  opacity: 0,
-                  transform: "translate3d(-50%, calc(-50% + 6px), 0)",
-                }}
-                animate={{
-                  opacity: sourceExitRect ? [0, 1, 1, 1] : [0, 1, 1, 0],
-                  transform: [
-                    "translate3d(-50%, calc(-50% + 6px), 0)",
-                    "translate3d(-50%, -50%, 0)",
-                    "translate3d(-50%, -50%, 0)",
-                    "translate3d(-50%, -50%, 0)",
-                  ],
-                }}
-                transition={{
-                  delay: compiled.startAtMs / 1_000,
-                  duration: compiled.durationMs / 1_000,
-                  ease: [0.16, 1, 0.3, 1],
-                  times: [0, 0.14, 0.84, 1],
-                }}
-                style={{
-                  left: sourceCardCenter.x,
-                  top: sourceCardCenter.y,
-                  aspectRatio: sourceEntity.imageAspectRatio ?? 1,
-                }}
-              >
-                {compiled.step.showText === false ? null : (
-                  <motion.span
-                    className={classes.sourceLabel}
-                    data-animation-label
-                    animate={{ opacity: sourceExitRect ? [0, 0, 1, 1, 0] : 1 }}
-                    transition={{
-                      delay: compiled.startAtMs / 1_000,
-                      duration: Math.min(compiled.durationMs, 1_600) / 1_000,
-                      times: [0, 0.32, 0.4, 0.82, 1],
-                    }}
-                  >
-                    Source
-                  </motion.span>
-                )}
+              createPortal(
                 <motion.div
-                  className={classes.sourceCardFrame}
+                  key={compiled.step.id}
+                  className={classes.sourceCardEffect}
+                  aria-hidden="true"
+                  data-animation-overlay="source-card-effect"
+                  data-effect-tone={compiled.step.tone ?? "neutral"}
+                  initial={{
+                    opacity: 0,
+                    transform: "translate3d(-50%, calc(-50% + 6px), 0)",
+                  }}
                   animate={{
-                    transform: sourceCardTransformKeyframes(
-                      sourceEntryRect,
-                      sourceExitRect,
-                      sourceCardCenter,
-                    ),
+                    opacity: sourceExitRect ? [0, 1, 1, 1] : [0, 1, 1, 0],
+                    transform: [
+                      "translate3d(-50%, calc(-50% + 6px), 0)",
+                      "translate3d(-50%, -50%, 0)",
+                      "translate3d(-50%, -50%, 0)",
+                      "translate3d(-50%, -50%, 0)",
+                    ],
                   }}
                   transition={{
                     delay: compiled.startAtMs / 1_000,
                     duration: compiled.durationMs / 1_000,
-                    ease: sourceExitRect
-                      ? [[0.22, 0.61, 0.36, 1], "linear", [0.4, 0, 0.2, 1], "linear"]
-                      : [0.22, 0.61, 0.36, 1],
-                    times: sourceExitRect ? [0, 0.22, 0.5, 0.94, 1] : [0, 0.22, 0.78, 1],
+                    ease: [0.16, 1, 0.3, 1],
+                    times: [0, 0.14, 0.84, 1],
+                  }}
+                  style={{
+                    zIndex: CARD_PRESENTATION_LAYERS.focus,
+                    pointerEvents: "none",
+                    left: sourceCardCenter.x,
+                    top: sourceCardCenter.y,
+                    aspectRatio: sourceEntity.imageAspectRatio ?? 1,
                   }}
                 >
-                  <SimulatorEntityVisual entity={sourceEntity} density="normal" />
-                </motion.div>
-                {compiled.step.showText === false ? null : (
-                  <motion.span
-                    className={classes.sourceName}
-                    data-animation-label
-                    animate={{ opacity: sourceExitRect ? [0, 0, 1, 1, 0] : 1 }}
-                    transition={{
-                      delay: compiled.startAtMs / 1_000,
-                      duration: Math.min(compiled.durationMs, 1_600) / 1_000,
-                      times: [0, 0.32, 0.4, 0.82, 1],
-                    }}
-                  >
-                    {sourceEntity.title}
-                  </motion.span>
-                )}
-                {compiled.step.showText === false ? null : (
+                  {compiled.step.showText === false ? null : (
+                    <motion.span
+                      className={classes.sourceLabel}
+                      data-animation-label
+                      animate={{ opacity: sourceExitRect ? [0, 0, 1, 1, 0] : 1 }}
+                      transition={{
+                        delay: compiled.startAtMs / 1_000,
+                        duration: Math.min(compiled.durationMs, 1_600) / 1_000,
+                        times: [0, 0.32, 0.4, 0.82, 1],
+                      }}
+                    >
+                      Source
+                    </motion.span>
+                  )}
                   <motion.div
-                    className={classes.impactCopy}
-                    data-animation-label
-                    data-tone={compiled.step.tone ?? "neutral"}
-                    animate={{ opacity: sourceExitRect ? [0, 0, 1, 1, 0] : 1 }}
+                    className={classes.sourceCardFrame}
+                    animate={{
+                      transform: sourceCardTransformKeyframes(
+                        sourceEntryRect,
+                        sourceExitRect,
+                        sourceCardCenter,
+                      ),
+                    }}
                     transition={{
                       delay: compiled.startAtMs / 1_000,
-                      duration: Math.min(compiled.durationMs, 1_600) / 1_000,
-                      times: [0, 0.32, 0.4, 0.82, 1],
+                      duration: compiled.durationMs / 1_000,
+                      ease: sourceExitRect
+                        ? [[0.22, 0.61, 0.36, 1], "linear", [0.4, 0, 0.2, 1], "linear"]
+                        : [0.22, 0.61, 0.36, 1],
+                      times: sourceExitRect ? [0, 0.22, 0.5, 0.94, 1] : [0, 0.22, 0.78, 1],
                     }}
                   >
-                    {compiled.step.valueLabel ? (
-                      <strong className={classes.impactValue}>{compiled.step.valueLabel}</strong>
-                    ) : null}
-                    {compiled.step.label ? (
-                      <span className={classes.impactLabel}>{compiled.step.label}</span>
-                    ) : null}
+                    <SimulatorEntityVisual entity={sourceEntity} density="normal" />
                   </motion.div>
-                )}
-              </motion.div>
+                  {compiled.step.showText === false ? null : (
+                    <motion.span
+                      className={classes.sourceName}
+                      data-animation-label
+                      animate={{ opacity: sourceExitRect ? [0, 0, 1, 1, 0] : 1 }}
+                      transition={{
+                        delay: compiled.startAtMs / 1_000,
+                        duration: Math.min(compiled.durationMs, 1_600) / 1_000,
+                        times: [0, 0.32, 0.4, 0.82, 1],
+                      }}
+                    >
+                      {sourceEntity.title}
+                    </motion.span>
+                  )}
+                  {compiled.step.showText === false ? null : (
+                    <motion.div
+                      className={classes.impactCopy}
+                      data-animation-label
+                      data-tone={compiled.step.tone ?? "neutral"}
+                      animate={{ opacity: sourceExitRect ? [0, 0, 1, 1, 0] : 1 }}
+                      transition={{
+                        delay: compiled.startAtMs / 1_000,
+                        duration: Math.min(compiled.durationMs, 1_600) / 1_000,
+                        times: [0, 0.32, 0.4, 0.82, 1],
+                      }}
+                    >
+                      {compiled.step.valueLabel ? (
+                        <strong className={classes.impactValue}>{compiled.step.valueLabel}</strong>
+                      ) : null}
+                      {compiled.step.label ? (
+                        <span className={classes.impactLabel}>{compiled.step.label}</span>
+                      ) : null}
+                    </motion.div>
+                  )}
+                </motion.div>,
+                document.body,
+                compiled.step.id,
+              )
             ) : compiled.step.showText === false ? null : (
               <motion.div
                 key={compiled.step.id}

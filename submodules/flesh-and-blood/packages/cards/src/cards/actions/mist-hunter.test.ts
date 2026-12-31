@@ -23,11 +23,33 @@ describe("Mist Hunter (PEN143) AAA", () => {
     const Enigma = game.as(enigma);
 
     Bravo.playAttack(mistHunterRed);
+    game.closeCombat({ entityTargets: "pause" });
+    expect(Bravo.expectDecision("entity-target")).toMatchObject({ min: 0, max: 1 });
+    Bravo.targetRequired(innerChiBlue);
     game.closeCombat({ ordering: "listed" });
 
     expectFabPlayer(Enigma).toHaveLife(16);
+    game.helpers.expectLog("flesh-and-blood.search", { playerId: Bravo.id });
+    expect(game.committedEvents().filter((e) => e.name === "shuffle-zone")).toHaveLength(1);
     expect(Enigma.zone("banished")).toContain(innerChiBlue.canonicalId);
     expectFabCard(Bravo, mistHunterRed).toBeIn("graveyard");
+  });
+
+  it("allows the attacker to choose zero Inner Chi and still shuffles once", () => {
+    const game = FabTestEngine.start(
+      { hero: bravo, hand: [mistHunterRed], actionPoints: 1, deck: 6 },
+      { hero: enigma, life: 20, hand: [], deck: [innerChiBlue, brutalAssaultBlue, innerChiBlue] },
+      FAB_MANUAL_HARNESS,
+    );
+    const Bravo = game.as(bravo);
+    Bravo.playAttack(mistHunterRed);
+    game.closeCombat({ entityTargets: "pause" });
+    expect(Bravo.expectDecision("entity-target")).toMatchObject({ min: 0, max: 2 });
+    Bravo.targetRequired();
+    game.closeCombat({ ordering: "listed" });
+    expect(game.as(enigma).zone("banished")).toHaveLength(0);
+    expect(game.as(enigma).zone("deck")).toHaveLength(3);
+    expect(game.committedEvents().filter((e) => e.name === "shuffle-zone")).toHaveLength(1);
   });
 
   it("boundary: hitting a non-Mystic hero does not search Inner Chi", () => {

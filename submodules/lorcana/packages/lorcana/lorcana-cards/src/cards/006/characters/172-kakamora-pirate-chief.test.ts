@@ -33,7 +33,7 @@ const mockLocation = createMockLocation({
 });
 
 describe("Kakamora - Pirate Chief", () => {
-  describe("COCONUT LEADER - Whenever this character quests, you may draw a card. Then, choose and discard a card to deal 1 damage to chosen character or location. If a Pirate character card was discarded, deal 3 damage to that character or location instead.", () => {
+  describe("HEAD COCONUT - Whenever this character quests, you may draw a card. Then, choose and discard a card to deal 1 damage to chosen character or location. If a Pirate character card was discarded, deal 3 damage to that character or location instead.", () => {
     it("triggers an optional bag effect when questing", () => {
       const testEngine = LorcanaMultiplayerTestEngine.createWithFixture(
         {

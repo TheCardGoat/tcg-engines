@@ -46,9 +46,9 @@ export const kidaCrystalScionEnchanted: CharacterCard = {
         "When you play this character, each player may put up to 5 cards from their discard into their inkwell facedown and exerted.",
     },
     {
-      title: "THE PATH REVEALED 7",
+      title: "THE PATH REVEALED",
       description:
-        "{I} — Look at the top 2 cards of your deck. Put one into your hand and the other on the bottom of your deck.",
+        "7 {I} — Look at the top 2 cards of your deck. Put one into your hand and the other on the bottom of your deck.",
     },
   ],
   classifications: ["Floodborn", "Hero", "Princess"],

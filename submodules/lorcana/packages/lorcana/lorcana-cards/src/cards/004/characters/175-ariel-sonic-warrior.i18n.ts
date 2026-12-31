@@ -21,7 +21,7 @@ export const arielSonicWarriorI18n: Record<Languages, I18nProperties> = {
     text: [
       {
         title:
-          "<Gestaltwandel> 4 (Du kannst 4 {I} zahlen, um diesen Charakter auf einen deiner Arielle-Charaktere auszuspielen.)",
+          "<Gestaltwandel> 4 {I} (Du kannst 4 {I} zahlen, um diesen Charakter auf einen deiner Arielle-Charaktere auszuspielen.)",
       },
       {
         title: "Verstärkte Stimme",
@@ -36,7 +36,7 @@ export const arielSonicWarriorI18n: Record<Languages, I18nProperties> = {
     text: [
       {
         title:
-          "<Alter> 4 (Vous pouvez payer 4 {I} pour jouer ce personnage sur l'un de vos personnages Ariel.)",
+          "<Alter> 4 {I} (Vous pouvez payer 4 {I} pour jouer ce personnage sur l'un de vos personnages Ariel.)",
       },
       {
         title: "Voix amplifiée",
@@ -51,7 +51,7 @@ export const arielSonicWarriorI18n: Record<Languages, I18nProperties> = {
     text: [
       {
         title:
-          "<Trasformazione> 4 (Puoi pagare 4 {I} per giocare questa carta sopra a uno dei tuoi personaggi chiamato Ariel.)",
+          "<Trasformazione> 4 {I} (Puoi pagare 4 {I} per giocare questa carta sopra a uno dei tuoi personaggi chiamato Ariel.)",
       },
       {
         title: "Voce Amplificata",

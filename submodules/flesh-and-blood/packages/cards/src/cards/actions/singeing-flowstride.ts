@@ -72,7 +72,8 @@ export const singeingFlowstride = definePitchFamily(fabPitchFamilies["singeing-f
             kind: "any",
           },
           observes: {
-            kind: "none",
+            kind: "source",
+            selector: "damage-source",
           },
           target: {
             kind: "hero",

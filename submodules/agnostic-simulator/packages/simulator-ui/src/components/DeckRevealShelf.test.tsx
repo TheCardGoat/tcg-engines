@@ -91,6 +91,46 @@ describe("DeckRevealShelf card preview", () => {
     expect(document.body.textContent).toContain("Signal Runner");
   });
 
+  test("Escape dismisses a hover preview without moving focus back to its trigger", () => {
+    vi.useFakeTimers();
+    const container = renderShelf(
+      <>
+        <button type="button">Continue</button>
+        <DeckRevealShelf reveal={reveal} presentation="inline" />
+      </>,
+    );
+    const action = container.querySelector("button");
+    const card = revealedCard(container);
+    act(() => {
+      action?.focus();
+      card.dispatchEvent(new MouseEvent("mouseover", { bubbles: true }));
+      vi.advanceTimersByTime(350);
+    });
+    const preview = () => document.querySelector('[data-testid="card-inspector-popover"]');
+    expect(preview()).toBeTruthy();
+
+    act(() => {
+      document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    });
+    // The popover restores focus in a later task, after closing.
+    act(() => {
+      vi.runOnlyPendingTimers();
+    });
+    expect(preview()).toBeNull();
+    expect(document.activeElement).toBe(action);
+  });
+
+  test("Escape cancels a preview that is still waiting for the hover delay", () => {
+    vi.useFakeTimers();
+    const container = renderShelf(<DeckRevealShelf reveal={reveal} presentation="inline" />);
+    act(() => {
+      revealedCard(container).dispatchEvent(new MouseEvent("mouseover", { bubbles: true }));
+      document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+      vi.advanceTimersByTime(350);
+    });
+    expect(document.querySelector('[data-testid="card-inspector-popover"]')).toBeNull();
+  });
+
   test("opens the revealed-card surface from a touch tap", () => {
     const container = renderShelf(<DeckRevealShelf reveal={reveal} />);
     const tap = new Event("pointerdown", { bubbles: true });

@@ -45,15 +45,6 @@ export const swuStreetGangRecruiter = {
         "https://cdn.starwarsunlimited.com//0201260_EN_Street_Gang_Recruiter_0e4a0c65f3.png",
     },
     {
-      id: "LAW_261",
-      artId: "6581",
-      setCode: "LAW",
-      collectorNumber: "261",
-      rarity: "common",
-      imageUrl:
-        "https://cdn.starwarsunlimited.com//0201260_EN_Street_Gang_Recruiter_0e4a0c65f3.png",
-    },
-    {
       id: "4344545978",
       artId: "6581",
       setCode: "SHD",

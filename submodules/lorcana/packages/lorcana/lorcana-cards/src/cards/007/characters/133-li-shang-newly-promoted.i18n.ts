@@ -10,7 +10,7 @@ export const liShangNewlyPromotedI18n: Record<Languages, I18nProperties> = {
         description: "This character can challenge ready characters.",
       },
       {
-        title: "BIG RESPONSIBILITY",
+        title: "ENORMOUS RESPONSIBILITY",
         description: "While this character is damaged, he gets +2 {S}.",
       },
     ],
@@ -66,7 +66,7 @@ export const liShangNewlyPromotedI18n: Record<Languages, I18nProperties> = {
         description: "Este personaje puede desafiar a los personajes listos.",
       },
       {
-        title: "GRAN RESPONSABILIDAD",
+        title: "ENORME RESPONSABILIDAD",
         description: "Mientras este personaje esté dañado, obtiene +2 {S}.",
       },
     ],

@@ -75,7 +75,41 @@ function searchEffect(zone: SearchableZone, filtered: boolean, amount = 1): Gran
   };
 }
 
-function sourceCard(zone: SearchableZone, filtered: boolean, amount: number) {
+interface SearchOptions {
+  play?: boolean;
+  faceUp?: boolean;
+  revealSearch?: boolean;
+  revealFirst?: boolean;
+  intervene?: boolean;
+}
+function sourceCard(
+  zone: SearchableZone,
+  filtered: boolean,
+  amount: number,
+  options: SearchOptions = {},
+) {
+  const search = searchEffect(zone, filtered, amount);
+  if (search.kind !== "search") throw new Error("Expected search");
+  const effects: [GrandArchiveEffect, ...GrandArchiveEffect[]] = [
+    { ...search, ...(options.revealSearch ? { reveal: true } : {}) },
+    ...(options.intervene
+      ? [{ kind: "draw" as const, player: "controller" as const, amount: 0 }]
+      : []),
+    ...(options.play
+      ? [
+          {
+            kind: "activate-card" as const,
+            subject: { kind: "bound" as const, binding: "searched-card" },
+          },
+        ]
+      : []),
+  ];
+  if (options.revealFirst)
+    effects.unshift({
+      kind: "reveal",
+      player: "controller",
+      selection: { ...search.selection, id: "revealed-card" },
+    });
   return card(
     `search-rules-source-${zone}-${filtered ? "filtered" : "plain"}-${amount}`,
     "ACTION",
@@ -84,14 +118,14 @@ function sourceCard(zone: SearchableZone, filtered: boolean, amount: number) {
         id: "searchRulesSource-a1",
         kind: "card-resolution",
         text: "Search for the test card.",
-        effect: searchEffect(zone, filtered, amount),
+        effect: { kind: "sequence", effects },
       },
     ],
   );
 }
 
-function setup(zone: SearchableZone, filtered: boolean, amount = 1) {
-  const source = sourceCard(zone, filtered, amount);
+function setup(zone: SearchableZone, filtered: boolean, amount = 1, options: SearchOptions = {}) {
+  const source = sourceCard(zone, filtered, amount, options);
   const program = createGrandArchiveMatchProgram([champion, target, filler, source]);
   const player = (id: "p1" | "p2"): GrandArchiveStandardPlayerSetup => ({
     id,
@@ -150,7 +184,22 @@ function setup(zone: SearchableZone, filtered: boolean, amount = 1) {
   ]).state;
   return {
     program,
-    runtime: new GrandArchiveMatchRuntime(program, prepared),
+    runtime: new GrandArchiveMatchRuntime(
+      program,
+      options.faceUp
+        ? {
+            ...prepared,
+            objects: Object.fromEntries(
+              Object.entries(prepared.objects).map(([id, object]) => [
+                id,
+                targetObjects.some((target) => target.id === id)
+                  ? { ...object, facing: "face-up" as const }
+                  : object,
+              ]),
+            ),
+          }
+        : prepared,
+    ),
     p1,
     p2: grandArchivePlayerId("p2"),
     sourceId: sourceObject.id,
@@ -233,6 +282,58 @@ describe("Grand Archive searching and finding", () => {
     expect(emptySearchCommand(fixture.runtime)).toBeDefined();
   });
 
+  it.each([true, false])(
+    "checks whether the continuously revealed top card matches (%s)",
+    (matches) => {
+      const fixture = setup("main-deck", true);
+      const state = fixture.runtime.state;
+      const deck = state.zones[fixture.p1]["main-deck"];
+      const top = matches ? fixture.targetId : deck.find((id) => id !== fixture.targetId);
+      if (!top) throw new Error("Expected top card");
+      const prepared = new GrandArchiveTransactionKernel().transact(
+        {
+          ...state,
+          zones: {
+            ...state.zones,
+            [fixture.p1]: {
+              ...state.zones[fixture.p1],
+              "main-deck": [top, ...deck.filter((id) => id !== top)],
+            },
+          },
+        },
+        [
+          {
+            type: "player-state-changed",
+            playerId: fixture.p1,
+            state: "top-main-deck-revealed",
+            value: true,
+          },
+        ],
+      ).state;
+      fixture.runtime = new GrandArchiveMatchRuntime(fixture.program, prepared);
+      expect(
+        fixture.runtime.execute(
+          { move: "activate-card", cardId: fixture.sourceId },
+          { playerId: fixture.p1 },
+        ).ok,
+      ).toBe(true);
+      expect(fixture.runtime.execute({ move: "pass" }, { playerId: fixture.p1 }).ok).toBe(true);
+      expect(fixture.runtime.execute({ move: "pass" }, { playerId: fixture.p2 }).ok).toBe(true);
+      if (matches) {
+        expect(fixture.runtime.state.decision).toBeNull();
+        expect(fixture.runtime.state.eventHistory).toContainEqual(
+          expect.objectContaining({ type: "cards-searched", objectIds: [fixture.targetId] }),
+        );
+      } else {
+        expect(fixture.runtime.state.decision).toMatchObject({
+          kind: "resolve-effect-choice",
+          mayFailToFind: true,
+        });
+        expect(emptySearchCommand(fixture.runtime)).toBeDefined();
+      }
+    },
+  );
+
   it("does not allow failure to find for a filtered search of a public zone", () => {
     const fixture = setup("graveyard", true);
     expect(
@@ -250,4 +351,119 @@ describe("Grand Archive searching and finding", () => {
       expect.objectContaining({ type: "cards-searched", objectIds: [fixture.targetId] }),
     );
   });
+});
+
+describe("private search play continuation", () => {
+  const cases: readonly {
+    name: string;
+    zone: SearchableZone;
+    filtered: boolean;
+    options: SearchOptions;
+    optional: boolean;
+    amount?: number;
+  }[] = [
+    {
+      name: "private multi-card search",
+      zone: "memory",
+      filtered: true,
+      options: {},
+      optional: false,
+      amount: 2,
+    },
+    {
+      name: "private single-card search",
+      zone: "memory",
+      filtered: true,
+      options: {},
+      optional: true,
+    },
+    { name: "public zone search", zone: "graveyard", filtered: true, options: {}, optional: false },
+    {
+      name: "unfiltered private search",
+      zone: "memory",
+      filtered: false,
+      options: {},
+      optional: false,
+    },
+    {
+      name: "publicly face-up candidate",
+      zone: "memory",
+      filtered: true,
+      options: { faceUp: true },
+      optional: false,
+    },
+    {
+      name: "card revealed by the search",
+      zone: "memory",
+      filtered: true,
+      options: { revealSearch: true },
+      optional: false,
+    },
+    {
+      name: "card revealed earlier in the resolution",
+      zone: "memory",
+      filtered: true,
+      options: { revealFirst: true },
+      optional: false,
+    },
+    {
+      name: "intervening instruction",
+      zone: "memory",
+      filtered: true,
+      options: { intervene: true },
+      optional: false,
+    },
+  ];
+  for (const entry of cases)
+    it(`${entry.name} preserves only its permitted decline`, () => {
+      const f = setup(entry.zone, entry.filtered, entry.amount ?? 1, {
+        play: true,
+        ...entry.options,
+      });
+      expect(
+        f.runtime.execute({ move: "activate-card", cardId: f.sourceId }, { playerId: f.p1 }).ok,
+      ).toBe(true);
+      expect(f.runtime.execute({ move: "pass" }, { playerId: f.p1 }).ok).toBe(true);
+      expect(f.runtime.execute({ move: "pass" }, { playerId: f.p2 }).ok).toBe(true);
+      const choice = f.runtime.state.decision;
+      if (choice?.kind === "resolve-effect-choice") {
+        const result = f.runtime.execute(
+          {
+            move: "answer-decision",
+            decisionId: choice.id,
+            stateVersion: choice.stateVersion,
+            answer: f.targetIds,
+          },
+          { playerId: f.p1 },
+        );
+        expect(result.ok, result.ok ? "" : result.message).toBe(true);
+      }
+      const decision = f.runtime.state.decision;
+      expect(decision?.kind).toBe("announce-effect-activation");
+      if (decision?.kind !== "announce-effect-activation") throw new Error("Expected activation");
+      expect(decision.mayDecline === true).toBe(entry.optional);
+      const restored = new GrandArchiveMatchRuntime(
+        f.program,
+        restoreGrandArchiveMatchSnapshot(
+          f.program,
+          JSON.parse(JSON.stringify(serializeGrandArchiveMatchSnapshot(f.runtime.state))),
+        ),
+      );
+      const before = restored.state;
+      const result = restored.execute(
+        {
+          move: "answer-decision",
+          decisionId: decision.id,
+          stateVersion: decision.stateVersion,
+          answer: false,
+        },
+        { playerId: f.p1 },
+      );
+      expect(result.ok).toBe(entry.optional);
+      if (entry.optional) {
+        expect(restored.state.decision).toBeNull();
+        expect(restored.state.stack).toHaveLength(0);
+        expect(restored.state.objects[f.targetId]!.zone).toBe(entry.zone);
+      } else expect(restored.state).toEqual(before);
+    });
 });

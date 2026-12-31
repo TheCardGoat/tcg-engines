@@ -152,7 +152,7 @@ describe("viserai-usurper (IAR106) AAA", () => {
     Viserai.target(unboundByShadowRed);
     activated.untilIdle({ optionals: "accept" });
     Viserai.endTurn();
-    activated.passBoth();
+    Viserai.chooseListedOrder();
     expectWait(activated).toHaveDecision("boolean");
     Viserai.decline();
     expectFabCard(Viserai, viseraiUsurper).toHaveName("Viserai Usurper");

@@ -3,19 +3,18 @@ import { fabPitchFamilies } from "../../generated/card-identities/actions/reckle
 
 export const recklessStampede = definePitchFamily(fabPitchFamilies["reckless-stampede"], {
   abilities: () => ({
-    wheneverDefendsClashDefendingWinnerDeals1DamageOtherPutRevealedBottomOwnersDeck: {
+    clashForEachDefender: {
       kind: "static",
       staticKind: "triggered",
       trigger: {
         kind: "event",
         event: {
           name: "defend",
+          grouping: "individual",
           actor: {
             kind: "any",
           },
-          observes: {
-            kind: "none",
-          },
+          observes: { kind: "source", selector: "defended-attack" },
           target: {
             kind: "any",
           },
@@ -35,35 +34,24 @@ export const recklessStampede = definePitchFamily(fabPitchFamilies["reckless-sta
                 type: "deal-damage",
                 damageType: "generic",
                 amount: 1,
-                target: {
-                  selector: "object",
-                  declared: "at-resolution",
-                  player: "opponent",
-                  zones: ["hero"],
-                  count: {
-                    type: "all",
-                  },
-                },
+                target: { selector: "opponent" },
               },
             },
             {
               type: "optional",
               effect: {
                 type: "move-card",
-                target: {
-                  selector: "object",
-                  declared: "at-resolution",
-                  player: "each",
-                  zones: ["hero"],
-                  filter: {
-                    hasStatus: "revealed",
-                  },
-                  count: 1,
-                },
-                to: {
-                  zone: "deck",
-                  position: "bottom",
-                },
+                target: { selector: "binding", binding: "revealed-clash-controller" },
+                to: { zone: "deck", position: "bottom" },
+              },
+            },
+            {
+              type: "optional",
+              chooser: "opponent",
+              effect: {
+                type: "move-card",
+                target: { selector: "binding", binding: "revealed-clash-opponent" },
+                to: { zone: "deck", position: "bottom" },
               },
             },
           ],

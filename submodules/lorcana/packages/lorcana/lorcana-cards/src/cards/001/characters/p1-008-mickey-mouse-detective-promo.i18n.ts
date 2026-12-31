@@ -6,42 +6,42 @@ export const mickeyMouseDetectiveP1PromoI18n: Record<Languages, I18nProperties> 
     version: "Detective",
     text: [
       {
-        title: "GET",
+        title: "GET A CLUE",
         description:
-          "A CLUE When you play this character, you may put the top card of your deck into your inkwell facedown and exerted.",
+          "When you play this character, you may put the top card of your deck into your inkwell facedown and exerted.",
       },
     ],
   },
   de: {
-    name: "Mickey Mouse",
-    version: "Detective",
+    name: "Micky Maus",
+    version: "Detektiv",
     text: [
       {
-        title: "Get a Clue",
+        title: "Finde einen Hinweis",
         description:
-          "When you play this character, you may put the top card of your deck into your inkwell facedown and exerted.",
+          "Wenn du diesen Charakter ausspielst, darfst du die oberste Karte deines Decks verdeckt und erschöpft in deinen Tintenvorrat legen.",
       },
     ],
   },
   fr: {
     name: "Mickey Mouse",
-    version: "Detective",
+    version: "Détective",
     text: [
       {
-        title: "Get a Clue",
+        title: "Un indice",
         description:
-          "When you play this character, you may put the top card of your deck into your inkwell facedown and exerted.",
+          "Lorsque vous jouez ce personnage, vous pouvez placer la carte du dessus de votre pioche dans votre réserve d'encre, face cachée et épuisée.",
       },
     ],
   },
   it: {
-    name: "Mickey Mouse",
+    name: "Topolino",
     version: "Detective",
     text: [
       {
-        title: "Get a Clue",
+        title: "Trovare un Indizio",
         description:
-          "When you play this character, you may put the top card of your deck into your inkwell facedown and exerted.",
+          "Quando giochi questo personaggio, puoi aggiungere la prima carta del tuo mazzo al tuo calamaio, a faccia in giù e impegnata.",
       },
     ],
   },

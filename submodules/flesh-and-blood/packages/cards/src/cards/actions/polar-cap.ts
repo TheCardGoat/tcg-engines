@@ -1,10 +1,11 @@
-import { definePitchFamily } from "../../authoring/pitch-family.ts";
+import { definePitchFamily, pitchMap } from "../../authoring/pitch-family.ts";
 import { fusion } from "../shared/keywords.ts";
 import { fabPitchFamilies } from "../../generated/card-identities/actions/polar-cap.generated.ts";
 
 export const polarCap = definePitchFamily(fabPitchFamilies["polar-cap"], {
   keywords: [fusion("Ice")],
-  abilities: (_parameter, { pitch }) => ({
+  parameters: pitchMap({ red: 4, yellow: 3, blue: 2 }),
+  abilities: (amount) => ({
     sequenceDealDamageConditionalAndHasStatusFusedHasStatusDealtDamageToHeroCreateTokenFrostbite: {
       kind: "resolution",
       effect: {
@@ -13,7 +14,7 @@ export const polarCap = definePitchFamily(fabPitchFamilies["polar-cap"], {
           {
             type: "deal-damage",
             damageType: "arcane",
-            amount: 5 - Number(pitch),
+            amount,
             target: {
               selector: "object",
               declared: "on-stack",

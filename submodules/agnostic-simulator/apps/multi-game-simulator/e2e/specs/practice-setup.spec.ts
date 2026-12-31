@@ -20,7 +20,7 @@ test.describe("Practice match setup", () => {
     await expect(botDeck.locator("option[value='merc-print-n-play']")).toHaveCount(1);
 
     const botStrategy = page.getByTestId("practice-setup-bot-strategy");
-    await expect(botStrategy).toHaveValue("default");
+    await expect(botStrategy).toHaveValue("expert-oracle");
     await expect(botStrategy.locator("option[value='default']")).toHaveCount(1);
     await expect(botStrategy.locator("option[value='greedy']")).toHaveCount(1);
     await expect(botStrategy.locator("option[value='first-legal']")).toHaveCount(1);
@@ -40,16 +40,27 @@ test.describe("Practice match setup", () => {
       "data-seed",
       "e2e-practice-seed",
     );
-    await expect(page.getByTestId("board-wrap")).toBeVisible({ timeout: 10000 });
-    await expect(page.locator('[data-testid="hand-zone"][data-side="player"]')).toBeVisible();
-    await expect(page.locator('[data-testid="hand-zone"][data-side="opponent"]')).toBeVisible();
-    await expect(page.locator('[data-testid="field-zone"][data-side="player"]')).toBeVisible();
-    await expect(page.locator('[data-testid="field-zone"][data-side="opponent"]')).toBeVisible();
-    await expect(page.locator('[data-testid="fixer-zone"][data-side="player"]')).toBeVisible();
-    await expect(page.locator('[data-testid="fixer-zone"][data-side="opponent"]')).toBeVisible();
-    await expect(page.locator('[data-testid="legends-zone"][data-side="player"]')).toBeVisible();
-    await expect(page.locator('[data-testid="legends-zone"][data-side="opponent"]')).toBeVisible();
-    await expect(page.locator('[data-testid="eddies-zone"][data-side="player"]')).toBeVisible();
-    await expect(page.locator('[data-testid="gig-row"]').first()).toBeVisible();
+    const board = page.getByTestId("cyberpunk-board-v2");
+    await board.waitFor();
+    await expect(board.getByTestId("board-wrap")).toBeVisible();
+    await page.getByRole("button", { name: "Skip guide" }).click();
+    await page.getByRole("button", { name: "Go first", exact: true }).click();
+    await expect(board.getByTestId("prompt-verb-keepHand")).toBeVisible();
+
+    for (const [prefix, side, rack] of [
+      ["p", "player", "local"],
+      ["opp", "opponent", "rival"],
+    ]) {
+      const cards = board.locator(`[data-testid="card"][data-zone="${prefix}-hand"]`);
+      await expect(cards).toHaveCount(6);
+      await expect(cards.first()).toBeVisible();
+      await expect(board.locator(`[data-zone-id="${prefix}-field"]`)).toBeVisible();
+      await expect(board.locator(`[data-testid="fixer-zone"][data-side="${side}"]`)).toBeVisible();
+      await expect(
+        board.locator(`[data-v2-legend-rack="${rack}"]`).getByTestId("card"),
+      ).toHaveCount(3);
+      await expect(board.locator(`button[data-sim-zone-id="${prefix}-eddieArea"]`)).toBeVisible();
+      await expect(board.locator(`[data-testid="gig-row"][data-side="${side}"]`)).toBeVisible();
+    }
   });
 });

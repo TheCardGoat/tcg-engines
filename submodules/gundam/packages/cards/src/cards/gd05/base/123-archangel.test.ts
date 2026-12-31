@@ -1,3 +1,4 @@
+import { visibleNumbers } from "../../../test-helpers/visible-zone-test-helpers.ts";
 import { describe, expect, it } from "vite-plus/test";
 import {
   GundamTestEngine,
@@ -89,14 +90,13 @@ describe("Archangel (GD05-123)", () => {
       resourceArea: activeResources(2),
     });
     const p1 = engine.asPlayer(PLAYER_ONE);
-    const [topShieldId, bottomShieldId] = p1.getCardsInZone("shieldArea");
 
     expectSuccess(p1.deployBase(gd05Archangel123));
 
     expect(p1.getBoardView().pendingChoice).toBeUndefined();
     expect(p1.getCardZone(gd05Archangel123)).toBe(`baseSection:${PLAYER_ONE}`);
-    expect(p1.getCardZone(topShieldId!)).toBe(`hand:${PLAYER_ONE}`);
-    expect(p1.getCardZone(bottomShieldId!)).toBe(`shieldArea:${PLAYER_ONE}`);
+    expect(visibleNumbers(p1, "hand")).toEqual([topShield.cardNumber]);
+    expect(p1.shieldCount()).toBe(1);
   });
 
   it("prevents enemy effect damage of 2 or less to Orb Units, but not larger damage or non-Orb Units", () => {

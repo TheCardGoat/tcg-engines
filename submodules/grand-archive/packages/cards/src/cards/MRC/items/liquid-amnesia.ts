@@ -129,16 +129,12 @@ export const liquidAmnesia: GrandArchiveCard<GrandArchiveAbilityDefinition, "car
           ],
           effect: {
             kind: "banish",
-            player: {
-              binding: "target-player",
-            },
+            player: "controller",
             selection: {
               id: "random-memory-cards",
               kind: "choice",
               declared: "resolution",
-              chooser: {
-                binding: "target-player",
-              },
+              chooser: "controller",
               method: "random",
               count: {
                 kind: "exactly",

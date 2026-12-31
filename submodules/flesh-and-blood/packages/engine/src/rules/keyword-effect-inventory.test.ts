@@ -71,12 +71,13 @@ describe("keyword-effect inventory ledger", () => {
 });
 
 describe("CR §8.5 section coverage ledger", () => {
-  it("covers all 58 effect keywords exactly once", () => {
-    expect(CR_SECTION_8_5_COVERAGE).toHaveLength(58);
+  it("covers all 60 effect keywords exactly once", () => {
+    expect(CR_SECTION_8_5_COVERAGE).toHaveLength(60);
     const seen = new Set<string>();
     for (const row of CR_SECTION_8_5_COVERAGE) {
       expect(seen.has(row.cr), `duplicate CR section ${row.cr}`).toBe(false);
       seen.add(row.cr);
+      expect(row.cr).toBe(`8.5.${seen.size}`);
     }
   });
 

@@ -5,7 +5,7 @@ export const maliceDominaOfTheDeadI18n: FleshAndBloodCardI18n = {
   locales: {
     en: {
       name: "Malice, Domina of the Dead",
-      text: "Action - {r}, {t}: Until end of turn, you may play target zombie from your graveyard. Go again\nWhenever a zombie you control dies, banish it face-down and create a Corrupted Corpse in your banished Zone.",
+      text: "Action - {r}, {t}: Until end of turn, you may play target zombie from your graveyard. Go again\nWhenever a zombie you control dies, banish it face-down and create a Corrupted Corpse in your banished zone.",
       typeText: "Shadow Necromancer Hero",
     },
   },

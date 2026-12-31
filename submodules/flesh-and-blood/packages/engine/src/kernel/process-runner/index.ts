@@ -29,6 +29,7 @@ export {
 
 export {
   stabilizeFabRulesStateAtBoundary,
+  advanceInitialStartPhaseIfReady,
   advanceFabRulesProcessToBoundary,
   finishDeferredFabRulesProcess,
 } from "./boundary.ts";

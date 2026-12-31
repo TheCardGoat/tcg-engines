@@ -22,6 +22,7 @@
     "./interactions": "./src/interactions.ts",
     "./handler-context": "./src/handler-context.ts",
     "./animations": "./src/animations.ts",
+    "./animations/timing": "./src/animations/timing.ts",
     "./ws-ticket": "./src/ws-ticket.ts",
     "./presentation": "./src/presentation.ts",
     "./native": "./src/native.ts",
@@ -29,7 +30,7 @@
     "./preparation": "./src/preparation.ts"
   },
   "scripts": {
-    "check-types": "tsc --noEmit",
+    "check-types": "bun check --no-script",
     "test": "vp test run --configLoader runner"
   },
   "dependencies": {

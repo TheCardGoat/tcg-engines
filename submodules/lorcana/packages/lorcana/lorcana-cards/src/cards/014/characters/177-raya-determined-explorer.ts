@@ -29,9 +29,13 @@ export const rayaDeterminedExplorer: CharacterCard = {
   willpower: 1,
   lore: 1,
   inkable: true,
+  externalIds: {
+    lorcast: "crd_92e00c466ec541b2b3e15cf0c0604d93",
+    tcgPlayer: "722527",
+  },
   text: [
     {
-      title: "To the Ends of the Realm",
+      title: "TO THE ENDS OF THE REALM",
       description: "This character gets +1 {L} for each location you have in play.",
     },
   ],

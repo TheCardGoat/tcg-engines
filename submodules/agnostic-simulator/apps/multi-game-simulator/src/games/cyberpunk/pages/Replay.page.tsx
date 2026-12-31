@@ -30,7 +30,10 @@ import { PLAYER_SIDE_TO_ID, type EngineAction, type Side } from "../engine";
 import { BoardSharedPage } from "./BoardShared.page";
 import { loadCyberpunkReplay } from "../replay/loadReplay";
 import { replayChatMessagesForBoard } from "../replay/replayChat";
-import type { CyberpunkReplayOrchestrator } from "../replay/replayOrchestrator";
+import type {
+  CyberpunkReplayFrame,
+  CyberpunkReplayOrchestrator,
+} from "../replay/replayOrchestrator";
 import classes from "./Replay.module.css";
 import { cyberpunkSimulatorPath } from "./simulatorPaths";
 import { parseNonNegativeIntegerQuery, syncReplayStepQuery } from "../../../runtime/replayQuery.ts";
@@ -195,6 +198,7 @@ function ReplayBoard({
         autoResolveSingletonCardTargets={false}
         remoteDispatch={remoteDispatch}
         remoteSubmitInteraction={remoteSubmitInteraction}
+        remoteProjection={snapshot.viewerProjection}
         remoteMoveLogs={snapshot.moveLogs}
         remoteChatMessages={snapshot.chatMessages}
         canSendChat={false}
@@ -324,7 +328,7 @@ function ReplayControls({
           <IconArrowBackUp size={18} />
         </Link>
       </div>
-      <div className={classes.controlGroup}>
+      <div className={`${classes.controlGroup} ${classes.stepControls}`}>
         <button
           className={classes.iconButton}
           type="button"
@@ -442,14 +446,13 @@ function clamp(value: number, min: number, max: number): number {
   return Math.min(Math.max(value, min), max);
 }
 
-interface ReplaySnapshot {
+interface ReplaySnapshot extends CyberpunkReplayFrame {
   step: number;
   totalSteps: number;
   currentTurn: number;
   isPlaying: boolean;
   isAtEnd: boolean;
   hasPatchData: boolean;
-  state: MatchState;
   moveLogs: MoveLog[];
   chatMessages: ChatMessage[];
 }
@@ -478,7 +481,7 @@ function createReplaySnapshot(orchestrator: CyberpunkReplayOrchestrator): Replay
     isPlaying: orchestrator.isPlaying,
     isAtEnd: orchestrator.isAtEnd,
     hasPatchData: orchestrator.hasPatchData,
-    state: orchestrator.currentState,
+    ...orchestrator.currentFrame,
     moveLogs: orchestrator.currentMoveLogs,
     chatMessages: replayChatMessagesForBoard(
       orchestrator.currentChatMessages,

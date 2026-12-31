@@ -48,6 +48,7 @@ export interface FabTurnHistory {
     sourceWasWeapon: boolean;
     sourceWasDagger: boolean;
     sourceWasSword: boolean;
+    sourceWasClub?: boolean;
     combatNumber: number | null;
   }[];
   /** Count of weapon attacks declared this turn (CR "attacked N times with weapons"). */
@@ -77,12 +78,15 @@ export interface FabTurnHistory {
   dealtDamage: boolean;
   damageDealtByType: Record<"arcane" | "physical" | "generic", number>;
   damageDealtToOpposingHeroesByType: Record<"arcane" | "physical" | "generic", number>;
+  /** Self-targeted damage excludes allies and the opposing hero. */
+  damageDealtToOwnHeroByType: Record<"arcane" | "physical" | "generic", number>;
   damageDealtBySource: Record<string, number>;
   damageDealtBySourceToHero: Record<string, number>;
   beenDealtDamage: boolean;
   damageTakenByType: Record<"arcane" | "physical" | "generic", number>;
   /** Per-source realized damage this player took this turn (HNT016 "dealt damage to you"). */
   damageTakenBySource: Record<string, number>;
+  damageTakenFromClubs?: number;
   destroyedItem: boolean;
   pitchedBlue: boolean;
   lastAttackNames: readonly string[];
@@ -138,6 +142,12 @@ export interface FabTurnHistory {
   boostsThisTurn: number;
   /** A card was banished as a boost cost this turn (CR 8.3.9a). */
   banishedFromBoostingThisTurn: boolean;
+  /** Track the resulting banished object, not a physical card that may re-enter later. */
+  boostBanishesThisTurn?: readonly {
+    readonly ownerId: string;
+    readonly instanceId: string;
+    readonly incarnation: number;
+  }[];
   /** An Evo was banished as a boost cost this turn. */
   evoBanishedFromBoostingThisTurn: boolean;
   /** CR 8.5.10a: intimidate effects this player generated this turn, including empty hands. */
@@ -158,6 +168,7 @@ export interface FabTurnHistory {
   /** Activations this turn, typed for restrict play/activate caps (ARC043). */
   actionActivationsThisTurn: readonly {
     readonly instanceId: string;
+    readonly incarnation?: number;
     readonly abilityType: import("@tcg/flesh-and-blood-types").FabAbilityType;
     readonly supertypes: readonly string[];
     readonly types: readonly string[];
@@ -223,6 +234,7 @@ export function emptyFabTurnHistory(turnNumber: number): FabTurnHistory {
     dealtDamage: false,
     damageDealtByType: { arcane: 0, physical: 0, generic: 0 },
     damageDealtToOpposingHeroesByType: { arcane: 0, physical: 0, generic: 0 },
+    damageDealtToOwnHeroByType: { arcane: 0, physical: 0, generic: 0 },
     damageDealtBySource: {},
     damageDealtBySourceToHero: {},
     beenDealtDamage: false,

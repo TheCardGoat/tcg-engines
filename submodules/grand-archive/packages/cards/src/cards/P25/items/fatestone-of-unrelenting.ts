@@ -136,8 +136,7 @@ export const fatestoneOfUnrelenting: GrandArchiveCard<GrandArchiveAbilityDefinit
               {
                 kind: "wake",
                 subject: {
-                  kind: "bound",
-                  binding: "target-1",
+                  kind: "source",
                 },
               },
             ],

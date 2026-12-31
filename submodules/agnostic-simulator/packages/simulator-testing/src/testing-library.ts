@@ -23,6 +23,10 @@ export class TestingLibraryDomDriver implements SimulatorDomDriver {
     this.user = options.user ?? userEvent.setup();
   }
 
+  pressEscape(): Promise<void> {
+    return this.user.keyboard("{Escape}");
+  }
+
   locator(selector: string): SimulatorDomElement {
     return new TestingLibraryDomElement(
       () => Array.from(this.container.querySelectorAll(selector)),
@@ -85,6 +89,11 @@ class TestingLibraryDomElement implements SimulatorDomElement {
 
   async click(options: SimulatorClickOptions = {}): Promise<void> {
     const element = this.firstElement();
+    if (options.button === "right") {
+      if (options.force) fireEvent.contextMenu(element, { button: 2 });
+      else await this.user.pointer({ keys: "[MouseRight]", target: element });
+      return;
+    }
     if (options.force) {
       fireEvent.click(element);
       return;

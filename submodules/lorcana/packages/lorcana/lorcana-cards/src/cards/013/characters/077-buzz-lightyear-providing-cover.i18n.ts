@@ -21,19 +21,19 @@ export const buzzLightyearProvidingCoverI18n: Record<Languages, I18nProperties> 
   },
   de: {
     name: "Buzz Lightyear",
-    version: "Providing Cover",
+    version: "Bietet Schutz",
     text: [
       {
-        title: "Action Figure",
+        title: "Actionfigur",
         description:
-          "When you play this character, choose one of the following. If you have another Toy character in play, choose both instead:",
+          "Wenn du diesen Charakter ausspielst, wähle eine Möglichkeit aus. Falls du mindestens einen anderen Spielzeug-Charakter im Spiel hast, wähle stattdessen beide Möglichkeiten aus:",
       },
       {
         title:
-          "• You may return an action card with cost 2 or less from your discard to your hand.",
+          "• Du darfst eine Aktionskarte, die 2 oder weniger kostet, von deinem Ablagestapel zurück auf deine Hand nehmen.",
       },
       {
-        title: "• You may play an action with cost 2 or less for free.",
+        title: "• Du darfst eine Aktion, die 2 oder weniger kostet, kostenlos ausspielen.",
       },
     ],
   },
@@ -57,19 +57,19 @@ export const buzzLightyearProvidingCoverI18n: Record<Languages, I18nProperties> 
   },
   it: {
     name: "Buzz Lightyear",
-    version: "Providing Cover",
+    version: "Che Copre le Spalle",
     text: [
       {
-        title: "Action Figure",
+        title: "Pupazzo Meccanico",
         description:
-          "When you play this character, choose one of the following. If you have another Toy character in play, choose both instead:",
+          "Quando giochi questo personaggio, scegli uno dei seguenti. Se hai in gioco un altro personaggio Giocattolo, scegli invece entrambi:",
       },
       {
         title:
-          "• You may return an action card with cost 2 or less from your discard to your hand.",
+          "• Puoi riprendere in mano una carta azione con costo 2 o inferiore dai tuoi scarti.",
       },
       {
-        title: "• You may play an action with cost 2 or less for free.",
+        title: "• Puoi giocare un'azione con costo 2 o inferiore gratis.",
       },
     ],
   },

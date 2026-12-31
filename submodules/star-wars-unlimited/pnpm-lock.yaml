@@ -24,9 +24,6 @@ catalogs:
     vite-plus:
       specifier: 0.2.4
       version: 0.2.4
-    zod:
-      specifier: ^4.4.3
-      version: 4.4.3
 
 overrides:
   '@voidzero-dev/vite-plus-core': 0.2.4
@@ -63,9 +60,6 @@ importers:
 
   packages/cards:
     dependencies:
-      '@tcg/card-model':
-        specifier: link:../../../agnostic-simulator/packages/card-model
-        version: link:../../../agnostic-simulator/packages/card-model
       '@tcg/shared':
         specifier: link:../../../agnostic-simulator/packages/shared
         version: link:../../../agnostic-simulator/packages/shared
@@ -94,9 +88,6 @@ importers:
       '@tcg/star-wars-unlimited-types':
         specifier: workspace:*
         version: link:../types
-      zod:
-        specifier: 'catalog:'
-        version: 4.4.3
     devDependencies:
       '@types/node':
         specifier: 'catalog:'
@@ -145,7 +136,14 @@ importers:
         specifier: 'catalog:'
         version: 0.2.4(@types/node@24.13.2)(@typescript/typescript6@6.0.2)(vite@8.0.16(@types/node@24.13.2))
 
-  tools/import-card-data: {}
+  tools/import-card-data:
+    devDependencies:
+      typescript:
+        specifier: 'catalog:'
+        version: '@typescript/typescript6@6.0.2'
+      vite-plus:
+        specifier: 'catalog:'
+        version: 0.2.4(@types/node@25.9.3)(@typescript/typescript6@6.0.2)(vite@8.0.16(@types/node@25.9.3))
 
 packages:
 
@@ -1280,9 +1278,6 @@ packages:
       utf-8-validate:
         optional: true
 
-  zod@4.4.3:
-    resolution: {integrity: sha512-ytENFjIJFl2UwYglde2jchW2Hwm4GJFLDiSXWdTrJQBIN9Fcyp7n4DhxJEiWNAJMV1/BqWfW/kkg71UDcHJyTQ==}
-
 snapshots:
 
   '@babel/code-frame@7.29.7':
@@ -2326,5 +2321,3 @@ snapshots:
       fsevents: 2.3.3
 
   ws@8.21.0: {}
-
-  zod@4.4.3: {}

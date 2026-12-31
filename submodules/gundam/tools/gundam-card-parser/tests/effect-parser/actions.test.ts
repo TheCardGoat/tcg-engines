@@ -811,6 +811,7 @@ describe("mixed-owner target groups", () => {
             attributeFilters: [{ attribute: "hp", comparison: "lte", value: 3 }],
           },
         },
+        sharesTargetChoiceWithPrevious: true,
       },
     ]);
   });
@@ -846,6 +847,7 @@ describe("mixed-owner target groups", () => {
             attributeFilters: [{ attribute: "level", comparison: "lte", value: 3 }],
           },
         },
+        sharesTargetChoiceWithPrevious: true,
       },
     ]);
   });
@@ -880,6 +882,7 @@ describe("mixed-owner target groups", () => {
             attributeFilters: [{ attribute: "level", comparison: "lte", value: 4 }],
           },
         },
+        sharesTargetChoiceWithPrevious: true,
       },
     ]);
   });
@@ -911,6 +914,7 @@ describe("mixed-owner target groups", () => {
           action: "rest",
           target: { owner: "opponent", cardType: "unit", state: "active", count: 1 },
         },
+        dependsOnPrevious: true,
         sharesTargetChoiceWithPrevious: true,
       },
     ]);
@@ -931,6 +935,7 @@ describe("mixed-owner target groups", () => {
         },
       },
       {
+        dependsOnPrevious: true,
         sharesTargetChoiceWithPrevious: true,
         action: {
           action: "rest",
@@ -1096,6 +1101,7 @@ describe("mixed-owner simultaneous damage", () => {
           amount: 1,
           target: { owner: "opponent", cardType: "unit", count: 1 },
         },
+        sharesTargetChoiceWithPrevious: true,
       },
     ]);
   });
@@ -1124,6 +1130,7 @@ describe("mixed-owner simultaneous damage", () => {
           amount: 2,
           target: { owner: "opponent", cardType: "unit", count: 1 },
         },
+        sharesTargetChoiceWithPrevious: true,
       },
     ]);
   });
@@ -1225,6 +1232,7 @@ describe("multi-output printed constructions", () => {
 
     expect(effect.directives).toHaveLength(2);
     expect(effect.directives[1]).toMatchObject({
+      optional: true,
       action: {
         action: "grantKeyword",
         keyword: "FirstStrike",
@@ -1232,7 +1240,7 @@ describe("multi-output printed constructions", () => {
         target: {
           owner: "friendly",
           cardType: "unit",
-          count: { min: 0, max: 1 },
+          count: 1,
           attributeFilters: [
             { attribute: "name", comparison: "includes", value: "Shining Gundam" },
           ],
@@ -1663,6 +1671,7 @@ describe("ready-and-restrict follow-ups", () => {
       {
         action: {
           action: "setActive",
+          cantAttackDuration: "thisTurn",
           target: {
             owner: "friendly",
             cardType: "unit",
@@ -1672,21 +1681,6 @@ describe("ready-and-restrict follow-ups", () => {
             attributeFilters: [{ attribute: "color", comparison: "eq", value: "white" }],
           },
         },
-      },
-      {
-        action: {
-          action: "cantAttack",
-          duration: "thisTurn",
-          target: {
-            owner: "friendly",
-            cardType: "unit",
-            hasKeyword: "Blocker",
-            count: 1,
-            attributeFilters: [{ attribute: "color", comparison: "eq", value: "white" }],
-          },
-        },
-        dependsOnPrevious: true,
-        sharesTargetChoiceWithPrevious: true,
       },
     ]);
   });
@@ -2365,7 +2359,11 @@ describe("placeResource", () => {
     expect(effect).toMatchObject({
       activation: {
         timing: ["onShieldAreaCardDestroyByBattle"],
-        conditions: [{ type: "duringPair" }, { type: "eventCardIsSelf" }],
+        conditions: [
+          { type: "duringPair" },
+          { type: "eventCardIsSelf" },
+          { type: "eventDamageType", damageType: "battle" },
+        ],
         restrictions: [{ type: "oncePerTurn" }],
       },
       directives: [
@@ -3071,7 +3069,7 @@ describe("damage to the first opponent Shield card", () => {
 });
 
 describe("ready then cannot attack", () => {
-  test("keeps a chosen rested Unit's attack restriction as a dependent shared choice", () => {
+  test("keeps a chosen rested Unit's attack restriction as one choice", () => {
     const [effect] = parseEffect(
       "【Attack】Choose 1 of your rested (Preventer) Link Units. Set it as active. It can't attack during this turn.",
     );
@@ -3080,6 +3078,7 @@ describe("ready then cannot attack", () => {
       {
         action: {
           action: "setActive",
+          cantAttackDuration: "thisTurn",
           target: {
             owner: "friendly",
             cardType: "unit",
@@ -3089,21 +3088,6 @@ describe("ready then cannot attack", () => {
             attributeFilters: [{ attribute: "trait", comparison: "includes", value: "preventer" }],
           },
         },
-      },
-      {
-        action: {
-          action: "cantAttack",
-          duration: "thisTurn",
-          target: {
-            owner: "friendly",
-            cardType: "unit",
-            count: 1,
-            isLinkUnit: true,
-            attributeFilters: [{ attribute: "trait", comparison: "includes", value: "preventer" }],
-          },
-        },
-        dependsOnPrevious: true,
-        sharesTargetChoiceWithPrevious: true,
       },
     ]);
   });
@@ -4494,4 +4478,25 @@ describe("damage-step-only battle", () => {
       },
     ]);
   });
+});
+
+test.each([
+  ["your", "friendly"],
+  ["any player's", "any"],
+  ["any player’s", "any"],
+])("resolves the GD04-067 trash owner after errata (%s)", (wording, owner) => {
+  const [effect] = parseEffect(
+    `【Activate･Main】【Once per Turn】①：Choose 1 Unit card with <Repair>/<Blocker> from ${wording} trash. During this turn, this Unit gets AP+1 and all <Repair>/<Blocker> on that Unit card.`,
+    "unit",
+  );
+  expect(effect?.directives).toMatchObject([
+    { action: { action: "statModifier", stat: "ap", amount: 1, target: { owner: "self" } } },
+    {
+      action: {
+        action: "copyKeywordEffects",
+        source: { owner, zone: "trash", count: 1 },
+        target: { owner: "self" },
+      },
+    },
+  ]);
 });

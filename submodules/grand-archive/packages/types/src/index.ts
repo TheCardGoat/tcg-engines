@@ -15,6 +15,7 @@ export const GRAND_ARCHIVE_CARD_TYPES = [
   "STATUS",
   "TOKEN",
   "UNIQUE",
+  "UNLOCKABLE",
   "WEAPON",
 ] as const;
 export const GRAND_ARCHIVE_ELEMENTS = [
@@ -58,6 +59,7 @@ export type GrandArchiveClass = (typeof GRAND_ARCHIVE_CLASSES)[number];
 export type GrandArchiveReferenceKind = (typeof GRAND_ARCHIVE_REFERENCE_KINDS)[number];
 export type GrandArchiveSpeed = "fast" | "slow";
 export type GrandArchiveCost =
+  | { readonly type: "aria"; readonly value: string }
   | { readonly type: "memory"; readonly value: string }
   | { readonly type: "reserve"; readonly value: string }
   | { readonly type: "none"; readonly value: null };
@@ -131,7 +133,7 @@ export interface GrandArchiveCardDefinition extends BaseCardDefinition {
   readonly effect: string | null;
   readonly effectRaw: string | null;
   readonly effectHtml: string | null;
-  readonly legality: Readonly<Record<string, GrandArchiveLegalityLimit>> | null;
+  readonly legality: Readonly<Record<string, GrandArchiveLegalityLimit | null>> | null;
   readonly references: readonly GrandArchiveCardReference[];
   readonly referencedBy: readonly GrandArchiveCardReference[];
   /** Deduplicated opposite faces supplied by Index `other_orientations`. */
@@ -150,7 +152,10 @@ export interface GrandArchiveCatalogProvenance {
 export interface GrandArchiveCatalog {
   readonly schemaVersion: 1;
   readonly game: "grand-archive";
+  /** Complete Index snapshot pinned by the image release. */
   readonly provenance: GrandArchiveCatalogProvenance | null;
+  /** Later verified rules and format data for the exact same released identities. */
+  readonly rulesProvenance?: GrandArchiveCatalogProvenance;
   readonly cards: readonly GrandArchiveCardDefinition[];
 }
 

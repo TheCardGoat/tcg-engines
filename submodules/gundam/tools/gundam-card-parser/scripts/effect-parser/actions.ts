@@ -143,10 +143,19 @@ export function parseSingleAction(clause: string): EffectAction | undefined {
   }
 
   // ── Static unit restrictions ──
+  if (/^Enemy Units can['’]?t be set as active by enemy effects\.?$/i.test(t)) {
+    return {
+      action: "restrictUnit",
+      target: { owner: "opponent", cardType: "unit", count: "all" },
+      restrictions: ["cannotReadyByOwnEffect"],
+      duration: "permanent",
+    };
+  }
   if (/can'?t (?:be )?set as active|(?:can'?t be |or )paired with a Pilot/i.test(t)) {
-    const restrictions: ("cannotSetActive" | "cannotPairPilot")[] = [];
+    const restrictions: ("cannotSetActive" | "cannotPairPilot" | "cannotAttack")[] = [];
     if (/can'?t (?:be )?set as active/i.test(t)) restrictions.push("cannotSetActive");
     if (/(?:can'?t be |or )paired with a Pilot/i.test(t)) restrictions.push("cannotPairPilot");
+    if (/paired with a Pilot or attack/i.test(t)) restrictions.push("cannotAttack");
     if (restrictions.length > 0) {
       return {
         action: "restrictUnit",
@@ -248,7 +257,14 @@ export function parseSingleAction(clause: string): EffectAction | undefined {
   }
 
   // ── Deploy token ──
-  const tokenM = t.match(
+  // The printed Axis token (T-037) is distinct from the Base GD05-129.
+  if (/^Deploy 1 \[Axis\]\(\(Neo Zeon\)·AP0·HP5\) Base token\.?$/i.test(t)) {
+    return { action: "deployBaseToken", printedCardNumber: "T-037" };
+  }
+  const forDestroyedOwner = /^The destroyed Unit['’]s owner deploys\s/i.test(t);
+  const tokenM = (
+    forDestroyedOwner ? t.replace(/^The destroyed Unit['’]s owner deploys/i, "Deploy") : t
+  ).match(
     /[Dd]eploy\s+(\d+)\s+((?:rested\s+)?)\[([^\]]+)\]\(([^()]*(?:\([^)]*\)[^()]*)*)\)\s*Unit\s+token/,
   );
   if (tokenM) {
@@ -259,6 +275,7 @@ export function parseSingleAction(clause: string): EffectAction | undefined {
       return {
         action: "deployToken",
         token: spec,
+        ...(forDestroyedOwner ? { recipient: "destroyedUnitOwner" } : {}),
         ...(tokenCount > 1 ? { count: tokenCount } : {}),
       };
     }
@@ -269,7 +286,7 @@ export function parseSingleAction(clause: string): EffectAction | undefined {
   // as "(X)/(Y)" or "(X) OR (Y)". Capture the full trait cluster then
   // split into individual traits downstream.
   const deployHandM = t.match(
-    /[Dd]eploy (\d+) ((?:\([^)]+\)(?:\s*(?:\/|or)\s*\([^)]+\))*)\s+)?(\w+) card(?:s)? (?:that (?:is|are) Lv\.?\s*(\d+) or lower )?from your hand/i,
+    /[Dd]eploy (\d+) ((?:\([^)]+\)(?:\s*(?:\/|or)\s*\([^)]+\))*)\s+)?(\w+) card(?:s)? (?:that (?:is|are) Lv\.?\s*(\d+) or (lower|higher) )?from your hand/i,
   );
   if (deployHandM) {
     const tf: TargetFilter = {
@@ -308,11 +325,14 @@ export function parseSingleAction(clause: string): EffectAction | undefined {
     if (deployHandM[4])
       deployHandFilters.push({
         attribute: "level",
-        comparison: "lte",
+        comparison: deployHandM[5].toLowerCase() === "higher" ? "gte" : "lte",
         value: parseInt(deployHandM[4]),
       });
     if (deployHandFilters.length > 0) tf.attributeFilters = deployHandFilters;
     return { action: "deploy", target: tf };
+  }
+  if (/^Deploy it rested\.?$/i.test(t)) {
+    return { action: "deploy", target: { owner: "any" }, deployState: "rested" };
   }
   if (/^Deploy it\.?$/i.test(t)) return { action: "deploy", target: { owner: "any" } };
 
@@ -398,7 +418,7 @@ export function parseSingleAction(clause: string): EffectAction | undefined {
   const addTrashM = t.match(
     /[Aa]dd (?:(?:it|them|(\d+) (?:\(([^)]+)\) )?(?:[\w\s]+?) card)s?) (?:among them )?(?:from your trash )?to your hand/i,
   );
-  if (addTrashM && lower.includes("trash")) {
+  if (addTrashM && lower.includes("trash") && !/^look at the top\b/i.test(t)) {
     const tf: TargetFilter = { owner: "friendly" };
     if (addTrashM[1]) tf.count = parseInt(addTrashM[1]);
     const addTrashFilters: AttributeFilter[] = [
@@ -417,6 +437,15 @@ export function parseSingleAction(clause: string): EffectAction | undefined {
     return {
       action: "addFromTrash",
       target: { owner: "friendly", zone: "trash" },
+    };
+  }
+
+  const returnChosen = t.match(/^return it to the (top|bottom) of its owner['’]s deck\.?$/i);
+  if (returnChosen) {
+    return {
+      action: "returnToDeck",
+      position: returnChosen[1].toLowerCase() === "bottom" ? "bottom" : "top",
+      target: { owner: "opponent", cardType: "unit", count: 1 },
     };
   }
 
@@ -477,8 +506,14 @@ export function parseSingleAction(clause: string): EffectAction | undefined {
       /if it is a \(([^)]+)\)(?:\/\(([^)]+)\))?\s*(Unit|Pilot|Command|Base)?\s*card, you may reveal it and add it to your hand/i,
     );
     const deployTutorM = t.match(
-      /you may deploy (\d+) \(([^)]+)\) (Unit) card that is Lv\.?\s*(\d+) or lower among them/i,
+      /you may deploy (\d+) (?:((?:\([^)]+\)\/)*\([^)]+\)) )?Unit card that is Lv\.?\s*(\d+) or lower among them/i,
     );
+    const pairTutor = t.match(/you may pair 1 \(([^)]+)\) Pilot card among them with this Unit/i);
+    const perEnemyTutor =
+      /you may reveal a number of cards equal to the number of enemy players among them and add them to your hand/i.test(
+        t,
+      );
+
     if (coloredTraitOrNamedTutorM) {
       tutorFilter = {
         owner: "friendly",
@@ -512,15 +547,40 @@ export function parseSingleAction(clause: string): EffectAction | undefined {
           },
         ],
       };
+    } else if (pairTutor) {
+      tutorFilter = {
+        owner: "friendly",
+        count: 1,
+        cardType: "pilot",
+        attributeFilters: [
+          { attribute: "trait", comparison: "includes", value: pairTutor[1].toLowerCase() },
+        ],
+      };
+    } else if (perEnemyTutor) {
+      // The current game mode has one enemy player.
+      tutorFilter = { owner: "friendly", count: 1 };
     } else if (deployTutorM) {
+      const traits = Array.from(
+        (deployTutorM[2] ?? "").matchAll(/\(([^)]+)\)/g),
+        (match): AttributeFilter => ({
+          attribute: "trait",
+          comparison: "includes",
+          value: match[1].toLowerCase(),
+        }),
+      );
+      const attributeFilters: AttributeFilter[] = [];
+      if (traits.length === 1) attributeFilters.push(traits[0]);
+      if (traits.length > 1) attributeFilters.push({ attribute: "or", filters: traits });
+      attributeFilters.push({
+        attribute: "level",
+        comparison: "lte",
+        value: Number.parseInt(deployTutorM[3], 10),
+      });
       tutorFilter = {
         owner: "friendly",
         count: Number.parseInt(deployTutorM[1], 10),
         cardType: "unit",
-        attributeFilters: [
-          { attribute: "trait", comparison: "includes", value: deployTutorM[2].toLowerCase() },
-          { attribute: "level", comparison: "lte", value: Number.parseInt(deployTutorM[4], 10) },
-        ],
+        attributeFilters,
       };
     } else if (coloredTraitTutorM) {
       tutorFilter = {
@@ -632,6 +692,16 @@ export function parseSingleAction(clause: string): EffectAction | undefined {
       }
     }
 
+    if (tutorFilter && /whose Lv\. is equal to or lower than this Unit/i.test(t)) {
+      tutorFilter.attributeFilters = [
+        ...(tutorFilter.attributeFilters ?? []),
+        { attribute: "level", comparison: "lte", value: { ref: "source", stat: "level" } },
+      ];
+    }
+
+    if (tutorFilter && /place the remaining cards? into your trash/i.test(t)) {
+      return { action: "lookAtTopDeck", count, return: "trash", tutorFilter };
+    }
     const returnStr = /return (?:1 to the top and 1 to the bottom|it to the top or bottom)/i.test(t)
       ? "topAndBottom"
       : /return it to the top of your deck or place it into your trash/i.test(t)
@@ -652,6 +722,7 @@ export function parseSingleAction(clause: string): EffectAction | undefined {
         ? { tutorDestination: "deckTop" as const }
         : {}),
       ...(deployTutorM ? { tutorDestination: "battleArea" as const } : {}),
+      ...(pairTutor ? { tutorDestination: "pair" as const } : {}),
     };
   }
 
@@ -689,6 +760,12 @@ export function parseSingleAction(clause: string): EffectAction | undefined {
   }
 
   // ── Destroy ──
+  if (/^destroy every enemy player['’]s Base\.?$/i.test(t)) {
+    return {
+      action: "destroy",
+      target: { owner: "opponent", cardType: "base", zone: "baseSection", count: "all" },
+    };
+  }
   const destroyM = t.match(/[Dd]estroy (?:it|that enemy Unit|all(?:\s+\w+)? Units?)/);
   if (destroyM || /^Destroy\b/.test(t)) {
     const tf = parseTargetFilter(t);
@@ -815,7 +892,7 @@ export function parseSingleAction(clause: string): EffectAction | undefined {
 
   // ── Grant keyword ──
   // "it gains <Breach 3> during this turn"
-  const grantKwM = t.match(/(?:it |this Unit )?gains? <([\w\s-]+?)(?:\s+(\d+))?>/i);
+  const grantKwM = t.match(/(?:it |this Unit )?gains?\s*<([\w\s-]+?)(?:\s+(\d+))?>/i);
   if (grantKwM) {
     const kw = parseKeywordEffectName(grantKwM[1]);
     if (kw) {
@@ -849,6 +926,33 @@ export function parseSingleAction(clause: string): EffectAction | undefined {
   }
 
   // ── Stat modifier ──
+  if (
+    /^Reduce its AP during this battle by an amount equal to the number of rested enemy Units\.?$/i.test(
+      t,
+    )
+  ) {
+    return {
+      action: "statModifierByCount",
+      target: { owner: "opponent", cardType: "unit" },
+      countFilter: { owner: "opponent", cardType: "unit", state: "rested" },
+      stat: "ap",
+      amountPerMatch: -1,
+      duration: "thisBattle",
+    };
+  }
+  const apByFriendlyTraits = t.match(
+    /^Reduce its AP by an amount equal to the number of (friendly \([^)]+\)(?:\/\([^)]+\))* Units) during this turn\.?$/i,
+  );
+  if (apByFriendlyTraits) {
+    return {
+      action: "statModifierByCount",
+      target: { owner: "opponent", cardType: "unit" },
+      countFilter: parseTargetFilter(apByFriendlyTraits[1]),
+      stat: "ap",
+      amountPerMatch: -1,
+      duration: "thisTurn",
+    };
+  }
   // "it gets AP+2 during this turn" / "All your Units get AP+2 during this turn"
   // Note: cost can have a space before the sign: "gets cost -1"
   //
@@ -1012,6 +1116,18 @@ export function parseSingleAction(clause: string): EffectAction | undefined {
     return {
       action: "reduceNextDamage",
       amount: parseInt((reduceDamageM ?? reduceNextDamageM ?? reduceReceivedDamageM)![1]),
+      ...(/from an enemy Unit whose Lv\. is equal to or lower than it/i.test(t)
+        ? {
+            unitFilter: parseTargetFilter(
+              "enemy Unit whose Lv. is equal to or lower than this Unit",
+            ),
+          }
+        : {}),
+      // “During this turn, when it receives …” covers every occurrence.
+      // An explicit “the next” reduction still expires on the first hit.
+      ...(/during this turn, when it receives (?:enemy )?(?:battle |effect )?damage/i.test(t)
+        ? { consuming: false }
+        : {}),
       ...(t.match(/If you use an EX Resource to play this card, reduce by (\d+) instead/i)
         ? {
             exResourceAmount: Number.parseInt(
@@ -1042,6 +1158,7 @@ export function parseSingleAction(clause: string): EffectAction | undefined {
     return {
       action: "preventDamageToZone",
       protectedArea: { kind: "zone", zone: "shieldArea" },
+      ...(/receive battle damage/i.test(t) ? { damageType: "battle" as const } : {}),
       unitFilter,
       duration: parseDuration(t),
     };
@@ -1059,6 +1176,47 @@ export function parseSingleAction(clause: string): EffectAction | undefined {
       unitFilter,
       damageType: "battle",
       duration: parseDuration(t),
+    };
+  }
+
+  const protectLowHp = t.match(
+    /^friendly \(([^)]+)\) Units with (\d+) or less HP can['’]?t receive enemy effect damage\.?$/i,
+  );
+  if (protectLowHp) {
+    return {
+      action: "preventDamage",
+      target: {
+        owner: "friendly",
+        cardType: "unit",
+        count: "all",
+        attributeFilters: [
+          { attribute: "trait", comparison: "includes", value: protectLowHp[1].toLowerCase() },
+          { attribute: "hp", comparison: "lte", value: Number.parseInt(protectLowHp[2], 10) },
+        ],
+      },
+      damageType: "effect",
+      source: "enemy",
+      duration: "permanent",
+    };
+  }
+  if (
+    /^friendly Bases can['’]?t receive damage from enemy Units whose Lv\. are equal to or lower than this Unit\.?$/i.test(
+      t,
+    )
+  ) {
+    return {
+      action: "preventDamage",
+      target: { owner: "friendly", cardType: "base", zone: "baseSection", count: "all" },
+      unitFilter: {
+        owner: "opponent",
+        cardType: "unit",
+        attributeFilters: [
+          { attribute: "level", comparison: "lte", value: { ref: "source", stat: "level" } },
+        ],
+      },
+      source: "enemy",
+      sourceCardType: "unit",
+      duration: "permanent",
     };
   }
 
@@ -1214,6 +1372,35 @@ export function parseSingleAction(clause: string): EffectAction | undefined {
       unit: { owner: "opponent", cardType: "unit", count: "all" },
       attackTarget: parseTargetFilter(t),
       duration: parseDuration(t),
+    };
+  }
+
+  if (
+    /^Enemy Units choose one of your rested Unit tokens as their attack target if possible when attacking\.?$/i.test(
+      t,
+    )
+  ) {
+    return {
+      action: "forceAttackTarget",
+      unit: { owner: "opponent", cardType: "unit", count: "all" },
+      attackTarget: { owner: "friendly", cardType: "unit", state: "rested", isToken: true },
+      duration: "permanent",
+    };
+  }
+
+  if (/^Enemy Units can['’]?t choose it as their attack target this turn\.?$/i.test(t)) {
+    return {
+      action: "restrictUnit",
+      target: { owner: "friendly", cardType: "unit" },
+      restrictions: ["cannotBeAttacked"],
+      duration: "thisTurn",
+    };
+  }
+  if (/^enemy Units can['’]?t choose this Unit as their attack target\.?$/i.test(t)) {
+    return {
+      action: "restrictUnit",
+      target: { owner: "self", cardType: "unit" },
+      restrictions: ["cannotBeAttacked"],
     };
   }
 
@@ -1432,6 +1619,7 @@ export function patchActionTarget(action: EffectAction, target: TargetFilter): E
     case "rest":
     case "setActive":
     case "returnToHand":
+    case "returnToDeck":
     case "destroy":
     case "exile":
     case "dealDamage":
@@ -1440,6 +1628,7 @@ export function patchActionTarget(action: EffectAction, target: TargetFilter): E
     case "deploy":
     case "grantKeyword":
     case "statModifier":
+    case "statModifierByCount":
     case "reduceNextDamage":
     case "cantAttack":
     case "restrictUnit":

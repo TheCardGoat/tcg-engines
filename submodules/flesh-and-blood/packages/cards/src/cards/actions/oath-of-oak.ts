@@ -1,15 +1,16 @@
-import { definePitchFamily } from "../../authoring/pitch-family.ts";
+import { definePitchFamily, pitchMap } from "../../authoring/pitch-family.ts";
 import { fabPitchFamilies } from "../../generated/card-identities/actions/oath-of-oak.generated.ts";
 
 export const oathOfOak = definePitchFamily(fabPitchFamilies["oath-of-oak"], {
-  abilities: () => ({
+  parameters: pitchMap({ red: 3, yellow: 2, blue: 1 }),
+  abilities: (count) => ({
     createTokenEmbodimentOfEarth: {
       kind: "resolution",
       effect: {
         type: "create-token",
         token: "embodiment-of-earth",
         controller: "controller",
-        count: 3,
+        count: count,
       },
     },
   }),

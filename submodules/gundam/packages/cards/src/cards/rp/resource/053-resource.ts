@@ -1,0 +1,43 @@
+import type { ResourceCard } from "@tcg/gundam-types";
+
+export const rpResource053: ResourceCard = {
+  cardNumber: "RP-053",
+  name: "Resource",
+  type: "resource",
+  traits: [],
+  id: "RP-053",
+  canonicalId: "RP-053",
+  externalIds: { bandai: "gundam:rp-053" },
+  slug: "resource-rp-053",
+  displayName: "Resource",
+  rulesText: "(Rest a Resource when paying a cost.)",
+  set: { code: "EVX07", name: "Other Product Card", packageId: "616701" },
+  printNumber: "RP-053",
+  printings: [
+    {
+      id: "RP-053",
+      artId: "RP-053",
+      setCode: "EVX07",
+      collectorNumber: "RP-053",
+      cardNumber: "RP-053",
+      set: { code: "EVX07", name: "Other Product Card", packageId: "616701" },
+      rarity: "promo",
+      finish: "standard",
+      imageUrl: "",
+      sourceImageUrl: "https://www.gundam-gcg.com/en/images/cards/card/RP-053.webp?261016",
+      productName: "Storage Box ＆ Resource Card Set [EVX07]",
+    },
+  ],
+  selectedPrintingId: "RP-053",
+  imageUrl: "",
+  sourceImageUrl: "https://www.gundam-gcg.com/en/images/cards/card/RP-053.webp?261016",
+  legality: "legal",
+  sourceTitle: "Mobile Suit Gundam: Hathaway's Flash",
+  level: 0,
+  cost: 0,
+  effect: "(Rest a Resource when paying a cost.)",
+  effects: [],
+  keywordEffects: [],
+  rarity: "promo",
+};
+export const evx07Resource053 = rpResource053;

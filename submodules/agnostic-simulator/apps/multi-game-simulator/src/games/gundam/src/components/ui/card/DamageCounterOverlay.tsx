@@ -1,3 +1,4 @@
+import { TabletopCounterBadge } from "@tcg/simulator-ui";
 import { m } from "../../../lib/i18n/messages.ts";
 
 interface DamageCounterOverlayProps {
@@ -22,7 +23,10 @@ export function DamageCounterOverlay({
 
   if (compact) {
     return (
-      <span
+      <TabletopCounterBadge
+        variant="marker"
+        label="Damage"
+        value={damage}
         data-testid="damage-counter-overlay"
         aria-label={title}
         title={title}
@@ -41,14 +45,15 @@ export function DamageCounterOverlay({
           textShadow: "0 1px 2px rgba(0,0,0,.8)",
           clipPath: "polygon(3px 0,100% 0,calc(100% - 3px) 100%,0 100%)",
         }}
-      >
-        {damage}
-      </span>
+      />
     );
   }
 
   return (
-    <div
+    <TabletopCounterBadge
+      variant="marker"
+      label="Damage"
+      value={damage}
       data-testid="damage-counter-overlay"
       aria-label={title}
       title={title}
@@ -66,7 +71,7 @@ export function DamageCounterOverlay({
         zIndex: 3,
       }}
     >
-      <div
+      <span
         className="font-display font-bold uppercase"
         aria-hidden
         style={{
@@ -77,8 +82,8 @@ export function DamageCounterOverlay({
         }}
       >
         DMG
-      </div>
-      <div
+      </span>
+      <span
         className="font-display font-black tabular-nums"
         style={{
           fontSize: valueSize,
@@ -86,7 +91,7 @@ export function DamageCounterOverlay({
         }}
       >
         {damage}
-      </div>
-    </div>
+      </span>
+    </TabletopCounterBadge>
   );
 }

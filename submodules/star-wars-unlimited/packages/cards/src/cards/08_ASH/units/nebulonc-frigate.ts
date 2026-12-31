@@ -38,6 +38,22 @@ export const swuNebuloncFrigate = {
       rarity: "common",
       imageUrl: "https://cdn.starwarsunlimited.com//08010081_EN_Nebulon_C_Frigate_bcf6a6c246.png",
     },
+    {
+      id: "1431381878",
+      artId: "swu-db:1431381878",
+      setCode: "ASH",
+      collectorNumber: "583",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/583.png",
+    },
+    {
+      id: "5268799048",
+      artId: "swu-db:5268799048",
+      setCode: "ASH",
+      collectorNumber: "345",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/345.png",
+    },
   ],
   abilities: [
     {

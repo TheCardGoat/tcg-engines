@@ -37,6 +37,22 @@ export const swuDiplomaticPageantry = {
       imageUrl:
         "https://cdn.starwarsunlimited.com//08010231_EN_Diplomatic_Pageantry_4c327b0327.png",
     },
+    {
+      id: "2701707478",
+      artId: "swu-db:2701707478",
+      setCode: "ASH",
+      collectorNumber: "733",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/733.png",
+    },
+    {
+      id: "9803846964",
+      artId: "swu-db:9803846964",
+      setCode: "ASH",
+      collectorNumber: "495",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/495.png",
+    },
   ],
   abilities: [
     ability.action({

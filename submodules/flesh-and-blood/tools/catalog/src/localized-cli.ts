@@ -43,10 +43,13 @@ async function main(): Promise<void> {
   const workspaceRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
   const assetManifest = option("asset-manifest");
   if (!assetManifest) throw new Error("--asset-manifest is required");
+  const version = option("version");
   const summary = await generateLocalizedCatalogFiles({
     workspaceRoot,
     assetManifestPath: path.resolve(assetManifest),
     sourceRef: option("ref") ?? FAB_CUBE_DEFAULT_REF,
+    ...(version ? { sourceVersion: version } : {}),
+    offline: process.argv.includes("--offline"),
     languages,
     ...(process.env.GITHUB_TOKEN ? { githubToken: process.env.GITHUB_TOKEN } : {}),
   });

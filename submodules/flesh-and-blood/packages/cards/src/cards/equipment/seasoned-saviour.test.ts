@@ -31,6 +31,17 @@ describe("Seasoned Saviour (DYN026) AAA", () => {
     expectFabCard(Bravo, seasonedSaviour).toHaveDefenseCounters(-2);
   });
 
+  it("boundary: each hero equips a separate copy and gets only their own two counters", () => {
+    const game = FabTestEngine.start(
+      { hero: bravo, weapon2: [seasonedSaviour], hand: [], deck: 6 },
+      { hero: bravo, weapon2: [seasonedSaviour], hand: [], deck: 6 },
+      FAB_MANUAL_HARNESS,
+    );
+    game.untilIdle({ ordering: "listed" });
+    expectFabCard(game.as(bravo, 1), seasonedSaviour).toHaveDefenseCounters(-2);
+    expectFabCard(game.as(bravo, 2), seasonedSaviour).toHaveDefenseCounters(-2);
+  });
+
   it("boundary: defending adds the Battleworn counter on top of the two equip counters", () => {
     const game = FabTestEngine.start(
       { hero: dash, hand: [snatchRed], actionPoints: 1, deck: 6 },

@@ -1,10 +1,9 @@
-import { definePitchFamily } from "../../authoring/pitch-family.ts";
+import { definePitchFamily, pitchMap } from "../../authoring/pitch-family.ts";
 import { fabPitchFamilies } from "../../generated/card-identities/actions/little-big-foot.generated.ts";
 
-const POWER_BONUS_BY_PITCH = { 1: 6, 2: 5, 3: 4, 4: 4 } as const;
-
 export const littleBigFoot = definePitchFamily(fabPitchFamilies["little-big-foot"], {
-  abilities: (_parameter, { pitch }) => ({
+  parameters: pitchMap({ red: 6, yellow: 5, blue: 4 }),
+  abilities: (amount) => ({
     zoneCountModifyNumericPowerThisTurn: {
       kind: "resolution",
       condition: {
@@ -26,7 +25,7 @@ export const littleBigFoot = definePitchFamily(fabPitchFamilies["little-big-foot
         type: "modify-numeric",
         property: "power",
         op: "add",
-        amount: POWER_BONUS_BY_PITCH[pitch],
+        amount: amount,
         target: {
           selector: "self",
         },

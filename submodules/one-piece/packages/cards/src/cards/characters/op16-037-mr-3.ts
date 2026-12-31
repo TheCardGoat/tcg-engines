@@ -5,7 +5,7 @@ export const op16Mr3037: CharacterCard = {
   id: "OP16-037",
   canonicalId: "OP16-037",
   slug: "mr-3/op16-037",
-  name: "Mr.3",
+  name: "Mr.3(Galdino)",
   printings: [
     {
       id: "OP16-037",

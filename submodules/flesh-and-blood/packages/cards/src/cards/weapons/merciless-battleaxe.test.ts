@@ -9,6 +9,7 @@ import { dash } from "../heroes/dash.ts";
 import { dorinthea } from "../heroes/dorinthea.ts";
 import { snatchRed } from "../actions/snatch.ts";
 import { nimblismBlue } from "../actions/nimblism.ts";
+import { sharpenSteelRed, sharpenSteelBlue } from "../actions/sharpen-steel.ts";
 import { mercilessBattleaxe } from "./merciless-battleaxe.ts";
 
 /**
@@ -24,6 +25,42 @@ import { mercilessBattleaxe } from "./merciless-battleaxe.ts";
  */
 
 describe("Merciless Battleaxe (DYN068) AAA", () => {
+  it.each([6, 7])("checks the active attack at %i power after Sharpen Steel", (power) => {
+    const buffs = power === 7 ? [sharpenSteelRed, sharpenSteelBlue] : [sharpenSteelRed];
+    const game = FabTestEngine.start(
+      {
+        hero: dorinthea,
+        weapon1: [mercilessBattleaxe],
+        hand: buffs,
+        resourcePoints: 3,
+        actionPoints: 1,
+        deck: 6,
+      },
+      { hero: dash, hand: [snatchRed, nimblismBlue], life: 20, deck: 6 },
+      FAB_MANUAL_HARNESS,
+    );
+    const Dori = game.as(dorinthea);
+    const Dash = game.as(dash);
+    for (const buff of buffs) {
+      Dori.must.play(buff);
+      game.helpers.resolveUntilIdle({ ordering: "listed" });
+    }
+    Dori.activateAttack(mercilessBattleaxe);
+    expectCombat(game).toHaveAttackPower(power);
+    if (power === 7) {
+      const rejected = Dash.expectFailure({
+        move: "defend",
+        payload: { instanceIds: Dash.findCardsInZone("hand", [snatchRed, nimblismBlue]) },
+      });
+      expect(rejected.errorCode).toBe("overpower");
+      Dash.defendWith(snatchRed);
+    } else {
+      Dash.defendWith(snatchRed, nimblismBlue);
+    }
+    game.closeCombat({ optionals: "decline", ordering: "listed" });
+    expectFabPlayer(Dash).toHaveLife(power === 7 ? 15 : 18);
+  });
+
   it("happy: at 7{p} (> 2x base) the attack gets overpower and rejects a two-action defend", () => {
     const game = FabTestEngine.start(
       {

@@ -43,14 +43,6 @@ export const swuSeasonedShoretrooper = {
       imageUrl: "https://cdn.starwarsunlimited.com/SWH_01_081_Seasoned_Shoretrooper_1899d2dcf2.png",
     },
     {
-      id: "SHD_083",
-      artId: "334",
-      setCode: "SHD",
-      collectorNumber: "83",
-      rarity: "common",
-      imageUrl: "https://cdn.starwarsunlimited.com/SWH_01_081_Seasoned_Shoretrooper_1899d2dcf2.png",
-    },
-    {
       id: "8258516559",
       artId: "334",
       setCode: "SOR",

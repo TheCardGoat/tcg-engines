@@ -30,6 +30,7 @@ export const donaldDuckTaxiDriver: CharacterCard = {
   inkable: false,
   externalIds: {
     lorcast: "crd_071036b6a837424086cfa2a31bd25f53",
+    tcgPlayer: "722460",
   },
   text: [
     {

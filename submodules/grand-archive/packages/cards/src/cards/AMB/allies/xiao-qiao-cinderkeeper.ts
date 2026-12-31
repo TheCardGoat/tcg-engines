@@ -94,7 +94,7 @@ export const xiaoQiaoCinderkeeper: GrandArchiveCard<GrandArchiveAbilityDefinitio
                 source: {
                   kind: "source",
                 },
-                subject: {
+                recipient: {
                   kind: "event-subject",
                 },
               },

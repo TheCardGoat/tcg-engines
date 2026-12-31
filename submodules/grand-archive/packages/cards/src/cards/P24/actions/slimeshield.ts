@@ -151,7 +151,8 @@ export const slimeshield: GrandArchiveCard<GrandArchiveAbilityDefinition, "card"
                 then: {
                   kind: "add-counter",
                   subject: {
-                    kind: "event-subject",
+                    kind: "bound",
+                    binding: "target-1",
                   },
                   counter: "buff",
                   amount: 1,

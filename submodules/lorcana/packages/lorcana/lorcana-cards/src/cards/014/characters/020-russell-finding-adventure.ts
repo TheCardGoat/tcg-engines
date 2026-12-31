@@ -29,6 +29,10 @@ export const russellFindingAdventure: CharacterCard = {
   willpower: 3,
   lore: 2,
   inkable: true,
+  externalIds: {
+    lorcast: "crd_fa5f0ceced414c31a886670d84e5a6c7",
+    tcgPlayer: "722370",
+  },
   text: [
     {
       title: "Hide and Seek",

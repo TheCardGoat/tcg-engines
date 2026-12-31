@@ -4,12 +4,11 @@ official_source:
   url: "https://rules.gatcg.com/game-mechanics/game-mechanics-game-zones"
   relation: "current_index"
 ---
-
 # Game Mechanics - Game Zones
 
 #### General Rules:
 
-1. A game zone is a physical zone in the play area where cards are placed. There are 9 total zones in Grand Archive: [Main Deck](/game-mechanics/game-mechanics-game-zones/game-zones-main-deck.md), [Material Deck](/game-mechanics/game-mechanics-game-zones/game-zones-material-deck.md), [Hand](/game-mechanics/game-mechanics-game-zones/game-zones-hand.md), [Memory](/game-mechanics/game-mechanics-game-zones/game-zones-memory.md), [Field](/game-mechanics/game-mechanics-game-zones/game-zones-field.md), [Graveyard](/game-mechanics/game-mechanics-game-zones/game-zones-graveyard.md), [Banishment](/game-mechanics/game-mechanics-game-zones/game-zones-banishment.md), [Intent](/game-mechanics/game-mechanics-game-zones/game-zones-intent.md), [Pantheon Zone](/game-mechanics/game-mechanics-game-zones/game-zones-pantheon.md), and the [Effects Stack](/game-mechanics/game-mechanics-game-zones/game-zones-effects-stack.md).
+1. A game zone is a physical zone in the play area where cards are placed. There are 9 total zones in Grand Archive: [Main Deck](https://rules.gatcg.com/game-mechanics/game-mechanics-game-zones/game-zones-main-deck.md), [Material Deck](https://rules.gatcg.com/game-mechanics/game-mechanics-game-zones/game-zones-material-deck.md), [Hand](https://rules.gatcg.com/game-mechanics/game-mechanics-game-zones/game-zones-hand.md), [Memory](https://rules.gatcg.com/game-mechanics/game-mechanics-game-zones/game-zones-memory.md), [Field](https://rules.gatcg.com/game-mechanics/game-mechanics-game-zones/game-zones-field.md), [Graveyard](https://rules.gatcg.com/game-mechanics/game-mechanics-game-zones/game-zones-graveyard.md), [Banishment](https://rules.gatcg.com/game-mechanics/game-mechanics-game-zones/game-zones-banishment.md), [Intent](https://rules.gatcg.com/game-mechanics/game-mechanics-game-zones/game-zones-intent.md), [Pantheon Zone](https://rules.gatcg.com/game-mechanics/game-mechanics-game-zones/game-zones-pantheon.md), and the [Effects Stack](https://rules.gatcg.com/game-mechanics/game-mechanics-game-zones/game-zones-effects-stack.md).
 2. The Field and Effects stack are the only zones shared by all players and control of specific cards and objects in these zones are specified while in these zones.
 3. Cards in zones can have one of two visibility states: face-up or face-down. Face-up cards present their card front up towards all players whereas face-down cards present their card back up towards all players. Face-down cards typically have hidden information from some or all players in the game.
 4. Cards can only exist in one zone at a time and will always be in a zone during a game. If a card is not in a zone, it is not considered part of the game.
@@ -33,15 +32,15 @@ E.g., If a card enters the Graveyard from the Main Deck, the game will know that
 
 The following pages discuss these topics:
 
-* [Public vs Private Information](/game-mechanics/game-mechanics-game-zones/game-zones-public-vs-private-information.md)
-* [Main Deck](/game-mechanics/game-mechanics-game-zones/game-zones-main-deck.md)
-* [Material Deck](/game-mechanics/game-mechanics-game-zones/game-zones-material-deck.md)
-* [Field](/game-mechanics/game-mechanics-game-zones/game-zones-field.md)
-* [Memory](/game-mechanics/game-mechanics-game-zones/game-zones-memory.md)
-* [Graveyard](/game-mechanics/game-mechanics-game-zones/game-zones-graveyard.md)
-* [Banishment](/game-mechanics/game-mechanics-game-zones/game-zones-banishment.md)
-* [Hand](/game-mechanics/game-mechanics-game-zones/game-zones-hand.md)
-* [Effects Stack](/game-mechanics/game-mechanics-game-zones/game-zones-effects-stack.md)
-* [Intent](/game-mechanics/game-mechanics-game-zones/game-zones-intent.md)
-* [Pantheon](/game-mechanics/game-mechanics-game-zones/game-zones-pantheon.md)
-* [Object-Specific Zones](/game-mechanics/game-mechanics-game-zones/game-zones-object-specific-zones.md)
+* [Public vs Private Information](https://rules.gatcg.com/game-mechanics/game-mechanics-game-zones/game-zones-public-vs-private-information.md)
+* [Main Deck](https://rules.gatcg.com/game-mechanics/game-mechanics-game-zones/game-zones-main-deck.md)
+* [Material Deck](https://rules.gatcg.com/game-mechanics/game-mechanics-game-zones/game-zones-material-deck.md)
+* [Field](https://rules.gatcg.com/game-mechanics/game-mechanics-game-zones/game-zones-field.md)
+* [Memory](https://rules.gatcg.com/game-mechanics/game-mechanics-game-zones/game-zones-memory.md)
+* [Graveyard](https://rules.gatcg.com/game-mechanics/game-mechanics-game-zones/game-zones-graveyard.md)
+* [Banishment](https://rules.gatcg.com/game-mechanics/game-mechanics-game-zones/game-zones-banishment.md)
+* [Hand](https://rules.gatcg.com/game-mechanics/game-mechanics-game-zones/game-zones-hand.md)
+* [Effects Stack](https://rules.gatcg.com/game-mechanics/game-mechanics-game-zones/game-zones-effects-stack.md)
+* [Intent](https://rules.gatcg.com/game-mechanics/game-mechanics-game-zones/game-zones-intent.md)
+* [Pantheon](https://rules.gatcg.com/game-mechanics/game-mechanics-game-zones/game-zones-pantheon.md)
+* [Object-Specific Zones](https://rules.gatcg.com/game-mechanics/game-mechanics-game-zones/game-zones-object-specific-zones.md)

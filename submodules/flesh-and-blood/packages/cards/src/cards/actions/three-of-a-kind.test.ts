@@ -1,4 +1,4 @@
-import { describe, it } from "vitest";
+import { describe, it, expect } from "vitest";
 import {
   expectCombat,
   expectFabCard,
@@ -6,6 +6,8 @@ import {
   FAB_MANUAL_HARNESS,
   FabTestEngine,
 } from "@tcg/flesh-and-blood-engine/testing";
+import { nimblismBlue } from "./nimblism.ts";
+import { snatchRed } from "./snatch.ts";
 import { azalea } from "../heroes/azalea.ts";
 import { bravo } from "../heroes/bravo.ts";
 import { brutalAssaultBlue } from "../shared/test-recipients.ts";
@@ -18,13 +20,6 @@ import { threeOfAKindRed } from "./three-of-a-kind.ts";
  *   Draw 3 cards. Until end of turn, you may only play cards from arsenal.
  *   Go again
  *
- * Fragment verdicts:
- * - RESOLVED: "Draw 3 cards" + go again refund.
- * - RESOLVED: arsenal plays remain legal under the restriction.
- * - BLOCKED (plan §5 engine gap): "you may only play cards from arsenal" —
- *   the require-play playedFromZones rule-modification is not enforced by
- *   play legality, so hand plays still succeed. The boundary test pins that
- *   misbehavior.
  */
 
 describe("Three of a Kind (ARC044) AAA", () => {
@@ -51,7 +46,7 @@ describe("Three of a Kind (ARC044) AAA", () => {
     expectFabCard(Azalea, threeOfAKindRed).toBeIn("graveyard");
   });
 
-  it("boundary: hand play is not locked out this turn (engine gap)", () => {
+  it("a card just drawn from the deck cannot be played from hand this turn", () => {
     const game = FabTestEngine.start(
       {
         hero: azalea,
@@ -70,12 +65,34 @@ describe("Three of a Kind (ARC044) AAA", () => {
     game.helpers.resolveUntilIdle({ optionalBoolean: false, entityTargets: "minimum" });
     expectFabPlayer(Azalea).toHaveAP(1);
 
-    // Misbehavior pin: the printed restriction should make this hand play
-    // illegal, but play legality never consults the require-play
-    // playedFromZones rule — the play resolves and the hand shrinks.
-    Azalea.play(brutalAssaultBlue);
-    game.helpers.resolveUntilIdle({ optionalBoolean: false, entityTargets: "minimum" });
-    expectFabPlayer(Azalea).toHaveHandCount(2);
+    expect(() => Azalea.play(brutalAssaultBlue)).toThrow(/requires this play to match/);
+    expectFabPlayer(Azalea).toHaveHandCount(3);
+    expectFabPlayer(Azalea).toHaveAP(1);
+    expectFabPlayer(Azalea).toHaveResourceCount(2);
+  });
+
+  it("the restriction expires on the next turn", () => {
+    const game = FabTestEngine.start(
+      {
+        hero: azalea,
+        hand: [threeOfAKindRed],
+        deckTop: [brutalAssaultBlue, nimblismBlue, snatchRed],
+        deck: 6,
+        resourcePoints: 1,
+        actionPoints: 1,
+      },
+      { hero: bravo, hand: [], deck: 6 },
+      FAB_MANUAL_HARNESS,
+    );
+    const Azalea = game.as(azalea);
+    Azalea.play(threeOfAKindRed);
+    game.helpers.resolveUntilIdle();
+    Azalea.endTurn();
+    game.as(bravo).endTurn();
+    Azalea.must.pitch(nimblismBlue).playAttack(brutalAssaultBlue);
+    game.helpers.resolveUntilIdle();
+    expectFabCard(Azalea, nimblismBlue).toBeIn("pitch");
+    expectFabPlayer(game.as(bravo)).toHaveLife(16);
   });
 
   it("boundary: playing from arsenal remains legal under the restriction", () => {
@@ -97,6 +114,7 @@ describe("Three of a Kind (ARC044) AAA", () => {
     Azalea.play(threeOfAKindRed);
     game.helpers.resolveUntilIdle({ optionalBoolean: false, entityTargets: "minimum" });
 
+    expect(() => Azalea.play(brutalAssaultBlue)).toThrow(/requires this play to match/);
     Azalea.attackWith(brutalAssaultBlue, { from: "arsenal" });
 
     // The arsenal play resolved into combat; the drawn hand cards stayed put.

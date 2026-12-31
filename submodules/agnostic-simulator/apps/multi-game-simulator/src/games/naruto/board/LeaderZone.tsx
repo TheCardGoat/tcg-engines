@@ -4,9 +4,8 @@
  */
 
 import type { PlayerId } from "@tcg-engines/naruto-engine";
-import { CardInteractionFrame } from "@tcg/simulator-ui";
+import { CardInteractionFrame, TabletopCounterBadge } from "@tcg/simulator-ui";
 
-import { cardImageUrl } from "../projection/labels.ts";
 import type { LeaderView } from "../projection/projectSimulator.ts";
 import { PillRow } from "./PillRow.tsx";
 import animations from "./animations.module.css";
@@ -61,14 +60,17 @@ export function LeaderZone({ leader, owner, side, kit, showActionBadges = true }
           <CardInteractionFrame state={interactionState}>
             <NarutoCardImage
               className={`${classes.cardArt} ${board.mobileLeaderArt}`}
-              src={cardImageUrl(leader.cardId)}
-              alt=""
-              draggable={false}
-              fallbackLabel={leader.name}
+              cardId={leader.cardId}
+              title={leader.name}
             />
             {showActionBadges ? <ActionBadges pills={availablePills} /> : null}
           </CardInteractionFrame>
-          <span className={`${classes.statChip} ${classes.powerChip}`}>{leader.power}</span>
+          <TabletopCounterBadge
+            variant="marker"
+            label="Power"
+            value={leader.power}
+            className={`${classes.statChip} ${classes.powerChip}`}
+          />
           <span className={classes.cardName}>{leader.name}</span>
         </button>
         <PillRow pills={pills} onPill={kit.onPill} />

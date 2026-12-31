@@ -279,7 +279,7 @@ body.gundam-simulator-active [role="menu"][class*="_menu_"] {
     overflow: hidden;
   }
 
-  body.gundam-simulator-active [data-card-context-preview-dialog] > .sim-card-face {
+  body.gundam-simulator-active [data-card-context-preview-dialog] > [data-gundam-card-face] {
     height: 100%;
     width: auto !important;
     justify-self: center;
@@ -655,7 +655,7 @@ body.gundam-simulator-active [role="dialog"]:has([class*="settingsTabs"]) :focus
 }
 
 .gd-dark-surface .gundam-zone-primitive .tabletop-pile-label,
-.gd-dark-surface .gundam-zone-primitive .sim-card-face[data-face="hidden"] .sim-card-art span {
+.gd-dark-surface .gundam-zone-primitive .sim-card-face[data-card-face-state="hidden"] span {
   color: oklch(0.38 0.04 260);
 }
 
@@ -856,7 +856,7 @@ body.gundam-simulator-active {
   --card-art-c: #ffffff;
   box-shadow: 0 1px 6px rgba(26, 37, 66, 0.12);
 }
-.gundam-zone-primitive .sim-card-face[data-face="hidden"] .sim-card-art span {
+.gundam-zone-primitive .sim-card-face[data-card-face-state="hidden"] span {
   color: var(--color-hud-text-dim);
 }
 .gundam-zone-primitive .tabletop-pile-count {
@@ -1029,7 +1029,7 @@ body.gundam-simulator-active {
   }
 }
 .gd-blink {
-  animation: gd-blink 1.4s infinite;
+  animation: gd-blink 1.4s var(--tcg-motion-repeat, infinite);
 }
 
 /* The primary action remains fully legible while this small cockpit beacon
@@ -1054,7 +1054,7 @@ body.gundam-simulator-active {
   box-shadow: 0 0 7px color-mix(in srgb, currentColor 70%, transparent);
   clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
   transform-origin: center;
-  animation: gd-action-beacon 1.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  animation: gd-action-beacon 1.6s cubic-bezier(0.4, 0, 0.2, 1) var(--tcg-motion-repeat, infinite);
 }
 @media (prefers-reduced-motion: reduce) {
   .gd-action-ready .gd-action-beacon {
@@ -1097,7 +1097,7 @@ body.gundam-simulator-active {
   }
 }
 .pass-btn-active {
-  animation: gd-pulse-red 1.6s ease-in-out infinite;
+  animation: gd-pulse-red 1.6s ease-in-out var(--tcg-motion-repeat, infinite);
 }
 
 /* Actionable cards need to read in a frozen frame as well as in motion.
@@ -1112,8 +1112,8 @@ body.gundam-simulator-active {
   z-index: 0;
   pointer-events: none;
   transition:
-    box-shadow 200ms ease,
-    outline-color 200ms ease;
+    box-shadow var(--tcg-motion-panel, 200ms) ease,
+    outline-color var(--tcg-motion-panel, 200ms) ease;
 }
 .gd-card-actionable {
   isolation: isolate;
@@ -1199,7 +1199,7 @@ body.gundam-simulator-active {
 
 /* Hand strip fades slightly on hover so the player can peek at the board. */
 .hand-wrap {
-  transition: opacity 0.2s ease;
+  transition: opacity var(--tcg-motion-panel, 0.2s) ease;
 }
 .hand-wrap:hover {
   opacity: 0.35;
@@ -1248,6 +1248,18 @@ body.gundam-simulator-active {
   .gd-match-overview-tabs button {
     font-size: var(--text-hud-md);
   }
+}
+
+/* Short touch screens can use the mobile shell above the phone breakpoint. */
+[data-active-shell][data-layout="mobile"] .gd-choice-surface .choice-modal-backdrop {
+  position: fixed;
+  top: calc(var(--simulator-mobile-rail-height) + env(safe-area-inset-top, 0px));
+  bottom: calc(var(--simulator-mobile-rail-height) + env(safe-area-inset-bottom, 0px));
+}
+
+[data-active-shell][data-layout="mobile"] .gd-choice-surface .choice-modal {
+  max-height: 100%;
+  overflow-y: auto;
 }
 
 @media (max-width: 767px) {
@@ -1477,17 +1489,6 @@ body.gundam-simulator-active {
     )
     [data-board-scroll-cue] {
     display: none;
-  }
-
-  .gd-choice-surface .choice-modal-backdrop {
-    position: fixed;
-    top: var(--mobile-top-hud-height);
-    bottom: var(--mobile-menubar-height);
-  }
-
-  .gd-choice-surface .choice-modal {
-    max-height: 100%;
-    overflow-y: auto;
   }
 
   .gd-choice-surface .choice-modal > div:first-child {
@@ -1744,7 +1745,7 @@ body.gundam-simulator-active {
   z-index: 250;
   background: rgba(26, 37, 66, 0.4);
   backdrop-filter: blur(2px);
-  animation: gd-fade-in 0.15s ease;
+  animation: gd-fade-in var(--tcg-motion-panel, 0.15s) ease;
 }
 .gd-sheet {
   position: fixed;
@@ -1761,7 +1762,7 @@ body.gundam-simulator-active {
     0 -12px 40px rgba(26, 37, 66, 0.18),
     inset 0 1px 0 rgba(45, 107, 255, 0.14);
   color: var(--color-hud-text);
-  animation: gd-sheet-in 0.22s cubic-bezier(0.2, 0.7, 0.2, 1);
+  animation: gd-sheet-in var(--tcg-motion-panel, 0.22s) cubic-bezier(0.2, 0.7, 0.2, 1);
   clip-path: polygon(12px 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%, 0 12px);
 }
 .gd-sheet-grabber {
@@ -1992,5 +1993,32 @@ body.gundam-simulator-active {
     :is([aria-label="Opponent resources"], [aria-label="Your resources"])
     > div:nth-child(n + 3) {
     border-top: 1px solid var(--color-hud-border);
+  }
+}
+
+.gd-printed-card-slot {
+  container: gundam-face / inline-size;
+}
+
+.gd-printed-card-slot > .sim-card-face {
+  height: 100%;
+}
+
+@container gundam-face (max-width: 125px) {
+  .gd-printed-card {
+    gap: 2px;
+    padding: 4px;
+  }
+
+  .gd-printed-card > div:first-child {
+    display: none;
+  }
+
+  .gd-printed-card .font-display {
+    font-size: clamp(7px, 10cqw, 12px);
+  }
+
+  .gd-printed-card :is(p, span) {
+    font-size: clamp(5px, 8cqw, 10px);
   }
 }

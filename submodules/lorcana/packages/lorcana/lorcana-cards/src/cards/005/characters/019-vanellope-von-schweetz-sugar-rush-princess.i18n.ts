@@ -17,46 +17,46 @@ export const vanellopeVonSchweetzSugarRushPrincessI18n: Record<Languages, I18nPr
   },
   de: {
     name: "Vanellope von Schweetz",
-    version: "Sugar Rush Princess",
+    version: "Sugar Rush Prinzessin",
     text: [
       {
         title:
-          "<Shift> 2 (You may pay 2 {I} to play this on top of one of your characters named Vanellope von Schweetz.)",
+          "<Gestaltwandel> 2 (Du kannst 2 {I} zahlen, um diesen Charakter auf einen deiner Vanellope-von-Schweetz-Charaktere auszuspielen.)",
       },
       {
-        title: "I Hereby Decree",
+        title: "Erkläre ich hiermit",
         description:
-          "Whenever you play another Princess character, all opposing characters get -1 {S} until the start of your next turn.",
+          "Jedes Mal, wenn du eine andere Prinzessin ausspielst, gib allen gegnerischen Charakteren bis zu Beginn deines nächsten Zuges -1 {S}.",
       },
     ],
   },
   fr: {
     name: "Vanellope von Schweetz",
-    version: "Sugar Rush Princess",
+    version: "Princesse de Sugar Rush",
     text: [
       {
         title:
-          "<Shift> 2 (You may pay 2 {I} to play this on top of one of your characters named Vanellope von Schweetz.)",
+          "<Alter> 2 (Vous pouvez payer 2 {I} pour jouer ce personnage sur l'un de vos personnages Vanellope von Schweetz.)",
       },
       {
-        title: "I Hereby Decree",
+        title: "Donc je déclare...",
         description:
-          "Whenever you play another Princess character, all opposing characters get -1 {S} until the start of your next turn.",
+          "Lorsque vous jouez un autre personnage Princesse, tous les personnages adverses subissent -1 {S} jusqu'au début de votre prochain tour.",
       },
     ],
   },
   it: {
     name: "Vanellope von Schweetz",
-    version: "Sugar Rush Princess",
+    version: "Principessa di Sugar Rush",
     text: [
       {
         title:
-          "<Shift> 2 (You may pay 2 {I} to play this on top of one of your characters named Vanellope von Schweetz.)",
+          "<Trasformazione> 2 (Puoi pagare 2 {I} per giocare questa carta sopra a uno dei tuoi personaggi chiamato Vanellope von Schweetz.)",
       },
       {
-        title: "I Hereby Decree",
+        title: "Decreto Che",
         description:
-          "Whenever you play another Princess character, all opposing characters get -1 {S} until the start of your next turn.",
+          "Ogni volta che giochi un altro personaggio Principessa, tutti i personaggi avversari ricevono -1 {S} fino all'inizio del tuo prossimo turno.",
       },
     ],
   },

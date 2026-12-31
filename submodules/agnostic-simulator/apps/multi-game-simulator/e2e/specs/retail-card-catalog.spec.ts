@@ -8,8 +8,6 @@ import {
   currentCardQaScenarioIds,
 } from "../../src/games/cyberpunk/engine/fixtures/scenarios/current-card-qa";
 
-test.describe.configure({ mode: "serial" });
-
 const expectedCardsByScenarioId = new Map(
   currentCardQaScenarioIds.map((scenarioId) => [
     scenarioId,
@@ -19,11 +17,11 @@ const expectedCardsByScenarioId = new Map(
 
 test.describe("current-card QA cases", () => {
   test("partition all current non-alpha, non-spoiler cards into authored scenario cases", () => {
-    expect(currentCardQaCards).toHaveLength(88);
-    expect(currentCardQaCardsByType.legend ?? []).toHaveLength(24);
-    expect(currentCardQaCardsByType.unit ?? []).toHaveLength(42);
-    expect(currentCardQaCardsByType.gear ?? []).toHaveLength(9);
-    expect(currentCardQaCardsByType.program ?? []).toHaveLength(13);
+    expect(currentCardQaCards).toHaveLength(152);
+    expect(currentCardQaCardsByType.legend ?? []).toHaveLength(28);
+    expect(currentCardQaCardsByType.unit ?? []).toHaveLength(73);
+    expect(currentCardQaCardsByType.gear ?? []).toHaveLength(17);
+    expect(currentCardQaCardsByType.program ?? []).toHaveLength(34);
 
     const seen = new Map<string, string>();
     for (const entry of currentCardQaCases) {
@@ -60,6 +58,17 @@ test.describe("current-card QA cases", () => {
         const visibleCard = page.locator(`[data-definition-id="${entry.card.id}"]`);
         if ((await visibleCard.count()) > 0) {
           await expect(visibleCard.first()).toBeVisible();
+          continue;
+        }
+
+        // Deck search fixtures start after the Program has left the hand.
+        if (entry.card.type === "program") {
+          const resolving = page.getByTestId("resolving-program");
+          await expect(resolving).toBeVisible();
+          await expect(resolving).toHaveAttribute(
+            "aria-label",
+            `Resolving program: ${entry.card.displayName}`,
+          );
           continue;
         }
 

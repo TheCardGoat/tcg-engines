@@ -70,69 +70,36 @@ export const blastshotPump: GrandArchiveCard<GrandArchiveAbilityDefinition, "car
                 combatDamage: true,
               },
               operation: {
-                kind: "replace-with",
-                effect: {
-                  kind: "choose",
-                  selection: {
-                    id: "additional-unit",
-                    kind: "choice",
-                    declared: "resolution",
-                    chooser: "controller",
-                    count: {
-                      kind: "exactly",
-                      amount: 1,
-                    },
-                    candidates: {
-                      kind: "object",
-                      zones: ["field"],
-                      relationship: "zone-of",
-                      player: "each-opponent",
-                      filter: {
-                        kind: "all",
-                        filters: [
-                          {
-                            kind: "type",
-                            oneOf: ["ALLY", "CHAMPION"],
-                          },
-                          {
-                            kind: "not-subject",
-                            subject: {
-                              kind: "event-recipient",
-                            },
-                          },
-                        ],
-                      },
-                    },
+                kind: "add-damage-recipient",
+                selection: {
+                  id: "additional-unit",
+                  kind: "choice",
+                  declared: "resolution",
+                  chooser: "controller",
+                  count: {
+                    kind: "exactly",
+                    amount: 1,
                   },
-                  effect: {
-                    kind: "sequence",
-                    effects: [
-                      {
-                        kind: "deal-damage",
-                        source: {
-                          kind: "event-source",
+                  candidates: {
+                    kind: "object",
+                    zones: ["field"],
+                    relationship: "controlled-by",
+                    player: "each-opponent",
+                    filter: {
+                      kind: "all",
+                      filters: [
+                        {
+                          kind: "type",
+                          oneOf: ["ALLY", "CHAMPION"],
                         },
-                        recipient: {
-                          kind: "event-recipient",
+                        {
+                          kind: "not-subject",
+                          subject: {
+                            kind: "event-recipient",
+                          },
                         },
-                        amount: {
-                          kind: "event-amount",
-                        },
-                      },
-                      {
-                        kind: "deal-damage",
-                        source: {
-                          kind: "event-source",
-                        },
-                        recipient: {
-                          kind: "bound",
-                          binding: "additional-unit",
-                        },
-                        amount: {
-                          kind: "event-amount",
-                        },
-                      },
-                    ],
+                      ],
+                    },
                   },
                 },
               },

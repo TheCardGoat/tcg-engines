@@ -2,6 +2,7 @@ import { GrandArchiveTestEngine } from "@tcg/grand-archive-engine/testing";
 import { describe, expect, it } from "vitest";
 import {
   createClassBonusTestChampion,
+  enableAllTestElements,
   grantTestChampionLevel,
 } from "../../../testing/class-bonus-test-champion.ts";
 import { advanceToMain, answerDecision, passEffectsStack } from "../../../testing/decisions.ts";
@@ -122,3 +123,55 @@ for (const own of [false, true])
     passEffectsStack(game);
     expect(game.state.objects[hero.objectId]!.damage).toBe(own ? 3 : 1);
   });
+
+import { bottledForgelight } from "../../ALC/items/bottled-forgelight.ts";
+import { poisonedDagger } from "../items/poisoned-dagger.ts";
+import { swervingSpring } from "../../AMB/actions/swerving-spring.ts";
+import { restoreImbuedEntry } from "../../../testing/imbued-entry.ts";
+for (const actor of ["p1", "p2"])
+  for (const ownsDomain of [false, true])
+    for (const fire of [false, true])
+      it(`${actor}: departed source, own domain=${ownsDomain}, fire=${fire}`, () => {
+        const champion = enableAllTestElements(
+          createClassBonusTestChampion(domain, false, "activation-discount"),
+        );
+        const opponent = actor === "p1" ? "p2" : "p1";
+        const player = (id: string) => ({
+          id,
+          champion,
+          zones: {
+            field: [
+              ...((id === actor) === ownsDomain ? [domain] : []),
+              bottledForgelight,
+              poisonedDagger,
+            ],
+            hand: [swervingSpring, woodlandSquirrels, woodlandSquirrels],
+          },
+        });
+        const game = GrandArchiveTestEngine.startFixture({
+          firstPlayer: actor === "p1" ? "playerOne" : "playerTwo",
+          playerOne: player("p1"),
+          playerTwo: player("p2"),
+        });
+        const p = game.player(actor),
+          hero = p.card(champion),
+          source = p.card(fire ? bottledForgelight : poisonedDagger);
+        p.activate(swervingSpring, {
+          targets: { "target-1": [hero.objectId] },
+          reservePayment: p
+            .cards(woodlandSquirrels, { zone: "hand" })
+            .map((c) => ({ kind: "card", cardId: c.objectId })),
+        });
+        passEffectsStack(game);
+        p.activateAbility(source, fire ? "g616r0zadf-a3" : "0D6AfZyKXh-a2", {
+          targets: { "target-1": [hero.objectId] },
+        });
+        expect(game.state.objects[source.objectId]?.zone).toBe(fire ? "graveyard" : "banishment");
+        const copy = restoreImbuedEntry(game);
+        for (const current of [game, copy]) {
+          passEffectsStack(current);
+          expect(current.state.decision).toBeNull();
+          expect(current.markedDamage(hero.objectId)).toBe(ownsDomain && fire ? 2 : 0);
+        }
+        expect(copy.state).toEqual(game.state);
+      });

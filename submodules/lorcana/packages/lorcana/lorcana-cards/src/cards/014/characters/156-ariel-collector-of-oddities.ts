@@ -29,14 +29,18 @@ export const arielCollectorOfOddities: CharacterCard = {
   willpower: 5,
   lore: 1,
   inkable: true,
+  externalIds: {
+    lorcast: "crd_5f0de7933f2d434097be4c11bbd80828",
+    tcgPlayer: "722506",
+  },
   text: [
     {
-      title: "One of a Kind",
+      title: "ONE OF A KIND",
       description:
         "Whenever you play an item, if the item you played has a different name than each other item you have in play, draw a card.",
     },
     {
-      title: "Personal Collection",
+      title: "PERSONAL COLLECTION",
       description:
         "For each item with a different name you have in play, this character gets +1 {L}.",
     },

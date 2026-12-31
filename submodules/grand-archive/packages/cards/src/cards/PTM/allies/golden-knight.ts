@@ -57,8 +57,26 @@ export const goldenKnight: GrandArchiveCard<GrandArchiveAbilityDefinition, "card
                   kind: "source",
                 },
                 otherFilter: {
-                  kind: "type",
-                  oneOf: ["ALLY", "CHAMPION"],
+                  kind: "all",
+                  filters: [
+                    {
+                      kind: "type",
+                      oneOf: ["ALLY", "CHAMPION"],
+                    },
+                    {
+                      kind: "any",
+                      filters: [
+                        {
+                          kind: "has-keyword",
+                          keyword: "intercept",
+                        },
+                        {
+                          kind: "has-keyword",
+                          keyword: "taunt",
+                        },
+                      ],
+                    },
+                  ],
                 },
               },
               duration: {

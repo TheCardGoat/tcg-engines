@@ -40,6 +40,22 @@ export const swuDefendersOfTheForest = {
       imageUrl:
         "https://cdn.starwarsunlimited.com//08010129_EN_Defenders_of_the_Forest_85b8faca11.png",
     },
+    {
+      id: "4458121831",
+      artId: "swu-db:4458121831",
+      setCode: "ASH",
+      collectorNumber: "631",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/631.png",
+    },
+    {
+      id: "8873125933",
+      artId: "swu-db:8873125933",
+      setCode: "ASH",
+      collectorNumber: "393",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/393.png",
+    },
   ],
   abilities: [
     {

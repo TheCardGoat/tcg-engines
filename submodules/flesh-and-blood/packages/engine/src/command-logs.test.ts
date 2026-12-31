@@ -309,6 +309,32 @@ describe("FabLog privacy (engine-driven receipts)", () => {
     noPublicSurfaceNames(game, "Heart Of Fyendal");
   });
 
+  it("cut records no hidden identity in the journal or either player log (CR 8.5.59)", () => {
+    const attack = hitTrainer({ slug: "log-privacy-cut", effect: { type: "cut" } });
+    const game = FabTestEngine.start(
+      { hero: bravo, hand: [attack], deck: [heartOfFyendal, snatchRed, nimblismBlue] },
+      { hero: dash, hand: [], deck: 6 },
+      MANUAL,
+    );
+    const actor = game.as(bravo);
+    actor.attackWith(attack);
+    game.advanceToDecision(actor, "effect-resolution");
+    actor.choose("2");
+    game.closeCombat();
+    const cuts = game.committedEvents().filter((ev) => ev.name === "cut");
+    expect(cuts.map((ev) => ev.data)).toEqual([{ playerId: actor.id, count: 2 }]);
+    expect(cuts.map((ev) => ev.affected)).toEqual([[]]);
+    game.helpers.expectLog("flesh-and-blood.cut", { playerId: actor.id });
+    for (const name of ["Nimblism", "Snatch", "Heart of Fyendal"]) {
+      noPublicSurfaceNames(game, name);
+      for (const player of [actor, game.as(dash)]) {
+        expect(
+          privateMessagesFor(game, player.id).some((m) => m.defaultMessage.includes(name)),
+        ).toBe(false);
+      }
+    }
+  });
+
   it("opt logs a public count with owner-only placement (CR 4.4.3c)", () => {
     const attack = hitTrainer({ slug: "log-privacy-opt", effect: { type: "opt", count: 2 } });
     const game = FabTestEngine.start(

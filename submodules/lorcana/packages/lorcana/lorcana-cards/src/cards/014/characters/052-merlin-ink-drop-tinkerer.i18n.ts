@@ -9,9 +9,9 @@ export const merlinInkDropTinkererI18n: Record<Languages, I18nProperties> = {
         title: "Shift 5 {I}",
       },
       {
-        title: "WHAT",
+        title: "WHAT A DISCOVERY!",
         description:
-          "A DISCOVERY! When you play this character, get 1 ink drop. If you used Shift to play him, get 2 ink drops instead. (Each ink drop may be removed to pay 1 {I}.)",
+          "When you play this character, get 1 ink drop. If you used Shift to play him, get 2 ink drops instead. (Each ink drop may be removed to pay 1 {I}.)",
       },
     ],
   },
@@ -68,9 +68,9 @@ export const merlinInkDropTinkererI18n: Record<Languages, I18nProperties> = {
         title: "Shift 5 {I}",
       },
       {
-        title: "WHAT",
+        title: "WHAT A DISCOVERY!",
         description:
-          "A DISCOVERY! When you play this character, get 1 ink drop. If you used Shift to play him, get 2 ink drops instead. (Each ink drop may be removed to pay 1 {I}.)",
+          "When you play this character, get 1 ink drop. If you used Shift to play him, get 2 ink drops instead. (Each ink drop may be removed to pay 1 {I}.)",
       },
     ],
   },

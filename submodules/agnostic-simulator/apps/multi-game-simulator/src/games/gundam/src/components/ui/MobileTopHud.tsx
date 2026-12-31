@@ -59,7 +59,7 @@ export function MobileTopHud({
       className="gd-dark-surface flex-shrink-0 min-w-0 overflow-visible border-b border-hud-border bg-hud-deep px-1.5 shadow-[0_8px_20px_rgba(5,10,24,.24)]"
       style={
         {
-          height: "var(--mobile-top-hud-height)",
+          height: "100%",
           gridTemplateColumns: "auto minmax(0, 1fr) auto",
           "--mobile-portrait-surface": "var(--color-hud-deep)",
           "--mobile-portrait-text": "var(--color-hud-text)",

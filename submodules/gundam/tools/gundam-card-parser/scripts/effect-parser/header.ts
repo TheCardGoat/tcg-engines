@@ -295,6 +295,41 @@ export function parseHeader(segment: string): ParsedHeader {
       break;
     }
 
+    const destroyTokens = segment.slice(pos).match(/^Destroy (\d+) friendly Unit tokens?[：:]/i);
+    if (destroyTokens) {
+      cost.destroyUnits = {
+        count: Number.parseInt(destroyTokens[1], 10),
+        filter: { owner: "friendly", cardType: "unit", isToken: true },
+      };
+      hasCost = true;
+      pos += destroyTokens[0].length;
+      break;
+    }
+    const destroyTeam = segment
+      .slice(pos)
+      .match(
+        /^Destroy (\d+) of your \(([^)]+)\) Units with unique card names that are Lv\.(\d+) and this Unit[：:]/i,
+      );
+    if (destroyTeam) {
+      cost.destroySelf = true;
+      cost.destroyUnits = {
+        count: Number.parseInt(destroyTeam[1], 10),
+        uniqueNames: true,
+        filter: {
+          owner: "friendly",
+          cardType: "unit",
+          excludeSource: true,
+          attributeFilters: [
+            { attribute: "trait", comparison: "includes", value: destroyTeam[2].toLowerCase() },
+            { attribute: "level", comparison: "eq", value: Number.parseInt(destroyTeam[3], 10) },
+          ],
+        },
+      };
+      hasCost = true;
+      pos += destroyTeam[0].length;
+      break;
+    }
+
     // "Destroy this Unit：" or "Destroy this card："
     const destroySelfMatch = segment.slice(pos).match(/^Destroy this (?:Unit|card)[：:]/i);
     if (destroySelfMatch) {

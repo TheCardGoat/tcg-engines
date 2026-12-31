@@ -18,6 +18,7 @@
       "types": "./src/auth.tsx",
       "default": "./src/auth.tsx"
     },
+    "./practice-deck-settings": "./src/practice-deck-settings.ts",
     "./chat": {
       "types": "./src/chat.ts",
       "default": "./src/chat.ts"
@@ -45,31 +46,32 @@
     "./animation": {
       "types": "./src/animation/index.ts",
       "default": "./src/animation/index.ts"
+    },
+    "./audio": {
+      "types": "./src/audio.ts",
+      "default": "./src/audio.ts"
     }
   },
   "scripts": {
-    "typecheck": "tsc --noEmit",
-    "check-types": "tsc --noEmit",
+    "typecheck": "bun check --no-script",
+    "check-types": "bun check --no-script",
     "test": "vp test run --configLoader runner",
-    "format": "vp fmt ./src",
-    "lint": "vp lint ./src"
+    "format": "bun fmt --no-script ./src",
+    "lint": "bun lint --no-script ./src"
   },
   "dependencies": {
     "@tcg/game-page-contract": "link:../game-page-contract",
     "@tcg/protocol": "link:../protocol",
     "@tcg/simulator-contract": "link:../simulator-contract",
     "socket.io-client": "catalog:",
-    "socket.io-msgpack-parser": "catalog:",
     "zod": "^4.4.3"
   },
   "devDependencies": {
     "@tcg/typescript-config": "link:../typescript-config",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
-    "@types/react-dom": "catalog:",
     "@typescript/native": "catalog:",
     "react": "catalog:",
-    "react-dom": "catalog:",
     "vitest": "catalog:"
   },
   "peerDependencies": {

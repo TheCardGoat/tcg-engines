@@ -1,5 +1,10 @@
 import * as gundamCards from "@tcg/gundam-cards";
-import { asPlayerId, pilotSatisfiesUnitLinkCondition, type PlayerId } from "@tcg/gundam-engine";
+import {
+  asPlayerId,
+  pilotSatisfiesUnitLinkCondition,
+  printedLinkIncludesName,
+  type PlayerId,
+} from "@tcg/gundam-engine";
 import type {
   AttributeFilter,
   Card,
@@ -34,6 +39,7 @@ export type ReviewTiming =
   | "attack"
   | "burst"
   | "deploy"
+  | "pair"
   | "when-paired"
   | "when-linked"
   | "destroyed"
@@ -42,7 +48,20 @@ export type ReviewTiming =
   | "block"
   | "board";
 
+// Include a set after all of its review fixtures can start from real definitions.
+export const RELEASE_REVIEW_SETS = [
+  "ST10",
+  "GD05",
+  "ST11",
+  "ST12",
+  "GD06",
+  "ST13",
+  "ST14",
+] as const;
+export type ReleaseReviewSet = (typeof RELEASE_REVIEW_SETS)[number];
+
 export interface ReleaseReviewCard {
+  readonly setCode: ReleaseReviewSet;
   readonly card: Card;
   readonly timings: readonly ReviewTiming[];
 }
@@ -57,14 +76,6 @@ function isCard(value: unknown): value is Card {
     typeof value.type === "string"
   );
 }
-
-const REVIEW_SET = /^(?:ST10|GD05)-\d{3}$/u;
-
-export const RELEASE_REVIEW_CARDS = Object.values(gundamCards)
-  .filter(isCard)
-  .filter((card) => REVIEW_SET.test(card.cardNumber))
-  .filter(hasStructuredEffect)
-  .toSorted((left, right) => left.cardNumber.localeCompare(right.cardNumber));
 
 /**
  * Release-review fixtures exercise card-specific structured behavior. Plain
@@ -91,6 +102,7 @@ function timingsFor(card: Card): readonly ReviewTiming[] {
   const timings = new Set<ReviewTiming>();
   const effects = card.effects ?? [];
   for (const effect of effects) {
+    if (hasPairDiscount(effect)) timings.add("pair");
     for (const timing of effect.activation.timing ?? []) {
       switch (timing) {
         case "main":
@@ -135,9 +147,17 @@ function timingsFor(card: Card): readonly ReviewTiming[] {
   return [...timings];
 }
 
-export const RELEASE_REVIEW_ENTRIES: readonly ReleaseReviewCard[] = RELEASE_REVIEW_CARDS.map(
-  (card) => ({ card, timings: timingsFor(card) }),
-);
+export const RELEASE_REVIEW_ENTRIES: readonly ReleaseReviewCard[] = ALL_CARDS.filter(
+  hasStructuredEffect,
+)
+  .flatMap((card) => {
+    const setCode = RELEASE_REVIEW_SETS.find((set) => card.cardNumber.startsWith(set + "-"));
+    if (!setCode || !/^[A-Z]{2}\d{2}-\d{3}$/u.test(card.cardNumber)) return [];
+    return [{ card, setCode, timings: timingsFor(card) }];
+  })
+  .toSorted((left, right) => left.card.cardNumber.localeCompare(right.card.cardNumber));
+
+export const RELEASE_REVIEW_CARDS = RELEASE_REVIEW_ENTRIES.map(({ card }) => card);
 
 export function reviewFixtureId(cardNumber: string, timing: ReviewTiming): string {
   return `release-review-${cardNumber.toLowerCase()}-${timing}`;
@@ -151,19 +171,31 @@ export function getReleaseReviewEntry(cardNumber: string): ReleaseReviewCard {
   return entry;
 }
 
+// A Pilot grants its lower text to the Unit, not its own traits (CR 3-3-7, 3-3-9-2).
+function eligiblePairHost(unit: UnitCard, condition: EffectCondition): boolean {
+  if (condition.type === "or")
+    return condition.conditions.some((item) => eligiblePairHost(unit, item));
+  if (condition.type === "and")
+    return condition.conditions.every((item) => eligiblePairHost(unit, item));
+  if (condition.type === "selfHasTrait")
+    return unit.traits.some((trait) => trait.toLowerCase() === condition.trait.toLowerCase());
+  if (condition.type === "selfIsColor") return unit.color === condition.color;
+  // Other conditions have their own prerequisites in ensureEffect.
+  return true;
+}
+
 function hostForPilot(
   card: Extract<Card, { type: "pilot" | "command" }>,
   requireLink = false,
+  conditions: readonly EffectCondition[] = [],
 ): Extract<Card, { type: "unit" }> {
-  const pilotName = card.type === "command" ? card.pilotName : card.name;
-  const matchingLink = ALL_UNITS.find((unit) =>
-    card.type === "pilot"
-      ? pilotSatisfiesUnitLinkCondition(card, unit)
-      : unit.linkCondition
-          ?.toLocaleLowerCase()
-          .includes(pilotName?.toLocaleLowerCase() ?? "\u0000"),
-  );
-  const matchingTrait = ALL_UNITS.find((unit) =>
+  const hosts = conditions.length
+    ? ALL_UNITS.filter((unit) => conditions.every((condition) => eligiblePairHost(unit, condition)))
+    : ALL_UNITS;
+  if (!hosts.length)
+    throw new Error(`${card.cardNumber}: no real Unit satisfies the pairing conditions`);
+  const matchingLink = hosts.find((unit) => pilotSatisfiesUnitLinkCondition(card, unit));
+  const matchingTrait = hosts.find((unit) =>
     card.traits.some((trait) =>
       unit.traits.some((unitTrait) => unitTrait.toLocaleLowerCase() === trait.toLocaleLowerCase()),
     ),
@@ -171,7 +203,7 @@ function hostForPilot(
   if (requireLink && !matchingLink) {
     throw new Error(`${card.cardNumber}: no real Unit can link with ${card.name}`);
   }
-  return matchingLink ?? matchingTrait ?? ALL_UNITS[0]!;
+  return matchingLink ?? matchingTrait ?? hosts[0]!;
 }
 
 function linkedUnitForBase(card: Extract<Card, { type: "base" }>): Extract<Card, { type: "unit" }> {
@@ -336,6 +368,9 @@ function matchesAttribute(
     return filter.comparison === "eq" ? matches : !matches;
   }
   if (filter.attribute === "zone") return true;
+  if (filter.attribute === "linkName") {
+    return card.type === "unit" && printedLinkIncludesName(card.linkCondition, filter.value);
+  }
   if (filter.attribute === "keyword") {
     const includes = card.keywordEffects.some(({ keyword }) => keyword === filter.value);
     return filter.comparison === "includes" ? includes : !includes;
@@ -1292,7 +1327,12 @@ function sourceStartsInBattle(card: Card, timing: ReviewTiming): boolean {
     );
   }
   if (card.type === "pilot") {
-    return timing !== "when-paired" && timing !== "when-linked" && timing !== "burst";
+    return (
+      timing !== "pair" &&
+      timing !== "when-paired" &&
+      timing !== "when-linked" &&
+      timing !== "burst"
+    );
   }
   return false;
 }
@@ -1324,7 +1364,19 @@ function buildReviewFixturePlan(card: Card, timing: ReviewTiming): ReviewFixture
   }
 
   const relevantEffects = effectsForTiming(card, timing);
-  relevantEffects.forEach((effect) => ensureEffect(plan, effect, card, "p1", timing));
+  let effectSource: Card = card;
+  if (timing === "when-paired" && card.type === "pilot") {
+    const host = hostForPilot(
+      card,
+      false,
+      relevantEffects.flatMap((effect) => effect.activation.conditions ?? []),
+    );
+    plan.p1.battleArea.push(host);
+    // Compare against the Unit after pairing (CR 3-3-8-1). The runtime still
+    // receives the printed card and applies the Pilot bonus exactly once.
+    effectSource = { ...host, ap: host.ap + card.apBonus, hp: host.hp + card.hpBonus };
+  }
+  relevantEffects.forEach((effect) => ensureEffect(plan, effect, effectSource, "p1", timing));
   if (timing === "board") {
     const selfZone = relevantEffects
       .flatMap((effect) => effect.directives)
@@ -1363,8 +1415,10 @@ function buildReviewFixturePlan(card: Card, timing: ReviewTiming): ReviewFixture
     }
   }
   if (
-    (timing === "when-paired" || timing === "when-linked") &&
-    (card.type === "pilot" || (card.type === "command" && Boolean(card.pilotName)))
+    (timing === "when-linked" && card.type === "pilot") ||
+    ((timing === "when-paired" || timing === "when-linked") &&
+      card.type === "command" &&
+      Boolean(card.pilotName))
   ) {
     plan.p1.battleArea.push(hostForPilot(card, timing === "when-linked"));
   }
@@ -1656,7 +1710,14 @@ export function loadReleaseCardReviewLab(cardNumber: string, timing: ReviewTimin
   return dev;
 }
 
+function hasPairDiscount(effect: CardEffect): boolean {
+  return effect.directives.some(
+    (directive) => "action" in directive && directive.action.action === "pairingCostReduction",
+  );
+}
+
 function hasTiming(effects: readonly CardEffect[], timing: ReviewTiming): boolean {
+  if (timing === "pair") return effects.some(hasPairDiscount);
   const needles: readonly string[] =
     timing === "when-paired"
       ? ["whenPaired"]
@@ -1692,6 +1753,8 @@ export function reviewInstructions(card: Card, timing: ReviewTiming): string {
       return "As Player 2, pass Block and the Action Step to destroy the staged Shield. With both Base sections empty, accept or skip the Burst (every 【Burst】 is optional, including Add this card to hand).";
     case "action":
       return "Skip Block; the opponent auto-passes priority, then play or activate this card in the Action Step and resolve its visible targets.";
+    case "pair":
+      return "Pair the Pilot from your hand with the matching Unit. Check the reduced cost before you confirm.";
     case "when-paired":
       return "Pair the card with the staged compatible Unit and resolve the When Paired prompt or board change.";
     case "when-linked":

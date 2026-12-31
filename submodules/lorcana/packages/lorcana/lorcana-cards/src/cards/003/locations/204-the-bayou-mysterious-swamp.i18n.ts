@@ -6,7 +6,7 @@ export const theBayouMysteriousSwampI18n: Record<Languages, I18nProperties> = {
     version: "Mysterious Swamp",
     text: [
       {
-        title: "SHOW ME THE WAY",
+        title: "GONNA TAKE YOU THERE",
         description:
           "Whenever a character quests while here, you may draw a card, then choose and discard a card.",
       },
@@ -50,7 +50,7 @@ export const theBayouMysteriousSwampI18n: Record<Languages, I18nProperties> = {
     version: "Pantano Misterioso",
     text: [
       {
-        title: "MUÉSTRAME EL CAMINO",
+        title: "TE LLEVARÉ ALLÍ",
         description:
           "Siempre que un personaje realice una misión mientras esté aquí, puedes robar una carta, luego elegir y descartar una carta.",
       },

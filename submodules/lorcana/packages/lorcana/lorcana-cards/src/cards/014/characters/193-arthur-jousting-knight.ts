@@ -1,6 +1,7 @@
 import type { CharacterCard } from "@tcg/lorcana-types";
-import { shift, challenger } from "../../../helpers/abilities";
 import { arthurJoustingKnightI18n } from "./193-arthur-jousting-knight.i18n";
+
+import { shift, challenger } from "../../../helpers/abilities";
 
 export const arthurJoustingKnight: CharacterCard = {
   id: "GHQ",
@@ -32,6 +33,7 @@ export const arthurJoustingKnight: CharacterCard = {
   inkable: true,
   externalIds: {
     lorcast: "crd_494b7de7c7f64b67bb14ac3b4050514b",
+    tcgPlayer: "722543",
   },
   text: [
     {

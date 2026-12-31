@@ -37,6 +37,22 @@ export const swuTheStudentGuidesTheMaster = {
       imageUrl:
         "https://cdn.starwarsunlimited.com//08010115_EN_The_Student_Guides_the_Master_18e65785db.png",
     },
+    {
+      id: "4092056130",
+      artId: "swu-db:4092056130",
+      setCode: "ASH",
+      collectorNumber: "617",
+      rarity: "uncommon",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/617.png",
+    },
+    {
+      id: "4691850344",
+      artId: "swu-db:4691850344",
+      setCode: "ASH",
+      collectorNumber: "379",
+      rarity: "uncommon",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/379.png",
+    },
   ],
   abilities: [
     ability.action({

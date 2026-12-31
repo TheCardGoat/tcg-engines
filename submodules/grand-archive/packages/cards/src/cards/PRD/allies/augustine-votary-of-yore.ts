@@ -195,21 +195,35 @@ export const augustineVotaryOfYore: GrandArchiveCard<GrandArchiveAbilityDefiniti
                   kind: "perform-as",
                   sourceKind: "spell",
                   effect: {
-                    kind: "reflexive",
-                    action: {
-                      kind: "destroy",
-                      subject: {
-                        kind: "bound",
-                        binding: "destroyed-object",
+                    kind: "sequence",
+                    effects: [
+                      {
+                        kind: "attempt",
+                        effect: {
+                          kind: "destroy",
+                          subject: {
+                            kind: "bound",
+                            binding: "destroyed-object",
+                          },
+                        },
+                        bindSucceededAs: "prior-effect-succeeded",
                       },
-                    },
-                    consequence: {
-                      kind: "summon",
-                      controller: {
-                        controllerOf: "destroyed-object",
+                      {
+                        kind: "conditional",
+                        condition: {
+                          kind: "effect-succeeded",
+                          binding: "prior-effect-succeeded",
+                        },
+                        then: {
+                          kind: "summon",
+                          controller: {
+                            controllerOf: "destroyed-object",
+                            inZone: "field",
+                          },
+                          object: "Core Fractal",
+                        },
                       },
-                      object: "Core Fractal",
-                    },
+                    ],
                   },
                 },
               },

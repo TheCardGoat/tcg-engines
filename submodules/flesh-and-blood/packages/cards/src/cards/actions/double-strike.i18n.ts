@@ -6,7 +6,7 @@ export const doubleStrikeRedI18n: FleshAndBloodCardI18n = {
     en: {
       name: "Double Strike",
       text: "When Double Strike's chain link resolves, banish it. You may play it this combat chain. If you do, it loses this ability.\nGo again",
-      typeText: "Nina Action - Attack",
+      typeText: "Ninja Action - Attack",
     },
   },
 };

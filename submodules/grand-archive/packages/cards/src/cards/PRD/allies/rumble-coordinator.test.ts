@@ -1,3 +1,7 @@
+import { removeAllies, entryConditionResponse } from "../../../testing/entry-condition-response.ts";
+import { cardScenario } from "../../../testing/card-scenario.ts";
+import { blitzMage } from "../../DOA/allies/blitz-mage.ts";
+import { giantTortoise } from "../../DOA/allies/giant-tortoise.ts";
 import { describe, expect, it } from "vitest";
 import { GrandArchiveTestEngine } from "@tcg/grand-archive-engine/testing";
 import { rumbleCoordinator } from "./rumble-coordinator.ts";
@@ -60,3 +64,40 @@ describe("Rumble Coordinator power", () => {
         expect(game.state.objects[target.objectId]!.damage).toBe(2 + (classBonus ? level : 0));
       });
 });
+
+/** @covers U5Fns5U7He-a3 */
+for (const matching of [true, false])
+  for (const count of [0, 1, 3])
+    it(`checks the last known static counters once before drawing into memory, class=${matching}, counters=${count}`, () => {
+      const kill = removeAllies(),
+        charge = entryConditionResponse("charge", {
+          kind: "add-counter",
+          subject: {
+            kind: "each",
+            collection: { zones: ["field"], filter: { kind: "type", oneOf: ["ALLY"] } },
+          },
+          amount: count,
+          counter: "static",
+        });
+      const { game, p, object } = cardScenario(rumbleCoordinator, {
+        matching,
+        zones: {
+          field: [rumbleCoordinator],
+          hand: [charge, kill],
+          "main-deck": [giantTortoise, blitzMage],
+        },
+      });
+      const ally = p.card(rumbleCoordinator),
+        [top, next] = p.zone("main-deck");
+      if (count) {
+        p.activate(charge);
+        passEffectsStack(game);
+        expect(object(ally).counters.static).toBe(count);
+      }
+      p.activate(kill);
+      passEffectsStack(game);
+      expect(object(ally).zone).toBe("graveyard");
+      expect(object(ally).counters.static ?? 0).toBe(0);
+      expect(object(top!).zone).toBe(matching && count ? "memory" : "main-deck");
+      expect(object(next!).zone).toBe("main-deck");
+    });

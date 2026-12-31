@@ -73,11 +73,9 @@ export const metisArchangelOfTenacity = defineCard(
               },
               duration: "this-turn",
               appliesTo: {
-                next: {
-                  typeBox: {
-                    subtypes: ["Attack"],
-                  },
-                },
+                next: {},
+                events: ["attack"],
+                count: { type: "all" },
               },
             },
           },

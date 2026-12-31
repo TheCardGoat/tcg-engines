@@ -1,5 +1,6 @@
 import type { CharacterCard } from "@tcg/lorcana-types";
 import { powerlineMegastarI18n } from "./017-powerline-megastar.i18n";
+
 import { singer } from "../../../helpers/abilities/singer";
 
 export const powerlineMegastar: CharacterCard = {
@@ -32,6 +33,7 @@ export const powerlineMegastar: CharacterCard = {
   inkable: true,
   externalIds: {
     lorcast: "crd_15bf57ae3c7f4a5cafb9dcb0d8e08182",
+    tcgPlayer: "722367",
   },
   text: [
     {

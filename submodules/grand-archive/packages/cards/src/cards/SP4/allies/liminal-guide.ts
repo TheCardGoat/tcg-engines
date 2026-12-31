@@ -91,6 +91,7 @@ export const liminalGuide: GrandArchiveCard<GrandArchiveAbilityDefinition, "card
               },
             ],
           },
+          functionalZones: ["graveyard"],
         },
       ],
     },

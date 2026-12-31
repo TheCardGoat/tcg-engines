@@ -30,7 +30,7 @@ import type { SlottedTargetInput } from "../targeting/slotted-targets";
  * support for player-targeted effects. The current runtime consumes player targets through
  * `targets` (mixed with card instance ids). When the runtime is updated to consume
  * `playerTargets` directly, clients can migrate to the new field without breaking changes.
- * See: https://github.com/TheCardGoat/the-card-goat-online/pull/228#discussion_r2894733960
+ * The original compatibility decision is in integration PR #228, discussion 2894733960.
  */
 /**
  * Target input accepted by moves that prompt for selections.

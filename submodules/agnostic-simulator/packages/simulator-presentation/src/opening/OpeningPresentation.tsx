@@ -1,3 +1,5 @@
+import { cardMotionMs, normalMotionScale } from "@tcg/simulator-runtime/animation";
+import { usePresentationSettings } from "../presentation-settings";
 import { handFanLayout } from "../hand-fan";
 import { CardSurface } from "../dom";
 import "@mantine/core/styles.css";
@@ -5,7 +7,8 @@ import { Button, MantineProvider, Switch } from "@mantine/core";
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { cardSelection } from "../card-selection";
 import { SimulatorEffectCanvas } from "../SimulatorEffectCanvas";
-import { initSimulatorSoundService, playSimulatorSound } from "../audio/sound-service";
+import { usePresentationAudio } from "../audio/presentation-audio";
+import { initSimulatorSoundService } from "../audio/sound-service";
 import { OpeningScene, type OpeningMetrics } from "./OpeningScene";
 import { openingCardIndex } from "./layout";
 import type { OpeningBeat, OpeningCard, OpeningFixture } from "./types";
@@ -60,8 +63,15 @@ function OpeningTable({
   const [beats, setBeats] = useState<readonly OpeningBeat[]>([ready]);
   const [selected, setSelected] = useState<number[]>([]);
   const [localFirst, setLocalFirst] = useState(true);
-  const [sound, setSound] = useState(true);
-  const [reduced, setReduced] = useState(false);
+  const {
+    speed,
+    reducedMotion,
+    soundEnabled: sound,
+    setSoundEnabled: setSound,
+  } = usePresentationSettings();
+  const playCue = usePresentationAudio();
+  const [reducePreview, setReduced] = useState(false);
+  const reduced = reducedMotion || reducePreview;
   const [loaded, setLoaded] = useState(false);
   const [failed, setFailed] = useState<string[]>([]);
   const [metrics, setMetrics] = useState<OpeningMetrics | null>(null);
@@ -80,10 +90,14 @@ function OpeningTable({
   const nodes = useRef(new Map<string, HTMLDivElement>());
   const actionLock = useRef(false);
   const generation = useRef(0);
-  const soundReady = useRef(false);
+  const play = useCallback(
+    (cue: Parameters<typeof playCue>[0]) => {
+      const run = generation.current;
+      playCue(cue, () => run === generation.current);
+    },
+    [playCue],
+  );
   const lastDraw = useRef(0);
-  const soundOn = useRef(sound);
-  soundOn.current = sound;
   const beat = beats[0] ?? ready;
   const busy = Boolean(beat.duration);
   const review = beat.action === "hand";
@@ -93,10 +107,6 @@ function OpeningTable({
   useEffect(() => {
     setViewReady(true);
     document.title = `${fixture.name} · Opening fixture`;
-    const query = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const update = () => setReduced(query.matches);
-    update();
-    query.addEventListener("change", update);
     let cancelled = false;
     const cards = [...fixture.leaders, ...fixture.cards];
     void Promise.all(
@@ -126,7 +136,6 @@ function OpeningTable({
     return () => {
       cancelled = true;
       generation.current++;
-      query.removeEventListener("change", update);
     };
   }, [fixture]);
 
@@ -135,9 +144,8 @@ function OpeningTable({
     setInspected(null);
   }, [beat]);
   useEffect(() => {
-    if (beat.cue && soundOn.current && soundReady.current && !document.hidden)
-      playSimulatorSound(beat.cue, () => soundOn.current && !document.hidden);
-  }, [beat]);
+    if (beat.cue) play(beat.cue);
+  }, [beat, play]);
   const advance = useCallback(
     () => setBeats((current) => (current.length > 1 ? current.slice(1) : current)),
     [],
@@ -145,15 +153,12 @@ function OpeningTable({
   const draw = useCallback(() => {
     const now = performance.now();
     // Two players may draw together. Mix one soft cue per beat, never a doubled burst.
-    if (soundOn.current && soundReady.current && !document.hidden && now - lastDraw.current > 75) {
+    if (now - lastDraw.current > 75) {
       lastDraw.current = now;
-      playSimulatorSound("card.draw", () => soundOn.current && !document.hidden);
+      play("card.draw");
     }
-  }, []);
-  const coinLand = useCallback(() => {
-    if (soundOn.current && soundReady.current && !document.hidden)
-      playSimulatorSound("random.coin", () => soundOn.current && !document.hidden);
-  }, []);
+  }, [play]);
+  const coinLand = useCallback(() => play("random.coin"), [play]);
   const chooseOrder = (first: boolean) => {
     if (actionLock.current || beat.action !== "order") return;
     actionLock.current = true;
@@ -166,15 +171,11 @@ function OpeningTable({
     hidePreview();
     setBeats(fixture.afterHand(localFirst, selected.length));
   };
-  const start = async () => {
+  const start = () => {
     if (actionLock.current || !loaded) return;
     actionLock.current = true;
-    const run = generation.current;
-    if (sound) {
-      await initSimulatorSoundService();
-      soundReady.current = true;
-    }
-    if (run !== generation.current) return;
+    // Unlock in the click gesture. A slow or unavailable clip must never hold the table.
+    if (sound) void initSimulatorSoundService().catch(() => undefined);
     setBeats(fixture.initial);
   };
   // Grand Archive's first player is a fixture input to the random result, not a
@@ -183,8 +184,7 @@ function OpeningTable({
   const toggle = (slot: number) => {
     if (!canSelect) return;
     hidePreview();
-    if (soundOn.current && soundReady.current)
-      playSimulatorSound("resource.spend", () => soundOn.current && !document.hidden);
+    play("resource.spend");
     setSelected((current) =>
       current.includes(slot)
         ? current.filter((x) => x !== slot)
@@ -200,11 +200,13 @@ function OpeningTable({
       key={id}
       ref={bind(id)}
       data-opening-card={id}
-      imageUrl={card?.imageUrl}
+      imageUrl={card?.renderFace ? undefined : card?.imageUrl}
       selected={selectable && canSelect && selected.includes(slot)}
       interactive={selectable}
       fallback={
-        card && failed.includes(card.name) ? (
+        card?.renderFace ? (
+          card.renderFace()
+        ) : card && failed.includes(card.name) ? (
           <span className={styles.missing}>
             {card.name}
             <small>Artwork unavailable</small>
@@ -271,25 +273,27 @@ function OpeningTable({
         </a>
         <span className={styles.fixtureTag}>Opening visual fixture</span>
         <div className={styles.tools}>
-          <Switch
-            label="Sound"
-            checked={sound}
-            size="xs"
-            onChange={async (event) => {
-              const enabled = event.currentTarget.checked;
-              setSound(enabled);
-              if (enabled) {
-                await initSimulatorSoundService();
-                soundReady.current = true;
-              }
-            }}
-          />
-          <Switch
-            label="Reduced motion"
-            checked={reduced}
-            size="xs"
-            onChange={(event) => setReduced(event.currentTarget.checked)}
-          />
+          {viewReady && (
+            <>
+              <Switch
+                label="Sound"
+                checked={sound}
+                size="xs"
+                onChange={(event) => {
+                  const enabled = event.currentTarget.checked;
+                  setSound(enabled);
+                  if (enabled) void initSimulatorSoundService().catch(() => undefined);
+                }}
+              />
+              <Switch
+                label="Reduced motion"
+                checked={reduced}
+                disabled={reducedMotion}
+                size="xs"
+                onChange={(event) => setReduced(event.currentTarget.checked)}
+              />
+            </>
+          )}
           <Button
             variant="subtle"
             size="compact-sm"
@@ -423,7 +427,9 @@ function OpeningTable({
           className={`${styles.prompt} ${final ? styles.finalPrompt : ""}`}
           data-timed={busy || undefined}
           style={
-            { "--prompt-exit": `${Math.max(0, (beat.duration ?? 0) - 180)}ms` } as CSSProperties
+            {
+              "--prompt-exit": `${Math.max(0, (beat.duration ?? 0) * normalMotionScale(speed) - cardMotionMs("panel", speed))}ms`,
+            } as CSSProperties
           }
           role="status"
           aria-live="polite"
@@ -451,7 +457,7 @@ function OpeningTable({
                     </select>
                   </label>
                 )}
-                <Button color="yellow" size="md" disabled={!loaded} onClick={() => void start()}>
+                <Button color="yellow" size="md" disabled={!loaded} onClick={start}>
                   {loaded ? "Begin opening" : "Loading cards…"}
                 </Button>
               </>
@@ -502,7 +508,11 @@ function OpeningTable({
         )}
         {preview && (review || final) && (
           <aside className={styles.preview} aria-label="Card preview">
-            <img src={preview.imageUrl} alt={preview.name} />
+            {preview.renderFace ? (
+              preview.renderFace()
+            ) : (
+              <img src={preview.imageUrl} alt={preview.name} />
+            )}
             <span>{preview.name}</span>
           </aside>
         )}

@@ -4,9 +4,8 @@
  */
 
 import type { PlayerId } from "@tcg-engines/naruto-engine";
-import { CardInteractionFrame } from "@tcg/simulator-ui";
+import { CardInteractionFrame, TabletopCounterBadge } from "@tcg/simulator-ui";
 
-import { CARD_BACK_URL, cardImageUrl } from "../projection/labels.ts";
 import type { SupportView } from "../projection/projectSimulator.ts";
 import { PillRow } from "./PillRow.tsx";
 import animations from "./animations.module.css";
@@ -62,15 +61,18 @@ export function SupportSlot({ support, owner, kit }: SupportSlotProps) {
         <CardInteractionFrame state={interactionState}>
           <NarutoCardImage
             className={`${classes.cardArt} ${faceDown ? classes.cardArtHidden : ""}`}
-            src={faceDown ? CARD_BACK_URL : cardImageUrl(support.cardId)}
-            alt=""
-            draggable={false}
-            fallbackLabel={faceDown ? "Card back" : support.name}
+            cardId={faceDown ? undefined : support.cardId}
+            title={faceDown ? "Card back" : support.name}
           />
           <ActionBadges pills={availablePills} />
         </CardInteractionFrame>
         {support.chainLink !== null ? (
-          <span className={`${classes.statChip} ${classes.chainBadge}`}>{support.chainLink}</span>
+          <TabletopCounterBadge
+            variant="marker"
+            label="Chain"
+            value={support.chainLink}
+            className={`${classes.statChip} ${classes.chainBadge}`}
+          />
         ) : null}
         {support.visible ? <span className={classes.cardName}>{support.name}</span> : null}
       </button>

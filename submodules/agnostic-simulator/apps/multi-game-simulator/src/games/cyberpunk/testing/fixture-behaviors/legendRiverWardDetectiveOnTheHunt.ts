@@ -1,7 +1,6 @@
 import {
   welcomeToNightCityRetailKiroshiOptics,
   welcomeToNightCityRetailSecondhandBombus,
-  welcomeToNightCityRetailTBugAmateurPhilosopher,
   welcomeToNightCityRetailRiverWardDetectiveOnTheHunt,
 } from "@tcg/cyberpunk-cards";
 
@@ -10,18 +9,13 @@ import { expectEqual, type CyberpunkFixtureBehavior } from "./cyberpunk-fixture-
 
 export const legendRiverWardDetectiveOnTheHuntBehavior: CyberpunkFixtureBehavior = {
   scenarioId: "legendRiverWardDetectiveOnTheHunt",
-  label: "River Ward - attack trigger equips free gear",
+  label: "River Ward - spend equips free gear",
   references: ["packages/engine/src/cards/legends/river-ward-detective-on-the-hunt.test.ts"],
   async run(pom) {
     const river = await pom.getCardInZoneByDefinitionId(
       "legendArea",
       CYBERPUNK_P1,
       welcomeToNightCityRetailRiverWardDetectiveOnTheHunt.id,
-    );
-    const attacker = await pom.getCardInZoneByDefinitionId(
-      "field",
-      CYBERPUNK_P1,
-      welcomeToNightCityRetailTBugAmateurPhilosopher.id,
     );
     const host = await pom.getCardInZoneByDefinitionId(
       "field",
@@ -34,7 +28,11 @@ export const legendRiverWardDetectiveOnTheHuntBehavior: CyberpunkFixtureBehavior
       welcomeToNightCityRetailKiroshiOptics.id,
     );
 
-    await pom.attackRival(attacker.instanceId, CYBERPUNK_P1);
+    await pom.activateAbility(river.instanceId, 1, CYBERPUNK_P1);
+    await pom.expectPendingChoiceType(CYBERPUNK_P1, "chooseTarget");
+    await pom.resolveEffectTarget([kiroshi.instanceId], CYBERPUNK_P1);
+    await pom.expectPendingChoiceType(CYBERPUNK_P1, "chooseTarget");
+    await pom.resolveEffectTarget([host.instanceId], CYBERPUNK_P1);
 
     await pom.expectLegendCardSpent(CYBERPUNK_P1, river.instanceId, true);
     await pom.expectPendingChoiceType(CYBERPUNK_P1, null);

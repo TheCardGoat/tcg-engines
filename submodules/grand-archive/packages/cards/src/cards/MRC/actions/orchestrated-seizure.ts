@@ -78,6 +78,19 @@ export const orchestratedSeizure: GrandArchiveCard<GrandArchiveAbilityDefinition
               keyword: "floating-memory",
             },
             contributionBasis: "per-paid-object",
+            condition: {
+              kind: "all",
+              conditions: [
+                {
+                  kind: "phase",
+                  phase: "materialize",
+                },
+                {
+                  kind: "turn-player",
+                  player: "controller",
+                },
+              ],
+            },
             duration: {
               kind: "until-end-of-next-phase",
               phase: "materialize",

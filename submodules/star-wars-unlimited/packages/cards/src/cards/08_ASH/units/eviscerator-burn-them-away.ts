@@ -40,6 +40,22 @@ export const swuEvisceratorBurnThemAway = {
       rarity: "rare",
       imageUrl: "https://cdn.starwarsunlimited.com//08010149_EN_Eviscerator_74c3497609.png",
     },
+    {
+      id: "1514978265",
+      artId: "swu-db:1514978265",
+      setCode: "ASH",
+      collectorNumber: "413",
+      rarity: "rare",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/413.png",
+    },
+    {
+      id: "7638255665",
+      artId: "swu-db:7638255665",
+      setCode: "ASH",
+      collectorNumber: "651",
+      rarity: "rare",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/651.png",
+    },
   ],
   abilities: [
     ability.whenPlayed({

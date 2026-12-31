@@ -36,6 +36,22 @@ export const swuFatefulGoodbye = {
       rarity: "rare",
       imageUrl: "https://cdn.starwarsunlimited.com//08010211_EN_Fateful_Goodbye_2bb75a6173.png",
     },
+    {
+      id: "0425923068",
+      artId: "swu-db:0425923068",
+      setCode: "ASH",
+      collectorNumber: "475",
+      rarity: "rare",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/475.png",
+    },
+    {
+      id: "7736546374",
+      artId: "swu-db:7736546374",
+      setCode: "ASH",
+      collectorNumber: "713",
+      rarity: "rare",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/713.png",
+    },
   ],
   abilities: [
     ability.action({

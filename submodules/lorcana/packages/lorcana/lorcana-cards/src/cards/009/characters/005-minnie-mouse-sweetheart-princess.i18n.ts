@@ -39,7 +39,8 @@ export const minnieMouseSweetheartPrincessI18n: Record<Languages, I18nProperties
     text: [
       {
         title: "Faveur royale",
-        description: "Vos personnages nommés Mickey Mouse gagnent <Soutien>.",
+        description:
+          "Vos personnages nommés Mickey Mouse gagnent <Soutien>. (Lorsque ces personnages sont envoyés à l'aventure, vous pouvez ajouter leur {S} à celle d'un autre personnage au choix pour le reste de ce tour.)",
       },
       {
         title: "Allez, au revoir!",
@@ -54,7 +55,8 @@ export const minnieMouseSweetheartPrincessI18n: Record<Languages, I18nProperties
     text: [
       {
         title: "Favore Reale",
-        description: "I tuoi personaggi chiamati Topolino ottengono <Aiutante>.",
+        description:
+          "I tuoi personaggi chiamati Topolino ottengono <Aiutante>. (Ogni volta che vanno all'avventura, possono aggiungere la loro {S} alla {S} di un altro personaggio a tua scelta per questo turno.)",
       },
       {
         title: "Addio, per Ora",

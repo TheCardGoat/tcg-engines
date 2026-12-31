@@ -3,7 +3,12 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, test, vi } from "vite-plus/test";
 
 import { AnimatedEntitySlot } from "./components/AnimatedEntitySlot";
-import { SimulatorEntityVisual } from "./components/SimulatorEntityVisual";
+import type { SimulatorEntityVisualProps } from "./provider/contexts";
+import {
+  GameCardFace,
+  SimulatorEntityVisual,
+  SimulatorEntityVisualProvider,
+} from "./components/SimulatorEntityVisual";
 import { createAnimationNodeRegistry } from "./lib/node-registry";
 import { createSimulatorAnimationScope } from "./provider/createSimulatorAnimationScope";
 
@@ -57,6 +62,20 @@ describe("game-agnostic animation framework", () => {
     expect(markup).toContain('data-renderer-entity="card-1"');
   });
 
+  test("a shared preview uses the game's registered face outside an animation scope", () => {
+    const renderer = vi.fn(({ entity, faceProps }: SimulatorEntityVisualProps) => (
+      <span data-density={faceProps?.density}>{entity.title}</span>
+    ));
+    const markup = renderToStaticMarkup(
+      <SimulatorEntityVisualProvider renderer={renderer}>
+        <GameCardFace entity={{ ...entity, face: "hidden" }} density="full" fill />
+      </SimulatorEntityVisualProvider>,
+    );
+    expect(markup).toContain('data-density="full"');
+    expect(markup).toContain("Hidden card");
+    expect(renderer.mock.calls[0]?.[0].entity.imageUrl).toBeUndefined();
+  });
+
   test("hidden projection strips identifying fields and decorations before rendering", () => {
     const renderer = vi.fn(({ entity: visualEntity }: { entity: SimulatorEntity }) => (
       <span>{JSON.stringify(visualEntity)}</span>
@@ -93,11 +112,9 @@ describe("game-agnostic animation framework", () => {
   });
 
   test("forwards transfer presentation to the registered game renderer", () => {
-    const renderer = vi.fn(
-      ({ presentation }: { presentation?: "default" | "state-change" | "transfer" }) => (
-        <span data-presentation={presentation} />
-      ),
-    );
+    const renderer = vi.fn(({ presentation }: SimulatorEntityVisualProps) => (
+      <span data-presentation={presentation} />
+    ));
     const Scope = createSimulatorAnimationScope<{ entity: SimulatorEntity }>();
     const markup = renderToStaticMarkup(
       <Scope.Root

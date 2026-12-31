@@ -1,4 +1,7 @@
+import { MatchCancellation } from "./MatchCancellation";
+import { PreparationDeckChoice } from "./PreparationDeckChoice";
 import {
+  Fragment,
   createContext,
   useCallback,
   useContext,
@@ -33,6 +36,7 @@ import {
   initRootSocket,
   destroyRootSocket,
 } from "../lib/gateway/root-socket";
+import { CompetitionAnnouncements } from "../components/competition/CompetitionAnnouncements";
 import { playUrl } from "../runtime/gameRuntimeApi";
 import type { GameSlug } from "@tcg/simulator-contract";
 import { preparationRecoveryReason, recordPreparationMeasurement } from "./preparation-telemetry";
@@ -49,6 +53,7 @@ interface SessionController {
   refreshing: boolean;
 }
 const Context = createContext<SessionController | null>(null);
+export const MatchSessionControllerProvider = Context.Provider;
 export function useMatchSession() {
   const value = useContext(Context);
   if (!value) throw new Error("MatchSessionProvider is required.");
@@ -445,7 +450,7 @@ export function MatchSessionProvider({
       connected.current = false;
       socket.release();
     };
-  }, [initial, gameSlug, terminal, acceptSnapshot, synchronize]);
+  }, [initial, gameSlug, terminal, acceptSnapshot, synchronize, accept]);
 
   useEffect(() => {
     if (!pending) return;
@@ -515,7 +520,46 @@ export function MatchSessionProvider({
   );
   return (
     <Context.Provider value={{ session, refresh, submitPreparation, error, refreshing }}>
-      {children}
+      <Fragment
+        key={
+          session?.phase === "preparation"
+            ? (session.preparation.deckVersionId ?? "registered-deck")
+            : "registered-deck"
+        }
+      >
+        {children}
+      </Fragment>
+      {gameSlug && session?.phase === "preparation" && session.preparation.canChangeDeck && (
+        <PreparationDeckChoice
+          gameSlug={gameSlug}
+          preparation={session.preparation}
+          refresh={refresh}
+        />
+      )}
+      {gameSlug &&
+        session?.phase === "playing" &&
+        session.viewer.role === "player" &&
+        sessionGameId(session) && (
+          <MatchCancellation
+            key={sessionGameId(session)}
+            gameSlug={gameSlug}
+            gameId={sessionGameId(session)!}
+            actorId={session.viewer.actorId}
+            tournament={
+              typeof window !== "undefined" &&
+              new URLSearchParams(window.location.search)
+                .get("returnTo")
+                ?.includes("/matchmaking/tournaments/") === true
+            }
+          />
+        )}
+      {gameSlug && session?.viewer.userId && (
+        <CompetitionAnnouncements
+          key={session.viewer.userId}
+          gameSlug={gameSlug}
+          userId={session.viewer.userId}
+        />
+      )}
     </Context.Provider>
   );
 }

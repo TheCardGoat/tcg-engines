@@ -252,7 +252,7 @@ export interface CanonicalCardMetadata {
   name: string;
 
   /** Card version/subtitle (e.g., "Friend and Guardian") */
-  version: string;
+  version?: string;
 
   /** Ink type(s) - always an array (single or dual ink) */
   inkType: InkType[];
@@ -279,7 +279,7 @@ export interface CanonicalCardMetadata {
   parsedAbilities?: AbilityDefinition[];
 
   /** True if card has no rules text (no abilities to test) */
-  vanilla: boolean;
+  vanilla?: boolean;
 
   /** Franchise the card belongs to (e.g., "Jungle Book", "Frozen") */
   franchise?: string;
@@ -435,6 +435,8 @@ export interface ExternalIds {
 export interface CardLegalities {
   /** Core Constructed format */
   core?: "legal" | "banned" | "not_legal" | "suspended" | "restricted";
+  /** Infinity Constructed format */
+  infinity?: "legal" | "banned" | "not_legal";
   /** Draft format */
   draft?: "legal" | "banned" | "not_legal" | "suspended" | "restricted";
   /** Block format */
@@ -482,6 +484,8 @@ export interface CardPrinting {
 
   /** Card number in set */
   cardNumber: number;
+  /** Exact printed number when it includes a suffix. */
+  collectorNumber?: string;
 
   /** Rarity of this printing */
   rarity: Rarity;
@@ -594,6 +598,8 @@ export interface CardPrintingMetadata {
 
   /** Card number in set */
   cardNumber: number;
+  /** Exact printed number when it includes a suffix. */
+  collectorNumber?: string;
 
   /** Rarity of this printing */
   rarity: Rarity;

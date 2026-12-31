@@ -570,6 +570,7 @@ describe("CR 8 — Keywords (ability keywords)", () => {
     );
 
     game.as(bravo).endTurn();
+    game.untilIdle({ ordering: "listed" });
 
     expect(game.as(bravo).life()).toBe(18);
   });
@@ -687,6 +688,31 @@ describe("CR 8 — Keywords (ability keywords)", () => {
     game.helpers.resolveRestOfCombat();
     expect(Dash.zone("legs")).not.toContain(mirageEq.canonicalId);
     expect(Dash.zone("graveyard")).toContain(mirageEq.canonicalId);
+  });
+
+  it("8.3.23 / 8.3.25: piercing triggers Mirage, then loses the bonus when the equipment leaves", () => {
+    const attack = hitTrainer({
+      slug: "piercing-v-mirage",
+      keywords: [{ name: "piercing", value: 2 }],
+      power: 4,
+    });
+    const boots = equipmentTrainer({
+      slug: "mirage-v-piercing",
+      keywords: [{ name: "mirage" }],
+      defense: 2,
+    });
+    const game = FabTestEngine.start(
+      { hero: bravo, hand: [attack], deck: 6 },
+      { hero: dash, life: 20, legs: [boots], deck: 6 },
+      { autoPassPriority: false, autoPitch: false, pitchStack: "manual" },
+    );
+    const Dash = game.as(dash);
+    game.as(bravo).attackWith(attack);
+    Dash.exec({ move: "defend", payload: { instanceIds: [Dash.findCardInZone("legs", boots)] } });
+    expect(game.combat()?.activeLink?.attackPower).toBe(6);
+    game.helpers.resolveRestOfCombat();
+    expect(Dash.zone("graveyard")).toContain(boots.canonicalId);
+    expect(Dash.life()).toBe(16);
   });
 
   it("8.3.25 mirage edge: low-power attack does not destroy mirage defender", () => {
@@ -1647,7 +1673,7 @@ describe("CR 8 — Keywords (ability keywords)", () => {
     ).toBe(false);
   });
 
-  it("8.3.31 protect happy: may defend when ally is the attack-target", () => {
+  it("8.3.31 protect applies to heroes only", () => {
     const protectEq = equipmentTrainer({
       slug: "protect-legs",
       keywords: [{ name: "protect" }],
@@ -1671,11 +1697,13 @@ describe("CR 8 — Keywords (ability keywords)", () => {
     game.passBoth();
     game.passBoth();
     expect(game.combat()?.step).toBe("defend");
-    // Protect exception: may declare protect equipment even though ally is attack-target.
-    game.as(dash).exec({ move: "defend", payload: { instanceIds: [eqId] } });
+    const refusal = game
+      .as(dash)
+      .expectFailure({ move: "defend", payload: { instanceIds: [eqId] } });
+    expect(refusal.errorCode).toBe("ally_target_no_defend");
     game.helpers.resolveRestOfCombat();
-    // Ally health 2, power 4 − def 2 = 2 → ally dies; protect returned/battle path.
     expect(game.as(dash).zone("arena")).not.toContain(cintariSellsword.canonicalId);
+    expect(game.committedEvents().filter((e) => e.name === "protect")).toHaveLength(0);
   });
 
   it("8.3.31 protect edge: without protect, ally-target blocks declaring defenders", () => {

@@ -158,7 +158,7 @@ describe("MaxTac AV", () => {
     expect(engine.getCardsInZone("field", P1).map((card) => card.definitionId)).toContain(av.id);
   });
 
-  it("enters the field without a prompt when there is no rival Gig to swap", () => {
+  it("offers its optional trigger when there is no rival Gig to swap", () => {
     const engine = CyberpunkTestEngine.createWithFixture({
       hand: [av],
       eddies: 5,
@@ -167,10 +167,12 @@ describe("MaxTac AV", () => {
 
     engine.playCard(av, { as: P1 });
     expect(engine.getCardsInZone("field", P1).map((card) => card.definitionId)).toContain(av.id);
+    expect(engine.getState().G.turnMetadata.pendingChoice).toMatchObject({ type: "chooseTrigger" });
+    engine.executeMove("resolveTrigger", { args: { pass: true } }, P1);
     expect(engine.getState().G.turnMetadata.pendingChoice).toBeUndefined();
   });
 
-  it("enters the field without a prompt when there is no friendly Gig to swap", () => {
+  it("offers its optional trigger when there is no friendly Gig to swap", () => {
     const engine = CyberpunkTestEngine.createWithFixture(
       { hand: [av], eddies: 5 },
       { gigArea: [{ dieType: "d8", faceValue: 6 }] },
@@ -179,6 +181,8 @@ describe("MaxTac AV", () => {
     engine.playCard(av, { as: P1 });
 
     expect(engine.getCardsInZone("field", P1).map((card) => card.definitionId)).toContain(av.id);
+    expect(engine.getState().G.turnMetadata.pendingChoice).toMatchObject({ type: "chooseTrigger" });
+    engine.executeMove("resolveTrigger", { args: { pass: true } }, P1);
     expect(engine.getState().G.turnMetadata.pendingChoice).toBeUndefined();
   });
 });

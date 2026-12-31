@@ -7,8 +7,8 @@ transcripts do not belong here; Git history is the record of completed investiga
 
 - [Rules coverage](grand-archive-rules-coverage.md) explains what the machine-readable rules audit
   measures, its current result, and the limits of that result.
-- [Next steps](next-steps.md) is the prioritized roadmap from an executable rules engine to a
-  production simulator integration.
+- Run `pnpm run coverage:cards:next` from [the cards package](../../cards) to select the next
+  group of abilities that need tests.
 - [`../src/README.md`](../src/README.md) maps the source directories to their architectural owners.
 
 ## Sources of Truth

@@ -1,3 +1,4 @@
+import { playFromBanished, playedFromBanished } from "../../authoring/banished-patterns.ts";
 import { definePitchFamily } from "../../authoring/pitch-family.ts";
 
 import { fabPitchFamilies } from "../../generated/card-identities/actions/embalm.generated.ts";
@@ -5,26 +6,17 @@ import { fabPitchFamilies } from "../../generated/card-identities/actions/embalm
 import { bloodDebt, goAgain } from "../shared/keywords.ts";
 
 export const embalm = definePitchFamily(fabPitchFamilies["embalm"], {
-  keywords: [goAgain, bloodDebt],
+  keywords: [bloodDebt],
   abilities: () => ({
-    mayPlayFromBanishedZoneIfDoGetsGo: {
-      kind: "static",
-      staticKind: "play",
-      playEffect: {
-        role: "permission",
-        fromZones: ["banished"],
-        optional: true,
-        then: {
-          type: "grant-property",
-          property: {
-            kind: "keyword",
-            keyword: goAgain,
-          },
-          target: {
-            selector: "self",
-          },
-          duration: "this-turn",
-        },
+    ...playFromBanished,
+    goAgainFromBanished: {
+      kind: "resolution",
+      condition: playedFromBanished,
+      effect: {
+        type: "grant-property",
+        property: { kind: "keyword", keyword: goAgain },
+        target: { selector: "self" },
+        duration: "this-turn",
       },
     },
     putAttackActionBloodDebtFromGraveyardBottomDeck: {

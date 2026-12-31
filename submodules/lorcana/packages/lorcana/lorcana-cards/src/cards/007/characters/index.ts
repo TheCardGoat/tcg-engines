@@ -31,6 +31,8 @@ export { liShangNewlyPromotedP2Challenge } from "./p2-022-li-shang-newly-promote
 export { thunderboltWonderDog } from "./023-thunderbolt-wonder-dog";
 export { snowWhiteFairestInTheLandP2Challenge } from "./p2-023-snow-white-fairest-in-the-land-challenge";
 export { thePrinceVigilantSuitor } from "./024-the-prince-vigilant-suitor";
+export { hiroHamadaArmorDesignerP2Challenge as hiroHamadaArmorDesignerP2ChallengeP224AHiroHamadaArmorDesignerChallenge } from "./p2-24A-hiro-hamada-armor-designer-challenge";
+export { hiroHamadaArmorDesignerP2Challenge as hiroHamadaArmorDesignerP2ChallengeP224BHiroHamadaArmorDesignerChallenge } from "./p2-24B-hiro-hamada-armor-designer-challenge";
 export { isabelaMadrigalInTheMoment } from "./025-isabela-madrigal-in-the-moment";
 export { calhounCourageousRescuer } from "./026-calhoun-courageous-rescuer";
 export { moanaAdventurerOfLandAndSeaP2Promo } from "./p2-026-moana-adventurer-of-land-and-sea-promo";

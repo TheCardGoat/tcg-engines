@@ -10,6 +10,7 @@ export const swuFirstBattleMemorial = {
   id: "1352374398",
   rarity: "rare",
   aspects: ["vigilance"],
+  traits: ["coruscant"],
   types: ["base"],
   setId: {
     set: "TS26",

@@ -1,3 +1,8 @@
+import { GrandArchiveTestEngine } from "../../testing/test-engine.ts";
+import {
+  serializeGrandArchiveMatchSnapshot,
+  restoreGrandArchiveMatchSnapshot,
+} from "../../snapshot/snapshot.ts";
 import { lesserBoonOfRakko, unstableVoltage } from "@tcg/grand-archive-cards";
 import type { GrandArchiveAbilityDefinition, GrandArchiveAnyCard } from "@tcg/grand-archive-types";
 import { describe, expect, it } from "vitest";
@@ -198,7 +203,7 @@ describe("Grand Archive die calculations", () => {
 
     expect(rolls).toHaveLength(2);
     expect(rolls.every((roll) => roll.sides === 6 && roll.results.length === 1)).toBe(true);
-    expect(fixture.runtime.state.objects[fixture.targetId]?.damage).toBe(
+    expect(fixture.runtime.state.objects[fixture.targetId]?.temporaryDamage).toBe(
       rolls.reduce((total, roll) => total + roll.total, 0),
     );
     expect(fixture.runtime.state.random.cursor).toBeGreaterThanOrEqual(2);
@@ -232,5 +237,202 @@ describe("Grand Archive die calculations", () => {
     expect(roll.result).toEqual({ kind: "die-roll", sides: 6, results: [4, 5], total: 9 });
     expect(fixture.runtime.state.zones[fixture.p1].hand).toHaveLength(handBeforeResolution + 1);
     expect(fixture.runtime.state.random).toEqual({ seed: 1, cursor: 2 });
+  });
+});
+
+function adjustmentGame(seed: number, both = false, second = false) {
+  if (ally.layout.kind !== "single-faced" || champion.layout.kind !== "single-faced")
+    throw new Error("Missing die fixture faces");
+  const modifier = {
+    ...ally,
+    layout: {
+      kind: "single-faced",
+      face: {
+        ...ally.layout.face,
+        abilities: [
+          {
+            id: "dice-mage-a1",
+            kind: "static",
+            staticKind: "effects",
+            text: "Change a die by up to one.",
+            effects: [
+              {
+                kind: "rule-modification",
+                mode: "allow",
+                action: "adjust-die-result",
+                subject: { kind: "player", player: "each-player" },
+                duration: { kind: "while-source-in-functional-zone" },
+              },
+            ],
+          },
+        ],
+      },
+    },
+  } satisfies GrandArchiveAnyCard<GrandArchiveAbilityDefinition>;
+  const roller = {
+    ...champion,
+    layout: {
+      kind: "single-faced",
+      face: {
+        ...champion.layout.face,
+        abilities: [
+          {
+            id: "dice-champion-a1",
+            kind: "activated",
+            speed: "slow",
+            activation: "ability",
+            cost: { kind: "pay-reserve", amount: 0 },
+            text: "Add counters equal to D6+D6.",
+            effect: {
+              kind: "add-counter",
+              counter: "preparation",
+              subject: { kind: "source" },
+              amount: { kind: "die", sides: 6, count: 2 },
+            },
+          },
+          {
+            id: "dice-champion-a2",
+            kind: "triggered",
+            text: "Gain a counter for every 4.",
+            trigger: {
+              kind: "event",
+              event: {
+                name: "die-rolled",
+                actor: "controller",
+                ...(second ? { occurrence: { window: "this-turn", count: 2 } } : {}),
+                amountComparison: { left: { kind: "event-amount" }, operator: "eq", right: 4 },
+              },
+            },
+            effect: {
+              kind: "add-counter",
+              subject: { kind: "source" },
+              counter: "buff",
+              amount: 1,
+            },
+          },
+        ],
+      },
+    },
+  } satisfies GrandArchiveAnyCard<GrandArchiveAbilityDefinition>;
+  const setup = GrandArchiveTestEngine.startFixture({
+    playerOne: {
+      champion: roller,
+      zones: { field: both ? [modifier] : [], "main-deck": [filler, filler] },
+    },
+    playerTwo: { champion: roller, zones: { field: [modifier], "main-deck": [filler, filler] } },
+  });
+  const game = GrandArchiveTestEngine.fromState(setup.program, {
+    ...setup.state,
+    random: { seed, cursor: 0 },
+  });
+  const p = game.player("player-one"),
+    q = game.player("player-two");
+  const id = p.card(roller).objectId;
+  p.activateAbility(roller, "dice-champion-a1");
+  game.resolveStackUntilChoice();
+  return { game, p, q, id, modifier };
+}
+function submit(game: GrandArchiveTestEngine, answer: unknown) {
+  const d = game.state.decision;
+  if (!d) throw new Error("Expected die decision");
+  game
+    .player(d.playerId)
+    .execute({ move: "answer-decision", decisionId: d.id, stateVersion: d.stateVersion, answer });
+}
+describe("Die Results 2.1", () => {
+  it("resumes a cross-player choice once, even when both modified results are outside the die range", () => {
+    const { game, p, q, id } = adjustmentGame(44);
+    const d = game.state.decision;
+    if (d?.kind !== "resolve-effect-choice") throw new Error("Expected die adjustment");
+    expect(d).toMatchObject({ playerId: q.id, die: { index: 0, rolled: 6, current: 6, count: 2 } });
+    expect(
+      game
+        .legalCommands(q.id)
+        .flatMap((c) => (c.command.move === "answer-decision" ? [c.command.answer] : [])),
+    ).toEqual([5, 6, 7]);
+    expect(
+      game.tryExecute(p.id, {
+        move: "answer-decision",
+        decisionId: d.id,
+        stateVersion: d.stateVersion,
+        answer: 7,
+      }).ok,
+    ).toBe(false);
+    expect(() => submit(game, 8)).toThrow();
+    submit(game, 7);
+    expect(game.state.decision).toMatchObject({
+      playerId: q.id,
+      die: { index: 1, rolled: 1, current: 1, count: 2 },
+    });
+    const restored = GrandArchiveTestEngine.fromState(
+      game.program,
+      restoreGrandArchiveMatchSnapshot(
+        game.program,
+        JSON.parse(JSON.stringify(serializeGrandArchiveMatchSnapshot(game.state))),
+      ),
+    );
+    for (const g of [game, restored]) {
+      submit(g, 0);
+      g.resolveStackUntilChoice();
+      expect(g.state.objects[id]?.counters.preparation).toBe(7);
+      expect(g.state.random).toEqual({ seed: 44, cursor: 2 });
+      const rolls = g.state.eventHistory.filter(
+        (e) => e.type === "random-state-changed" && e.result?.kind === "die-roll",
+      );
+      expect(rolls).toMatchObject([
+        { actorId: p.id, result: { sides: 6, rolled: [6, 1], results: [7, 0], total: 7 } },
+      ]);
+    }
+  });
+  for (const change of [0, 1]) {
+    it(`matches each individual modified value once (original rolls [3,3], increase=${change})`, () => {
+      const { game, id } = adjustmentGame(27);
+      submit(game, 3 + change);
+      submit(game, 3 + change);
+      const d = game.state.decision;
+      if (d?.kind === "order-triggered-abilities") submit(game, d.pendingTriggerIds);
+      game.resolveStackUntilChoice();
+      expect(game.state.objects[id]?.counters.preparation).toBe(6 + 2 * change);
+      expect(game.state.objects[id]?.counters.buff ?? 0).toBe(change * 2);
+    });
+  }
+  it("counts the two equal dice as separate occurrences in a single event", () => {
+    const { game, id } = adjustmentGame(27, false, true);
+    submit(game, 4);
+    submit(game, 4);
+    game.resolveStackUntilChoice();
+    expect(game.state.objects[id]?.counters.buff).toBe(1);
+  });
+  it("does not trigger on an original 4 after it becomes 5", () => {
+    const { game, id } = adjustmentGame(10);
+    submit(game, 5);
+    submit(game, 5);
+    game.resolveStackUntilChoice();
+    expect(game.state.objects[id]?.counters.buff).toBeUndefined();
+  });
+  it("lets the roller choose the order independently for each die and gives each controller their own adjustment", () => {
+    const { game, p, q, id, modifier } = adjustmentGame(27, true);
+    for (const actor of [q, p]) {
+      const d = game.state.decision;
+      if (d?.kind !== "resolve-effect-choice" || d.selection.candidates.kind !== "option")
+        throw new Error("Expected order choice");
+      expect(d.playerId).toBe(p.id);
+      submit(
+        game,
+        d.selection.candidates.options.find((key) =>
+          key.includes(`:${actor.card(modifier).objectId}:`),
+        ),
+      );
+      expect(game.state.decision).toMatchObject({ playerId: actor.id, die: { current: 3 } });
+      submit(game, 4);
+      expect(game.state.decision).toMatchObject({
+        playerId: actor === q ? p.id : q.id,
+        die: { current: 4 },
+      });
+      submit(game, 5);
+    }
+    game.resolveStackUntilChoice();
+    expect(game.state.objects[id]?.counters.preparation).toBe(10);
+    expect(game.state.objects[id]?.counters.buff).toBeUndefined();
   });
 });

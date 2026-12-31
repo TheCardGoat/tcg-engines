@@ -81,8 +81,17 @@ export const cauterizingSeraphim: GrandArchiveCard<GrandArchiveAbilityDefinition
                     kind: "all",
                     filters: [
                       {
-                        kind: "element-category",
-                        value: "basic",
+                        kind: "all",
+                        filters: [
+                          {
+                            kind: "type",
+                            oneOf: ["ALLY"],
+                          },
+                          {
+                            kind: "element-category",
+                            value: "non-advanced",
+                          },
+                        ],
                       },
                       {
                         kind: "not-source",

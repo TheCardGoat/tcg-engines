@@ -31,6 +31,7 @@ export const traverseTheUniverse = defineCard(
             steps: [
               {
                 type: "search",
+                reveal: true,
                 zones: ["deck"],
                 filter: {
                   name: "Inner Chi",

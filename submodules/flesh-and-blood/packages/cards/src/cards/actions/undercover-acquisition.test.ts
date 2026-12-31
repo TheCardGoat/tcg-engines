@@ -34,6 +34,9 @@ describe("Undercover Acquisition (SEA249) AAA", () => {
     expectFabPlayer(Dash).toHaveLife(17);
     expect(Dash.zone("arena")).not.toContain(gold.canonicalId);
     expect(Arakni.zone("arena")).toContain(gold.canonicalId);
+    Arakni.endTurn();
+    game.untilIdle();
+    expect(Arakni.zone("arena")).toContain(gold.canonicalId);
   });
 
   it("boundary: a miss does not steal an item", () => {
@@ -66,7 +69,7 @@ describe("Undercover Acquisition (SEA249) AAA", () => {
     expect(Arakni.zone("arena")).not.toContain(gold.canonicalId);
   });
 
-  it("timing: stolen item returns at end of turn", () => {
+  it("timing: the original controller does not regain a stolen item at the end of the next turn", () => {
     const game = FabTestEngine.start(
       {
         hero: arakni,
@@ -87,8 +90,10 @@ describe("Undercover Acquisition (SEA249) AAA", () => {
     Arakni.endTurn();
     game.helpers.resolveUntilIdle({ optionalBoolean: false });
 
-    expect(Dash.zone("arena")).toContain(gold.canonicalId);
-    expect(Arakni.zone("arena")).not.toContain(gold.canonicalId);
+    Dash.endTurn();
+    game.untilIdle();
+    expect(Dash.zone("arena")).not.toContain(gold.canonicalId);
+    expect(Arakni.zone("arena")).toContain(gold.canonicalId);
   });
 
   it("timing: stolen item is controlled by the attacker while the turn is still open", () => {

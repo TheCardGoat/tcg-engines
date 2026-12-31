@@ -8,6 +8,7 @@ export const swuShieldGeneratorComplex = {
   id: "9014930596",
   rarity: "common",
   aspects: ["vigilance"],
+  traits: ["endor"],
   types: ["base"],
   setId: {
     set: "JTL",

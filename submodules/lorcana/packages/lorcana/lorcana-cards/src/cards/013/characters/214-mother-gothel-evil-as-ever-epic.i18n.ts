@@ -46,13 +46,13 @@ export const motherGothelEvilAsEverEpicI18n: Record<Languages, I18nProperties> =
     ],
   },
   es: {
-    name: "Mother Gothel",
-    version: "Evil as Ever",
+    name: "Madre Gothel",
+    version: "Malvado como siempre",
     text: [
       {
-        title: "MUMMY'S BACK",
+        title: "LA VUELTA DE LA MOMIA",
         description:
-          "During your turn, when you discard this card, you may play this character from your discard. (You pay all costs.)",
+          "Durante tu turno, cuando descartas esta carta, puedes jugar este personaje de tu descarte. (Usted paga todos los costos).",
       },
     ],
   },

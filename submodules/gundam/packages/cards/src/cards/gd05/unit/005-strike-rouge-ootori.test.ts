@@ -13,6 +13,7 @@ import {
 } from "@tcg/gundam-engine";
 import { gd05StrikeRougeOotori005 } from "./005-strike-rouge-ootori.ts";
 
+/** @behavioral-proof complete */
 describe("Strike Rouge (Ootori) (GD05-005)", () => {
   describe("<Blocker> (Rest this Unit to change the attack target to it.)", () => {
     it("rests this Unit and redirects an enemy attack to it", () => {

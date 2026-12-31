@@ -21,7 +21,7 @@ export const shenziHyenaPackLeaderI18n: Record<Languages, I18nProperties> = {
     version: "Hyänen-Rudelführerin",
     text: [
       {
-        title: "Ich mach' das schon",
+        title: "Ich mach das schon",
         description: "Solange dieser Charakter an einem Ort ist, erhält er +3 {S}.",
       },
       {
@@ -42,7 +42,7 @@ export const shenziHyenaPackLeaderI18n: Record<Languages, I18nProperties> = {
       {
         title: "Rien ne presse",
         description:
-          "Si ce personnage se trouve sur un lieu et défie un autre personnage, vous pouvez piocher une carte.",
+          "Si ce personnage se trouve sur un lieu, chaque fois qu'il défie un autre personnage, vous pouvez piocher une carte.",
       },
     ],
   },

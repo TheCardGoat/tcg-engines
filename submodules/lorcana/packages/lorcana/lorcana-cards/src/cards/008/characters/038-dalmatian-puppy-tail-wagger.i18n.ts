@@ -22,13 +22,13 @@ export const dalmatianPuppyTailWaggerI18n: Record<Languages, I18nProperties> = {
     ],
   },
   fr: {
-    name: "Chiot dalmatien",
+    name: "Chiot Dalmatien",
     version: "Frétille de joie",
     text: [
       {
         title: "D'où sortent-ils, enfin?",
         description:
-          "Vous pouvez avoir jusqu'à 99 copies de Chiot dalmatien — Frétille de joie dans votre deck.",
+          "Vous pouvez avoir jusqu'à 99 copies de Chiot Dalmatien — Frétille de joie dans votre deck.",
       },
     ],
   },

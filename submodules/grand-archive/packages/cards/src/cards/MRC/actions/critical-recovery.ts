@@ -82,7 +82,8 @@ export const criticalRecovery: GrandArchiveCard<GrandArchiveAbilityDefinition, "
                 then: {
                   kind: "add-counter",
                   subject: {
-                    kind: "event-subject",
+                    kind: "bound",
+                    binding: "target-1",
                   },
                   counter: "buff",
                   amount: 1,

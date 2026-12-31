@@ -1241,11 +1241,13 @@ describe("CR 7 combat lifecycle", () => {
       const Prism = game.as(prism);
       const Dash = game.as(dash);
       Prism.activate(spectralShield);
-      const layer = topStack(game);
-      expect(layer).toMatchObject({ kind: "activated", role: "attack" });
-      expect((layer as { attackKind?: string }).attackKind).toBe("layer");
-      expect((layer as { attackTarget?: { kind: string } }).attackTarget).toMatchObject({
-        kind: "hero",
+      // CR 7.0.2a. Combat opens before anyone can respond to the layer.
+      expect(game.combat()).toMatchObject({ open: true, step: "layer", chainLinkNumber: 0 });
+      expect(topStack(game)).toMatchObject({
+        kind: "activated",
+        role: "attack",
+        attackKind: "layer",
+        attackTarget: { kind: "hero", playerId: Dash.id },
       });
       game.passBoth();
       expectCombat(game).toBeOpen();
@@ -1254,6 +1256,7 @@ describe("CR 7 combat lifecycle", () => {
         playerId: Dash.id,
       });
       expect(game.combat()!.activeLink!.attackingPlayerId).toBe(Prism.id);
+      expect(game.combat()?.chainLinkNumber).toBe(1);
     });
   });
 

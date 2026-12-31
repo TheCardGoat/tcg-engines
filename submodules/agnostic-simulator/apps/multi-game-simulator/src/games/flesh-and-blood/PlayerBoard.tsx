@@ -8,7 +8,6 @@ import {
   DeckStackZone,
   DiscardPileZone,
   SingleCardZone,
-  ViewerSafeCardImage,
   useAnimationNode,
   type CardInteractionStateResolver,
 } from "@tcg/simulator-ui";
@@ -19,7 +18,7 @@ import { FabAssetMeters, FabStatBadge } from "./FabIconography";
 import { countPublicBloodDebt, FabBloodDebtCue } from "./FabBloodDebtCue";
 import { FabCardAutomationCluster } from "./FabCardAutomationCluster";
 import { effectsForEntity, toSimulatorActiveEffect } from "./activeEffects";
-import { useFabPreviewTarget } from "./FabCardPreview";
+import { FabCardFace, useFabPreviewTarget } from "./FabCardPreview";
 import {
   entityForFabViewer,
   type FabCardMetadata,
@@ -811,18 +810,7 @@ function FabDeckRevealShelfCard({
       data-fab-canonical-id={canonicalId}
       {...previewProps}
     >
-      {card.imageUrl ? (
-        <ViewerSafeCardImage
-          entity={previewEntity}
-          alt={card.title ?? "Revealed card"}
-          className="h-full w-full object-contain"
-          loading="eager"
-        />
-      ) : (
-        <span className="line-clamp-3 px-1 text-[10px] font-bold leading-[1.15] text-white/90">
-          {card.title ?? "Revealed"}
-        </span>
-      )}
+      <FabCardFace embedded entity={previewEntity} density="compact" fill />
     </span>
   );
 }

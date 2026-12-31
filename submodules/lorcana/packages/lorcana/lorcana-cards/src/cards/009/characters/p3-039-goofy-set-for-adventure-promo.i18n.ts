@@ -14,34 +14,34 @@ export const goofySetForAdventureP3PromoI18n: Record<Languages, I18nProperties> 
   },
   de: {
     name: "Goofy",
-    version: "Set for Adventure",
+    version: "Bereit für ein Abenteuer",
     text: [
       {
-        title: "Family Vacation",
+        title: "Familienurlaub",
         description:
-          "Once during your turn, whenever this character moves to a location, you may move one of your other characters to that location for free. If you do, draw a card.",
+          "Einmal während deines Zuges, wenn dieser Charakter zu einem Ort bewegt wird, darfst du einen deiner anderen Charaktere kostenlos zu demselben Ort bewegen. Wenn du dies tust, ziehe 1 Karte.",
       },
     ],
   },
   fr: {
-    name: "Goofy",
-    version: "Set for Adventure",
+    name: "Dingo",
+    version: "Prêt pour l'aventure",
     text: [
       {
-        title: "Family Vacation",
+        title: "Vacances en famille",
         description:
-          "Once during your turn, whenever this character moves to a location, you may move one of your other characters to that location for free. If you do, draw a card.",
+          "Une fois durant votre tour, lorsque ce personnage se déplace sur un lieu, vous pouvez déplacer gratuitement l'un de vos autres personnages sur ce lieu. Si vous le faites, piochez une carte.",
       },
     ],
   },
   it: {
-    name: "Goofy",
-    version: "Set for Adventure",
+    name: "Pippo",
+    version: "Pronto per l'Avventura",
     text: [
       {
-        title: "Family Vacation",
+        title: "Vacanza in Famiglia",
         description:
-          "Once during your turn, whenever this character moves to a location, you may move one of your other characters to that location for free. If you do, draw a card.",
+          "Una volta durante il tuo turno, ogni volta che questo personaggio si sposta in un luogo, puoi spostare uno dei tuoi altri personaggi in quel luogo gratis. Se lo fai, pesca una carta.",
       },
     ],
   },

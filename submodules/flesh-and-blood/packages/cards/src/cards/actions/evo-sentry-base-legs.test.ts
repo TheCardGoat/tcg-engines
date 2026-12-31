@@ -17,14 +17,10 @@ import { evoSentryBaseLegsRed } from "./evo-sentry-base-legs.ts";
  * Printed: If you have a base legs equipped, transform it into this, then
  * equip this. Battleworn.
  *
- * Seat Teklovossen (not Dash). Transform/equip may follow the AMX022 family
- * and park the Action inert in the arena; pin the public zone.
  */
 
 describe("Evo Sentry Base Legs (EVO045) AAA", () => {
-  it("happy (module gap): self-transform then equip wedges — occupied legs seat", () => {
-    // EVO045 transforms selector:"self" instead of the equipped base (unlike
-    // EVO042–044). Equip then collides with the seated Teklo Base Legs.
+  it("transforms the equipped base and seats the new legs", () => {
     const game = FabTestEngine.start(
       {
         hero: teklovossen,
@@ -39,12 +35,10 @@ describe("Evo Sentry Base Legs (EVO045) AAA", () => {
     );
     const Teklo = game.as(teklovossen);
 
-    expect(() => {
-      Teklo.play(evoSentryBaseLegsRed);
-      game.helpers.resolveUntilIdle({ optionalBoolean: false, entityTargets: "minimum" });
-    }).toThrow(/equip: equipment seat is already occupied/);
-    expectFabCard(Teklo, tekloBaseLegs).toBeIn("legs");
-    expect(Teklo.zone("legs")).not.toContain(evoSentryBaseLegsRed.canonicalId);
+    Teklo.play(evoSentryBaseLegsRed);
+    game.helpers.resolveUntilIdle({ optionalBoolean: false, entityTargets: "minimum" });
+    expectFabCard(Teklo, evoSentryBaseLegsRed).toBeIn("legs");
+    expect(Teklo.zone("legs")).not.toContain(tekloBaseLegs.canonicalId);
   });
 
   it("boundary: without a base legs equipped this does not enter the legs slot", () => {

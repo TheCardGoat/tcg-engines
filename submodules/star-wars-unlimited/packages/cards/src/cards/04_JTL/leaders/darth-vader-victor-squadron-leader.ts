@@ -78,6 +78,7 @@ export const swuDarthVaderVictorSquadronLeader = {
         effects: [effect.createToken("tieFighter", 2)],
       },
     ),
+    ability.deployOrPilot(6),
   ],
 } satisfies SwuLeaderCard;
 

@@ -32,6 +32,13 @@ test("Hanako Arasaka (Retail) - play trigger keeps top-deck cost matches", async
   expectEqual("Hanako initial deck size", await pom.getDeckSize(CYBERPUNK_P1), 40);
   await pom.playCardFromHand(hanako.instanceId, CYBERPUNK_P1);
 
+  await pom.expectPendingChoiceType(CYBERPUNK_P1, "scry");
+  const choices = page.locator('[data-testid="search-deck-card"][data-selectable="true"]');
+  await expect(choices).toHaveCount(2);
+  const selected = await choices.evaluateAll((cards) =>
+    cards.flatMap((card) => card.getAttribute("data-card-id") ?? []),
+  );
+  await pom.resolveScry(selected, CYBERPUNK_P1);
   await pom.expectPendingChoiceType(CYBERPUNK_P1, null);
   await pom.expectFieldSize(CYBERPUNK_P1, 2);
   await pom.expectHandSize(CYBERPUNK_P1, 2);
@@ -39,7 +46,7 @@ test("Hanako Arasaka (Retail) - play trigger keeps top-deck cost matches", async
   expectEqual("Hanako deck after search", await pom.getDeckSize(CYBERPUNK_P1), 38);
   await pom.expectEddies(CYBERPUNK_P1, 0);
   await expect(page.locator('[data-testid="event-log"]')).toContainText(
-    "Revealed 2 searched card(s): Swordwise Huscle, Mox Inciters.",
+    "Revealed the top 4 cards of the deck: Swordwise Huscle, Corpo Security, Floor It, Mox Inciters.",
   );
   await expect(page.locator('[data-testid="event-log"]')).toContainText(
     "Searched the top 4 cards and added Swordwise Huscle, Mox Inciters to hand. Bottom-decked 2.",

@@ -1,6 +1,14 @@
 import { expect, test } from "vite-plus/test";
 import type { SideZoneViews, ZoneCardView } from "../../engine";
-import { fieldRowScales, firstPages, placeSeat, TABLE_WIDTH } from "./layout";
+import {
+  fieldRowScales,
+  firstPages,
+  isStackReady,
+  placeSeat,
+  TABLE_WIDTH,
+  visibleGear,
+  type WorldCard,
+} from "./layout";
 
 function card(cardId: string, overrides: Partial<ZoneCardView> = {}): ZoneCardView {
   return {
@@ -172,7 +180,7 @@ test("compact rows sit pulled together: rival at 170, local at 430", () => {
 
 test("compact five-unit rows keep their natural spacing in the wider band", () => {
   const field = units(5);
-  const [scale] = fieldRowScales([field], true);
+  const [scale] = fieldRowScales([field, []], true);
   expect(scale).toBe(1);
   const placed = fieldOf(place(field, false, true, scale));
   // 1.2× cards: the 1000px band fits five compact cards + gaps without overlap.
@@ -195,4 +203,19 @@ test("a shrunk row spreads across the whole band instead of dragging its pitch i
   expect(placed[0]!.rect[0]).toBeCloseTo(TABLE_WIDTH / 2 - 500, 3);
   expect(placed[11]!.rect[0] + placed[11]!.rect[2]).toBeCloseTo(TABLE_WIDTH / 2 + 500, 3);
   expect(placed[0]!.rect[1]).toBe(430);
+});
+
+test("a visible stack needs every attachment, while a face-down stack only requests its back", () => {
+  const gear = card("gear");
+  const host = card("host", { attachedGear: [gear] });
+  const visible: WorldCard = { ...place([host])[0]!, lane: "field" };
+  const hidden: WorldCard = { ...place([{ ...host, faceDown: true }])[0]!, lane: "field" };
+  const ready = new Set([host.imageUrl]);
+  expect(isStackReady(visible)).toBe(false);
+  expect(isStackReady(visible, { ready })).toBe(false);
+  ready.add(gear.imageUrl);
+  expect(isStackReady(visible, { ready })).toBe(true);
+  expect(visibleGear(hidden)).toEqual([]);
+  expect(isStackReady(hidden, { ready })).toBe(false);
+  expect(isStackReady(hidden, { ready: new Set([hidden.url]) })).toBe(true);
 });

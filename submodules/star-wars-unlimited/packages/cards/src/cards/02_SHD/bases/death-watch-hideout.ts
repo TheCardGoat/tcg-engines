@@ -8,6 +8,7 @@ export const swuDeathWatchHideout = {
   id: "2547571983",
   rarity: "common",
   aspects: ["aggression"],
+  traits: ["concordia"],
   types: ["base"],
   setId: {
     set: "SHD",

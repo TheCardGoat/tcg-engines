@@ -1,10 +1,10 @@
+import { cardScenario } from "../../../testing/card-scenario.ts";
+import { nascentBlast } from "../../P24/actions/nascent-blast.ts";
+import { blitzMage } from "../../DOA/allies/blitz-mage.ts";
+import { lavaplumeFatestone } from "./lavaplume-fatestone.ts";
 import { describe, expect, it } from "vitest";
 import { companionFatestone } from "./companion-fatestone.ts";
-
 import { proveRetortCard } from "../../../testing/retort-card.ts";
-/** @covers vb9xebivoe-a2 */
-describe("companionFatestone Retort", () => proveRetortCard(companionFatestone, 2, "companion"));
-
 import { GrandArchiveTestEngine } from "@tcg/grand-archive-engine/testing";
 import { deriveGrandArchiveNumericProperty } from "@tcg/grand-archive-engine/runtime";
 import { lineageTestChampion } from "../../../testing/champion-lineage.ts";
@@ -13,6 +13,9 @@ import { answerDecision, passEffectsStack } from "../../../testing/decisions.ts"
 import { woodlandSquirrels } from "../../DOA/allies/woodland-squirrels.ts";
 import { giantTortoise } from "../../DOA/allies/giant-tortoise.ts";
 import { fluvialFatestone } from "../../HVN/items/fluvial-fatestone.ts";
+
+/** @covers vb9xebivoe-a2 */
+describe("companionFatestone Retort", () => proveRetortCard(companionFatestone, 2, "companion"));
 
 /** @covers izf4wdsbz9-a1 */
 describe("Companion Fatestone — own source or Fatebound ally", () => {
@@ -80,3 +83,33 @@ describe("Companion Fatestone — own source or Fatebound ally", () => {
       expect(game.state.stack).toHaveLength(0);
     });
 });
+
+/** @covers izf4wdsbz9-a2 */
+for (const fatebound of [false, true])
+  for (const accept of [true, false])
+    it(`offers transformation only when a friendly Fatebound ally dies, fatebound=${fatebound}, accept=${accept}`, () => {
+      const { p, game, object, stat, pay } = cardScenario(companionFatestone, {
+        name: "Guo Jia",
+        reserve: 7,
+        zones: { field: [companionFatestone, lavaplumeFatestone, blitzMage], hand: [nascentBlast] },
+      });
+      const companion = p.card(companionFatestone),
+        ally = p.card(lavaplumeFatestone),
+        victim = fatebound ? ally : p.card(blitzMage);
+      p.activateAbility(ally, "0w5xyjuczy-a3", { reservePayment: pay(4) });
+      passEffectsStack(game);
+      p.activate(nascentBlast, {
+        reservePayment: pay(3),
+        targets: { "target-1": [victim.objectId] },
+      });
+      passEffectsStack(game);
+      expect(object(victim).zone).toBe("graveyard");
+      if (fatebound) {
+        answerDecision(game, "resolve-optional-effect", accept);
+        passEffectsStack(game);
+      }
+      expect(game.state.decision).toBeNull();
+      expect(object(companion).face).toBe(fatebound && accept ? "transformed" : "default");
+      if (fatebound && accept)
+        expect([stat(companion, "power"), stat(companion, "life")]).toEqual([1, 3]);
+    });

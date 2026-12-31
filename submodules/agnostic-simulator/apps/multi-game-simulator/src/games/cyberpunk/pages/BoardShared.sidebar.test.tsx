@@ -182,7 +182,7 @@ describe("BoardSharedPage sidebar", () => {
 
   test("still invites routed V1 practice boards to the guided game", async () => {
     renderBoard(
-      <MemoryRouter initialEntries={["/cyberpunk/simulator/tests/demo"]}>
+      <MemoryRouter initialEntries={["/cyberpunk/simulator/tests/demo?ui=v1"]}>
         <BoardSharedPage
           showFirstGameInvitation
           scenarioId={DEFAULT_SCENARIO}
@@ -195,7 +195,7 @@ describe("BoardSharedPage sidebar", () => {
     const guide = await screen.findByLabelText("Your first game");
     expect(
       within(guide).getByRole("link", { name: "Try the guided game" }).getAttribute("href"),
-    ).toBe("/cyberpunk/simulator/tutorial");
+    ).toBe("/cyberpunk/simulator/tutorial?ui=v1");
   });
 
   test("invites V2 boards to the guided game for their board version", async () => {
@@ -210,7 +210,8 @@ describe("BoardSharedPage sidebar", () => {
       </MemoryRouter>,
     );
 
-    await screen.findByTestId("cyberpunk-board-v2");
+    // V2 is lazy-loaded; allow the same cold-import budget as its integration suite.
+    await screen.findByTestId("cyberpunk-board-v2", undefined, { timeout: 10_000 });
     const guide = await screen.findByLabelText("Your first game");
     expect(
       within(guide).getByRole("link", { name: "Try the guided game" }).getAttribute("href"),
@@ -230,7 +231,8 @@ describe("BoardSharedPage sidebar", () => {
       </MemoryRouter>,
     );
 
-    await screen.findByTestId("cyberpunk-board-v2");
+    // V2 is lazy-loaded; allow the same cold-import budget as its integration suite.
+    await screen.findByTestId("cyberpunk-board-v2", undefined, { timeout: 10_000 });
     const guide = await screen.findByLabelText("Your first game");
     expect(
       within(guide).getByRole("link", { name: "Try the guided game" }).getAttribute("href"),
@@ -305,7 +307,7 @@ describe("BoardSharedPage sidebar", () => {
     expect(screen.getByRole("menuitem", { name: "Enable Board State Correction" })).toBeTruthy();
     expect(screen.getByRole("menuitem", { name: "Undo to turn start" })).toBeTruthy();
     const guideLink = screen.getByRole("menuitem", { name: "Show first-game guide" });
-    expect(guideLink.getAttribute("href")).toBe("/cyberpunk/simulator/tutorial");
+    expect(guideLink.getAttribute("href")).toBe("/cyberpunk/simulator/tutorial?ui=v1");
     expect(screen.getByRole("menuitem", { name: "Settings" })).toBeTruthy();
     expect(screen.getByRole("menuitem", { name: "Report bug" })).toBeTruthy();
     expect(screen.getByRole("menuitem", { name: "Request feature" })).toBeTruthy();
@@ -1077,7 +1079,9 @@ describe("BoardSharedPage sidebar", () => {
       plan: "Sidebar test plan",
       coreCards: [],
     };
-    const bound = withDeckProfile(AI_STRATEGIES[0]?.strategy, profile);
+    const option = AI_STRATEGIES.find((entry) => entry.id === "greedy");
+    if (!option) throw new Error("Expected the profile-aware greedy strategy.");
+    const bound = withDeckProfile(option.strategy, profile);
     renderBoard(
       <BoardSharedPage
         scenarioId="gameStart"
@@ -1088,7 +1092,7 @@ describe("BoardSharedPage sidebar", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Opponent controls" }));
     const panel = await screen.findByTestId("ai-control-panel");
-    expect(panel.getAttribute("data-strategy-id")).toBe("default");
+    expect(panel.getAttribute("data-strategy-id")).toBe("greedy");
     expect(panel.textContent).not.toContain("No strategy");
     expect(panel.textContent).toContain("Deck plan bound");
 

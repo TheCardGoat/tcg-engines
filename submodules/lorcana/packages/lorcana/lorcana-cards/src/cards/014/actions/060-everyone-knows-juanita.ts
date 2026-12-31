@@ -27,6 +27,7 @@ export const everyoneKnowsJuanita: ActionCard = {
   inkable: false,
   externalIds: {
     lorcast: "crd_7799029b28da4f72b7755e36a9f8c3a6",
+    tcgPlayer: "722410",
   },
   text: "Draw 2 cards. If you have 10 or more cards in your discard, draw 3 cards instead.",
   actionSubtype: "song",

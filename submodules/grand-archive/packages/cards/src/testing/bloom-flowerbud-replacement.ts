@@ -1,3 +1,5 @@
+import { cardScenario } from "./card-scenario.ts";
+import { transferObjects } from "./entry-condition-response.ts";
 import type { GrandArchiveAbilityDefinition, GrandArchiveAnyCard } from "@tcg/grand-archive-types";
 import { GrandArchiveTestEngine } from "@tcg/grand-archive-engine/testing";
 import { expect, it } from "vitest";
@@ -16,6 +18,25 @@ export function proveBloomFlowerbudReplacement(card: Card, flowers: readonly [Ca
   if (cost.kind !== "reserve" || typeof cost.amount !== "number")
     throw new Error("Expected fixed reserve cost");
   const reserveCost = cost.amount;
+  it("replaces a borrowed Flowerbud for the player who sacrificed it", () => {
+    const give = transferObjects("PHANTASIA", "opponent");
+    const { p, q, game, object, pay } = cardScenario(card, {
+      reserve: reserveCost,
+      zones: { field: [flowerbud], hand: [give, card] },
+      definitions: flowers,
+    });
+    const bud = p.card(flowerbud);
+    p.activate(give);
+    passEffectsStack(game);
+    expect(object(bud).controllerId).toBe(q.id);
+    p.activate(card, { reservePayment: pay(reserveCost) });
+    passEffectsStack(game);
+    expect(game.state.decision?.playerId).toBe(p.id);
+    answerDecision(game, "resolve-effect-choice", grandArchiveTestFace(flowers[1]).name);
+    passEffectsStack(game);
+    expect(p.cards(flowers[1], { zone: "field" })).toHaveLength(0);
+    expect(q.cards(flowers[1], { zone: "field" })).toHaveLength(1);
+  });
   for (const matching of [false, true])
     for (const count of [0, 1, 3])
       for (const first of [0, 1])
@@ -128,7 +149,9 @@ export function proveBloomEveryOpponent(card: Card, flowers: readonly [Card, Car
       startingChampionDefinitionId: champion.canonicalId,
       mainDeck: [card, blossomingDenial, woodlandSquirrels].map((definition) => ({
         definitionId: definition.canonicalId,
-        count: 40,
+        // Sixty cards per player are ample for the ten setup turns. This test
+        // checks each-opponent resolution, not oversized-deck performance.
+        count: 20,
       })),
       materialDeck: [{ definitionId: champion.canonicalId, count: 1 }],
       pantheon: {

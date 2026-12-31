@@ -23,7 +23,8 @@ export const todKnowsAllTheTricksI18n: Record<Languages, I18nProperties> = {
     version: "Kennt alle Tricks",
     text: [
       {
-        title: "<Gestaltwandel> 5 {I}",
+        title:
+          "<Gestaltwandel> 5 {I} (Du kannst 5 {I} zahlen, um diesen Charakter auf einen deiner Cap-Charaktere auszuspielen.)",
       },
       {
         title: "<Wendig>",
@@ -40,7 +41,8 @@ export const todKnowsAllTheTricksI18n: Record<Languages, I18nProperties> = {
     version: "A des trucs à lui",
     text: [
       {
-        title: "<Alter> 5 {I}",
+        title:
+          "<Alter> 5 {I} (Vous pouvez payer 5 {I} pour jouer ce personnage sur l'un de vos personnages Rox.)",
       },
       {
         title: "<Insaisissable>",
@@ -55,7 +57,20 @@ export const todKnowsAllTheTricksI18n: Record<Languages, I18nProperties> = {
   it: {
     name: "Red",
     version: "Conosce Tutti i Trucchi",
-    text: "<Trasformazione> 5 {I}, <Sfuggente> Salti Eccezionali Due volte durante il tuo turno, ogni volta che questo personaggio viene scelto per un'azione o per l'abilità di un oggetto, puoi prepararlo.",
+    text: [
+      {
+        title:
+          "<Trasformazione> 5 {I} (Puoi pagare 5 {I} per giocare questa carta sopra a uno dei tuoi personaggi chiamato Red.)",
+      },
+      {
+        title: "<Sfuggente>",
+      },
+      {
+        title: "Salti Eccezionali",
+        description:
+          "Due volte durante il tuo turno, ogni volta che questo personaggio viene scelto per un'azione o per l'abilità di un oggetto, puoi prepararlo.",
+      },
+    ],
   },
   es: {
     name: "Tod",

@@ -11,13 +11,17 @@ export function applyAbilityAtom(
   applyAbility(entry, subject, atom.property, atom.operation, rules);
 }
 
-function applyAbility(
+export function applyAbility(
   entry: FabActiveContinuousAtom,
   subject: MutableObject,
   property: Extract<FabContinuousAtom, { kind: "ability" }>["property"],
   operation: "grant" | "remove",
   rules: readonly FabEvaluatedRule[],
 ): void {
+  if (operation === "grant" && subject.preventAbilityGains) {
+    record(subject, entry, "abilities", "prevented");
+    return;
+  }
   if (property.kind === "keyword") {
     const name = property.keyword.name;
     if (
@@ -75,6 +79,11 @@ function applyAbility(
     return;
   }
   if (operation === "remove") {
+    if (property.preventGains) {
+      subject.preventAbilityGains = true;
+      subject.added.abilities.clear();
+      subject.added.keywords.clear();
+    }
     subject.properties.abilities = subject.properties.abilities.filter((ability) =>
       subject.added.abilities.has(ability.id),
     );

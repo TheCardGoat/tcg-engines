@@ -29,14 +29,18 @@ export const mulanMartialArtsMaster: CharacterCard = {
   willpower: 3,
   lore: 2,
   inkable: true,
+  externalIds: {
+    lorcast: "crd_01a558477dc44f9fb291170d2ae83b60",
+    tcgPlayer: "722477",
+  },
   text: [
     {
-      title: "Way of the Hero",
+      title: "WAY OF THE HERO",
       description:
         'When you play this character, chosen character gets +2 {S} and gains "Whenever this character challenges another character, draw a card" this turn.',
     },
     {
-      title: "Warrior Spirit",
+      title: "WARRIOR SPIRIT",
       description:
         "Whenever this character quests, chosen character gains Rush this turn. (They can challenge the turn they're played.)",
     },

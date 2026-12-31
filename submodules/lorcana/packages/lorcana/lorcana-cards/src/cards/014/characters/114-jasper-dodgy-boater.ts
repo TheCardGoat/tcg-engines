@@ -1,5 +1,6 @@
 import type { CharacterCard } from "@tcg/lorcana-types";
 import { jasperDodgyBoaterI18n } from "./114-jasper-dodgy-boater.i18n";
+
 import { evasive } from "../../../helpers/abilities/evasive";
 
 export const jasperDodgyBoater: CharacterCard = {
@@ -32,6 +33,7 @@ export const jasperDodgyBoater: CharacterCard = {
   inkable: true,
   externalIds: {
     lorcast: "crd_e9fa2f6fc89d48adbf00d7f510de863f",
+    tcgPlayer: "722464",
   },
   text: "Evasive",
   classifications: ["Storyborn", "Ally"],

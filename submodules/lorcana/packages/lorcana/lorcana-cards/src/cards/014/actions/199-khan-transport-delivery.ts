@@ -27,6 +27,7 @@ export const khanTransportDelivery: ActionCard = {
   inkable: false,
   externalIds: {
     lorcast: "crd_ae2b39a99d464b1aab4e5a15250467d2",
+    tcgPlayer: "722549",
   },
   text: "Draw a card. Get 1 ink drop. (You may remove an ink drop to pay 1 {I}.)",
   abilities: [

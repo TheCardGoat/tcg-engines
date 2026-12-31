@@ -37,6 +37,22 @@ export const swuPerideaBandit = {
       rarity: "common",
       imageUrl: "https://cdn.starwarsunlimited.com//08010190_EN_Peridea_Bandit_02faa72400.png",
     },
+    {
+      id: "1068987042",
+      artId: "swu-db:1068987042",
+      setCode: "ASH",
+      collectorNumber: "454",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/454.png",
+    },
+    {
+      id: "5587917498",
+      artId: "swu-db:5587917498",
+      setCode: "ASH",
+      collectorNumber: "692",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/692.png",
+    },
   ],
 } satisfies SwuUnitCard;
 

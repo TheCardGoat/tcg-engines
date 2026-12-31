@@ -25,6 +25,10 @@ export const thoughIHaveToSayGoodbye: ActionCard = {
   rarity: "rare",
   cost: 2,
   inkable: true,
+  externalIds: {
+    lorcast: "crd_cb3483bcb4ae44a387f752e6a54389ca",
+    tcgPlayer: "722481",
+  },
   text: "Put the top 3 cards of your deck into your discard. Chosen character gets +1 {S} this turn for each song card in your discard.",
   actionSubtype: "song",
   abilities: [

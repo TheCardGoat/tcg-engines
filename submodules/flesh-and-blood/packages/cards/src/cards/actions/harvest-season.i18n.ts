@@ -4,7 +4,8 @@ import { harvestSeason } from "./harvest-season.ts";
 export const harvestSeasonI18n = defineFamilyI18n(harvestSeason, {
   en: {
     name: "Harvest Season",
-    text: "Go again\nAt the beginning of your action phase, destroy this, then gain 3{h}.",
+    text: (lifeGain) =>
+      `Go again\nAt the beginning of your action phase, destroy this, then gain ${lifeGain}{h}.`,
     typeText: "Earth Action - Aura",
   },
 });

@@ -15,9 +15,9 @@ export const takeTheBait = definePitchFamily(fabPitchFamilies["take-the-bait"], 
       kind: "resolution",
       effect: {
         type: "search",
+        shuffle: true,
         zones: ["deck"],
         filter: {},
-        mayFail: true,
         to: {
           zone: "deck",
           position: "top",

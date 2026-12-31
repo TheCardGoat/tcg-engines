@@ -6,7 +6,7 @@ export const mamaOdieSolitarySageI18n: Record<Languages, I18nProperties> = {
     version: "Solitary Sage",
     text: [
       {
-        title: "I HAVE TO DO EVERYTHING AROUND HERE",
+        title: "GOT TO DO EVERYTHING AROUND HERE",
         description:
           "Whenever you play a song, you may move up to 2 damage counters from chosen character to chosen opposing character.",
       },
@@ -50,7 +50,7 @@ export const mamaOdieSolitarySageI18n: Record<Languages, I18nProperties> = {
     version: "Sabio solitario",
     text: [
       {
-        title: "TENGO QUE HACER TODO POR AQUÍ",
+        title: "TENGO QUE HACERLO TODO POR AQUÍ",
         description:
           "Cada vez que tocas una canción, puedes mover hasta 2 contadores de daño del personaje elegido al personaje contrario elegido.",
       },

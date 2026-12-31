@@ -97,7 +97,7 @@ export const zhangHeCloakOfNight: GrandArchiveCard<GrandArchiveAbilityDefinition
               },
             },
             duration: {
-              kind: "while-condition",
+              kind: "while-source-on-field",
             },
             layer: {
               layer: "D",

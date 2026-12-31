@@ -39,6 +39,22 @@ export const swuMayorsMajordomoNoProblemGroveling = {
       rarity: "uncommon",
       imageUrl: "https://cdn.starwarsunlimited.com//08010217_EN_Mayor_s_Majordomo_dd9734cd83.png",
     },
+    {
+      id: "0507240052",
+      artId: "swu-db:0507240052",
+      setCode: "ASH",
+      collectorNumber: "481",
+      rarity: "uncommon",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/481.png",
+    },
+    {
+      id: "1326069454",
+      artId: "swu-db:1326069454",
+      setCode: "ASH",
+      collectorNumber: "719",
+      rarity: "uncommon",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/719.png",
+    },
   ],
   abilities: [
     {

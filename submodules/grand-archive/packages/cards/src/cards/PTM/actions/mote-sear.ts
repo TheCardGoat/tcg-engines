@@ -66,30 +66,36 @@ export const moteSear: GrandArchiveCard<GrandArchiveAbilityDefinition, "card"> =
                 amount: 2,
               },
               {
-                kind: "pay",
+                kind: "optional",
                 player: "controller",
-                cost: {
-                  kind: "remove-counter",
-                  subject: {
-                    kind: "mastery",
-                    player: "controller",
-                    name: "Fractured Memories",
-                  },
-                  counter: {
-                    named: "sheen",
-                  },
-                  amount: 2,
-                },
-                then: {
-                  kind: "deal-damage",
-                  source: {
-                    kind: "source",
-                  },
-                  recipient: {
-                    kind: "bound",
-                    binding: "target-unit",
-                  },
-                  amount: 2,
+                allOrNothing: true,
+                effect: {
+                  kind: "sequence",
+                  effects: [
+                    {
+                      kind: "remove-counter",
+                      subject: {
+                        kind: "mastery",
+                        player: "controller",
+                        name: "Fractured Memories",
+                      },
+                      counter: {
+                        named: "sheen",
+                      },
+                      amount: 2,
+                    },
+                    {
+                      kind: "deal-damage",
+                      source: {
+                        kind: "source",
+                      },
+                      recipient: {
+                        kind: "bound",
+                        binding: "target-unit",
+                      },
+                      amount: 2,
+                    },
+                  ],
                 },
               },
             ],

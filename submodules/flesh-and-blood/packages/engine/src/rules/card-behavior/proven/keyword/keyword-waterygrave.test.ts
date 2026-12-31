@@ -39,6 +39,12 @@ describe("keyword: wateryGrave", () => {
     // Assert — destroyed from the arena into the graveyard, turned face-down.
     expectFabCard(Dash, ankaDragUnderYellow).toBeIn("graveyard");
     expectFabCard(Dash, ankaDragUnderYellow).toBeFaceDown();
+    expect(game.getView({ role: "spectator" }).players[Dash.id]?.zones.graveyard).toEqual([
+      "face-down",
+    ]);
+    expect(
+      game.getView({ role: "player", actorId: Dash.id }).players[Dash.id]?.zones.graveyard,
+    ).toContain(allyId);
   });
 
   it("AAA boundary — an ally without watery grave is not turned face-down when it dies (CR 8.3.41)", () => {

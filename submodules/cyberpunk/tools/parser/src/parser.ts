@@ -180,6 +180,7 @@ function rivalHasAtLeastNMoreGigs(value: number): Condition {
 
 function hasGigCountCondition(args: {
   controller: "friendly" | "rival";
+  maxValue?: number;
   minValue?: number;
   comparison: "eq" | "gt" | "gte" | "lt" | "lte";
   value: number;
@@ -523,6 +524,36 @@ function deriveKeywords(abilities: readonly Ability[]): CardKeyword[] {
 
 function parseSpecialAbilities(card: CardDefinition, text: string): Ability[] | null {
   const source = gearHostOrSelf(card);
+
+  const drawForMinGigs =
+    /^Call:?\s+Draw (\d+)\. If you control (\d+) or more min Gigs, draw (\d+) instead\.$/i.exec(
+      text,
+    );
+  if (drawForMinGigs && card.type === "legend") {
+    const [, base, threshold, replacement] = drawForMinGigs;
+    const count = (comparison: "lt" | "gte") =>
+      hasGigCountCondition({
+        controller: "friendly",
+        maxValue: 1,
+        comparison,
+        value: Number(threshold),
+      });
+    return [
+      triggeredAbility({
+        text,
+        trigger: { trigger: "call" },
+        effects: [
+          { effect: "draw", player: "friendly", amount: Number(base), conditions: [count("lt")] },
+          {
+            effect: "draw",
+            player: "friendly",
+            amount: Number(replacement),
+            conditions: [count("gte")],
+          },
+        ],
+      }),
+    ];
+  }
 
   if (
     /^Choose one effect\.\s*Draw 2\.\s*\/\/\s*A Unit can't attack until your next turn\.\s*\/\/\s*A friendly Legend may use GO SOLO for -2 €\$ this turn, to a minimum of 1 €\$\.$/i.test(
@@ -3603,6 +3634,7 @@ function parseMainAbility(
 const STRUCTURED_SET_CODES = [
   "promo",
   "PRM01",
+  "edgerunneropens1",
   "boxtoppersretail",
   "theheistretailstarterdeck",
   "embracingpowerretailstarterdeck",
@@ -3620,11 +3652,11 @@ export function parseStructuredCard<TSet extends CardDefinition["set"]>(
 ): ParseResult<CardDefinition & { set: TSet }> {
   let workingText = card.rulesText ? normalizeText(card.rulesText) : "";
   const reminderText: string[] = [];
-  let attachment: AttachmentDefinition | null | undefined;
+  // CR 4.10.1 also applies to a textless Gear without printed reminder text.
+  const attachment = card.type === "gear" ? gearAttachment() : undefined;
 
   const gearEquipReminder = /^\(Equip to (?:a )?(?:friendly )?Unit or face-up Legend\.\)/i;
   if (card.type === "gear" && gearEquipReminder.test(workingText)) {
-    attachment = gearAttachment();
     workingText = normalizeText(workingText.replace(gearEquipReminder, ""));
   }
 

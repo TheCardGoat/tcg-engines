@@ -10,7 +10,7 @@ import { dash } from "../heroes/dash.ts";
 import { snatchRed } from "./snatch.ts";
 import { briar } from "../heroes/briar.ts";
 import { weaveEarthRed } from "./weave-earth.ts";
-import { brambleSparkRed } from "./bramble-spark.ts";
+import { brambleSparkRed, brambleSparkYellow, brambleSparkBlue } from "./bramble-spark.ts";
 
 /**
  * Bramble Spark, Red (ELE085) — Elemental Runeblade Action, cost 0, pitch 1, 2{d}.
@@ -28,21 +28,20 @@ import { brambleSparkRed } from "./bramble-spark.ts";
  *     - a3 floats the fusion-conditional +3{p} latch on the same next
  *       attack; both latches expire at turn end.
  *
- * PINNED MISBEHAVIOR (plan §5, W4-C — CHN014/CHN016 family): the a2
- * grant's triggered ability is authored as `event:"attack"` +
- * `observes.filter.name:"This"` + any-hero target — the known engine gap
- * where granted name:"This" on-attack triggers never fire (no arcane
- * ping, no entity-target decision; see §5 rows CHN014/CHN016). The
- * boundary test pins the rider's silence while proving the unfused a3
- * skip; the fused +3{p} latch and turn expiry are proven green.
+ * CR 6.6.1 and 7.2.3. The granted ability observes its own attack.
+ * The player chooses a hero before defenders are declared.
  */
 
 describe("Bramble Spark family AAA", () => {
-  it("happy: fused — the next attack action card this turn gains +3{p}", () => {
+  it.each([
+    { card: brambleSparkRed, expected: 7 },
+    { card: brambleSparkYellow, expected: 6 },
+    { card: brambleSparkBlue, expected: 5 },
+  ])("$card.slug adds the fusion bonus to the next attack action", ({ card, expected }) => {
     const game = FabTestEngine.start(
       {
         hero: briar,
-        hand: [brambleSparkRed, weaveEarthRed, snatchRed],
+        hand: [card, weaveEarthRed, snatchRed],
         resourcePoints: 1,
         actionPoints: 1,
         deck: 4,
@@ -55,24 +54,29 @@ describe("Bramble Spark family AAA", () => {
 
     // Earth Fusion paid by revealing Weave Earth (stays in hand, CR 8.3.17);
     // the printed go again refunds the action point.
-    Briar.play(brambleSparkRed, { fuse: true, fuseCards: [weaveEarthRed] });
+    Briar.play(card, { fuse: true, fuseCards: [weaveEarthRed] });
     game.helpers.resolveUntilIdle();
     expectFabPlayer(Briar).toHaveAP(1);
 
-    Briar.attackWith(snatchRed);
-    expectCombat(game).toBeAtStep("defend").toHaveAttackPower(7); // 4 + 3
+    Briar.playAttack(snatchRed, { stopAt: "on-attack" });
+    expectWait(game).toHaveTargetRange(1, 1);
+    Briar.targetRequired(Dash);
+    game.advanceUntil({ stopAt: "defend", optionals: "decline" });
+    expectFabPlayer(Dash).toHaveLife(19);
+    expectCombat(game).toBeAtStep("defend").toHaveAttackPower(expected);
     // Snatch's own damage trigger and Briar's Embodiment of Earth passive
     // queue simultaneously at combat close — preserve listed order.
     game.closeCombat({ ordering: "listed" });
 
-    expectFabPlayer(Dash).toHaveLife(13); // 7 through, no block
+    expectFabPlayer(Dash).toHaveLife(19 - expected);
   });
 
-  it("PINNED (§5 W4-C, CHN014 family): unfused — printed power holds and the granted on-attack arcane rider never fires", () => {
+  it("unfused, the arcane effect can target the attacker without a power bonus", () => {
     const game = FabTestEngine.start(
       {
         hero: briar,
         hand: [brambleSparkRed, snatchRed],
+        life: 20,
         resourcePoints: 1,
         actionPoints: 1,
         deck: 4,
@@ -83,22 +87,22 @@ describe("Bramble Spark family AAA", () => {
     const Briar = game.as(briar);
     const Dash = game.as(dash);
 
-    // Declining fusion correctly skips the a3 +3{p} latch...
     Briar.play(brambleSparkRed);
     game.helpers.resolveUntilIdle();
-    Briar.attackWith(snatchRed);
+    Briar.playAttack(snatchRed, { stopAt: "on-attack" });
+    expectWait(game).toHaveTargetRange(1, 1);
+    Briar.targetRequired(Briar);
+    game.advanceUntil({ stopAt: "defend", optionals: "decline" });
+    expectFabPlayer(Briar).toHaveLife(19);
+    expectFabPlayer(Dash).toHaveLife(20);
     expectCombat(game).toBeAtStep("defend").toHaveAttackPower(4);
     game.closeCombat({ ordering: "listed" });
 
-    // ...but the a2 rider grant (unconditional) is authored with the
-    // name:"This" observes filter: the "When you attack with this" trigger
-    // never fires — no arcane ping lands and no any-hero target decision
-    // ever materializes (decision null at idle).
-    expectFabPlayer(Dash).toHaveLife(16); // 4 through, no rider ping
+    expectFabPlayer(Dash).toHaveLife(16);
     expectWait(game).notToHaveDecision();
   });
 
-  it("timing: unfused this turn — next turn's attack action card reads its printed power", () => {
+  it("turn end removes both the fusion bonus and the arcane effect", () => {
     const game = FabTestEngine.start(
       {
         hero: briar,

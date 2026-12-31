@@ -11,11 +11,29 @@ export const touchTheSkyI18n: Record<Languages, I18nProperties> = {
   },
   fr: {
     name: "Vers le ciel",
-    text: "Déplacez gratuitement l'un de vos personnages sur un lieu. Ensuite, piochez autant de cartes que le {L} de ce lieu.",
+    text: [
+      {
+        title:
+          "(Vous pouvez {E} un personnage coûtant 2 ou plus pour chanter cette chanson gratuitement.)",
+      },
+      {
+        title:
+          "Déplacez gratuitement l'un de vos personnages sur un lieu. Ensuite, piochez autant de cartes que le {L} de ce lieu.",
+      },
+    ],
   },
   it: {
     name: "Il Cielo Toccherò",
-    text: "Sposta un tuo personaggio in un luogo gratis. Poi, pesca carte pari al {L} di quel luogo.",
+    text: [
+      {
+        title:
+          "(Un personaggio con costo 2 o superiore può {E} per cantare questa canzone gratis.)",
+      },
+      {
+        title:
+          "Sposta un tuo personaggio in un luogo gratis. Poi, pesca carte pari al {L} di quel luogo.",
+      },
+    ],
   },
   es: {
     name: "Toca el cielo",

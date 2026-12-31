@@ -5,14 +5,14 @@ import { goAgain } from "../shared/keywords.ts";
 export const tigerFormIncantation = definePitchFamily(fabPitchFamilies["tiger-form-incantation"], {
   parameters: pitchMap({ red: { bonus: 3 }, yellow: { bonus: 2 }, blue: { bonus: 1 } }),
   keywords: [goAgain],
-  abilities: ({ bonus: _bonus }) => ({
+  abilities: ({ bonus }) => ({
     resolutionModifyNumeric: {
       kind: "resolution",
       effect: {
         type: "modify-numeric",
         property: "power",
         op: "add",
-        amount: 3,
+        amount: bonus,
         target: {
           selector: "this-attack",
         },

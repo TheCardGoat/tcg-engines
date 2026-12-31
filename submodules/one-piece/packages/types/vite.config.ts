@@ -5,14 +5,4 @@ export default defineConfig({
     dts: true,
     exports: true,
   },
-  lint: {
-    ignorePatterns: ["**/dist/**"],
-    options: {
-      typeAware: true,
-      typeCheck: true,
-    },
-  },
-  fmt: {
-    ignorePatterns: ["**/dist/**"],
-  },
 });

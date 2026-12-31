@@ -43,7 +43,7 @@ export const eminenceInFury: GrandArchiveCard<GrandArchiveAbilityDefinition, "ca
                 kind: "history",
                 event: "object-died",
                 window: "this-turn",
-                actor: "controller",
+                previousController: "controller",
                 filter: {
                   kind: "all",
                   filters: [

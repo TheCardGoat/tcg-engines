@@ -45,6 +45,7 @@ test("renders only supplied legal targets and reports the selected card without 
   expect(screen.queryByRole("button", { name: "Select Other card" })).toBeNull();
   fireEvent.click(target);
   expect(onCard).toHaveBeenCalledWith(cards[0]);
+  expect(onCard.mock.calls[0]?.[0]).toBe(cards[0]);
   expect(onClose).not.toHaveBeenCalled();
 });
 test("shows the game's hidden-zone explanation without exposing cards", () => {
@@ -112,4 +113,30 @@ test("unavailable candidates explain why and remain inspectable without selectin
   expect(onCard).not.toHaveBeenCalled();
   fireEvent.click(screen.getByRole("button", { name: "Inspect details for Shielded ally" }));
   expect(onInspect).toHaveBeenCalledWith(card);
+  expect(onInspect.mock.calls[0]?.[0]).toBe(card);
+});
+
+test("grouped and ungrouped copies return the original representative", () => {
+  const copies = [
+    { id: "copy-1", label: "Ally", stackKey: "ally" },
+    { id: "copy-2", label: "Ally", stackKey: "ally" },
+  ];
+  const onCard = vi.fn();
+  render(
+    <MantineProvider>
+      <TargetModal
+        opened
+        title="Copies"
+        cards={copies}
+        mode="select"
+        onCard={onCard}
+        onClose={vi.fn()}
+      />
+    </MantineProvider>,
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Select Ally (1 of 2 copies)" }));
+  expect(onCard.mock.calls[0]?.[0]).toBe(copies[0]);
+  fireEvent.click(screen.getByRole("button", { name: "All copies" }));
+  fireEvent.click(screen.getAllByRole("button", { name: "Select Ally" })[1]!);
+  expect(onCard.mock.calls[1]?.[0]).toBe(copies[1]);
 });

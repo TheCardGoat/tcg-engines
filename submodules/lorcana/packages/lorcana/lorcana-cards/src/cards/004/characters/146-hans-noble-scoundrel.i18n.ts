@@ -30,20 +30,13 @@ export const hansNobleScoundrelI18n: Record<Languages, I18nProperties> = {
       {
         title: "Intrigues royales",
         description:
-          "S'il y a un personnage Princesse ou Reine en jeu lorsque vous jouez ce personnage, gagnez 1 éclat de Lore.",
+          "Lorsque vous jouez ce personnage, s'il y a un personnage Princesse ou Reine en jeu, gagnez 1 éclat de Lore.",
       },
     ],
   },
   it: {
     name: "Hans",
     version: "Nobile Furfante",
-    text: [
-      {
-        title: "Complotti Regali",
-        description:
-          "Quando giochi questo personaggio, se un personaggio Principessa o Regina è in gioco, ottieni 1 leggenda.",
-      },
-    ],
   },
   es: {
     name: "Hans",

@@ -41,14 +41,6 @@ export const swuResilient = {
       imageUrl: "https://cdn.starwarsunlimited.com/SWH_01_069_Resilient_fa2f9cf645.png",
     },
     {
-      id: "SHD_070",
-      artId: "328",
-      setCode: "SHD",
-      collectorNumber: "70",
-      rarity: "common",
-      imageUrl: "https://cdn.starwarsunlimited.com/SWH_01_069_Resilient_fa2f9cf645.png",
-    },
-    {
       id: "9062357427",
       artId: "328",
       setCode: "SOR",

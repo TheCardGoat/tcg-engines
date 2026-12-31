@@ -31,6 +31,7 @@ export const ladyTremaineScornfulSnob: CharacterCard = {
   inkable: false,
   externalIds: {
     lorcast: "crd_69501b880fee49e28903ee6227f0ab08",
+    tcgPlayer: "722476",
   },
   text: [
     {

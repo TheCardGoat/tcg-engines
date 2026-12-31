@@ -42,95 +42,96 @@ export const ombreuxChevalier: GrandArchiveCard<GrandArchiveAbilityDefinition, "
             },
           },
           effect: {
-            kind: "reflexive",
-            action: {
-              kind: "choose",
-              selection: {
-                id: "returned-omen",
-                kind: "choice",
-                declared: "resolution",
-                chooser: "controller",
-                count: {
-                  kind: "exactly",
-                  amount: 1,
-                },
-                candidates: {
-                  kind: "card",
-                  zones: ["banishment"],
-                  relationship: "zone-of",
-                  player: "controller",
-                  filter: {
-                    kind: "has-counter",
-                    counter: "omen",
-                  },
-                },
-              },
-              effect: {
-                kind: "move",
-                subject: {
-                  kind: "bound",
-                  binding: "returned-omen",
-                },
-                from: "banishment",
-                destination: {
-                  zone: "hand",
-                },
-              },
-            },
-            consequence: {
-              kind: "choose",
-              selection: {
-                id: "new-omen",
-                kind: "choice",
-                declared: "resolution",
-                chooser: "controller",
-                count: {
-                  kind: "exactly",
-                  amount: 1,
-                },
-                candidates: {
-                  kind: "card",
-                  zones: ["hand"],
-                  relationship: "zone-of",
-                  player: "controller",
-                },
-              },
-              effect: {
-                kind: "sequence",
-                effects: [
-                  {
-                    kind: "banish",
-                    player: "controller",
-                    selection: {
-                      id: "new-omen",
-                      kind: "choice",
-                      declared: "resolution",
-                      chooser: "controller",
-                      count: {
-                        kind: "exactly",
-                        amount: 1,
-                      },
-                      candidates: {
-                        kind: "card",
-                        zones: ["hand"],
-                        relationship: "zone-of",
-                        player: "controller",
+            kind: "sequence",
+            effects: [
+              {
+                kind: "attempt",
+                effect: {
+                  kind: "choose",
+                  selection: {
+                    id: "returned-omen",
+                    kind: "choice",
+                    declared: "resolution",
+                    chooser: "controller",
+                    count: {
+                      kind: "exactly",
+                      amount: 1,
+                    },
+                    candidates: {
+                      kind: "card",
+                      zones: ["banishment"],
+                      relationship: "zone-of",
+                      player: "controller",
+                      filter: {
+                        kind: "has-counter",
+                        counter: "omen",
                       },
                     },
-                    bindResultAs: "new-omen",
                   },
-                  {
-                    kind: "add-counter",
+                  effect: {
+                    kind: "move",
                     subject: {
                       kind: "bound",
-                      binding: "new-omen",
+                      binding: "returned-omen",
                     },
-                    counter: "omen",
-                    amount: 1,
+                    from: "banishment",
+                    destination: {
+                      zone: "hand",
+                    },
                   },
-                ],
+                },
+                bindSucceededAs: "prior-effect-succeeded",
               },
-            },
+              {
+                kind: "conditional",
+                condition: {
+                  kind: "effect-succeeded",
+                  binding: "prior-effect-succeeded",
+                },
+                then: {
+                  kind: "choose",
+                  selection: {
+                    id: "new-omen",
+                    kind: "choice",
+                    declared: "resolution",
+                    chooser: "controller",
+                    count: {
+                      kind: "exactly",
+                      amount: 1,
+                    },
+                    candidates: {
+                      kind: "card",
+                      zones: ["hand"],
+                      relationship: "zone-of",
+                      player: "controller",
+                    },
+                  },
+                  effect: {
+                    kind: "sequence",
+                    effects: [
+                      {
+                        kind: "banish-object",
+                        subject: {
+                          kind: "bound",
+                          binding: "new-omen",
+                        },
+                        from: "hand",
+                        bindResultAs: "new-omen",
+                      },
+                      {
+                        kind: "add-counter",
+                        subject: {
+                          kind: "bound",
+                          binding: "new-omen",
+                        },
+                        counter: "omen",
+                        amount: 1,
+                      },
+                    ],
+                  },
+                },
+              },
+            ],
           },
         },
       ],

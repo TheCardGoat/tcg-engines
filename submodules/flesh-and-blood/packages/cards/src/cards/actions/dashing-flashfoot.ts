@@ -88,7 +88,8 @@ export const dashingFlashfoot = definePitchFamily(fabPitchFamilies["dashing-flas
             kind: "any",
           },
           observes: {
-            kind: "none",
+            kind: "source",
+            selector: "damage-source",
           },
           target: {
             kind: "hero",

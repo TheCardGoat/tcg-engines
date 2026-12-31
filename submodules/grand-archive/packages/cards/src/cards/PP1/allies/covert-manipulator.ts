@@ -59,24 +59,31 @@ export const covertManipulator: GrandArchiveCard<GrandArchiveAbilityDefinition, 
             kind: "sequence",
             effects: [
               {
-                kind: "look-at",
-                player: "controller",
-                selection: {
-                  id: "looked-opponent-cards",
-                  kind: "choice",
-                  declared: "resolution",
-                  chooser: "controller",
-                  count: {
-                    kind: "exactly",
-                    amount: 1,
-                  },
-                  unique: true,
-                  candidates: {
-                    kind: "card",
-                    zones: ["main-deck"],
-                    relationship: "zone-of",
-                    player: "each-opponent",
-                    fromTop: true,
+                kind: "for-each-player",
+                players: "each-opponent",
+                bindEachAs: "viewed-opponent",
+                effect: {
+                  kind: "look-at",
+                  player: "controller",
+                  selection: {
+                    id: "looked-opponent-cards",
+                    kind: "choice",
+                    declared: "resolution",
+                    chooser: "controller",
+                    count: {
+                      kind: "exactly",
+                      amount: 1,
+                    },
+                    unique: true,
+                    candidates: {
+                      kind: "card",
+                      zones: ["main-deck"],
+                      relationship: "zone-of",
+                      player: {
+                        binding: "viewed-opponent",
+                      },
+                      fromTop: true,
+                    },
                   },
                 },
               },
@@ -122,6 +129,7 @@ export const covertManipulator: GrandArchiveCard<GrandArchiveAbilityDefinition, 
                       {
                         kind: "mill",
                         player: {
+                          among: "each-opponent",
                           eachExcept: {
                             binding: "chosen-opponent",
                           },

@@ -1,10 +1,10 @@
 ---
 official_source:
   publisher: "Bandai"
-  url: "https://www.gundam-gcg.com/en/pdf/floor_rule_en.pdf?260917"
+  url: "https://www.gundam-gcg.com/en/pdf/floor_rule_en.pdf?261016"
   relation: "exact_document"
-  copy_version: "updated 2025-07-25"
-  retrieved_at: "2026-09-26"
+  copy_version: "updated 2025-07-10"
+  retrieved_at: "2026-12-20"
 ---
 
 Last Updated: July 10th, 2025

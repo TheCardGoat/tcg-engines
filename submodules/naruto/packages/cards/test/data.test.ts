@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { CARDS, getAllCards, getCardById } from "../src/index";
+import { CARDS, getAllCards, getCardById, narutoFaceId } from "../src/index";
 import type { CardType, Color, Rarity } from "../src/index";
 
 const CARD_TYPES: readonly CardType[] = ["leader", "character", "ex_character", "chakra", "summon"];
@@ -8,9 +8,31 @@ const COLORS: readonly Color[] = ["red", "blue", "green", ""];
 const RARITIES: readonly Rarity[] = ["L", "SR", "R", "C", "SB", ""];
 
 describe("card data integrity", () => {
-  it("contains exactly 35 cards with unique ids", () => {
-    expect(CARDS).toHaveLength(35);
+  it("preserves every printing ID including alternate utility cards", () => {
+    expect(CARDS).toHaveLength(41);
+    for (const [number, version] of [
+      ["CP-001", "CP-001-yankees"],
+      ["S-001", "S-001-illustrated"],
+    ]) {
+      expect(CARDS.filter((card) => card.number === number).map((card) => card.id)).toEqual([
+        number,
+        version,
+      ]);
+    }
     expect(new Set(CARDS.map((c) => c.id)).size).toBe(CARDS.length);
+  });
+
+  it("only falls back to a side card with the same type and behavior", () => {
+    for (const card of CARDS) {
+      const base = narutoFaceId(card.id);
+      if (base === card.id) continue;
+      expect(["summon", "chakra"]).toContain(card.cardType);
+      expect(getCardById(base)).toMatchObject({
+        cardType: card.cardType,
+        skills: card.skills,
+        support: card.support,
+      });
+    }
   });
 
   it("every card has non-empty identity fields and valid enums", () => {

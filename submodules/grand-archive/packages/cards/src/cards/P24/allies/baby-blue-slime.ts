@@ -104,6 +104,10 @@ export const babyBlueSlime: GrandArchiveCard<GrandArchiveAbilityDefinition, "car
                     {
                       kind: "not-source",
                     },
+                    {
+                      kind: "subtype",
+                      oneOf: ["SLIME"],
+                    },
                   ],
                 },
               },

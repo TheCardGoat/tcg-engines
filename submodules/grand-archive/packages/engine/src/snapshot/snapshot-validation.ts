@@ -1,28 +1,15 @@
+import { GRAND_ARCHIVE_COUNTER_NAMES } from "@tcg/grand-archive-types";
+import { decodeGrandArchiveCommand } from "../commands/commands.ts";
 import type { GrandArchiveZone } from "@tcg/grand-archive-types";
 import type { GrandArchiveMatchProgram } from "../kernel/match-program.ts";
 import { GRAND_ARCHIVE_DECISION_KINDS, type GrandArchiveDecision } from "../game/model.ts";
 import type { GrandArchiveMatchSnapshotV1 } from "./snapshot.ts";
-import { GRAND_ARCHIVE_PRIVATE_ZONES } from "../game/zones.ts";
+import { GRAND_ARCHIVE_PRIVATE_ZONES, GRAND_ARCHIVE_ZONES } from "../game/zones.ts";
 
 export interface GrandArchiveSnapshotValidationIssue {
   readonly check: string;
   readonly detail?: string;
 }
-
-const GRAND_ARCHIVE_ZONES: readonly GrandArchiveZone[] = [
-  "main-deck",
-  "material-deck",
-  "hand",
-  "memory",
-  "graveyard",
-  "banishment",
-  "field",
-  "effects-stack",
-  "intent",
-  "pantheon",
-  "inner-lineage",
-  "loaded",
-];
 
 const GRAND_ARCHIVE_MATCH_SNAPSHOT_V1_KEYS = {
   schemaVersion: true,
@@ -95,6 +82,22 @@ function isSafeNonNegativeInteger(value: unknown): value is number {
   return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
 }
 
+function reserveCounterPaymentIsValid(value: unknown): boolean {
+  if (value === undefined) return true;
+  if (
+    !isRecord(value) ||
+    value.kind !== "remove-counter" ||
+    !isNonEmptyString(value.objectId) ||
+    !isSafeNonNegativeInteger(value.incarnation)
+  )
+    return false;
+  return (
+    (typeof value.counter === "string" &&
+      GRAND_ARCHIVE_COUNTER_NAMES.some((name) => name === value.counter)) ||
+    (isRecord(value.counter) && isNonEmptyString(value.counter.named))
+  );
+}
+
 function isUniqueStringArray(value: unknown): value is readonly string[] {
   return (
     Array.isArray(value) && value.every(isNonEmptyString) && new Set(value).size === value.length
@@ -103,6 +106,52 @@ function isUniqueStringArray(value: unknown): value is readonly string[] {
 
 function isStringArray(value: unknown): value is readonly string[] {
   return Array.isArray(value) && value.every(isNonEmptyString);
+}
+
+function replacementContinuationIsValid(
+  value: unknown,
+  history: unknown,
+): value is { readonly queue: readonly { readonly event: { readonly type: string } }[] } {
+  return (
+    isRecord(value) &&
+    Array.isArray(value.queue) &&
+    value.queue.every(
+      (entry) =>
+        isRecord(entry) &&
+        isRecord(entry.event) &&
+        isNonEmptyString(entry.event.type) &&
+        isSafeNonNegativeInteger(entry.depth) &&
+        isUniqueStringArray(entry.appliedReplacementIds),
+    ) &&
+    isSafeNonNegativeInteger(value.startedEventHistoryIndex) &&
+    Array.isArray(history) &&
+    value.startedEventHistoryIndex <= history.length
+  );
+}
+
+function replacementPreCommitIsValid(value: unknown, history: unknown): boolean {
+  if (value === null) return true;
+  if (
+    !isRecord(value) ||
+    (value.status !== "pending" && value.status !== "resolving") ||
+    !isRecord(value.followUp) ||
+    !Array.isArray(value.afterResolutionEvents) ||
+    !replacementContinuationIsValid(value.continuation, history)
+  )
+    return false;
+  const { followUp, continuation } = value;
+  if (followUp.kind === "critical") return followUp.additionalDamageRecipientBinding === undefined;
+  if (followUp.kind !== "effect" || !isRecord(followUp.effect)) return false;
+  const binding = followUp.additionalDamageRecipientBinding;
+  if (binding === undefined) return true;
+  // The chosen unit is read from this binding when the original damage resumes.
+  return (
+    isNonEmptyString(binding) &&
+    followUp.effect.kind === "choose" &&
+    isRecord(followUp.effect.selection) &&
+    followUp.effect.selection.id === binding &&
+    continuation.queue[0]?.event.type === "damage-marked"
+  );
 }
 
 function decisionKindIsValid(value: unknown): value is GrandArchiveDecision["kind"] {
@@ -131,8 +180,28 @@ function decisionGraphIsValid(record: Record<string, unknown>): boolean {
   const stack = record.stack;
   const objectExists = (value: unknown): boolean =>
     isNonEmptyString(value) && Object.hasOwn(objects, value);
-  const objectsExist = (value: unknown): boolean =>
+  const objectsExist = (value: unknown): value is readonly string[] =>
     isStringArray(value) && value.every(objectExists);
+  const delegatedAttackIsValid = (attackingPlayer: unknown): boolean => {
+    if (!isNonEmptyString(decision.attackerId) || typeof decision.resolvedAttack !== "boolean")
+      return false;
+    const attacker = objects[decision.attackerId];
+    if (
+      !isRecord(attacker) ||
+      attacker.zone !== "field" ||
+      attacker.controllerId !== attackingPlayer
+    )
+      return false;
+    if (decision.attackCardId === undefined) return !decision.resolvedAttack;
+    if (!isNonEmptyString(decision.attackCardId)) return false;
+    const intent = objects[decision.attackCardId];
+    return (
+      isRecord(intent) &&
+      intent.zone === "intent" &&
+      intent.controllerId === attackingPlayer &&
+      intent.hostId === decision.attackerId
+    );
+  };
   const playerExists = (value: unknown): boolean =>
     isNonEmptyString(value) && Object.hasOwn(record.players as object, value);
   const playersExist = (value: unknown): boolean =>
@@ -189,11 +258,7 @@ function decisionGraphIsValid(record: Record<string, unknown>): boolean {
         (decision.mode === "order" || decision.mode === "optional") &&
         isStringArray(decision.candidateIds) &&
         decision.candidateIds.length > 0 &&
-        isRecord(decision.continuation) &&
-        Array.isArray(decision.continuation.queue) &&
-        isSafeNonNegativeInteger(decision.continuation.startedEventHistoryIndex) &&
-        Array.isArray(record.eventHistory) &&
-        decision.continuation.startedEventHistoryIndex <= record.eventHistory.length
+        replacementContinuationIsValid(decision.continuation, record.eventHistory)
       );
     case "choose-unique-object":
       return typeof decision.name === "string" && objectsExist(decision.candidates);
@@ -222,16 +287,99 @@ function decisionGraphIsValid(record: Record<string, unknown>): boolean {
         objectsExist(decision.weaponCandidates) &&
         playersExist(decision.cleavePlayerCandidates)
       );
-    case "choose-delegated-defender":
+    case "share-reserve": {
+      const pending = decision.continuation;
+      if (
+        !playerExists(decision.controllerId) ||
+        !isNonEmptyString(decision.cardName) ||
+        !isStringArray(decision.targetIds) ||
+        !decision.targetIds.every(publicTargetExists) ||
+        !isSafeNonNegativeInteger(decision.remaining) ||
+        decision.remaining === 0 ||
+        !isStringArray(decision.candidateIds) ||
+        !decision.candidateIds.length ||
+        !objectsExist(decision.candidateIds) ||
+        new Set(decision.candidateIds).size !== decision.candidateIds.length ||
+        !isRecord(pending) ||
+        !isRecord(pending.command) ||
+        pending.command.move !== "activate-card" ||
+        !objectExists(pending.command.cardId) ||
+        !Array.isArray(pending.offers) ||
+        !isSafeNonNegativeInteger(pending.amount)
+      )
+        return false;
+      const { move, ...payload } = pending.command;
+      const decoded = decodeGrandArchiveCommand(move, payload);
+      if (decoded?.move !== "activate-card" || decoded.reservePayment?.length) return false;
+      const announced = Object.values(decoded.targets ?? {}).flat();
+      if (
+        announced.length !== decision.targetIds.length ||
+        !decision.targetIds.every((id, i) => announced[i] === id)
+      )
+        return false;
+      const controlledSource = (playerId: unknown, id: string) => {
+        const source = objects[id];
+        return (
+          isRecord(source) &&
+          source.id === id &&
+          ((source.zone === "hand" && source.ownerId === playerId) ||
+            (source.zone === "field" && source.controllerId === playerId))
+        );
+      };
+      if (!decision.candidateIds.every((id) => controlledSource(decision.playerId, id)))
+        return false;
+      const payers = new Set([decision.playerId]);
+      const sources = new Set(decision.candidateIds);
+      let left = pending.amount;
+      for (const offer of pending.offers) {
+        if (
+          !isRecord(offer) ||
+          !isNonEmptyString(offer.playerId) ||
+          !playerExists(offer.playerId) ||
+          payers.has(offer.playerId) ||
+          offer.playerId === decision.controllerId ||
+          !isStringArray(offer.sourceIds) ||
+          !objectsExist(offer.sourceIds)
+        )
+          return false;
+        payers.add(offer.playerId);
+        for (const id of offer.sourceIds) {
+          if (sources.has(id) || !controlledSource(offer.playerId, id)) return false;
+          sources.add(id);
+          left--;
+        }
+      }
+      return left === decision.remaining && !sources.has(String(pending.command.cardId));
+    }
+    case "pay-delegated-attack":
       return (
-        playerExists(decision.attackingPlayerId) &&
-        objectExists(decision.attackerId) &&
-        objectsExist(decision.candidateIds) &&
-        objectsExist(decision.additionalTargetIds) &&
-        (decision.attackCardId === undefined || objectExists(decision.attackCardId)) &&
-        objectsExist(decision.weaponIds) &&
-        typeof decision.resolvedAttack === "boolean"
+        delegatedAttackIsValid(decision.playerId) &&
+        objectsExist(decision.targetIds) &&
+        decision.targetIds.length > 0 &&
+        new Set(decision.targetIds).size === decision.targetIds.length &&
+        objectsExist(decision.weaponIds)
       );
+    case "choose-delegated-defender": {
+      const { candidateIds, additionalTargetIds } = decision;
+      return (
+        ![
+          "reservePayment",
+          "costSelections",
+          "costPaymentOrders",
+          "costOptionIndex",
+          "payOptionalCost",
+        ].some((field) => field in decision) &&
+        playerExists(decision.attackingPlayerId) &&
+        decision.playerId !== decision.attackingPlayerId &&
+        delegatedAttackIsValid(decision.attackingPlayerId) &&
+        objectsExist(candidateIds) &&
+        candidateIds.length > 0 &&
+        objectsExist(additionalTargetIds) &&
+        new Set([...candidateIds, ...additionalTargetIds]).size ===
+          candidateIds.length + additionalTargetIds.length &&
+        objectsExist(decision.weaponIds)
+      );
+    }
     case "discard-to-influence-limit":
       return (
         nonNegative(decision.maximum) &&
@@ -367,6 +515,11 @@ function decisionGraphIsValid(record: Record<string, unknown>): boolean {
         objectExists(decision.cardId) &&
         (decision.mayDecline === undefined || decision.mayDecline === true) &&
         typeof decision.payCosts === "boolean" &&
+        (decision.waiveReserveCost === undefined || decision.waiveReserveCost === true) &&
+        reserveCounterPaymentIsValid(decision.reservePaymentMethod) &&
+        (!isRecord(record.resolution) ||
+          !isRecord(record.resolution.pendingActivation) ||
+          reserveCounterPaymentIsValid(record.resolution.pendingActivation.reservePaymentMethod)) &&
         typeof decision.ignoreElementRequirements === "boolean" &&
         Array.isArray(decision.costModifiers)
       );
@@ -394,6 +547,7 @@ function objectGraphIsValid(
       !isSafeNonNegativeInteger(value.incarnation) ||
       !isSafeNonNegativeInteger(value.objectVersion) ||
       !isSafeNonNegativeInteger(value.damage) ||
+      !isSafeNonNegativeInteger(value.temporaryDamage) ||
       !isUniqueStringArray(value.states) ||
       !isUniqueStringArray(value.activationStates) ||
       !isRecord(value.counters) ||
@@ -407,6 +561,20 @@ function objectGraphIsValid(
     }
     if (value.baseLineageCardId !== undefined && !isNonEmptyString(value.baseLineageCardId)) {
       return false;
+    }
+    if (value.banishedBy !== undefined) {
+      const source = value.banishedBy;
+      if (
+        value.zone !== "banishment" ||
+        !isRecord(source) ||
+        !isNonEmptyString(source.sourceId) ||
+        !isSafeNonNegativeInteger(source.sourceIncarnation) ||
+        (source.untilSourceLeavesField !== undefined &&
+          (!isRecord(source.untilSourceLeavesField) ||
+            (source.untilSourceLeavesField.returnTo !== "graveyard" &&
+              source.untilSourceLeavesField.returnTo !== "memory")))
+      )
+        return false;
     }
     if (
       value.hostId !== undefined &&
@@ -425,6 +593,8 @@ function zoneGraphIsValid(record: Record<string, unknown>, players: readonly str
     const zones = record.zones[playerId];
     if (!isRecord(zones)) return false;
     for (const zone of GRAND_ARCHIVE_ZONES) {
+      // V1 snapshots before Cantabile did not include this empty deck.
+      if (zone === "song-deck" && !(zone in zones)) continue;
       const objectIds = zones[zone];
       if (!Array.isArray(objectIds) || !objectIds.every(isNonEmptyString)) return false;
       for (const objectId of objectIds) {
@@ -463,6 +633,7 @@ function playerGraphIsValid(record: Record<string, unknown>): boolean {
 }
 
 function liveControlGraphIsValid(record: Record<string, unknown>): boolean {
+  if (!replacementPreCommitIsValid(record.replacementPreCommit, record.eventHistory)) return false;
   if (!isRecord(record.players) || !isUniqueStringArray(record.turnOrder)) return false;
   const players = new Set(record.turnOrder);
   if (!isRecord(record.turn) || !players.has(String(record.turn.playerId))) return false;
@@ -548,15 +719,54 @@ function ordinalsAreValid(record: Record<string, unknown>): boolean {
 
 function eventHistoryGraphIsValid(record: Record<string, unknown>): boolean {
   if (!Array.isArray(record.eventHistory)) return false;
-  return record.eventHistory.every(
-    (event) =>
-      isRecord(event) &&
-      isNonEmptyString(event.type) &&
-      (event.type !== "stack-item-removed" ||
-        event.outcome === "resolved" ||
-        event.outcome === "fizzled" ||
-        event.outcome === "abandoned"),
-  );
+  return record.eventHistory.every((event) => {
+    if (!isRecord(event) || !isNonEmptyString(event.type)) return false;
+    switch (event.type) {
+      case "stack-item-removed":
+        return (
+          event.outcome === "resolved" ||
+          event.outcome === "fizzled" ||
+          event.outcome === "abandoned"
+        );
+      case "combat-started":
+        return event.wieldedSubtypes === undefined || isStringArray(event.wieldedSubtypes);
+      case "object-moved": {
+        if (
+          event.hostBecameLoaded !== undefined &&
+          (event.hostBecameLoaded !== true ||
+            event.to !== "loaded" ||
+            !isNonEmptyString(event.hostId))
+        )
+          return false;
+        if (
+          event.previousLinkCounts !== undefined &&
+          (!isRecord(event.previousLinkCounts) ||
+            Object.values(event.previousLinkCounts).some(
+              (value) =>
+                !isSafeNonNegativeInteger(value) ||
+                value > (Array.isArray(event.previousLinks) ? event.previousLinks.length : 0),
+            ))
+        )
+          return false;
+        if (event.previousLinks === undefined) return true;
+        if (!Array.isArray(event.previousLinks)) return false;
+        const ids = new Set<string>();
+        for (const link of event.previousLinks) {
+          if (
+            !isRecord(link) ||
+            !isNonEmptyString(link.objectId) ||
+            ids.has(link.objectId) ||
+            !isSafeNonNegativeInteger(link.incarnation)
+          )
+            return false;
+          ids.add(link.objectId);
+        }
+        return true;
+      }
+      default:
+        return true;
+    }
+  });
 }
 
 function variablesAreValid(value: unknown): boolean {
@@ -569,7 +779,27 @@ function variablesAreValid(value: unknown): boolean {
   );
 }
 
-function persistedEffectContextsAreValid(record: Record<string, unknown>): boolean {
+function durationAnchorsAreValid(value: unknown, players: ReadonlySet<string>): boolean {
+  if (!isRecord(value)) return false;
+  const { attacker, sourceIncarnation, whosePlayerIds, startsPlayerIds, expires } = value;
+  return (
+    (sourceIncarnation === undefined || isSafeNonNegativeInteger(sourceIncarnation)) &&
+    (attacker === undefined ||
+      (isRecord(attacker) &&
+        isNonEmptyString(attacker.id) &&
+        isSafeNonNegativeInteger(attacker.incarnation))) &&
+    [whosePlayerIds, startsPlayerIds].every(
+      (ids) =>
+        ids === undefined || (isStringArray(ids) && ids.length === 1 && players.has(ids[0]!)),
+    ) &&
+    (expires === undefined || durationAnchorsAreValid(expires, players))
+  );
+}
+
+function persistedEffectContextsAreValid(
+  record: Record<string, unknown>,
+  players: ReadonlySet<string>,
+): boolean {
   return [
     record.continuousEffects,
     record.replacementEffects,
@@ -582,6 +812,7 @@ function persistedEffectContextsAreValid(record: Record<string, unknown>): boole
         (instance) =>
           isRecord(instance) &&
           isRecord(instance.bindings) &&
+          durationAnchorsAreValid(instance.durationAnchors, players) &&
           (instance.consumedBy === undefined ||
             (isRecord(instance.consumedBy) &&
               isNonEmptyString(instance.consumedBy.gameEventId) &&
@@ -638,7 +869,7 @@ export function collectGrandArchiveSnapshotValidationIssues(
   check("live-control-graph", () => liveControlGraphIsValid(value));
   check("decision-graph", () => decisionGraphIsValid(value));
   check("event-history-graph", () => eventHistoryGraphIsValid(value));
-  check("persisted-effect-contexts", () => persistedEffectContextsAreValid(value));
+  check("persisted-effect-contexts", () => persistedEffectContextsAreValid(value, players));
   check("ordinals", () => ordinalsAreValid(value));
   return issues;
 }

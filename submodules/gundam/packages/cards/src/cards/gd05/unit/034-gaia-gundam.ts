@@ -67,20 +67,13 @@ export const gd05GaiaGundam034: UnitCard = {
     {
       type: "triggered",
       activation: {
-        timing: ["onShieldAreaCardDestroyByBattle"],
         conditions: [
-          {
-            type: "duringPair",
-          },
-          {
-            type: "eventCardIsSelf",
-          },
+          { type: "duringPair" },
+          { type: "eventCardIsSelf" },
+          { type: "eventDamageType", damageType: "battle" },
         ],
-        restrictions: [
-          {
-            type: "oncePerTurn",
-          },
-        ],
+        restrictions: [{ type: "oncePerTurn" }],
+        timing: ["onShieldAreaCardDestroyByBattle"],
       },
       directives: [
         {
@@ -91,12 +84,7 @@ export const gd05GaiaGundam034: UnitCard = {
               activation: { timing: [] },
               directives: [
                 {
-                  condition: {
-                    type: "handCount",
-                    owner: "friendly",
-                    comparison: "gte",
-                    count: 1,
-                  },
+                  condition: { type: "handCount", owner: "friendly", comparison: "gte", count: 1 },
                   thenDirectives: [
                     {
                       kind: "chooseOne",
@@ -142,11 +130,7 @@ export const gd05GaiaGundam034: UnitCard = {
                                               comparison: "includes",
                                               value: "phantom pain",
                                             },
-                                            {
-                                              attribute: "level",
-                                              comparison: "lte",
-                                              value: 4,
-                                            },
+                                            { attribute: "level", comparison: "lte", value: 4 },
                                           ],
                                         },
                                       },
@@ -185,11 +169,7 @@ export const gd05GaiaGundam034: UnitCard = {
                                       comparison: "includes",
                                       value: "phantom pain",
                                     },
-                                    {
-                                      attribute: "level",
-                                      comparison: "lte",
-                                      value: 4,
-                                    },
+                                    { attribute: "level", comparison: "lte", value: 4 },
                                   ],
                                 },
                               },

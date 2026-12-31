@@ -161,7 +161,7 @@ describe("Sketchy Ripper", () => {
     const engine = CyberpunkTestEngine.createWithFixture(
       {
         field: [{ card: welcomeToNightCityRetailSketchyRipper, spent: false, hasLag: false }],
-        deck: [welcomeToNightCityRetailMoxInciters],
+        deck: [welcomeToNightCityRetailMoxInciters, welcomeToNightCityRetailKiroshiOptics],
       },
       {
         gigArea: [{ dieType: "d4", faceValue: 1 }],
@@ -170,7 +170,11 @@ describe("Sketchy Ripper", () => {
     );
 
     engine.attackRival(welcomeToNightCityRetailSketchyRipper, { as: P1 });
-    expect(engine.getPrompt(P1).choice).toMatchObject({ type: "scry" });
+    const choice = engine.getPrompt(P1).choice;
+    if (choice?.type !== "scry") throw new Error("Expected an optional Gear selection");
+    expect(choice.payload.destinations[0]?.eligibleCardIds).toContain(
+      engine.findCardId(welcomeToNightCityRetailKiroshiOptics, "deck", P1),
+    );
     expect(
       engine.executeMove(
         "resolveScry",

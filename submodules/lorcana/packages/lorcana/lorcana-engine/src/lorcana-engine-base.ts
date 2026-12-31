@@ -73,6 +73,7 @@ import { isClassification } from "./types";
 import { FALLBACK_LORCANA_CARD, FALLBACK_LORCANA_PROJECTED_CARD } from "./fallback-card-definition";
 import { resolveCardInstanceIdFromInput } from "./card-input-resolver";
 import { restoreProjectedCard } from "./projection/card-derived";
+import { getAppliedCostReductions } from "./rules/derived-state";
 import {
   type LorcanaBaseEngineParams,
   initializeLorcanaEngineBase,
@@ -756,41 +757,36 @@ export abstract class LorcanaEngineBase {
       return target ? [target] : null;
     }
 
-    const { minTargets, maxTargets } = shiftRules.multiShift;
-    const maxGroupSize = Math.min(maxTargets, shiftTargets.length);
-    if (maxGroupSize < minTargets) {
-      return null;
-    }
+    return (
+      this.multiShiftGroups(cardId, shiftTargets, selectableCosts, inkDrops).next().value ?? null
+    );
+  }
 
+  /** Return complete legal bases, including the additional cards required by Duo Shift. */
+  *multiShiftGroups(
+    cardId: CardInstanceId,
+    targets: readonly CardInstanceId[],
+    costs: readonly MoveOptionSelectableCost[],
+    inkDrops?: number,
+  ): Generator<CardInstanceId[], undefined> {
+    const rules = getShiftRules(this.getCardDefinitionByInstanceId(cardId))?.multiShift;
+    if (!rules) return;
     const selected: CardInstanceId[] = [];
-    const findGroup = (startIndex: number, targetSize: number): CardInstanceId[] | null => {
-      if (selected.length === targetSize) {
-        return this.canDiscoverShiftPlayGroup(cardId, selected, selectableCosts, inkDrops)
-          ? [...selected]
-          : null;
+    const legal = () => this.canDiscoverShiftPlayGroup(cardId, selected, costs, inkDrops);
+    function* groups(start: number, count: number): Generator<CardInstanceId[]> {
+      if (selected.length === count) {
+        if (legal()) yield [...selected];
+        return;
       }
-
-      const remainingSelections = targetSize - selected.length;
-      for (let index = startIndex; index <= shiftTargets.length - remainingSelections; index += 1) {
-        selected.push(shiftTargets[index]);
-        const group = findGroup(index + 1, targetSize);
+      const remaining = count - selected.length;
+      for (let i = start; i <= targets.length - remaining; i++) {
+        selected.push(targets[i]!);
+        yield* groups(i + 1, count);
         selected.pop();
-        if (group) {
-          return group;
-        }
-      }
-
-      return null;
-    };
-
-    for (let targetSize = minTargets; targetSize <= maxGroupSize; targetSize += 1) {
-      const group = findGroup(0, targetSize);
-      if (group) {
-        return group;
       }
     }
-
-    return null;
+    for (let n = rules.minTargets; n <= Math.min(rules.maxTargets, targets.length); n++)
+      yield* groups(0, n);
   }
 
   protected constructor(init: LorcanaBaseEngineParams) {
@@ -3069,6 +3065,31 @@ export abstract class LorcanaEngineBase {
     return this.computeSongDisabledReason(playableCardId, cardDef);
   }
 
+  /** Ink required for the selected base, before any optional ink-drop payment. */
+  getShiftInkCost(cardId: CardInstanceId, shiftTargetId: CardInstanceId): number | undefined {
+    const definition = this.getCardDefinitionByInstanceId(cardId);
+    const inkCost = getShiftRules(definition)?.inkCost;
+    if (inkCost === undefined) return undefined;
+    const state = this.getAuthoritativeState();
+    const actorPlayerId = asPlayerIdOptional(this.getClientPlayerId());
+    const getDefinitionByInstanceId = (id: CardInstanceId) =>
+      this.getCardDefinitionByInstanceId(id);
+    const { reductionAmount } = getAppliedCostReductions({
+      definition,
+      state,
+      cardInstanceId: cardId,
+      ownerID: actorPlayerId,
+      actorPlayerId,
+      zoneID: this.getCardZone(cardId),
+      duringPlay: true,
+      getDefinitionByInstanceId,
+      playMethod: "shift",
+      shiftTargetId,
+      registry: buildRegistryFromMatchState(state, getDefinitionByInstanceId),
+    });
+    return Math.max(0, inkCost - reductionAmount);
+  }
+
   private computeShiftDisabledReason(
     playableCardId: CardInstanceId,
     cardDef: LorcanaCard,
@@ -3505,7 +3526,7 @@ export abstract class LorcanaEngineBase {
     return activatedAbilities[abilityIndex] ?? null;
   }
 
-  private getPlayCardTargetSelectionContext(
+  getPlayCardTargetSelectionContext(
     cardId: CardInstanceId,
     playerId: PlayerId,
     options?: { allowEmptyCandidates?: boolean },
@@ -4762,6 +4783,60 @@ export abstract class LorcanaEngineBase {
   // Available Moves API — Structured move enumeration for UI consumption
   // ============================================================================
 
+  /** Each alternative replaces the standard ink payment for this card. */
+  getAlternativePlayCosts(cardId: CardInstanceId): MoveOptionSelectableCost[] {
+    const actor = this.getClientPlayerId();
+    if (!actor) return [];
+    const definition = this.getCardDefinitionByInstanceId(cardId);
+    const costs: MoveOptionSelectableCost[] = [];
+    for (const ability of definition.abilities ?? []) {
+      if (ability.type !== "action" || !("alternativeCost" in ability)) continue;
+      switch (ability.alternativeCost) {
+        case "sacrifice-item":
+        case "exert-4-items": {
+          const exert = ability.alternativeCost === "exert-4-items";
+          const count = exert ? 4 : 1;
+          const items = this.getPlayerZoneCardIdsForMoveOptions(actor, "play").filter(
+            (id) =>
+              this.getCardDefinitionByInstanceId(id).cardType === "item" &&
+              (!exert || !this.getBoard().cards[id]?.exerted),
+          );
+          const args = exert
+            ? { cardId, cost: "exert-items" as const, exertTargets: items.slice(0, count) }
+            : { cardId, cost: "sacrifice" as const, sacrificeTarget: items[0]! };
+          if (items.length >= count && this.validateMove("playCard", { args }).valid)
+            costs.push({
+              kind: exert ? "exertItems" : "banishItems",
+              count,
+              candidateCardIds: items,
+              zone: "play",
+            });
+          break;
+        }
+        case "put-toy-character-on-deck-bottom": {
+          const toys = this.getPlayerZoneCardIdsForMoveOptions(actor, "discard").filter((id) => {
+            const card = this.getCardDefinitionByInstanceId(id);
+            return card.cardType === "character" && card.classifications?.includes("Toy");
+          });
+          if (
+            toys[0] &&
+            this.validateMove("playCard", {
+              args: { cardId, cost: "put-on-deck-bottom", deckBottomTarget: toys[0] },
+            }).valid
+          )
+            costs.push({
+              kind: "putOnDeckBottom",
+              count: 1,
+              candidateCardIds: toys,
+              zone: "discard",
+            });
+          break;
+        }
+      }
+    }
+    return costs;
+  }
+
   /**
    * Layer 1: Returns all available moves and which cards can start each move.
    * playCard is split into playCard (standard/free), singCard, and shiftCard.
@@ -4929,65 +5004,8 @@ export abstract class LorcanaEngineBase {
             }
           }
 
-          // Check sacrifice alternative cost (e.g., Belle - Apprentice Inventor)
-          if (
-            !playCardIds.includes(id) &&
-            card.abilities?.some(
-              (a) =>
-                a.type === "action" &&
-                "alternativeCost" in a &&
-                a.alternativeCost === "sacrifice-item",
-            )
-          ) {
-            const hasItem = playerBoard.play.some((pid) => {
-              const pDef = this.getCardDefinitionByInstanceId(pid as CardInstanceId);
-              return pDef?.cardType === "item";
-            });
-            if (hasItem) {
-              playCardIds.push(id);
-            }
-          }
-
-          // Check exert-items alternative cost (e.g., Scrooge McDuck - Resourceful Miser)
-          if (
-            !playCardIds.includes(id) &&
-            card.abilities?.some(
-              (a) =>
-                a.type === "action" &&
-                "alternativeCost" in a &&
-                a.alternativeCost === "exert-4-items",
-            )
-          ) {
-            const readyItemCount = playerBoard.play.filter((pid) => {
-              const pDef = this.getCardDefinitionByInstanceId(pid as CardInstanceId);
-              if (pDef?.cardType !== "item") return false;
-              const cardState = this.getBoard().cards[String(pid)];
-              return !cardState?.exerted;
-            }).length;
-            if (readyItemCount >= 4) {
-              playCardIds.push(id);
-            }
-          }
-
-          // Check put-toy-character-on-deck-bottom alternative cost
-          // (e.g., Hand-in-the-Box - Sid's Toy)
-          if (
-            !playCardIds.includes(id) &&
-            card.abilities?.some(
-              (a) =>
-                a.type === "action" &&
-                "alternativeCost" in a &&
-                a.alternativeCost === "put-toy-character-on-deck-bottom",
-            )
-          ) {
-            const hasToyCharacterInDiscard = playerBoard.discard.some((pid) => {
-              const pDef = this.getCardDefinitionByInstanceId(pid as CardInstanceId);
-              if (pDef?.cardType !== "character") return false;
-              return (pDef.classifications ?? []).includes("Toy");
-            });
-            if (hasToyCharacterInDiscard) {
-              playCardIds.push(id);
-            }
+          if (!playCardIds.includes(id) && this.getAlternativePlayCosts(id).length > 0) {
+            playCardIds.push(id);
           }
         }
 
@@ -5294,7 +5312,7 @@ export abstract class LorcanaEngineBase {
         const options: MoveOption[] = [];
         const definition = this.getCardDefinitionByInstanceId(cardId);
         const printedAbilities = (definition.abilities ?? []).filter(
-          (a: { type: string }) => a.type === "activated",
+          (a): a is ActivatedAbilityDefinition => a.type === "activated",
         );
         const moveOptionsRegistry = buildRegistryFromMatchState(
           this.getAuthoritativeState(),
@@ -5327,6 +5345,7 @@ export abstract class LorcanaEngineBase {
               kind: "ability",
               abilityIndex,
               abilityLabel: label,
+              ...(ability.cost?.ink ? { inkCost: ability.cost.ink } : {}),
               ...(selectableCosts.length > 0 ? { selectableCosts } : {}),
             });
           }

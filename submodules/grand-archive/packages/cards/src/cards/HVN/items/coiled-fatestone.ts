@@ -230,7 +230,7 @@ export const coiledFatestone: GrandArchiveCard<GrandArchiveAbilityDefinition, "c
               action: "recover",
               subject: {
                 kind: "player",
-                player: "opponent",
+                player: "each-opponent",
               },
               duration: {
                 kind: "while-source-in-functional-zone",

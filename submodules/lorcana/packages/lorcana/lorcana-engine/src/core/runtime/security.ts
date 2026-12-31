@@ -345,9 +345,8 @@ export class StateSanitizer {
       G: state.G,
       ctx: {
         ...state.ctx,
-        // Remove sensitive fields
+        // Remove sensitive fields. The seed predicts every later draw.
         random: {
-          seed: state.ctx.random.seed,
           draws: state.ctx.random.draws,
           // Remove RNG state
           state: undefined,

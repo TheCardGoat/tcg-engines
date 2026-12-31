@@ -7,6 +7,7 @@
  * closed, became ineligible, was manually handled, or was unmounted.
  */
 // @vitest-environment jsdom
+import { advanceTimers } from "../../testing/advance-timers";
 import { act, cleanup, renderHook } from "@testing-library/react";
 import { StrictMode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -58,12 +59,12 @@ describe("useFabPriorityCountdown staleness suite", () => {
     const { rendered, onSubmitPass } = setup({ armed: true, windowKey: "p1:10:req-1" });
     expect(rendered.result.current.armed).toBe(true);
 
-    act(() => vi.advanceTimersByTime(DURATION_MS - 1));
+    advanceTimers(DURATION_MS - 1);
     expect(onSubmitPass).toHaveBeenCalledTimes(0);
-    act(() => vi.advanceTimersByTime(1));
+    advanceTimers(1);
     expect(onSubmitPass).toHaveBeenCalledTimes(1);
     // The submission is spent: no retry loop, ever.
-    act(() => vi.advanceTimersByTime(60_000));
+    advanceTimers(60_000);
     expect(onSubmitPass).toHaveBeenCalledTimes(1);
   });
 
@@ -73,13 +74,13 @@ describe("useFabPriorityCountdown staleness suite", () => {
     act(() => rendered.result.current.cancel());
     expect(rendered.result.current.armed).toBe(false);
 
-    act(() => vi.advanceTimersByTime(60_000));
+    advanceTimers(60_000);
     expect(onSubmitPass).toHaveBeenCalledTimes(0);
   });
 
   it("a window change after arm disarms the old timer (stale timer submits nothing)", () => {
     const { rendered, onSubmitPass } = setup({ armed: true, windowKey: "p1:10:req-1" });
-    act(() => vi.advanceTimersByTime(2_000));
+    advanceTimers(2_000);
 
     // The state advanced: a new window with a new identity.
     act(() =>
@@ -91,16 +92,16 @@ describe("useFabPriorityCountdown staleness suite", () => {
         onSubmitPass,
       }),
     );
-    act(() => vi.advanceTimersByTime(DURATION_MS - 1));
+    advanceTimers(DURATION_MS - 1);
     expect(onSubmitPass).toHaveBeenCalledTimes(0);
     // Only the NEW window's timer may fire.
-    act(() => vi.advanceTimersByTime(1));
+    advanceTimers(1);
     expect(onSubmitPass).toHaveBeenCalledTimes(1);
   });
 
   it("disarming (state change / manual submission) kills the timer", () => {
     const { rendered, onSubmitPass } = setup({ armed: true, windowKey: "p1:10:req-1" });
-    act(() => vi.advanceTimersByTime(1_000));
+    advanceTimers(1_000);
     act(() =>
       rendered.rerender({
         armed: false,
@@ -110,13 +111,13 @@ describe("useFabPriorityCountdown staleness suite", () => {
         onSubmitPass,
       }),
     );
-    act(() => vi.advanceTimersByTime(60_000));
+    advanceTimers(60_000);
     expect(onSubmitPass).toHaveBeenCalledTimes(0);
   });
 
   it("a view that flips non-pass-only before expiry submits nothing (re-validation)", () => {
     const { rendered, onSubmitPass } = setup({ armed: true, windowKey: "p1:10:req-1" });
-    act(() => vi.advanceTimersByTime(2_000));
+    advanceTimers(2_000);
     // Same window identity, but the fail-closed derivation now says no.
     act(() =>
       rendered.rerender({
@@ -127,15 +128,15 @@ describe("useFabPriorityCountdown staleness suite", () => {
         onSubmitPass,
       }),
     );
-    act(() => vi.advanceTimersByTime(60_000));
+    advanceTimers(60_000);
     expect(onSubmitPass).toHaveBeenCalledTimes(0);
   });
 
   it("unmount clears the timer", () => {
     const { rendered, onSubmitPass } = setup({ armed: true, windowKey: "p1:10:req-1" });
-    act(() => vi.advanceTimersByTime(2_000));
+    advanceTimers(2_000);
     rendered.unmount();
-    act(() => vi.advanceTimersByTime(60_000));
+    advanceTimers(60_000);
     expect(onSubmitPass).toHaveBeenCalledTimes(0);
   });
 
@@ -144,7 +145,7 @@ describe("useFabPriorityCountdown staleness suite", () => {
       { armed: true, windowKey: "p1:10:req-1" },
       ({ children }) => <StrictMode>{children}</StrictMode>,
     );
-    act(() => vi.advanceTimersByTime(DURATION_MS + 1_000));
+    advanceTimers(DURATION_MS + 1_000);
     expect(onSubmitPass).toHaveBeenCalledTimes(1);
     rendered.unmount();
   });
@@ -153,7 +154,7 @@ describe("useFabPriorityCountdown staleness suite", () => {
     // The parent models a rejected_stale response by keeping the same window
     // armed-eligible; the hook must not re-arm its spent submission.
     const { rendered, onSubmitPass } = setup({ armed: true, windowKey: "p1:10:req-1" });
-    act(() => vi.advanceTimersByTime(DURATION_MS));
+    advanceTimers(DURATION_MS);
     expect(onSubmitPass).toHaveBeenCalledTimes(1);
 
     act(() =>
@@ -165,13 +166,13 @@ describe("useFabPriorityCountdown staleness suite", () => {
         onSubmitPass,
       }),
     );
-    act(() => vi.advanceTimersByTime(60_000));
+    advanceTimers(60_000);
     expect(onSubmitPass).toHaveBeenCalledTimes(1);
   });
 
   it("the next state update re-derives a fresh countdown from scratch", () => {
     const { rendered, onSubmitPass } = setup({ armed: true, windowKey: "p1:10:req-1" });
-    act(() => vi.advanceTimersByTime(DURATION_MS));
+    advanceTimers(DURATION_MS);
     expect(onSubmitPass).toHaveBeenCalledTimes(1);
 
     act(() =>
@@ -184,7 +185,7 @@ describe("useFabPriorityCountdown staleness suite", () => {
       }),
     );
     expect(rendered.result.current.armed).toBe(true);
-    act(() => vi.advanceTimersByTime(DURATION_MS));
+    advanceTimers(DURATION_MS);
     expect(onSubmitPass).toHaveBeenCalledTimes(2);
   });
 
@@ -202,7 +203,7 @@ describe("useFabPriorityCountdown staleness suite", () => {
       }),
     );
     expect(rendered.result.current.armed).toBe(true);
-    act(() => vi.advanceTimersByTime(DURATION_MS));
+    advanceTimers(DURATION_MS);
     expect(onSubmitPass).toHaveBeenCalledTimes(1);
   });
 
@@ -225,14 +226,14 @@ describe("useFabPriorityCountdown staleness suite", () => {
 
     act(() => rendered.result.current.cancel());
     expect(rendered.result.current.armed).toBe(false);
-    act(() => vi.advanceTimersByTime(120_000));
+    advanceTimers(120_000);
     expect(onSubmitPass).toHaveBeenCalledTimes(0);
   });
 
   it("no-op in auto-pass mode (never armed)", () => {
     const { rendered, onSubmitPass } = setup({ armed: false, windowKey: null });
     expect(rendered.result.current.armed).toBe(false);
-    act(() => vi.advanceTimersByTime(60_000));
+    advanceTimers(60_000);
     expect(onSubmitPass).toHaveBeenCalledTimes(0);
   });
 });

@@ -4,7 +4,7 @@ import { earthloreSurge } from "./earthlore-surge.ts";
 export const earthloreSurgeI18n = defineFamilyI18n(earthloreSurge, {
   en: {
     name: "Earthlore Surge",
-    text: "The next attack action card you play this turn gains +5{p}.\nGo again",
+    text: (bonus) => `The next attack action card you play this turn gains +${bonus}{p}.\nGo again`,
     typeText: "Earth Action",
   },
 });

@@ -19,7 +19,7 @@ export const julietaMadrigalExcellentCookI18n: Record<Languages, I18nProperties>
       {
         title: "Eigenes Rezept",
         description:
-          "Wenn du diesen Charakter ausspielst, darfst du bis zu 2 Schaden von einem Charakter deiner Wahl entfernen. Falls du dadurch mindestens einen Schaden entfernt hast, darfst du 1 Karte ziehen.",
+          "Wenn du diesen Charakter ausspielst, darfst du bis zu 2 Schaden von einem Charakter deiner Wahl entfernen. Falls du dadurch mindestens 1 Schaden entfernt hast, darfst du 1 Karte ziehen.",
       },
     ],
   },
@@ -30,7 +30,7 @@ export const julietaMadrigalExcellentCookI18n: Record<Languages, I18nProperties>
       {
         title: "Spécialité de la cheffe",
         description:
-          "Lorsque vous jouez ce personnage, vous pouvez choisir un personnage et lui retirer jusqu'à 2 jetons Dommage. Si vous en avez retiré au moins un de cette façon, vous pouvez piocher une carte.",
+          "Lorsque vous jouez ce personnage, vous pouvez choisir un personnage et lui retirer jusqu'à 2 dommages. Si vous en avez retiré au moins un de cette façon, vous pouvez piocher une carte.",
       },
     ],
   },

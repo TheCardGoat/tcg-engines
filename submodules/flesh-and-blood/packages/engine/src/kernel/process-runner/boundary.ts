@@ -68,31 +68,36 @@ export function stabilizeFabRulesStateAtBoundary(
   const nextProcessId: FabProcessId = `process-${state.counters.process + 1}`;
   try {
     if (proposeContinuousReconciliationEvents(state, nextProcessId).length === 0) {
-      return advanceInitialStartPhaseIfReady(state, options);
+      advanceInitialStartPhaseIfReady(state, options);
+      return state;
     }
   } catch (error) {
     if (!(error instanceof FabRulesOrderingRequiredError)) throw error;
   }
   state = executeFabEventTransaction(state, () => [], options).state;
-  return advanceInitialStartPhaseIfReady(state, options);
+  advanceInitialStartPhaseIfReady(state, options);
+  return state;
 }
 
-function advanceInitialStartPhaseIfReady(
+/** CR 4.1.8–4.1.9: begin the first turn once all starting equip layers and
+ * choices have settled. May be reached at seating or after a player choice. */
+export function advanceInitialStartPhaseIfReady(
   state: FabMatchState,
   options: FabEventTransactionOptions,
-): FabMatchState {
+): boolean {
   if (
+    state.gameEnded ||
     state.turnNumber !== 1 ||
     state.phase !== "start" ||
     state.rulesProcess ||
     state.decision ||
     state.rulesStack.length > 0
   ) {
-    return state;
+    return false;
   }
   beginFabInitialTurnProcedure(state);
   options.advanceProcedure?.(state);
-  return state;
+  return true;
 }
 
 export function advanceFabRulesProcessToBoundary(

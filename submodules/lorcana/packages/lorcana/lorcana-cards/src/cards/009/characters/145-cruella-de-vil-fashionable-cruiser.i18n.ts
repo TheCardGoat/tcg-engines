@@ -35,13 +35,13 @@ export const cruellaDeVilFashionableCruiserI18n: Record<Languages, I18nPropertie
     ],
   },
   it: {
-    name: "Cruella De Vil",
-    version: "Fashionable Cruiser",
+    name: "Crudelia De Mon",
+    version: "Guidatrice Elegante",
     text: [
       {
-        title: "Now Get Going",
+        title: "Ora Muovetevi",
         description:
-          "During your turn, this character gains <Evasive>. (They can challenge characters with Evasive.)",
+          "Durante il tuo turno, questo personaggio ottiene <Sfuggente>. (Può sfidare altri personaggi con Sfuggente.)",
       },
     ],
   },

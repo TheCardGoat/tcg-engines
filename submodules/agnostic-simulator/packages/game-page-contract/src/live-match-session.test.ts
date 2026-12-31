@@ -451,6 +451,44 @@ describe("createLiveMatchSession", () => {
     );
   });
 
+  it("player_activity tracks each player's away state for this game only", () => {
+    const { config, handle } = createConfig();
+    const session = createLiveMatchSession(config);
+    session.start();
+    const listener = vi.fn();
+    session.subscribeState(listener);
+
+    handle.dispatch("player_activity", {
+      gameId: "game_1",
+      playerId: "profile_2",
+      idle: true,
+      tabVisible: true,
+      isAfk: true,
+    });
+
+    expect(session.getState().activity).toEqual([
+      { playerId: "profile_2", idle: true, tabVisible: true, isAfk: true },
+    ]);
+    expect(listener).toHaveBeenCalled();
+
+    handle.dispatch("player_activity", {
+      gameId: "other_game",
+      playerId: "profile_2",
+      idle: true,
+      tabVisible: false,
+      isAfk: true,
+    });
+    expect(session.getState().activity).toHaveLength(1);
+
+    // A player who disconnects reports again on reconnect, so the stale state is dropped.
+    handle.dispatch("presence_change", {
+      gameId: "game_1",
+      playerId: "profile_2",
+      status: "disconnected",
+    });
+    expect(session.getState().activity).toEqual([]);
+  });
+
   it("requestStateSyncIfDue emits request_game_state_sync with dedup", () => {
     vi.useFakeTimers();
     const { config, handle } = createConfig();
@@ -776,5 +814,185 @@ describe("createLiveMatchSession", () => {
     vi.advanceTimersByTime(300);
 
     expect(handle.emit).toHaveBeenCalledTimes(1);
+  });
+});
+
+/** The smallest DOM the away-state tracker needs. `dispatch` fires every listener of an event. */
+function stubDom() {
+  const listeners = new Map<string, Set<() => void>>();
+  const dom = {
+    hidden: false,
+    addEventListener(type: string, listener: () => void) {
+      listeners.set(type, (listeners.get(type) ?? new Set()).add(listener));
+    },
+    removeEventListener(type: string, listener: () => void) {
+      listeners.get(type)?.delete(listener);
+    },
+    dispatch(type: string) {
+      for (const listener of [...(listeners.get(type) ?? [])]) listener();
+    },
+    listenerCount() {
+      return [...listeners.values()].reduce((sum, set) => sum + set.size, 0);
+    },
+  };
+  vi.stubGlobal("document", dom);
+  vi.stubGlobal("window", dom);
+  return dom;
+}
+
+function activityUpdates(handle: FakeHandle) {
+  return handle.emit.mock.calls.filter(([type]) => type === "activity_update");
+}
+
+describe("away-state reporting", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("reports the seated player once the server acknowledges an authenticated join", () => {
+    vi.useFakeTimers();
+    const dom = stubDom();
+    const { config, handle } = createConfig({
+      reportActivity: { idleMs: 1000 },
+    });
+    const session = createLiveMatchSession(config);
+    session.start();
+    // Before the join nothing is tracked, so a reconnect cannot report for a seat it lacks.
+    expect(dom.listenerCount()).toBe(0);
+
+    handle.pushState({
+      ...defaultConnectionState(),
+      status: "connected",
+      authenticated: true,
+      connectionId: "conn_1",
+    });
+    expect(activityUpdates(handle)).toEqual([]);
+
+    handle.dispatch("game_joined", { gameId: "game_1", role: "player" });
+    expect(activityUpdates(handle)).toEqual([
+      ["activity_update", { gameId: "game_1", idle: false, tabVisible: true }],
+    ]);
+
+    // No input for the idle window, then any input, then a hidden tab.
+    vi.advanceTimersByTime(1000);
+    dom.dispatch("mousemove");
+    dom.hidden = true;
+    dom.dispatch("visibilitychange");
+    expect(activityUpdates(handle).slice(1)).toEqual([
+      ["activity_update", { gameId: "game_1", idle: true, tabVisible: true }],
+      ["activity_update", { gameId: "game_1", idle: false, tabVisible: true }],
+      ["activity_update", { gameId: "game_1", idle: false, tabVisible: false }],
+    ]);
+
+    handle.pushState({ ...defaultConnectionState(), status: "disconnected" });
+    const reported = activityUpdates(handle).length;
+    dom.dispatch("mousemove");
+    expect(activityUpdates(handle)).toHaveLength(reported);
+    expect(dom.listenerCount()).toBe(0);
+
+    for (const [type, payload] of handle.emit.mock.calls) {
+      expect(GatewayClientMessage.parse({ ...payload, type })).toEqual({ ...payload, type });
+    }
+  });
+
+  it("carries the current away state on each heartbeat", () => {
+    vi.useFakeTimers();
+    const dom = stubDom();
+    const { config, handle } = createConfig({
+      buildHeartbeatPayload: () => ({}),
+      heartbeatIntervalMs: 100,
+      reportActivity: { idleMs: 1000 },
+    });
+    const session = createLiveMatchSession(config);
+    session.start();
+    handle.pushState({
+      ...defaultConnectionState(),
+      status: "connected",
+      authenticated: true,
+      connectionId: "conn_1",
+    });
+    handle.dispatch("game_joined", { gameId: "game_1", role: "player" });
+
+    vi.advanceTimersByTime(1100);
+    expect(handle.emit).toHaveBeenLastCalledWith(
+      "heartbeat",
+      expect.objectContaining({ activity: { idle: true, tabVisible: true } }),
+    );
+
+    dom.dispatch("keydown");
+    vi.advanceTimersByTime(100);
+    expect(handle.emit).toHaveBeenLastCalledWith(
+      "heartbeat",
+      expect.objectContaining({ activity: { idle: false, tabVisible: true } }),
+    );
+  });
+
+  it("does not report for a spectator", () => {
+    vi.useFakeTimers();
+    const dom = stubDom();
+    const { config, handle } = createConfig({
+      bootstrap: testBootstrap("spectator"),
+      reportActivity: true,
+    });
+    const session = createLiveMatchSession(config);
+    session.start();
+    handle.pushState({
+      ...defaultConnectionState(),
+      status: "connected",
+      authenticated: true,
+      connectionId: "conn_1",
+    });
+    handle.dispatch("game_joined", { gameId: "game_1", role: "spectator" });
+    vi.advanceTimersByTime(5000);
+    dom.dispatch("mousemove");
+
+    expect(activityUpdates(handle)).toEqual([]);
+    expect(dom.listenerCount()).toBe(0);
+  });
+
+  it("stops reporting when the game ends or the session stops", () => {
+    vi.useFakeTimers();
+    const dom = stubDom();
+    const join = (handle: FakeHandle) => {
+      handle.pushState({
+        ...defaultConnectionState(),
+        status: "connected",
+        authenticated: true,
+        connectionId: "conn_1",
+      });
+      handle.dispatch("game_joined", { gameId: "game_1", role: "player" });
+    };
+
+    const ended = createConfig({ reportActivity: true });
+    const endedSession = createLiveMatchSession(ended.config);
+    endedSession.start();
+    join(ended.handle);
+    ended.handle.dispatch("game_ended", { gameId: "game_1" });
+    expect(dom.listenerCount()).toBe(0);
+
+    const stopped = createConfig({ reportActivity: true });
+    const stoppedSession = createLiveMatchSession(stopped.config);
+    stoppedSession.start();
+    join(stopped.handle);
+    stoppedSession.stop();
+    expect(dom.listenerCount()).toBe(0);
+  });
+
+  it("leaves reporting off unless the page asks for it", () => {
+    vi.useFakeTimers();
+    const dom = stubDom();
+    const { config, handle } = createConfig();
+    const session = createLiveMatchSession(config);
+    session.start();
+    handle.pushState({
+      ...defaultConnectionState(),
+      status: "connected",
+      authenticated: true,
+      connectionId: "conn_1",
+    });
+    handle.dispatch("game_joined", { gameId: "game_1", role: "player" });
+
+    expect(dom.listenerCount()).toBe(0);
+    expect(activityUpdates(handle)).toEqual([]);
   });
 });

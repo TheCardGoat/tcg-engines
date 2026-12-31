@@ -69,12 +69,21 @@ export const lesserBoonOfRefuge: GrandArchiveCard<GrandArchiveAbilityDefinition,
                     kind: "all",
                     filters: [
                       {
-                        kind: "element",
-                        oneOf: ["WIND"],
+                        kind: "facing",
+                        value: "face-up",
                       },
                       {
-                        kind: "type",
-                        oneOf: ["GREATER BOON", "LESSER BOON"],
+                        kind: "all",
+                        filters: [
+                          {
+                            kind: "element",
+                            oneOf: ["WIND"],
+                          },
+                          {
+                            kind: "type",
+                            oneOf: ["GREATER BOON", "LESSER BOON"],
+                          },
+                        ],
                       },
                     ],
                   },

@@ -3,13 +3,13 @@
  *
  * The engine inventory (`keyword-effect-inventory.ts`) is engine-type-centric:
  * one row per `FabEffect.type` / `FabKeyword.name`. This table is CR-section-
- * centric: one row per CR 8.5.x keyword (all 58), mapping each to the inventory
+ * centric: one row per CR 8.5.x keyword (all 60), mapping each to the inventory
  * id(s) that implement it, or explaining — via `status` + `notes` — why it is
  * partial / subsumed / deferred. This is where keywords that are NOT a distinct
  * `FabEffect` type (e.g. reroll, folded into replacement; transcend, a play
  * procedure) are accounted for honestly.
  *
- * Completeness (all 58 keywords present, exactly once) and id validity are
+ * Completeness (all 60 keywords present, exactly once) and id validity are
  * enforced by `keyword-effect-inventory.test.ts`.
  *
  * Citation: Flesh and Blood Comprehensive Rules §8.5 (rules.fabtcg.com/en/cr).
@@ -213,4 +213,6 @@ export const CR_SECTION_8_5_COVERAGE: readonly CrCoverageRow[] = [
     inventoryIds: ["crowd-cheers", "crowd-boos"],
   },
   { cr: "8.5.58", keyword: "Sharpen", status: "covered", inventoryIds: ["sharpen"] },
+  { cr: "8.5.59", keyword: "Cut", status: "covered", inventoryIds: ["cut"] },
+  { cr: "8.5.60", keyword: "Traverse", status: "covered", inventoryIds: ["traverse"] },
 ];

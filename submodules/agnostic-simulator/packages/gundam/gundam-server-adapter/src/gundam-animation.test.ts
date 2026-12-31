@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 import type { FilteredCardView, PacketAnimation } from "@tcg/gundam-engine";
-import type { AnimationStepV2 } from "@tcg/protocol";
+import { CARD_MOTION, type AnimationStepV2 } from "@tcg/protocol";
 import {
   gundamAnimationPlan,
   gundamLifecycleAnimationSteps,
@@ -40,11 +40,27 @@ describe("Gundam animation authoring", () => {
       ),
     );
     expect(gundamAnimationPlan("server", [animation], "p2", empty)?.steps).toEqual(local);
+    expect(local).toHaveLength(1);
     expect(local[0]).toMatchObject({
-      durationMs: 800,
+      durationMs: CARD_MOTION.transfer,
       sourceFace: "hidden",
       destinationFace: "hidden",
     });
+  });
+  it("separates a face flip from a tap without adding a reading pause", () => {
+    const entity = { kind: "entity", id: "card" } as const;
+    const state = {
+      type: "entityStateChange",
+      entity,
+      at: entity,
+      sourceFace: "public",
+      destinationFace: "public",
+    } as const;
+    const timed = prepareGundamSharedAnimationSteps([
+      { ...state, id: "turn", change: "orientation", fromRotationDeg: 0, toRotationDeg: 20 },
+      { ...state, id: "flip", change: "face", sourceFace: "hidden" },
+    ]);
+    expect(timed.map((step) => step.durationMs)).toEqual([CARD_MOTION.tap, CARD_MOTION.flip]);
   });
   it("keeps causal groups sequential and simultaneous results together", () => {
     const first: AnimationStepV2 = { id: "entry", type: "hold", durationMs: 800 };
@@ -92,7 +108,8 @@ describe("Gundam animation authoring", () => {
     expect(
       moves.every((step) => step.sourceFace === "hidden" && step.destinationFace === "hidden"),
     ).toBe(true);
-    expect(moves.at(-1)?.startAtMs).toBe(600);
+    expect(moves[1]?.startAtMs).toBe(CARD_MOTION.stagger);
+    expect(moves.at(-1)?.startAtMs).toBe(CARD_MOTION.staggerCap);
     expect(gundamLifecycleAnimationSteps(empty, after, steps, "p1")).toEqual([]);
   });
   it("derives lifecycle resource placement from the resource deck", () => {
@@ -142,6 +159,7 @@ describe("Gundam animation authoring", () => {
     );
     const server = gundamAnimationPlan("server", [animation], "p2", after)!.steps;
     for (const steps of [local, server]) {
+      expect(steps.filter((step) => step.audioCue === "resource.gain")).toHaveLength(1);
       expect(steps.filter((step) => step.type === "entityTransfer")).toEqual([
         expect.objectContaining({
           from: { kind: "zone", id: "resourceDeck:p2", ownerId: "p2" },

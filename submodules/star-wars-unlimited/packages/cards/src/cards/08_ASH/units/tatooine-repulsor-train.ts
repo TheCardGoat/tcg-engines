@@ -40,6 +40,22 @@ export const swuTatooineRepulsorTrain = {
       imageUrl:
         "https://cdn.starwarsunlimited.com//08010035_EN_Tatooine_Repulsor_Train_2ad711b473.png",
     },
+    {
+      id: "0785613758",
+      artId: "swu-db:0785613758",
+      setCode: "ASH",
+      collectorNumber: "299",
+      rarity: "uncommon",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/299.png",
+    },
+    {
+      id: "1263669112",
+      artId: "swu-db:1263669112",
+      setCode: "ASH",
+      collectorNumber: "537",
+      rarity: "uncommon",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/537.png",
+    },
   ],
   abilities: [
     ability.onAttack({

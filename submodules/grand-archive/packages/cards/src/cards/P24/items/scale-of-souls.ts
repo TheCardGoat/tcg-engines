@@ -38,32 +38,9 @@ export const scaleOfSouls: GrandArchiveCard<GrandArchiveAbilityDefinition, "card
             },
           },
           effect: {
-            kind: "conditional",
-            condition: {
-              kind: "compare",
-              comparison: {
-                left: {
-                  kind: "count",
-                  collection: {
-                    zones: ["hand"],
-                    player: "controller",
-                  },
-                },
-                operator: "eq",
-                right: {
-                  kind: "count",
-                  collection: {
-                    zones: ["memory"],
-                    player: "controller",
-                  },
-                },
-              },
-            },
-            then: {
-              kind: "recover",
-              player: "controller",
-              amount: 2,
-            },
+            kind: "recover",
+            player: "controller",
+            amount: 2,
           },
           label: {
             name: "Balance",
@@ -78,6 +55,26 @@ export const scaleOfSouls: GrandArchiveCard<GrandArchiveAbilityDefinition, "card
               },
             },
           ],
+          interveningCondition: {
+            kind: "compare",
+            comparison: {
+              left: {
+                kind: "count",
+                collection: {
+                  zones: ["hand"],
+                  player: "controller",
+                },
+              },
+              operator: "eq",
+              right: {
+                kind: "count",
+                collection: {
+                  zones: ["memory"],
+                  player: "controller",
+                },
+              },
+            },
+          },
         },
         {
           id: "0z2snsdwmx-a2",

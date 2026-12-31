@@ -29,23 +29,23 @@ For multiple defenders it branches to all participants.
 
 ## Beginning to end
 
-| Moment | What the player sees | Direct interaction and submission |
-| --- | --- | --- |
-| Main phase | “Choose an attacker”; only eligible objects glow | Tap the unit, or drag an attack card from Hand onto the field. Tap is the touch and keyboard alternative. The attacker must be awake and the server must permit a slow action. |
-| Attack-card activation, if used | Required cost prompt on divider; selected payment cards marked in Hand | Tap cost cards. The final required selection submits activation automatically. Costs/resting are part of activation, before target declaration. |
-| Attack card on Effects Stack | Public attack card and a compact response prompt | Fast responses are selected from eligible cards; otherwise use **Pass opportunity**. Negation/fizzle clears the pending attack, keeping already paid activation costs and the champion's rest. |
-| Weapon choice, if available | “Choose a weapon”; only eligible objects glow | Tap weapon to add it, or **No weapon**. Choose before declaration; it cannot be added later. Omit this step when there is no legal choice. |
-| Target choice | “Choose a target”; legal opponent objects glow | Tap a target to declare if all required inputs are complete. Cleave selects an opposing player, not individual targets. Multistrike uses the server's legal target limit. |
-| Additional declaration costs | “Pay [cost]”; eligible payment objects highlighted | Select directly in the original zones. Final required selection completes the draft and submits one atomic declaration. Cancel discards an unsubmitted draft. A refused/invalid declaration rolls back declaration steps, not earlier attack-card activation. |
-| On Attack effects / before retaliation | Current decision owner, compact occupied stack, **Pass opportunity** | Resolve On Attack effects with Opportunity. Then turn player has Opportunity before retaliation. Each response uses the existing direct-card cost/target selection grammar. |
-| Defender's retaliation choice | “Retaliate?” next to the actual defending unit | **Retaliate** rests that unit; **Take hit** declines retaliation. Only an awake defending unit with positive power qualifies. Weapons cannot be wielded for retaliation. A single decision commits immediately. |
-| Multiple defenders | The next defending unit is marked; “1 of 2” instruction | Each unit has its own explicit retaliate/decline decision. Do not treat the whole defending field as potential blockers. Auto-advance after each decision. |
-| Before damage | “Before damage”; **Pass opportunity**; small tentative damage preview near participants | This is the last response window. Preview comes from authoritative game state and is explicitly “may change.” Update after responses. Never calculate legality/damage by summing printed card text in the UI. |
-| Multiple retaliators | “Order retaliation”; numbered participant badges | Attacking player taps each retaliator in order. The final tap submits. Ordering affects processing/replacements/triggers, not simultaneous damage timing. |
-| Replacement effects | Short effect names adjacent to the affected object | The affected object's controller chooses applicable replacement ordering. Tap the next effect, then recompute choices. Only display when the engine requests it. No generic confirmation modal. |
-| Damage | “Dealing damage”; momentary damage deltas attached to affected cards | No response or “Deal damage” button. Server resolves simultaneous damage, weapon durability and state-based consequences. Brief animation must never delay an authoritative prompt. |
-| End of combat | “Finishing combat” only while unresolved effects remain | Process damage triggers/state-based checks; remove roles; move Intent to graveyard. Occupied Effects Stack remains inspectable and has ordinary Opportunity as required. |
-| Return to Main | Clear connection, participant roles and combat prompt | Return automatically after remaining effects and passes. No extra “Finish combat” or “Return to Main” confirmation. |
+| Moment                                 | What the player sees                                                                    | Direct interaction and submission                                                                                                                                                                                                                             |
+| -------------------------------------- | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Main phase                             | “Choose an attacker”; only eligible objects glow                                        | Tap the unit, or drag an attack card from Hand onto the field. Tap is the touch and keyboard alternative. The attacker must be awake and the server must permit a slow action.                                                                                |
+| Attack-card activation, if used        | Required cost prompt on divider; selected payment cards marked in Hand                  | Tap cost cards. The final required selection submits activation automatically. Costs/resting are part of activation, before target declaration.                                                                                                               |
+| Attack card on Effects Stack           | Public attack card and a compact response prompt                                        | Fast responses are selected from eligible cards; otherwise use **Pass opportunity**. Negation/fizzle clears the pending attack, keeping already paid activation costs and the champion's rest.                                                                |
+| Weapon choice, if available            | “Choose a weapon”; only eligible objects glow                                           | Tap weapon to add it, or **No weapon**. Choose before declaration; it cannot be added later. Omit this step when there is no legal choice.                                                                                                                    |
+| Target choice                          | “Choose a target”; legal opponent objects glow                                          | Tap a target to declare if all required inputs are complete. Cleave selects an opposing player, not individual targets. Multistrike uses the server's legal target limit.                                                                                     |
+| Additional declaration costs           | “Pay [cost]”; eligible payment objects highlighted                                      | Select directly in the original zones. Final required selection completes the draft and submits one atomic declaration. Cancel discards an unsubmitted draft. A refused/invalid declaration rolls back declaration steps, not earlier attack-card activation. |
+| On Attack effects / before retaliation | Current decision owner, compact occupied stack, **Pass opportunity**                    | Resolve On Attack effects with Opportunity. Then turn player has Opportunity before retaliation. Each response uses the existing direct-card cost/target selection grammar.                                                                                   |
+| Defender's retaliation choice          | “Retaliate?” next to the actual defending unit                                          | **Retaliate** rests that unit; **Take hit** declines retaliation. Only an awake defending unit with positive power qualifies. Weapons cannot be wielded for retaliation. A single decision commits immediately.                                               |
+| Multiple defenders                     | The next defending unit is marked; “1 of 2” instruction                                 | Each unit has its own explicit retaliate/decline decision. Do not treat the whole defending field as potential blockers. Auto-advance after each decision.                                                                                                    |
+| Before damage                          | “Before damage”; **Pass opportunity**; small tentative damage preview near participants | This is the last response window. Preview comes from authoritative game state and is explicitly “may change.” Update after responses. Never calculate legality/damage by summing printed card text in the UI.                                                 |
+| Multiple retaliators                   | “Order retaliation”; numbered participant badges                                        | Attacking player taps each retaliator in order. The final tap submits. Ordering affects processing/replacements/triggers, not simultaneous damage timing.                                                                                                     |
+| Replacement effects                    | Short effect names adjacent to the affected object                                      | The affected object's controller chooses applicable replacement ordering. Tap the next effect, then recompute choices. Only display when the engine requests it. No generic confirmation modal.                                                               |
+| Damage                                 | “Dealing damage”; momentary damage deltas attached to affected cards                    | No response or “Deal damage” button. Server resolves simultaneous damage, weapon durability and state-based consequences. Brief animation must never delay an authoritative prompt.                                                                           |
+| End of combat                          | “Finishing combat” only while unresolved effects remain                                 | Process damage triggers/state-based checks; remove roles; move Intent to graveyard. Occupied Effects Stack remains inspectable and has ordinary Opportunity as required.                                                                                      |
+| Return to Main                         | Clear connection, participant roles and combat prompt                                   | Return automatically after remaining effects and passes. No extra “Finish combat” or “Return to Main” confirmation.                                                                                                                                           |
 
 ## Selection grammar
 
@@ -135,7 +135,6 @@ combat state machine. Explicit response ownership, participant links, authorized
 previews, replacement options and draft/committed state need to be projected by
 the owning adapter if absent. The engine remains responsible for all rules.
 
-
 ## Shared catalog adoption audit — 5 October 2026
 
 The current standalone HTML prototype demonstrates the UX with local HTML/CSS
@@ -150,17 +149,17 @@ Review the shared catalog at
 Its inventory lives in `src/components/simulator-ui-fixture-manifest.ts` and its
 examples in `src/components/InteractionPromptFixturesPage.tsx`.
 
-| Combat requirement | Existing catalog family | Grand Archive presentation |
-| --- | --- | --- |
-| Pass opportunity | `ready-action` | One authoritative, inputless action on the divider; no second submission button. |
-| Inspect an attack card, Intent or effect | `source-inspection`, `expanded-details` | Reuse disclosure and source-inspection affordances; details stay optional and do not interrupt a choice. |
-| Attacker, weapon, defender or hand payment | `spatial-target`, `selected-target` | Highlight native cards in their existing zones. Keep count, eligibility and selected values in the shared draft. |
-| Retaliate / decline or optional weapon | `binary`, `options` | Render the named choices in the canonical action rail; submit the actual choice immediately. |
-| Several retaliators or replacement ordering | `ordering`, `direct-order` | Direct ordered selection, numbered participants and automatic commit when the required order is complete. Use the input kind actually supplied by the adapter, rather than converting every order to a partition. |
-| Optional payment or a numeric effect | `optional-amount`, `amount` | Show only when a native interaction requests it. Keep zero/decline explicit and preserve authoritative bounds. |
-| Assign damage or distribute an effect | Shared `entity-allocation` / `entity-partition` inputs; `partition` fixture where applicable | Consume only engine-requested assignments. Do not invent a damage-allocation step for ordinary combat. |
-| Candidates outside the visible board | `drawer-target` | Use an inline, authorized candidate strip only when necessary. Hand payment/targets remain in Hand. A modal is not the default combat selection surface. |
-| Opponent decision | `opponent` | Keep a concise waiting prompt; hide private choices and disable submission for the non-actor. |
+| Combat requirement                          | Existing catalog family                                                                      | Grand Archive presentation                                                                                                                                                                                        |
+| ------------------------------------------- | -------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Pass opportunity                            | `ready-action`                                                                               | One authoritative, inputless action on the divider; no second submission button.                                                                                                                                  |
+| Inspect an attack card, Intent or effect    | `source-inspection`, `expanded-details`                                                      | Reuse disclosure and source-inspection affordances; details stay optional and do not interrupt a choice.                                                                                                          |
+| Attacker, weapon, defender or hand payment  | `spatial-target`, `selected-target`                                                          | Highlight native cards in their existing zones. Keep count, eligibility and selected values in the shared draft.                                                                                                  |
+| Retaliate / decline or optional weapon      | `binary`, `options`                                                                          | Render the named choices in the canonical action rail; submit the actual choice immediately.                                                                                                                      |
+| Several retaliators or replacement ordering | `ordering`, `direct-order`                                                                   | Direct ordered selection, numbered participants and automatic commit when the required order is complete. Use the input kind actually supplied by the adapter, rather than converting every order to a partition. |
+| Optional payment or a numeric effect        | `optional-amount`, `amount`                                                                  | Show only when a native interaction requests it. Keep zero/decline explicit and preserve authoritative bounds.                                                                                                    |
+| Assign damage or distribute an effect       | Shared `entity-allocation` / `entity-partition` inputs; `partition` fixture where applicable | Consume only engine-requested assignments. Do not invent a damage-allocation step for ordinary combat.                                                                                                            |
+| Candidates outside the visible board        | `drawer-target`                                                                              | Use an inline, authorized candidate strip only when necessary. Hand payment/targets remain in Hand. A modal is not the default combat selection surface.                                                          |
+| Opponent decision                           | `opponent`                                                                                   | Keep a concise waiting prompt; hide private choices and disable submission for the non-actor.                                                                                                                     |
 
 The existing `GrandArchiveInteractionLayer.tsx` already renders the shared
 `InteractionResolutionPrompt`, with `reserveBottomTargetArea`, `instructionOnly`
@@ -187,16 +186,16 @@ recipes live in `src/components/animation-fixtures/cinematic-recipes.ts`.
 Prefer existing semantic steps for ordinary combat. Optional cinematic styles
 are effect treatments, not rules or persistent status.
 
-| Resolved event | Catalog mechanism | Minimal treatment |
-| --- | --- | --- |
-| Attack/retaliation rests a unit | `entityStateChange` — Rotate in place | Brief state transition on that card; the rested state remains in the board projection. |
-| Hand payment, attack card to Stack/Intent, Intent to graveyard | `entityTransfer` — Card transfer / Conceal and move as appropriate | Captured endpoints and one moving clone. Respect actual source/destination facing and authorization. |
-| Combat damage resolves | `combat` — Combat exchange | Short local exchange between resolved participants. Simultaneous damage must not look like sequential independent attacks. |
-| Damage or durability changes | `valueDelta` — Value loss | Small attached delta derived from authoritative changes, not printed-card arithmetic. |
-| Damage prevention resolves | Optional `shield` | Brief local protection feedback only when the game reports prevention; persistent protection uses native counters/decorations. |
-| Healing or recovery resolves | `valueDelta`; optional `heal` | Show actual gain, optionally with restrained local recovery particles. |
-| An effect resolves against a target | Default effect connection; optional `projectile` or `beam` where appropriate | Opt in per resolved behavior. Ordinary targeting does not require an elaborate cinematic. |
-| A defeated permanent leaves | `entityTransfer`; optional `dissolve` | Movement owns the disappearance; dissolve is optional feedback, never the operation that removes the object. |
+| Resolved event                                                 | Catalog mechanism                                                            | Minimal treatment                                                                                                              |
+| -------------------------------------------------------------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| Attack/retaliation rests a unit                                | `entityStateChange` — Rotate in place                                        | Brief state transition on that card; the rested state remains in the board projection.                                         |
+| Hand payment, attack card to Stack/Intent, Intent to graveyard | `entityTransfer` — Card transfer / Conceal and move as appropriate           | Captured endpoints and one moving clone. Respect actual source/destination facing and authorization.                           |
+| Combat damage resolves                                         | `combat` — Combat exchange                                                   | Short local exchange between resolved participants. Simultaneous damage must not look like sequential independent attacks.     |
+| Damage or durability changes                                   | `valueDelta` — Value loss                                                    | Small attached delta derived from authoritative changes, not printed-card arithmetic.                                          |
+| Damage prevention resolves                                     | Optional `shield`                                                            | Brief local protection feedback only when the game reports prevention; persistent protection uses native counters/decorations. |
+| Healing or recovery resolves                                   | `valueDelta`; optional `heal`                                                | Show actual gain, optionally with restrained local recovery particles.                                                         |
+| An effect resolves against a target                            | Default effect connection; optional `projectile` or `beam` where appropriate | Opt in per resolved behavior. Ordinary targeting does not require an elaborate cinematic.                                      |
+| A defeated permanent leaves                                    | `entityTransfer`; optional `dissolve`                                        | Movement owns the disappearance; dissolve is optional feedback, never the operation that removes the object.                   |
 
 The targeting glow, selected payment marks, combat connection and role labels
 are persistent interaction/state UI. They are **not** `tether`, `aura` or other
@@ -230,7 +229,6 @@ Reduced/off motion retains the settled state and readable result.
 This audit changes the design specification. Live catalog integration remains
 work to be implemented and verified through the actual game surface.
 
-
 ## Combat step and Opportunity visibility — 5 October 2026
 
 The prototype now shows a compact, non-interactive four-step line at the divider:
@@ -247,18 +245,18 @@ separate **Simulate opponent pass** control in its footer; this is not a live
 match control, nor an automatic opponent action. Both players' successive passes
 can therefore be reviewed without disguising the handoff.
 
-| Step | Exact window or decision | Response status |
-| --- | --- | --- |
-| Main, before declaration | Attack card on the Effects Stack | Opportunity before attack-card resolution; not a combat-declaration response window. |
-| Declaration | Choose attacker, weapon, target and required costs | No response window during the atomic declaration. |
-| Retaliation | Resolve On Attack effects, when present | Opportunity to respond to pending triggers/effects; shown separately from before-retaliation Opportunity. The attack-card scenario includes an illustrative On Attack trigger. |
-| Retaliation | Before retaliation | Turn player first receives Opportunity; show subsequent ownership explicitly. |
-| Retaliation | Defender decides whether each eligible unit retaliates | A prompted choice, not permission to play a response during that choice. |
-| Retaliation | After retaliation | Resolve remaining effects and successive passes before entering Damage. |
-| Damage | Before damage | Final Opportunity before damage resolution, with both players' passes visible. |
-| Damage | Order retaliation / apply replacement effects | Required engine-owned choices; do not label these as Opportunity. |
-| Damage | Dealing damage | Explicit **No opportunity · resolving damage**; no playable response controls. |
-| End | Remaining damage triggers/effects | Opportunity while the remaining Effects Stack resolves, then automatic return to Main. |
+| Step                     | Exact window or decision                               | Response status                                                                                                                                                                |
+| ------------------------ | ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Main, before declaration | Attack card on the Effects Stack                       | Opportunity before attack-card resolution; not a combat-declaration response window.                                                                                           |
+| Declaration              | Choose attacker, weapon, target and required costs     | No response window during the atomic declaration.                                                                                                                              |
+| Retaliation              | Resolve On Attack effects, when present                | Opportunity to respond to pending triggers/effects; shown separately from before-retaliation Opportunity. The attack-card scenario includes an illustrative On Attack trigger. |
+| Retaliation              | Before retaliation                                     | Turn player first receives Opportunity; show subsequent ownership explicitly.                                                                                                  |
+| Retaliation              | Defender decides whether each eligible unit retaliates | A prompted choice, not permission to play a response during that choice.                                                                                                       |
+| Retaliation              | After retaliation                                      | Resolve remaining effects and successive passes before entering Damage.                                                                                                        |
+| Damage                   | Before damage                                          | Final Opportunity before damage resolution, with both players' passes visible.                                                                                                 |
+| Damage                   | Order retaliation / apply replacement effects          | Required engine-owned choices; do not label these as Opportunity.                                                                                                              |
+| Damage                   | Dealing damage                                         | Explicit **No opportunity · resolving damage**; no playable response controls.                                                                                                 |
+| End                      | Remaining damage triggers/effects                      | Opportunity while the remaining Effects Stack resolves, then automatic return to Main.                                                                                         |
 
 Any fast response places its effect on the stack and refreshes the current
 Opportunity owner. Passing once must never imply immediate damage or skip the

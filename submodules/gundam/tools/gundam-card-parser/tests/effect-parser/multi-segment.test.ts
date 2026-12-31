@@ -6,6 +6,170 @@ import { describe, expect, test } from "vite-plus/test";
 import { parseEffect } from "../../scripts/parseEffect.ts";
 
 describe("multi-segment effects", () => {
+  test("models damage-only battles with two choices in the printed order", () => {
+    const command = parseEffect(
+      "【Main】Choose 1 enemy player. You and that player each choose 1 of your own Units. Begin a battle between them and only perform the damage step. (You choose first, then your opponent.)",
+      "command",
+    );
+    expect(command[0]?.directives).toMatchObject([
+      {
+        action: {
+          action: "chooseBattleAttacker",
+          target: { owner: "friendly" },
+          defenderChosenBy: "opponent",
+        },
+      },
+    ]);
+    const unit = parseEffect(
+      "【Once per Turn】During your turn, when you pair a Pilot with one of your Units, deploy 1 to 2 [Bit / Funnel]((Long-Range Weapon)･AP2･HP2･This Unit can't be paired with a Pilot or attack) Unit tokens.\n【Activate･Main】【Once per Turn】①：Choose 1 of your Unit tokens and 1 enemy Unit. Begin a battle between them and only perform the damage step.",
+      "unit",
+    );
+    expect(unit).toMatchObject([
+      {
+        activation: {
+          timing: ["whenPaired"],
+          conditions: [{ type: "eventPlayerIsSelf" }, { type: "isTurn", whose: "friendly" }],
+        },
+        directives: [
+          {
+            kind: "chooseOne",
+            options: [1, 2].map((count) => ({
+              directives: [
+                {
+                  action: {
+                    action: "deployToken",
+                    count,
+                    token: {
+                      printedCardNumber: "T-029",
+                      restrictions: expect.arrayContaining(["cannotPairPilot", "cannotAttack"]),
+                    },
+                  },
+                },
+              ],
+            })),
+          },
+        ],
+      },
+      {
+        cost: { payResources: 1 },
+        directives: [
+          {
+            action: {
+              action: "chooseBattleAttacker",
+              target: { owner: "friendly", isToken: true },
+              defenderChosenBy: "controller",
+            },
+          },
+        ],
+      },
+    ]);
+  });
+  test("keeps a Burst separate from both Main/Action modes and their target ranges", () => {
+    const effects = parseEffect(
+      "【Burst】Choose 1 enemy Unit. It gets AP-3 during this turn.\n【Main】/【Action】When playing this card, choose 1 of the following effects and activate it：\n■Choose 1 to 2 enemy Units with 3 or less HP. Rest them.\n■Choose 1 enemy Unit. It gets AP-3 during this turn.",
+      "command",
+    );
+    expect(effects).toMatchObject([
+      {
+        activation: { timing: ["burst"] },
+        directives: [{ action: { action: "statModifier", stat: "ap", amount: -3 } }],
+      },
+      {
+        activation: { timing: ["main", "action"] },
+        directives: [
+          {
+            kind: "chooseOne",
+            options: [
+              {
+                directives: [
+                  {
+                    action: {
+                      followUp: {
+                        directives: [
+                          {
+                            action: {
+                              action: "rest",
+                              target: {
+                                count: { min: 1, max: 2 },
+                                attributeFilters: [
+                                  { attribute: "hp", comparison: "lte", value: 3 },
+                                ],
+                              },
+                            },
+                          },
+                        ],
+                      },
+                    },
+                  },
+                ],
+              },
+              {
+                directives: [
+                  {
+                    action: {
+                      followUp: {
+                        directives: [
+                          {
+                            action: {
+                              action: "statModifier",
+                              target: { owner: "opponent", count: 1 },
+                            },
+                          },
+                        ],
+                      },
+                    },
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+    ]);
+  });
+
+  test("preserves both trash reductions and replaces the normal destroy cap on redeployment", () => {
+    const effects = parseEffect(
+      "While you have a (ZAFT) Link Unit in play, this card in your trash gets Lv. -3 and cost -3.\n【Deploy】Choose 1 enemy Unit that is Lv.3 or lower. Destroy it. If you deploy this Unit from your trash, choose 1 to 2 enemy Units that are Lv.3 or lower instead.",
+      "unit",
+    );
+    expect(effects).toMatchObject([
+      {
+        directives: [
+          { action: { action: "levelReduction", amount: 3 } },
+          { action: { action: "costReduction", amount: 3 } },
+        ],
+      },
+      {
+        directives: [
+          {
+            condition: { type: "deployedFromZone", zone: "trash" },
+            thenDirectives: [
+              { action: { action: "destroy", target: { count: { min: 1, max: 2 } } } },
+            ],
+            elseDirectives: [{ action: { action: "destroy", target: { count: 1 } } }],
+          },
+        ],
+      },
+    ]);
+  });
+
+  test("does not turn a setup reminder into a second effect", () => {
+    expect(parseEffect("(Rest a Resource when paying a cost.)", "resource")).toEqual([]);
+    expect(
+      parseEffect(
+        "(At the start of the game, place 1 active EX Base as your shield area's base.)",
+        "base",
+      ),
+    ).toEqual([]);
+    expect(
+      parseEffect(
+        "(At the start of the game, the second-turn player places 1 active EX Resource into their resource area.)\n(Rest an EX Resource then exile it from the game when paying a cost.)",
+        "resource",
+      ),
+    ).toEqual([]);
+    expect(parseEffect("【Deploy】Draw 1.", "base")).toHaveLength(1);
+  });
   test("gates an optional hand-Pilot pairing on a friendly Base condition", () => {
     const [effect] = parseEffect(
       "【Deploy】If a friendly white Base is in play, you may pair 1 (AEUG) Pilot card from your hand with this Unit.",
@@ -1092,7 +1256,11 @@ describe("multi-segment effects", () => {
       type: "triggered",
       activation: {
         timing: ["onShieldAreaCardDestroyByBattle"],
-        conditions: [{ type: "isTurn", whose: "friendly" }, { type: "eventCardIsSelf" }],
+        conditions: [
+          { type: "isTurn", whose: "friendly" },
+          { type: "eventCardIsSelf" },
+          { type: "eventDamageType", damageType: "battle" },
+        ],
       },
       directives: [
         {

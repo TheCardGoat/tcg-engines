@@ -392,7 +392,7 @@
   white-space: nowrap;
 }
 
-.chainLink img {
+.chainLink [data-naruto-card] {
   width: 18px;
   height: 25px;
   object-fit: contain;
@@ -799,7 +799,7 @@
   border-color: var(--game-accent, #eb6101);
 }
 
-.choiceOption img {
+.choiceOption [data-naruto-card] {
   width: 100%;
   border-radius: 4px;
 }
@@ -850,7 +850,7 @@
   gap: 6px;
 }
 
-.mulliganHand img {
+.mulliganHand [data-naruto-card] {
   width: 44px;
   height: 62px;
   object-fit: contain;

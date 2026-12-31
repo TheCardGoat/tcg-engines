@@ -1,6 +1,6 @@
 import {
   embracingPowerRetailStarterDeckMinotaur,
-  welcomeToNightCityRetailCorpoSecurity,
+  welcomeToNightCityRetailSwordwiseHuscle,
   welcomeToNightCityRetailGoroTakemuraVengefulBodyguard,
 } from "@tcg/cyberpunk-cards";
 
@@ -21,10 +21,10 @@ export const legendGoroTakemuraVengefulBodyguardBehavior: CyberpunkFixtureBehavi
       CYBERPUNK_P1,
       welcomeToNightCityRetailGoroTakemuraVengefulBodyguard.id,
     );
-    const corpoSecurity = await pom.getCardInZoneByDefinitionId(
+    const huscle = await pom.getCardInZoneByDefinitionId(
       "field",
       CYBERPUNK_P1,
-      welcomeToNightCityRetailCorpoSecurity.id,
+      welcomeToNightCityRetailSwordwiseHuscle.id,
     );
     const attacker = await pom.getCardInZoneByDefinitionId(
       "field",
@@ -32,27 +32,29 @@ export const legendGoroTakemuraVengefulBodyguardBehavior: CyberpunkFixtureBehavi
       embracingPowerRetailStarterDeckMinotaur.id,
     );
 
+    await pom.expectFieldCardGrantedRule(CYBERPUNK_P1, huscle.instanceId, "blocker", false);
+    await pom.resolveAttack(CYBERPUNK_P2);
+    await pom.activateAbility(goro.instanceId, 1, CYBERPUNK_P1);
     await pom.expectPendingChoiceType(CYBERPUNK_P1, "chooseTarget");
     const targets = await pom.getEligibleTargetIds(CYBERPUNK_P1);
-    if (!targets.includes(corpoSecurity.instanceId)) {
+    if (!targets.includes(huscle.instanceId)) {
       throw new Error("Expected Goro to be able to grant BLOCKER to Corpo Security.");
     }
 
-    await pom.resolveEffectTarget([corpoSecurity.instanceId], CYBERPUNK_P1);
+    await pom.resolveEffectTarget([huscle.instanceId], CYBERPUNK_P1);
 
     await pom.expectLegendCardSpent(CYBERPUNK_P1, goro.instanceId, true);
-    await pom.expectFieldCardEffectivePower(CYBERPUNK_P1, corpoSecurity.instanceId, 3);
-    await pom.expectFieldCardGrantedRule(CYBERPUNK_P1, corpoSecurity.instanceId, "blocker", true);
+    await pom.expectFieldCardEffectivePower(CYBERPUNK_P1, huscle.instanceId, 4);
+    await pom.expectFieldCardGrantedRule(CYBERPUNK_P1, huscle.instanceId, "blocker", true);
 
     const attackState = expectDefined("Goro React attack", await pom.getAttackState());
     expectEqual("Goro React attacker", attackState.attackerId, attacker.instanceId);
 
-    await pom.resolveAttack(CYBERPUNK_P2);
-    await pom.useBlocker(corpoSecurity.instanceId, CYBERPUNK_P1);
+    await pom.useBlocker(huscle.instanceId, CYBERPUNK_P1);
 
     const redirected = expectDefined("Goro redirected attack", await pom.getAttackState());
     expectEqual("Goro redirected kind", redirected.kind, "fight");
-    expectEqual("Goro redirected defender", redirected.defenderId, corpoSecurity.instanceId);
-    await pom.expectFieldCardSpent(CYBERPUNK_P1, corpoSecurity.instanceId, true);
+    expectEqual("Goro redirected defender", redirected.defenderId, huscle.instanceId);
+    await pom.expectFieldCardSpent(CYBERPUNK_P1, huscle.instanceId, true);
   },
 };

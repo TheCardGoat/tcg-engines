@@ -88,3 +88,16 @@
   font-size: 13px;
   color: rgb(53 43 36 / 70%);
 }
+
+.moveError {
+  position: fixed;
+  inset: auto 1rem 4rem;
+  z-index: 20;
+  margin-inline: auto;
+  width: fit-content;
+  max-width: calc(100% - 2rem);
+  padding: 8px 12px;
+  color: #fff;
+  background: #8a1f25;
+  border-radius: 6px;
+}

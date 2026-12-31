@@ -124,7 +124,7 @@ export const silvieSlimeSovereign: GrandArchiveCard<GrandArchiveAbilityDefinitio
                 },
                 duration: {
                   kind: "for-next-event",
-                  event: "object-entered-field",
+                  event: "card-activated",
                   expires: {
                     kind: "this-turn",
                   },

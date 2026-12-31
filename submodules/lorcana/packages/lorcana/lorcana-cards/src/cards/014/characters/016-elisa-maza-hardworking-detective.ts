@@ -31,6 +31,7 @@ export const elisaMazaHardworkingDetective: CharacterCard = {
   inkable: true,
   externalIds: {
     lorcast: "crd_816b5cef943b4639a101f20c79b654f4",
+    tcgPlayer: "722366",
   },
   text: [
     {

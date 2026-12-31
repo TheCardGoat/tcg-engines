@@ -39,6 +39,22 @@ export const swuHuyangYourAptitudeFallsShort = {
       rarity: "uncommon",
       imageUrl: "https://cdn.starwarsunlimited.com//08010056_EN_Huyang_edbfc19172.png",
     },
+    {
+      id: "4481647731",
+      artId: "swu-db:4481647731",
+      setCode: "ASH",
+      collectorNumber: "558",
+      rarity: "uncommon",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/558.png",
+    },
+    {
+      id: "8991976106",
+      artId: "swu-db:8991976106",
+      setCode: "ASH",
+      collectorNumber: "320",
+      rarity: "uncommon",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/320.png",
+    },
   ],
   abilities: [
     {

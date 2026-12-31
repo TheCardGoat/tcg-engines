@@ -15,6 +15,64 @@ export function bottomDeckCardsSimultaneously(
   state: MatchState,
   ops: Operations,
 ): void {
+  deckCardsSimultaneously(targetIds, state, ops, "bottom");
+}
+
+/** CR 11.16.1: top-deck all selected cards and attached Gear in one random batch per owner. */
+export function topDeckCardsSimultaneously(
+  targetIds: readonly CardInstanceId[],
+  state: MatchState,
+  ops: Operations,
+): void {
+  deckCardsSimultaneously(targetIds, state, ops, "top");
+}
+
+/** Expand selected hosts to include their Gear, grouped by owner for ordering. */
+export function deckOrderBatches(
+  targetIds: readonly CardInstanceId[],
+  state: MatchState,
+): { ownerId: PlayerId; cardIds: CardInstanceId[] }[] {
+  const byOwner = new Map<PlayerId, CardInstanceId[]>();
+  const included = new Set<string>();
+  for (const id of targetIds) {
+    const card = state.G.cardIndex[id as string];
+    if (!card) continue;
+    for (const movedId of [id, ...card.meta.attachedGearIds]) {
+      if (included.has(movedId as string)) continue;
+      const moved = state.G.cardIndex[movedId as string];
+      if (!moved) continue;
+      included.add(movedId as string);
+      const batch = byOwner.get(moved.ownerId) ?? [];
+      batch.push(movedId);
+      byOwner.set(moved.ownerId, batch);
+    }
+  }
+  const turnPlayer = state.G.turnMetadata.activePlayerId;
+  return [...byOwner]
+    .map(([ownerId, cardIds]) => ({ ownerId, cardIds }))
+    .sort((a, b) => Number(b.ownerId === turnPlayer) - Number(a.ownerId === turnPlayer));
+}
+
+/** Place an owner-selected order without shuffling; the first card is on top. */
+export function topDeckCardsInChosenOrder(
+  owner: PlayerId,
+  ids: readonly CardInstanceId[],
+  state: MatchState,
+  ops: Operations,
+): void {
+  for (const id of ids) {
+    if (state.G.cardIndex[id as string]?.meta.attachedToId) ops.card.detachGear(id);
+  }
+  placeOnDeck(owner, ids, state, ops, "top");
+  for (const id of ids) removeFromGameIfLegendMovesToInvalidArea(state, ops, id);
+}
+
+function deckCardsSimultaneously(
+  targetIds: readonly CardInstanceId[],
+  state: MatchState,
+  ops: Operations,
+  placement: "top" | "bottom",
+): void {
   const targetSet = new Set(targetIds.map((id) => id as string));
 
   for (const id of targetIds) {
@@ -54,7 +112,7 @@ export function bottomDeckCardsSimultaneously(
 
   for (const [owner, ids] of byOwner) {
     const shuffled = rng.shuffle(ids);
-    placeOnBottom(owner, shuffled, state, ops);
+    placeOnDeck(owner, shuffled, state, ops, placement);
   }
 
   for (const group of groups) {
@@ -65,11 +123,12 @@ export function bottomDeckCardsSimultaneously(
   state.ctx.rngState = rng.getState();
 }
 
-function placeOnBottom(
+function placeOnDeck(
   owner: PlayerId,
   ids: readonly CardInstanceId[],
   state: MatchState,
   ops: Operations,
+  placement: "top" | "bottom",
 ): void {
   const player = state.G.players[owner as string];
   const fromZones = new Map<string, CardZone>();
@@ -84,7 +143,8 @@ function placeOnBottom(
     }
   }
 
-  ops.zone.moveCardsToBottom(owner, [...ids]);
+  if (placement === "top") ops.zone.moveCardsToTop(owner, [...ids]);
+  else ops.zone.moveCardsToBottom(owner, [...ids]);
 
   for (const movedId of ids) {
     const movedCard = state.G.cardIndex[movedId as string];
@@ -98,7 +158,7 @@ function placeOnBottom(
       cardId: movedId,
       fromZone,
       toZone: "deck",
-      deckPlacement: "bottom",
+      deckPlacement: placement,
       playerId: owner,
     });
   }

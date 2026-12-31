@@ -30,7 +30,7 @@ export const plutoRescueDogI18n: Record<Languages, I18nProperties> = {
       {
         title: "À la rescousse",
         description:
-          "Lorsque vous jouez ce personnage, vous pouvez retirer jusqu'à 3 jetons Dommage de l'un de vos personnages.",
+          "Lorsque vous jouez ce personnage, vous pouvez choisir l'un de vos personnages et lui retirer jusqu'à 3 dommages.",
       },
     ],
   },
@@ -41,7 +41,7 @@ export const plutoRescueDogI18n: Record<Languages, I18nProperties> = {
       {
         title: "Correre in Soccorso",
         description:
-          "Quando giochi questo personaggio, puoi rimuovere fino a 3 danni da uno dei tuoi personaggi.",
+          "Quando giochi questo personaggio, puoi rimuovere fino a 3 danni da un tuo personaggio a tua scelta.",
       },
     ],
   },

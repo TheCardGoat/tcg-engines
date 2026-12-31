@@ -26,7 +26,7 @@ import type { GundamPlayerActions } from "./test-engine.ts";
 export type { CardRefFilter };
 
 /** Attack/enter-battle target: card ref, instance id, or the `"direct"` sentinel. */
-export type FluentBattleTarget = CardRef | "direct";
+export type FluentBattleTarget = CardRef;
 
 export interface FluentAttackBuilder {
   into(target: FluentBattleTarget): GundamPlayerActions;

@@ -547,6 +547,12 @@ export function restoreGrandArchiveMatchSnapshot(
   });
   const state: GrandArchiveMatchState = {
     ...persistedState,
+    zones: Object.fromEntries(
+      Object.entries(persistedState.zones).map(([player, zones]) => [
+        player,
+        { ...zones, "song-deck": zones["song-deck"] ?? [] },
+      ]),
+    ),
     objects,
     eventHistory,
     decision: restoreDecision(snapshotDecision),

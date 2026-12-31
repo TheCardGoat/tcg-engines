@@ -19,29 +19,29 @@ export const moanaOfMotunuiI18n: Record<Languages, I18nProperties> = {
       {
         title: "Wir kriegen das hin",
         description:
-          "Jedes Mal, wenn dieser Charakter erkundet, darfst du deine anderen Prinzessinnen bereit machen. Sie können in diesem Zug nicht mehr erkunden.",
+          "Jedes Mal, wenn dieser Charakter erkundet, darfst du deine anderen erschöpften Prinzessinnen bereit machen. Wenn du dies tust, können sie in diesem Zug nicht mehr erkunden.",
       },
     ],
   },
   fr: {
-    name: "VAIANA",
+    name: "Vaiana",
     version: "de Motunui",
     text: [
       {
-        title: "NOUS ALLONS LE RÉPARER",
+        title: "Nous allons le réparer",
         description:
-          "Lorsque ce personnage est envoyé à l'aventure, vous pouvez redresser vos autres personnages Princesse. Elles ne peuvent pas être envoyées à l'aventure pour le reste de ce tour.",
+          "Lorsque ce personnage est envoyé à l'aventure, vous pouvez redresser vos autres personnages Princesse. Si vous le faites, ils ne peuvent pas être envoyés à l'aventure pour le reste de ce tour.",
       },
     ],
   },
   it: {
-    name: "Moana",
-    version: "Of Motunui",
+    name: "Vaiana",
+    version: "Di Motunui",
     text: [
       {
-        title: "We Can Fix It",
+        title: "Possiamo Ripararlo",
         description:
-          "Whenever this character quests, you may ready your other Princess characters. They can't quest for the rest of this turn.",
+          "Ogni volta che questo personaggio va all'avventura, puoi preparare i tuoi altri personaggi Principessa impegnati. Se lo fai, non possono andare all'avventura per il resto di questo turno.",
       },
     ],
   },

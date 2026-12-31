@@ -59,11 +59,8 @@ export const lexiLivewire = defineCard(fabCardIdentitiesByCanonicalId["PFmgFK9dF
                 },
                 duration: "this-turn",
                 appliesTo: {
-                  next: {
-                    typeBox: {
-                      subtypes: ["Attack"],
-                    },
-                  },
+                  next: {},
+                  events: ["attack"],
                 },
               },
             },

@@ -8,18 +8,18 @@ export const heiheiBoatSnackP1PromoI18n: Record<Languages, I18nProperties> = {
   },
   de: {
     name: "HeiHei",
-    version: "Boat Snack",
-    text: "<Support> (Whenever this character quests, you may add their {S} to another chosen character's {S} this turn.)",
+    version: "Bootssnack",
+    text: "<Unterstützen> (Jedes Mal, wenn dieser Charakter erkundet, darfst du seine {S} in diesem Zug zur {S} eines anderen Charakters deiner Wahl addieren.)",
   },
   fr: {
-    name: "HeiHei",
-    version: "Boat Snack",
-    text: "<Support> (Whenever this character quests, you may add their {S} to another chosen character's {S} this turn.)",
+    name: "HEIHEI",
+    version: "Picoreur de bateau",
+    text: "<Soutien> (Lorsque ce personnage est envoyé à l'aventure, vous pouvez ajouter sa {S} à celle d'un autre personnage au choix pour le reste de ce tour.)",
   },
   it: {
-    name: "HeiHei",
-    version: "Boat Snack",
-    text: "<Support> (Whenever this character quests, you may add their {S} to another chosen character's {S} this turn.)",
+    name: "Heihei",
+    version: "Spuntino da Barca",
+    text: "<Aiutante> (Ogni volta che questo personaggio va all'avventura, puoi aggiungere la sua {S} alla {S} di un altro personaggio a tua scelta per questo turno.)",
   },
   es: {
     name: "Heihei",

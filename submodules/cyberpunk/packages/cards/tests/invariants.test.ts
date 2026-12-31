@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 
+import { KNOWN_SET_CODES } from "@tcg/cyberpunk-types";
+
 import { cards, rawCards, structuredCards } from "../src/index.ts";
 
 /**
@@ -16,27 +18,7 @@ import { cards, rawCards, structuredCards } from "../src/index.ts";
 const SLUG_REGEX = /^[a-z0-9-]+$/;
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const CARD_IMAGE_BASE_URL = "https://cdn.tcg.online/public/cyberpunk/cards/";
-const KNOWN_SET_CODE_VALUES: ReadonlySet<string> = new Set([
-  "alpha",
-  "PRM01",
-  "arasakademodeck",
-  "promo",
-  "spoiler",
-  "boxtoppersretail",
-  "boxtoppersbeta",
-  "embracingpowerbetastarterdeck",
-  "embracingpowerretailstarterdeck",
-  "mercdemodeck",
-  "theheistbetastarterdeck",
-  "theheistretailstarterdeck",
-  "welcometonightcitybeta",
-  "welcometonightcityretail",
-  "welcometonightcityretail-fr",
-  "prereleasebeta",
-  "edgerunneropens1",
-  "nightcitybrawls1",
-  "nightcityshowdowns1",
-]);
+const KNOWN_SET_CODE_VALUES: ReadonlySet<string> = new Set(KNOWN_SET_CODES);
 const KNOWN_LEGALITIES: ReadonlySet<string> = new Set(["legal", "not-legal"]);
 const KNOWN_COLORS: ReadonlySet<string> = new Set(["blue", "green", "red", "yellow"]);
 const KNOWN_RAW_COLORS: ReadonlySet<string> = new Set(["Blue", "Green", "Red", "Yellow"]);

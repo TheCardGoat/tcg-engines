@@ -1,5 +1,5 @@
 import { makeSimulatorRouteLoader, SimulatorRouteModule } from "./simulator-route-module";
-import { useParams, type ClientLoaderFunctionArgs } from "react-router";
+import { useParams, type LoaderFunctionArgs, type ClientLoaderFunctionArgs } from "react-router";
 import { initRootSocket, destroyRootSocket } from "../lib/gateway/root-socket";
 import { logDebugPayload } from "../lib/debug-logging";
 import { sessionGameId } from "@tcg/game-page-contract";
@@ -7,7 +7,10 @@ import { isPlayableGameSlug } from "@tcg/protocol";
 import { CyberpunkMatchLoading } from "./CyberpunkMatchLoading";
 import { SimulatorRouteStatus } from "@tcg/simulator-ui";
 
-export const loader = makeSimulatorRouteLoader("live-match");
+export async function loader(args: LoaderFunctionArgs) {
+  const { resumeQuickPractice } = await import("../games/lorcana/quick-practice.server");
+  return makeSimulatorRouteLoader("live-match", resumeQuickPractice)(args);
+}
 
 export async function clientLoader({ serverLoader }: ClientLoaderFunctionArgs) {
   const data = await serverLoader<typeof loader>().catch((error: unknown) => {

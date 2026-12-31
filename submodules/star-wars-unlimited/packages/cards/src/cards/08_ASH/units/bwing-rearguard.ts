@@ -39,6 +39,22 @@ export const swuBwingRearguard = {
       rarity: "common",
       imageUrl: "https://cdn.starwarsunlimited.com//08010078_EN_B_Wing_Rearguard_b7e04f9aa0.png",
     },
+    {
+      id: "4729114874",
+      artId: "swu-db:4729114874",
+      setCode: "ASH",
+      collectorNumber: "342",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/342.png",
+    },
+    {
+      id: "7425285737",
+      artId: "swu-db:7425285737",
+      setCode: "ASH",
+      collectorNumber: "580",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/580.png",
+    },
   ],
   abilities: [
     {

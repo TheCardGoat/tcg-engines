@@ -6,9 +6,9 @@ export const edLaughingHyenaI18n: Record<Languages, I18nProperties> = {
     version: "Laughing Hyena",
     text: [
       {
-        title: "CAUSE",
+        title: "CAUSE A PANIC",
         description:
-          "A PANIC When you play this character, you may deal 2 damage to chosen damaged character.",
+          "When you play this character, you may deal 2 damage to chosen damaged character.",
       },
     ],
   },

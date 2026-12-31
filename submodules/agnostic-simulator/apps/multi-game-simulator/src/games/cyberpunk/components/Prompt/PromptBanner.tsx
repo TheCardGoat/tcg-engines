@@ -63,7 +63,6 @@ import {
 } from "../adjustGigOptions";
 import {
   setChoiceModalOpen,
-  setChoiceModalMinimized,
   useChoiceModalExplicitlyClosed,
   useChoiceModalMinimized,
   useChoiceModalOpen,
@@ -1146,16 +1145,15 @@ export function PromptBanner({
                 ? matchState.G.cardIndex[option.sourceCardId]
                 : undefined;
               const sourceDef = sourceCard ? defOf(sourceCard) : undefined;
-              const previewable = queueChoice && hasHover && Boolean(sourceDef?.imageUrl);
+              const details = { name: option.cardName, rules: [option.abilityText] };
+              const previewable = queueChoice && hasHover;
               const showPreview = () => {
-                if (sourceDef?.imageUrl) {
-                  showCardPreview({
-                    imageUrl: sourceDef.imageUrl,
-                    face: "public",
-                    alt: option.cardName,
-                    details: { name: option.cardName },
-                  });
-                }
+                showCardPreview({
+                  imageUrl: sourceDef?.imageUrl,
+                  face: "public",
+                  alt: option.cardName,
+                  details,
+                });
               };
               return (
                 <button
@@ -1183,6 +1181,7 @@ export function PromptBanner({
                       <CardImage
                         imageUrl={sourceDef?.imageUrl}
                         alt={option.cardName}
+                        previewDetails={details}
                         disablePreview
                         className={classes.triggerQueueArt}
                       />
@@ -2717,6 +2716,13 @@ function effectTargetChoiceCopy(
   const allGear = cards.length > 0 && cards.every((card) => card.type === "gear");
   const allTrash = cards.length > 0 && cards.every((card) => card.zone === "trash");
   const sourceName = choice.payload.source?.displayName;
+
+  if (choice.payload.targetPurpose === "deckOrder") {
+    return {
+      title: "Order cards on top of your deck",
+      subtitle: "Select cards from top to bottom.",
+    };
+  }
 
   if (allEquipHosts && choice.payload.targetPurpose === "attachHost") {
     return {

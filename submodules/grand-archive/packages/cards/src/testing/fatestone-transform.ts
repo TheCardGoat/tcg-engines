@@ -1,3 +1,4 @@
+import type { cardScenario } from "./card-scenario.ts";
 import type {
   GrandArchiveAbilityDefinition,
   GrandArchiveAnyCard,
@@ -160,4 +161,27 @@ export function proveFatestoneTransformPayment(
           );
         }
       });
+}
+
+/** Set up the second face by earning and spending quest counters through real actions. */
+export function transformFabled(
+  fixture: ReturnType<typeof cardScenario>,
+  stone: GrandArchiveAnyCard<GrandArchiveAbilityDefinition>,
+  count: number,
+) {
+  const { game, p, object, pay } = fixture;
+  const source = p.card(stone),
+    hero = p.zone("field")[0]!;
+  for (const threads of p.cards(whirlwindThreads, { zone: "hand" }).slice(0, count)) {
+    p.activate(threads, { reservePayment: pay(1) });
+    passEffectsStack(game);
+  }
+  expect(object(hero).counters["named:quest"]).toBe(count);
+  p.activateAbility(source, `${stone.canonicalId}-a4`);
+  passEffectsStack(game);
+  answerDecision(game, "resolve-optional-effect", true);
+  passEffectsStack(game);
+  expect(object(source).face).toBe("transformed");
+  expect(object(hero).counters["named:quest"] ?? 0).toBe(0);
+  return source;
 }

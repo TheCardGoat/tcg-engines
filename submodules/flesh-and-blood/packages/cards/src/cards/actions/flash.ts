@@ -1,11 +1,12 @@
 import { goAgain } from "../shared/keywords.ts";
-import { definePitchFamily } from "../../authoring/pitch-family.ts";
+import { definePitchFamily, pitchMap } from "../../authoring/pitch-family.ts";
 import { fabPitchFamilies } from "../../generated/card-identities/actions/flash.generated.ts";
 
 export const flash = definePitchFamily(fabPitchFamilies["flash"], {
+  parameters: pitchMap({ red: 0, yellow: 1, blue: 2 }),
   keywords: [goAgain],
 
-  abilities: () => ({
+  abilities: (minimumCost) => ({
     grantProperty: {
       kind: "resolution",
       effect: {
@@ -25,7 +26,7 @@ export const flash = definePitchFamily(fabPitchFamilies["flash"], {
             },
             cost: {
               op: "gte",
-              value: 0,
+              value: minimumCost,
             },
           },
         },

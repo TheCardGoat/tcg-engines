@@ -29,7 +29,7 @@ export interface MobileActionBarProps {
 /**
  * Bottom action bar for mobile portrait. Replaces the cockpit Pass-Turn
  * button (absolute right-center on desktop) and the sidebar footer actions.
- * Fills the `--mobile-menubar-height` chrome slot plus safe-area inset.
+ * The viewport shell reserves the rail height and safe-area inset.
  */
 export function MobileActionBar({
   canPassTurn,
@@ -75,6 +75,7 @@ export function MobileActionBar({
   return (
     <>
       <SimulatorMatchActionDock
+        style={{ paddingBlock: 0 }}
         className="gd-dark-surface min-w-0 border-l border-hud-border bg-hud-deep [--match-sidebar-type-action:var(--text-hud-md)]"
         undo={
           <UndoButton

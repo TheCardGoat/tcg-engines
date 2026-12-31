@@ -16,22 +16,7 @@ export function useFabCardPresentation(
   useEffect(() => {
     void registry.ensure(definitions);
   }, [registry, definitions, requestKey]);
-  const records = registry.getRecords();
-  const missingIds = definitions
-    .filter(
-      (definition) =>
-        ![
-          definition.canonicalId,
-          definition.slug,
-          definition.name,
-          ...(definition.base?.names ?? []),
-        ].some(
-          (reference) =>
-            reference &&
-            (records.records[reference] || records.records[records.aliases[reference] ?? ""]),
-        ),
-    )
-    .map((definition) => definition.canonicalId);
+  const missingIds = snapshot.resolver.missingPresentationIds(definitions);
   if (snapshot.status === "error") {
     return {
       kind: "error",

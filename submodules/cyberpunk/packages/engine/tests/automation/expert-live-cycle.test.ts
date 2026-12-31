@@ -23,11 +23,13 @@ function regressionEngine(): LocalEngine {
     }),
   );
   for (const [index, command] of fixture.commands.entries()) {
+    const result = engine.processCommand(
+      { commandID: `fixture:${index}`, move: command.move, input: { args: command.args } },
+      createPlayerId(command.playerId),
+    );
     expect(
-      engine.processCommand(
-        { commandID: `fixture:${index}`, move: command.move, input: { args: command.args } },
-        createPlayerId(command.playerId),
-      ).success,
+      result.success,
+      `Fixture command ${index} ${command.move}: ${JSON.stringify(result)}`,
     ).toBe(true);
   }
   return engine;

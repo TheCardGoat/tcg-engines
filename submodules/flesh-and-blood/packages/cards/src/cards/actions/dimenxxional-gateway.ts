@@ -1,11 +1,13 @@
 import { definePitchFamily, pitchMap } from "../../authoring/pitch-family.ts";
 import { fabPitchFamilies } from "../../generated/card-identities/actions/dimenxxional-gateway.generated.ts";
 import { goAgain, opt } from "../shared/keywords.ts";
+const optCount = pitchMap({ red: 3, yellow: 2, blue: 1 });
 export const dimenxxionalGateway = definePitchFamily(fabPitchFamilies["dimenxxional-gateway"], {
+  parameters: optCount,
   keywords: pitchMap({
-    red: [opt(3), goAgain],
-    yellow: [opt(2), goAgain],
-    blue: [opt(1), goAgain],
+    red: [opt(optCount.red), goAgain],
+    yellow: [opt(optCount.yellow), goAgain],
+    blue: [opt(optCount.blue), goAgain],
   }),
   abilities: () => ({
     resolutionSequence: {

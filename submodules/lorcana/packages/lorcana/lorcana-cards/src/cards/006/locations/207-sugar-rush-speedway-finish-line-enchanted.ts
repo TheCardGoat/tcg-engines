@@ -36,7 +36,7 @@ export const sugarRushSpeedwayFinishLineEnchanted: LocationCard = {
   },
   text: [
     {
-      title: "BRING IT HOME, LITTLE ONE!",
+      title: "BRING IT HOME, KID!",
       description:
         "When you move a character here from another location, you may banish this location to gain 3 lore and draw 3 cards.",
     },
@@ -44,7 +44,7 @@ export const sugarRushSpeedwayFinishLineEnchanted: LocationCard = {
   abilities: [
     {
       id: "cxj-1",
-      name: "BRING IT HOME, LITTLE ONE!",
+      name: "BRING IT HOME, KID!",
       trigger: {
         event: "move",
         on: "CHARACTERS_HERE",
@@ -83,7 +83,7 @@ export const sugarRushSpeedwayFinishLineEnchanted: LocationCard = {
         },
         type: "optional",
       },
-      text: "BRING IT HOME, LITTLE ONE! When you move a character here from another location, you may banish this location to gain 3 lore and draw 3 cards.",
+      text: "BRING IT HOME, KID! When you move a character here from another location, you may banish this location to gain 3 lore and draw 3 cards.",
       type: "triggered",
     },
   ],

@@ -28,7 +28,8 @@ export const sackTheShifty = definePitchFamily(fabPitchFamilies["sack-the-shifty
             kind: "any",
           },
           observes: {
-            kind: "none",
+            kind: "source",
+            selector: "object",
           },
         },
       },

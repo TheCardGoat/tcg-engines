@@ -21,7 +21,7 @@ export const elsaSpiritOfWinterEnchantedI18n: Record<Languages, I18nProperties> 
     text: [
       {
         title:
-          "<Gestaltwandel> 6 (Du kannst 6 {I} zahlen, um diesen Charakter auf einen deiner Elsa-Charaktere auszuspielen.)",
+          "<Gestaltwandel> 6 {I} (Du kannst 6 {I} zahlen, um diesen Charakter auf einen deiner Elsa-Charaktere auszuspielen.)",
       },
       {
         title: "Eiseskälte",
@@ -31,15 +31,15 @@ export const elsaSpiritOfWinterEnchantedI18n: Record<Languages, I18nProperties> 
     ],
   },
   fr: {
-    name: "ELSA",
+    name: "Elsa",
     version: "Esprit de l'hiver",
     text: [
       {
         title:
-          "<Alter> 6 (Vous pouvez payer 6 {I} pour jouer ce personnage sur l'un de vos personnages Elsa.)",
+          "<Alter> 6 {I} (Vous pouvez payer 6 {I} pour jouer ce personnage sur l'un de vos personnages Elsa.)",
       },
       {
-        title: "GEL \\INTENSE",
+        title: "Gel intense",
         description:
           "Lorsque vous jouez ce personnage, choisissez jusqu'à 2 personnages et épuisez-les. Ils ne peuvent pas être redressés au début de leur prochain tour.",
       },
@@ -47,16 +47,16 @@ export const elsaSpiritOfWinterEnchantedI18n: Record<Languages, I18nProperties> 
   },
   it: {
     name: "Elsa",
-    version: "Spirit of Winter",
+    version: "Spirito dell'Inverno",
     text: [
       {
         title:
-          "<Shift> 6 (You may pay 6 {I} to play this on top of one of your characters named Elsa.)",
+          "<Trasformazione> 6 {I} (Puoi pagare 6 {I} per giocare questa carta sopra a uno dei tuoi personaggi chiamato Elsa.)",
       },
       {
-        title: "Deep Freeze",
+        title: "Gelo Profondo",
         description:
-          "When you play this character, exert up to 2 chosen characters. They can't ready at the start of their next turn.",
+          "Quando giochi questo personaggio, impegna fino a 2 personaggi a tua scelta. Non si possono preparare all'inizio del loro prossimo turno.",
       },
     ],
   },

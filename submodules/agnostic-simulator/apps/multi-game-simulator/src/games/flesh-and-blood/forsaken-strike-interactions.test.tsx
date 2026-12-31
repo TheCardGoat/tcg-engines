@@ -76,7 +76,7 @@ describe("Forsaken Strike — six-reward interaction", () => {
         /^Create a Gate to/,
         /^This gets \+2/,
         /^Create a Gate to/,
-        /^This gets go again$/,
+        /^This gets go again\.$/,
         /^This gets \+2/,
       ];
       for (const [index, name] of rewards.entries()) {

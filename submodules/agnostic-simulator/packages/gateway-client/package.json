@@ -16,11 +16,11 @@
     }
   },
   "scripts": {
-    "typecheck": "tsc --noEmit",
-    "check-types": "tsc --noEmit",
+    "typecheck": "bun check --no-script",
+    "check-types": "bun check --no-script",
     "test": "vp test run --configLoader runner",
-    "format": "vp fmt ./src",
-    "lint": "vp lint ./src"
+    "format": "bun fmt --no-script ./src",
+    "lint": "bun lint --no-script ./src"
   },
   "dependencies": {
     "@tcg/protocol": "link:../protocol",

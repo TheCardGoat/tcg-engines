@@ -356,6 +356,24 @@ export function fusedResolution(effect: FabEffect): RulesOnlyAbility<FabResoluti
   };
 }
 
+/** CR 6.3.2a. Re-evaluate the source after power changes, including reactions. */
+export function whilePowerExceedsBase(
+  effect: FabEffect,
+): RulesOnlyAbility<FabNonTriggeredStaticAbility> {
+  return {
+    kind: "static",
+    staticKind: "while",
+    condition: {
+      type: "object-numeric-comparison",
+      property: "power",
+      left: "current",
+      op: "gt",
+      right: "base",
+    },
+    effect,
+  };
+}
+
 /** Continuous static ability active while the source is fused. */
 export function fusedWhile(effect: FabEffect): RulesOnlyAbility<FabNonTriggeredStaticAbility> {
   return {

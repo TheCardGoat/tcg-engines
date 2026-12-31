@@ -57,7 +57,7 @@ export const insidiousChill = definePitchFamily(fabPitchFamilies["insidious-chil
         },
       },
     },
-    wheneverIceFuseRemoveFrostCounterInsidiousChillTargetDiscardsUnlessPayResourceResource: {
+    discardUnlessPaidOnIceFusion: {
       kind: "static",
       staticKind: "triggered",
       trigger: {
@@ -68,18 +68,8 @@ export const insidiousChill = definePitchFamily(fabPitchFamilies["insidious-chil
             kind: "player",
             player: "ability-controller",
           },
-          observes: {
-            kind: "event-object",
-            selector: "fused-card",
-            relationship: {
-              kind: "any",
-            },
-            filter: {
-              typeBox: {
-                supertypes: ["Ice"],
-              },
-            },
-          },
+          observes: { kind: "none" },
+          fusedSupertype: "Ice",
         },
       },
       resolution: {
@@ -93,16 +83,7 @@ export const insidiousChill = definePitchFamily(fabPitchFamilies["insidious-chil
               name: "frost",
             },
             count: 1,
-            target: {
-              selector: "object",
-              declared: "at-resolution",
-              player: "controller",
-              zones: ["permanent"],
-              filter: {
-                name: "Insidious Chill",
-              },
-              count: 1,
-            },
+            target: { selector: "self" },
           },
           then: {
             type: "unless",
@@ -111,7 +92,10 @@ export const insidiousChill = definePitchFamily(fabPitchFamilies["insidious-chil
               target: {
                 selector: "object",
                 declared: "at-resolution",
-                player: "opponent",
+                player: { binding: "chill-target-hero" },
+                chooser: { binding: "chill-target-hero" },
+                playerTarget: { selector: "any-hero" },
+                playerTargetBinding: "chill-target-hero",
                 zones: ["hand"],
                 count: 1,
               },
@@ -123,7 +107,7 @@ export const insidiousChill = definePitchFamily(fabPitchFamilies["insidious-chil
                 type: "resources",
                 amount: 2,
               },
-              payer: "opponent",
+              payer: { binding: "chill-target-hero" },
             },
           },
         },

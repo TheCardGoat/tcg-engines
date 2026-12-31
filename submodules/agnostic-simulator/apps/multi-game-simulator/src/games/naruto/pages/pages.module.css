@@ -96,9 +96,9 @@
   color: #f8fbff;
   font: inherit;
   transition:
-    border-color 160ms ease,
-    box-shadow 160ms ease,
-    background 160ms ease;
+    border-color var(--tcg-motion-control, 160ms) ease,
+    box-shadow var(--tcg-motion-control, 160ms) ease,
+    background var(--tcg-motion-control, 160ms) ease;
 }
 
 .field select:hover,
@@ -154,9 +154,9 @@
   cursor: pointer;
   box-shadow: 0 8px 20px rgba(235, 97, 1, 0.22);
   transition:
-    background 160ms ease,
-    transform 160ms ease,
-    box-shadow 160ms ease;
+    background var(--tcg-motion-control, 160ms) ease,
+    transform var(--tcg-motion-control, 160ms) ease,
+    box-shadow var(--tcg-motion-control, 160ms) ease;
 }
 
 .startButton:hover {

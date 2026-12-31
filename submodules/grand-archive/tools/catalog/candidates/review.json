@@ -1,0 +1,4170 @@
+{
+  "schemaVersion": 2,
+  "released": {
+    "source": "gatcg-index-api",
+    "sourceUrl": "https://api.gatcg.com/cards/search",
+    "openApiUrl": "https://api.gatcg.com/openapi.json",
+    "fetchedAt": "2026-08-22T21:53:23.690Z",
+    "sha256": "dfcb3e5edaa77e0b34e8ac8a35d7065bf5c67aaa358604f6d4f478b1fbbe4af8"
+  },
+  "candidate": {
+    "source": "gatcg-index-api",
+    "sourceUrl": "https://api.gatcg.com/cards/search",
+    "openApiUrl": "https://api.gatcg.com/openapi.json",
+    "fetchedAt": "2026-12-20T10:15:04.183Z",
+    "sha256": "3502b2e402ef185fc3e4c183e54f430992d349a9154ff1cda1d71b9258de2c0d"
+  },
+  "compilerVersion": 6,
+  "summary": {
+    "cards": 2792,
+    "printings": 5529,
+    "newCards": 297,
+    "newCardsWithTestReferences": 297,
+    "newPrintings": 589,
+    "newCardsFullyParsed": 297,
+    "parsed": 5136,
+    "unparsed": 0
+  },
+  "pending": [
+    {
+      "id": "01YEKMfWSO",
+      "slug": "sting-prowler",
+      "newCard": true,
+      "testFiles": ["candidate-damage.test.ts", "candidate-marked.test.ts"],
+      "printings": ["PbbgLuDDN8"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "0ifIOJTTQE",
+      "slug": "lightnings-premonition",
+      "newCard": true,
+      "testFiles": ["candidate-harmonize.test.ts"],
+      "printings": ["fV76ildo23", "cIVROmZjvo"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "0jgcHR7wFp",
+      "slug": "half-angels-echo",
+      "newCard": true,
+      "testFiles": ["candidate-songs.test.ts"],
+      "printings": ["VzXPMTmVJf"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "0LcN8mTQQG",
+      "slug": "poitier-afterlifes-conductor",
+      "newCard": true,
+      "testFiles": ["candidate-ephemerate.test.ts"],
+      "printings": ["hrr1RjhEW8", "JVjG9lLESI"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "0WgtmLuYpA",
+      "slug": "weiss-pawn",
+      "newCard": true,
+      "testFiles": ["candidate-expansion-pawns.test.ts"],
+      "printings": ["zN2ZuHSykQ"],
+      "executable": 3,
+      "unparsed": []
+    },
+    {
+      "id": "10u5ldz371",
+      "slug": "meteoric-volley",
+      "newCard": false,
+      "printings": ["g5gESOCf8z", "9LfdbstIgg"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "10zrMmtUg2",
+      "slug": "aenean-swelling-tides",
+      "newCard": false,
+      "printings": ["JhDpvPYjgM"],
+      "executable": 3,
+      "unparsed": []
+    },
+    {
+      "id": "14hr8i5oix",
+      "slug": "overpowering-defense",
+      "newCard": false,
+      "printings": ["ztOpwYalan"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "172utOanGk",
+      "slug": "pure-cytosynth",
+      "newCard": false,
+      "printings": ["SFSdDGw3qH"],
+      "executable": 3,
+      "unparsed": []
+    },
+    {
+      "id": "18Xj52f2Ur",
+      "slug": "leviathan-irruption",
+      "newCard": true,
+      "testFiles": ["candidate-counter-payments.test.ts"],
+      "printings": ["WoeEsehgJ6"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "1a5zdqgydt",
+      "slug": "nocturnes-oblivion",
+      "newCard": false,
+      "printings": ["ikllrGzsAA"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "1Awcc4Owca",
+      "slug": "countercurrent-raider",
+      "newCard": true,
+      "testFiles": ["candidate-ephemerate.test.ts"],
+      "printings": ["XgcxyF9m3C"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "1bxh5xz2uz",
+      "slug": "reverse-affliction",
+      "newCard": false,
+      "printings": ["zT8psWzz5Z"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "1cFzG361bX",
+      "slug": "preemptive-ward",
+      "newCard": true,
+      "testFiles": ["candidate-expansion-deck.test.ts"],
+      "printings": ["Rpag7QxKAh"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "1IYQ1QA1yB",
+      "slug": "lapith-of-higher-ground",
+      "newCard": true,
+      "testFiles": ["candidate-marked.test.ts"],
+      "printings": ["bGCbWuS7z7", "0lRBZQxXHg"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "1keruycrwi",
+      "slug": "devouring-malice",
+      "newCard": false,
+      "printings": ["amZOGrBYKD"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "1mqYgiSXvU",
+      "slug": "songstress-incantation",
+      "newCard": true,
+      "testFiles": ["candidate-songs.test.ts"],
+      "printings": ["2iyHEmlMIA"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "1t3dvor61i",
+      "slug": "lamentations-toll",
+      "newCard": false,
+      "printings": ["tnne0shFW9"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "1wl8ao8bls",
+      "slug": "carter-synthetic-reaper",
+      "newCard": false,
+      "printings": ["N76FaCdXn3"],
+      "executable": 3,
+      "unparsed": []
+    },
+    {
+      "id": "1XegCUjBnY",
+      "slug": "life-essence-amulet",
+      "newCard": false,
+      "printings": ["at9rq2swig", "BqSXny2ZbH"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "267kgpwjmc",
+      "slug": "ignite-fate",
+      "newCard": false,
+      "printings": ["bg5teKqYjc"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "29bvfw3te2",
+      "slug": "indolent-leisure",
+      "newCard": false,
+      "printings": ["jhQQO57Dc9"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "2GkEJOhkhY",
+      "slug": "protocol-duplication",
+      "newCard": true,
+      "testFiles": ["candidate-programs.test.ts"],
+      "printings": ["VzlzKhEMwX"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "2gv7DC0KID",
+      "slug": "grand-crusaders-ring",
+      "newCard": false,
+      "printings": ["UyCz8E8Jpy", "9FZf9oa8yR"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "2snsdwmxz1",
+      "slug": "umbral-tithe",
+      "newCard": false,
+      "printings": ["xM1s7eQeU5"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "2TtCtQcDKX",
+      "slug": "multistroke-flash",
+      "newCard": true,
+      "testFiles": ["candidate-combat-bonuses.test.ts"],
+      "printings": ["6GyHM9L9dE"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "2wvg8TAwkz",
+      "slug": "protocol-overheat",
+      "newCard": true,
+      "testFiles": ["candidate-programs.test.ts"],
+      "printings": ["7ORYPcK2iZ"],
+      "executable": 3,
+      "unparsed": []
+    },
+    {
+      "id": "2zCWq2DUDt",
+      "slug": "blightheart-thaumaturge",
+      "newCard": false,
+      "printings": ["Azh62SsD1R"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "30bJo25MTk",
+      "slug": "automaton-processor",
+      "newCard": true,
+      "testFiles": ["candidate-link-thresholds.test.ts"],
+      "printings": ["t2UVBTX96U"],
+      "executable": 3,
+      "unparsed": []
+    },
+    {
+      "id": "33mLTmf6Kz",
+      "slug": "ciel-astral-projection",
+      "newCard": true,
+      "testFiles": ["candidate-scaling.test.ts"],
+      "printings": ["0Wez9WDCEx", "iykOhxCsEn"],
+      "executable": 3,
+      "unparsed": []
+    },
+    {
+      "id": "34LnsLl0sI",
+      "slug": "ganiedas-memories",
+      "newCard": true,
+      "testFiles": ["candidate-memory.test.ts"],
+      "printings": ["dEfTTbUHyZ"],
+      "executable": 3,
+      "unparsed": []
+    },
+    {
+      "id": "361DSoqbyL",
+      "slug": "amped-bandmate",
+      "newCard": true,
+      "testFiles": ["candidate-songs.test.ts"],
+      "printings": ["jvNBCMygmm"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "38oEAzdP20",
+      "slug": "beatrice-cybernetic-catalyst",
+      "newCard": true,
+      "testFiles": ["candidate-compiled.test.ts"],
+      "printings": ["JLXiWnvIT8", "d8TxoP4Poz", "gwBM5LBXY9"],
+      "executable": 3,
+      "unparsed": []
+    },
+    {
+      "id": "3DCP7WmBpx",
+      "slug": "elysian-test-subject",
+      "newCard": false,
+      "printings": ["a1SWZ1H3EE", "44NheMVrg2"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "3gNdl3BERA",
+      "slug": "valet-jack-of-hearts",
+      "newCard": true,
+      "testFiles": ["candidate-alternative-payments.test.ts"],
+      "printings": ["9T3pucYpQm", "c31gVXMdds"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "3LP820uQa5",
+      "slug": "machine-assembler",
+      "newCard": true,
+      "testFiles": ["candidate-compiled.test.ts"],
+      "printings": ["Gc4rY3Cbgg"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "3toyIDa7j5",
+      "slug": "sonic-boom-thunders-echo",
+      "newCard": true,
+      "testFiles": ["candidate-zone-effects.test.ts"],
+      "printings": ["zuhA7UfPc3", "HxiXBDN0HF"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "3TSih3nbDE",
+      "slug": "angel-in-disguise",
+      "newCard": true,
+      "testFiles": ["candidate-songs.test.ts"],
+      "printings": ["cEC62130u5", "Lilb4J6Srz"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "3xJ0Nfvr5s",
+      "slug": "pericardium-fractal",
+      "newCard": true,
+      "testFiles": ["candidate-combat-bonuses.test.ts"],
+      "printings": ["YusHC6tUJ0"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "3zb9p4lgdl",
+      "slug": "fractal-of-rain",
+      "newCard": false,
+      "printings": ["7XU8vIlCUo", "gjXJ7bzhUj"],
+      "executable": 3,
+      "unparsed": []
+    },
+    {
+      "id": "3zc9p4lpnv",
+      "slug": "clockwork-amalgam",
+      "newCard": false,
+      "printings": ["SsErfs0IQ5"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "3zvDCFRaoH",
+      "slug": "bloodseeker-magus",
+      "newCard": false,
+      "printings": ["NQeF587zTL"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "40lgjj1yS3",
+      "slug": "luminous-quartz",
+      "newCard": false,
+      "printings": ["YWP8OmFK7f"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "45vkg8yB4o",
+      "slug": "safeguard-templar",
+      "newCard": true,
+      "testFiles": ["candidate-pantheon.test.ts"],
+      "printings": ["cXhCHPZSb2"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "494zcdJQbw",
+      "slug": "aiss-yustera",
+      "newCard": true,
+      "testFiles": ["candidate-songs.test.ts"],
+      "printings": ["NtlPAOIoLn", "zq6N1TAJmC"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "4dxbX5o6Cq",
+      "slug": "galvanic-necklace",
+      "newCard": true,
+      "testFiles": ["candidate-expansion-deck.test.ts"],
+      "printings": ["19WOAOmkJF"],
+      "executable": 3,
+      "unparsed": []
+    },
+    {
+      "id": "4e1gqwah01",
+      "slug": "corsair-captain",
+      "newCard": false,
+      "printings": ["hB8ddY95Az"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "4FtNBFaOJp",
+      "slug": "dante-hemomancer",
+      "newCard": false,
+      "printings": ["HA4HVUbuy0"],
+      "executable": 3,
+      "unparsed": []
+    },
+    {
+      "id": "4hm8uzmf8v",
+      "slug": "feathery-tune",
+      "newCard": false,
+      "printings": ["gLZtO2cwvk"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "4ns2jbt4hq",
+      "slug": "break-apart",
+      "newCard": false,
+      "printings": ["B5gY2gLU6t", "t6X1ajZ8XP"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "4uXTAYUlqI",
+      "slug": "cocytean-relic",
+      "newCard": true,
+      "testFiles": ["candidate-restrictions.test.ts"],
+      "printings": ["3BYsiilZNp"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "4yPX2bVqKu",
+      "slug": "spellshield-double",
+      "newCard": true,
+      "testFiles": ["candidate-damage.test.ts"],
+      "printings": ["gIESmi7MmZ"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "5780RvRwiz",
+      "slug": "ciacco-cerberus-butcher",
+      "newCard": true,
+      "testFiles": ["candidate-restrictions.test.ts"],
+      "printings": ["eIcQyO0fWF", "XcRPabwYsa"],
+      "executable": 3,
+      "unparsed": []
+    },
+    {
+      "id": "5aWf4XmyiL",
+      "slug": "hypothermic-biroid",
+      "newCard": true,
+      "testFiles": ["candidate-restrictions.test.ts"],
+      "printings": ["AygxWoAcsZ"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "5PrFgfyg73",
+      "slug": "spellweaver-mentor",
+      "newCard": true,
+      "testFiles": ["candidate-expansion-performers.test.ts"],
+      "printings": ["kUEzRfFqRV"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "5pw07bh5wf",
+      "slug": "fractal-of-sparks",
+      "newCard": false,
+      "printings": ["jyugr0j6s8", "VgxMOAkbma"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "5Qtu09P9k0",
+      "slug": "unwound-timepiece",
+      "newCard": true,
+      "testFiles": ["candidate-expansion-search.test.ts"],
+      "printings": ["qSAmzRKRWz"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "5tz8bwcoel",
+      "slug": "effluve-guard",
+      "newCard": false,
+      "printings": ["zzijzy25Ts"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "68ZcOVfJn6",
+      "slug": "scalding-aethercharge",
+      "newCard": true,
+      "testFiles": ["candidate-damage-triggers.test.ts"],
+      "printings": ["FgUuQvo5JC"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "6F5hCQ8I9S",
+      "slug": "destined-encounter",
+      "newCard": false,
+      "printings": ["BM6qMjj4cJ"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "6xrqJvMjHX",
+      "slug": "in-vitro-nostalgia",
+      "newCard": true,
+      "testFiles": ["candidate-ephemerate.test.ts"],
+      "printings": ["JDemCpR4bS"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "71k4YomVjX",
+      "slug": "blightheart-adept",
+      "newCard": false,
+      "printings": ["tGoYtIVhiJ"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "74nRx48ycG",
+      "slug": "electrostatic-discharge",
+      "newCard": true,
+      "testFiles": ["candidate-negation.test.ts"],
+      "printings": ["UJJ0NKhtbP", "uHx7huqurN"],
+      "executable": 3,
+      "unparsed": []
+    },
+    {
+      "id": "7IVQRtJFa8",
+      "slug": "gencode-womb",
+      "newCard": false,
+      "printings": ["tjBcLbbynk"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "7O1R8PHJfR",
+      "slug": "evil-claw-calcabrina",
+      "newCard": true,
+      "testFiles": ["candidate-cascade.test.ts"],
+      "printings": ["AJTRFDfBVn"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "7PpyBdi0cb",
+      "slug": "silence-the-soul",
+      "newCard": true,
+      "testFiles": ["candidate-zone-effects.test.ts"],
+      "printings": ["fsk3ahD7iU"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "84YTQPTvar",
+      "slug": "dante-aenean-initiate",
+      "newCard": false,
+      "printings": ["YJfPnOfKTD"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "8hqHAU0Xj6",
+      "slug": "core-fractal",
+      "newCard": false,
+      "printings": ["YTIig6ZJMQ"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "8ItoFYQW4T",
+      "slug": "blood-offering",
+      "newCard": true,
+      "testFiles": ["candidate-shared-sacrifices.test.ts"],
+      "printings": ["kq0OqyeXIC"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "8NlodaRGjB",
+      "slug": "kizuna-ai-virtual-artist",
+      "newCard": true,
+      "testFiles": ["candidate-songs.test.ts"],
+      "printings": ["CbKPbnu8Jn", "qbtdscGqQi", "W0mz1d5AE7", "EfVW1kMKm6"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "8svNnvvODq",
+      "slug": "briny-polliwog",
+      "newCard": true,
+      "testFiles": ["candidate-expansion-combat.test.ts"],
+      "printings": ["uhk3t6kWCp"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "92mnQJPfR8",
+      "slug": "angel-attendant",
+      "newCard": false,
+      "printings": ["PuGNV17tsP"],
+      "executable": 3,
+      "unparsed": []
+    },
+    {
+      "id": "97tIIqzblM",
+      "slug": "protocol-vigor",
+      "newCard": true,
+      "testFiles": [
+        "candidate-compiled.test.ts",
+        "candidate-expansion-barriers.test.ts",
+        "candidate-link-thresholds.test.ts",
+        "candidate-programs.test.ts",
+        "candidate-virgilian.test.ts",
+        "candidate-virus.test.ts",
+        "candidate-zone-effects.test.ts"
+      ],
+      "printings": ["wzim3xRerT"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "9gv4vm4kj3",
+      "slug": "backup-charger",
+      "newCard": false,
+      "printings": ["D0oJudwA5j"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "9jiUWCU8dP",
+      "slug": "time-dilation",
+      "newCard": true,
+      "testFiles": ["candidate-time.test.ts"],
+      "printings": ["vg4uJ1KXaQ"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "9owQoFU1Tz",
+      "slug": "clover-treehouse",
+      "newCard": true,
+      "testFiles": ["candidate-expansion-suited.test.ts"],
+      "printings": ["FgM4sPWZOF"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "9q1wl8ao8b",
+      "slug": "crimson-tear",
+      "newCard": false,
+      "printings": ["eP4da9OTN5"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "9qDX5eOSR4",
+      "slug": "lesser-boon-of-incitement",
+      "newCard": true,
+      "testFiles": ["candidate-boons.test.ts"],
+      "printings": ["iLvZdsdVqM"],
+      "executable": 3,
+      "unparsed": []
+    },
+    {
+      "id": "9WQZUGyMDr",
+      "slug": "neos-essence",
+      "newCard": true,
+      "testFiles": [
+        "candidate-alternative-payments.test.ts",
+        "candidate-cascade.test.ts",
+        "candidate-compiled.test.ts",
+        "candidate-expansion-items.test.ts"
+      ],
+      "printings": ["Ci671n1Qut"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "AACH0EPqqL",
+      "slug": "shamrock-forest",
+      "newCard": true,
+      "testFiles": ["candidate-suited.test.ts"],
+      "printings": ["q37WfYngpu"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "ad2rLgx3Wu",
+      "slug": "protocol-protection",
+      "newCard": true,
+      "testFiles": ["candidate-programs.test.ts", "candidate-virgilian.test.ts"],
+      "printings": ["zS5rBzYo4E"],
+      "executable": 3,
+      "unparsed": []
+    },
+    {
+      "id": "AilaEbfFA9",
+      "slug": "casella-wistful-refrain",
+      "newCard": true,
+      "testFiles": ["candidate-songs.test.ts"],
+      "printings": ["t19AAwcyVn", "40guVvSa69", "aAe4Rbx72f", "qiQdHCrsWN"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "ajkTLXYL5v",
+      "slug": "four-of-clubs",
+      "newCard": true,
+      "testFiles": ["candidate-boons.test.ts", "candidate-expansion-search.test.ts"],
+      "printings": ["WZBnIKV56E"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "aLKqGP0Fjc",
+      "slug": "cremate",
+      "newCard": true,
+      "testFiles": ["candidate-expansion-targets.test.ts"],
+      "printings": ["9zTJOMpKXq", "2bI1koRgq4"],
+      "executable": 3,
+      "unparsed": []
+    },
+    {
+      "id": "aLsD1Newpr",
+      "slug": "spirit-of-dissonant-fire",
+      "newCard": true,
+      "testFiles": ["candidate-spirits.test.ts"],
+      "printings": ["wznXHpwToW"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "AMI6WJBmQc",
+      "slug": "coruscation",
+      "newCard": true,
+      "testFiles": ["candidate-expansion-training.test.ts"],
+      "printings": ["Pt4rHDfGva"],
+      "executable": 3,
+      "unparsed": []
+    },
+    {
+      "id": "AOMXEGeSQk",
+      "slug": "stocked-outpost",
+      "newCard": false,
+      "printings": ["jBCRu9MNQX", "oWlUYPC6JQ"],
+      "executable": 3,
+      "unparsed": []
+    },
+    {
+      "id": "apVtyt48u3",
+      "slug": "dante-prodigal-swain",
+      "newCard": false,
+      "printings": ["wX3t4yY5na"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "aqFni5PBXJ",
+      "slug": "first-mistake",
+      "newCard": true,
+      "testFiles": ["candidate-expansion-deck.test.ts"],
+      "printings": ["BRjUy5UJS7"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "aSuLtrTWwn",
+      "slug": "greater-boon-of-pyric-renewal",
+      "newCard": true,
+      "testFiles": ["candidate-boons.test.ts"],
+      "printings": ["ZSno1dLFxU"],
+      "executable": 3,
+      "unparsed": []
+    },
+    {
+      "id": "atE924DCnV",
+      "slug": "charon-limbus-operator",
+      "newCard": true,
+      "testFiles": ["candidate-performance.test.ts"],
+      "printings": ["MS0PvGH0MO", "0Lw17u424B"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "AtrNxM785Q",
+      "slug": "wavelength-projector",
+      "newCard": true,
+      "testFiles": ["candidate-performance.test.ts"],
+      "printings": ["bzi183sky7"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "axxaUOWHA3",
+      "slug": "epicurean-institute",
+      "newCard": false,
+      "printings": ["tu6vyFHcxM"],
+      "executable": 3,
+      "unparsed": []
+    },
+    {
+      "id": "b0iz7wm7ow",
+      "slug": "guided-starlight",
+      "newCard": false,
+      "printings": ["ExUgBeCgvp"],
+      "executable": 3,
+      "unparsed": []
+    },
+    {
+      "id": "B2M4UK3UB2",
+      "slug": "skyward-requiem",
+      "newCard": true,
+      "testFiles": ["candidate-expansion-songs.test.ts", "candidate-songs.test.ts"],
+      "printings": ["S1GqQOXFNZ", "l6HEaAXJ9Z", "iYeEfA3Vze"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "b7pESOxHNR",
+      "slug": "sapiential-codex",
+      "newCard": true,
+      "testFiles": ["candidate-expansion-items.test.ts"],
+      "printings": ["7Qp2HLeIyQ"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "b9BrhLDSNf",
+      "slug": "hunters-mark",
+      "newCard": true,
+      "testFiles": ["candidate-marked.test.ts"],
+      "printings": ["j91309dZKw"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "bbUAk25wyh",
+      "slug": "empowering-vortex",
+      "newCard": true,
+      "testFiles": ["candidate-performance.test.ts"],
+      "printings": ["nACTcemUi0"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "BCAfke0aDB",
+      "slug": "directors-terminal",
+      "newCard": true,
+      "testFiles": ["candidate-compiled.test.ts"],
+      "printings": ["lyTliTEaRO"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "bE2WQDfPFM",
+      "slug": "feed-the-hungry",
+      "newCard": true,
+      "testFiles": ["candidate-shared-sacrifices.test.ts"],
+      "printings": ["WtxpegIQ8q"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "bF6ZlKj0Hn",
+      "slug": "stratus-deflector",
+      "newCard": true,
+      "testFiles": ["candidate-damage.test.ts"],
+      "printings": ["56od1GzY3K"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "bFoUoGdZBX",
+      "slug": "lesser-boon-of-notus",
+      "newCard": false,
+      "printings": ["IbpMpq0dNg"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "BqDw4Mei4C",
+      "slug": "creative-shock",
+      "newCard": false,
+      "printings": ["xhDUdB6Dai"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "BwbRaR0BcZ",
+      "slug": "greater-boon-of-virelai",
+      "newCard": true,
+      "testFiles": ["candidate-boons.test.ts"],
+      "printings": ["0nWdwKTD5Q"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "BweqnSqrVP",
+      "slug": "torchlock-drone",
+      "newCard": true,
+      "testFiles": ["candidate-field.test.ts"],
+      "printings": ["baLLnSpFFV"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "BWuKDfyzNH",
+      "slug": "capacitor-core",
+      "newCard": true,
+      "testFiles": ["candidate-damage-triggers.test.ts"],
+      "printings": ["WLw3zKPk5s"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "bYiOYA9lNN",
+      "slug": "spirit-of-trials",
+      "newCard": true,
+      "testFiles": ["candidate-spirits.test.ts"],
+      "printings": ["5nQXyAM3fj"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "c3C6PjX0Vt",
+      "slug": "silver-soldier",
+      "newCard": false,
+      "printings": ["2IY2AL2iWA", "M6F9lmzNWn"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "c4poa10ezw",
+      "slug": "tidal-lock",
+      "newCard": false,
+      "printings": ["fHM4IO6DYt", "XYZchk16rA"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "C6uWRWrnHL",
+      "slug": "protocol-selfdestruct",
+      "newCard": true,
+      "testFiles": ["candidate-programs.test.ts"],
+      "printings": ["NA9H4Csf46"],
+      "executable": 4,
+      "unparsed": []
+    },
+    {
+      "id": "cAcgxzrz6z",
+      "slug": "unruled-bereavement",
+      "newCard": false,
+      "printings": ["g7CMFrtsnt"],
+      "executable": 3,
+      "unparsed": []
+    },
+    {
+      "id": "caLUApuvNt",
+      "slug": "construct-slime",
+      "newCard": true,
+      "testFiles": [
+        "candidate-alternative-payments.test.ts",
+        "candidate-automata.test.ts",
+        "candidate-link-thresholds.test.ts"
+      ],
+      "printings": ["31Z0jrOQXh"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "cbNF64gCsS",
+      "slug": "furnace-drone",
+      "newCard": false,
+      "printings": ["hi87pDj4ID"],
+      "executable": 3,
+      "unparsed": []
+    },
+    {
+      "id": "cE6ObMA56D",
+      "slug": "veltech-technician",
+      "newCard": true,
+      "testFiles": ["candidate-field.test.ts"],
+      "printings": ["kIScM6YMor"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "cIhIF2aalL",
+      "slug": "ignitive-synthwright",
+      "newCard": true,
+      "testFiles": ["candidate-expansion-performers.test.ts"],
+      "printings": ["ECKXoZgQsi", "Ykj89CJI7f"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "cnqsm3n9yv",
+      "slug": "turbo-charge",
+      "newCard": false,
+      "printings": ["lY2EBRj86z"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "Co4e64y6YJ",
+      "slug": "coruscant-iem",
+      "newCard": true,
+      "testFiles": ["candidate-songs.test.ts"],
+      "printings": ["6mG22B01qG", "Ar0gmhmSTl"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "cpvn96659y",
+      "slug": "fracturize",
+      "newCard": false,
+      "printings": ["QkWJXehbFo"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "cQZBgtxkmm",
+      "slug": "libero-shredder",
+      "newCard": true,
+      "testFiles": ["candidate-performance.test.ts"],
+      "printings": ["O1RNis1QMm", "BpW6YMkHEc"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "CSVtYQIz7h",
+      "slug": "spellshield-exia",
+      "newCard": false,
+      "printings": ["BDyt6MsgiN"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "cUltOcPo26",
+      "slug": "cheshire-cat-impish-grin",
+      "newCard": false,
+      "printings": ["KJ5p3I6zui"],
+      "executable": 3,
+      "unparsed": []
+    },
+    {
+      "id": "cvnarWYyTz",
+      "slug": "programmatica-prime",
+      "newCard": true,
+      "testFiles": ["candidate-compiled.test.ts"],
+      "printings": ["JVmacIyNHM"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "cwoVi9Ux6I",
+      "slug": "protocol-freeze",
+      "newCard": true,
+      "testFiles": ["candidate-programs.test.ts"],
+      "printings": ["BEUdnEpL4W"],
+      "executable": 3,
+      "unparsed": []
+    },
+    {
+      "id": "cwpAUBSxIr",
+      "slug": "blistering-insight",
+      "newCard": true,
+      "testFiles": ["candidate-ephemerate.test.ts"],
+      "printings": ["pJhozec7hd"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "Cx861NXfWc",
+      "slug": "azraels-sacrifice",
+      "newCard": true,
+      "testFiles": ["candidate-shared-reserve.test.ts"],
+      "printings": ["QaFLNhqscA"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "CykXeNguVH",
+      "slug": "pocket-incinerator",
+      "newCard": true,
+      "testFiles": ["candidate-expansion-items.test.ts"],
+      "printings": ["uxHy6VGfoe"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "D2Wl4SJnPZ",
+      "slug": "limpid-bladehand",
+      "newCard": true,
+      "testFiles": ["candidate-expansion-combat.test.ts"],
+      "printings": ["hmyGi1jAy0"],
+      "executable": 3,
+      "unparsed": []
+    },
+    {
+      "id": "d6xkecLJ5S",
+      "slug": "suffocating-ash",
+      "newCard": false,
+      "printings": ["fEiY1PUF9M"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "dBAdWMoPEz",
+      "slug": "erupting-rhapsody",
+      "newCard": false,
+      "printings": ["KMDDHWS6gW"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "DCzUre54F9",
+      "slug": "aenean-reclaim",
+      "newCard": false,
+      "printings": ["dnA67rf8f2"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "ddv1au7t9m",
+      "slug": "gentle-respite",
+      "newCard": false,
+      "printings": ["7tFiyf97b3", "KdGrjILTIM", "0AlFDjnXH9", "t82uUpodsw"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "dfC7hMaT9n",
+      "slug": "hydrocycler-droid",
+      "newCard": true,
+      "testFiles": ["candidate-programs.test.ts"],
+      "printings": ["KpoytaWgjQ"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "DGkkQA7v5G",
+      "slug": "deflect-projectiles",
+      "newCard": true,
+      "testFiles": ["candidate-damage.test.ts"],
+      "printings": ["FdRlqDLPiW"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "DKzpxkPlXj",
+      "slug": "diligent-garde",
+      "newCard": true,
+      "testFiles": ["candidate-scaling.test.ts"],
+      "printings": ["UTdpm1Wgzy"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "dlbEd4qiCJ",
+      "slug": "corrupted-farmhand",
+      "newCard": true,
+      "testFiles": ["candidate-pantheon.test.ts"],
+      "printings": ["TxCwulVfmS"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "dm110jCKnh",
+      "slug": "bitter-union",
+      "newCard": true,
+      "testFiles": ["candidate-scaling.test.ts"],
+      "printings": ["DMxHrCjly6"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "dmODHttWk6",
+      "slug": "servitor",
+      "newCard": true,
+      "testFiles": [
+        "candidate-compiled.test.ts",
+        "candidate-expansion-targets.test.ts",
+        "candidate-link-thresholds.test.ts",
+        "candidate-programs.test.ts"
+      ],
+      "printings": ["FEqaUGLml6", "9F2IHhG40X"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "DPhyM1vu22",
+      "slug": "annealing-flame",
+      "newCard": true,
+      "testFiles": ["candidate-expansion-targets.test.ts"],
+      "printings": ["euOZNFywT8"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "DralH0fRQe",
+      "slug": "idyll-quarter",
+      "newCard": true,
+      "testFiles": ["candidate-combat-bonuses.test.ts", "candidate-suited.test.ts"],
+      "printings": ["i8VimIECR9"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "ds9br6ZmO2",
+      "slug": "transient-surgeblade",
+      "newCard": true,
+      "testFiles": ["candidate-dice.test.ts"],
+      "printings": ["UxP3MLW2yY"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "DsiRzt0trX",
+      "slug": "hasty-messenger",
+      "newCard": false,
+      "printings": ["w4KvssXqsl", "ovGlEFghwj"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "dsQZwRFJpk",
+      "slug": "spirit-of-dissonant-water",
+      "newCard": true,
+      "testFiles": ["candidate-spirits.test.ts"],
+      "printings": ["T5zhliH7me"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "du4df43ci2",
+      "slug": "soutirer-vortex",
+      "newCard": false,
+      "printings": ["PZs9io7z3t"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "e1xj8mqr2o",
+      "slug": "sinistre-stab",
+      "newCard": false,
+      "printings": ["xGrWhalhff"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "e3aebjvwbc",
+      "slug": "astral-seal",
+      "newCard": false,
+      "printings": ["lUuQZqSdfG"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "e7nHDnKZMl",
+      "slug": "modular-armaton",
+      "newCard": true,
+      "testFiles": ["candidate-link-thresholds.test.ts"],
+      "printings": ["5aqnEyNtOD"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "e98gIgkwfC",
+      "slug": "casellas-encore",
+      "newCard": true,
+      "testFiles": ["candidate-expansion-songs.test.ts"],
+      "printings": ["5kPhsH0nKU", "omkmxVjRbA"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "EBPHLwrK4c",
+      "slug": "vaporwave-anointer",
+      "newCard": true,
+      "testFiles": ["candidate-performance.test.ts"],
+      "printings": ["znGnj6I6Sc"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "eCDeb9da5k",
+      "slug": "blighthearted-sojourn",
+      "newCard": true,
+      "testFiles": ["candidate-expansion-training.test.ts", "candidate-spirits.test.ts"],
+      "printings": ["WxlfmBkKcN"],
+      "executable": 3,
+      "unparsed": []
+    },
+    {
+      "id": "EcTFUpk8oe",
+      "slug": "pallid-arsonist",
+      "newCard": true,
+      "testFiles": ["candidate-ephemerate.test.ts"],
+      "printings": ["ZQZLwCpM0J"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "ECuPTFSS1X",
+      "slug": "hydrofilter-biroid",
+      "newCard": true,
+      "testFiles": ["candidate-programs.test.ts"],
+      "printings": ["9Q3Lj4MMBT"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "eCxOH7BgsS",
+      "slug": "aenean-cyclone",
+      "newCard": false,
+      "printings": ["g2PESoM8Vi"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "EhHfB258wV",
+      "slug": "discorp-administrator-card",
+      "newCard": true,
+      "testFiles": ["candidate-performance.test.ts"],
+      "printings": ["ShasZgSezM"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "eifnz0fgm3",
+      "slug": "stalwart-shieldmate",
+      "newCard": false,
+      "printings": ["xnNm6vQXiy"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "eL120YAfsc",
+      "slug": "voxilis-progression",
+      "newCard": true,
+      "testFiles": ["candidate-songs.test.ts"],
+      "printings": ["NU7KZkBHBa", "b0BeE0BEXk"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "eME9D7NQsv",
+      "slug": "elysian-vector-manifestor",
+      "newCard": true,
+      "testFiles": ["candidate-performance.test.ts"],
+      "printings": ["T2fsJvH5dK", "2Vzhh5X1Nq"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "epwl2vqikh",
+      "slug": "conduit-of-bloodfire",
+      "newCard": false,
+      "printings": ["9zyOpt9hoy"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "ErH0lIBq4z",
+      "slug": "spurn-to-ash",
+      "newCard": false,
+      "printings": ["G5H0YSwRbB"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "eUSeJkKtbc",
+      "slug": "mindfrost",
+      "newCard": true,
+      "testFiles": ["candidate-restrictions.test.ts"],
+      "printings": ["oWKAtuKAKv"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "F1t18omUlx",
+      "slug": "beastbond-paws",
+      "newCard": false,
+      "printings": ["UCA62NbeXY"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "F2wp1v0Tyk",
+      "slug": "reclaim",
+      "newCard": false,
+      "printings": ["yZXdclBFhP"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "f4wqesifxk",
+      "slug": "servants-obligation",
+      "newCard": false,
+      "printings": ["o3njAmbVws"],
+      "executable": 3,
+      "unparsed": []
+    },
+    {
+      "id": "F9POfB5Nah",
+      "slug": "scry-the-skies",
+      "newCard": false,
+      "printings": ["yPbgZEb4CQ"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "fCY9TgV7Ko",
+      "slug": "lesser-boon-of-marksmen",
+      "newCard": true,
+      "testFiles": ["candidate-boons.test.ts"],
+      "printings": ["fk9cPHzPjv"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "fDxocV0saf",
+      "slug": "dielectric-prelate",
+      "newCard": true,
+      "testFiles": ["candidate-scaling.test.ts"],
+      "printings": ["7gQuih2v5h", "kYGy3OSq1j"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "fe7lP73xHR",
+      "slug": "discorp-retainer",
+      "newCard": true,
+      "testFiles": ["candidate-link-thresholds.test.ts"],
+      "printings": ["yISOFQJghb"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "Fg92puq32V",
+      "slug": "hiemal-droid",
+      "newCard": true,
+      "testFiles": ["candidate-compiled.test.ts", "candidate-expansion-targets.test.ts"],
+      "printings": ["v93WOymvRy"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "fiY2DzPLw6",
+      "slug": "hyperram-hydroid",
+      "newCard": true,
+      "testFiles": ["candidate-active-memory.test.ts"],
+      "printings": ["YdLQyRtbWJ"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "Fkpr1hCUGF",
+      "slug": "aenean-frozen-shunt",
+      "newCard": false,
+      "printings": ["VO8bMbPM3r"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "fln04uv297",
+      "slug": "the-looking-glass",
+      "newCard": false,
+      "printings": ["2WE4y0b5Re"],
+      "executable": 4,
+      "unparsed": []
+    },
+    {
+      "id": "Fly4QZeFf9",
+      "slug": "surveillance-module",
+      "newCard": true,
+      "testFiles": ["candidate-expansion-items.test.ts"],
+      "printings": ["36tYgYwlh6"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "FM1QqhQVFB",
+      "slug": "incinerator-drone",
+      "newCard": true,
+      "testFiles": ["candidate-expansion-combat.test.ts"],
+      "printings": ["KsonAEaorO"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "foy5mdrVCR",
+      "slug": "auravolt-current",
+      "newCard": false,
+      "printings": ["GLL8yBIV1L"],
+      "executable": 3,
+      "unparsed": []
+    },
+    {
+      "id": "FqFdOEOTbJ",
+      "slug": "hot-cake",
+      "newCard": false,
+      "printings": ["6tEORxcfVK"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "FQmLqW4YpY",
+      "slug": "stoke-the-flames",
+      "newCard": true,
+      "testFiles": ["candidate-zone-effects.test.ts"],
+      "printings": ["1bYREJ4CEJ"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "fuWdRN4FbG",
+      "slug": "raziels-storm",
+      "newCard": true,
+      "testFiles": ["candidate-copies.test.ts"],
+      "printings": ["sNcTA282Lh"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "FvXjwolWjH",
+      "slug": "morbid-curiosity",
+      "newCard": true,
+      "testFiles": ["candidate-compiled.test.ts"],
+      "printings": ["1gSnxCUK9K"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "FWinA77xF1",
+      "slug": "cryogenic-ritual",
+      "newCard": false,
+      "printings": ["FGtM9xH5XL"],
+      "executable": 3,
+      "unparsed": []
+    },
+    {
+      "id": "FXPxYpv8nV",
+      "slug": "performance-enthusiast",
+      "newCard": false,
+      "printings": ["CF44FRuVbi", "ejxYYyScsz"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "fZ08zyFIlz",
+      "slug": "magus-initiate",
+      "newCard": false,
+      "printings": ["yO9PDVBI2p", "tjtN3QnTem"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "g7uDOmUf2u",
+      "slug": "deflecting-edge",
+      "newCard": false,
+      "printings": ["m6v6hJTW01"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "gkrWG9Rf9W",
+      "slug": "phlebotomize",
+      "newCard": true,
+      "testFiles": ["candidate-expansion-barriers.test.ts"],
+      "printings": ["Qp19mJEhrX", "6ZAyuWFO5Z"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "gn1b2sbrq9",
+      "slug": "echoic-guard",
+      "newCard": false,
+      "printings": ["PoQC2SnpvB"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "gn2jOyevRY",
+      "slug": "cpu-bot",
+      "newCard": true,
+      "testFiles": [
+        "candidate-compiled.test.ts",
+        "candidate-damage-triggers.test.ts",
+        "candidate-expansion-barriers.test.ts",
+        "candidate-expansion-combat.test.ts",
+        "candidate-expansion-deck.test.ts",
+        "candidate-expansion-items.test.ts",
+        "candidate-expansion-pawns.test.ts",
+        "candidate-expansion-performers.test.ts",
+        "candidate-expansion-songs.test.ts",
+        "candidate-expansion-targets.test.ts",
+        "candidate-expansion-training.test.ts",
+        "candidate-link-thresholds.test.ts",
+        "candidate-performance.test.ts",
+        "candidate-programs.test.ts",
+        "candidate-scaling.test.ts",
+        "candidate-virgilian.test.ts",
+        "candidate-virus.test.ts",
+        "candidate-zone-effects.test.ts"
+      ],
+      "printings": ["mJ48vTaFGw"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "gpmJdGYqoC",
+      "slug": "crowds-favor",
+      "newCard": false,
+      "printings": ["xOUw6L4Kp6", "MHxlwBypTZ"],
+      "executable": 3,
+      "unparsed": []
+    },
+    {
+      "id": "gqyWZXpxl9",
+      "slug": "aenean-ward",
+      "newCard": false,
+      "printings": ["6xx5pwXavJ"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "gR3LGjzKPS",
+      "slug": "epochal-conqueror",
+      "newCard": false,
+      "printings": ["2rZO2qFNeB", "cZAtbNscI6"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "grm4QwPcu6",
+      "slug": "waveform-barrier",
+      "newCard": true,
+      "testFiles": ["candidate-expansion-barriers.test.ts"],
+      "printings": ["j0a0nuAGrc"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "GsqkZRdoMA",
+      "slug": "flaring-cadenza",
+      "newCard": true,
+      "testFiles": ["candidate-expansion-performers.test.ts", "candidate-expansion-songs.test.ts"],
+      "printings": ["5QwzhsyFPo", "BDtmgk7tB6"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "GTGTKeYwUO",
+      "slug": "protocol-cloud",
+      "newCard": true,
+      "testFiles": [
+        "candidate-compiled.test.ts",
+        "candidate-programs.test.ts",
+        "candidate-zone-effects.test.ts"
+      ],
+      "printings": ["BQiKgJ7dNp"],
+      "executable": 3,
+      "unparsed": []
+    },
+    {
+      "id": "GWvInHngLD",
+      "slug": "breezy-consonance",
+      "newCard": true,
+      "testFiles": ["candidate-harmonize.test.ts"],
+      "printings": ["zS09QNdnwc"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "gyivDpajOR",
+      "slug": "volant-songs-call",
+      "newCard": true,
+      "testFiles": ["candidate-expansion-songs.test.ts"],
+      "printings": ["67XmDby8gr"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "GyWSMnMM1Y",
+      "slug": "chromatic",
+      "newCard": true,
+      "testFiles": ["candidate-songs.test.ts"],
+      "printings": ["7e6iIFjtqV", "v1RKVjQW7D", "tFIlwPNXMD"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "gzJ0m8vc3v",
+      "slug": "trial-wayfinder",
+      "newCard": true,
+      "testFiles": ["candidate-expansion-training.test.ts"],
+      "printings": ["CE1LUpYG2f"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "H3YChEmxMy",
+      "slug": "lesser-boon-of-impetus",
+      "newCard": true,
+      "testFiles": ["candidate-boons.test.ts"],
+      "printings": ["PzudLjgif5"],
+      "executable": 3,
+      "unparsed": []
+    },
+    {
+      "id": "h48CEGOqKY",
+      "slug": "memory-extraction",
+      "newCard": true,
+      "testFiles": ["candidate-memory.test.ts"],
+      "printings": ["IXDR9oiNU5"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "H7UiwwSLS5",
+      "slug": "casella-skys-cantatrice",
+      "newCard": true,
+      "testFiles": ["candidate-songs.test.ts"],
+      "printings": ["9DmGU8JQhY", "3A6NMna7gM", "xbkUEJovFq", "BbslILkZFf", "bEkWzYzY4w"],
+      "executable": 3,
+      "unparsed": []
+    },
+    {
+      "id": "hB7u31zXnC",
+      "slug": "devotions-guidance",
+      "newCard": true,
+      "testFiles": [
+        "candidate-boons.test.ts",
+        "candidate-marked.test.ts",
+        "candidate-pantheon.test.ts"
+      ],
+      "printings": ["c9PnaRNP7L"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "hdvpug4d5m",
+      "slug": "searing-rebuke",
+      "newCard": false,
+      "printings": ["jtkfTNtcvt"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "hfIIFxwfct",
+      "slug": "vitrifying-ballad",
+      "newCard": true,
+      "testFiles": ["candidate-expansion-songs.test.ts"],
+      "printings": ["CuKmF1DwX9"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "HgI3vwybuL",
+      "slug": "override-access",
+      "newCard": true,
+      "testFiles": ["candidate-compiled.test.ts"],
+      "printings": ["pJOi72HjWQ"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "HHtlkEeyQR",
+      "slug": "elysian-aspirant",
+      "newCard": false,
+      "printings": ["BPBi0J4OMG"],
+      "executable": 3,
+      "unparsed": []
+    },
+    {
+      "id": "HHXzByqVgL",
+      "slug": "lesser-boon-of-faust",
+      "newCard": true,
+      "testFiles": [
+        "candidate-boons.test.ts",
+        "candidate-pantheon.test.ts",
+        "candidate-shared-reserve.test.ts"
+      ],
+      "printings": ["jcqJGT5uyD"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "hiN2g99FLF",
+      "slug": "unstable-voltage",
+      "newCard": false,
+      "printings": ["jyw1PMQ5CT"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "HRPSt74B7g",
+      "slug": "imperial-countermeasure",
+      "newCard": false,
+      "printings": ["UoY0Cm3oeg", "DnfiBBV048"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "hVvsKqWsMl",
+      "slug": "shade-striker",
+      "newCard": false,
+      "printings": ["QFQqdT6eqr", "265QLoZxPS"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "hxC2vIcCKL",
+      "slug": "rising-amplitude",
+      "newCard": true,
+      "testFiles": ["candidate-restrictions.test.ts"],
+      "printings": ["zI69AgqRwr"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "Hy9TsA17y7",
+      "slug": "harmonious-fractal",
+      "newCard": true,
+      "testFiles": ["candidate-performance.test.ts"],
+      "printings": ["O1avofVtZt"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "hzA24R5AfD",
+      "slug": "statius-absolving-keeper",
+      "newCard": true,
+      "testFiles": ["candidate-marked.test.ts"],
+      "printings": ["U8rNqd2Xbn"],
+      "executable": 3,
+      "unparsed": []
+    },
+    {
+      "id": "HZTUxaRJJA",
+      "slug": "curious-prodigy",
+      "newCard": true,
+      "testFiles": ["candidate-scaling.test.ts"],
+      "printings": ["qprawZOs15", "ADS8hRvP3L"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "i9PjEK2Xry",
+      "slug": "master-cerebral-equalizer",
+      "newCard": true,
+      "testFiles": ["candidate-memory.test.ts"],
+      "printings": ["oxQ1e2uUWD"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "iaN0ZljeQT",
+      "slug": "elysian-role-model",
+      "newCard": true,
+      "testFiles": ["candidate-expansion-barriers.test.ts", "candidate-expansion-combat.test.ts"],
+      "printings": ["yJFLOxo5uX"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "idaRe7y3In",
+      "slug": "zephyr",
+      "newCard": false,
+      "printings": ["9ZtPlVO9sY", "c9CcJ4ymcX"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "Iil0B90S7b",
+      "slug": "auxiliary-power",
+      "newCard": true,
+      "testFiles": ["candidate-expansion-targets.test.ts"],
+      "printings": ["OzJXX9dz2F"],
+      "executable": 3,
+      "unparsed": []
+    },
+    {
+      "id": "IjCUaDr9hF",
+      "slug": "ram-droid",
+      "newCard": true,
+      "testFiles": ["candidate-active-memory.test.ts", "candidate-expansion-combat.test.ts"],
+      "printings": ["SrQNIviKc2"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "Io5KjzUigX",
+      "slug": "protocol-virus",
+      "newCard": true,
+      "testFiles": ["candidate-virus.test.ts"],
+      "printings": ["G5OcHHp8we"],
+      "executable": 4,
+      "unparsed": []
+    },
+    {
+      "id": "ipl6gt7lh9",
+      "slug": "cerulean-decree",
+      "newCard": false,
+      "printings": ["0g7c903LRs"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "IQdxGasatd",
+      "slug": "silent-trade",
+      "newCard": true,
+      "testFiles": ["candidate-expansion-barriers.test.ts"],
+      "printings": ["su9So5LCaj"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "IuYNGBL2vQ",
+      "slug": "ciriatto-turbine-overdroid",
+      "newCard": true,
+      "testFiles": ["candidate-active-memory.test.ts"],
+      "printings": ["iFaOQZkvk2", "ZeRMSDCuMR"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "IWp4MhdPCs",
+      "slug": "trefoliate-anointment",
+      "newCard": true,
+      "testFiles": ["candidate-expansion-suited.test.ts"],
+      "printings": ["as74TwnDG5"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "IYdwFlCzXU",
+      "slug": "essence-accumulator",
+      "newCard": true,
+      "testFiles": ["candidate-expansion-items.test.ts", "candidate-expansion-targets.test.ts"],
+      "printings": ["k7tusJLt3t"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "izgiu216l2",
+      "slug": "torch-marshal",
+      "newCard": false,
+      "printings": ["TNhyYs0VCe"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "jdmthh88rx",
+      "slug": "naia-diviner-of-fortunes",
+      "newCard": false,
+      "printings": ["Cvtir67wQH"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "JHBnC6PVkC",
+      "slug": "embertrail-executioner",
+      "newCard": true,
+      "testFiles": ["candidate-expansion-combat.test.ts"],
+      "printings": ["c060ojLhbK"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "JjEco0ncHF",
+      "slug": "lesser-boon-of-recycling",
+      "newCard": true,
+      "testFiles": ["candidate-boons.test.ts"],
+      "printings": ["VCNgWCpuGB"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "jKjgqe1p4G",
+      "slug": "astute-tracker",
+      "newCard": true,
+      "testFiles": ["candidate-marked.test.ts"],
+      "printings": ["MIH9FFviha"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "jQio03WVO4",
+      "slug": "stirred-sentiments",
+      "newCard": true,
+      "testFiles": ["candidate-active-memory.test.ts", "candidate-boons.test.ts"],
+      "printings": ["r1nxiAWDYG"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "JQQXhhIla9",
+      "slug": "embryonic-hemosynth",
+      "newCard": false,
+      "printings": ["VeNTwvAgKs"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "JwgTDxpIS4",
+      "slug": "tailwind-vestal",
+      "newCard": true,
+      "testFiles": ["candidate-expansion-performers.test.ts"],
+      "printings": ["YyK3DND7mX"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "Jwhmu7EKcD",
+      "slug": "gustfront-birdroid",
+      "newCard": true,
+      "testFiles": ["candidate-expansion-combat.test.ts"],
+      "printings": ["Ozb8esqwAv"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "jXjPzZguTO",
+      "slug": "aenean-whirled-ward",
+      "newCard": true,
+      "testFiles": [
+        "candidate-expansion-barriers.test.ts",
+        "candidate-expansion-performers.test.ts"
+      ],
+      "printings": ["oYiBrXCwau", "R5UNonAlxx"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "JyOdAvbyHx",
+      "slug": "debrided-emanation",
+      "newCard": true,
+      "testFiles": ["candidate-damage.test.ts"],
+      "printings": ["aVMEtAYofc"],
+      "executable": 3,
+      "unparsed": []
+    },
+    {
+      "id": "K0zdiIzQ4L",
+      "slug": "condense-aura",
+      "newCard": true,
+      "testFiles": ["candidate-damage-triggers.test.ts"],
+      "printings": ["DnesISEQij"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "k4jpIuEvRb",
+      "slug": "stratum-affluent-heights",
+      "newCard": true,
+      "testFiles": ["candidate-counter-payments.test.ts"],
+      "printings": ["7ClJv7T3mD"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "k75IQ61FQI",
+      "slug": "pious-devotee",
+      "newCard": true,
+      "testFiles": ["candidate-pantheon.test.ts"],
+      "printings": ["eVvjh9Gfk5"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "k7Lc23hZnf",
+      "slug": "aenean-frostbite",
+      "newCard": true,
+      "testFiles": ["candidate-damage.test.ts"],
+      "printings": ["HUSzqVRloA", "f0IV0TRHUa"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "KCXN59ldAi",
+      "slug": "creative-tinder",
+      "newCard": false,
+      "printings": ["F2hkIduvNo"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "Kd9AmInH9T",
+      "slug": "thunderbolt-oratorio",
+      "newCard": true,
+      "testFiles": ["candidate-songs.test.ts"],
+      "printings": ["Wsw99jEXLh", "0HEGou0RsY"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "kDq1FrhWy9",
+      "slug": "machinists-ward",
+      "newCard": true,
+      "testFiles": ["candidate-expansion-targets.test.ts"],
+      "printings": ["P0Anqfe8x1"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "KFk5PMnRLT",
+      "slug": "charred-reminder",
+      "newCard": true,
+      "testFiles": ["candidate-active-memory.test.ts", "candidate-performance.test.ts"],
+      "printings": ["IF7L14TOk1"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "kGaxiRLwUA",
+      "slug": "enhancing-bubble",
+      "newCard": true,
+      "testFiles": ["candidate-combat-bonuses.test.ts"],
+      "printings": ["nPElkRZxGH"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "KgjL9uCqm6",
+      "slug": "rhesus-eradication",
+      "newCard": false,
+      "printings": ["rKeGTr42Fh"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "kjCKx4FVrM",
+      "slug": "package-courier",
+      "newCard": false,
+      "printings": ["NOGlwHupQG"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "kjwP9zezbf",
+      "slug": "urgent-evacuation",
+      "newCard": true,
+      "testFiles": ["candidate-damage.test.ts"],
+      "printings": ["yI1MyHPhyb"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "kkz07nau5s",
+      "slug": "engineered-slime",
+      "newCard": false,
+      "printings": ["a1FlpsW8Ix"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "Kn69AGzKin",
+      "slug": "escort-the-pawns",
+      "newCard": true,
+      "testFiles": ["candidate-expansion-pawns.test.ts"],
+      "printings": ["AHmkZGl9Cr"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "krcLpj5sRk",
+      "slug": "surging-allegro",
+      "newCard": true,
+      "testFiles": [
+        "candidate-counter-payments.test.ts",
+        "candidate-performance.test.ts",
+        "candidate-scaling.test.ts"
+      ],
+      "printings": ["VT8HiKdcBu", "riES9x1QCh"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "KSPb0OSqiu",
+      "slug": "re-spark",
+      "newCard": true,
+      "testFiles": ["candidate-songs.test.ts"],
+      "printings": ["3oslndPI62", "9fLAd4is89", "ZLdcJ58rPj"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "kTctEEIIAT",
+      "slug": "macabre-subornation",
+      "newCard": true,
+      "testFiles": ["candidate-memory.test.ts"],
+      "printings": ["3KQyHvxI4S"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "KYG9ABDXGR",
+      "slug": "five-of-clubs",
+      "newCard": true,
+      "testFiles": [
+        "candidate-combat-bonuses.test.ts",
+        "candidate-expansion-search.test.ts",
+        "candidate-suited.test.ts",
+        "candidate-zone-effects.test.ts"
+      ],
+      "printings": ["eGIAz98BSK"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "L3BdN3gCiF",
+      "slug": "protocol-upgrade",
+      "newCard": true,
+      "testFiles": [
+        "candidate-compiled.test.ts",
+        "candidate-programs.test.ts",
+        "candidate-virgilian.test.ts"
+      ],
+      "printings": ["laaSDLN4GS"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "l65WqDzBMt",
+      "slug": "musical-curator",
+      "newCard": false,
+      "printings": ["oYhanKd6vM"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "LbJw8635LV",
+      "slug": "spellbreaking-clash",
+      "newCard": true,
+      "testFiles": [
+        "candidate-memory.test.ts",
+        "candidate-negation.test.ts",
+        "candidate-prestissimo.test.ts"
+      ],
+      "printings": ["jPqMfoBqip"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "lKPOHDtttV",
+      "slug": "three-of-clubs",
+      "newCard": true,
+      "testFiles": [
+        "candidate-expansion-search.test.ts",
+        "candidate-expansion-suited.test.ts",
+        "candidate-misty.test.ts",
+        "candidate-suited.test.ts"
+      ],
+      "printings": ["zHCKQPUk8A"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "LMyKyVC2O9",
+      "slug": "spirit-of-fire",
+      "newCard": false,
+      "printings": ["1ILwTrvZIU"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "lq2kkvoqk1",
+      "slug": "necklace-of-foresight",
+      "newCard": false,
+      "printings": ["4IBOqQcXeK"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "Lvuf0KmHIW",
+      "slug": "essence-harvester",
+      "newCard": true,
+      "testFiles": ["candidate-expansion-items.test.ts"],
+      "printings": ["R85hwGAZvS"],
+      "executable": 3,
+      "unparsed": []
+    },
+    {
+      "id": "LZ8JpWj27h",
+      "slug": "clumsy-apprentice",
+      "newCard": false,
+      "printings": ["p7UIx0tOJU"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "m3nlelc53u",
+      "slug": "reckonings-wake",
+      "newCard": false,
+      "printings": ["WmPfQHEZQd"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "mDamQGdCNR",
+      "slug": "orphanage-caretaker",
+      "newCard": true,
+      "testFiles": ["candidate-expansion-items.test.ts"],
+      "printings": ["crxzMH92aG", "08dqxr8KvY"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "mes4idoihs",
+      "slug": "proof-of-life",
+      "newCard": false,
+      "printings": ["QwqgKj2Xbi"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "mgeEMYGbOW",
+      "slug": "curious-synthesizer",
+      "newCard": true,
+      "testFiles": ["candidate-expansion-performers.test.ts"],
+      "printings": ["Rvmh2Zo4XU", "Q0fXXFUWrU"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "MIcxwGaBte",
+      "slug": "request-refund",
+      "newCard": true,
+      "testFiles": ["candidate-automata.test.ts"],
+      "printings": ["Nx06gIgCyT"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "MKiuesDVdW",
+      "slug": "thanatotic-hemosynth",
+      "newCard": false,
+      "printings": ["Z6u4P5au13"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "mo8Invdjpe",
+      "slug": "windshield-crawler",
+      "newCard": true,
+      "testFiles": ["candidate-programs.test.ts"],
+      "printings": ["oQAAxq0zhK"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "mQXhzhZkz5",
+      "slug": "avaritas-mire",
+      "newCard": true,
+      "testFiles": ["candidate-dice.test.ts"],
+      "printings": ["faGOrTFalQ"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "MUdhIMJGBJ",
+      "slug": "the-cantatrices-vivace",
+      "newCard": true,
+      "testFiles": ["candidate-songs.test.ts"],
+      "printings": ["hpTCXksnar"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "MVc3eVZ3TB",
+      "slug": "foreses-confession",
+      "newCard": true,
+      "testFiles": ["candidate-expansion-songs.test.ts"],
+      "printings": ["8bRvM2Lr0V"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "N06C45Dgbp",
+      "slug": "cognoid-cycler",
+      "newCard": true,
+      "testFiles": ["candidate-active-memory.test.ts"],
+      "printings": ["NeL3dh93Fe"],
+      "executable": 3,
+      "unparsed": []
+    },
+    {
+      "id": "n0wpbhigka",
+      "slug": "wand-of-frost",
+      "newCard": false,
+      "printings": ["3avj9Ys1f4"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "n2wtz6ql0a",
+      "slug": "chronowarp",
+      "newCard": false,
+      "printings": ["u7CBJleePt"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "n8q2buyeZ6",
+      "slug": "greater-boon-of-rakko",
+      "newCard": true,
+      "testFiles": ["candidate-dice.test.ts"],
+      "printings": ["jpXgno56l1"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "NAoHvCVul6",
+      "slug": "decompile-program",
+      "newCard": true,
+      "testFiles": ["candidate-compiled.test.ts"],
+      "printings": ["HpD0aMseH4"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "NCozXg8G8g",
+      "slug": "voxilis-finale-ultimo",
+      "newCard": true,
+      "testFiles": ["candidate-songs.test.ts"],
+      "printings": ["M3a5RXD8dB", "FlASwnyBM7"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "NDdFzKqwsu",
+      "slug": "cinders-of-conflict",
+      "newCard": true,
+      "testFiles": ["candidate-damage-triggers.test.ts"],
+      "printings": ["9HXP1TZZHH"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "nl1gxrpx8j",
+      "slug": "perse-relentless-raptor",
+      "newCard": false,
+      "printings": ["NzVpQJHDwH"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "nsdwmxz1vd",
+      "slug": "martial-guard",
+      "newCard": false,
+      "printings": ["fUHrTXUvsZ"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "NU1GXWOCxI",
+      "slug": "unbidden-transfusion",
+      "newCard": true,
+      "testFiles": ["candidate-damage-triggers.test.ts"],
+      "printings": ["2v9YjNcW5e"],
+      "executable": 3,
+      "unparsed": []
+    },
+    {
+      "id": "NUd86JMfmx",
+      "slug": "purging-interference",
+      "newCard": true,
+      "testFiles": ["candidate-memory.test.ts"],
+      "printings": ["ojbHGYY9Se"],
+      "executable": 3,
+      "unparsed": []
+    },
+    {
+      "id": "NXGaB1dYwL",
+      "slug": "aenean-frostlance",
+      "newCard": false,
+      "printings": ["TgrhgN4ASq"],
+      "executable": 3,
+      "unparsed": []
+    },
+    {
+      "id": "o6eanbrfnr",
+      "slug": "reprogram",
+      "newCard": false,
+      "printings": ["7UhEfk2GFW"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "o6gb0op3nq",
+      "slug": "resolute-stand",
+      "newCard": false,
+      "printings": ["bWW5R1cs2c"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "oBkxedexOT",
+      "slug": "casellas-poise",
+      "newCard": true,
+      "testFiles": ["candidate-expansion-combat.test.ts", "candidate-expansion-songs.test.ts"],
+      "printings": ["eaCl3rNRRp"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "odcgpm3ugw",
+      "slug": "radiant-vega",
+      "newCard": false,
+      "printings": ["lLWYCRIhbV"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "oDqijJDYt1",
+      "slug": "veltech-salesperson",
+      "newCard": true,
+      "testFiles": ["candidate-expansion-search.test.ts"],
+      "printings": ["llPu0SSsUl"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "OgtaDzTQeZ",
+      "slug": "chains-of-absolution",
+      "newCard": true,
+      "testFiles": ["candidate-negation.test.ts"],
+      "printings": ["2HCDP6Zdv8"],
+      "executable": 3,
+      "unparsed": []
+    },
+    {
+      "id": "ojMv7Ge00r",
+      "slug": "unstable-bot",
+      "newCard": true,
+      "testFiles": ["candidate-dice.test.ts"],
+      "printings": ["MIjcuxRyP4"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "OKkRsNIzM8",
+      "slug": "trefle-queen-of-clubs",
+      "newCard": true,
+      "testFiles": ["candidate-expansion-search.test.ts", "candidate-suited.test.ts"],
+      "printings": ["Di9ugyS0wE", "3JNaVOykA0"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "oKzYsBERtL",
+      "slug": "glittering-penlight",
+      "newCard": true,
+      "testFiles": ["candidate-performance.test.ts"],
+      "printings": ["hfi8BrAcCZ"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "on7hyo6K1I",
+      "slug": "cognoid-revitalizer",
+      "newCard": true,
+      "testFiles": ["candidate-expansion-combat.test.ts"],
+      "printings": ["80OUeTeexN"],
+      "executable": 3,
+      "unparsed": []
+    },
+    {
+      "id": "OOVu373gch",
+      "slug": "cognoid-energizer",
+      "newCard": true,
+      "testFiles": ["candidate-active-memory.test.ts"],
+      "printings": ["FPcq3vkHKB"],
+      "executable": 3,
+      "unparsed": []
+    },
+    {
+      "id": "opb1wdktia",
+      "slug": "staggering-strike",
+      "newCard": false,
+      "printings": ["608OOMBxmq"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "oswByX767o",
+      "slug": "salvation-in-ruin",
+      "newCard": true,
+      "testFiles": ["candidate-marked.test.ts"],
+      "printings": ["tUF5bRx2AW"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "OT7Dx6Kp4i",
+      "slug": "rippling-songwarden",
+      "newCard": true,
+      "testFiles": ["candidate-harmonize.test.ts"],
+      "printings": ["GRSzroQrcg"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "oTPhCI18OS",
+      "slug": "parallelization-barrier",
+      "newCard": true,
+      "testFiles": ["candidate-expansion-barriers.test.ts"],
+      "printings": ["YemNy9a7OE"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "OTQ5Y6jaqU",
+      "slug": "arclight-onslaught",
+      "newCard": true,
+      "testFiles": ["candidate-counter-payments.test.ts"],
+      "printings": ["t1yZWTcchS"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "OW2TxmS9cn",
+      "slug": "protocol-aggression",
+      "newCard": true,
+      "testFiles": ["candidate-compiled.test.ts", "candidate-programs.test.ts"],
+      "printings": ["nTgJpbW3Cd"],
+      "executable": 3,
+      "unparsed": []
+    },
+    {
+      "id": "oY7ovRTy3L",
+      "slug": "mechanized-showdown",
+      "newCard": true,
+      "testFiles": ["candidate-damage.test.ts"],
+      "printings": ["FfFQTDXpVB"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "pB4ngDOM6F",
+      "slug": "misty-the-joker",
+      "newCard": true,
+      "testFiles": ["candidate-misty.test.ts"],
+      "printings": ["etZjx3C4pH", "N1vUCahFdx"],
+      "executable": 3,
+      "unparsed": []
+    },
+    {
+      "id": "pc3zpkw43o",
+      "slug": "vigil-rempart",
+      "newCard": false,
+      "printings": ["dXTYCwmhNV"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "PeunLtKX0J",
+      "slug": "sweet-pink-parfait",
+      "newCard": true,
+      "testFiles": ["candidate-songs.test.ts"],
+      "printings": ["cceQTcEcaN", "syfinlwVoW"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "PGEOxsS9ns",
+      "slug": "casella-volant-songstress",
+      "newCard": true,
+      "testFiles": ["candidate-songs.test.ts"],
+      "printings": ["SICf6jrnSS", "7Fk3Hy1oSB", "JRrqNffOvH", "kqmXndKhLh"],
+      "executable": 3,
+      "unparsed": []
+    },
+    {
+      "id": "pjCEZzADvx",
+      "slug": "instantiation",
+      "newCard": true,
+      "testFiles": ["candidate-compiled.test.ts", "candidate-virus.test.ts"],
+      "printings": ["8pwufehMoP"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "pjdsfqbgit",
+      "slug": "ravenous-pyre",
+      "newCard": false,
+      "printings": ["z0BJhdtwcp"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "pKsBVg3Wfu",
+      "slug": "protocol-firewall",
+      "newCard": true,
+      "testFiles": [
+        "candidate-link-thresholds.test.ts",
+        "candidate-programs.test.ts",
+        "candidate-virgilian.test.ts"
+      ],
+      "printings": ["BexmabwP3z"],
+      "executable": 3,
+      "unparsed": []
+    },
+    {
+      "id": "pLR4sC9lLq",
+      "slug": "beatrice-program-architect",
+      "newCard": true,
+      "testFiles": ["candidate-compiled.test.ts"],
+      "printings": ["gLBS9kEBpk", "lKP4Gn3PVN", "hlgkd4keCt"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "PMJo2iOXhe",
+      "slug": "prismatic-bolt",
+      "newCard": true,
+      "testFiles": ["candidate-counter-payments.test.ts", "candidate-restrictions.test.ts"],
+      "printings": ["ot1m2Y44eg"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "pnIH4O4KzM",
+      "slug": "singularity-directive",
+      "newCard": true,
+      "testFiles": ["candidate-compiled.test.ts"],
+      "printings": ["LiTg77dTBq", "Pe93fQhmeo"],
+      "executable": 3,
+      "unparsed": []
+    },
+    {
+      "id": "pNiyaGlIe7",
+      "slug": "spirit-of-wind",
+      "newCard": false,
+      "printings": ["RcdIuxqEVi"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "Pr48kXnasw",
+      "slug": "cremation-ritual",
+      "newCard": false,
+      "printings": ["TGSfPD0CxP"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "psCHR2CZ82",
+      "slug": "unfettered-optimism",
+      "newCard": true,
+      "testFiles": ["candidate-performance.test.ts"],
+      "printings": ["L1gj9vYjlj"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "PUgqk3lxq6",
+      "slug": "spark-link",
+      "newCard": false,
+      "printings": ["9n3I9p5YtK"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "pvWCL7XNkN",
+      "slug": "essence-cultivation",
+      "newCard": true,
+      "testFiles": ["candidate-alternative-payments.test.ts"],
+      "printings": ["46iBfztriq"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "pwscn0esog",
+      "slug": "orchestrated-seizure",
+      "newCard": false,
+      "printings": ["yLTU1pUoaB"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "pX2JFI7nZy",
+      "slug": "protocol-recursion",
+      "newCard": true,
+      "testFiles": ["candidate-compiled.test.ts"],
+      "printings": ["TTP04Sduj5"],
+      "executable": 3,
+      "unparsed": []
+    },
+    {
+      "id": "Q0WjUaH9Gs",
+      "slug": "casellas-prelude",
+      "newCard": true,
+      "testFiles": ["candidate-expansion-songs.test.ts"],
+      "printings": ["5VccdtdpXp"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "q3e4BCtf7N",
+      "slug": "electra-stormlight-beacon",
+      "newCard": true,
+      "testFiles": ["candidate-songs.test.ts"],
+      "printings": ["IbT4ePeC85"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "Q4qwgYZ4eg",
+      "slug": "evil-claw-malacoda",
+      "newCard": true,
+      "testFiles": ["candidate-link-thresholds.test.ts"],
+      "printings": ["LGWHaJHMoL"],
+      "executable": 3,
+      "unparsed": []
+    },
+    {
+      "id": "Q5HV9nWS5r",
+      "slug": "pyretic-prognosis",
+      "newCard": false,
+      "printings": ["BZmn5JQ8lQ"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "qalnrTTPal",
+      "slug": "resonantech-module",
+      "newCard": false,
+      "printings": ["hkknwcOu1C"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "qCz3qp0VOw",
+      "slug": "filmtech-s",
+      "newCard": true,
+      "testFiles": ["candidate-automata.test.ts", "candidate-damage.test.ts"],
+      "printings": ["3ZF27hCiyR"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "qpj5eJFigG",
+      "slug": "hiemal-disruption-droid",
+      "newCard": true,
+      "testFiles": ["candidate-expansion-combat.test.ts"],
+      "printings": ["8ijj5mvBCO"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "qqq8j5fxym",
+      "slug": "shard-of-empowerment",
+      "newCard": false,
+      "printings": ["6H51PRhGNl"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "QVVDzh4NSO",
+      "slug": "voracious-trainee",
+      "newCard": true,
+      "testFiles": ["candidate-shared-sacrifices.test.ts"],
+      "printings": ["K0AHmWJ8MD"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "QwF7kvdpFz",
+      "slug": "crimson-vein",
+      "newCard": false,
+      "printings": ["nVw2vgKsRZ"],
+      "executable": 3,
+      "unparsed": []
+    },
+    {
+      "id": "qxu89i1mrk",
+      "slug": "starbirth",
+      "newCard": false,
+      "printings": ["vmKN3VVztA"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "QyI9aUeMu7",
+      "slug": "show-devotion",
+      "newCard": true,
+      "testFiles": ["candidate-pantheon.test.ts"],
+      "printings": ["fZC2gEuCpK"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "qzzadf9q1v",
+      "slug": "powercell",
+      "newCard": false,
+      "printings": ["RS57ykDOCe", "RwOsjvoHoD"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "rAKqUW5gaE",
+      "slug": "six-of-clubs",
+      "newCard": true,
+      "testFiles": ["candidate-expansion-search.test.ts"],
+      "printings": ["lJ3GIjQUla"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "rceqIPNOyb",
+      "slug": "cryonic-quadroid",
+      "newCard": true,
+      "testFiles": ["candidate-expansion-deck.test.ts"],
+      "printings": ["cGipMoh8BM"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "REWb9iR49h",
+      "slug": "let-my-thunder-be-heard",
+      "newCard": true,
+      "testFiles": ["candidate-songs.test.ts"],
+      "printings": ["KgfL3PSp4f", "tP9t9mFoNz", "BTY4Rb1C2y"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "rh0foylxnq",
+      "slug": "atmos-armor-type-ares",
+      "newCard": false,
+      "printings": ["gdwSkWTz7E"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "ri955ygd5v",
+      "slug": "devotions-price",
+      "newCard": false,
+      "printings": ["xH9JOcYDtR"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "rIJHvSHIjN",
+      "slug": "divergent-horizon",
+      "newCard": true,
+      "testFiles": ["candidate-marked.test.ts"],
+      "printings": ["mTqlpDdyMe"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "rJr7R2Zqho",
+      "slug": "greater-boon-of-faust",
+      "newCard": true,
+      "testFiles": [
+        "candidate-boons.test.ts",
+        "candidate-pantheon.test.ts",
+        "candidate-shared-reserve.test.ts"
+      ],
+      "printings": ["otyTYdFge5"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "RLLiJ5PFkG",
+      "slug": "tort-hunters-partner",
+      "newCard": true,
+      "testFiles": ["candidate-field.test.ts"],
+      "printings": ["ik1ZGgyKux"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "Rmu53G8qja",
+      "slug": "salvations-dominion",
+      "newCard": true,
+      "testFiles": ["candidate-damage-triggers.test.ts"],
+      "printings": ["qMZ46wTUq2"],
+      "executable": 3,
+      "unparsed": []
+    },
+    {
+      "id": "RnUpMoSb4w",
+      "slug": "shared-fervor",
+      "newCard": false,
+      "printings": ["0K3odDlTyg", "8ApYnaIWYf"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "rR2j9dQRDH",
+      "slug": "channeltech-charm-s",
+      "newCard": false,
+      "printings": ["y58SZZezSo", "D2ngcH0j9g", "OgNETbeq5R"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "rrodlchsYF",
+      "slug": "ice-cream-sundae",
+      "newCard": true,
+      "testFiles": ["candidate-shared-sacrifices.test.ts"],
+      "printings": ["lTUejsjTa5"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "ruofSQB74d",
+      "slug": "angelic-barrette",
+      "newCard": true,
+      "testFiles": ["candidate-songs.test.ts"],
+      "printings": ["LutzHDBiqV"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "rWhFC8XBaH",
+      "slug": "idle-thoughts",
+      "newCard": false,
+      "printings": ["G9Mkp2vfc7", "SfBBD0Y87m"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "RWJ0fztQK2",
+      "slug": "lesser-boon-of-virelai",
+      "newCard": false,
+      "printings": ["N6stYY2VFg"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "RXCLnj5wME",
+      "slug": "trefoil-tower",
+      "newCard": true,
+      "testFiles": ["candidate-combat-bonuses.test.ts", "candidate-suited.test.ts"],
+      "printings": ["MquJsp1DXN"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "rxdon8uwza",
+      "slug": "ignis-deus",
+      "newCard": false,
+      "printings": ["ihm1Sm2cQd"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "rXHo9fLU32",
+      "slug": "ignite-the-soul",
+      "newCard": false,
+      "printings": ["CrSH9Mev6F", "SVdv59pUZl"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "rxuAZ0ic32",
+      "slug": "gusty-fan",
+      "newCard": true,
+      "testFiles": ["candidate-expansion-performers.test.ts"],
+      "printings": ["SmniPfpHfv"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "S1b09628tK",
+      "slug": "electech-slime",
+      "newCard": true,
+      "testFiles": ["candidate-automata.test.ts"],
+      "printings": ["2Zhoprb63O"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "S8NH6UkSNB",
+      "slug": "verte-ace-of-clubs",
+      "newCard": true,
+      "testFiles": ["candidate-expansion-search.test.ts"],
+      "printings": ["ZtKHe3gwTF", "sXQw6Q2P2a"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "sbalegbscx",
+      "slug": "reduce-to-ash",
+      "newCard": false,
+      "printings": ["eH5o8gymw7"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "sCTRBfADXs",
+      "slug": "plasmatech-pistol",
+      "newCard": true,
+      "testFiles": ["candidate-expansion-deck.test.ts", "candidate-expansion-search.test.ts"],
+      "printings": ["iz5FeJb8Zj"],
+      "executable": 3,
+      "unparsed": []
+    },
+    {
+      "id": "SdmHej1Kah",
+      "slug": "rocketflare-drone",
+      "newCard": true,
+      "testFiles": ["candidate-compiled.test.ts", "candidate-programs.test.ts"],
+      "printings": ["o7iD6WMSw7"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "sF079QJI40",
+      "slug": "sinister-divulgence",
+      "newCard": true,
+      "testFiles": ["candidate-counter-choice.test.ts"],
+      "printings": ["NZ2tTdmhZf"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "sggls5ETpl",
+      "slug": "bianca-opulent-portress",
+      "newCard": true,
+      "testFiles": ["candidate-damage.test.ts"],
+      "printings": ["MwXGzF1mND", "6wHQelsVfd"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "SMCC8R9Su0",
+      "slug": "avatar-of-harmonia",
+      "newCard": true,
+      "testFiles": ["candidate-performance.test.ts"],
+      "printings": ["ZSkHQt9jLu"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "sPBk7xPbXw",
+      "slug": "beatrice-master-directive",
+      "newCard": true,
+      "testFiles": ["candidate-compiled.test.ts"],
+      "printings": ["qiH5pqCGJ7", "KSnjekqNk6", "D4MDNxk7VG"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "sqKfJAjWf2",
+      "slug": "greater-boon-of-cinderplanning",
+      "newCard": true,
+      "testFiles": ["candidate-boons.test.ts"],
+      "printings": ["HjgjJhIHgk"],
+      "executable": 3,
+      "unparsed": []
+    },
+    {
+      "id": "SrBA7h2a1N",
+      "slug": "freezing-hail",
+      "newCard": false,
+      "printings": ["KC30kdO8hF"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "stiyh3pmk3",
+      "slug": "cinder-geyser",
+      "newCard": false,
+      "printings": ["qHmJlvDoYT"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "szeb8zzj86",
+      "slug": "fractal-of-mana",
+      "newCard": false,
+      "printings": ["1I84ZM9nNX"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "t1cn1tzgcx",
+      "slug": "song-of-frost",
+      "newCard": false,
+      "printings": ["nhRLRKEYXG"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "T7CY3RTmEf",
+      "slug": "simple-bot",
+      "newCard": true,
+      "testFiles": ["candidate-automata.test.ts", "candidate-cascade.test.ts"],
+      "printings": ["8xuWym1yAw"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "tafqldAGRF",
+      "slug": "spirit-of-water",
+      "newCard": false,
+      "printings": ["j2WYcTbMmn", "PyLzMItxNQ"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "TcC9p5VSjc",
+      "slug": "sound-barrier",
+      "newCard": true,
+      "testFiles": ["candidate-damage.test.ts"],
+      "printings": ["Tp5pI0IGbr"],
+      "executable": 3,
+      "unparsed": []
+    },
+    {
+      "id": "tCTH0Bpfr5",
+      "slug": "delicious-pastry",
+      "newCard": false,
+      "printings": ["in3bUD3e5e"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "TCwzetzReX",
+      "slug": "lesser-boon-of-suited",
+      "newCard": true,
+      "testFiles": ["candidate-boons.test.ts"],
+      "printings": ["8YQnzWSGME"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "tDyrK0RjKr",
+      "slug": "scherzo-prestissimo",
+      "newCard": true,
+      "testFiles": ["candidate-prestissimo.test.ts"],
+      "printings": ["vkIf8ojWU0"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "TfBuA9PUAO",
+      "slug": "umbilical-ritual",
+      "newCard": false,
+      "printings": ["Jvbwrwvweg"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "TieUdzJ2B2",
+      "slug": "singed-emotions",
+      "newCard": false,
+      "printings": ["jspjudQjMz"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "tk3ir1o0qt",
+      "slug": "sabrina-spirit-of-water",
+      "newCard": false,
+      "printings": ["riXvOKmLOI"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "TMbevPuBXY",
+      "slug": "pyroshot-rover",
+      "newCard": true,
+      "testFiles": ["candidate-programs.test.ts"],
+      "printings": ["TRFjWMGvaB"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "to1pmvo54d",
+      "slug": "mnemonic-charm",
+      "newCard": false,
+      "printings": ["V6Z0GQs2IK", "OV7wnAF3kw"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "Tp4tDzyTBk",
+      "slug": "cafe-host",
+      "newCard": true,
+      "testFiles": ["candidate-expansion-items.test.ts"],
+      "printings": ["qtfkkCbX6R"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "Tt2Ew9RmIt",
+      "slug": "varicose-amplification",
+      "newCard": false,
+      "printings": ["jiFgU756he"],
+      "executable": 3,
+      "unparsed": []
+    },
+    {
+      "id": "ttkat9hreq",
+      "slug": "harvester-mk-ii",
+      "newCard": false,
+      "printings": ["xr3VWdsDIN"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "Ttol9EPJyO",
+      "slug": "twirling-performer",
+      "newCard": true,
+      "testFiles": ["candidate-performance.test.ts"],
+      "printings": ["bwdcJ1PeKN"],
+      "executable": 3,
+      "unparsed": []
+    },
+    {
+      "id": "tu7jvjf2gh",
+      "slug": "sablier-guard",
+      "newCard": false,
+      "printings": ["NPI2Rg6mHS"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "Tv733Lcbxz",
+      "slug": "ghastfire-tormentor",
+      "newCard": true,
+      "testFiles": ["candidate-ephemerate.test.ts"],
+      "printings": ["oUmtyNmgV1"],
+      "executable": 3,
+      "unparsed": []
+    },
+    {
+      "id": "u1a1s4ys44",
+      "slug": "excalibur-reflected-edge",
+      "newCard": false,
+      "printings": ["NYbu9bpWa5"],
+      "executable": 3,
+      "unparsed": []
+    },
+    {
+      "id": "U33cVsJBT2",
+      "slug": "emboldened-cadet",
+      "newCard": true,
+      "testFiles": ["candidate-expansion-suited.test.ts"],
+      "printings": ["mjF3l8fVjX"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "U3GhfjipKt",
+      "slug": "uplifting-rogation",
+      "newCard": true,
+      "testFiles": ["candidate-scaling.test.ts"],
+      "printings": ["ZH7H58Vn5r"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "U7Acw5XXDs",
+      "slug": "final-refrain",
+      "newCard": true,
+      "testFiles": ["candidate-songs.test.ts"],
+      "printings": ["T7fSM8w77o", "YVfYGPVMAf"],
+      "executable": 3,
+      "unparsed": []
+    },
+    {
+      "id": "u817uqlk1j",
+      "slug": "annul-spell",
+      "newCard": false,
+      "printings": ["nQEQheUvrQ", "KIGHjWb3Sw", "3TvfOySoDz"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "U8ZvDxk3CD",
+      "slug": "greater-boon-of-elysian-blood",
+      "newCard": true,
+      "testFiles": ["candidate-boons.test.ts"],
+      "printings": ["3S98Xupf12"],
+      "executable": 3,
+      "unparsed": []
+    },
+    {
+      "id": "uDASjw2XQQ",
+      "slug": "two-of-clubs",
+      "newCard": true,
+      "testFiles": ["candidate-misty.test.ts"],
+      "printings": ["Y4X9eeNIti"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "UE6g95C1nZ",
+      "slug": "equinox-hour",
+      "newCard": false,
+      "printings": ["Pxns5SsVYt", "mdakGfTbLJ"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "UeRlRqjjXB",
+      "slug": "sordelles-optimization",
+      "newCard": true,
+      "testFiles": ["candidate-restrictions.test.ts"],
+      "printings": ["cLzc6MGOAh", "VmN5SPMa1r"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "UfQh069mc3",
+      "slug": "disorienting-winds",
+      "newCard": false,
+      "printings": ["7GFfYZmZyS"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "ugGiV7tAnp",
+      "slug": "opening-refrain",
+      "newCard": true,
+      "testFiles": [
+        "candidate-ephemerate.test.ts",
+        "candidate-expansion-performers.test.ts",
+        "candidate-expansion-songs.test.ts",
+        "candidate-harmonize.test.ts",
+        "candidate-performance.test.ts",
+        "candidate-scaling.test.ts",
+        "candidate-songs.test.ts"
+      ],
+      "printings": ["toQyjTNZSJ", "gJorR7EM9t"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "uhuy4xippo",
+      "slug": "fractal-of-snow",
+      "newCard": false,
+      "printings": ["a79dqOjkPU", "vkI7PTlvMN"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "uKSqanN2kS",
+      "slug": "hydromantic-clarity",
+      "newCard": true,
+      "testFiles": ["candidate-scaling.test.ts"],
+      "printings": ["pZIkZyxEO9"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "uPXj1y5aas",
+      "slug": "twinsicle",
+      "newCard": true,
+      "testFiles": ["candidate-shared-sacrifices.test.ts"],
+      "printings": ["eblyFiUE4V"],
+      "executable": 3,
+      "unparsed": []
+    },
+    {
+      "id": "urKxcUjz9a",
+      "slug": "nullifying-lantern",
+      "newCard": false,
+      "printings": ["evbkXDOW3j"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "uSZ7FJwX7M",
+      "slug": "radiating-assault",
+      "newCard": true,
+      "testFiles": ["candidate-damage.test.ts"],
+      "printings": ["AM59EA9Y2E"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "uxCGSWtMfa",
+      "slug": "blistering-haze",
+      "newCard": true,
+      "testFiles": ["candidate-harmonize.test.ts"],
+      "printings": ["xHuq50QZOm"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "uYtifa65aO",
+      "slug": "protocol-memory",
+      "newCard": true,
+      "testFiles": [
+        "candidate-compiled.test.ts",
+        "candidate-programs.test.ts",
+        "candidate-virgilian.test.ts",
+        "candidate-virus.test.ts"
+      ],
+      "printings": ["0JMaczaRI1"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "v3Mvils1Dn",
+      "slug": "lesser-boon-of-cinderplanning",
+      "newCard": true,
+      "testFiles": ["candidate-boons.test.ts"],
+      "printings": ["y0djOzSpcr"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "V69RSoDksH",
+      "slug": "stifling-refutation",
+      "newCard": true,
+      "testFiles": ["candidate-restrictions.test.ts"],
+      "printings": ["9pJTgUUjnk"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "vAAdjHYJm7",
+      "slug": "protocol-refactor",
+      "newCard": true,
+      "testFiles": ["candidate-expansion-targets.test.ts"],
+      "printings": ["6ZRZ0iE9Ou"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "vajycopxgf",
+      "slug": "nascent-blast",
+      "newCard": false,
+      "printings": ["x5CLzMJw4p", "CvZcphu7Mp"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "vefcX6tBeg",
+      "slug": "veteran-soldier",
+      "newCard": false,
+      "printings": ["jV6qmWQr6e", "tXd8pds3tu"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "ViDRrVWcVQ",
+      "slug": "shockbreaker-escort",
+      "newCard": true,
+      "testFiles": ["candidate-songs.test.ts"],
+      "printings": ["j4fw1OzADD", "qetRKrANAw"],
+      "executable": 3,
+      "unparsed": []
+    },
+    {
+      "id": "vo1qr9bkme",
+      "slug": "coy-bouclier",
+      "newCard": false,
+      "printings": ["XxcY5GQb9K"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "vwy2cASBGX",
+      "slug": "auric-persecution",
+      "newCard": true,
+      "testFiles": ["candidate-expansion-search.test.ts", "candidate-expansion-targets.test.ts"],
+      "printings": ["GzVEYTwpsx"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "VYoRPY5LMm",
+      "slug": "moles-mark",
+      "newCard": true,
+      "testFiles": ["candidate-marked.test.ts"],
+      "printings": ["qOIZdmKtWI"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "W3FveBmY0Z",
+      "slug": "volcanic-crescendo",
+      "newCard": false,
+      "printings": ["L8UOs30oXc"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "w3xggbIoZL",
+      "slug": "scholarly-nettle",
+      "newCard": true,
+      "testFiles": ["candidate-scaling.test.ts"],
+      "printings": ["Gr6MOALboS"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "w64layznmh",
+      "slug": "poised-occlusion",
+      "newCard": false,
+      "printings": ["nvwxLpFsMF"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "w6vhzerqIU",
+      "slug": "scherzo-con-brio",
+      "newCard": true,
+      "testFiles": ["candidate-expansion-performers.test.ts", "candidate-expansion-songs.test.ts"],
+      "printings": ["cHbXDUn3iM", "FflPiOLhxM"],
+      "executable": 3,
+      "unparsed": []
+    },
+    {
+      "id": "w7annwvl5q",
+      "slug": "lacunas-grasp",
+      "newCard": false,
+      "printings": ["EcQdxxnQK9"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "WaoGzrPGyd",
+      "slug": "vascular-collapse",
+      "newCard": false,
+      "printings": ["zvJP9YKaME"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "WHKcE1nETt",
+      "slug": "machine-replicator",
+      "newCard": true,
+      "testFiles": ["candidate-expansion-targets.test.ts"],
+      "printings": ["lcnoqZ69Sh"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "Wmnry3zP3C",
+      "slug": "casellas-indomitable-hymn",
+      "newCard": true,
+      "testFiles": ["candidate-expansion-songs.test.ts"],
+      "printings": ["SJ0Ya6GmL7"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "wnVuTDqLsO",
+      "slug": "klutzy-waiter",
+      "newCard": true,
+      "testFiles": ["candidate-dice.test.ts"],
+      "printings": ["up1McyxigG"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "WQss2xEBCX",
+      "slug": "extract-consciousness",
+      "newCard": true,
+      "testFiles": ["candidate-boons.test.ts", "candidate-pantheon.test.ts"],
+      "printings": ["QP57tFQC4D"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "WRgClnHgQK",
+      "slug": "limbus-district-outskirts",
+      "newCard": true,
+      "testFiles": ["candidate-ephemerate.test.ts", "candidate-scaling.test.ts"],
+      "printings": ["SLtG2FZG3X"],
+      "executable": 3,
+      "unparsed": []
+    },
+    {
+      "id": "WRxi4EPXkd",
+      "slug": "tributary-stifle",
+      "newCard": true,
+      "testFiles": ["candidate-negation.test.ts"],
+      "printings": ["h2ZQqLrhUe"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "wt6V69naa0",
+      "slug": "deploy-the-future",
+      "newCard": true,
+      "testFiles": ["candidate-automata.test.ts"],
+      "printings": ["83nfvMDcXQ"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "Wun4gIDz2y",
+      "slug": "greater-boon-of-prospecting",
+      "newCard": true,
+      "testFiles": ["candidate-boons.test.ts"],
+      "printings": ["zg3L8GIPYc"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "WuYahcWbtt",
+      "slug": "collateral-overload",
+      "newCard": true,
+      "testFiles": ["candidate-expansion-targets.test.ts"],
+      "printings": ["pc6PVGwz6d"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "WyNvyDHFdB",
+      "slug": "pantheon-barrier",
+      "newCard": false,
+      "printings": ["tmHpbjwoj6", "kEUBBEMCun"],
+      "executable": 3,
+      "unparsed": []
+    },
+    {
+      "id": "x5FICqmSNN",
+      "slug": "club-house",
+      "newCard": true,
+      "testFiles": ["candidate-expansion-suited.test.ts"],
+      "printings": ["mxNUlKYwy4"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "XbD1siZBGL",
+      "slug": "virgilian-prime",
+      "newCard": true,
+      "testFiles": ["candidate-virgilian.test.ts", "candidate-virus.test.ts"],
+      "printings": ["W1oahID9Pg", "3Gwz8oE9aP"],
+      "executable": 3,
+      "unparsed": []
+    },
+    {
+      "id": "xdYM0idWLb",
+      "slug": "enjoining-melody",
+      "newCard": true,
+      "testFiles": ["candidate-performance.test.ts"],
+      "printings": ["vthNbb0pmq"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "XgJ72Ot13P",
+      "slug": "calming-breeze",
+      "newCard": false,
+      "printings": ["zZlhI0Afd5"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "xGuCjDENI6",
+      "slug": "creepy-pie",
+      "newCard": true,
+      "testFiles": ["candidate-shared-sacrifices.test.ts"],
+      "printings": ["SbiDnqul7p"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "xicxo661ly",
+      "slug": "undercurrent-vantage",
+      "newCard": false,
+      "printings": ["fi1pZyTtGP"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "XigkNI4cqd",
+      "slug": "abiding-figures",
+      "newCard": true,
+      "testFiles": ["candidate-expansion-deck.test.ts"],
+      "printings": ["bkvMpzvU54"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "xk080tvmyU",
+      "slug": "veltech-deadeye",
+      "newCard": true,
+      "testFiles": ["candidate-field.test.ts"],
+      "printings": ["HJDZiJ5Jrw"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "xKLIYc08Ba",
+      "slug": "exia-elemental",
+      "newCard": true,
+      "testFiles": ["candidate-scaling.test.ts"],
+      "printings": ["a2sMph9oLG"],
+      "executable": 3,
+      "unparsed": []
+    },
+    {
+      "id": "XMCDfsfiwJ",
+      "slug": "maundy-veltech-chief",
+      "newCard": true,
+      "testFiles": ["candidate-automata.test.ts"],
+      "printings": ["77at4JwMVf", "GI0llaHYJW"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "XN2CZkg8X9",
+      "slug": "spirit-of-dissonant-wind",
+      "newCard": true,
+      "testFiles": ["candidate-spirits.test.ts"],
+      "printings": ["d5v3HTDHc3"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "xnrw8qq1uw",
+      "slug": "tariff-ring",
+      "newCard": false,
+      "printings": ["0bkeZgGcjX", "8FWYXyKi09", "RNK5Hj3AVH", "GSRJiDYru2", "JY5meBNaKR"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "Xqvx0tPbKn",
+      "slug": "aerodrift",
+      "newCard": true,
+      "testFiles": ["candidate-expansion-search.test.ts", "candidate-expansion-suited.test.ts"],
+      "printings": ["otB5lk1IEy"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "xrlWgZbwos",
+      "slug": "aenean-immolation",
+      "newCard": true,
+      "testFiles": ["candidate-expansion-targets.test.ts"],
+      "printings": ["AW0L1tuAhI"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "xWJND68I8X",
+      "slug": "water-barrier",
+      "newCard": false,
+      "printings": ["nuiKW40DTX"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "xWVqUTczMK",
+      "slug": "vocal-warm-up",
+      "newCard": true,
+      "testFiles": ["candidate-expansion-performers.test.ts"],
+      "printings": ["KySth0vbPN", "2flgO8rGzR"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "xwwkxq0vp3",
+      "slug": "sidereal-spellshot",
+      "newCard": false,
+      "printings": ["dF1Z2kQqKZ"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "Y0RA2t3NCh",
+      "slug": "protocol-immune",
+      "newCard": true,
+      "testFiles": ["candidate-programs.test.ts"],
+      "printings": ["voIEVUgjNW"],
+      "executable": 4,
+      "unparsed": []
+    },
+    {
+      "id": "y1LIFjBPc3",
+      "slug": "lucan-reactive-generator",
+      "newCard": true,
+      "testFiles": ["candidate-counter-payments.test.ts"],
+      "printings": ["BUAIezKVR2"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "Y8s7XGHqHk",
+      "slug": "wind-surge-emitter",
+      "newCard": false,
+      "printings": ["rQisrCFoEL"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "YA9dJPu2vn",
+      "slug": "geryon-paradox-synthesis",
+      "newCard": true,
+      "testFiles": ["candidate-cascade.test.ts"],
+      "printings": ["EtVNXUSg2p", "OcVMosR33A"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "yC1TexeQwH",
+      "slug": "yonder-aetherseeker",
+      "newCard": true,
+      "testFiles": ["candidate-expansion-search.test.ts"],
+      "printings": ["tT670Jxtrv"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "yDARN8eV6B",
+      "slug": "tome-of-knowledge",
+      "newCard": false,
+      "printings": ["kJGuBcVW0Q"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "YDjxpBd8Fm",
+      "slug": "aenean-crystallization",
+      "newCard": false,
+      "printings": ["MPycS740Ro"],
+      "executable": 3,
+      "unparsed": []
+    },
+    {
+      "id": "yEJDXq2vY1",
+      "slug": "progenerator-overseer",
+      "newCard": true,
+      "testFiles": ["candidate-programs.test.ts"],
+      "printings": ["igPt5ut3kd"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "yHIeIwxWde",
+      "slug": "blood-surge",
+      "newCard": false,
+      "printings": ["t802qQcqwY"],
+      "executable": 4,
+      "unparsed": []
+    },
+    {
+      "id": "yj2rJBREH8",
+      "slug": "safeguard-amulet",
+      "newCard": false,
+      "printings": ["xwxIrafg5s", "bMwgmcy1x6", "rVGYUYwRHZ", "oIqai7OB7E"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "yj9Aynrrzm",
+      "slug": "protocol-scale",
+      "newCard": true,
+      "testFiles": ["candidate-compiled.test.ts", "candidate-virgilian.test.ts"],
+      "printings": ["fef0ucZOc3"],
+      "executable": 3,
+      "unparsed": []
+    },
+    {
+      "id": "z0fgm3pal7",
+      "slug": "frostbind",
+      "newCard": false,
+      "printings": ["hjaJ1xG0TL", "djTKvzMXXe"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "z0JjAXW206",
+      "slug": "amped-striker",
+      "newCard": true,
+      "testFiles": ["candidate-expansion-performers.test.ts"],
+      "printings": ["zhVEtnHuTV", "RfolN57LfL"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "Z3ivKhePTu",
+      "slug": "protocol-force",
+      "newCard": true,
+      "testFiles": ["candidate-programs.test.ts"],
+      "printings": ["xuAbGpJn3C"],
+      "executable": 3,
+      "unparsed": []
+    },
+    {
+      "id": "Z4c8gfEFJV",
+      "slug": "system-recovery",
+      "newCard": true,
+      "testFiles": ["candidate-expansion-barriers.test.ts"],
+      "printings": ["FLj87nAH6I"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "zd83net7x0",
+      "slug": "disenchant",
+      "newCard": false,
+      "printings": ["qHSdV9rc3k"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "ZdAWSJpwOz",
+      "slug": "render-turbid",
+      "newCard": true,
+      "testFiles": ["candidate-zone-effects.test.ts"],
+      "printings": ["Di8aJGtw6n"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "zEsd0APLjE",
+      "slug": "aenean-guiding-breeze",
+      "newCard": true,
+      "testFiles": ["candidate-scaling.test.ts"],
+      "printings": ["g2JeoW3IDU", "HGRwG3T3M7"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "ZfgRLDRGzJ",
+      "slug": "devils-lifeline",
+      "newCard": false,
+      "printings": ["8rOJm3Jkut"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "zFsRldAPsO",
+      "slug": "heated-ravager",
+      "newCard": true,
+      "testFiles": ["candidate-combat-bonuses.test.ts"],
+      "printings": ["vOe6qq4NDu"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "zHhOcG9MfK",
+      "slug": "hemoflux-drain",
+      "newCard": false,
+      "printings": ["9G6zt3Iy3L"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "zi5h8asbie",
+      "slug": "scatter-essence",
+      "newCard": false,
+      "printings": ["acifYEngEe", "UFXa1FYNSN"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "ZJAzPDXr3F",
+      "slug": "protocol-blitz",
+      "newCard": true,
+      "testFiles": ["candidate-zone-effects.test.ts"],
+      "printings": ["2S7tJ3p5SK"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "ZL2XMQDUER",
+      "slug": "windswept-slash",
+      "newCard": true,
+      "testFiles": ["candidate-expansion-combat.test.ts"],
+      "printings": ["K6tnfiJGAB"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "ZLVMsocbUs",
+      "slug": "aenean-splintering-rime",
+      "newCard": true,
+      "testFiles": ["candidate-damage.test.ts"],
+      "printings": ["BpVaokZrRz", "i6ZAexlKOH"],
+      "executable": 3,
+      "unparsed": []
+    },
+    {
+      "id": "zoDaUUR3HC",
+      "slug": "protocol-awaken",
+      "newCard": true,
+      "testFiles": ["candidate-programs.test.ts"],
+      "printings": ["a2N00t6SpR"],
+      "executable": 4,
+      "unparsed": []
+    },
+    {
+      "id": "zrBBvgIvt6",
+      "slug": "tide-diviner",
+      "newCard": false,
+      "printings": ["cN74B7sLzc"],
+      "executable": 1,
+      "unparsed": []
+    },
+    {
+      "id": "zthwm68lgo",
+      "slug": "extraction-incision",
+      "newCard": false,
+      "printings": ["V0DMahZdu1"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "ZXhKVGYdJs",
+      "slug": "contrapasso-sequence",
+      "newCard": true,
+      "testFiles": ["candidate-cascade.test.ts"],
+      "printings": ["MhLeiHncAL"],
+      "executable": 2,
+      "unparsed": []
+    },
+    {
+      "id": "ZYkNhg6xoU",
+      "slug": "enthusiastic-concertgoers",
+      "newCard": true,
+      "testFiles": ["candidate-performance.test.ts"],
+      "printings": ["eGtGqXn1rX"],
+      "executable": 1,
+      "unparsed": []
+    }
+  ]
+}

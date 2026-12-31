@@ -6,6 +6,7 @@ export type GrandArchiveAbilityId = `${string}-a${number}`;
 export type GrandArchiveBinding = string;
 
 export type GrandArchiveZone =
+  | "song-deck"
   | "main-deck"
   | "material-deck"
   | "hand"
@@ -42,17 +43,35 @@ export type GrandArchiveRelativePlayer =
   | "event-recipient-controller"
   | { readonly binding: GrandArchiveBinding }
   | { readonly ownerOf: GrandArchiveBinding }
-  | { readonly controllerOf: GrandArchiveBinding };
+  | {
+      readonly controllerOf: GrandArchiveBinding;
+      /** Use the controller in this zone, including immediately before an instructed departure. */
+      readonly inZone?: GrandArchiveZone;
+    };
 
 export type GrandArchivePlayerSet =
   | GrandArchiveRelativePlayer
+  | "each-defending-player"
   | "each-player"
   | "each-opponent"
-  | { readonly eachExcept: GrandArchiveRelativePlayer };
+  | {
+      readonly eachExcept: GrandArchiveRelativePlayer;
+      readonly among?: "each-player" | "each-opponent";
+    };
 
 export type GrandArchiveDuration =
   | { readonly kind: "this-turn" }
   | { readonly kind: "this-attack" }
+  | {
+      readonly kind: "next-attack-this-turn";
+      readonly attacker: import("./selection.ts").GrandArchiveSubject;
+    }
+  | {
+      readonly kind: "first-attack-next-turn";
+      readonly whose: GrandArchiveRelativePlayer;
+      readonly attacker: import("./selection.ts").GrandArchiveSubject;
+      readonly wielding?: "none" | { readonly subtype: string };
+    }
   | { readonly kind: "until-end-of-turn"; readonly whose: GrandArchiveRelativePlayer }
   | { readonly kind: "until-end-of-next-turn"; readonly whose: GrandArchiveRelativePlayer }
   | { readonly kind: "until-start-of-turn"; readonly whose: GrandArchiveRelativePlayer }
@@ -69,7 +88,7 @@ export type GrandArchiveDuration =
       readonly starts?: { readonly kind: "next-turn"; readonly whose: GrandArchiveRelativePlayer };
       readonly expires?: GrandArchiveDuration;
     }
-  | { readonly kind: "while-source-on-field" }
+  | { readonly kind: "while-source-on-field"; readonly starts?: "next-turn" }
   | { readonly kind: "while-source-in-functional-zone" }
   | {
       readonly kind: "while-subjects-in-zone";
@@ -86,21 +105,30 @@ export type GrandArchiveNumericProperty =
   | "life"
   | "durability"
   | "reserve-cost"
-  | "memory-cost";
+  | "memory-cost"
+  | "aria-cost";
 
+export const GRAND_ARCHIVE_COUNTER_NAMES = [
+  "aria",
+  "buff",
+  "bulwark",
+  "damage",
+  "debuff",
+  "durability",
+  "enlighten",
+  "level",
+  "omen",
+  "preparation",
+  "static",
+  "wither",
+] as const;
 export type GrandArchiveCounterKind =
-  | "buff"
-  | "bulwark"
-  | "damage"
-  | "debuff"
-  | "durability"
-  | "enlighten"
-  | "level"
-  | "omen"
-  | "preparation"
-  | "static"
-  | "wither"
+  | (typeof GRAND_ARCHIVE_COUNTER_NAMES)[number]
   | { readonly named: string };
+
+export function grandArchiveCounterKind(name: string): GrandArchiveCounterKind {
+  return GRAND_ARCHIVE_COUNTER_NAMES.find((value) => value === name) ?? { named: name };
+}
 
 export type GrandArchiveObjectState =
   | "awake"
@@ -118,6 +146,8 @@ export type GrandArchiveObjectState =
   | "prepared"
   | "preserved"
   | "ephemeral"
+  | "marked"
+  | "compiled"
   | "wielded";
 
 export type GrandArchiveActivationState =
@@ -171,7 +201,6 @@ export const GRAND_ARCHIVE_OBSERVABLE_EVENT_NAMES = [
   "object-entered-field",
   "object-left-field",
   "object-died",
-  "object-would-die",
   "object-destroyed",
   "object-killed",
   "attack-hit",
@@ -190,9 +219,11 @@ export const GRAND_ARCHIVE_OBSERVABLE_EVENT_NAMES = [
   "object-fostered",
   "object-linked",
   "object-state-changed",
+  "object-controller-changed",
   "object-transformed",
   "object-sacrificed",
   "tokens-summoned",
+  "die-rolled",
   "counter-added",
   "counter-removed",
   "effect-resolved",

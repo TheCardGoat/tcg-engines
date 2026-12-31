@@ -39,6 +39,22 @@ export const swuZealousSoldier = {
       rarity: "common",
       imageUrl: "https://cdn.starwarsunlimited.com//08010251_EN_Zealous_Soldier_236ba263f5.png",
     },
+    {
+      id: "3533969409",
+      artId: "swu-db:3533969409",
+      setCode: "ASH",
+      collectorNumber: "515",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/515.png",
+    },
+    {
+      id: "8544500924",
+      artId: "swu-db:8544500924",
+      setCode: "ASH",
+      collectorNumber: "753",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/753.png",
+    },
   ],
   abilities: [
     ability.whenPlayed({

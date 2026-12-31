@@ -6,6 +6,7 @@ import {
   PriorityRing,
   SeatSummary,
   TabletopActionButton,
+  TabletopCoin,
   TabletopCounterBadge,
   TabletopDie,
   TabletopDieButton,
@@ -13,18 +14,6 @@ import {
 } from "@tcg/simulator-ui";
 import { LiveFixtureFrame as Frame } from "./LiveFixtureFrame";
 import classes from "./LiveFixtures.module.css";
-
-export const tabletopControlComponents = [
-  "ChessClock",
-  "ClockReadout",
-  "PriorityRing",
-  "SeatSummary",
-  "TabletopActionButton",
-  "TabletopCounterBadge",
-  "TabletopDie",
-  "TabletopDieButton",
-  "TokenRow",
-] as const;
 
 /** Local presentation state only. Dice values are explicit samples, not game rolls. */
 export default function TabletopControlFixtures({ table }: { table?: SimulatorTable }) {
@@ -40,8 +29,8 @@ export default function TabletopControlFixtures({ table }: { table?: SimulatorTa
     <>
       <div className={classes.grid}>
         <Frame
-          title="Dice selection and action controls"
-          components={["TabletopDie", "TabletopDieButton", "TabletopActionButton"]}
+          title="Coin, dice selection and action controls"
+          components={["TabletopCoin", "TabletopDie", "TabletopDieButton", "TabletopActionButton"]}
         >
           <div className={classes.controls}>
             <label>
@@ -54,6 +43,7 @@ export default function TabletopControlFixtures({ table }: { table?: SimulatorTa
             </label>
           </div>
           <div className={classes.controls}>
+            <TabletopCoin label="Opening coin" />
             {[4, 6, 8, 10, 12, 20].map((sides) => (
               <TabletopDieButton
                 key={sides}

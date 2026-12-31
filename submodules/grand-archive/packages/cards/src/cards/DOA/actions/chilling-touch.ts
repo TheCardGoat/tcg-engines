@@ -52,9 +52,7 @@ export const chillingTouch: GrandArchiveCard<GrandArchiveAbilityDefinition, "car
             effects: [
               {
                 kind: "banish",
-                player: {
-                  binding: "target-opponent",
-                },
+                player: "controller",
                 selection: {
                   id: "banished-memory-cards",
                   kind: "choice",

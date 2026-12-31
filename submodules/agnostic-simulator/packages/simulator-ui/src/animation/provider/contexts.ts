@@ -16,12 +16,30 @@ import { createContext, useContext, type ComponentType } from "react";
 
 import type { AnimationNodeDensity, AnimationNodeRegistry } from "../lib/node-registry";
 
+import type { CardFaceProps } from "../../components/CardFace";
+
+/** Layout of a card displayed inside a shared menu, prompt, or inspection surface. */
+export type CardVisualFaceProps = Pick<
+  CardFaceProps,
+  | "as"
+  | "density"
+  | "fill"
+  | "selected"
+  | "highlighted"
+  | "targetable"
+  | "tabIndex"
+  | "crossOrigin"
+  | "fullImageChrome"
+  | "fullImageFit"
+>;
+
 export interface SimulatorEntityVisualProps {
+  readonly faceProps?: CardVisualFaceProps;
   readonly entity: SimulatorEntity;
   readonly density: AnimationNodeDensity;
   readonly className?: string;
   /** Lets renderers avoid duplicating a transform already animated by the shared layer. */
-  readonly presentation?: "default" | "state-change" | "transfer";
+  readonly presentation?: "default" | "state-change" | "transfer" | "stack";
 }
 
 export interface SimulatorValueDeltaVisualProps {
@@ -100,6 +118,12 @@ export interface AnimationRuntimeContextValue {
 export const AnimationRuntimeContext = createContext<AnimationRuntimeContextValue | null>(null);
 export const SimulatorEntityVisualContext =
   createContext<ComponentType<SimulatorEntityVisualProps> | null>(null);
+
+export function useSimulatorEntityRenderer() {
+  const registered = useContext(SimulatorEntityVisualContext);
+  const runtime = useOptionalAnimationRuntime();
+  return registered ?? runtime?.entityRenderer;
+}
 
 export function useAnimationRuntime(): AnimationRuntimeContextValue {
   const value = useContext(AnimationRuntimeContext);

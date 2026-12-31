@@ -6,9 +6,9 @@ export const gazelleAngelWithHornsI18n: Record<Languages, I18nProperties> = {
     version: "Angel with Horns",
     text: [
       {
-        title: "YOU ARE",
+        title: "YOU CAN REALLY MOVE",
         description:
-          "A REALLY HOT DANCER When you play this character, chosen character gains Evasive until the start of your next turn.",
+          "When you play this character, chosen character gains Evasive until the start of your next turn.",
       },
     ],
   },
@@ -50,9 +50,9 @@ export const gazelleAngelWithHornsI18n: Record<Languages, I18nProperties> = {
     version: "Ángel con cuernos",
     text: [
       {
-        title: "ERES",
+        title: "¡QUÉ BIEN TE MUEVES!",
         description:
-          "UN BAILARÍN REALMENTE CALIENTE Cuando juegas con este personaje, el personaje elegido gana Evasivo hasta el comienzo de tu siguiente turno.",
+          "Cuando juegas con este personaje, el personaje elegido gana Evasivo hasta el comienzo de tu siguiente turno.",
       },
     ],
   },

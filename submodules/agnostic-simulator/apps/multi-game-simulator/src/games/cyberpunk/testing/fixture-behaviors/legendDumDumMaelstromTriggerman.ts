@@ -47,7 +47,7 @@ export const legendDumDumMaelstromTriggermanBehavior: CyberpunkFixtureBehavior =
     await pom.resolveCardToMove(kiroshi.instanceId, CYBERPUNK_P1);
 
     await pom.expectPendingChoiceType(CYBERPUNK_P1, null);
-    await pom.expectHandSize(CYBERPUNK_P1, 5);
+    await pom.expectHandSize(CYBERPUNK_P1, 3);
     await pom.expectTrashSize(CYBERPUNK_P1, 1);
     await pom.expectFieldCardAttachedGearCount(CYBERPUNK_P1, host.instanceId, 1);
     const moved = await pom.getCardInZoneByInstanceId("trash", CYBERPUNK_P1, kiroshi.instanceId);

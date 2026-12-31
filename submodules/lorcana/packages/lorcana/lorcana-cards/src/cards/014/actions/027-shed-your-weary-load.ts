@@ -25,6 +25,10 @@ export const shedYourWearyLoad: ActionCard = {
   rarity: "rare",
   cost: 5,
   inkable: false,
+  externalIds: {
+    lorcast: "crd_5de6816d4d35460d9c5bc6ec35c3b36a",
+    tcgPlayer: "722377",
+  },
   text: "Chosen opponent reveals their hand and discards each non-character card revealed this way.",
   actionSubtype: "song",
   abilities: [

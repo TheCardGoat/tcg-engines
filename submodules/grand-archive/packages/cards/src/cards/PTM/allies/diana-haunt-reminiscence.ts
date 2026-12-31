@@ -127,7 +127,11 @@ export const dianaHauntReminiscence: GrandArchiveCard<GrandArchiveAbilityDefinit
                 kind: "each",
                 collection: {
                   zones: ["inner-lineage"],
-                  player: "controller",
+                  host: {
+                    kind: "champion",
+                    player: "controller",
+                  },
+                  relationship: "lineage-of",
                   filter: {
                     kind: "subtype",
                     oneOf: ["CURSE"],

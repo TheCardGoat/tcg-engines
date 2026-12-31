@@ -1,8 +1,9 @@
-import { mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { OfficialSiteScraper } from "../src/scrapers/official-site.ts";
 import type { RawGundamCard, RawSet } from "../src/types/scraper.ts";
 import { RateLimiter } from "../src/utils/rate-limiter.ts";
+import { mergeSetList, prepareSet, type SnapshotManifest } from "../src/snapshot.ts";
 import { REPO_ROOT } from "./_helpers.ts";
 
 const DATA_DIR = join(REPO_ROOT, "tools/gundam-card-parser/data/scraped");
@@ -20,10 +21,6 @@ function usage(): never {
     ].join("\n"),
   );
   process.exit(1);
-}
-
-function sortCards(cards: RawGundamCard[]): RawGundamCard[] {
-  return [...cards].sort((a, b) => a.id.localeCompare(b.id, "en", { numeric: true }));
 }
 
 function filenameForSet(set: RawSet): string {
@@ -61,13 +58,23 @@ if (missing.length > 0) {
 
 mkdirSync(DATA_DIR, { recursive: true });
 
-const manifest: Array<{ id: string; name: string; packageId?: string; count: number }> = [];
+const manifestPath = join(DATA_DIR, "manifest.json");
+const previous: SnapshotManifest | undefined = existsSync(manifestPath)
+  ? JSON.parse(readFileSync(manifestPath, "utf8"))
+  : undefined;
+const observed: SnapshotManifest["sets"] = [];
+const changes = new Map<string, string>();
 
+// Complete all requests and validate the full batch before touching tracked data.
 for (const set of selected) {
-  console.log(`Scraping ${set.id} (${set.name})...`);
-  const cards = sortCards(await scraper.scrapeCards(set.id));
-  writeFileSync(join(DATA_DIR, filenameForSet(set)), JSON.stringify(cards, null, 2) + "\n");
-  manifest.push({
+  console.log("Scraping " + set.id + " (" + set.name + ")...");
+  const path = join(DATA_DIR, filenameForSet(set));
+  const before = existsSync(path) ? readFileSync(path, "utf8") : undefined;
+  const prior: RawGundamCard[] = before ? JSON.parse(before) : [];
+  const cards = prepareSet(set.id, await scraper.scrapeCards(set.id), prior);
+  const body = JSON.stringify(cards, null, 2) + "\n";
+  if (body !== before) changes.set(path, body);
+  observed.push({
     id: set.id,
     name: set.name,
     ...(set.packageId && { packageId: set.packageId }),
@@ -75,17 +82,16 @@ for (const set of selected) {
   });
 }
 
-writeFileSync(
-  join(DATA_DIR, "manifest.json"),
-  JSON.stringify(
-    {
-      source: scraper.source,
-      scrapedAt: new Date().toISOString(),
-      sets: manifest,
-    },
-    null,
-    2,
-  ) + "\n",
-);
-
-console.log(`Wrote ${manifest.length} scraped set file(s) to ${DATA_DIR}`);
+const partial = requested.length > 0;
+const merged = mergeSetList(previous?.sets ?? [], observed, partial);
+for (const [path, body] of changes) writeFileSync(path, body);
+if (!previous || changes.size || JSON.stringify(merged) !== JSON.stringify(previous.sets)) {
+  const manifest: SnapshotManifest = {
+    source: scraper.source,
+    // A partial request cannot attest to the freshness of the other sets.
+    scrapedAt: partial && previous ? previous.scrapedAt : new Date().toISOString(),
+    sets: merged,
+  };
+  writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + "\n");
+}
+console.log("Checked " + selected.length + " sets. Updated " + changes.size + " files.");

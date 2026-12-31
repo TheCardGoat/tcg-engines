@@ -31,6 +31,7 @@ export const berliozTinyRascal: CharacterCard = {
   inkable: true,
   externalIds: {
     lorcast: "crd_1d6f817a9ccd4cdcbd1cc89918f1c1c1",
+    tcgPlayer: "722536",
   },
   text: [
     {

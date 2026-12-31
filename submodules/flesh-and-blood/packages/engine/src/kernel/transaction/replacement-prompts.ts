@@ -4,6 +4,7 @@ import type { FabDecisionContinuation, FabReplacementCandidate } from "../../rul
 import {
   collectApplicableReplacementCandidates,
   persistedReplacementConsequenceTargetIds,
+  persistedReplacementCostTargetIds,
 } from "../replacements/index.ts";
 import { transitionFabRulesProcessStage } from "../process-state.ts";
 
@@ -189,4 +190,43 @@ export function suspendForOptionalReplacements(
     ...(directPresentation ? { presentation: directPresentation } : {}),
     continuation,
   };
+}
+
+export function suspendReplacementCostTarget(
+  state: FabMatchState,
+  continuation: Extract<
+    FabDecisionContinuation,
+    { readonly kind: "replacement-player" | "replacement-cost-target" }
+  >,
+  candidate: FabReplacementCandidate,
+): FabMatchState {
+  const targetIds = persistedReplacementCostTargetIds(state, candidate);
+  if (targetIds.length === 0) throw new Error("The selected replacement cost has no legal target.");
+  state.counters.decision += 1;
+  state.decision = {
+    decisionId: `decision-${state.counters.decision}`,
+    stateVersion: state.stateID,
+    actorId: continuation.playerId,
+    kind: "entity-target",
+    label: "Choose a card or permanent for the replacement prevention cost.",
+    min: 1,
+    max: 1,
+    candidates: targetIds.map((instanceId) => ({
+      instanceId,
+      label: instanceId,
+      target: {
+        kind: "object" as const,
+        ref: { instanceId, incarnation: state.objects[instanceId]!.incarnation },
+      },
+    })),
+    continuation: {
+      kind: "replacement-cost-target",
+      processId: continuation.processId,
+      playerId: continuation.playerId,
+      replacementId: candidate.replacementId,
+      ...(continuation.eventGroupId ? { eventGroupId: continuation.eventGroupId } : {}),
+      ...(continuation.sequencePrefix ? { sequencePrefix: continuation.sequencePrefix } : {}),
+    },
+  };
+  return state;
 }

@@ -21,21 +21,21 @@ export const ursulasShellNecklaceI18n: Record<Languages, I18nProperties> = {
     ],
   },
   fr: {
-    name: "PENDENTIF EN COQUILLAGE D'URSULA",
+    name: "Pendentif en Coquillage d'Ursula",
     text: [
       {
-        title: "MAINTENANT, CHANTE!",
+        title: "Maintenant, chante!",
         description:
           "Chaque fois que vous jouez une chanson, vous pouvez payer 1 {I} pour piocher une carte.",
       },
     ],
   },
   it: {
-    name: "Ursula’s Shell Necklace",
+    name: "Collana a Conchiglia di Ursula",
     text: [
       {
-        title: "Now, Sing!",
-        description: "Whenever you play a song, you may pay 1 {I} to draw a card.",
+        title: "Ora, Canta!",
+        description: "Ogni volta che giochi una canzone, puoi pagare 1 {I} per pescare una carta.",
       },
     ],
   },

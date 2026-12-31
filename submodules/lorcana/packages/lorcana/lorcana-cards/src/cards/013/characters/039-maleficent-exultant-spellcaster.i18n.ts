@@ -6,16 +6,16 @@ export const maleficentExultantSpellcasterI18n: Record<Languages, I18nProperties
     version: "Exultant Spellcaster",
   },
   de: {
-    name: "Maleficent",
-    version: "Exultant Spellcaster",
+    name: "Malefiz",
+    version: "Hochmütige Zauberin",
   },
   fr: {
-    name: "Maleficent",
-    version: "Exultant Spellcaster",
+    name: "Maléfique",
+    version: "Lanceuse de sorts exultante",
   },
   it: {
-    name: "Maleficent",
-    version: "Exultant Spellcaster",
+    name: "Malefica",
+    version: "Incantatrice Entusiasta",
   },
   es: {
     name: "Pernicioso",

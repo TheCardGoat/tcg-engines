@@ -94,6 +94,7 @@ describe("evaluateAmount count exhaustiveness", () => {
       closedLinkHits: [false, true],
       resolvedAttacks: [],
       didHit: true,
+      linkDidHit: true,
       defending: [],
       defendedFromHand: false,
       playedCardOrActivatedAbilityThisReactionStep: false,

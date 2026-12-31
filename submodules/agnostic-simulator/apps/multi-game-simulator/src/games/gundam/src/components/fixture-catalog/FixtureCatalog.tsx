@@ -11,14 +11,10 @@ import {
 
 const ALL_GROUPS = "all";
 const FIXTURE_GROUP_ORDER: readonly GundamFixtureGroup[] = [
-  "ST10 · Release review",
-  "GD05 · Release review",
+  ...GUNDAM_FIXTURE_GROUPS.filter((group) => group.endsWith(" · Release review")),
   "ST10 · Generation Pulse",
   ...GUNDAM_FIXTURE_GROUPS.filter(
-    (group) =>
-      group !== "ST10 · Release review" &&
-      group !== "GD05 · Release review" &&
-      group !== "ST10 · Generation Pulse",
+    (group) => !group.endsWith(" · Release review") && group !== "ST10 · Generation Pulse",
   ),
 ];
 
@@ -133,8 +129,7 @@ export function FixtureCatalog({ fixtureRoot }: { readonly fixtureRoot: string }
                 <span
                   className={`block text-xs font-bold uppercase tracking-hud-label ${
                     fixture.group === "ST10 · Generation Pulse" ||
-                    fixture.group === "ST10 · Release review" ||
-                    fixture.group === "GD05 · Release review"
+                    fixture.group.endsWith(" · Release review")
                       ? "text-[oklch(0.78_0.11_84)]"
                       : "text-hud-info"
                   }`}

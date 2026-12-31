@@ -6,8 +6,8 @@ export const trainingGroundsImpossiblePillarI18n: Record<Languages, I18nProperti
     version: "Impossible Pillar",
     text: [
       {
-        title: "STRENGTH OF MIND 1",
-        description: "{I} — Chosen character here gets +1 {S} this turn.",
+        title: "STRENGTH OF MIND",
+        description: "1 {I} — Chosen character here gets +1 {S} this turn.",
       },
     ],
   },

@@ -34,11 +34,14 @@ describe("Burn Away (UPR094) AAA", () => {
     );
     const Dromai = game.as(dromai);
 
-    Dromai.attackWith(burnAwayRed);
-    // PIN: optional Phoenix Flame GY banish does not currently grant +2{p}.
-    expectCombat(game).toHaveAttackPower(2);
-    game.helpers.resolveRestOfCombat();
-    expectFabPlayer(game.as(dash)).toHaveLife(18);
+    Dromai.play(burnAwayRed, { target: game.as(dash).id, banishCostCard: phoenixFlameRed });
+    game.advanceCombatTo("defend");
+    expectFabCard(Dromai, phoenixFlameRed).toBeBanished();
+    expectCombat(game).toHaveAttackPower(4);
+    expectCombat(game).toHaveKeyword("go-again");
+    game.closeCombat();
+    expectFabPlayer(Dromai).toHaveAP(1);
+    expectFabPlayer(game.as(dash)).toHaveLife(16);
   });
 
   it("boundary: declining the optional banish leaves printed 2{p}", () => {
@@ -59,6 +62,7 @@ describe("Burn Away (UPR094) AAA", () => {
     expectCombat(game).toHaveAttackPower(2);
     expectFabCard(Dromai, phoenixFlameRed).toBeIn("graveyard");
     game.helpers.resolveRestOfCombat();
+    expectFabPlayer(Dromai).toHaveAP(0);
     expectFabPlayer(game.as(dash)).toHaveLife(18);
   });
 
@@ -78,6 +82,7 @@ describe("Burn Away (UPR094) AAA", () => {
     Dromai.attackWith(burnAwayRed);
     expectCombat(game).toHaveAttackPower(2);
     game.helpers.resolveRestOfCombat();
+    expectFabPlayer(Dromai).toHaveAP(0);
     expectFabPlayer(game.as(dash)).toHaveLife(18);
   });
 });

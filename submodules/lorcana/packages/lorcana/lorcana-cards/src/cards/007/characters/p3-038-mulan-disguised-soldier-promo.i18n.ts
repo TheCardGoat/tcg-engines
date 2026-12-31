@@ -6,42 +6,42 @@ export const mulanDisguisedSoldierP3PromoI18n: Record<Languages, I18nProperties>
     version: "Disguised Soldier",
     text: [
       {
-        title: "WHERE DO",
+        title: "WHERE DO I SIGN IN?",
         description:
-          "I SIGN IN? When you play this character, you may draw a card, then choose and discard a card.",
+          "When you play this character, you may draw a card, then choose and discard a card.",
       },
     ],
   },
   de: {
     name: "Mulan",
-    version: "Disguised Soldier",
+    version: "Verkleidete Soldatin",
     text: [
       {
-        title: "Where Do I Sign In?",
+        title: "Wo kann man sich hier einschreiben?",
         description:
-          "When you play this character, you may draw a card, then choose and discard a card.",
+          "Wenn du diesen Charakter ausspielst, darfst du 1 Karte ziehen. Wähle danach 1 Karte aus deiner Hand und wirf sie ab.",
       },
     ],
   },
   fr: {
     name: "Mulan",
-    version: "Disguised Soldier",
+    version: "Soldat déguisé",
     text: [
       {
-        title: "Where Do I Sign In?",
+        title: "Où est-ce que je dois signer?",
         description:
-          "When you play this character, you may draw a card, then choose and discard a card.",
+          "Lorsque vous jouez ce personnage, vous pouvez piocher une carte puis en défausser une.",
       },
     ],
   },
   it: {
     name: "Mulan",
-    version: "Disguised Soldier",
+    version: "Travestita da Soldato",
     text: [
       {
-        title: "Where Do I Sign In?",
+        title: "Dov'è Che Ci si Arruola?",
         description:
-          "When you play this character, you may draw a card, then choose and discard a card.",
+          "Quando giochi questo personaggio, puoi pescare una carta, poi scegli e scarta una carta.",
       },
     ],
   },

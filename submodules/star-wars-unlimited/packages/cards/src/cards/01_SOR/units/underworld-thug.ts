@@ -41,14 +41,6 @@ export const swuUnderworldThug = {
       imageUrl: "https://cdn.starwarsunlimited.com/SWH_01_247_Underworld_Thug_7bda62b474.png",
     },
     {
-      id: "SHD_257",
-      artId: "1429",
-      setCode: "SHD",
-      collectorNumber: "257",
-      rarity: "common",
-      imageUrl: "https://cdn.starwarsunlimited.com/SWH_01_247_Underworld_Thug_7bda62b474.png",
-    },
-    {
       id: "4042893883",
       artId: "1429",
       setCode: "SOR",

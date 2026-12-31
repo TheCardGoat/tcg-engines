@@ -1,5 +1,8 @@
 import { describe, expect, it } from "bun:test";
+import { getEnabledFeatures } from "./auth/features";
 import {
+  SUPPORTER_PERK_TIERS,
+  replayRetentionDaysForTier,
   getCosmeticProgressMultiplier,
   getEventTicketMultiplier,
   getPatronGrantInkmarks,
@@ -24,6 +27,17 @@ describe("supporter perk config", () => {
     expect(normalizeSupporterPerkTier("tier4")).toBe("tier4");
     expect(normalizeSupporterPerkTier("tier5")).toBeNull();
     expect(normalizeSupporterPerkTier("tier6")).toBeNull();
+  });
+
+  it("keeps replay history and event rewards equal while tiers change cosmetic points", () => {
+    for (const tier of ["free", ...SUPPORTER_PERK_TIERS, null, "unknown"]) {
+      expect(replayRetentionDaysForTier(tier)).toBe(90);
+      expect(getEventTicketMultiplier(tier)).toBe(1);
+      expect(getSupporterPerks(tier)?.allAlternateArts ?? false).toBe(false);
+    }
+    expect(getEnabledFeatures(null)).toEqual(new Set(["enchantedArt"]));
+    expect(SUPPORTER_PERK_TIERS.map(getCosmeticProgressMultiplier)).toEqual([2, 3, 5]);
+    expect(SUPPORTER_PERK_TIERS.map(getPatronGrantInkmarks)).toEqual([50, 100, 150]);
   });
 
   it("guarantees a full day after publication without shortening paid retention", () => {

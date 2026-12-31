@@ -19,7 +19,7 @@ export const pongoDeterminedFatherI18n: Record<Languages, I18nProperties> = {
       {
         title: "Dämmerungsbellen",
         description:
-          "Einmal pro Zug, darfst du 2 {I} bezahlen, um die oberste Karte deines Decks aufzudecken. Falls sie eine Charakterkarte ist, nimm sie auf deine Hand. Falls nicht, lege sie unter dein Deck.",
+          "Einmal während deines Zuges darfst du 2 {I} bezahlen, um die oberste Karte deines Decks aufzudecken. Falls sie eine Charakterkarte ist, nimm sie auf deine Hand. Falls nicht, lege sie unter dein Deck.",
       },
     ],
   },
@@ -30,20 +30,13 @@ export const pongoDeterminedFatherI18n: Record<Languages, I18nProperties> = {
       {
         title: "Aboiement du soir",
         description:
-          "Une fois par tour, vous pouvez payer 2 {I} pour révéler la première carte de votre pioche. S'il s'agit d'une carte Personnage, ajoutez-la à votre main. Sinon, remettez-la sous votre pioche.",
+          "Une fois durant votre tour, vous pouvez payer 2 {I} pour révéler la carte du dessus de votre pioche. S'il s'agit d'une carte Personnage, ajoutez-la à votre main. Sinon, remettez-la sous votre pioche.",
       },
     ],
   },
   it: {
     name: "Pongo",
     version: "Padre Determinato",
-    text: [
-      {
-        title: "Telegrafo del Crepuscolo",
-        description:
-          "Una volta per turno, puoi pagare 2 {I} per rivelare la prima carta del tuo mazzo. Se è una carta personaggio, aggiungila alla tua mano. Altrimenti, mettila in fondo al tuo mazzo.",
-      },
-    ],
   },
   es: {
     name: "Pongo",

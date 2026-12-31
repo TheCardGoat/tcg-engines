@@ -41,6 +41,7 @@ export type FabKeyword =
         | "suspense"
         | "crank"
         | "stealth"
+        | "veil"
         | "universal"
         | "cloaked"
         | "protect"

@@ -1,3 +1,5 @@
+import { riftboundConstructedBan } from "@tcg/riftbound-types";
+import type { RiftboundBanList, RiftboundConstructedFormat } from "@tcg/riftbound-types";
 import type {
   RiftboundCardDefinition,
   RiftboundCatalog,
@@ -8,14 +10,39 @@ import type {
 
 export type RiftboundDeckCatalog = Pick<RiftboundCatalog, "cards">;
 
+/** Core Rules 103.2.b.3–103.2.b.5: every domain on a card must belong
+ * to the Legend's identity; domainless cards fit any identity. Legends stay
+ * available for changing identity, and missing selection leaves the pool open. */
+export function matchesRiftboundLegendDomains(
+  card: Pick<RiftboundCardDefinition, "cardType" | "domains">,
+  legend: Pick<RiftboundCardDefinition, "domains"> | null | undefined,
+): boolean {
+  if (!legend || card.cardType.toLocaleLowerCase().includes("legend")) return true;
+  return card.domains.every((domain) => domain === "colorless" || legend.domains.includes(domain));
+}
+
 export const RIFTBOUND_DECK_STRUCTURE = {
   legend: 1,
   mainDeck: 40,
   battlefields: 3,
   runes: 12,
-  sideboardAllowedCounts: [0, 8],
+  sideboardMaximum: 10,
   ordinaryCopyMaximum: 3,
 } as const;
+
+/** Registration uses the original full name across printings and localized catalogs. */
+export function riftboundDeckCopyLimit(name: string): number {
+  switch (name.replace(/[’‘]/g, "'")) {
+    case "Spiderling":
+      return Infinity;
+    case "Forgefire Cape":
+    case "Rabadon's Deathcrown":
+    case "Shurelya's Requiem":
+      return 1;
+    default:
+      return RIFTBOUND_DECK_STRUCTURE.ordinaryCopyMaximum;
+  }
+}
 
 export type RiftboundDeckBoardName = keyof RiftboundDeckBoards;
 export type RiftboundDeckIssueCode =
@@ -25,6 +52,10 @@ export type RiftboundDeckIssueCode =
   | "RUNE_COUNT"
   | "SIDEBOARD_COUNT"
   | "COPY_LIMIT"
+  | "SIGNATURE_LIMIT"
+  | "SIGNATURE_TAG"
+  | "BANNED_CARD"
+  | "BATTLEFIELD_DUPLICATE"
   | "UNKNOWN_CARD"
   | "BOARD_TYPE_MISMATCH"
   | "CHOSEN_CHAMPION_REQUIRED"
@@ -211,14 +242,15 @@ export function inspectRiftboundDeckStructure(
   );
   exact("runes", count(boards.runes), RIFTBOUND_DECK_STRUCTURE.runes, "RUNE_COUNT");
   const sideboardCount = count(boards.sideboard);
-  if (!RIFTBOUND_DECK_STRUCTURE.sideboardAllowedCounts.includes(sideboardCount as 0 | 8)) {
+  if (sideboardCount > RIFTBOUND_DECK_STRUCTURE.sideboardMaximum) {
     issues.push({
       code: "SIDEBOARD_COUNT",
       board: "sideboard",
-      message: `Sideboard: ${sideboardCount}; expected 0 or 8`,
+      message: `Sideboard: ${sideboardCount}; maximum 10`,
     });
   }
-  const ordinaryTotals = new Map<string, number>();
+  const ordinaryTotals = new Map<string, { canonicalId: string; quantity: number }>();
+  const battlefieldNames = new Set<string>();
   for (const board of BOARD_ORDER) {
     for (const entry of entriesForBoard(boards, board)) {
       const card = maps.canonical.get(entry.canonicalId) ?? maps.printing.get(entry.printingId);
@@ -231,9 +263,8 @@ export function inspectRiftboundDeckStructure(
         });
         continue;
       }
-      const expected =
-        board === "sideboard" ? "mainDeck" : board === "bench" ? null : cardKind(card);
-      if (expected && expected !== board) {
+      const expected = board === "sideboard" ? "mainDeck" : board;
+      if (board !== "bench" && cardKind(card) !== expected) {
         issues.push({
           code: "BOARD_TYPE_MISMATCH",
           board,
@@ -241,20 +272,32 @@ export function inspectRiftboundDeckStructure(
           message: `${card.name} does not belong in ${BOARD_LABELS[board]}`,
         });
       }
+      if (board === "battlefields") {
+        if (battlefieldNames.has(card.name) || entry.quantity > 1)
+          issues.push({
+            code: "BATTLEFIELD_DUPLICATE",
+            board,
+            canonicalId: entry.canonicalId,
+            message: `Battlefields must have different names: ${card.name}`,
+          });
+        battlefieldNames.add(card.name);
+      }
       if (cardKind(card) === "mainDeck" && board !== "bench") {
-        ordinaryTotals.set(
-          entry.canonicalId,
-          (ordinaryTotals.get(entry.canonicalId) ?? 0) + entry.quantity,
-        );
+        const previous = ordinaryTotals.get(card.name);
+        ordinaryTotals.set(card.name, {
+          canonicalId: previous?.canonicalId ?? entry.canonicalId,
+          quantity: (previous?.quantity ?? 0) + entry.quantity,
+        });
       }
     }
   }
-  for (const [canonicalId, quantity] of ordinaryTotals) {
-    if (quantity > RIFTBOUND_DECK_STRUCTURE.ordinaryCopyMaximum) {
+  for (const [name, { canonicalId, quantity }] of ordinaryTotals) {
+    const maximum = riftboundDeckCopyLimit(name);
+    if (quantity > maximum) {
       issues.push({
         code: "COPY_LIMIT",
         canonicalId,
-        message: `${canonicalId}: ${quantity}/${RIFTBOUND_DECK_STRUCTURE.ordinaryCopyMaximum} copies`,
+        message: `${canonicalId}: ${quantity}/${maximum} copies`,
       });
     }
   }
@@ -265,8 +308,47 @@ export function inspectRiftboundDeckRegistration(
   boards: RiftboundDeckBoards,
   chosenChampionId: string | null | undefined,
   catalog: RiftboundDeckCatalog,
+  format?: RiftboundConstructedFormat,
+  banList?: RiftboundBanList,
 ): RiftboundDeckStructureIssue[] {
   const issues = inspectRiftboundDeckStructure(boards, catalog);
+  const maps = catalogMaps(catalog);
+  const legend = boards.legend ? maps.canonical.get(boards.legend.canonicalId) : undefined;
+  const championTag = legend?.tags[0]?.trim();
+  let signatures = 0;
+  for (const board of BOARD_ORDER) {
+    if (board === "bench") continue;
+    for (const entry of entriesForBoard(boards, board)) {
+      const card = maps.canonical.get(entry.canonicalId) ?? maps.printing.get(entry.printingId);
+      if (!card) continue;
+      if (
+        (board === "mainDeck" || board === "sideboard") &&
+        card.cardType.toLowerCase().split(/\s+/).includes("signature")
+      ) {
+        signatures += entry.quantity;
+        if (championTag && !matchesChampionTag(card, championTag))
+          issues.push({
+            code: "SIGNATURE_TAG",
+            board,
+            canonicalId: card.canonicalId,
+            message: `${card.name} does not match the selected Legend's champion tag.`,
+          });
+      }
+      const ban = format && riftboundConstructedBan(card.name, format, banList);
+      if (ban)
+        issues.push({
+          code: "BANNED_CARD",
+          board,
+          canonicalId: entry.canonicalId,
+          message: `Banned in ${format}: ${ban}`,
+        });
+    }
+  }
+  if (signatures > 3)
+    issues.push({
+      code: "SIGNATURE_LIMIT",
+      message: "At most three signature cards in total across the Main Deck and sideboard.",
+    });
   if (!chosenChampionId) {
     issues.push({
       code: "CHOSEN_CHAMPION_REQUIRED",
@@ -276,7 +358,6 @@ export function inspectRiftboundDeckRegistration(
     return issues;
   }
 
-  const maps = catalogMaps(catalog);
   const champion = maps.canonical.get(chosenChampionId);
   if (!champion) {
     issues.push({
@@ -304,14 +385,7 @@ export function inspectRiftboundDeckRegistration(
     });
   }
 
-  const legend = boards.legend ? maps.canonical.get(boards.legend.canonicalId) : undefined;
-  const championTag = legend?.tags[0]?.trim();
-  if (
-    championTag &&
-    !champion.tags.some(
-      (tag) => tag.localeCompare(championTag, undefined, { sensitivity: "accent" }) === 0,
-    )
-  ) {
+  if (championTag && !matchesChampionTag(champion, championTag)) {
     issues.push({
       code: "CHOSEN_CHAMPION_TAG",
       board: "mainDeck",
@@ -320,6 +394,12 @@ export function inspectRiftboundDeckRegistration(
     });
   }
   return issues;
+}
+
+function matchesChampionTag(card: RiftboundCardDefinition, championTag: string): boolean {
+  return card.tags.some(
+    (tag) => tag.localeCompare(championTag, undefined, { sensitivity: "accent" }) === 0,
+  );
 }
 
 export function listRiftboundChosenChampions(
@@ -336,13 +416,7 @@ export function listRiftboundChosenChampions(
       return card ? [card] : [];
     })
     .filter((card) => card.cardType.trim().toLocaleLowerCase() === "champion unit")
-    .filter(
-      (card) =>
-        !championTag ||
-        card.tags.some(
-          (tag) => tag.localeCompare(championTag, undefined, { sensitivity: "accent" }) === 0,
-        ),
-    )
+    .filter((card) => !championTag || matchesChampionTag(card, championTag))
     .sort((left, right) => left.name.localeCompare(right.name));
 }
 

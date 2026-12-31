@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  FAB_MANUAL_HARNESS,
   FabTestEngine,
   expectCombat,
   expectFabCard,
@@ -28,6 +29,34 @@ import { snatchRed } from "../actions/snatch.ts";
 const opponentHero = dash;
 
 describe("marlynn (SEA083)", () => {
+  it("can decline the first draw trigger and use the second for the same Arrow", () => {
+    const game = FabTestEngine.start(
+      {
+        hero: marlynn,
+        hand: [tomeOfFyendalYellow],
+        deck: [snatchRed, snatchRed, snatchRed, snatchRed, snatchRed, drillShotRed],
+        resourcePoints: 1,
+      },
+      { hero: dash, deck: 6 },
+      FAB_MANUAL_HARNESS,
+    );
+    const Marlynn = game.as(marlynn);
+    Marlynn.play(tomeOfFyendalYellow);
+    const order = game.advanceToDecision(Marlynn, "ordering");
+    expect(order.entries).toHaveLength(2);
+    game.answerDecision(Marlynn.id, {
+      kind: "ordering",
+      orderedIds: order.entries.map((entry) => entry.id),
+    });
+    game.advanceToDecision(Marlynn, "boolean");
+    Marlynn.decline();
+    expectFabCard(Marlynn, drillShotRed).toBeIn("hand");
+    game.advanceToDecision(Marlynn, "boolean");
+    Marlynn.accept();
+    game.helpers.resolveUntilIdle({ entityTargets: "minimum" });
+    expectFabCard(Marlynn, drillShotRed).toBeIn("arsenal").toBeFaceUp();
+  });
+
   it("core mechanic: tap + destroy a Gold creates a Goldfin Harpoon in hand, then go again", () => {
     const game = FabTestEngine.start(
       { hero: marlynn, arena: [fabToken("gold")], actionPoints: 1, deck: 6 },
@@ -54,7 +83,7 @@ describe("marlynn (SEA083)", () => {
   });
 
   it("core mechanic: drawing during action phase offers optional Arrow → arsenal", () => {
-    // Tome of Fyendal draws a card. Deck top is an Arrow (drillShotRed).
+    // Tome of Fyendal draws two cards. Deck top is an Arrow (drillShotRed).
     // Use plain .play() so we control the optional decision.
     const game = FabTestEngine.start(
       {
@@ -81,6 +110,7 @@ describe("marlynn (SEA083)", () => {
     // Resolve the optional boolean (accept → move Arrow to arsenal face-up)
     // and entity-target (pick the Arrow from hand).
     game.helpers.resolveUntilIdle({
+      ordering: "listed",
       optionalBoolean: true,
       entityTargets: "minimum",
     });
@@ -103,13 +133,13 @@ describe("marlynn (SEA083)", () => {
     const Marlynn = game.as(marlynn);
 
     Marlynn.play(tomeOfFyendalYellow);
-    game.helpers.resolveUntilIdle({ optionalBoolean: false });
+    game.helpers.resolveUntilIdle({ ordering: "listed", optionalBoolean: false });
 
     // Arsenal stays empty — Arrow was not moved.
     expect(Marlynn.zone("arsenal").length).toBe(0);
   });
 
-  it("boundaries: drawing a non-Arrow card does not trigger the ability", () => {
+  it("boundaries: drawing only non-Arrows leaves arsenal empty", () => {
     // Deck top is snatchRed (not an Arrow).
     const game = FabTestEngine.start(
       {
@@ -133,7 +163,9 @@ describe("marlynn (SEA083)", () => {
 
     Marlynn.play(tomeOfFyendalYellow);
 
-    // No Arrow drawn → no optional trigger fires. Hand has the drawn card.
+    game.helpers.resolveUntilIdle({ ordering: "listed", optionalBoolean: false });
+    expectFabPlayer(Marlynn).toHaveHandCount(2);
+    // Without an Arrow, no draw trigger can move a card to the arsenal.
     expect(Marlynn.zone("arsenal").length).toBe(0);
   });
 

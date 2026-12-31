@@ -116,7 +116,7 @@ describe("Shattered Memories", () => {
       expect.objectContaining({
         kind: "actionEmphasis",
         reason: "resolveChooseEffect",
-        target: { kind: "zone", zone: "trash", playerId: P1 },
+        target: { kind: "card", cardId: engine.findCardId(memories, "trash", P1) },
       }),
     );
 

@@ -1,13 +1,11 @@
-import { describe } from "vitest";
+import { answerDecision, passEffectsStack } from "../../../testing/decisions.ts";
+import { cardScenario } from "../../../testing/card-scenario.ts";
+import { giantTortoise } from "../../DOA/allies/giant-tortoise.ts";
+import { theMajesticSpirit } from "../allies/the-majestic-spirit.ts";
+import { describe, it, expect } from "vitest";
 import { incarnateMajesty } from "./incarnate-majesty.ts";
 import { proveClassBonusEfficiency } from "../../../testing/class-bonus-efficiency.ts";
-/** @covers 7dl5j4lx6x-a1 */
-describe("incarnateMajesty — Class Bonus Efficiency", () => {
-  proveClassBonusEfficiency({ card: incarnateMajesty, printedCost: 12 });
-});
-
 import { GrandArchiveTestEngine } from "@tcg/grand-archive-engine/testing";
-import { expect, it } from "vitest";
 import { trainingSword } from "../../AMB/weapons/training-sword.ts";
 import { hoarfrostSpine } from "../../AMB/weapons/hoarfrost-spine.ts";
 import { sweetAmbrosia } from "../../P24/items/sweet-ambrosia.ts";
@@ -17,6 +15,11 @@ import {
   enableAllTestElements,
   grantTestChampionLevel,
 } from "../../../testing/class-bonus-test-champion.ts";
+
+/** @covers 7dl5j4lx6x-a1 */
+describe("incarnateMajesty — Class Bonus Efficiency", () => {
+  proveClassBonusEfficiency({ card: incarnateMajesty, printedCost: 12 });
+});
 
 /** @covers 7dl5j4lx6x-a2 */
 describe("Incarnate Majesty — banished Regalia weapon discount", () => {
@@ -66,4 +69,114 @@ describe("Incarnate Majesty — banished Regalia weapon discount", () => {
         expect(p.zone("banishment")).toEqual(banished);
         expect(p.cards(incarnateMajesty, { zone: "effects-stack" })).toHaveLength(1);
       });
+});
+
+/** @covers 7dl5j4lx6x-a3 */
+for (const zone of ["material-deck", "banishment", "graveyard"] as const)
+  it(`puts only The Majestic Spirit onto the field without materializing it, initially in ${zone}`, () => {
+    const { game, p, q, object, activateFor } = cardScenario(incarnateMajesty, {
+      matching: false,
+      reserve: 13,
+      zones: {
+        hand: [incarnateMajesty],
+        "material-deck": [trainingSword],
+        banishment: [giantTortoise],
+        ...(zone === "material-deck"
+          ? { "material-deck": [trainingSword, theMajesticSpirit] }
+          : zone === "banishment"
+            ? { banishment: [giantTortoise, theMajesticSpirit] }
+            : { graveyard: [theMajesticSpirit] }),
+      },
+      opponent: { "material-deck": [theMajesticSpirit] },
+    });
+    const spirit = p.card(theMajesticSpirit);
+    activateFor(incarnateMajesty, 12);
+    passEffectsStack(game);
+    if (zone !== "graveyard") {
+      for (const invalid of [
+        p.card(trainingSword),
+        p.card(giantTortoise),
+        q.card(theMajesticSpirit),
+      ])
+        expect(() => answerDecision(game, "resolve-effect-choice", [invalid.objectId])).toThrow();
+      answerDecision(game, "resolve-effect-choice", [spirit.objectId]);
+      passEffectsStack(game);
+    }
+    expect(game.state.decision).toBeNull();
+    expect(object(spirit).zone).toBe(zone === "graveyard" ? zone : "field");
+    expect(object(q.card(theMajesticSpirit)).zone).toBe("material-deck");
+  });
+
+describe("Incarnate Majesty — mixed-zone search", () => {
+  for (const locations of ["neither", "private", "public", "both"] as const) {
+    const hasPrivate = locations === "private" || locations === "both";
+    const hasPublic = locations === "public" || locations === "both";
+    for (const decline of locations === "private" ? [true, false] : [false]) {
+      it(`requires a match in public banishment even when the material deck also has one (${locations}, decline=${decline})`, () => {
+        const champion = enableAllTestElements(
+          grantTestChampionLevel(
+            createClassBonusTestChampion(incarnateMajesty, true, "activation-discount"),
+            2,
+          ),
+        );
+        const game = GrandArchiveTestEngine.startFixture({
+          playerOne: {
+            champion,
+            zones: {
+              "material-deck": [trainingSword, ...(hasPrivate ? [theMajesticSpirit] : [])],
+              banishment: hasPublic ? [theMajesticSpirit] : [],
+              hand: [incarnateMajesty, ...Array.from({ length: 10 }, () => woodlandSquirrels)],
+            },
+          },
+          playerTwo: { champion, zones: { "material-deck": [theMajesticSpirit] } },
+        });
+        const p = game.player("player-one"),
+          enemy = game.player("player-two");
+        p.activate(incarnateMajesty, {
+          reservePayment: p
+            .cards(woodlandSquirrels, { zone: "hand" })
+            .map((c) => ({ kind: "card", cardId: c.objectId })),
+        });
+        passEffectsStack(game);
+        if (locations !== "neither") {
+          expect(game.state.decision?.kind).toBe("resolve-effect-choice");
+          expect(() =>
+            answerDecision(game, "resolve-effect-choice", [enemy.card(theMajesticSpirit).objectId]),
+          ).toThrow();
+          expect(() =>
+            answerDecision(game, "resolve-effect-choice", [p.card(trainingSword).objectId]),
+          ).toThrow();
+          if (hasPublic) expect(() => answerDecision(game, "resolve-effect-choice", [])).toThrow();
+          expect(
+            p
+              .legalCommands()
+              .some(
+                (c) =>
+                  c.command.move === "answer-decision" && JSON.stringify(c.command.answer) === "[]",
+              ),
+          ).toBe(!hasPublic);
+          answerDecision(
+            game,
+            "resolve-effect-choice",
+            decline
+              ? []
+              : [
+                  p.card(theMajesticSpirit, { zone: hasPrivate ? "material-deck" : "banishment" })
+                    .objectId,
+                ],
+          );
+          passEffectsStack(game);
+        }
+        expect(game.state.decision).toBeNull();
+        expect(p.cards(theMajesticSpirit, { zone: "field" })).toHaveLength(
+          locations !== "neither" && !decline ? 1 : 0,
+        );
+        expect(p.cards(theMajesticSpirit, { zone: "banishment" })).toHaveLength(
+          locations === "both" ? 1 : 0,
+        );
+        expect(p.cards(theMajesticSpirit, { zone: "material-deck" })).toHaveLength(decline ? 1 : 0);
+        expect(p.card(incarnateMajesty, { zone: "graveyard" })).toBeDefined();
+      });
+    }
+  }
 });

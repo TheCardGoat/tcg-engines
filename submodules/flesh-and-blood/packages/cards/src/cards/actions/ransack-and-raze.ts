@@ -18,6 +18,7 @@ export const ransackAndRaze = definePitchFamily(fabPitchFamilies["ransack-and-ra
               declared: "on-stack",
               zones: ["permanent"],
               filter: {
+                cost: { op: "eq", value: { type: "x" } },
                 typeBox: {
                   subtypes: ["Landmark"],
                 },
@@ -29,12 +30,7 @@ export const ransackAndRaze = definePitchFamily(fabPitchFamilies["ransack-and-ra
             type: "create-token",
             token: "gold",
             controller: "controller",
-            count: {
-              type: "reference",
-              binding: "it",
-              property: "cost",
-              missing: "zero",
-            },
+            count: { type: "x" },
           },
         ],
       },

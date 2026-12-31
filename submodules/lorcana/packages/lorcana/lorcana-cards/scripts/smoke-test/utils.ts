@@ -4,23 +4,15 @@ import type {
   LorcanaCard,
   NormalizedTextEntry,
   RecursiveObject,
-  RecursiveValue,
   SuspectedTitleSplit,
 } from "./types";
-import {
-  CARD_DIRECTORY_BY_TYPE,
-  PLAIN_TEXT_TITLE_PATTERN,
-  SPLIT_TITLE_CONTINUATION_PATTERN,
-} from "./types";
+import { PLAIN_TEXT_TITLE_PATTERN, SPLIT_TITLE_CONTINUATION_PATTERN } from "./types";
 
-export function isRecursiveObject(value: RecursiveValue): value is RecursiveObject {
+export function isRecursiveObject(value: unknown): value is RecursiveObject {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-export function visitRecursive(
-  value: RecursiveValue,
-  visitor: (node: RecursiveObject) => void,
-): void {
+export function visitRecursive(value: unknown, visitor: (node: RecursiveObject) => void): void {
   if (Array.isArray(value)) {
     for (const item of value) {
       visitRecursive(item, visitor);
@@ -190,8 +182,7 @@ export function detectAdjacentTitleOnlySplit(
 }
 
 export function getCardFilePath(card: LorcanaCard, filePaths: Map<string, string>): string {
-  const key = `${card.set}|${CARD_DIRECTORY_BY_TYPE[card.cardType]}|${padCardNumber(card.cardNumber)}`;
-  return filePaths.get(key) ?? "";
+  return filePaths.get(card.id) ?? "";
 }
 
 export { normalizeCardTextContent };

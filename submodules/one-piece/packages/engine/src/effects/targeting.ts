@@ -28,7 +28,12 @@ export function matchesTargetFilter(
   sourceInstanceId: string | null,
   candidateId: string,
   filter: TargetFilter,
-  observed?: { basePower?: number; baseCost?: number },
+  observed?: {
+    basePower?: number;
+    baseCost?: number;
+    keywords?: readonly string[];
+    attributes?: readonly string[];
+  },
 ): { supported: boolean; matches: boolean } {
   const candidate = getInstance(state, candidateId);
   const card = getCard(candidate.cardId);
@@ -52,7 +57,7 @@ export function matchesTargetFilter(
     }
     case "attribute":
       return (() => {
-        const effective = getCardAttribute(state, candidateId);
+        const effective = observed?.attributes ?? getCardAttribute(state, candidateId);
         const matches = effective.includes(filter.value);
         return { supported: true, matches: filter.negate ? !matches : matches };
       })();
@@ -141,8 +146,12 @@ export function matchesTargetFilter(
         supported: true,
         matches: filter.value === (candidate.rested ? "rested" : "active"),
       };
-    case "hasKeyword":
-      return { supported: true, matches: getKeywords(state, candidateId).has(filter.value) };
+    case "hasKeyword": {
+      const matches =
+        observed?.keywords?.includes(filter.value) ??
+        getKeywords(state, candidateId).has(filter.value);
+      return { supported: true, matches: filter.negate ? !matches : matches };
+    }
     case "hasTrigger": {
       const hasTrigger =
         (card.cardType === "event" || card.cardType === "stage" || card.cardType === "character") &&
@@ -413,7 +422,14 @@ export function candidatePoolForTarget(
     }
   }
 
-  let filtered = [...new Set(candidateIds)];
+  // Self still has to be in the requested seat and zone. Narrow by identity
+  // before evaluating numeric filters: a cost lookup can itself ask for targets.
+  let filtered =
+    target.self && sourceInstanceId
+      ? candidateIds.includes(sourceInstanceId)
+        ? [sourceInstanceId]
+        : []
+      : [...new Set(candidateIds)];
 
   if (target.filters) {
     for (const filter of target.filters) {
@@ -429,10 +445,6 @@ export function candidatePoolForTarget(
       }
       filtered = next;
     }
-  }
-
-  if (target.self && sourceInstanceId) {
-    filtered = filtered.filter((candidateId) => candidateId === sourceInstanceId);
   }
 
   return { supported: true, candidateIds: filtered };

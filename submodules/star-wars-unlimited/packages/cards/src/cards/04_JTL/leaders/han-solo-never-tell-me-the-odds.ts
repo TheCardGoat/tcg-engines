@@ -80,6 +80,7 @@ export const swuHanSoloNeverTellMeTheOdds = {
         }),
       ],
     }),
+    ability.deployOrPilot(5),
   ],
 } satisfies SwuLeaderCard;
 

@@ -9,7 +9,8 @@ import { dash } from "../heroes/dash.ts";
 import { kano } from "../heroes/kano.ts";
 import { underLoopBlue } from "./under-loop.ts";
 import { mhzScriptYellow } from "./mhz-script.ts";
-import { pourTheMoldRed } from "./pour-the-mold.ts";
+import { plasmaPurifierRed } from "./plasma-purifier.ts";
+import { pourTheMoldRed, pourTheMoldBlue, pourTheMoldYellow } from "./pour-the-mold.ts";
 
 /**
  * Pour the Mold Red (ARC014) — Mechanologist Action. Go again.
@@ -20,36 +21,56 @@ import { pourTheMoldRed } from "./pour-the-mold.ts";
  */
 
 describe("Pour the Mold (ARC014) AAA", () => {
-  it("happy: after a boost, the hand item enters with a steam counter", () => {
+  it.each([pourTheMoldRed, pourTheMoldYellow, pourTheMoldBlue])(
+    "after a boost $slug adds a steam counter on top of the printed one",
+    (card) => {
+      const game = FabTestEngine.start(
+        {
+          hero: dash,
+          hand: [underLoopBlue, card, mhzScriptYellow],
+          resourcePoints: 3,
+          actionPoints: 2,
+          deck: 6,
+        },
+        { hero: kano, hand: [], deck: 6 },
+        FAB_MANUAL_HARNESS,
+      );
+      const Dash = game.as(dash);
+
+      Dash.play(underLoopBlue, { boost: true });
+      game.advanceUntil({ stopAt: "defend" });
+      game.as(kano).defendWith();
+      game.helpers.resolveUntilIdle({ optionalBoolean: false });
+
+      Dash.play(card);
+      game.helpers.resolveUntilIdle({
+        entityTargetCanonicalId: mhzScriptYellow.canonicalId,
+      });
+
+      expectFabCard(Dash, mhzScriptYellow).toBeIn("arena");
+      expectFabCard(Dash, mhzScriptYellow).toHaveCounters(2, "steam");
+      expectFabPlayer(Dash).toHaveAP(1); // go again refund
+    },
+  );
+
+  it.each([
+    { card: pourTheMoldRed, legal: true },
+    { card: pourTheMoldYellow, legal: false },
+    { card: pourTheMoldBlue, legal: false },
+  ])("$card.slug checks the cost of the item before putting it into play", ({ card, legal }) => {
     const game = FabTestEngine.start(
-      {
-        hero: dash,
-        hand: [underLoopBlue, pourTheMoldRed, mhzScriptYellow],
-        resourcePoints: 3,
-        actionPoints: 2,
-        deck: 6,
-      },
-      { hero: kano, hand: [], deck: 6 },
+      { hero: dash, hand: [card, plasmaPurifierRed], deck: 6 },
+      { hero: kano, deck: 6 },
       FAB_MANUAL_HARNESS,
     );
     const Dash = game.as(dash);
-
-    Dash.play(underLoopBlue, { boost: true });
-    game.advanceUntil({ stopAt: "defend" });
-    game.as(kano).defendWith();
-    game.helpers.resolveUntilIdle({ optionalBoolean: false });
-
-    Dash.play(pourTheMoldRed);
-    game.helpers.resolveUntilIdle({
-      entityTargetCanonicalId: mhzScriptYellow.canonicalId,
-    });
-
-    expectFabCard(Dash, mhzScriptYellow).toBeIn("arena");
-    expectFabCard(Dash, mhzScriptYellow).toHaveCounters(1, "steam");
-    expectFabPlayer(Dash).toHaveAP(1); // go again refund
+    Dash.play(card);
+    game.helpers.resolveUntilIdle({ entityTargets: "minimum" });
+    expectFabCard(Dash, plasmaPurifierRed).toBeIn(legal ? "arena" : "hand");
+    expectFabPlayer(Dash).toHaveAP(1);
   });
 
-  it("pin: the steam counter is granted without a boost too (§5 engine/boost-condition-ungated)", () => {
+  it("without a boost the item keeps its single printed counter", () => {
     const game = FabTestEngine.start(
       {
         hero: dash,
@@ -68,9 +89,7 @@ describe("Pour the Mold (ARC014) AAA", () => {
       entityTargetCanonicalId: mhzScriptYellow.canonicalId,
     });
 
-    // PIN: printed the counter needs "if you have boosted this turn" —
-    // it is granted unconditionally.
     expectFabCard(Dash, mhzScriptYellow).toBeIn("arena");
-    expectFabCard(Dash, mhzScriptYellow).toHaveCounters(1, "steam"); // ungated
+    expectFabCard(Dash, mhzScriptYellow).toHaveCounters(1, "steam");
   });
 });

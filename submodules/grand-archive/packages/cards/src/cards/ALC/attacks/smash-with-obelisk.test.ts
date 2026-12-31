@@ -1,3 +1,4 @@
+import { declareResolvedAttack, passEffectsStack } from "../../../testing/decisions.ts";
 import { GrandArchiveTestEngine } from "@tcg/grand-archive-engine/testing";
 import { describe, expect, it } from "vitest";
 
@@ -32,18 +33,13 @@ describe("Smash with Obelisk — Domain cost and inherited power", () => {
       costSelections: [[domain.objectId]],
     });
     expect(game.state.objects[domain.objectId]!.zone).toBe("graveyard");
-    expect(game.resolveStackUntilChoice()).toBe("decision");
-    player.executeLegal(
-      (candidate) =>
-        candidate.command.move === "answer-decision" &&
-        typeof candidate.command.answer === "object" &&
-        candidate.command.answer !== null &&
-        "attackerId" in candidate.command.answer &&
-        candidate.command.answer.attackerId === attacker.objectId &&
-        !("delegatePlayerId" in candidate.command.answer) &&
-        "targetIds" in candidate.command.answer &&
-        Array.isArray(candidate.command.answer.targetIds) &&
-        candidate.command.answer.targetIds.includes(defender.objectId),
+    passEffectsStack(game);
+    expect(game.state.decision?.kind).toBe("declare-resolved-attack");
+    expect(game.legalCommands(player.id)).toHaveLength(1);
+    declareResolvedAttack(
+      game,
+      attacker.objectId,
+      defender.objectId,
       "declare Smash with Obelisk against the opposing champion",
     );
     game.resolveCombatWithoutRetaliation();

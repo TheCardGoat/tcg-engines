@@ -12,6 +12,7 @@ export const swuExecutionersArena = {
   id: "1546304694",
   rarity: "rare",
   aspects: ["aggression"],
+  traits: ["geonosis"],
   types: ["base"],
   setId: {
     set: "TS26",

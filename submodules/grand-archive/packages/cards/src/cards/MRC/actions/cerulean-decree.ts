@@ -129,10 +129,13 @@ export const ceruleanDecree: GrandArchiveCard<GrandArchiveAbilityDefinition, "ca
                 effect: {
                   kind: "continuous",
                   subjects: {
-                    kind: "bound",
-                    binding: "target-1",
+                    kind: "attacks-by",
+                    attacker: {
+                      kind: "bound",
+                      binding: "target-1",
+                    },
                   },
-                  affectedSet: "locked",
+                  affectedSet: "dynamic",
                   duration: {
                     kind: "this-turn",
                   },

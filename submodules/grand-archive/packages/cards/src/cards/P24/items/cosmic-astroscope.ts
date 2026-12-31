@@ -50,13 +50,9 @@ export const cosmicAstroscope: GrandArchiveCard<GrandArchiveAbilityDefinition, "
               },
               optionalFor: "controller",
               operation: {
-                kind: "replace-with",
-                effect: {
-                  kind: "keyword-action",
-                  action: "glimpse",
-                  player: "event-actor",
-                  amount: 3,
-                },
+                kind: "modify-amount",
+                operation: "set",
+                amount: 3,
               },
               duration: {
                 kind: "while-source-on-field",

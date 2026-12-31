@@ -9,7 +9,11 @@ import { dash } from "../heroes/dash.ts";
 import { chane } from "../heroes/chane.ts";
 import { nimblismBlue } from "./nimblism.ts";
 import { snatchRed } from "./snatch.ts";
-import { vileInquisitionRed } from "./vile-inquisition.ts";
+import {
+  vileInquisitionRed,
+  vileInquisitionBlue,
+  vileInquisitionYellow,
+} from "./vile-inquisition.ts";
 
 /**
  * Vile Inquisition (DTD178) — Shadow Action, cost 2, 3{d}, Blood Debt.
@@ -94,26 +98,38 @@ describe("Vile Inquisition (DTD178) AAA", () => {
     expectFabPlayer(Chane).toHaveLife(19);
   });
 
-  it("timing: you may play this from banished for {r}{r} less; Blood Debt ticks at end phase", () => {
-    const game = FabTestEngine.start(
-      {
-        hero: chane,
-        banished: [vileInquisitionRed],
-        actionPoints: 1,
-        life: 20,
-        deck: 6,
-      },
-      { hero: dash, hand: [], deckTop: [nimblismBlue], deck: 6 },
-      FAB_MANUAL_HARNESS,
-    );
-    const Chane = game.as(chane);
-    const Dash = game.as(dash);
+  it.each([
+    { card: vileInquisitionRed, life: 20 },
+    { card: vileInquisitionYellow, life: 20 },
+    { card: vileInquisitionBlue, life: 19 },
+  ])(
+    "from banishment $card.slug costs zero and compares the banished blue card",
+    ({ card, life }) => {
+      const game = FabTestEngine.start(
+        {
+          hero: chane,
+          hand: [],
+          banished: [card],
+          resourcePoints: 0,
+          actionPoints: 1,
+          life: 20,
+          deck: 6,
+        },
+        { hero: dash, hand: [], life: 20, deckTop: [nimblismBlue], deck: 6 },
+        FAB_MANUAL_HARNESS,
+      );
+      const Chane = game.as(chane);
+      const Dash = game.as(dash);
+      Chane.play(card, { from: "banished", target: Dash.id });
+      game.helpers.resolveUntilIdle({ optionalBoolean: false });
+      expectFabCard(Dash, nimblismBlue).toBeIn("banished");
+      expectFabPlayer(Dash).toHaveLife(life);
+      expectFabPlayer(Chane).toHaveResourceCount(0);
+      expectFabCard(Chane, card).toBeIn("graveyard");
+    },
+  );
 
-    Chane.play(vileInquisitionRed, { from: "banished", target: Dash.id });
-    game.helpers.resolveUntilIdle({ optionalBoolean: false });
-    expect(Dash.zone("banished")).toContain(nimblismBlue.canonicalId);
-    expectFabCard(Chane, vileInquisitionRed).toBeIn("graveyard");
-
+  it("Blood Debt costs a life when the card stays in banishment", () => {
     const unpaid = FabTestEngine.start(
       {
         hero: chane,

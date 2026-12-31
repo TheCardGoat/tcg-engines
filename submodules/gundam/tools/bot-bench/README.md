@@ -5,6 +5,30 @@ Self-play harness, benchmark CLI, and diff tools for iterating on the Gundam bot
 See `.agents/skills/gundam-bot-bench/SKILL.md` for the agent workflow. This
 package supplies the deterministic executables that workflow drives.
 
+## Release matches
+
+Run this optional check here with the product codes, review date and seed
+base recorded for the release. The monthly run includes the short regression
+tests in `src/command-modes.test.ts`.
+
+```sh
+vp env exec --node 24 node --experimental-transform-types --no-warnings scripts/release-matches.ts \
+  --sets GD06,ST11,ST12,ST13,ST14 --as-of 2026-12-20 --seed-base dec20-starters --from 0 --rounds 8
+```
+
+Use released products with enough main deck cards in each color pair.
+The script checks deck legality against the dated English constructed
+policy. It rotates the cards and opponents and plays both deck orders.
+Player one uses `greedy-legal` and player two uses `value-ranked`. A rejected
+attempt fails the check even if a fallback later wins. The limit is 1,500
+actions per match. The `unused` list records cards missing from the decks.
+Inclusion in a deck does not prove that the effect executed.
+
+For `dec20-starters-4-2` keep the same catalog, arguments and policies,
+then use `--from 2 --rounds 1`. The last two numbers are the color pair
+index and round. Capture the rejected move and the player's legal choices.
+Add a test for the exact decision, then compare both deck orders.
+
 ## CLIs
 
 ```sh
@@ -37,20 +61,22 @@ vp run replay -- --path reports/replay.json
 
 ```sh
 vp run ui-bench -- \
-  --base-url http://localhost:3000 \
+  --base-url http://127.0.0.1:5193/gundam/simulator \
   --p1 greedy-legal --p2 greedy-legal \
-  --max-actions 40
+  --seed bot-bench-ui --max-actions 300
 ```
 
-For CI or machines that should run the simulator through the same container boundary as production, run the UI bench through the submodule Dockerfile:
+The example uses the simulator started with `pnpm run dev:multi-game-sim`
+from the repository root. Supply the mounted simulator URL for other hosts.
+Use Node 24 for the driver. The example runs until the match ends and fails
+if it reaches the action limit first. The driver checks the active player,
+state number, phase, step and end status against a second engine instance.
 
-```sh
-vp run ui-bench:docker -- \
-  --p1 greedy-legal --p2 greedy-legal \
-  --max-actions 40
-```
-
-The Docker runner builds `submodules/gundam/Dockerfile`, starts the static multi-game simulator server in a container, waits for `/gundam/simulator/bot-bench-ui`, then runs the local `ui-bench` command against that server.
+In the private checkout, `vp run ui-bench:docker` builds the standalone
+simulator image with its benchmark page enabled, binds it to loopback and
+stops the container after the run. Set `BOT_BENCH_UI_PORT` to change the
+default port of 3000. The regular image leaves the benchmark page disabled.
+The public checkout supports the local `ui-bench` command above.
 
 ## Why `--experimental-transform-types`?
 

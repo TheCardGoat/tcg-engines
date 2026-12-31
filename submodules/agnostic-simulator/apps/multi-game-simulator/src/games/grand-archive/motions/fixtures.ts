@@ -1,3 +1,4 @@
+import { renderGrandArchiveCatalogFace } from "../GrandArchiveCardFace";
 import type { DomCardPose } from "@tcg/simulator-presentation/dom";
 import type { GalleryFixture, MotionGalleryConfig } from "@tcg/simulator-presentation/gallery";
 import { grandArchiveOpeningCards as cards } from "../opening-cards";
@@ -178,6 +179,7 @@ export const galleryConfig: MotionGalleryConfig = {
   game: "Grand Archive",
   rulesUrl: rulesRoot,
   rulesLabel: "Official rules",
+  renderFace: renderGrandArchiveCatalogFace,
   fixtures: grandArchiveMotions,
   cards: (f) => [
     { ...f.card, id: "subject" },

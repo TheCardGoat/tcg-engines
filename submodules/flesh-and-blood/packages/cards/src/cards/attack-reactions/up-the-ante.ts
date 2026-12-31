@@ -14,13 +14,7 @@ export const upTheAnte = definePitchFamily(fabPitchFamilies["up-the-ante"], {
       modal: {
         choose: {
           type: "sum",
-          operands: [
-            {
-              type: "count",
-              what: "times-it-has-wagered",
-            },
-            1,
-          ],
+          operands: [{ type: "x" }, 1],
         },
       },
       modes: {

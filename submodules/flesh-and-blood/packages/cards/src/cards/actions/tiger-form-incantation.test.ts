@@ -11,7 +11,11 @@ import { crouchingTiger } from "./crouching-tiger.ts";
 import { zen } from "../heroes/zen.ts";
 import { nimblismBlue } from "./nimblism.ts";
 import { snatchRed } from "./snatch.ts";
-import { tigerFormIncantationRed } from "./tiger-form-incantation.ts";
+import {
+  tigerFormIncantationRed,
+  tigerFormIncantationYellow,
+  tigerFormIncantationBlue,
+} from "./tiger-form-incantation.ts";
 
 /**
  * Tiger Form Incantation, Red (MST063) — Mystic Ninja Action, cost 1, 3{d}, go again.
@@ -22,11 +26,15 @@ import { tigerFormIncantationRed } from "./tiger-form-incantation.ts";
  */
 
 describe("Tiger Form Incantation (MST063) AAA", () => {
-  it("happy: the next Crouching Tiger this turn gets +3{p}", () => {
+  it.each([
+    { card: tigerFormIncantationRed, expected: 3 },
+    { card: tigerFormIncantationYellow, expected: 2 },
+    { card: tigerFormIncantationBlue, expected: 1 },
+  ])("$card.slug buffs the next Crouching Tiger", ({ card, expected }) => {
     const game = FabTestEngine.start(
       {
         hero: zen,
-        hand: [tigerFormIncantationRed, crouchingTiger],
+        hand: [card, crouchingTiger],
         resourcePoints: 1,
         actionPoints: 2,
         deck: 6,
@@ -36,11 +44,11 @@ describe("Tiger Form Incantation (MST063) AAA", () => {
     );
     const Zen = game.as(zen);
 
-    Zen.play(tigerFormIncantationRed);
+    Zen.play(card);
     game.helpers.resolveUntilIdle();
     expect(Zen.zone("hand")).not.toContain("token:crouching-tiger");
     Zen.playAttack(crouchingTiger);
-    expectCombat(game).toHaveAttackPower(3);
+    expectCombat(game).toHaveAttackPower(expected);
   });
 
   it("timing: pitching a blue this turn creates a Crouching Tiger in hand", () => {

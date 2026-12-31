@@ -44,14 +44,6 @@ export const swuGeneralTaggeConcernedCommander = {
       imageUrl: "https://cdn.starwarsunlimited.com/SWH_01_080_General_Tagge_ff768147c1.png",
     },
     {
-      id: "SHD_081",
-      artId: "333",
-      setCode: "SHD",
-      collectorNumber: "81",
-      rarity: "uncommon",
-      imageUrl: "https://cdn.starwarsunlimited.com/SWH_01_080_General_Tagge_ff768147c1.png",
-    },
-    {
       id: "1757231337",
       artId: "333",
       setCode: "SOR",

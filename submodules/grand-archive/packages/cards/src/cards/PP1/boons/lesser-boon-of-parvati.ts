@@ -57,8 +57,8 @@ export const lesserBoonOfParvati: GrandArchiveCard<GrandArchiveAbilityDefinition
               candidates: {
                 kind: "object",
                 zones: ["field"],
-                relationship: "zone-of",
-                player: "controller",
+                relationship: "controlled-by",
+                player: "each-player",
                 filter: {
                   kind: "all",
                   filters: [

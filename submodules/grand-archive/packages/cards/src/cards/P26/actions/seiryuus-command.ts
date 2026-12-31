@@ -105,8 +105,8 @@ export const seiryuusCommand: GrandArchiveCard<GrandArchiveAbilityDefinition, "c
               },
             },
             operation: {
-              kind: "set-total",
-              totalTimes: 2,
+              kind: "add",
+              additionalTimes: 2,
             },
             duration: {
               kind: "this-turn",

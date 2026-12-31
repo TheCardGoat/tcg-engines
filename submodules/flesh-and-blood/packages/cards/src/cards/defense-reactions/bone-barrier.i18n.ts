@@ -4,7 +4,7 @@ import { boneBarrier } from "./bone-barrier.ts";
 export const boneBarrierI18n = defineFamilyI18n(boneBarrier, {
   en: {
     name: "Bone Barrier",
-    typeText: "Necromancer Defence Reaction",
+    typeText: "Necromancer Defense Reaction",
     text: "When this defends, you may destroy an ally you control or discard an ally. If you do, this gets +2{d}.",
   },
 });

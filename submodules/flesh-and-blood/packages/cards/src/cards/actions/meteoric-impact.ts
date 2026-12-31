@@ -1,3 +1,4 @@
+import { anyDamageTarget } from "../shared/targets.ts";
 import { definePitchFamily } from "../../authoring/pitch-family.ts";
 import { fabPitchFamilies } from "../../generated/card-identities/actions/meteoric-impact.generated.ts";
 
@@ -30,17 +31,13 @@ export const meteoricImpact = definePitchFamily(fabPitchFamilies["meteoric-impac
           type: "deal-damage",
           damageType: "arcane",
           amount: 6 - Number(pitch),
-          target: {
-            selector: "any-hero",
-          },
+          target: anyDamageTarget,
         },
         else: {
           type: "deal-damage",
           damageType: "arcane",
           amount: 4 - Number(pitch),
-          target: {
-            selector: "any-hero",
-          },
+          target: anyDamageTarget,
         },
       },
       label: {

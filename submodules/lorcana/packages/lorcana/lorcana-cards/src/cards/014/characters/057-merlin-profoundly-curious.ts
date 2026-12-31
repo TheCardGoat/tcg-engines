@@ -29,14 +29,18 @@ export const merlinProfoundlyCurious: CharacterCard = {
   willpower: 3,
   lore: 2,
   inkable: false,
+  externalIds: {
+    lorcast: "crd_79da2a3a7584444e8d0b85d4ebf18a6f",
+    tcgPlayer: "722407",
+  },
   text: [
     {
-      title: "Untapped Potential",
+      title: "UNTAPPED POTENTIAL",
       description:
         "When you play this character, get 1 ink drop. (You may remove an ink drop to pay 1 {I}.)",
     },
     {
-      title: "Thrilling Discovery",
+      title: "THRILLING DISCOVERY",
       description: "Whenever this character quests, draw a card.",
     },
   ],

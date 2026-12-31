@@ -38,14 +38,13 @@
   "scripts": {
     "build": "vp pack",
     "dev": "vp pack --watch",
-    "check-types": "tsc -p tsconfig.json --noEmit",
+    "check-types": "bun check --no-script",
     "test": "vp test run",
     "prepublishOnly": "vp run build"
   },
   "dependencies": {
     "@tcg/star-wars-unlimited-cards": "workspace:*",
-    "@tcg/star-wars-unlimited-types": "workspace:*",
-    "zod": "catalog:"
+    "@tcg/star-wars-unlimited-types": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "catalog:",

@@ -50,15 +50,14 @@ export const cogwerxBlunderbuss = defineCard(
             keyword: goAgain,
           },
           target: {
-            selector: "this-attack",
+            selector: "self",
           },
           duration: "this-turn",
           appliesTo: {
-            next: {
-              typeBox: {
-                subtypes: ["Attack"],
-              },
-            },
+            next: {},
+            events: ["attack"],
+            attacksOf: true,
+            count: 1,
           },
         },
       },

@@ -9,6 +9,7 @@ export const swuNightsisterLair = {
   id: "2098652813",
   rarity: "common",
   aspects: ["vigilance"],
+  traits: ["dathomir"],
   types: ["base"],
   setId: {
     set: "LOF",

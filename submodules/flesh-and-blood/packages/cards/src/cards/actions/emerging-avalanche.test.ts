@@ -3,12 +3,18 @@ import {
   FAB_MANUAL_HARNESS,
   FabTestEngine,
   expectFabCard,
+  expectCombat,
   expectFabPlayer,
 } from "@tcg/flesh-and-blood-engine/testing";
+import { snatchRed } from "./snatch.ts";
 import { dash } from "../heroes/dash.ts";
 import { oldhim } from "../heroes/oldhim.ts";
 import { blizzardBlue } from "../instants/blizzard.ts";
-import { emergingAvalancheRed } from "./emerging-avalanche.ts";
+import {
+  emergingAvalancheRed,
+  emergingAvalancheYellow,
+  emergingAvalancheBlue,
+} from "./emerging-avalanche.ts";
 
 /**
  * Emerging Avalanche (ELE025) — Elemental Guardian Action Aura, cost 2.
@@ -66,29 +72,29 @@ describe("Emerging Avalanche family AAA", () => {
     expectFabPlayer(game.as(dash)).toHaveTokenCount("frostbite", 0);
   });
 
-  it("timing: at the beginning of your next action phase this is destroyed", () => {
-    const game = FabTestEngine.start(
-      {
-        hero: oldhim,
-        hand: [emergingAvalancheRed],
-        resourcePoints: 2,
-        actionPoints: 1,
-        deck: 6,
-      },
-      { hero: dash, hand: [], deck: 6 },
-      FAB_MANUAL_HARNESS,
-    );
-    const Oldhim = game.as(oldhim);
-
-    Oldhim.play(emergingAvalancheRed);
-    game.helpers.resolveUntilIdle();
-    expectFabCard(Oldhim, emergingAvalancheRed).toBeIn("arena");
-
-    Oldhim.endTurn();
-    game.helpers.resolveUntilIdle();
-    game.as(dash).endTurn();
-    game.helpers.resolveUntilIdle();
-
-    expectFabCard(Oldhim, emergingAvalancheRed).toBeIn("graveyard");
-  });
+  it.each([
+    { card: emergingAvalancheRed, expected: 7 },
+    { card: emergingAvalancheYellow, expected: 6 },
+    { card: emergingAvalancheBlue, expected: 5 },
+  ])(
+    "$card.slug is destroyed next action phase and buffs the next attack",
+    ({ card, expected }) => {
+      const game = FabTestEngine.start(
+        { hero: oldhim, hand: [card, snatchRed], resourcePoints: 2, actionPoints: 1, deck: 6 },
+        { hero: dash, hand: [], deck: 6 },
+        FAB_MANUAL_HARNESS,
+      );
+      const Oldhim = game.as(oldhim);
+      Oldhim.play(card);
+      game.untilIdle();
+      expectFabCard(Oldhim, card).toBeIn("arena");
+      Oldhim.endTurn();
+      game.untilIdle();
+      game.as(dash).endTurn();
+      game.untilIdle();
+      expectFabCard(Oldhim, card).toBeIn("graveyard");
+      Oldhim.attackWith(snatchRed);
+      expectCombat(game).toHaveAttackPower(expected);
+    },
+  );
 });

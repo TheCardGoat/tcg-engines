@@ -41,24 +41,21 @@ export const eagerPage: GrandArchiveCard<GrandArchiveAbilityDefinition, "card"> 
             },
           },
           effect: {
-            kind: "conditional",
-            condition: {
-              kind: "not",
-              condition: {
-                kind: "history",
-                event: "card-materialized",
-                window: "this-turn",
-                actor: "controller",
-                minimum: 1,
-              },
+            kind: "add-counter",
+            subject: {
+              kind: "source",
             },
-            then: {
-              kind: "add-counter",
-              subject: {
-                kind: "source",
-              },
-              counter: "buff",
-              amount: 1,
+            counter: "buff",
+            amount: 1,
+          },
+          interveningCondition: {
+            kind: "not",
+            condition: {
+              kind: "history",
+              event: "card-materialized",
+              window: "this-turn",
+              actor: "controller",
+              minimum: 1,
             },
           },
         },

@@ -5,7 +5,7 @@ export const geyserOfSeismicStirringsI18n = defineFamilyI18n(geyserOfSeismicStir
   en: {
     name: "Geyser of Seismic Stirrings",
     text: (amount) => `Go again
-This enters the arena with ${amount} energy counters. When it has none, destroy it.
+This enters the arena with ${amount === 1 ? "an energy counter" : `${amount} energy counters`}. When it has none, destroy it.
 At the beginning of your end phase, remove an energy counter from this and create a Seismic Surge token.`,
     typeText: "Guardian Action - Aura",
   },

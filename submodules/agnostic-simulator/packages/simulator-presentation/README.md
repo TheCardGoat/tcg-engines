@@ -76,8 +76,9 @@ videos with actual browser audio are in root `artifacts/targeted-resolution/`.
   fixtures also reuse the drag, motion, resolution and audio primitives.
 - Alpha Clash and Grand Archive opening fixtures: shared opening, DOM cards,
   motion, selection, canvas and sound.
-- Cyberpunk: shared canvas, transfer motion, audio service and selection tokens;
-  game-specific card content and board layout remain in its adapter.
+- Cyberpunk uses the shared canvas, sleeved card, texture cache, transfer
+  motion, audio service and selection tokens. Its adapter owns gear placement,
+  the camera, game-specific card content and the fallback interaction plane.
 - Grand Archive main Three board: shared scene card, shadow, selection rim,
   pose motion and zone renderer; its composition and projection stay game-owned.
 - Alpha Clash main HTML board: shared selection tokens. Live opening commands
@@ -154,8 +155,8 @@ Adoption status:
   game-owned; it has not yet been replaced by spatial inspection.
 - Camera-fit tests cover Alpha Clash-style perspective XY and Grand Archive-style
   orthographic XZ layouts. They do not establish hosted-match or FPS acceptance.
-- Cyberpunk and other sims can opt into these entry points; this change does not
-  migrate their board layouts or inspection behavior.
+- Cyberpunk uses the same face geometry inside a physical sleeve. Its
+  inspection display and spatial layout stay local to the game.
 
 The remaining game-owned features are rule prompts, action legality, private
 information, zone arrangement, camera scale, card/board art, and game-specific
@@ -235,3 +236,62 @@ Do not draw availability on rectangular screen hit areas. Reserve the selection
 checkmark for actual selection. Hide availability
 when board input is blocked by an inspection, dialog or active choice. This cue
 has no repeating animation and remains readable with reduced motion.
+
+## Match presentation foundation
+
+Use `/tabletop` (`TabletopCanvas`) for a persistent scene. Alpha Clash,
+Cyberpunk, Grand Archive, Hubworld Aidalon, Lorcana and Riftbound use this
+surface. Supply the game's camera, lighting, layout and artwork. Keep the
+canvas mounted across turn and viewer changes. Idle boards redraw on demand.
+`SimulatorEffectCanvas` uses continuous frames only while an effect is active.
+
+Supply `onUnavailable` for creation failure, a lost context or a scene error.
+Keep controls and match state outside the canvas. Remount only the canvas to
+retry. A self-contained view can supply a `fallback` element instead. A
+fallback for an effect must allow the host to continue without frame callbacks.
+For example, the Riftbound toss can show a 2D coin because the match already
+supplies the result.
+
+Use `useSceneTextures(urls, options)` from `/three` with viewer-safe URLs.
+The cache deduplicates loads, aborts removed requests, disposes late responses
+and releases textures on unmount. Change `retryKey` to reload failed images.
+Use `loadArtwork` for an existing decoder or `loadTexture` for a game-specific
+request policy. `onStatus` reports the loading count, failed URLs and the set
+of ready URLs. Keep the HTML face visible until the mesh can display every
+visible layer. Use `SceneCard` for a standard face and `SleevedSceneCard` for
+a raised rim. Both preserve the artwork aspect ratio.
+
+Use `/settings` for match-lifetime sound and reduced-motion preferences. DOM
+and R3F effects must read the same provider. The OS reduced-motion preference
+always takes precedence. `/activity` gives each active motion its own release
+ticket; releasing one motion cannot mark another as finished. React updates
+occur only at the idle/active boundary, never on each frame.
+
+Use `/effects` for damage impacts and card departures. Callers supply public
+coordinates, artwork, labels and audio callbacks. These components neither
+submit commands nor infer rules. The Alpha Clash controller maps confirmed
+viewer projections to these effects for both practice and live routes. Drafts
+must never produce damage feedback. New viewers and rewinds reset the baseline.
+
+Use `/focus` for an elevated card with caller-owned captions and controls.
+Supply `pose` for an embedded board; the default fits the viewport and follows
+resize. `/layers.css` names table, interaction, focus, transition, impact and
+departure levels. Layer numbers express presentation ordering, not game zones.
+
+`AnimationScope` (`/animation-scope`) owns browser animations and their retained
+fill poses. Run asynchronous sequences through `scope.run`, stop them with
+`scope.cancel` on cleanup, and check `scope.active` before callbacks. Hidden
+tabs pause these animations. Cancellation is a normal outcome; other errors
+must be handled by the host so input does not remain blocked.
+
+Keep game-specific payments, zone visibility, triggers, card text and event
+mapping in the game adapter/UI. Add a reusable primitive when a concrete
+consumer needs it; do not add game flags to the shared renderer. Keep asset
+caches bounded by authorized visible content.
+
+Performance guidance: [R3F pitfalls](https://r3f.docs.pmnd.rs/advanced/pitfalls)
+and [scaling performance](https://r3f.docs.pmnd.rs/advanced/scaling-performance).
+Mutate refs in frame callbacks, use bounded deltas, reuse geometry/materials,
+and invalidate only during active motion. Preserve mounted scene identity.
+Validate important behaviour with public interactions and the existing fixture
+inventory; do not add a second gallery or snapshot implementation details.

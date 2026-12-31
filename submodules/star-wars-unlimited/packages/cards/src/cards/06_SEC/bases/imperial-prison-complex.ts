@@ -8,6 +8,7 @@ export const swuImperialPrisonComplex = {
   id: "4286542404",
   rarity: "common",
   aspects: ["aggression"],
+  traits: ["narkina 5"],
   types: ["base"],
   setId: {
     set: "SEC",

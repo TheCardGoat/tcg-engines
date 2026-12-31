@@ -27,17 +27,17 @@ export const lawrenceJealousManservantI18n: Record<Languages, I18nProperties> = 
     text: [
       {
         title: "Revanche",
-        description: "Tant que ce personnage n'a aucun jeton Dommage sur lui, il gagne +4 {S}.",
+        description: "Tant que ce personnage n'a aucun dommage sur lui, il gagne +4 {S}.",
       },
     ],
   },
   it: {
     name: "Lawrence",
-    version: "Jealous Manservant",
+    version: "Servitore Geloso",
     text: [
       {
-        title: "Payback",
-        description: "While this character has no damage, he gets +4 {S}.",
+        title: "Rivalsa",
+        description: "Mentre questo personaggio non ha danno, riceve +4 {S}.",
       },
     ],
   },

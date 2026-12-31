@@ -115,13 +115,22 @@ describe("new retail card abilities visual fixture", () => {
       ).toBeNull();
 
       await pom.activateAbility(hanako.instanceId, 0, CYBERPUNK_P1);
-      const resolvingCard = view.container.querySelector<HTMLElement>(
-        '[data-testid="resolving-program"]',
+      await pom.expectPendingChoiceType(CYBERPUNK_P1, "chooseTarget");
+      const source = view.container.querySelector(
+        `[data-testid="legend-slot"] [data-testid="card"][data-card-id="${hanako.instanceId}"]`,
       );
-      // The resolving stage hides the visible label; it reads via aria-label.
-      if (!resolvingCard?.getAttribute("aria-label")?.includes("Legend ability")) {
-        throw new Error("Expected Hanako's activated ability overlay to say Legend ability.");
-      }
+      expect(source?.getAttribute("data-active-trigger-source")).toBe("true");
+      expect(
+        view.container.querySelector('[data-testid="prompt-banner-title"]')?.textContent,
+      ).toContain("Hanako Arasaka: Daughter of the Emperor");
+      expect(
+        view.container.querySelector('[data-testid="prompt-banner-effect"]')?.textContent,
+      ).toContain("Swap a friendly Gig with a rival Gig.");
+      expect(
+        view.container.querySelector(
+          `[data-testid="resolving-program"][data-card-id="${hanako.instanceId}"]`,
+        ),
+      ).toBeNull();
     } finally {
       view.unmount();
     }

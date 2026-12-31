@@ -29,7 +29,7 @@ export { typeBoxTokens } from "@tcg/flesh-and-blood-types/authoring";
 
 type CatalogNumericIdentity = Pick<
   FleshAndBloodCardSource,
-  "arcane" | "cost" | "defense" | "health" | "intelligence" | "power"
+  "arcane" | "cost" | "costXMultiplier" | "defense" | "health" | "intelligence" | "power"
 >;
 
 /** Catalog-owned executable identity for one canonical object. */

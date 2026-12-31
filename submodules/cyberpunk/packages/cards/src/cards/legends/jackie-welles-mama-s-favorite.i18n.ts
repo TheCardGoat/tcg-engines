@@ -12,6 +12,6 @@ export const welcomeToNightCityRetailJackieWellesMamaSFavoriteI18n: Record<
     subname: "Mama's Favorite",
     displayName: "Jackie Welles: Mama's Favorite",
     rulesText:
-      "{Go Solo} (Pay this Legend's cost to play it as a ready Unit. It can attack this turn. If it leaves the field, remove it from the game.)\nIf a friendly Unit would be defeated, you may spend 1 €$ to defeat this Legend instead. (Remove it from the game.)",
+      "{Go Solo} (Pay this Legend's cost to play it as a ready Unit. It can attack this turn. If it leaves the field, remove it from the game.)\nIf a friendly Unit would be defeated, you may pay 1 €$ to defeat this Legend instead. (Remove it from the game.)",
   },
 };

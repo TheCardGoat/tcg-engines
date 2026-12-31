@@ -19,6 +19,8 @@ import {
   verifyFleshAndBloodCatalog,
 } from "./index.ts";
 
+import { pendingReleases } from "./release-eligibility.ts";
+
 function option(name: string): string | undefined {
   const index = process.argv.indexOf(`--${name}`);
   return index >= 0 ? process.argv[index + 1] : undefined;
@@ -74,6 +76,13 @@ async function main(): Promise<void> {
     return;
   }
 
+  if (command === "releases") {
+    const catalog = await loadCatalog(inputPath);
+    verifyFleshAndBloodCatalog(catalog);
+    console.log(JSON.stringify(pendingReleases(catalog), null, 2));
+    return;
+  }
+
   if (command === "audit") {
     const catalog = await loadCatalog(inputPath);
     console.log(JSON.stringify(auditFleshAndBloodCatalog(catalog), null, 2));
@@ -81,7 +90,7 @@ async function main(): Promise<void> {
   }
 
   throw new Error(
-    "Usage: cli.ts generate --input path --asset-manifest path [--out path] | verify|audit --input path",
+    "Usage: cli.ts generate --input path --asset-manifest path [--out path] | verify|audit|releases --input path",
   );
 }
 

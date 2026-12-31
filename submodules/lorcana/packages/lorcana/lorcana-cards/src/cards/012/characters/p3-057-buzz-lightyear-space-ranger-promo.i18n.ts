@@ -19,6 +19,6 @@ export const buzzLightyearSpaceRangerP3PromoI18n: Record<Languages, I18nProperti
   },
   es: {
     name: "Buzz Lightyear",
-    version: "Space Ranger",
+    version: "Guardabosques espacial",
   },
 };

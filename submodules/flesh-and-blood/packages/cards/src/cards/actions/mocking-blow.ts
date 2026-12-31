@@ -1,8 +1,9 @@
-import { definePitchFamily } from "../../authoring/pitch-family.ts";
+import { definePitchFamily, pitchMap } from "../../authoring/pitch-family.ts";
 import { fabPitchFamilies } from "../../generated/card-identities/actions/mocking-blow.generated.ts";
 
 export const mockingBlow = definePitchFamily(fabPitchFamilies["mocking-blow"], {
-  abilities: () => ({
+  parameters: pitchMap({ red: 4, yellow: 3, blue: 2 }),
+  abilities: (bonus) => ({
     triggeredAttackLifeComparisonCrowdBoosTheCrowdBoos: {
       kind: "static",
       staticKind: "triggered",
@@ -62,7 +63,7 @@ export const mockingBlow = definePitchFamily(fabPitchFamilies["mocking-blow"], {
           type: "modify-numeric",
           property: "power",
           op: "add",
-          amount: 4,
+          amount: bonus,
           target: {
             selector: "self",
           },

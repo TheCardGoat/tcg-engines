@@ -1,0 +1,24 @@
+.tcg-decision-owner-marker {
+  position: absolute;
+  inset: -5px;
+  border: 2px solid #f2d08c;
+  border-radius: 9px;
+  box-shadow: 0 0 12px #f2d08c55;
+  pointer-events: none;
+}
+.tcg-decision-owner-marker::before {
+  content: "";
+  position: absolute;
+  top: -10px;
+  left: calc(50% - 6px);
+  border-left: 6px solid transparent;
+  border-right: 6px solid transparent;
+  border-top: 7px solid #f2d08c;
+}
+
+.tcg-decision-owner-marker[data-placement="below"]::before {
+  top: auto;
+  bottom: -10px;
+  border-top: 0;
+  border-bottom: 7px solid #f2d08c;
+}

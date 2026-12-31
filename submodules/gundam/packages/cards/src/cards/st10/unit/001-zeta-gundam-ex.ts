@@ -59,26 +59,13 @@ export const st10ZetaGundamEx001: UnitCard = {
       activation: {
         timing: ["onShieldAreaCardDestroyByBattle"],
         conditions: [
-          {
-            type: "eventCardIsSelf",
-          },
+          { type: "eventCardIsSelf" },
+          { type: "eventDamageType", damageType: "battle" },
         ],
       },
       directives: [
-        {
-          action: {
-            action: "setActive",
-            target: {
-              owner: "self",
-            },
-          },
-        },
-        {
-          action: {
-            action: "cantTargetPlayer",
-            whose: "opponent",
-          },
-        },
+        { action: { action: "setActive", target: { owner: "self" } } },
+        { action: { action: "cantTargetPlayer", whose: "opponent" } },
       ],
       sourceText:
         "When this Unit destroys an enemy shield area card with battle damage, set it as active. It can't choose the same enemy player or enemy team as its attack target during this turn.",

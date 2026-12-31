@@ -8,6 +8,7 @@ export const swuEmperorsThroneRoom = {
   id: "2012318453",
   rarity: "common",
   aspects: ["command"],
+  traits: ["death star"],
   types: ["base"],
   setId: {
     set: "ASH",
@@ -33,6 +34,14 @@ export const swuEmperorsThroneRoom = {
       rarity: "common",
       imageUrl:
         "https://cdn.starwarsunlimited.com//08010021_EN_Emperor_s_Throne_Room_Base_fe19484027.png",
+    },
+    {
+      id: "9955633736",
+      artId: "swu-db:9955633736",
+      setCode: "ASH",
+      collectorNumber: "285",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/285.png",
     },
   ],
 } satisfies SwuBaseCard;

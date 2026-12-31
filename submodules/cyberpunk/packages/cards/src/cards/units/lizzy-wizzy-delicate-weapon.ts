@@ -71,23 +71,9 @@ export const welcomeToNightCityRetailLizzyWizzyDelicateWeapon = defineCyberpunkC
                 id: "selectedProgram",
               },
               free: true,
+              afterResolve: "deckBottom",
             },
-            ifEffects: [
-              {
-                effect: "delayed",
-                timing: "afterTriggerResolution",
-                effects: [
-                  {
-                    effect: "moveCard",
-                    target: {
-                      selector: "bound",
-                      id: "selectedProgram",
-                    },
-                    destination: "deckBottom",
-                  },
-                ],
-              },
-            ],
+            ifEffects: [],
           },
         ],
       },

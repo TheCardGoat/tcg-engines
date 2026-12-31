@@ -19,49 +19,49 @@ export const robinHoodUnrivaledArcherI18n: Record<Languages, I18nProperties> = {
   },
   de: {
     name: "Robin Hood",
-    version: "Unrivaled Archer",
+    version: "Unübertroffener Bogenschütze",
     text: [
       {
-        title: "Feed the Poor",
+        title: "Den Armen helfen",
         description:
-          "When you play this character, if an opponent has more cards in their hand than you, draw a card.",
+          "Wenn du diesen Charakter ausspielst und mindestens eine gegnerische Person mehr Karten auf der Hand hat als du, darfst du 1 Karte ziehen.",
       },
       {
-        title: "Good Shot",
+        title: "Guter Schütze",
         description:
-          "During your turn, this character gains <Evasive>. (They can challenge characters with Evasive.)",
+          "In deinem Zug erhält dieser Charakter <Wendig>. (Er kann Charaktere mit Wendig herausfordern.)",
       },
     ],
   },
   fr: {
-    name: "Robin Hood",
-    version: "Unrivaled Archer",
+    name: "Robin des Bois",
+    version: "Archer sans égal",
     text: [
       {
-        title: "Feed the Poor",
+        title: "Nourrir les pauvres",
         description:
-          "When you play this character, if an opponent has more cards in their hand than you, draw a card.",
+          "Lorsque vous jouez ce personnage, si un adversaire a plus de cartes en main que vous, vous pouvez piocher une carte.",
       },
       {
-        title: "Good Shot",
+        title: "Joli tir",
         description:
-          "During your turn, this character gains <Evasive>. (They can challenge characters with Evasive.)",
+          "Durant votre tour, ce personnage gagne <Insaisissable>. (Il peut défier des personnages avec Insaisissable.)",
       },
     ],
   },
   it: {
     name: "Robin Hood",
-    version: "Unrivaled Archer",
+    version: "Arciere Impareggiabile",
     text: [
       {
-        title: "Feed the Poor",
+        title: "Sfamare i Poveri",
         description:
-          "When you play this character, if an opponent has more cards in their hand than you, draw a card.",
+          "Quando giochi questo personaggio, se un avversario ha più carte in mano di te, puoi pescare una carta.",
       },
       {
-        title: "Good Shot",
+        title: "Bel Tiro",
         description:
-          "During your turn, this character gains <Evasive>. (They can challenge characters with Evasive.)",
+          "Durante il tuo turno, questo personaggio ottiene <Sfuggente>. (Può sfidare altri personaggi con Sfuggente.)",
       },
     ],
   },

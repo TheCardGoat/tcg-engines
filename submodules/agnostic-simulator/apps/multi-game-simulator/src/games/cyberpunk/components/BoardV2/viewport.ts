@@ -24,7 +24,6 @@ export interface ViewportAnchors {
   bottom: number;
   field: number;
 }
-export const INITIAL_ANCHORS: ViewportAnchors = { x: 0, top: 0, bottom: 0, field: -48 };
 export function anchoredRect(
   rect: Rect,
   horizontal: -1 | 0 | 1,

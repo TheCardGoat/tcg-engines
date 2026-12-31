@@ -40,6 +40,7 @@ import {
 } from "./effects/permanent.ts";
 import {
   findKoReplacements,
+  findRemovalReplacements,
   replacementOptionId,
   replacementChoiceLabel,
 } from "./effects/replacements.ts";
@@ -212,9 +213,9 @@ export function beginBattleCounterStep(state: MatchState) {
   const options: PromptOption[] = player.hand.map((instanceId) => {
     const card = getCardForInstance(state, instanceId);
     const counter = getCardCounter(state, instanceId);
-    const isCharacterCounter = card.cardType === "character" && counter > 0;
+    const isNumericCounter = counter > 0;
     const isEventCounter = card.cardType === "event" && effectBlocksFor(card, "counter").length > 0;
-    const label = isCharacterCounter
+    const label = isNumericCounter
       ? `${cardName(card)} (+${counter})`
       : isEventCounter
         ? `${cardName(card)} (Counter)`
@@ -225,7 +226,7 @@ export function beginBattleCounterStep(state: MatchState) {
       value: instanceId,
       targetId: instanceId,
       enabled:
-        isCharacterCounter ||
+        isNumericCounter ||
         (isEventCounter && player.activeDon >= getPaidPlayCost(state, instanceId)),
     };
   });
@@ -343,6 +344,65 @@ function enqueueBattleDamageEffects(state: MatchState, battle: NonNullable<Match
     },
     [defendingSeat],
   );
+}
+
+// EB05-052 replaces a damage instruction, including the full Double Attack.
+// Ask once before checking for defeat or removing any Life, never on a resume.
+interface IncomingDamage {
+  controller: MatchSeat;
+  damageSourceInstanceId: string;
+  damageController: MatchSeat;
+  amount: number;
+  battleId?: string;
+}
+
+function damageReplacements(state: MatchState, damage: IncomingDamage) {
+  const candidates = findRemovalReplacements(
+    state,
+    getPlayer(state, damage.controller).leaderInstanceId,
+    damage.damageController,
+    damage.battleId ? "battle" : "effect",
+    new Set(["takeDamage"]),
+    damage.damageSourceInstanceId,
+  );
+  return candidates.map((candidate) => ({
+    ...candidate,
+    id: candidates.some(
+      (other) => other !== candidate && other.sourceInstanceId === candidate.sourceInstanceId,
+    )
+      ? replacementOptionId(candidate)
+      : candidate.sourceInstanceId,
+  }));
+}
+
+function offerDamageReplacement(state: MatchState, damage: IncomingDamage): boolean {
+  if (damage.amount <= 0) return false;
+  const replacements = damageReplacements(state, damage);
+  if (!replacements.length) return false;
+  const optional = !replacements.some((candidate) => candidate.effect.mandatory);
+  createChoicePrompt(state, {
+    choiceKind: "chooseOption",
+    seat: damage.controller,
+    label: "Replace damage to your Leader",
+    details: "Choose an effect to replace the entire damage.",
+    sourceCardId: getInstance(state, damage.damageSourceInstanceId).cardId,
+    sourceInstanceId: damage.damageSourceInstanceId,
+    eventId: damage.battleId ?? null,
+    options: [
+      ...(optional ? [{ id: "skip", label: "Take damage", value: "skip" }] : []),
+      ...replacements.map(({ id, sourceInstanceId }) => ({
+        id,
+        value: id,
+        targetId: sourceInstanceId,
+        label: replacementChoiceLabel(state, sourceInstanceId),
+      })),
+    ],
+    minSelections: 1,
+    maxSelections: 1,
+    context: { damageKind: damage.battleId ? "battle" : "effect", amount: damage.amount },
+    resolutionContext: { intent: "damageReplacement", ...damage },
+  });
+  return true;
 }
 
 export function continueLeaderDamage(state: MatchState) {
@@ -503,6 +563,16 @@ export function finalizeBattle(state: MatchState) {
   if (battle.attackPower >= battle.defensePower) {
     if (target.zone === "leader") {
       battle.damageRemaining = getKeywords(state, battle.attackerId).has("doubleAttack") ? 2 : 1;
+      if (
+        offerDamageReplacement(state, {
+          controller: target.controller,
+          damageSourceInstanceId: battle.attackerId,
+          damageController: getInstance(state, battle.attackerId).controller,
+          amount: battle.damageRemaining,
+          battleId: battle.id,
+        })
+      )
+        return;
       continueLeaderDamage(state);
       return;
     } else {
@@ -676,10 +746,21 @@ export function continueEffectDamage(
   controller: MatchSeat,
   targetSeat: MatchSeat,
   remaining: number,
+  initial = false,
 ) {
   if (state.status === "finished") {
     return;
   }
+  if (
+    initial &&
+    offerDamageReplacement(state, {
+      controller: targetSeat,
+      damageSourceInstanceId: sourceInstanceId,
+      damageController: controller,
+      amount: remaining,
+    })
+  )
+    return;
 
   const target = getPlayer(state, targetSeat);
   if (remaining === 0) {
@@ -1110,7 +1191,7 @@ export function resolvePrompt(
       if (
         selectedCards.some(
           ({ card, counter }) =>
-            !(card.cardType === "character" && counter > 0) &&
+            counter <= 0 &&
             !(card.cardType === "event" && effectBlocksFor(card, "counter").length > 0),
         )
       ) {
@@ -1150,7 +1231,7 @@ export function resolvePrompt(
 
       for (const instanceId of selectedIds) {
         const card = getCardForInstance(state, instanceId);
-        if (card.cardType === "character" && getCardCounter(state, instanceId) > 0) {
+        if (getCardCounter(state, instanceId) > 0) {
           counterTotal += getCardCounter(state, instanceId);
           // The aggregate "counters with X, Y." line below is the single
           // player-facing record; per-card zone movements would repeat it
@@ -1197,6 +1278,60 @@ export function resolvePrompt(
         kind: selectedIds.length > 0 ? "battleCounterStep" : "battleFinalize",
         battleId: battle.id,
       });
+      return true;
+    }
+    case "damageReplacement": {
+      const damage = prompt.resolutionContext;
+      const battle = damage.battleId ? state.battle : null;
+      if (
+        command.seat !== damage.controller ||
+        !prompt.options.some((option) => option.id === command.optionId) ||
+        (damage.battleId &&
+          (!battle ||
+            battle.id !== damage.battleId ||
+            battle.damageRemaining !== damage.amount ||
+            battle.targetId !== getPlayer(state, damage.controller).leaderInstanceId))
+      )
+        return false;
+      const replacements = damageReplacements(state, damage);
+      if (command.optionId === "skip") {
+        if (replacements.some((candidate) => candidate.effect.mandatory)) return false;
+        if (battle) continueLeaderDamage(state);
+        else
+          continueEffectDamage(
+            state,
+            damage.damageSourceInstanceId,
+            damage.damageController,
+            damage.controller,
+            damage.amount,
+          );
+        return true;
+      }
+      const choice = replacements.find(({ id }) => id === command.optionId);
+      if (!choice) return false;
+      if (choice.effect.oncePerTurn)
+        getInstance(state, choice.sourceInstanceId).usedEffectKeys.push(choice.effectKey);
+      enqueueResolution(
+        state,
+        {
+          kind: "effectAction",
+          sourceInstanceId: choice.sourceInstanceId,
+          controller: damage.controller,
+          action: choice.effect.replacementAction,
+          replacementProcess: extendReplacementProcess(
+            state,
+            choice.sourceInstanceId,
+            choice.effectKey,
+          ),
+          previousActionTargetIds: [getPlayer(state, damage.controller).leaderInstanceId],
+        },
+        { next: true },
+      );
+      if (battle) {
+        battle.damageRemaining = 0;
+        battle.result = "no_damage";
+        completeBattleResolution(state);
+      }
       return true;
     }
     case "battleKoReplacement": {

@@ -1,18 +1,11 @@
 import type { SimulatorEntity, SimulatorZone } from "@tcg/simulator-contract";
 
-import { AnimatedEntityCollection, AnimatedEntitySlot, SimulatorEntityVisual } from "../animation";
-import {
-  cardInteractionStateFromFlags,
-  type CardInteractionStateResolver,
-} from "../interactions/card-interaction";
-import { CardInteractionFrame } from "./CardInteractionFrame";
+import { AnimatedEntityCollection, AnimatedEntitySlot } from "../animation";
+import { type ZoneCardInput, ZoneCardFace, zoneCardAttributes } from "./ZoneCardFace";
 
-export interface CompactHandZoneProps {
+export interface CompactHandZoneProps extends ZoneCardInput {
   entities: SimulatorEntity[];
-  selectedId?: string;
-  interactionStateFor?: CardInteractionStateResolver;
   ariaLabel?: string;
-  onSelect?: (entity: SimulatorEntity) => void;
   onPlay?: (entity: SimulatorEntity) => void;
   zone?: SimulatorZone;
 }
@@ -34,7 +27,7 @@ export function CompactHandZone({
     entities.length <= 1
       ? COMPACT_CARD_WIDTH
       : COMPACT_CARD_WIDTH + (entities.length - 1) * cardStep;
-  const stageWidth = Math.max(240, spreadWidth + 40);
+  const stageWidth = spreadWidth + 12;
 
   return (
     <div
@@ -42,12 +35,10 @@ export function CompactHandZone({
       role="list"
       aria-label={ariaLabel}
     >
-      <div className="relative h-full min-h-[76px]" style={{ minWidth: stageWidth }}>
+      <div className="relative" style={{ minWidth: stageWidth, height: entities.length ? 88 : 0 }}>
         <AnimatedEntityCollection>
           {entities.map((entity, index) => {
             const selected = entity.id === selectedId;
-            const interactionState =
-              interactionStateFor?.(entity) ?? cardInteractionStateFromFlags({ selected });
             const offsetX = computeOffsetX(index, entities.length, cardStep);
             const angle = computeAngle(index, entities.length);
             return (
@@ -57,10 +48,7 @@ export function CompactHandZone({
                 zoneRef={zone ? { kind: "zone", id: zone.id, ownerId: zone.ownerId } : undefined}
                 density="mini"
                 className="compact-hand-card absolute bottom-0 transition-transform duration-200 ease-out will-change-transform"
-                data-card-id={entity.id}
-                data-card-states={entity.states.join(" ")}
-                data-entity-id={entity.id}
-                data-sim-entity-id={entity.id}
+                {...zoneCardAttributes(entity)}
                 style={{
                   left: "50%",
                   transform: `translateX(${offsetX - COMPACT_CARD_WIDTH / 2}px) translateY(${selected ? -6 : 0}px) rotate(${angle}deg) scale(${COMPACT_CARD_SCALE})`,
@@ -69,17 +57,15 @@ export function CompactHandZone({
                 }}
                 role="listitem"
               >
-                <button
-                  type="button"
-                  aria-pressed={interactionState.kind === "selected"}
+                <ZoneCardFace
+                  entity={entity}
+                  density="mini"
+                  selectedId={selectedId}
+                  interactionStateFor={interactionStateFor}
                   draggable
-                  onClick={() => onSelect?.(entity)}
-                  onDoubleClick={() => onPlay?.(entity)}
-                >
-                  <CardInteractionFrame state={interactionState}>
-                    <SimulatorEntityVisual entity={entity} density="mini" />
-                  </CardInteractionFrame>
-                </button>
+                  onSelect={onSelect}
+                  onPlay={onPlay}
+                />
               </AnimatedEntitySlot>
             );
           })}

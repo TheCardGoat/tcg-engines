@@ -1,3 +1,6 @@
+import type { GrandArchiveZone } from "@tcg/grand-archive-types";
+import type { GrandArchiveProposedEvent } from "../kernel/events.ts";
+import { GRAND_ARCHIVE_PRIVATE_ZONES } from "./zones.ts";
 import type { GrandArchiveObjectId, GrandArchivePlayerId } from "./identity.ts";
 import type { GrandArchiveCardInstance, GrandArchiveMatchState } from "./model.ts";
 
@@ -71,5 +74,114 @@ export function grandArchiveViewerKnowsMovedIdentity(
     event.from === "main-deck" &&
     event.to === "banishment" &&
     event.entryFacing === "face-down"
+  );
+}
+
+/** A reveal lasts for the resolution, until the card moves or its zone is
+ * reordered. A private look or a reveal after the event does not qualify. */
+export function grandArchiveRevealedInResolution(
+  state: GrandArchiveMatchState,
+  object: GrandArchiveCardInstance,
+  start: number | undefined,
+  before?: GrandArchiveProposedEvent,
+): boolean {
+  return resolutionCardVisible(state, object, start, before);
+}
+
+/** A private look lasts through the viewer's related decision. A reveal
+ * expires when resolution ends, the object moves or its zone is reordered. */
+export function grandArchiveViewerSeesResolvingCard(
+  state: GrandArchiveMatchState,
+  viewerId: GrandArchivePlayerId,
+  object: GrandArchiveCardInstance,
+): boolean {
+  // Glimpse records a keyword action instead of cards-looked-at. Reveal only
+  // the named player's still-pending selection, never the rest of the deck.
+  const decision = state.decision;
+  if (
+    decision?.kind === "resolve-glimpse" &&
+    decision.playerId === viewerId &&
+    state.resolution?.stackItemId === decision.stackItemId &&
+    object.zone === "main-deck" &&
+    object.ownerId === viewerId &&
+    state.resolution.pendingGlimpse?.cardIds.includes(object.id) &&
+    decision.cardIds.includes(object.id)
+  )
+    return true;
+  return (
+    state.resolution !== null &&
+    resolutionCardVisible(
+      state,
+      object,
+      state.resolution.startedEventHistoryIndex,
+      undefined,
+      viewerId,
+    )
+  );
+}
+
+function resolutionCardVisible(
+  state: GrandArchiveMatchState,
+  object: GrandArchiveCardInstance,
+  start: number | undefined,
+  before?: GrandArchiveProposedEvent,
+  viewerId?: GrandArchivePlayerId,
+): boolean {
+  const history = state.eventHistory;
+  let end = history.length;
+  if (before && "stateVersion" in before) {
+    // A committed move may have been observed after other events were added.
+    while (end > 0 && history[end - 1]?.stateVersion !== before.stateVersion) end--;
+    if (end === 0) return false;
+    end--;
+  }
+  const first = start ?? end;
+  for (let i = end - 1; i >= 0; i--) {
+    const event = history[i]!;
+    if (i < first && (!before?.gameEventId || before.gameEventId !== event.gameEventId)) break;
+    if (event.type === "object-moved" && event.objectId === object.id) return false;
+    if (
+      event.type === "zone-reordered" &&
+      event.playerId === object.ownerId &&
+      event.zone === object.zone
+    )
+      return false;
+    if (event.type === "card-revealed" && event.objectId === object.id)
+      return !viewerId || !event.revealedBeforePrivateEntry;
+    if (
+      viewerId &&
+      event.type === "cards-looked-at" &&
+      event.playerId === viewerId &&
+      event.objectIds.includes(object.id) &&
+      // Grants use viewerKnowsPendingPlaySource: only the card being
+      // announced stays known, even if the player looked at a larger set.
+      (state.decision?.kind === "resolve-effect-choice" ||
+        state.decision?.kind === "resolve-optional-effect") &&
+      state.decision.playerId === viewerId &&
+      state.decision.stackItemId === state.resolution?.stackItemId &&
+      event.cause?.kind === "stack-item" &&
+      event.cause.stackItemId === state.decision.stackItemId
+    )
+      return true;
+  }
+  return false;
+}
+
+const privateZones = new Set<GrandArchiveZone>(GRAND_ARCHIVE_PRIVATE_ZONES);
+
+/** Tracking Information 3.1 applies to characteristics, not public facts
+ * such as which player's hand received a card from memory. */
+export function grandArchiveMoveExposesCharacteristics(
+  state: GrandArchiveMatchState,
+  object: GrandArchiveCardInstance,
+  move: Extract<GrandArchiveProposedEvent, { type: "object-moved" }>,
+  resolutionStart: number | undefined,
+): boolean {
+  return (
+    !privateZones.has(move.from) ||
+    !privateZones.has(move.to) ||
+    (move.previousObject ?? object).facing === "face-up" ||
+    move.entryFacing === "face-up" ||
+    grandArchiveRevealedInResolution(state, move.previousObject ?? object, resolutionStart, move)
   );
 }

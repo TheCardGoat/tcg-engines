@@ -1,6 +1,7 @@
 import { expect, test } from "vite-plus/test";
 import {
   AnimationPlanV2Schema,
+  AnimationStepV2Schema,
   CinematicStyleSchema,
   EffectStepV2Schema,
 } from "@tcg/protocol/animations";
@@ -22,7 +23,18 @@ test.each(CINEMATIC_RECIPES)("$id is a valid, bounded shared-driver fixture", (r
 
 test("inventory covers every shared step and cinematic style without card-specific names", () => {
   const steps = CINEMATIC_RECIPES.flatMap((recipe) => recipe.steps);
-  expect(new Set(steps.map((step) => step.type)).size).toBe(11);
+  expect(new Set(steps.map((step) => step.type))).toEqual(
+    new Set(AnimationStepV2Schema.options.map((option) => option.shape.type.value)),
+  );
+  expect(new Set(steps.flatMap((step) => (step.type === "combat" ? [step.reason] : [])))).toEqual(
+    new Set(["declared", "blocked", "resolved"]),
+  );
+  expect(
+    new Set(steps.flatMap((step) => (step.type === "entityStateChange" ? [step.change] : []))),
+  ).toEqual(new Set(["face", "appearance", "orientation"]));
+  expect(
+    new Set(steps.flatMap((step) => (step.type === "randomization" ? [step.kind] : []))),
+  ).toEqual(new Set(["die", "coin", "selection", "shuffle"]));
   expect(
     new Set(
       steps.flatMap((step) => (step.type === "effect" && step.cinematic ? [step.cinematic] : [])),

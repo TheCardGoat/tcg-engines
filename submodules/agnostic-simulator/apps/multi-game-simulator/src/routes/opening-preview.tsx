@@ -1,3 +1,4 @@
+import { StandaloneSimulatorProviders } from "../simulator/providers/StandaloneSimulatorProviders";
 import { useEffect, useState, type ComponentType } from "react";
 import { useParams } from "react-router";
 import { OpeningFixturePage } from "../simulator/opening/OpeningFixturePage";
@@ -7,8 +8,15 @@ export default function OpeningPreviewRoute() {
   const { gameSlug } = useParams();
   if (gameSlug !== "alpha-clash" && gameSlug !== "grand-archive")
     return <p>No opening fixture for this game.</p>;
-  if (gameSlug === "alpha-clash") return <AlphaClashOpeningPreview />;
-  return <OpeningFixturePage fixture={grandArchiveOpening} />;
+  return (
+    <StandaloneSimulatorProviders>
+      {gameSlug === "alpha-clash" ? (
+        <AlphaClashOpeningPreview />
+      ) : (
+        <OpeningFixturePage fixture={grandArchiveOpening} />
+      )}
+    </StandaloneSimulatorProviders>
+  );
 }
 
 /** Match the other engine fixtures: initialize the browser-owned engine after hydration. */

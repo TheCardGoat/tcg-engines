@@ -5,8 +5,8 @@ description: Compatibility router for the migrated Lorcana implement-card source
 
 # Implement Card Compatibility Router
 
-Read and follow the repository's canonical
-[`implement-card` command](../../../../../.agents/commands/implement-card.md).
+Use the root command `.agents/commands/implement-card.md` in the private checkout.
+In the public mirror, follow the [Lorcana command](../../commands/implement-card.md).
 It routes into the submodule-owned Lorcana card, rules, lookup, and test skills.
 
 Do not preserve legacy command templates or provider placeholders here.

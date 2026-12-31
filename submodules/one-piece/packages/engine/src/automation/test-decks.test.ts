@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vite-plus/test";
-// Deck-construction validation ("standard" format) is owned by the game
-// workspace: validateDeckForFormat from @tcg/op-cards.
-import { getCard, validateDeckForFormat } from "@tcg/op-cards";
+// Deck-construction validation for historical practice lists is owned by the game
+// workspace: validateOnePiecePracticeDeck from @tcg/op-cards.
+import { getCard, validateOnePiecePracticeDeck } from "@tcg/op-cards";
 import { TEST_DECKS, type TestDeckId } from "./test-decks.ts";
 
 interface DeckEntry {
@@ -25,7 +25,7 @@ describe("One Piece test decks", () => {
   });
 
   for (const deckId of deckIds) {
-    test(`${deckId} is a legal standard deck`, () => {
+    test(`${deckId} is a legal practice deck`, () => {
       const deck = TEST_DECKS[deckId];
 
       expect(deck.mainDeck).toHaveLength(50);
@@ -44,7 +44,7 @@ describe("One Piece test decks", () => {
         expect(count, `${canonicalId} exceeds 4 copies`).toBeLessThanOrEqual(4);
       }
 
-      const result = validateDeckForFormat("standard", [
+      const result = validateOnePiecePracticeDeck([
         { cardId: deck.leaderId, quantity: 1 },
         ...toDeckEntries(deck.mainDeck),
       ]);

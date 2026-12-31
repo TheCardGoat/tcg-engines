@@ -4,7 +4,13 @@ export const mauiStubbornTricksterI18n: Record<Languages, I18nProperties> = {
   en: {
     name: "Maui",
     version: "Stubborn Trickster",
-    text: "I'M NOT FINISHED YET When this character is banished, choose one:\n- Put 2 damage counters on all opposing characters.\n- Banish all opposing items.\n- Banish all opposing locations.",
+    text: [
+      {
+        title: "I'M NOT FINISHED YET",
+        description:
+          "When this character is banished, choose one:\n- Put 2 damage counters on all opposing characters.\n- Banish all opposing items.\n- Banish all opposing locations.",
+      },
+    ],
   },
   de: {
     name: "Maui",

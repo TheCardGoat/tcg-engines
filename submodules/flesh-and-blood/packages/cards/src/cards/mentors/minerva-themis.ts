@@ -146,7 +146,7 @@ export const minervaThemis = defineCard(fabCardIdentitiesByCanonicalId.RkrCbfz9n
                     type: "search",
                     zones: ["deck"],
                     filter: {
-                      moniker: "Specialization",
+                      hasKeyword: "specialization",
                     },
                     mayFail: true,
                     to: {

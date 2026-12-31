@@ -28,9 +28,13 @@ export const theBeanstalkOnwardAndUpward: LocationCard = {
   moveCost: 1,
   lore: 0,
   inkable: true,
+  externalIds: {
+    lorcast: "crd_0b4458a9d25b431291a1b57b071b7297",
+    tcgPlayer: "722452",
+  },
   text: [
     {
-      title: "The Distant Reaches",
+      title: "THE DISTANT REACHES",
       description: "Characters get +1 {S} and gain Evasive while here.",
     },
   ],

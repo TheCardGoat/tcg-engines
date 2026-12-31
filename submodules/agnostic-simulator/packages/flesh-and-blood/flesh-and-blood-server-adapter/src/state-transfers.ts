@@ -1,4 +1,5 @@
 import type { FabMatchRuntime } from "@tcg/flesh-and-blood-engine/runtime";
+import { CARD_MOTION } from "@tcg/protocol/animations";
 import type {
   AnimationPlanV2,
   AnimationStepV2,
@@ -30,7 +31,6 @@ export type FabAnnouncementTransition =
       readonly toStep: FabCombatStep;
     };
 
-const TRANSFER_DURATION_MS = 440;
 const TURN_CHANGE_DURATION_MS = 1_600;
 const COMBAT_STEP_CHANGE_DURATION_MS = 4_000;
 
@@ -101,9 +101,8 @@ export function fabHiddenZoneTransfers(
       to: destination,
       sourceFace: "hidden",
       destinationFace: "hidden",
-      ...(source.id.endsWith(":deck") && destination.id.endsWith(":hand")
-        ? { audioCue: "card.draw" as const }
-        : {}),
+      audioCue:
+        source.id.endsWith(":deck") && destination.id.endsWith(":hand") ? "card.draw" : "card.move",
     });
   }
   const groupedSteps = collapseDrawsByPlayer(steps);
@@ -124,7 +123,7 @@ export function fabHiddenZoneTransfers(
                       variant: "turn" as const,
                       player: { kind: "player" as const, id: announcement.toPlayerId },
                       turnNumber: announcement.turnNumber,
-                      startAtMs: groupedSteps.length ? TRANSFER_DURATION_MS : 0,
+                      startAtMs: groupedSteps.length ? CARD_MOTION.transfer : 0,
                       durationMs: TURN_CHANGE_DURATION_MS,
                       audioCue: "turn.change" as const,
                     }
@@ -136,7 +135,7 @@ export function fabHiddenZoneTransfers(
                         : "action-phase",
                       to: `${announcement.toStep}-step`,
                       variant: "phase" as const,
-                      startAtMs: groupedSteps.length ? TRANSFER_DURATION_MS : 0,
+                      startAtMs: groupedSteps.length ? CARD_MOTION.transfer : 0,
                       durationMs: COMBAT_STEP_CHANGE_DURATION_MS,
                       audioCue: "phase.change" as const,
                     },

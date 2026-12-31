@@ -1,5 +1,6 @@
 import type { CharacterCard } from "@tcg/lorcana-types";
 import { lionheartIncumbentMayorI18n } from "./018-lionheart-incumbent-mayor.i18n";
+
 import { bodyguard } from "../../../helpers/abilities/bodyguard";
 
 export const lionheartIncumbentMayor: CharacterCard = {
@@ -32,6 +33,7 @@ export const lionheartIncumbentMayor: CharacterCard = {
   inkable: true,
   externalIds: {
     lorcast: "crd_7cedada74484495e959d935b6a17b138",
+    tcgPlayer: "722368",
   },
   text: [
     {

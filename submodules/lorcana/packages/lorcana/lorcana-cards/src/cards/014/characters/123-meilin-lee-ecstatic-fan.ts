@@ -1,5 +1,6 @@
 import type { CharacterCard } from "@tcg/lorcana-types";
 import { meilinLeeEcstaticFanI18n } from "./123-meilin-lee-ecstatic-fan.i18n";
+
 import { singer } from "../../../helpers/abilities/singer";
 
 export const meilinLeeEcstaticFan: CharacterCard = {
@@ -30,12 +31,16 @@ export const meilinLeeEcstaticFan: CharacterCard = {
   willpower: 3,
   lore: 1,
   inkable: true,
+  externalIds: {
+    lorcast: "crd_3eefed3e6cb74547a889c71874b065b8",
+    tcgPlayer: "722473",
+  },
   text: [
     {
       title: "Singer 5",
     },
     {
-      title: "Super Stoked",
+      title: "SUPER STOKED",
       description:
         "Once during your turn, whenever you play a song, get 1 ink drop. (You may remove an ink drop to pay 1 {I}.)",
     },

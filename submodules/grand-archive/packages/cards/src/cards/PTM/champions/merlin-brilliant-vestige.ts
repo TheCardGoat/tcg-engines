@@ -179,9 +179,7 @@ export const merlinBrilliantVestige: GrandArchiveCard<GrandArchiveAbilityDefinit
             effects: [
               {
                 kind: "look-at",
-                player: {
-                  binding: "target-opponent",
-                },
+                player: "controller",
                 selection: {
                   id: "looked-memory",
                   kind: "choice",
@@ -203,9 +201,7 @@ export const merlinBrilliantVestige: GrandArchiveCard<GrandArchiveAbilityDefinit
               },
               {
                 kind: "banish",
-                player: {
-                  binding: "target-opponent",
-                },
+                player: "controller",
                 selection: {
                   id: "banished-card",
                   kind: "choice",
@@ -232,15 +228,12 @@ export const merlinBrilliantVestige: GrandArchiveCard<GrandArchiveAbilityDefinit
                   binding: "banished-card",
                 },
                 fromZone: "banishment",
-                condition: {
-                  kind: "player-relation",
-                  player: {
-                    binding: "target-opponent",
-                  },
-                  relation: "controller",
+                actor: {
+                  binding: "target-opponent",
                 },
+                affectedSet: "locked",
                 duration: {
-                  kind: "until-end-of-turn",
+                  kind: "until-end-of-next-turn",
                   whose: {
                     binding: "target-opponent",
                   },

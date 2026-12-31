@@ -24,12 +24,12 @@ export const proofOfLife: GrandArchiveCard<GrandArchiveAbilityDefinition, "card"
       speed: "fast",
       stats: {},
       rulesText:
-        "The next time your champion would take damage this turn, double that damage.\n\n[Damage 40+] (2), Banish this card from your graveyard: Wake up your champion.",
+        "The next time your champion would take damage this turn, they take double that damage instead.\n\n[Damage 40+] (2), Banish this card from your graveyard: Wake up your champion.",
       abilities: [
         {
           id: "mes4idoihs-a1",
           kind: "card-resolution",
-          text: "The next time your champion would take damage this turn, double that damage.",
+          text: "The next time your champion would take damage this turn, they take double that damage instead.",
           effect: {
             kind: "replacement",
             event: {

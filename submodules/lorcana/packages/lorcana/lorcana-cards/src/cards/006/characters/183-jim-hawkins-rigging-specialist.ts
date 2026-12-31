@@ -40,7 +40,7 @@ export const jimHawkinsRiggingSpecialist: CharacterCard = {
       title: "Shift 3",
     },
     {
-      title: "BATTLE STATION",
+      title: "BATTLE STATIONS",
       description:
         "When you play this character, you may deal 1 damage to chosen character or location.",
     },
@@ -65,8 +65,8 @@ export const jimHawkinsRiggingSpecialist: CharacterCard = {
         type: "optional",
       },
       id: "woa-2",
-      name: "BATTLE STATION",
-      text: "BATTLE STATION When you play this character, you may deal 1 damage to chosen character or location.",
+      name: "BATTLE STATIONS",
+      text: "BATTLE STATIONS When you play this character, you may deal 1 damage to chosen character or location.",
       trigger: {
         event: "play",
         on: "SELF",

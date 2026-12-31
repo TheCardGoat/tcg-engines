@@ -6,7 +6,7 @@ export const jimHawkinsStubbornCabinBoyI18n: Record<Languages, I18nProperties> =
     version: "Stubborn Cabin Boy",
     text: [
       {
-        title: "COME HERE, COME HERE, COME HERE!",
+        title: "COME ON, COME ON, COME ON!",
         description:
           "During your turn, whenever a card is put into your inkwell, this character gets Challenger +2 this turn.",
       },
@@ -50,7 +50,7 @@ export const jimHawkinsStubbornCabinBoyI18n: Record<Languages, I18nProperties> =
     version: "Grumete testarudo",
     text: [
       {
-        title: "¡VEN AQUÍ, VEN AQUÍ, VEN AQUÍ!",
+        title: "¡VAMOS, VAMOS, VAMOS!",
         description:
           "Durante tu turno, cada vez que se pone una carta en tu tintero, este personaje obtiene Challenger +2 este turno.",
       },

@@ -41,7 +41,8 @@ export const webbyVanderquackJuniorProspectorI18n: Record<Languages, I18nPropert
     version: "Prospectrice junior",
     text: [
       {
-        title: "<Alter> 2 {I}",
+        title:
+          "<Alter> 2 {I} (Vous pouvez payer 2 {I} pour jouer ce personnage sur l'un de vos personnages nommé Zaza.)",
       },
       {
         title: "<Hors d'atteinte>",
@@ -56,7 +57,20 @@ export const webbyVanderquackJuniorProspectorI18n: Record<Languages, I18nPropert
   it: {
     name: "Gaia Vanderquack",
     version: "Apprendista Cercatrice",
-    text: "<Trasformazione> 2 {I}, <Protetto> Lavorare Meglio Ogni volta che questo personaggio va all'avventura, se un avversario ha più carte nel suo calamaio di te, puoi aggiungere la prima carta del tuo mazzo al tuo calamaio, a faccia in giù e impegnata.",
+    text: [
+      {
+        title:
+          "<Trasformazione> 2 {I} (Puoi pagare 2 {I} per giocare questa carta sopra a uno dei tuoi personaggi chiamato Gaia Vanderquack.)",
+      },
+      {
+        title: "<Protetto>",
+      },
+      {
+        title: "Lavorare Meglio",
+        description:
+          "Ogni volta che questo personaggio va all'avventura, se un avversario ha più carte nel suo calamaio di te, puoi aggiungere la prima carta del tuo mazzo al tuo calamaio, a faccia in giù e impegnata.",
+      },
+    ],
   },
   es: {
     name: "Webby Vanderquack",

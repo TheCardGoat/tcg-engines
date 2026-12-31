@@ -12,7 +12,7 @@ import type {
   FabEventTransactionResult,
   FabEventJournalTransactionResult,
 } from "../process-runner/types.ts";
-import { mutateInPlace } from "../../copy-on-write.ts";
+import { currentFabState, detachedFabState, mutateInPlace } from "../../copy-on-write.ts";
 import { reconcileContinuousEffectsToQuiescence } from "../continuous-reconcile.ts";
 import { advanceFabRulesProcessToBoundary } from "../process-runner/boundary.ts";
 import { advanceTriggerDeclarations } from "../trigger-declaration.ts";
@@ -25,6 +25,7 @@ import { publishFabKernelReceipt } from "../transaction-kernel.ts";
 export {
   suspendForReplacementOrdering,
   suspendForReplacementConsequenceTarget,
+  suspendReplacementCostTarget,
 } from "./replacement-prompts.ts";
 export { commitAdministrativeEvent } from "./administrative.ts";
 export {
@@ -176,17 +177,13 @@ export function commitInitializedFabEventTransaction(
     transitionFabRulesProcessStage(process, "trigger-collection");
     return committed;
   }
+  // CR 6.6.5c. Direct events (including declaring a defender) can
+  // satisfy a state trigger even when no event-based trigger was created.
   transitionFabRulesProcessStage(
     process,
-    process.pendingTriggers.length > 0 ? "layer-declaration" : "settled",
+    process.pendingTriggers.length > 0 ? "layer-declaration" : "state-trigger-scan",
   );
-  if (process.stage === "settled") {
-    if (process.procedure && process.procedure.stage !== "complete") {
-      transitionFabRulesProcessStage(process, "state-trigger-scan");
-    } else {
-      committed.state.rulesProcess = null;
-    }
-  } else advanceTriggerDeclarations(committed.state, options);
+  if (process.stage === "layer-declaration") advanceTriggerDeclarations(committed.state, options);
   advanceFabRulesProcessToBoundary(committed.state, options);
   return committed;
 }
@@ -197,7 +194,21 @@ export function executeFabEventJournalTransaction(
   groups: readonly FabProposedEventGroup[],
   options: FabEventTransactionOptions,
 ): FabEventJournalTransactionResult {
-  const original = state;
+  // A command reuses one mutable state across groups. If a later group
+  // suspends for a replacement, its continuation replays the journal from
+  // group one. Retain the pre-announcement state for that replay.
+  const original = groups.length > 1 ? detachedFabState(currentFabState(state)) : state;
+  // A suspended copy is still at the event-commit boundary, before the
+  // ordering prompt. The working state's stage changes in the work group.
+  if (original !== state && original.rulesProcess) {
+    transitionFabRulesProcessStage(original.rulesProcess, "event-commit");
+  }
+  function rollback(suspended: FabMatchState) {
+    if (suspended === state) return state;
+    return mutateInPlace(state, (draft) => {
+      Object.assign(draft, suspended);
+    });
+  }
   let working = state;
   const batches: FabCommittedEventBatch[] = [];
   // Earlier groups in a reversible journal may commit internally, then a later
@@ -258,14 +269,31 @@ export function executeFabEventJournalTransaction(
       journalOptions,
     );
     if (result.kind === "replacement-ordering") {
-      return { committed: false, state: result.state, suspendedForReplacementOrder: true };
+      return {
+        committed: false,
+        state: rollback(result.state),
+        suspendedForReplacementOrder: true,
+      };
     }
     if (result.kind === "required-cancelled") {
-      return { committed: false, state: result.state, failedEventGroupId: result.eventGroupId };
+      return {
+        committed: false,
+        state: rollback(result.state),
+        failedEventGroupId: result.eventGroupId,
+      };
     }
     working = result.state;
     if (result.kind === "no-commit") continue;
     batches.push(...result.batches);
+    // CR 4.5.1. Complete simultaneous events in the current group, then
+    // stop before further effects, state checks or trigger declarations.
+    if (working.gameEnded) {
+      working.rulesProcess = null;
+      working.decision = null;
+      working.priority = null;
+      publishJournalReceipts();
+      return { committed: true, state: working, batches };
+    }
     const committedGroupEvents = result.batches.flatMap((batch) => batch.events);
     const liveProcess = working.rulesProcess;
     if (liveProcess && committedGroupEvents.length > 0) {

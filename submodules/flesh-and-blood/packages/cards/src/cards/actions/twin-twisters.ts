@@ -48,11 +48,8 @@ export const twinTwisters = definePitchFamily(fabPitchFamilies["twin-twisters"],
                     },
                     duration: "this-combat-chain",
                     appliesTo: {
-                      next: {
-                        typeBox: {
-                          subtypes: ["Attack"],
-                        },
-                      },
+                      next: {},
+                      events: ["attack"],
                     },
                   },
                 },

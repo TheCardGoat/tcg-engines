@@ -1,4 +1,4 @@
-import { getEffectiveActivePlayerId, type PriorityView } from "@tcg/cyberpunk-engine";
+import { getEffectiveActivePlayerId, type PriorityView } from "@tcg/cyberpunk-engine/priority";
 
 /** Resolve priority from a replay snapshot using the same rule as the live engine. */
 export function getCyberpunkPriorityOwner(snapshot: unknown): string | undefined {

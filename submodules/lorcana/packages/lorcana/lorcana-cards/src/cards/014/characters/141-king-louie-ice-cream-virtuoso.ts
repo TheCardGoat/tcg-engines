@@ -1,6 +1,7 @@
 import type { CharacterCard } from "@tcg/lorcana-types";
-import { support } from "../../../helpers/abilities";
 import { kingLouieIceCreamVirtuosoI18n } from "./141-king-louie-ice-cream-virtuoso.i18n";
+
+import { support } from "../../../helpers/abilities";
 
 export const kingLouieIceCreamVirtuoso: CharacterCard = {
   id: "1Eu",
@@ -30,8 +31,12 @@ export const kingLouieIceCreamVirtuoso: CharacterCard = {
   willpower: 4,
   lore: 2,
   inkable: true,
+  externalIds: {
+    lorcast: "crd_468d6f8111e449f8a8abd39503245b40",
+    tcgPlayer: "722491",
+  },
   text: "Support",
-  abilities: [support],
   classifications: ["Storyborn", "Ally", "King"],
+  abilities: [support],
   i18n: kingLouieIceCreamVirtuosoI18n,
 };

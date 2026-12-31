@@ -44,14 +44,6 @@ export const swuOccupierSiegeTank = {
       imageUrl: "https://cdn.starwarsunlimited.com/SWH_01_165_Occupier_Siege_Tank_1321456822.png",
     },
     {
-      id: "JTL_167",
-      artId: "963",
-      setCode: "JTL",
-      collectorNumber: "167",
-      rarity: "common",
-      imageUrl: "https://cdn.starwarsunlimited.com/SWH_01_165_Occupier_Siege_Tank_1321456822.png",
-    },
-    {
       id: "3582518505",
       artId: "963",
       setCode: "SOR",

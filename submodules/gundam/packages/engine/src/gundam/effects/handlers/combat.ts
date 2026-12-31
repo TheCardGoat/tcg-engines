@@ -17,13 +17,16 @@ import {
 } from "../../logging.ts";
 import {
   enqueueObserverTriggers,
+  sourceIdentityCardId,
   enqueueOwnCardTriggers,
   enqueuePendingEffect,
   nextPendingEffectId,
 } from "../pending-effects.ts";
 import {
   applyDamageReduction,
+  increasedDamageAmount,
   hasDamagePreventionFor,
+  hasZoneDamagePreventionFor,
 } from "../../lifecycle/battle-phase/combat/damage-prevention.ts";
 import { enqueueShieldAreaCardDestroyedByUnitDamageTrigger } from "../../lifecycle/battle-phase/combat/shield-area-destroy-event.ts";
 
@@ -41,6 +44,7 @@ export type DestructionContext = Pick<
 > & {
   /** Present only for destruction managed during a battle damage step. */
   destructionDamageType?: "battle";
+  simultaneousGroupId?: string;
 };
 
 export function isDestructionPreventedFor(
@@ -64,15 +68,54 @@ export function isDestructionPreventedFor(
 // Deal Damage
 // =============================================================================
 
+type EffectDamageContext = Pick<
+  DestructionContext,
+  "G" | "framework" | "sourcePlayerId" | "sourceCardId" | "simultaneousGroupId"
+>;
+
 export function handleDealDamageAction(
   targetIds: readonly CardInstanceId[],
   amount: number,
-  ctx: EffectExecutionContext,
+  ctx: EffectDamageContext,
 ): void {
   // Rule 5-5-5: damage of 0 is not dealt — no counter, no event, no trigger.
   if (amount <= 0) return;
+  // A new hit from another effect in the same move is a separate group.
+  let simultaneousGroupId: string | undefined;
+  if (targetIds.length > 1) {
+    const next = (ctx.G.eventCounters.effectDamageGroup ?? 0) + 1;
+    ctx.G.eventCounters.effectDamageGroup = next;
+    simultaneousGroupId = `effect-damage:${next}`;
+  }
+  const damageContext = {
+    G: ctx.G,
+    framework: ctx.framework,
+    sourcePlayerId: ctx.sourcePlayerId,
+    sourceCardId: ctx.sourceCardId,
+    simultaneousGroupId,
+  };
   for (const cardId of targetIds) {
     const targetZone = ctx.framework.zones.getCardZone(cardId as string)?.split(":")[0];
+    const damagedOwnerId = ctx.framework.cards.getOwner(cardId);
+    if (
+      ctx.sourceCardId &&
+      damagedOwnerId &&
+      (targetZone === "baseSection" || targetZone === "shieldArea") &&
+      hasZoneDamagePreventionFor(
+        targetZone,
+        damagedOwnerId,
+        ctx.sourceCardId,
+        ctx.G,
+        ctx.framework,
+        "effect",
+      )
+    )
+      continue;
+    // A face-down Shield is not the printed Unit hidden beneath it (4-6-4-2).
+    const increasedAmount =
+      ctx.sourceCardId && targetZone !== "shieldArea"
+        ? increasedDamageAmount(amount, ctx.sourceCardId, cardId, ctx.G, ctx.framework)
+        : amount;
     // Check effect-damage prevention: continuous effects with
     // `damageType: "effect"` (or no damageType restriction) can block
     // damage dealt by card effects (dealDamage actions). The source is
@@ -85,7 +128,7 @@ export function handleDealDamageAction(
         ctx.G,
         ctx.framework,
         "effect",
-        amount,
+        increasedAmount,
       )
     ) {
       continue;
@@ -95,12 +138,12 @@ export function handleDealDamageAction(
       ? applyDamageReduction(
           cardId as string,
           ctx.sourceCardId,
-          amount,
+          increasedAmount,
           ctx.G,
           ctx.framework,
           "effect",
         )
-      : amount;
+      : increasedAmount;
     if (reducedAmount <= 0) continue;
 
     const current = ctx.G.damage[cardId as string] ?? 0;
@@ -116,7 +159,6 @@ export function handleDealDamageAction(
       sourceCardId: ctx.sourceCardId,
     });
 
-    const damagedOwnerId = ctx.framework.cards.getOwner(cardId as string) as string | undefined;
     // A face-down card in the shield section is a Shield, not the Unit,
     // Pilot, Command, or Base printed underneath it (rule 4-6-4-2). Do not
     // expose or activate that hidden card's ordinary damage-received effects.
@@ -129,6 +171,7 @@ export function handleDealDamageAction(
         amount: reducedAmount,
         sourceCardId: ctx.sourceCardId,
         damagedBy: ctx.sourcePlayerId,
+        simultaneousGroupId,
       };
       enqueueOwnCardTriggers(ctx.G, dmgEvent, cardId as string, damagedOwnerId, ctx.framework);
       enqueueObserverTriggers(ctx.G, dmgEvent, ctx.framework, cardId as string);
@@ -150,6 +193,7 @@ export function handleDealDamageAction(
         amount: reducedAmount,
         sourceCardId: ctx.sourceCardId,
         damagedBy: ctx.sourcePlayerId,
+        simultaneousGroupId,
       };
       enqueueOwnCardTriggers(ctx.G, dmgEvent, cardId as string, damagedOwnerId, ctx.framework);
       enqueueObserverTriggers(ctx.G, dmgEvent, ctx.framework, cardId as string);
@@ -160,7 +204,7 @@ export function handleDealDamageAction(
       });
     }
 
-    handleDamageDestruction(cardId as string, targetZone, ctx);
+    handleDamageDestruction(cardId as string, targetZone, damageContext);
   }
 }
 
@@ -173,7 +217,7 @@ export function handleDealDamageAction(
 function handleDamageDestruction(
   cardId: string,
   zone: string | undefined,
-  ctx: EffectExecutionContext,
+  ctx: EffectDamageContext,
 ): void {
   const ownerId = ctx.framework.cards.getOwner(cardId) as string | undefined;
   if (!ownerId) return;
@@ -195,13 +239,33 @@ function handleDamageDestruction(
     return;
   }
 
+  // Q439 and Q459 distinguish lethal effect damage from a "destroy" effect.
+  // Publish before the Unit leaves play so the target and its Pair are known.
+  const sourceCardId = ctx.sourceCardId
+    ? sourceIdentityCardId(ctx.G, ctx.framework, ctx.sourceCardId)
+    : undefined;
+  enqueueObserverTriggers(
+    ctx.G,
+    {
+      type: "unitDestroyedByEffectDamage",
+      simultaneousGroupId: ctx.simultaneousGroupId,
+      cardId,
+      sourceCardId,
+      playerId: ctx.sourcePlayerId,
+      defeatedCardId: cardId,
+      defeatedPairedPilotId: ctx.G.pilotAssignments[cardId],
+      damageType: "effect",
+    },
+    ctx.framework,
+    undefined,
+  );
   handleUnitDefeated(cardId, ctx);
 }
 
 function handleShieldDestroyedByEffectDamage(
   shieldId: string,
   ownerId: string,
-  ctx: EffectExecutionContext,
+  ctx: EffectDamageContext,
 ): void {
   // The existing direct-attack path uses the trash zone while the optional
   // Burst is pending. Preserve that runtime convention while publishing the
@@ -259,19 +323,20 @@ export function handleDestroyTopOpponentShields(
 function enqueueShieldAreaCardDestroyedBySourceUnit(
   destroyedCardId: string,
   defenderPlayerId: string,
-  ctx: EffectExecutionContext,
+  ctx: EffectDamageContext,
 ): void {
   if (!ctx.sourceCardId || !ctx.sourcePlayerId) return;
-  const sourceDefinition = ctx.framework.cards.getDefinition(ctx.sourceCardId) as Card | undefined;
-  if (sourceDefinition?.type !== "unit") return;
+  const sourceUnitId = sourceIdentityCardId(ctx.G, ctx.framework, ctx.sourceCardId);
+  if (!sourceUnitId || ctx.framework.cards.getDefinition(sourceUnitId)?.type !== "unit") return;
 
   enqueueShieldAreaCardDestroyedByUnitDamageTrigger(
     ctx.G,
-    ctx.sourceCardId,
+    sourceUnitId,
     destroyedCardId,
     ctx.sourcePlayerId,
     defenderPlayerId,
     ctx.framework,
+    { simultaneousGroupId: ctx.simultaneousGroupId },
   );
 }
 
@@ -296,6 +361,8 @@ export function handleUnitDefeated(cardId: string, ctx: DestructionContext): voi
     playerId: ctx.sourcePlayerId,
     destroyedBy: ctx.sourcePlayerId,
     damageType: ctx.destructionDamageType ?? "effect",
+    simultaneousGroupId: ctx.simultaneousGroupId,
+    sourceCardId: ctx.sourceCardId,
   };
   enqueueOwnCardTriggers(ctx.G, destroyEvent, cardId, ownerId, ctx.framework);
   if (pairedPilotId) {
@@ -314,6 +381,7 @@ export function handleUnitDefeated(cardId: string, ctx: DestructionContext): voi
   if (isLinkUnit(cardId, ctx.G, ctx.framework.cards)) {
     const enemyLinkEvent = {
       type: "enemyLinkUnitDestroyed" as const,
+      simultaneousGroupId: ctx.simultaneousGroupId,
       cardId,
       ownerId,
       destroyedBy: ctx.sourcePlayerId,
@@ -335,95 +403,20 @@ export function handleUnitDefeated(cardId: string, ctx: DestructionContext): voi
     defeatedBy: ctx.sourcePlayerId,
   });
 
-  // Breach: after destroying an enemy unit, deal damage to first shield or base
-  // Rule 13-1-2-1: deals (value) damage to the first card in shield area
-  // Rule 13-1-2-2: if Base present, damage goes to Base; otherwise topmost Shield
-  // Rule 13-1-2-4: if no base/shields, effect does not activate
-  if (ctx.sourceCardId && (ctx.battleDestroyBreachValue ?? 0) > 0) {
-    const breachValue = ctx.battleDestroyBreachValue!;
-    // Rule 5-5-5: skip Breach when its value is 0 — no damage is dealt.
-    if (breachValue <= 0) return;
-
-    const bases = ctx.framework.zones.getCards({ zone: "baseSection", playerId: ownerId });
-    if (bases.length > 0) {
-      const baseId = bases[0]!;
-      ctx.G.damage[baseId] = (ctx.G.damage[baseId] ?? 0) + breachValue;
-
-      emitGundamEvent(ctx.framework.events, {
-        kind: "DAMAGE_DEALT",
-        payload: { cardId: baseId, amount: breachValue, sourceCardId: ctx.sourceCardId },
-      });
-      logCombatDamage(ctx.framework, {
-        cardId: baseId,
-        amount: breachValue,
+  // Breach is effect damage, including against a Base (13-1-2, Q431,
+  // Q539). Use the same prevention, reduction, reveal and Burst path as
+  // an ordinary hit on the first card in the opponent's shield area.
+  if (ctx.sourceCardId && ctx.battleDestroyBreachValue && ctx.battleDestroyBreachValue > 0) {
+    const first =
+      ctx.framework.zones.getCards({ zone: "baseSection", playerId: ownerId })[0] ??
+      ctx.framework.zones.getCards({ zone: "shieldArea", playerId: ownerId })[0];
+    if (first)
+      handleDealDamageAction([first as CardInstanceId], ctx.battleDestroyBreachValue, {
+        G: ctx.G,
+        framework: ctx.framework,
+        sourcePlayerId: ctx.sourcePlayerId,
         sourceCardId: ctx.sourceCardId,
       });
-
-      const baseStats = getEffectiveStats(baseId, ctx.G, ctx.framework.cards, ctx.framework);
-      if (ctx.G.damage[baseId]! >= baseStats.hp) {
-        handleBaseDestroyed(baseId, ownerId!, ctx);
-        enqueueShieldAreaCardDestroyedByUnitDamageTrigger(
-          ctx.G,
-          ctx.sourceCardId,
-          baseId,
-          ctx.sourcePlayerId,
-          ownerId,
-          ctx.framework,
-        );
-      }
-    } else {
-      const shields = ctx.framework.zones.getCards({ zone: "shieldArea", playerId: ownerId });
-      if (shields.length > 0) {
-        const shieldId = shields[0]!;
-        ctx.G.damage[shieldId] = (ctx.G.damage[shieldId] ?? 0) + breachValue;
-
-        emitGundamEvent(ctx.framework.events, {
-          kind: "DAMAGE_DEALT",
-          payload: { cardId: shieldId, amount: breachValue, sourceCardId: ctx.sourceCardId },
-        });
-        logCombatDamage(ctx.framework, {
-          cardId: shieldId,
-          amount: breachValue,
-          sourceCardId: ctx.sourceCardId,
-        });
-
-        // Shields have 1 HP. Any positive Breach value destroys the first
-        // Shield, reveals it, and offers its optional 【Burst】 effect (rules
-        // 5-5-2, 5-10-3, 13-1-2-2, and 13-2-5). Route that destruction
-        // through the same public trigger queue used by direct attacks.
-        ctx.framework.zones.moveCard(shieldId, { zone: "trash", playerId: ownerId });
-        delete ctx.G.damage[shieldId];
-        enqueueShieldAreaCardDestroyedByUnitDamageTrigger(
-          ctx.G,
-          ctx.sourceCardId,
-          shieldId,
-          ctx.sourcePlayerId,
-          ownerId,
-          ctx.framework,
-        );
-        emitGundamEvent(ctx.framework.events, {
-          kind: "SHIELD_REMOVED",
-          payload: { cardId: shieldId, playerId: ownerId },
-        });
-        logShieldRemoved(ctx.framework, {
-          cardId: shieldId,
-          playerId: ownerId,
-          sourceCardId: ctx.sourceCardId,
-        });
-        enqueueOwnCardTriggers(
-          ctx.G,
-          {
-            type: "shieldDestroyed",
-            cardId: shieldId,
-            playerId: ownerId,
-            destroyedBy: ctx.sourcePlayerId,
-          },
-          shieldId,
-          ownerId,
-          ctx.framework,
-        );
-      }
-    }
   }
 }
 
@@ -666,6 +659,13 @@ export function handleSetActiveAction(
       ctx.framework,
     ).restrictions;
     if (restrictions.includes("cannot-set-active")) continue;
+    // A restriction on a player's own effects does not affect the Active
+    // Step or another player's effects (GD06-037).
+    if (
+      restrictions.includes("cannot-ready-by-own-effect") &&
+      ctx.framework.cards.getOwner(cardId as string) === ctx.sourcePlayerId
+    )
+      continue;
 
     const wasExhausted = ctx.G.exhausted[cardId as string] === true;
     ctx.G.exhausted[cardId as string] = false;
@@ -679,6 +679,13 @@ export function handleSetActiveAction(
     if (!wasExhausted) continue;
     const ownerId = ctx.framework.cards.getOwner(cardId as string) as string | undefined;
     if (!ownerId) continue;
+    if (
+      ownerId === ctx.sourcePlayerId &&
+      ctx.framework.cards.getDefinition(cardId)?.type === "resource"
+    ) {
+      const players = (ctx.G.turnMetadata.readiedOwnResourceByEffectPlayerIds ??= []);
+      if (!players.includes(ownerId)) players.push(ownerId);
+    }
     const pairedPilotId = ctx.G.pilotAssignments[cardId as string];
     const event = {
       type: "setActiveByEffect",
@@ -708,7 +715,8 @@ export function handleSetActiveAction(
 export function handleDestroyAction(
   targetIds: readonly CardInstanceId[],
   ctx: EffectExecutionContext,
-): void {
+): string[] {
+  const unitOwners: string[] = [];
   for (const cardId of targetIds) {
     if (isDestructionPreventedFor(cardId as string, ctx.sourcePlayerId, ctx.G, ctx.framework)) {
       continue;
@@ -716,6 +724,12 @@ export function handleDestroyAction(
 
     const ownerId = ctx.framework.cards.getOwner(cardId as string) as string | undefined;
     if (!ownerId) continue;
+    if (ctx.framework.cards.getDefinition(cardId)?.type === "base") {
+      handleBaseDestroyed(cardId, ownerId, ctx);
+      // A destroy instruction did not deal damage (Q497).
+      continue;
+    }
+    if (ctx.framework.cards.getDefinition(cardId)?.type === "unit") unitOwners.push(ownerId);
     recordFriendlyUnitDestroyedByFriendlyCardTraits(cardId as string, ownerId, ctx);
     const pairedPilotId = ctx.G.pilotAssignments[cardId as string];
 
@@ -743,6 +757,7 @@ export function handleDestroyAction(
     ctx.framework.zones.moveCard(cardId as string, { zone: "trash", playerId: ownerId });
     cleanupCardOnLeave(cardId as string, ctx);
   }
+  return unitOwners;
 }
 
 export function handleExileAction(
@@ -804,8 +819,13 @@ export function cleanupCardOnLeave(cardId: string, ctx: CardLeaveContext): void 
     }
   }
 
+  // A start-step trigger grants protection to the player for this turn,
+  // even when its source leaves before the next effect damage event.
   ctx.G.continuousEffects = ctx.G.continuousEffects.filter(
-    (e) => e.sourceId !== cardId && e.targetId !== cardId,
+    (e) =>
+      e.targetId !== cardId &&
+      (e.sourceId !== cardId ||
+        (e.payload.kind === "zone-damage-reduction" && e.duration === "this-turn")),
   );
 
   const meta = ctx.framework.cards.getMeta(cardId);

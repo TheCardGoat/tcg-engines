@@ -51,6 +51,7 @@ export type ResolutionSelectionCurrentSelection = Partial<{
 }>;
 
 type ResolutionSelectionContextBase = {
+  purpose?: "card-play-payment";
   origin: ResolutionSelectionOrigin;
   requestId: string;
   kind: ResolutionSelectionKind;
@@ -61,6 +62,13 @@ type ResolutionSelectionContextBase = {
 };
 
 export type ResolutionSelectionOption = {
+  payment?: {
+    kind: "method" | "funding";
+    cost: import("./runtime-move-params").PlayCardCost["cost"];
+    shift?: "discard" | "deck-bottom";
+    ink: number;
+    drops: number;
+  };
   index: number;
   label: string;
   legal: boolean;
@@ -135,6 +143,7 @@ export type TargetResolutionSelectionContext = ResolutionSelectionContextBase & 
   playCardEntryModeCandidateIds?: CardInstanceId[];
   /** Presentation metadata only; engine candidate legality remains authoritative. */
   promptLabel?: string;
+  paymentField?: import("../runtime-moves/moves/core/play-card").EffectPaymentSelection["field"];
 };
 
 export type ChoiceResolutionSelectionContext = ResolutionSelectionContextBase & {

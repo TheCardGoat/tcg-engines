@@ -40,7 +40,7 @@ export const bagheeraGuardianJaguar: CharacterCard = {
       title: "Bodyguard",
     },
     {
-      title: "YOU MUST BE BRAVE",
+      title: "YOU'VE GOT TO BE BRAVE",
       description:
         "When this character is banished during an opponent's turn, deal 2 damage to each opposing character.",
     },
@@ -61,8 +61,8 @@ export const bagheeraGuardianJaguar: CharacterCard = {
         type: "deal-damage",
       },
       id: "132-2",
-      name: "YOU MUST BE BRAVE",
-      text: "YOU MUST BE BRAVE When this character is banished during an opponent's turn, deal 2 damage to each opposing character.",
+      name: "YOU'VE GOT TO BE BRAVE",
+      text: "YOU'VE GOT TO BE BRAVE When this character is banished during an opponent's turn, deal 2 damage to each opposing character.",
       trigger: {
         event: "banish",
         on: "SELF",

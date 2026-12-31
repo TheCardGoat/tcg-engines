@@ -98,7 +98,7 @@ Paths are relative to `packages/lorcana/lorcana-engine/src/automation/`.
 
 ### Simulator benchmark harness
 
-Paths relative to `packages/lorcana/lorcana-simulator/src/testing/ai-strategy/`.
+Paths relative to `../agnostic-simulator/packages/lorcana/bot-lab/src/testing/ai-strategy/`.
 
 | File                            | Purpose                                                                                              |
 | ------------------------------- | ---------------------------------------------------------------------------------------------------- |
@@ -113,7 +113,7 @@ Paths relative to `packages/lorcana/lorcana-simulator/src/testing/ai-strategy/`.
 
 ### Deck fixtures
 
-`packages/lorcana/lorcana-simulator/src/lib/features/simulator-devtools/deck-fixtures/index.ts`
+`packages/lorcana/lorcana-cards/src/practice-decks/index.ts`
 
 Core 4 (quick/candidate presets): `amber-amethyst-aggressive`, `amber-amethyst-control`, `steel-sapphire-midrange`, `emerald-amethyst-ink`.
 
@@ -179,11 +179,11 @@ Run the narrowest useful checks first. The smoke test (`test:strategy`) takes ~3
 cd packages/lorcana/lorcana-engine && bun test src/automation/automated-actions.test.ts
 
 # Strategy smoke test (~30s) — generates traces + triage digest
-cd packages/lorcana/lorcana-simulator && bun run test:strategy
+cd ../agnostic-simulator/packages/lorcana/bot-lab && bun run test:strategy
 
 # Quick lab (~5-10 min) — generates benchmark report + triage digest + comparison vs previous run
 # Only run this AFTER identifying a weakness from smoke test traces
-cd packages/lorcana/lorcana-simulator && bun run test:strategy:quick
+cd ../agnostic-simulator/packages/lorcana/bot-lab && bun run test:strategy:quick
 ```
 
 ### Step 2 — Read the triage digest
@@ -317,7 +317,7 @@ Multiple plans can match for a single matchup and layer additively.
 
 ## 8. Test commands and environment variables
 
-All scripts run from `packages/lorcana/lorcana-simulator`.
+All scripts run from `../agnostic-simulator/packages/lorcana/bot-lab`.
 
 ### npm scripts
 
@@ -349,7 +349,7 @@ All scripts run from `packages/lorcana/lorcana-simulator`.
 
 ```bash
 # Run quick lab for one deck (all strategies)
-cd packages/lorcana/lorcana-simulator
+cd ../agnostic-simulator/packages/lorcana/bot-lab
 STRATEGY_DECKS=amber-amethyst-aggressive bun run test:strategy:quick
 
 # Run candidate lab comparing two strategies
@@ -425,7 +425,7 @@ Each line in `strategy-decisions.jsonl` is an `AutomatedActionDecisionTrace`. Ch
 
 ## 11. Artifact structure
 
-All artifacts live under `packages/lorcana/lorcana-simulator/.artifacts/strategy/latest/`.
+All artifacts live under `../agnostic-simulator/packages/lorcana/bot-lab/.artifacts/strategy/latest/`.
 
 **Smoke test** artifacts (per-match traces only, no summary reports):
 

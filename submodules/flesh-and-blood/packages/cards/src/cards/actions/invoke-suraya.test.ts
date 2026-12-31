@@ -4,83 +4,58 @@ import {
   FabTestEngine,
   expectFabCard,
   expectFabPlayer,
-  fabToken,
 } from "@tcg/flesh-and-blood-engine/testing";
 import { dash } from "../heroes/dash.ts";
 import { prism } from "../heroes/prism.ts";
+import { spectralShield } from "../tokens/spectral-shield.ts";
 import { invokeSurayaYellow } from "./invoke-suraya.ts";
 
-/**
- * Invoke Ouvia (UPR014) — Draconic Illusionist Instant.
- *
- * Printed: Legendary\nTransform target ash you control into Ouvia. Go again
- */
-
-const source = fabToken("spectral-shield");
-
-describe("Invoke Ouvia (UPR014) AAA", () => {
-  it("happy: transforms the shield into Suraya and refunds an action point (go again)", () => {
+describe("Invoke Suraya", () => {
+  function setup(ownMaterial = true) {
     const game = FabTestEngine.start(
       {
         hero: prism,
         hand: [invokeSurayaYellow],
-        arena: [source],
+        arena: ownMaterial ? [spectralShield] : [],
         resourcePoints: 2,
-        actionPoints: 2,
-        deck: 4,
+        actionPoints: 1,
+        deck: 6,
       },
-      { hero: dash, hand: [], deck: 4 },
+      { hero: dash, arena: ownMaterial ? [] : [spectralShield], hand: [], deck: 6 },
       FAB_MANUAL_HARNESS,
     );
-    const Seat = game.as(prism);
+    return { game, player: game.as(prism) };
+  }
 
-    Seat.play(invokeSurayaYellow);
+  it("transforms the material into Suraya, Archangel of Knowledge and returns an action point", () => {
+    const { game, player } = setup();
+    const material = player.ref(spectralShield);
+    player.play(invokeSurayaYellow);
     game.passBoth();
 
-    expect(Seat.zone("arena")).toContain(invokeSurayaYellow.canonicalId);
-    expect(Seat.zone("arena")).not.toContain("token:spectral-shield");
-    expectFabPlayer(Seat).toHaveAP(2);
+    expectFabCard(player, invokeSurayaYellow)
+      .toBeIn("arena")
+      .toHaveName("Suraya, Archangel of Knowledge")
+      .toHavePower(4);
+    expectFabCard(player, material).toBeUnder(invokeSurayaYellow);
+    expectFabPlayer(player).toHaveAP(1).toHaveResourceCount(0);
   });
 
-  it("boundary: with no spectral-shield under your control the Invoke cannot be played", () => {
-    const game = FabTestEngine.start(
-      {
-        hero: prism,
-        hand: [invokeSurayaYellow],
-        resourcePoints: 2,
-        actionPoints: 2,
-        deck: 4,
-      },
-      { hero: dash, hand: [], deck: 4 },
-      FAB_MANUAL_HARNESS,
-    );
-    const Seat = game.as(prism);
+  it("cannot use the opponent's material even with the full cost available", () => {
+    const { game, player } = setup(false);
+    expect(() => player.play(invokeSurayaYellow)).toThrow();
 
-    expect(() => Seat.play(invokeSurayaYellow)).toThrow();
-    expectFabCard(Seat, invokeSurayaYellow).toBeIn("hand");
+    expectFabCard(player, invokeSurayaYellow).toBeIn("hand");
+    expectFabCard(game.as(dash), spectralShield).toBeIn("arena");
+    expectFabPlayer(player).toHaveAP(1).toHaveResourceCount(2);
   });
 
-  it("timing: the transformed shield never reaches a public zone", () => {
-    const game = FabTestEngine.start(
-      {
-        hero: prism,
-        hand: [invokeSurayaYellow],
-        arena: [source],
-        resourcePoints: 2,
-        actionPoints: 2,
-        deck: 4,
-      },
-      { hero: dash, hand: [], deck: 4 },
-      FAB_MANUAL_HARNESS,
-    );
-    const Seat = game.as(prism);
+  it("uses the front face and leaves the material in place until resolution", () => {
+    const { player } = setup();
+    player.play(invokeSurayaYellow);
 
-    Seat.play(invokeSurayaYellow);
-    game.passBoth();
-    game.helpers.untilIdle();
-
-    expect(Seat.zone("graveyard")).not.toContain("token:spectral-shield");
-    expect(Seat.zone("banished")).not.toContain("token:spectral-shield");
-    expect(Seat.zone("arena")).toHaveLength(1); // only the flipped Suraya
+    expectFabCard(player, invokeSurayaYellow).toBeIn("stack").toHaveName("Invoke Suraya");
+    expectFabCard(player, spectralShield).toBeIn("arena");
+    expectFabPlayer(player).toHaveAP(0);
   });
 });

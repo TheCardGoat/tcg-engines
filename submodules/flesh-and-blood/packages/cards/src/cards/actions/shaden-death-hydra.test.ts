@@ -7,6 +7,7 @@ import {
 } from "@tcg/flesh-and-blood-engine/testing";
 import { dash } from "../heroes/dash.ts";
 import { levia } from "../heroes/levia.ts";
+import { markOfTheBeastYellow } from "./mark-of-the-beast.ts";
 import { shadenScreamRed } from "./shaden-scream.ts";
 import { shadenDeathHydraYellow } from "./shaden-death-hydra.ts";
 
@@ -16,7 +17,7 @@ import { shadenDeathHydraYellow } from "./shaden-death-hydra.ts";
  * Printed: When this attacks, it deals X damage to you, where X is 13 minus
  * the number of cards with blood debt in your banished zone. Blood Debt.
  *
- * Pin: banished blood-debt count is 0 (family engine/blood-debt-banished-count).
+ * Only cards with Blood Debt reduce the 13 damage. Shaden Scream has no Blood Debt.
  */
 
 describe("Shaden Death Hydra (DTD108) AAA", () => {
@@ -44,12 +45,16 @@ describe("Shaden Death Hydra (DTD108) AAA", () => {
     expectFabPlayer(Dash).toHaveLife(27);
   });
 
-  it("boundary: one blood-debt banished still deals 13 (count pin)", () => {
+  it.each([
+    { banished: [shadenScreamRed], life: 27 },
+    { banished: [markOfTheBeastYellow], life: 28 },
+    { banished: [shadenScreamRed, markOfTheBeastYellow, markOfTheBeastYellow], life: 29 },
+  ])("the hero stays at $life after counting only Blood Debt cards", ({ banished, life }) => {
     const game = FabTestEngine.start(
       {
         hero: levia,
         hand: [shadenDeathHydraYellow],
-        banished: [shadenScreamRed],
+        banished,
         resourcePoints: 6,
         actionPoints: 1,
         life: 40,
@@ -63,9 +68,7 @@ describe("Shaden Death Hydra (DTD108) AAA", () => {
     Levia.playAttack(shadenDeathHydraYellow, { stopAt: "on-attack" });
     game.advanceUntil({ stopAt: "defend" });
 
-    // Pin: cards-in-zone hasKeyword blood-debt does not count the banished
-    // scream (family engine/blood-debt-banished-count). Printed X is 12.
-    expectFabPlayer(Levia).toHaveLife(27);
+    expectFabPlayer(Levia).toHaveLife(life);
     expectCombat(game).toBeOpen();
   });
 

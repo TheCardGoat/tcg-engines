@@ -1,51 +1,98 @@
+import { z } from "zod";
+import { equippedIds, presentedEquipment } from "./pregame-equipment";
 import { useState } from "react";
 import { Paper } from "@mantine/core";
 import { MatchSessionRecovery } from "../../simulator/MatchSessionRecovery";
 import type { MatchSession } from "@tcg/game-page-contract";
-import { PregameTurnOrderSchema, type PregameTurnOrder } from "@tcg/game-page-contract/schemas";
-import type {
-  FabPregameCardPool,
-  FabPregameSelection,
+
+import {
+  resolveFabEquipmentSelection,
+  presentFabEquipment,
+  type FabPregameCardPool,
 } from "@tcg/flesh-and-blood-engine/simulator";
 import { SimulatorRouteStatus } from "@tcg/simulator-ui";
 import { useMatchSession } from "../../simulator/MatchSessionProvider";
-import { FabPregameSideboard, type FabPregameParticipant } from "./FabPregameSideboard";
+import { FabPregameSideboard } from "./FabPregameSideboard";
 import { FabFirstPlayerChoice } from "./FabFirstPlayerChoice";
 
-interface LivePregameProjection {
-  readonly playerId: string;
-  readonly turnOrder: PregameTurnOrder;
-  readonly gameId: string;
-  readonly status: "waiting" | "in_progress" | "completed" | "abandoned";
-  readonly deadlineAt: string;
-  readonly pool: FabPregameCardPool;
-  readonly selection: FabPregameSelection;
-  readonly player: FabPregameParticipant;
-  readonly opponent: FabPregameParticipant & { playerId: string };
-  readonly locked: boolean;
-  readonly opponentReady: boolean;
-  readonly cancelledReason?: string;
+type PreparationSession = Extract<MatchSession, { phase: "preparation" }>;
+
+const selectionSchema = z.strictObject({
+  equipment: equippedIds,
+  deck: z.array(
+    z.strictObject({ canonicalId: z.string().min(1), quantity: z.number().int().positive() }),
+  ),
+});
+const projectionPool = z.object({
+  format: z.enum(["cc", "silverAge", "ll", "blitz", "shapeshifter"]),
+  heroId: z.string().min(1),
+  entries: z.array(
+    z.object({
+      canonicalId: z.string().min(1),
+      quantity: z.number().int().positive(),
+      source: z.enum(["equipment", "main", "inventory"]),
+    }),
+  ),
+  cardDefinitions: z.record(
+    z.string(),
+    z.object({ canonicalId: z.string().min(1) }).and(
+      z.union([
+        z.object({
+          base: z.object({
+            names: z.array(z.string()),
+            typeBox: z.object({ types: z.array(z.string()) }),
+            keywords: z.array(z.unknown()),
+          }),
+        }),
+        z.object({ types: z.array(z.string()) }),
+      ]),
+    ),
+  ),
+});
+function isProjectedPool(value: unknown): value is FabPregameCardPool {
+  // The simulator consumes the original engine definitions, including abilities.
+  const parsed = projectionPool.safeParse(value);
+  if (!parsed.success) return false;
+  const { cardDefinitions, entries, heroId } = parsed.data;
+  return (
+    cardDefinitions[heroId]?.canonicalId === heroId &&
+    entries.every(({ canonicalId }) => cardDefinitions[canonicalId]?.canonicalId === canonicalId)
+  );
+}
+function parsePregameProjection(view: PreparationSession["preparation"]) {
+  const { pool, selectionStage, player, opponent } = view;
+  if (!isProjectedPool(pool)) return null;
+  const selection = selectionSchema.safeParse(view.selection);
+  if (!selection.success) return null;
+  const own = presentedEquipment.optional().safeParse(player.presented);
+  const other = presentedEquipment.optional().safeParse(opponent.presented);
+  if (!own.success || !other.success) return null;
+  if (selectionStage === "final") {
+    if (view.turnOrder.stage !== "chosen" || !own.data || !other.data) return null;
+    const locked = resolveFabEquipmentSelection(pool, selection.data.equipment);
+    if (locked.status === "rejected") return null;
+    const expected = presentFabEquipment(pool, locked.equipment);
+    if (
+      own.data.equipment.length !== expected.length ||
+      own.data.equipment.some((card) => {
+        const match = expected.find(({ slot }) => slot === card.slot);
+        if (!match) return true;
+        if ("faceDown" in card) return !("faceDown" in match);
+        return !("canonicalId" in match) || card.canonicalId !== match.canonicalId;
+      })
+    )
+      return null;
+  } else if (own.data || other.data) return null;
+  return {
+    ...view,
+    pool,
+    selection: selection.data,
+    player: { ...player, presented: own.data },
+    opponent: { ...opponent, presented: other.data },
+  };
 }
 
-function parsePregameProjection(raw: unknown): LivePregameProjection | null {
-  if (!raw || typeof raw !== "object") return null;
-  const value = raw as Partial<LivePregameProjection>;
-  return PregameTurnOrderSchema.safeParse(value.turnOrder).success &&
-    typeof value.playerId === "string" &&
-    value.pool &&
-    value.selection &&
-    value.player &&
-    value.opponent &&
-    typeof value.deadlineAt === "string"
-    ? (value as LivePregameProjection)
-    : null;
-}
-
-export function FabPreparationPage({
-  session,
-}: {
-  session: Extract<MatchSession, { phase: "preparation" }>;
-}) {
+export function FabPreparationPage({ session }: { session: PreparationSession }) {
   const { submitPreparation, error: recoveryError } = useMatchSession();
   const [error, setError] = useState<string | null>(null);
   const pregame = parsePregameProjection(session.preparation);
@@ -82,7 +129,12 @@ export function FabPreparationPage({
         </Paper>
       )}
       <FabPregameSideboard
-        key={pregame.gameId}
+        key={`${pregame.gameId}:${pregame.selectionStage ?? "initial"}`}
+        selectionStage={pregame.turnOrder.stage === "choosing" ? "initial" : pregame.selectionStage}
+        opponentFirst={
+          pregame.turnOrder.stage === "chosen" &&
+          pregame.turnOrder.firstPlayerId !== pregame.playerId
+        }
         pool={pregame.pool}
         initialSelection={pregame.selection}
         player={pregame.player}

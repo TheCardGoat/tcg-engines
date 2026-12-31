@@ -1,5 +1,7 @@
 import { describe, expect, test } from "vite-plus/test";
+import { CARD_MOTION } from "@tcg/protocol/animations";
 
+import { gundamAnimationEntityForCard } from "./gundamAnimationVisual.tsx";
 import type { BoardProjection } from "../game/index.ts";
 import type { TurnTaggedPacketAnimation } from "../game/adapter.ts";
 import { didAuthoritativeHistoryReset, itemsAfterPreviousSnapshot } from "../game/store.ts";
@@ -33,6 +35,37 @@ describe("Gundam AnimationPlanV2 adapter", () => {
         ],
       }),
     ).toEqual({ kind: "entity", id: "white-base" });
+  });
+
+  test("keeps each concealed card's animation anchor while masking its printed face", () => {
+    const ids = ["shield-1", "shield-2"];
+    const shields = ids.map((id) =>
+      gundamAnimationEntityForCard(
+        {
+          id,
+          zoneId: "shieldArea:p2",
+          faceDown: true,
+          name: "Private Unit",
+          img: "https://example.test/private-card.webp",
+          ap: 5,
+          traits: ["Private trait"],
+          effect: "Private rules",
+        },
+        "p2",
+      ),
+    );
+
+    expect(shields.map((shield) => shield.id)).toEqual(ids);
+    for (const shield of shields) {
+      expect(shield).toMatchObject({
+        face: "hidden",
+        title: "Hidden card",
+        stats: [],
+        traits: [],
+      });
+      expect(shield.imageUrl).toBeUndefined();
+      expect(shield.details).toBeUndefined();
+    }
   });
 
   test("maps a packet draw with explicit hidden and public faces", () => {
@@ -123,6 +156,7 @@ describe("Gundam AnimationPlanV2 adapter", () => {
           expect.objectContaining({
             type: "entityStateChange",
             change: "face",
+            audioCue: "card.reveal",
             sourceFace: "hidden",
             destinationFace: "public",
           }),
@@ -151,7 +185,7 @@ describe("Gundam AnimationPlanV2 adapter", () => {
       staggerGundamCardTransfers([shieldTransfer("shield-1"), shieldTransfer("shield-2"), draw]),
     ).toEqual([
       shieldTransfer("shield-1"),
-      { ...shieldTransfer("shield-2"), startAtMs: 120 },
+      { ...shieldTransfer("shield-2"), startAtMs: CARD_MOTION.stagger },
       draw,
     ]);
   });
@@ -478,7 +512,9 @@ describe("Gundam AnimationPlanV2 adapter", () => {
     expect(prepared[3]).toMatchObject({
       id: "trash-2",
       startAtMs:
-        GUNDAM_ANIMATION_DURATION_MS.combat + GUNDAM_ANIMATION_DURATION_MS.readingPause + 120,
+        GUNDAM_ANIMATION_DURATION_MS.combat +
+        GUNDAM_ANIMATION_DURATION_MS.readingPause +
+        CARD_MOTION.stagger,
     });
   });
 
@@ -551,6 +587,7 @@ describe("Gundam AnimationPlanV2 adapter", () => {
             delta: -3,
             label: "AP",
             tone: "negative",
+            audioCue: "stat.decrease",
           }),
         ],
       }),
@@ -580,7 +617,7 @@ describe("Gundam AnimationPlanV2 adapter", () => {
     ]);
   });
 
-  test("holds a targeted unit effect for the Lorcana-normal signature beat", () => {
+  test("holds a targeted unit effect for the shared feedback duration", () => {
     const entry = {
       animation: {
         id: "effect-resolved",
@@ -607,7 +644,7 @@ describe("Gundam AnimationPlanV2 adapter", () => {
             type: "effect",
             source: { kind: "entity", id: "zeta" },
             targets: [{ kind: "entity", id: "gouf" }],
-            durationMs: GUNDAM_ANIMATION_DURATION_MS.effectHold,
+            durationMs: CARD_MOTION.feedback,
           }),
         ],
       }),

@@ -9,7 +9,7 @@ export const madamMimTinyAdversaryI18n: Record<Languages, I18nProperties> = {
         title: "Challenger +1",
       },
       {
-        title: "ZIM ZABBERIM ZIM",
+        title: "ZIM ZABBERIM BIM",
         description: "Your other characters gain Challenger +1.",
       },
     ],
@@ -61,7 +61,7 @@ export const madamMimTinyAdversaryI18n: Record<Languages, I18nProperties> = {
         title: "Retador +1",
       },
       {
-        title: "ZIM ZABBERIM ZIM",
+        title: "ZIM ZABBERIM BIM",
         description: "Tus otros personajes obtienen Challenger +1.",
       },
     ],

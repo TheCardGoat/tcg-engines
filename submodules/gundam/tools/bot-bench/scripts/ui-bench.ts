@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { chromium, type ConsoleMessage, type Locator, type Page } from "@playwright/test";
+import { chromium, expect, type ConsoleMessage, type Page } from "@playwright/test";
 import {
   candidateToCommand,
   enumerateGundamBotCandidates,
@@ -39,7 +39,6 @@ interface BrowserState {
 
 const UI_REGRESSION_EXIT_CODE = 4;
 const STATE_ADVANCE_TIMEOUT_MS = 5000;
-const OPTIONAL_CONTROL_TIMEOUT_MS = 1000;
 const CARD_CLICK_TIMEOUT_MS = 5000;
 
 class UiBenchRegressionError extends Error {
@@ -57,8 +56,8 @@ const DEFAULTS: CliArgs = {
   "p1-deck": "ef-starter",
   "p2-deck": "ef-starter",
   seed: "bot-bench-ui",
-  "base-url": "http://localhost:5180/gundam/simulator",
-  "max-actions": 40,
+  "base-url": "http://127.0.0.1:5193/gundam/simulator",
+  "max-actions": 300,
   headed: false,
 };
 
@@ -88,13 +87,13 @@ function parseArgs(argv: readonly string[]): CliArgs {
 function printHelp(): void {
   process.stdout.write(
     `bot-bench ui-bench\n\n` +
-      `  --base-url <url>    Mounted simulator URL. Default http://localhost:5180/gundam/simulator\n` +
+      `  --base-url <url>    Mounted simulator URL. Default http://127.0.0.1:5193/gundam/simulator\n` +
       `  --p1 <id>           Player one strategy.\n` +
       `  --p2 <id>           Player two strategy.\n` +
       `  --p1-deck <id>      Player one deck.\n` +
       `  --p2-deck <id>      Player two deck.\n` +
       `  --seed <seed>       Match seed.\n` +
-      `  --max-actions <n>   UI action cap. Default 40.\n` +
+      `  --max-actions <n>   UI action cap. Default 300.\n` +
       `  --headed            Show browser.\n`,
   );
 }
@@ -108,7 +107,7 @@ async function main(): Promise<void> {
   validate(args);
 
   const browser = await chromium.launch({ headless: !args.headed });
-  const page = await browser.newPage();
+  const page = await browser.newPage({ viewport: { width: 1600, height: 1000 } });
   const consoleErrors: string[] = [];
   page.on("console", (msg: ConsoleMessage) => {
     if (msg.type() === "error") consoleErrors.push(msg.text());
@@ -153,18 +152,30 @@ async function runUiBench(
   await page.goto(url.toString());
   await page.getByTestId("bot-bench-state").waitFor({ state: "attached" });
 
-  for (let actionIndex = 0; actionIndex < args["max-actions"]; actionIndex++) {
+  for (let actionIndex = 0; actionIndex <= args["max-actions"]; actionIndex++) {
     if (consoleErrors.length > 0) {
       throwUiRegression(`browser console/page error: ${consoleErrors[0]}`);
     }
 
     const browserState = await readBrowserState(page);
+    const mirror = runtime.getState().ctx;
+    if (
+      mirror._stateID !== browserState.stateId ||
+      mirror.status.phase !== browserState.phase ||
+      mirror.status.step !== browserState.step ||
+      Boolean(mirror.status.gameEnded) !== browserState.gameEnded
+    ) {
+      throwUiRegression(
+        `mirror and UI diverged at action ${actionIndex}: ${JSON.stringify(browserState)}`,
+      );
+    }
     if (browserState.gameEnded) {
       process.stdout.write(`UI bench completed in ${actionIndex} action(s).\n`);
       return;
     }
+    if (actionIndex === args["max-actions"]) break;
 
-    const activePlayer = runtime.getState().ctx.status.activePlayer;
+    const activePlayer = mirror.status.activePlayer;
     if (String(activePlayer) !== browserState.activePlayer) {
       throwUiRegression(
         `mirror active player ${String(activePlayer)} differs from UI ${browserState.activePlayer}`,
@@ -173,22 +184,28 @@ async function runUiBench(
     const strategy = strategies.get(activePlayer);
     if (!strategy) throwUiRegression(`no strategy for ${String(activePlayer)}`);
 
-    const candidate = chooseCandidate(runtime, staticResources, activePlayer, strategy);
+    let candidate = chooseCandidate(runtime, staticResources, activePlayer, strategy);
     if (!candidate) throwUiRegression(`no UI candidate for ${String(activePlayer)}`);
 
     const before = browserState.stateId;
-    await performUiCandidate(page, candidate, String(activePlayer));
+    const choice = runtime.getPendingChoice({ role: "player", playerId: activePlayer });
+    if (choice?.kind === "ordering" && candidate.family === "resolveEffect") {
+      // The board stages ordering as its own command. Use the same priority
+      // head that the engine uses when the strategy omits the effect id.
+      const pendingEffectId = candidate.pendingEffectId ?? choice.effectId;
+      const index = choice.candidates.findIndex((entry) => entry.effectId === pendingEffectId);
+      if (index < 0) throwUiRegression(`missing pending effect ${pendingEffectId}`);
+      await page.getByTestId("interaction-resolution-prompt").getByRole("radio").nth(index).click();
+      candidate = { family: "resolveEffect", pendingEffectId };
+    } else {
+      await performUiCandidate(page, candidate, String(activePlayer));
+    }
     try {
-      await page.waitForFunction(
-        `(expectedStateId) => {
-          const node = document.querySelector('[data-testid="bot-bench-state"]');
-          if (!node?.textContent) return false;
-          const parsed = JSON.parse(node.textContent);
-          return parsed.stateId !== expectedStateId;
-        }`,
-        before,
-        { timeout: STATE_ADVANCE_TIMEOUT_MS },
-      );
+      await expect
+        .poll(async () => (await readBrowserState(page)).stateId, {
+          timeout: STATE_ADVANCE_TIMEOUT_MS,
+        })
+        .toBeGreaterThan(before);
     } catch (err) {
       const latest = await readBrowserState(page);
       throwUiRegression(
@@ -257,40 +274,48 @@ async function performUiCandidate(
       return;
     case "deployUnit":
     case "deployBase":
-      await clickCard(page, candidate.cardId);
-      await performTargetArray(page, candidate.targets);
-      await clickOptionalConfirm(page);
-      return;
     case "playCommand":
-      await clickCard(page, candidate.cardId);
-      await clickIfVisible(page.getByTestId("dual-mode-command"), "dual-mode command choice");
+      await chooseCardAction(page, candidate.cardId, candidate.family);
       await performTargetArray(page, candidate.targets);
+      await performTargetArray(page, candidate.paymentResourceIds);
       await clickOptionalConfirm(page);
       return;
     case "assignPilot":
-      await clickCard(page, candidate.pilotId);
+      await chooseCardAction(page, candidate.pilotId, candidate.family);
       await clickCard(page, candidate.unitId);
+      await performTargetArray(page, candidate.paymentResourceIds);
       await clickOptionalConfirm(page);
       return;
     case "playCommandAsPilot":
-      await clickCard(page, candidate.cardId);
-      await clickIfVisible(page.getByTestId("dual-mode-pilot"), "dual-mode pilot choice");
+      await chooseCardAction(page, candidate.cardId, candidate.family);
       await clickCard(page, candidate.unitId);
+      await performTargetArray(page, candidate.paymentResourceIds);
       await clickOptionalConfirm(page);
       return;
     case "enterBattle":
-      await clickCard(page, candidate.attackerId);
-      await clickAttackTarget(page, candidate.target);
+      await chooseCardAction(
+        page,
+        candidate.attackerId,
+        candidate.family,
+        candidate.target === "direct" ? "player" : "unit",
+      );
+      if (candidate.target !== "direct")
+        await page.getByTestId(`attack-target-${candidate.target}`).click();
       await clickOptionalConfirm(page);
       return;
     case "declareBlock":
-      await clickCard(page, candidate.blockerId);
+      await chooseCardAction(page, candidate.blockerId, candidate.family);
       await clickOptionalConfirm(page);
       return;
     case "activateAbility":
-      await clickCard(page, candidate.cardId);
-      await page.getByTestId(`game-prompt-mode-${candidate.effectIndex}`).click();
+      await chooseCardAction(
+        page,
+        candidate.cardId,
+        candidate.family,
+        String(candidate.effectIndex),
+      );
       await performTargetArray(page, candidate.targets);
+      await performTargetArray(page, candidate.paymentResourceIds);
       await clickOptionalConfirm(page);
       return;
     case "passBlock":
@@ -298,6 +323,11 @@ async function performUiCandidate(
     case "passActionStep":
     case "passTurn":
       await page.getByTestId("primary-action").click();
+      if (candidate.family === "passTurn") {
+        const warning = page.getByRole("dialog", { name: /actions still available/i });
+        if (await warning.isVisible())
+          await warning.getByRole("button", { name: /^pass turn$/i }).click();
+      }
       return;
     case "concede":
       await page.getByTestId("concede-action").click();
@@ -343,7 +373,10 @@ async function performResolveEffect(
 
   if (candidate.optionalAnswers) {
     const accepted = Object.values(candidate.optionalAnswers)[0];
-    await page.getByTestId(accepted ? "pending-effect-accept" : "pending-effect-decline").click();
+    await page
+      .getByTestId("interaction-resolution-prompt")
+      .getByRole("button", { name: accepted ? "Resolve" : "Skip", exact: true })
+      .click();
     return;
   }
 
@@ -352,19 +385,12 @@ async function performResolveEffect(
     if (typeof choice !== "number") {
       throwUiRegression(`invalid choose-one answer: ${JSON.stringify(candidate.chooseOneAnswers)}`);
     }
-    await page.getByTestId(`pending-effect-choose-one-${choice}`).click();
+    await page.getByTestId("interaction-resolution-prompt").getByRole("radio").nth(choice).click();
     return;
   }
 
   await performTargetArray(page, candidate.targets);
-  if ((candidate.targets?.length ?? 0) === 0) {
-    const declined = await clickIfVisible(
-      page.getByTestId("pending-effect-decline"),
-      "pending effect decline",
-    );
-    if (declined) return;
-  }
-  await clickIfVisible(page.getByTestId("pending-effect-accept"), "pending effect accept");
+  await clickOptionalConfirm(page);
 }
 
 async function performDeckLook(
@@ -397,27 +423,26 @@ async function clickDeckLookAction(page: Page, cardId: string, label: RegExp): P
   await card.getByRole("button", { name: label }).click();
 }
 
-async function clickAttackTarget(page: Page, targetId: string): Promise<void> {
-  if (targetId === "direct") {
-    await page.getByTestId("attack-target-direct").click();
-    return;
-  }
-  await page.getByTestId(`attack-target-${targetId}`).click();
+// A single eligible response can run on click. Hand and multi-choice cards
+// expose the action through the shared context menu.
+async function chooseCardAction(
+  page: Page,
+  cardId: string,
+  family: GundamBotCandidate["family"],
+  mode?: string,
+): Promise<void> {
+  await clickCard(page, cardId);
+  const menu = page.getByTestId("card-context-menu");
+  if (!(await menu.isVisible())) return;
+  const actionId = mode === undefined ? `${family}:${cardId}` : `${family}:${cardId}:${mode}`;
+  await menu
+    .locator(`xpath=.//*[@data-action-id=${xpathString(actionId)}]`)
+    .click({ timeout: CARD_CLICK_TIMEOUT_MS });
 }
 
 async function clickOptionalConfirm(page: Page): Promise<void> {
-  await clickIfVisible(page.getByTestId("game-prompt-confirm"), "game prompt confirm");
-}
-
-async function clickIfVisible(locator: Locator, description: string): Promise<boolean> {
-  try {
-    await locator.waitFor({ state: "visible", timeout: OPTIONAL_CONTROL_TIMEOUT_MS });
-    await locator.click();
-    return true;
-  } catch {
-    process.stderr.write(`ui-bench optional control not visible: ${description}\n`);
-    return false;
-  }
+  const confirm = page.getByRole("button", { name: /^confirm$/i });
+  if (await confirm.isVisible()) await confirm.click();
 }
 
 async function clickCard(page: Page, cardId: string): Promise<void> {

@@ -1,4 +1,4 @@
-import { sliceAndDice, tristanAscendantShadow } from "@tcg/grand-archive-cards";
+import { maidenOfShimmeringAir, sliceAndDice, tristanAscendantShadow } from "@tcg/grand-archive-cards";
 import type {
   GrandArchiveAbilityDefinition,
   GrandArchiveAnyCard,
@@ -60,7 +60,7 @@ function card(
 }
 
 const champion = card("effect-attack-champion", "CHAMPION");
-const ally = card("effect-attack-ally", "ALLY", { subtypes: ["PHANTASIA"] });
+const ally = maidenOfShimmeringAir;
 const filler = card("effect-attack-filler", "ACTION");
 
 function singleFaceAbilities(

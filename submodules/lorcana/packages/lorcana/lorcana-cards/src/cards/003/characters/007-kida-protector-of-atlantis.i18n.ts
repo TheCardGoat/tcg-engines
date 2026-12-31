@@ -24,7 +24,7 @@ export const kidaProtectorOfAtlantisI18n: Record<Languages, I18nProperties> = {
           "<Gestaltwandel> 3 (Du kannst 3 {I} zahlen, um diesen Charakter auf einen deiner Kida-Charaktere auszuspielen.)",
       },
       {
-        title: "Vielleicht können wir unsere Zukunft retten",
+        title: "So haben wir vielleicht noch eine Zukunft",
         description:
           "Wenn du diesen Charakter ausspielst, gib allen Charakteren bis zu Beginn deines nächsten Zuges -3 {S}.",
       },

@@ -35,7 +35,8 @@ export const sulleyBooScareBuddiesEnchantedI18n: Record<Languages, I18nPropertie
     version: "Amis de terreur",
     text: [
       {
-        title: "<Alter Combo> 4 {I}",
+        title:
+          "<Alter Combo> 4 {I} (Vous pouvez payer 4 {I} pour jouer ce personnage sur l'un de vos personnages nommé Sulli ou Bouh, ou sur un de chaque.)",
       },
       {
         title: "Le pouvoir de l'amitié",

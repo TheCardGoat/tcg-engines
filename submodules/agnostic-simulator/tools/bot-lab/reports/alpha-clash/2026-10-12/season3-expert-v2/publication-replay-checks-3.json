@@ -1,0 +1,14 @@
+[
+  {
+    "key": "season3-undefendable-clarity-vs-season3-undefendable-clarity/block-2/a-seat-1",
+    "matches": true,
+    "expectedHash": "fnv1a32:3a7a26d7",
+    "actualHash": "fnv1a32:3a7a26d7"
+  },
+  {
+    "key": "season3-silou-clarity-vs-season3-silou-clarity/block-2/a-seat-1",
+    "matches": true,
+    "expectedHash": "fnv1a32:2a43b3a7",
+    "actualHash": "fnv1a32:2a43b3a7"
+  }
+]

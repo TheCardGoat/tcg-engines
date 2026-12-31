@@ -25,13 +25,13 @@ export const extractionIncision: GrandArchiveCard<GrandArchiveAbilityDefinition,
         power: 3,
       },
       rulesText:
-        "True Sight (This attack can target units with stealth.)\n\n[Class Bonus] On Kill: Put a preparation counter on your champion. (Apply this effect only if your champion’s class matches this card’s class.)",
+        "True Sight (This attack can target objects with stealth.)\n\n[Class Bonus] On Kill: Put a preparation counter on your champion. (Apply this effect only if your champion’s class matches this card’s class.)",
       abilities: [
         {
           id: "zthwm68lgo-a1",
           kind: "static",
           staticKind: "intrinsic",
-          text: "True Sight (This attack can target units with stealth.)",
+          text: "True Sight (This attack can target objects with stealth.)",
           keyword: {
             name: "true-sight",
           },

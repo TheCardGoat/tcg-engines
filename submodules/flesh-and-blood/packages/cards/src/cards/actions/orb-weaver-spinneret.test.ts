@@ -10,14 +10,22 @@ import { dash } from "../heroes/dash.ts";
 import { arakni } from "../heroes/arakni.ts";
 import { brutalAssaultBlue } from "../shared/test-recipients.ts";
 import { markOfTheBlackWidowRed } from "./mark-of-the-black-widow.ts";
-import { orbWeaverSpinneretRed } from "./orb-weaver-spinneret.ts";
+import {
+  orbWeaverSpinneretRed,
+  orbWeaverSpinneretYellow,
+  orbWeaverSpinneretBlue,
+} from "./orb-weaver-spinneret.ts";
 
 describe("orb-weaver-spinneret family AAA", () => {
-  it("happy: the next stealth attack this turn gets +3{p}", () => {
+  it.each([
+    { card: orbWeaverSpinneretRed, expected: 6 },
+    { card: orbWeaverSpinneretYellow, expected: 5 },
+    { card: orbWeaverSpinneretBlue, expected: 4 },
+  ])("$card.slug increases the next stealth attack", ({ card, expected }) => {
     const game = FabTestEngine.start(
       {
         hero: arakni,
-        hand: [orbWeaverSpinneretRed, markOfTheBlackWidowRed],
+        hand: [card, markOfTheBlackWidowRed],
         actionPoints: 1,
         deck: 6,
       },
@@ -26,13 +34,13 @@ describe("orb-weaver-spinneret family AAA", () => {
     );
     const Arakni = game.as(arakni);
 
-    Arakni.play(orbWeaverSpinneretRed);
+    Arakni.play(card);
     game.helpers.resolveUntilIdle({ optionalBoolean: false });
     expectFabPlayer(Arakni).toHaveAP(1);
     expectFabToken(game, "graphene-chelicera").toHaveCount(1).toBeIn("weapon1");
 
     Arakni.playAttack(markOfTheBlackWidowRed);
-    expectCombat(game).toHaveAttackPower(6);
+    expectCombat(game).toHaveAttackPower(expected);
     expectCombat(game).toHaveKeyword("stealth");
   });
 

@@ -351,6 +351,27 @@ describe("mobile target prompt", () => {
 
       await harness.dispatchEngine(
         (engine, payload) => {
+          engine.completeTurn({ as: payload.playerId });
+          const choice = engine.getState().G.turnMetadata.pendingChoice;
+          if (choice?.type === "gainGig") {
+            const dieId = choice.payload.allowedDieIds[0];
+            if (!dieId) throw new Error("Expected a rival Gig choice.");
+            engine.gainGig(dieId, { as: payload.rivalId });
+          }
+        },
+        { playerId: CYBERPUNK_P1, rivalId: CYBERPUNK_P2 },
+      );
+      const gigIds = await harness.evalEngine((engine) =>
+        Object.values(engine.getState().G.players).flatMap((player) => player.gigArea),
+      );
+      // Let the gained Gig reach the rendered board before starting another action.
+      await waitFor(() => {
+        for (const dieId of gigIds) {
+          requiredElement(view.container, `[data-die-id="${dieId}"]`);
+        }
+      });
+      await harness.dispatchEngine(
+        (engine, payload) => {
           engine.attackRival(payload.attackerId, { as: payload.rivalId });
           engine.useBlocker(payload.blockerId, { as: payload.playerId });
         },
@@ -372,7 +393,7 @@ describe("mobile target prompt", () => {
       expectEqual(
         "La Llorona prompt exposes visible Gigs inline",
         banner.querySelectorAll('[data-testid="prompt-gig-target-option"]').length,
-        2,
+        gigIds.length,
       );
     } finally {
       view.unmount();

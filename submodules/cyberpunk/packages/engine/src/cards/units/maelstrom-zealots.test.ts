@@ -75,8 +75,7 @@ describe("Maelstrom Zealots", () => {
     );
     engine.resolveFullFight({ as: P1 });
 
-    // CR 9.18: the loss trigger defeats Corpo Security first. CR 9.19 then
-    // applies the stored fight result to Zealots.
+    // CR 11.4.2: Zealots is defeated before its loss trigger defeats Corpo Security.
     expect(engine.getCardsInZone("trash", P2).map((card) => card.definitionId)).toContain(
       welcomeToNightCityRetailCorpoSecurity.id,
     );
@@ -85,7 +84,7 @@ describe("Maelstrom Zealots", () => {
     );
   });
 
-  it("waits for River Ward's scry before applying its own fight-result defeat", () => {
+  it("defeats Zealots before River Ward resolves the pending scry", () => {
     const engine = CyberpunkTestEngine.createWithFixture(
       {
         field: [{ card: welcomeToNightCityRetailMaelstromZealots, spent: false, hasLag: false }],
@@ -120,15 +119,14 @@ describe("Maelstrom Zealots", () => {
 
     const scryChoice = engine.getState().G.turnMetadata.pendingChoice;
     if (!scryChoice || scryChoice.type !== "scry") throw new Error("Expected River Ward's scry");
-    expect(engine.getAttackState()?.step).toBe("fightResult");
-    expect(engine.getCardsInZone("field", P1).map((card) => card.definitionId)).toContain(
+    expect(engine.getAttackState()).toBeNull();
+    expect(engine.getCardsInZone("trash", P1).map((card) => card.definitionId)).toContain(
       welcomeToNightCityRetailMaelstromZealots.id,
     );
     expect(engine.getCardsInZone("trash", P2).map((card) => card.definitionId)).toContain(
       welcomeToNightCityRetailFieldOperator.id,
     );
     engine.resolveScryTo("trash", [scryChoice.payload.revealedCardIds[0]!], { as: P2 });
-    engine.resolveFullFight({ as: P1 });
     expect(engine.getCardsInZone("trash", P1).map((card) => card.definitionId)).toContain(
       welcomeToNightCityRetailMaelstromZealots.id,
     );

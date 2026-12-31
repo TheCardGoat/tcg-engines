@@ -1,3 +1,4 @@
+import { usePresentationSettings } from "@tcg/simulator-presentation/settings";
 import { Button, Group } from "@mantine/core";
 import { useRef, useState } from "react";
 import {
@@ -18,6 +19,7 @@ const EmptyEntity = () => null;
 const view = interactionCatalog.find((entry) => entry.id === "single-target")!.view;
 
 export default function InteractionMotionFixture() {
+  const { speed } = usePresentationSettings();
   return (
     <Motion.Root
       sessionKey="interaction-motion-test"
@@ -26,7 +28,7 @@ export default function InteractionMotionFixture() {
       projection={projection}
       entityRenderer={EmptyEntity}
       viewerSeatId="player"
-      animationSpeed="normal"
+      animationSpeed={speed}
     >
       <MotionCase />
     </Motion.Root>
@@ -51,8 +53,8 @@ function MotionCase() {
         </a>
       </p>
       <p>
-        Uses the shared animation runtime with an eight-second hold. This checks input gating, not a
-        game's motion artwork or engine dispatch.
+        Check that the shared animation runtime locks input during a hold and releases it on
+        completion.
       </p>
       <Group>
         <Button

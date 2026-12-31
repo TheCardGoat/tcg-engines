@@ -21,6 +21,7 @@ export const reyaTheUnyielding = defineCard(
             player: "controller",
             zones: ["hand", "permanent"],
             filter: {
+              or: [{ typeBox: { types: ["Block"] } }, { typeBox: { types: ["Equipment"] } }],
               numeric: [
                 {
                   property: "defense",
@@ -43,6 +44,7 @@ export const reyaTheUnyielding = defineCard(
           kind: "event",
           event: {
             name: "protect",
+            protectedHero: "another-hero",
             actor: {
               kind: "player",
               player: "ability-controller",

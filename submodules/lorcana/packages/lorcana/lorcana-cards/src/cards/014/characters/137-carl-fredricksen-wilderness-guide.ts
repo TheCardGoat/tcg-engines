@@ -30,6 +30,10 @@ export const carlFredricksenWildernessGuide: CharacterCard = {
   lore: 3,
   inkable: true,
   vanilla: true,
+  externalIds: {
+    lorcast: "crd_897297f639fa4d9287f40e57f75b3652",
+    tcgPlayer: "722487",
+  },
   classifications: ["Dreamborn", "Hero"],
   i18n: carlFredricksenWildernessGuideI18n,
 };

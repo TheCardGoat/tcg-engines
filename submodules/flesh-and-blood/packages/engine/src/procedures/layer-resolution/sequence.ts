@@ -524,7 +524,9 @@ function committedDamageBarrierInEffect(
       if (
         index > 0 &&
         step.type === "conditional" &&
-        JSON.stringify(step.condition).includes('"dealt-damage-to-hero"')
+        (JSON.stringify(step.condition).includes('"dealt-damage-to-hero"') ||
+          (step.condition.type === "binding-numeric" &&
+            step.condition.binding === "damage-dealt-this-way"))
       ) {
         return [...path, index];
       }
@@ -542,6 +544,7 @@ export function resumeSequencePrefixAfterJournal(
   committedPrefixEvents: readonly import("../../rules/events.ts").CommittedEvent[],
   advance: AdvanceLayerResolution,
 ): FabMatchState {
+  if (nextState.gameEnded) return nextState;
   const nextLayer = nextState.rulesStack.find((c) => c.layerId === continuation.layerId);
   if (!nextLayer) {
     throw new Error("Layer lost after sequence prefix flush.");
@@ -595,6 +598,10 @@ export function resumeSequencePrefixAfterJournal(
       bindings: {
         ...proposedBoundLayer.bindings,
         "dealt-damage-to-hero": dealtDamageToHero ? "true" : "false",
+        "damage-dealt-this-way": committedDamage.reduce(
+          (sum, event) => (event.name === "deal-damage" ? sum + event.data.amount : sum),
+          0,
+        ),
       },
     };
   }

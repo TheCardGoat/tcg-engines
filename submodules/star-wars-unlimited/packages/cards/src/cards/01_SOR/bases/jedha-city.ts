@@ -9,6 +9,7 @@ export const swuJedhaCity = {
   id: "2569134232",
   rarity: "rare",
   aspects: ["cunning"],
+  traits: ["jedha"],
   types: ["base"],
   setId: {
     set: "SOR",

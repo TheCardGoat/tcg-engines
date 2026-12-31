@@ -464,7 +464,6 @@ function moveLogCardRefs(
         "revealedCardNames",
         "drawnCardNames",
         "discardedCardName",
-        "soldCardNames",
         "trashedCardNames",
         "selectedCardNames",
       ]) {
@@ -703,11 +702,11 @@ function sentenceFor(
         const params = log.params as Record<string, unknown>;
         const sourceCardName =
           typeof params.sourceCardName === "string" ? params.sourceCardName : "That effect";
-        const soldCardNames =
-          typeof params.soldCardNames === "string" ? params.soldCardNames : undefined;
-        return soldCardNames
-          ? `${sourceCardName} sold ${soldCardNames} from the top of the deck.`
-          : `${sourceCardName} sold the top card of the deck.`;
+        // Deck sales are face down, including when replaying older logs with names.
+        const count = typeof params.soldCount === "number" ? params.soldCount : 1;
+        return count === 1
+          ? `${sourceCardName} sold the top card of the deck.`
+          : `${sourceCardName} sold ${count} cards from the top of the deck.`;
       }
       if (log.messageKey === "effect.trashFromDeck.resolved") {
         const params = log.params as Record<string, unknown>;

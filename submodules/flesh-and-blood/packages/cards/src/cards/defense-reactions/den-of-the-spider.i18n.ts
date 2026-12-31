@@ -6,7 +6,7 @@ export const denOfTheSpiderRedI18n: FleshAndBloodCardI18n = {
     en: {
       name: "Den of the Spider",
       text: "When this defends an attack with {p} greater than its base, mark the attacking hero.",
-      typeText: "Assassin / Warrior Action Defense Reaction - Trap",
+      typeText: "Assassin / Warrior Defense Reaction - Trap",
     },
   },
 };

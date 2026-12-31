@@ -26,7 +26,7 @@ export const hueySavvyNephewI18n: Record<Languages, I18nProperties> = {
       {
         title: "Die drei Neffen",
         description:
-          "Jedes Mal, wenn dieser Charakter erkundet und du einen Trick-Charakter und einen Track-Charakter im Spiel hast, darfst du 3 Karten ziehen.",
+          "Jedes Mal, wenn dieser Charakter erkundet und du einen Trick-Duck-Charakter und einen Track-Duck-Charakter im Spiel hast, darfst du 3 Karten ziehen.",
       },
     ],
   },
@@ -41,7 +41,7 @@ export const hueySavvyNephewI18n: Record<Languages, I18nProperties> = {
       {
         title: "Trois neveux",
         description:
-          "Chaque fois que ce personnage est envoyé à l'aventure, vous pouvez piocher 3 cartes si vous avez au moins un personnage Fifi et un personnage Loulou en jeu.",
+          "Chaque fois que ce personnage est envoyé à l'aventure, si vous avez un personnage Fifi et un personnage Loulou en jeu, vous pouvez piocher 3 cartes.",
       },
     ],
   },

@@ -30,18 +30,18 @@ export const winnieThePoohHavingAThinkI18n: Record<Languages, I18nProperties> = 
       {
         title: "Pot de miel",
         description:
-          "Lorsque ce personnage est envoyé à l'aventure, vous pouvez placer une carte de votre main dans votre réserve d'encre, face cachée.",
+          "Chaque fois que ce personnage est envoyé à l'aventure, vous pouvez placer une carte de votre main dans votre réserve d'encre, face cachée.",
       },
     ],
   },
   it: {
     name: "Winnie the Pooh",
-    version: "Having a Think",
+    version: "Pensa Pensa Pensa",
     text: [
       {
-        title: "Hunny Pot",
+        title: "Vaso del Miele",
         description:
-          "Whenever this character quests, you may put a card from your hand into your inkwell facedown.",
+          "Ogni volta che questo personaggio va all'avventura, puoi aggiungere una carta dalla tua mano al tuo calamaio, a faccia in giù.",
       },
     ],
   },

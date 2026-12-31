@@ -1694,6 +1694,8 @@ export function getSelfStaticCostReductionAmount(args: {
   controllerId?: PlayerId;
   definition: LorcanaCardDefinition;
   sourceZone?: "play" | "hand" | "discard" | "inkwell";
+  /** Evaluate this card's payment modifier during a separately permitted play. */
+  duringPlay?: boolean;
   getDefinitionByInstanceId: (cardId: CardInstanceId) => LorcanaCardDefinition | undefined;
   getCardStrengthByInstanceId?: (cardId: CardInstanceId) => number;
 }): number {
@@ -1703,6 +1705,7 @@ export function getSelfStaticCostReductionAmount(args: {
     controllerId,
     definition,
     sourceZone,
+    duringPlay,
     getDefinitionByInstanceId,
     getCardStrengthByInstanceId,
   } = args;
@@ -1714,7 +1717,10 @@ export function getSelfStaticCostReductionAmount(args: {
     }
 
     const activeSourceZones = getStaticCostReductionSourceZones(definition, ability);
-    if (!sourceZone || !activeSourceZones.includes(sourceZone)) {
+    // Hand-authored self modifiers also apply when permission changes the
+    // non-Play origin (CR 4.3.6); retain any explicitly active physical zone.
+    const activeDuringPayment = duringPlay === true && activeSourceZones.includes("hand");
+    if (!activeDuringPayment && (!sourceZone || !activeSourceZones.includes(sourceZone))) {
       return total;
     }
 

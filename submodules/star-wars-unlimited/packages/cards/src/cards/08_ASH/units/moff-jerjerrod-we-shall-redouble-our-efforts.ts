@@ -40,6 +40,22 @@ export const swuMoffJerjerrodWeShallRedoubleOurEfforts = {
       rarity: "special",
       imageUrl: "https://cdn.starwarsunlimited.com//08010094_EN_Moff_Jerjerrod_2f2a59b87f.png",
     },
+    {
+      id: "1959489075",
+      artId: "swu-db:1959489075",
+      setCode: "ASH",
+      collectorNumber: "358",
+      rarity: "special",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/358.png",
+    },
+    {
+      id: "8334429554",
+      artId: "swu-db:8334429554",
+      setCode: "ASH",
+      collectorNumber: "596",
+      rarity: "special",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/596.png",
+    },
   ],
   abilities: [
     ability.replacement({

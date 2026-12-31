@@ -44,6 +44,22 @@ export const swuDirectorKrennicAspiringToAuthority = {
       imageUrl:
         "https://cdn.starwarsunlimited.com/SWH_01_001_Director_Krennic_Leader_62eaa20dc2.png",
     },
+    {
+      id: "7892744779",
+      artId: "swu-db:7892744779",
+      setCode: "SOR",
+      collectorNumber: "269",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/SOR/269.png",
+    },
+    {
+      id: "9180569535",
+      artId: "swu-db:9180569535",
+      setCode: "SOR",
+      collectorNumber: "253",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/SOR/253.png",
+    },
   ],
   abilities: [
     {

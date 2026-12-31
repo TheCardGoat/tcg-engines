@@ -6,8 +6,8 @@ export const kuzcoWantedLlamaEpicI18n: Record<Languages, I18nProperties> = {
     version: "Wanted Llama",
     text: [
       {
-        title: "OK, WHERE AM",
-        description: "I? When this character is banished, you may draw a card.",
+        title: "OK, WHERE AM I?",
+        description: "When this character is banished, you may draw a card.",
       },
     ],
   },
@@ -33,11 +33,11 @@ export const kuzcoWantedLlamaEpicI18n: Record<Languages, I18nProperties> = {
   },
   it: {
     name: "Kuzco",
-    version: "Wanted Llama",
+    version: "Lama Ricercato",
     text: [
       {
-        title: "Ok, Where am I?",
-        description: "When this character is banished, you may draw a card.",
+        title: "Allora, Dove mi Trovo?",
+        description: "Quando questo personaggio viene esiliato, puoi pescare una carta.",
       },
     ],
   },

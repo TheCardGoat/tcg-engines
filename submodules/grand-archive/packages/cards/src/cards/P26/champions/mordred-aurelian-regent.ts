@@ -53,82 +53,78 @@ export const mordredAurelianRegent: GrandArchiveCard<GrandArchiveAbilityDefiniti
             },
           },
           effect: {
-            kind: "create-delayed-trigger",
-            trigger: {
-              kind: "event",
-              event: {
-                name: "attack-declared",
-                subject: {
-                  kind: "source",
+            kind: "sequence",
+            effects: [
+              {
+                kind: "continuous",
+                subjects: {
+                  kind: "attacks-by",
+                  attacker: {
+                    kind: "source",
+                  },
+                },
+                affectedSet: "dynamic",
+                duration: {
+                  kind: "next-attack-this-turn",
+                  attacker: {
+                    kind: "source",
+                  },
+                },
+                layer: {
+                  layer: "E",
+                  modifies: "stat",
+                  sublayer: "modifier",
+                },
+                change: {
+                  kind: "numeric",
+                  property: "power",
+                  operation: "add",
+                  amount: 3,
                 },
               },
-            },
-            limit: 1,
-            expires: {
-              kind: "this-turn",
-            },
-            effect: {
-              kind: "sequence",
-              effects: [
-                {
-                  kind: "continuous",
-                  subjects: {
-                    kind: "current-attack",
-                  },
-                  affectedSet: "locked",
-                  duration: {
-                    kind: "this-attack",
-                  },
-                  layer: {
-                    layer: "E",
-                    modifies: "stat",
-                    sublayer: "modifier",
-                  },
-                  change: {
-                    kind: "numeric",
-                    property: "power",
-                    operation: "add",
-                    amount: 3,
+              {
+                kind: "continuous",
+                subjects: {
+                  kind: "attacks-by",
+                  attacker: {
+                    kind: "source",
                   },
                 },
-                {
-                  kind: "continuous",
-                  subjects: {
-                    kind: "current-attack",
+                affectedSet: "dynamic",
+                duration: {
+                  kind: "next-attack-this-turn",
+                  attacker: {
+                    kind: "source",
                   },
-                  affectedSet: "locked",
-                  duration: {
-                    kind: "this-attack",
-                  },
-                  layer: {
-                    layer: "D",
-                    modifies: "ability",
-                  },
-                  change: {
-                    kind: "grant-ability",
-                    ability: {
-                      id: "granted-32flae-a1",
-                      kind: "triggered",
-                      text: "On Hit: Recover 3.",
-                      trigger: {
-                        kind: "event",
-                        event: {
-                          name: "attack-hit",
-                          subject: {
-                            kind: "source",
-                          },
+                },
+                layer: {
+                  layer: "D",
+                  modifies: "ability",
+                },
+                change: {
+                  kind: "grant-ability",
+                  ability: {
+                    id: "granted-32flae-a1",
+                    kind: "triggered",
+                    text: "On Hit: Recover 3.",
+                    trigger: {
+                      kind: "event",
+                      event: {
+                        name: "attack-hit",
+                        subject: {
+                          kind: "source",
                         },
                       },
-                      effect: {
-                        kind: "recover",
-                        player: "controller",
-                        amount: 3,
-                      },
+                    },
+                    effect: {
+                      kind: "recover",
+                      player: "controller",
+                      amount: 3,
                     },
                   },
                 },
-              ],
-            },
+              },
+            ],
           },
         },
         {

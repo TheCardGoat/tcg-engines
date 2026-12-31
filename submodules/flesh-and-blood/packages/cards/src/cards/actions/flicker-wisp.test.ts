@@ -7,6 +7,8 @@ import {
 import { zapRed } from "./zap.ts";
 import { dash } from "../heroes/dash.ts";
 import { briar } from "../heroes/briar.ts";
+import { kano } from "../heroes/kano.ts";
+import { waningMoon } from "../weapons/waning-moon.ts";
 import { flickerWispYellow } from "./flicker-wisp.ts";
 import { weaveLightningRed } from "./weave-lightning.ts";
 
@@ -21,7 +23,7 @@ import { weaveLightningRed } from "./weave-lightning.ts";
  */
 
 describe("Flicker Wisp (ELE065) AAA", () => {
-  it("happy + pin: the fused ping amps (18); a LATER arcane action this turn does not (one-shot consumption)", () => {
+  it("fusing increases its own damage and every later arcane action of the same turn", () => {
     const game = FabTestEngine.start(
       {
         hero: briar,
@@ -42,10 +44,84 @@ describe("Flicker Wisp (ELE065) AAA", () => {
 
     Briar.play(zapRed, { target: Dash.id });
     game.helpers.resolveUntilIdle();
-    // PIN (§5 engine/replacement-persistence-one-shot): printed "until end
-    // of turn" should amp Zap to 4; the replacement is consumed after its
-    // first application (the in-resolution ping), so Zap deals printed 3.
-    expectFabPlayer(Dash).toHaveLife(15); // 18 - 3
+    expectFabPlayer(Dash).toHaveLife(14);
+  });
+
+  it("does not increase a weapon ability", () => {
+    const game = FabTestEngine.start(
+      {
+        hero: briar,
+        weapon1: [waningMoon],
+        hand: [flickerWispYellow, weaveLightningRed],
+        resourcePoints: 3,
+        deck: 6,
+      },
+      { hero: dash, hand: [], deck: 6 },
+      FAB_MANUAL_HARNESS,
+    );
+    const Briar = game.as(briar);
+    const Dash = game.as(dash);
+    Briar.play(flickerWispYellow, { fuse: true, fuseCards: [weaveLightningRed], target: Dash.id });
+    game.helpers.resolveUntilIdle();
+    expectFabPlayer(Dash).toHaveLife(18);
+    Briar.activate(waningMoon);
+    Briar.target(Dash);
+    game.helpers.resolveUntilIdle();
+    expectFabPlayer(Dash).toHaveLife(16);
+  });
+
+  it("does not increase a responding action played by the opponent", () => {
+    const game = FabTestEngine.start(
+      {
+        hero: briar,
+        hand: [flickerWispYellow, weaveLightningRed, zapRed],
+        resourcePoints: 1,
+        deck: 6,
+      },
+      { hero: kano, hand: [], resourcePoints: 3, deck: [zapRed] },
+      FAB_MANUAL_HARNESS,
+    );
+    const Briar = game.as(briar);
+    const Kano = game.as(kano);
+    Briar.play(flickerWispYellow, { fuse: true, fuseCards: [weaveLightningRed], target: Kano.id });
+    game.helpers.resolveUntilIdle();
+    expectFabPlayer(Kano).toHaveLife(13);
+    Briar.play(zapRed, { target: Kano.id });
+    game.helpers.passPriorityTo(Kano);
+    Kano.activate(kano);
+    game.passBoth();
+    Kano.chooseBoolean(true);
+    Kano.chooseBoolean(true);
+    game.helpers.passPriorityTo(Kano);
+    Kano.play(zapRed, { from: "banished", target: Briar.id });
+    game.helpers.resolveUntilIdle();
+    expectFabPlayer(Briar).toHaveLife(17);
+    expectFabPlayer(Kano).toHaveLife(9);
+  });
+
+  it("does not apply on the next turn of its controller", () => {
+    const game = FabTestEngine.start(
+      {
+        hero: briar,
+        hand: [flickerWispYellow, weaveLightningRed, zapRed],
+        resourcePoints: 1,
+        deck: 10,
+      },
+      { hero: dash, hand: [], deck: 10 },
+      FAB_MANUAL_HARNESS,
+    );
+    const Briar = game.as(briar);
+    const Dash = game.as(dash);
+    Briar.play(flickerWispYellow, { fuse: true, fuseCards: [weaveLightningRed], target: Dash.id });
+    game.helpers.resolveUntilIdle();
+    expectFabPlayer(Dash).toHaveLife(18);
+    Briar.endTurn();
+    game.helpers.resolveUntilIdle();
+    Dash.endTurn();
+    game.helpers.resolveUntilIdle();
+    Briar.play(zapRed, { target: Dash.id });
+    game.helpers.resolveUntilIdle();
+    expectFabPlayer(Dash).toHaveLife(15);
   });
 
   it("boundary: unfused, the ping stays printed", () => {

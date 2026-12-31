@@ -37,12 +37,8 @@ describe("Cyberpunk board correction UI", () => {
           name: "Concede",
         }),
       );
-      // KNOWN jsdom limitation: the confirm's dispatch drops in this harness
-      // (the ended-game overlay also crashes on a missing Router context), so
-      // data-game-status stays "active" here even though conceding works in
-      // real browsers. Browser-check territory until the harness mounts the
-      // ended-game surface cleanly.
-      expect(board?.getAttribute("data-game-status")).toBe("active");
+      expect(await screen.findByTestId("end-game-view-board")).toBeTruthy();
+      expect(board?.getAttribute("data-game-status")).toBe("ended");
     } finally {
       view.unmount();
     }

@@ -42,7 +42,8 @@ export const darkwingDuckLaunchpadStCanardsFinestEnchantedI18n: Record<Languages
       version: "Les meilleurs de Bourg-les-Canards",
       text: [
         {
-          title: "<Alter> 5 {I}",
+          title:
+            "<Alter> 5 {I} (Vous pouvez payer 5 {I} pour jouer ce personnage sur l'un de vos personnages Myster Mask ou Flagada Jones.)",
         },
         {
           title: "<Hors d'atteinte>",
@@ -73,19 +74,19 @@ export const darkwingDuckLaunchpadStCanardsFinestEnchantedI18n: Record<Languages
       ],
     },
     es: {
-      name: "Darkwing Duck & Launchpad",
-      version: "St. Canard's Finest",
+      name: "Pato Darkwing y plataforma de lanzamiento",
+      version: "Lo mejor de St. Canard",
       text: [
         {
-          title: "<Shift> 5 {I}",
+          title: "<Mayús> 5 {I}",
         },
         {
-          title: "<Ward>",
+          title: "<Guardián>",
         },
         {
-          title: "Victory Pose",
+          title: "Postura de victoria",
           description:
-            "During your turn, whenever this character banishes another character in a challenge, gain 2 lore.",
+            "Durante tu turno, cada vez que este personaje destierre a otro personaje en un desafío, gana 2 conocimientos.",
         },
       ],
     },

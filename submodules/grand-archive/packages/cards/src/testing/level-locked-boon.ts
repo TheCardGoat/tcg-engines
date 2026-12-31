@@ -26,6 +26,7 @@ export function proveLevelLockedBoon({
   chooseNone = false,
   drawOnGain,
   buffOnGain,
+  verifyAfterBestowal,
 }: {
   card: GrandArchiveAnyCard<GrandArchiveAbilityDefinition>;
   threshold: number;
@@ -35,6 +36,7 @@ export function proveLevelLockedBoon({
   chooseNone?: boolean;
   drawOnGain?: number;
   buffOnGain?: number;
+  verifyAfterBestowal?: (game: GrandArchiveTestEngine, ownerId: string) => void;
 }): void {
   const face = grandArchiveTestFace(card);
   if (face.cost.kind !== "reserve" || typeof face.cost.amount !== "number")
@@ -228,5 +230,6 @@ export function proveLevelLockedBoon({
             expect(() => p.execute({ move: "bestow-boon", cardId: boon.objectId })).toThrow();
             expect(game.state).toEqual(afterGain);
           }
+          verifyAfterBestowal?.(game, p.id);
         });
 }

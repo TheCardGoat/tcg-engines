@@ -1521,42 +1521,61 @@ describe("projectMoveLogEntries", () => {
     ).toBe("Fool on the Hill drew 2 card(s).");
   });
 
-  test("projects deck-sale action logs with sold top-card name when visible", () => {
-    const matchState = getScenario(DEFAULT_SCENARIO).build().getState();
-    const visibleLog: MoveLog = {
-      type: "action",
-      messageKey: "effect.sellFromDeck.resolved",
-      params: {
-        sourceCardName: "Bootleg Black Sapphire Show",
-        soldCount: 1,
-        soldCardNames: "Corpo Security",
-      },
-      playerId: P1,
-      timestamp: 0,
-      turnNumber: 1,
-    } as unknown as MoveLog;
-    const hiddenLog: MoveLog = {
-      type: "action",
-      messageKey: "effect.sellFromDeck.resolved",
-      params: {
-        sourceCardName: "Bootleg Black Sapphire Show",
-        soldCount: 1,
-      },
-      playerId: P1,
-      timestamp: 0,
-      turnNumber: 1,
-    } as unknown as MoveLog;
+  test.each(["player", "opponent"] as const)(
+    "keeps sold deck cards hidden from %s in old and new logs",
+    (viewer) => {
+      const matchState = getScenario(DEFAULT_SCENARIO).build().getState();
+      const log: GenericActionLog = {
+        type: "action",
+        messageKey: "effect.sellFromDeck.resolved",
+        params: {
+          sourceCardName: "Bootleg Black Sapphire Show",
+          soldCount: 1,
+        },
+        playerId: P1,
+        timestamp: 0,
+        turnNumber: 1,
+      };
+      const legacy: GenericActionLog = {
+        ...log,
+        params: {
+          ...log.params,
+          soldCardNames: "Corpo Security",
+          soldCardNamesList: ["Corpo Security"],
+        },
+      };
+      const entries = projectMoveLogEntries(
+        matchState,
+        [
+          { id: 1, side: "player", log },
+          { id: 2, side: "player", log: legacy },
+        ],
+        viewer,
+      );
+      expect(entries).toHaveLength(2);
+      for (const entry of entries) {
+        expect(entry).toMatchObject({
+          message: "Bootleg Black Sapphire Show sold the top card of the deck.",
+          cardRefs: [{ name: "Bootleg Black Sapphire Show" }],
+        });
+        expect(JSON.stringify(entry)).not.toContain("Corpo Security");
+      }
+    },
+  );
 
-    expect(
-      projectMoveLogEntries(matchState, [{ id: 1, side: "player", log: visibleLog }], "player")[0],
-    ).toMatchObject({
-      message: "Bootleg Black Sapphire Show sold Corpo Security from the top of the deck.",
-      cardRefs: [{ name: "Bootleg Black Sapphire Show" }, { name: "Corpo Security" }],
-    });
-    expect(
-      projectMoveLogEntries(matchState, [{ id: 2, side: "player", log: hiddenLog }], "opponent")[0]
-        ?.message,
-    ).toBe("Bootleg Black Sapphire Show sold the top card of the deck.");
+  test("reports the count without listing the faces of multiple deck sales", () => {
+    const matchState = getScenario(DEFAULT_SCENARIO).build().getState();
+    const log: GenericActionLog = {
+      type: "action",
+      messageKey: "effect.sellFromDeck.resolved",
+      params: { soldCount: 2, soldCardNames: "Corpo Security, Field Operator" },
+      playerId: P1,
+      timestamp: 0,
+      turnNumber: 1,
+    };
+    const [entry] = projectMoveLogEntries(matchState, [{ id: 1, side: "player", log }], "opponent");
+    expect(entry?.message).toBe("That effect sold 2 cards from the top of the deck.");
+    expect(entry?.cardRefs).toBeUndefined();
   });
 
   test("projects discard action logs with discarded card and cost", () => {
@@ -2026,18 +2045,20 @@ describe("projectMoveLogEntries", () => {
     const matchState = getScenario(DEFAULT_SCENARIO).build().getState();
     const moveLogs: MoveLogEntry[] = (
       ["game.overtimeFirstEmptyTurn", "game.overtimeFinalTurn"] as const
-    ).map((messageKey, index): MoveLogEntry => ({
-      id: index + 1,
-      side: "system",
-      log: {
-        type: "action",
-        playerId: P1,
-        timestamp: index,
-        turnNumber: 13 + index,
-        messageKey,
-        params: {},
-      },
-    }));
+    ).map(
+      (messageKey, index): MoveLogEntry => ({
+        id: index + 1,
+        side: "system",
+        log: {
+          type: "action",
+          playerId: P1,
+          timestamp: index,
+          turnNumber: 13 + index,
+          messageKey,
+          params: {},
+        },
+      }),
+    );
 
     const expected = [
       "Both Fixer areas began empty. Overtime begins after one more turn that starts this way.",

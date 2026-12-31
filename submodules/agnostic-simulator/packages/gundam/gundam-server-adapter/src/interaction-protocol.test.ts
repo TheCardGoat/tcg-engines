@@ -26,6 +26,10 @@ import {
   st10MobileWorkerTekkadan010,
   st10UnlockingTheDevelopmentDiagram014,
   st10ZetaGundam002,
+  st11CharSZGok001,
+  st12PleTwelve012,
+  gd06GraceUnderPressure105,
+  gd06DestroyGundamMaMode042,
 } from "@tcg/gundam-cards";
 import {
   GundamTestEngine,
@@ -45,6 +49,220 @@ import {
 import { GundamServerEngine } from "./gundam-server-engine.js";
 
 describe("Gundam interaction protocol adapter", () => {
+  it("requires one private card for Ple-Twelve and routes the other to trash", () => {
+    const host = createMockUnit({ linkCondition: "[Marida Cruz]" });
+    const engine = GundamTestEngine.create(
+      {
+        play: [host],
+        hand: [st12PleTwelve012],
+        resourceArea: activeResources(4),
+        deck: [createMockUnit(), createMockCommand(), createMockPilot()],
+      },
+      { deck: 3 },
+    );
+    const p = engine.asPlayer(PLAYER_ONE);
+    expectSuccess(p.assignPilot(st12PleTwelve012, host));
+    const choice = p.getBoardView().pendingChoice;
+    if (choice?.kind !== "deckLook") throw new Error("Missing Link look");
+    const [first, second] = choice.revealedCardIds;
+    const view = currentInteractionView(engine);
+    const input = view.actions
+      .find((a) => a.id === "resolveEffect")
+      ?.inputs.find((i) => i.kind === "entity-partition");
+    expect(input).toMatchObject({
+      assignment: "exhaustive",
+      routes: [
+        {
+          id: "tutorCardId",
+          min: 1,
+          max: 1,
+          text: { params: { label: "Add to Hand" } },
+          candidateIds: [first, second],
+        },
+        { id: "toTrash", text: { params: { label: "Trash" } } },
+      ],
+    });
+    dispatch(
+      engine,
+      buildInteractionSubmissionForActionId({
+        view,
+        actionId: "resolveEffect",
+        values: {
+          pendingEffectId: choice.effectId,
+          [`deckLookAnswers.${choice.directiveIndex}`]: {
+            tutorCardId: [second!],
+            toTrash: [first!],
+          },
+        },
+      }),
+    );
+    expect(p.getHand()).toEqual([second]);
+    expect(p.getCardsInZone("trash")).toEqual([first]);
+    const server = interactionFixture(engine);
+    for (const state of [
+      server.getViewerState({ role: "player", actorId: PLAYER_TWO }),
+      server.getViewerState({ role: "spectator" }),
+    ]) {
+      const json = JSON.stringify(state);
+      expect(json).not.toContain(second);
+      expect(json).toContain(first);
+    }
+  });
+
+  it("offers a private deck pairing, then shows the Pilot only after it joins the Unit", () => {
+    const pilot = createMockPilot({ level: 8, cost: 7, traits: ["biological cpu"] });
+    const engine = GundamTestEngine.create(
+      {
+        hand: [gd06DestroyGundamMaMode042],
+        resourceArea: activeResources(6),
+        deck: [createMockUnit(), createMockUnit(), createMockUnit(), pilot],
+      },
+      { deck: 3 },
+    );
+    const p = engine.asPlayer(PLAYER_ONE);
+    expectSuccess(p.deployUnit(gd06DestroyGundamMaMode042));
+    const choice = p.getBoardView().pendingChoice;
+    if (choice?.kind !== "deckLook") throw new Error("Missing deck pairing");
+    const id = choice.legalTutorCardIds[0]!;
+    const view = currentInteractionView(engine);
+    const opponent = currentInteractionViewAs(engine, PLAYER_TWO);
+    const input = view.actions
+      .find((a) => a.id === "resolveEffect")
+      ?.inputs.find((i) => i.kind === "entity-partition");
+    expect(input).toMatchObject({
+      assignment: "remainder-automatic",
+      routes: [
+        {
+          id: "tutorCardId",
+          min: 0,
+          max: 1,
+          text: { params: { label: "Pair with this Unit" } },
+          candidateIds: [id],
+        },
+      ],
+    });
+    expect(JSON.stringify(opponent)).not.toContain(id);
+    const submission = buildInteractionSubmissionForActionId({
+      view,
+      actionId: "resolveEffect",
+      values: {
+        pendingEffectId: choice.effectId,
+        [`deckLookAnswers.${choice.directiveIndex}`]: { tutorCardId: [id] },
+      },
+    });
+    dispatch(engine, submission);
+    expect(p.getPilotId(gd06DestroyGundamMaMode042)).toBe(id);
+    const projected = interactionFixture(engine).getViewerState({
+      role: "player",
+      actorId: PLAYER_TWO,
+    });
+    expect(JSON.stringify(projected)).toContain(id);
+    for (const hidden of choice.revealedCardIds.filter((c) => c !== id))
+      expect(JSON.stringify(projected)).not.toContain(hidden);
+  });
+
+  it.each([0, 1])(
+    "offers Q427 only to the owner and conceals the chosen bottom order %i",
+    (index) => {
+      const unit = createMockUnit({ level: 2 });
+      const pilot = createMockPilot({ level: 0, cost: 0 });
+      const engine = GundamTestEngine.create(
+        {
+          play: [unit],
+          hand: [pilot],
+          deck: 4,
+        },
+        {
+          play: [createMockUnit({ traits: ["marine"] })],
+          hand: [st11CharSZGok001],
+          deck: 4,
+          resourceArea: activeResources(4),
+        },
+      );
+      const owner = engine.asPlayer(PLAYER_ONE),
+        actor = engine.asPlayer(PLAYER_TWO);
+      const target = owner.getCardsInZone("battleArea")[0]!,
+        pilotId = owner.getHand()[0]!;
+      expectSuccess(owner.assignPilot(pilot, unit));
+      engine.endTurn();
+      expectSuccess(actor.deployUnit(st11CharSZGok001));
+      expectSuccess(actor.resolveEffect({ targets: [target] }));
+      const choice = owner.getBoardView().pendingChoice;
+      if (choice?.kind !== "chooseOne") throw new Error("Missing deck order");
+      const view = currentInteractionView(engine);
+      const opponent = currentInteractionViewAs(engine, PLAYER_TWO);
+      expect(opponent.actions.map((a) => a.id)).not.toContain("resolveEffect");
+      expect(view.actions.find((a) => a.id === "resolveEffect")?.inputs).toContainEqual(
+        expect.objectContaining({
+          kind: "option-selection",
+          id: "chooseOneAnswers.0",
+          required: true,
+          min: 1,
+          max: 1,
+        }),
+      );
+      const submission = buildInteractionSubmissionForActionId({
+        view,
+        actionId: "resolveEffect",
+        values: {
+          pendingEffectId: choice.effectId,
+          "chooseOneAnswers.0": [String(index)],
+        },
+      });
+      expect(validateInteractionSubmission(opponent, submission).ok).toBe(false);
+      dispatch(engine, submission);
+      expect(owner.getCardsInZone("deck").slice(0, 2)).toEqual(
+        index === 0 ? [target, pilotId] : [pilotId, target],
+      );
+      const server = interactionFixture(engine);
+      for (const viewer of [
+        { role: "player", actorId: PLAYER_TWO },
+        { role: "spectator" },
+      ] as const) {
+        const visible = JSON.stringify({
+          view: server.getViewerState(viewer),
+          resources: server.getViewerResources(viewer),
+        });
+        expect(visible).not.toContain(target);
+        expect(visible).not.toContain(pilotId);
+        expect(visible).not.toMatch(/chooseOneAnswers|outermost/);
+      }
+    },
+  );
+
+  it.each(["Gundam Calibarn", "Gundam Aerial Rebuild"])("uses the chosen token for %s", (name) => {
+    const engine = GundamTestEngine.create(
+      { hand: [gd06GraceUnderPressure105], resourceArea: activeResources(5), deck: 4 },
+      { deck: 4 },
+    );
+    const p = engine.asPlayer(PLAYER_ONE);
+    expectSuccess(p.playCommand(gd06GraceUnderPressure105));
+    const choice = p.getBoardView().pendingChoice;
+    if (choice?.kind !== "chooseOne") throw new Error("Missing token selection");
+    const view = currentInteractionView(engine);
+    const input = view.actions
+      .find((a) => a.id === "resolveEffect")
+      ?.inputs.find((i) => i.kind === "option-selection" && i.id === "chooseOneAnswers.0");
+    if (input?.kind !== "option-selection") throw new Error("Missing option input");
+    expect(input.options).toMatchObject([
+      { id: "0", text: { params: { label: "Gundam Calibarn" } } },
+      { id: "1", text: { params: { label: "Gundam Aerial Rebuild" } } },
+    ]);
+    const selected = choice.options.find((option) => option.label === name)!;
+    dispatch(
+      engine,
+      buildInteractionSubmissionForActionId({
+        view,
+        actionId: "resolveEffect",
+        values: {
+          pendingEffectId: choice.effectId,
+          "chooseOneAnswers.0": [String(selected.index)],
+        },
+      }),
+    );
+    expect(p.getVisibleDefinition(p.getCardsInZone("battleArea")[0]!)?.name).toBe(name);
+  });
+
   it("requires exactly the excess hand cards and names the discard candidates", () => {
     const engine = GundamTestEngine.create(
       {

@@ -39,6 +39,22 @@ export const swuQueenSorunaWillingToFight = {
       rarity: "rare",
       imageUrl: "https://cdn.starwarsunlimited.com//08010132_EN_Queen_Soruna_2cfb444002.png",
     },
+    {
+      id: "4103569107",
+      artId: "swu-db:4103569107",
+      setCode: "ASH",
+      collectorNumber: "634",
+      rarity: "rare",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/634.png",
+    },
+    {
+      id: "7168371143",
+      artId: "swu-db:7168371143",
+      setCode: "ASH",
+      collectorNumber: "396",
+      rarity: "rare",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/396.png",
+    },
   ],
   abilities: [
     {

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { FabTestEngine } from "@tcg/flesh-and-blood-engine/testing";
 import { dash } from "../heroes/dash.ts";
 import { kano } from "../heroes/kano.ts";
-import { indexRed } from "./index.ts";
+import { indexRed, indexYellow, indexBlue } from "./index.ts";
 import { brutalAssaultBlue } from "./brutal-assault.ts";
 import { craneDanceRed } from "./crane-dance.ts";
 import { floodOfForceYellow } from "./flood-of-force.ts";
@@ -51,49 +51,48 @@ describe("Index (ARC135) AAA", () => {
     expect(Kano.zone("deck").length).toBe(6);
   });
 
-  it("happy: one looked-at card stays on top and the rest go to the bottom", () => {
-    // Deck fixture arrays are bottom-first: the top five cards here are
-    // [brutal, snatch, nimblism, crane, flood] and three fillers sit below.
-    const game = FabTestEngine.start(
-      {
-        hero: kano,
-        hand: [indexRed],
-        actionPoints: 1,
-        deck: [
-          indexRed,
-          indexRed,
-          indexRed,
-          brutalAssaultBlue,
-          snatchRed,
-          nimblismBlue,
-          craneDanceRed,
-          floodOfForceYellow,
-        ],
-      },
-      { hero: dash, hand: [], deck: 6 },
-      manual,
-    );
-    const Kano = game.as(kano);
+  it.each([
+    { card: indexRed, count: 5 },
+    { card: indexYellow, count: 4 },
+    { card: indexBlue, count: 3 },
+  ])(
+    "$card.slug keeps the chosen card on top and moves only the other looked-at cards",
+    ({ card, count }) => {
+      // Fixture arrays start at the bottom. One unexamined card stays between
+      // the reordered group and the chosen top card, even for red.
+      const deck = [
+        indexRed,
+        brutalAssaultBlue,
+        snatchRed,
+        nimblismBlue,
+        craneDanceRed,
+        floodOfForceYellow,
+      ];
+      const game = FabTestEngine.start(
+        { hero: kano, hand: [card], actionPoints: 1, deck },
+        { hero: dash, hand: [], deck: 6 },
+        manual,
+      );
+      const Kano = game.as(kano);
+      Kano.play(card);
+      game.helpers.resolveUntilIdle({
+        ordering: "listed",
+        entityTargetCanonicalId: craneDanceRed.canonicalId,
+      });
+      const after = Kano.zone("deck");
+      expect(after.at(-1)).toBe(craneDanceRed.canonicalId);
+      expect(after.slice(count - 1, -1)).toEqual(deck.slice(0, -count).map((c) => c.canonicalId));
+      expect(after.slice(0, count - 1).sort()).toEqual(
+        deck
+          .slice(-count)
+          .filter((c) => c !== craneDanceRed)
+          .map((c) => c.canonicalId)
+          .sort(),
+      );
+    },
+  );
 
-    Kano.play(indexRed);
-    game.helpers.resolveUntilIdle({
-      ordering: "listed",
-      entityTargetCanonicalId: floodOfForceYellow.canonicalId,
-    });
-
-    expect(Kano.zone("deck").at(-1)).toBe(floodOfForceYellow.canonicalId);
-    expect(Kano.zone("deck").length).toBe(8);
-    expect(Kano.zone("deck").slice(0, 4).sort()).toEqual(
-      [
-        brutalAssaultBlue.canonicalId,
-        snatchRed.canonicalId,
-        nimblismBlue.canonicalId,
-        craneDanceRed.canonicalId,
-      ].sort(),
-    );
-  });
-
-  it("BOUNDARY PIN: with only one card below the look window, that lone card becomes the new top", () => {
+  it("a chosen top card stays above the only card outside the look window", () => {
     const game = FabTestEngine.start(
       {
         hero: kano,

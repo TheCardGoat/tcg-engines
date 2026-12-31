@@ -36,6 +36,46 @@ export const swuOneMustDestroyToCreate = {
       imageUrl:
         "https://cdn.starwarsunlimited.com//08010247_EN_One_Must_Destroy_to_Create_3fde5e27fa.png",
     },
+    {
+      id: "0447019114",
+      artId: "swu-db:0447019114",
+      setCode: "ASH",
+      collectorNumber: "816",
+      rarity: "rare",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/816.png",
+    },
+    {
+      id: "3454903493",
+      artId: "swu-db:3454903493",
+      setCode: "ASH",
+      collectorNumber: "863",
+      rarity: "rare",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/863.png",
+    },
+    {
+      id: "6257997905",
+      artId: "swu-db:6257997905",
+      setCode: "ASH",
+      collectorNumber: "511",
+      rarity: "rare",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/511.png",
+    },
+    {
+      id: "7201262122",
+      artId: "swu-db:7201262122",
+      setCode: "ASH",
+      collectorNumber: "910",
+      rarity: "rare",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/910.png",
+    },
+    {
+      id: "9793559980",
+      artId: "swu-db:9793559980",
+      setCode: "ASH",
+      collectorNumber: "749",
+      rarity: "rare",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/749.png",
+    },
   ],
   abilities: [
     {

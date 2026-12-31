@@ -1,95 +1,39 @@
 ---
 official_source:
   publisher: "Bandai"
-  url: "https://www.gundam-gcg.com/en/pdf/comprehensiverules_en.pdf?260917="
+  url: "https://www.gundam-gcg.com/en/pdf/comprehensiverules_en.pdf?261016"
   relation: "current_index"
-  copy_version: "1.5.0"
+  retrieved_at: "2026-12-20"
+  copy_version: "1.10.0"
 ---
 
-# Effects & Resolution
+# Effects and resolution
 
-Reference for effect types, activation, resolution order, and action steps.  
-Source: Gundam Card Game Comprehensive Rules Ver. 1.5.0
+See the [Gundam comprehensive rules, version 1.10.0](https://www.gundam-gcg.com/en/pdf/comprehensiverules_en.pdf?261016), sections 1-3, 5-20, 9, 10 and 11.
 
----
+## Effect types (section 10)
 
-## Effect Types (Section 10)
+Distinguish a continuous condition from a triggering event. A triggered effect waits for its event. An activated effect needs the specified window and payment. A substitution changes the affected event. For Commands, check both the timing and required targets before paying.
 
-| Type             | Description                                                                                     |
-| ---------------- | ----------------------------------------------------------------------------------------------- |
-| **Constant**     | Always active while the card is in play. Re-evaluated each game state check.                    |
-| **Triggered**    | Fires automatically when its timing event occurs (e.g., 【Deploy】, 【Attack】, 【Destroyed】). |
-| **Activated**    | Player pays a cost to fire during a specific window (【Activate·Main】 or 【Activate·Action】). |
-| **Command**      | One-time resolution when a Command card is played.                                              |
-| **Substitution** | Replaces a game rule rather than adding to it.                                                  |
+## Resolution rules (section 10)
 
----
+- Several simultaneous events meeting one trigger condition normally produce one trigger. A trigger can survive its source leaving play. Preserve the relevant facts when it occurs (10-1-6-3 and 10-1-6-4).
+- A player chooses the order of their simultaneous triggers. The active player's group normally resolves first. Prioritize Burst and newly triggered effects as specified in 10-1-6-5 through 10-1-6-8-1.
+- The active player makes the first of two simultaneous selections (1-3-4). The standby player has the first opportunity in an action step. These rules answer different questions.
+- An effect with a once-per-turn limit uses one allowance per copy. Check every qualifying timing against that same allowance (13-2-13).
 
-## Resolution Rules (Section 10)
+## Action steps (section 9)
 
-- Effects resolve in the **order written** on the card.
-- All conditions and targets must be valid at the time of activation.
-- If a target becomes invalid mid-resolution, skip that step; continue with remaining steps.
-- The **active player** always resolves first when simultaneous effects occur.
-- Perform actions **as much as possible** — partial resolution is valid when full resolution is impossible.
-- Impossible actions are simply **skipped**, not failed.
+There is an action step after the block step and another in the end phase. Start with the standby player. Play an Action Command, use an Activate Action effect or pass. Alternate until the two players pass in succession.
 
----
+## Activation costs and targets
 
-## Action Steps (Section 9)
+Pay the required cost in full. If a necessary public target cannot be chosen, check 10-2-2 before activating. For a multi-part Command, the first part's required target must be available to play the card (10-1-8-1-2). Make each choice when its instruction is reached (10-3-3).
 
-Action Steps occur during the Action Step (battle step 3) of a battle and allow players to respond:
+## Conditional branches
 
-1. The **active player** (attacker) gets the first action opportunity.
-2. Available actions:
-   - Play a card with **【Action】** timing.
-   - Activate an **【Activate·Action】** effect.
-   - **Pass**.
-3. After each action or pass, the other player gets an action opportunity.
-4. The Action Step ends when **both players pass consecutively**.
+Resolve as much as possible. An instruction after “If you do” depends on performing the preceding part. An instruction after “Then” can still proceed when the first part was impossible (5-20). Observe prohibitions and rules management throughout.
 
----
+## Rules management (section 11)
 
-## Activation Costs
-
-Effects may require one or more costs to activate:
-
-- **Rest self**: Turn the card sideways (e.g., "Rest this Base：").
-- **Pay resources**: Rest N resources (shown as ①②③ etc. in card text).
-- **Discard**: Discard N cards from hand.
-- **Rest friendly units**: Rest N friendly Units.
-
-Costs are paid **before** the effect resolves. If the cost cannot be fully paid, the effect cannot be activated.
-
----
-
-## Rules Management (Section 11)
-
-Automatic checks occur throughout the game:
-
-1. **Defeat conditions**: 0 shields + battle damage, or 0 cards in deck.
-2. **Destruction**: Any Unit with accumulated damage ≥ HP is destroyed and sent to trash.
-3. **Field limits**: Max 6 Units in battle area, max 15 resources. Excess must be sent to trash.
-
-Rules management is checked after every game action and effect resolution.
-
----
-
-## Conditions & Preconditions
-
-Effects may have **preconditions** that must be true for the effect to be eligible:
-
-- Board state checks (e.g., "While you have 2 or more [Trait] Units").
-- Self-state checks (e.g., "While this Unit is linked").
-- Turn checks (e.g., "During your turn").
-- These are distinct from **target filters**, which determine what the effect acts upon.
-
----
-
-## Conditional Branches
-
-Some effects have if/then/else logic:
-
-- Evaluate the condition at resolution time.
-- Execute the matching branch's steps.
-- `else` may chain into another conditional.
+Check defeat, destruction and limits on Units and Bases. Moving an existing Unit or Base to the trash to make room is separate from destroying it. See [deckbuilding and zones](deckbuilding-and-zones.md).

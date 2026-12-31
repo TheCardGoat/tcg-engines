@@ -137,7 +137,7 @@ export const tasershot: GrandArchiveCard<GrandArchiveAbilityDefinition, "card"> 
               kind: "event",
               event: {
                 name: "champion-leveled-up",
-                subject: {
+                previousObject: {
                   kind: "bound-object",
                   binding: "trigger-recipient",
                 },

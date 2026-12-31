@@ -39,6 +39,22 @@ export const swuThereIsNoConflict = {
       imageUrl:
         "https://cdn.starwarsunlimited.com//08010199_EN_There_Is_No_Conflict_d47b1593d8.png",
     },
+    {
+      id: "5443872890",
+      artId: "swu-db:5443872890",
+      setCode: "ASH",
+      collectorNumber: "463",
+      rarity: "special",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/463.png",
+    },
+    {
+      id: "8476669296",
+      artId: "swu-db:8476669296",
+      setCode: "ASH",
+      collectorNumber: "701",
+      rarity: "special",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/701.png",
+    },
   ],
   abilities: [
     ability.whenPlayed({

@@ -1,4 +1,4 @@
-import { describe, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import {
   expectFabCard,
   expectFabPlayer,
@@ -16,7 +16,7 @@ import { gestureOfGoodwillBlue } from "./gesture-of-goodwill.ts";
  * Printed: "Protect
  * When this protects another hero, they may give you a token they control."
  *
- * The Protect leg needs a third hero to protect and is out of scope for the
+ * The gift for protecting another hero needs a third hero to protect and is out of scope for the
  * 1v1-only product (recorded as gap additional-hero-protect-1v1). This suite
  * proves the printed 3{d} defense through play.
  */
@@ -34,6 +34,10 @@ describe("Gesture of Goodwill (LGS361) AAA", () => {
     Kassai.playAttack(snatchRed);
     game.advanceUntil({ stopAt: "defend" });
     Dash.defendWith(gestureOfGoodwillBlue);
+    expect(game.committedEvents().filter((e) => e.name === "protect")).toMatchObject([
+      { data: { playerId: Dash.id, protectedPlayerId: Dash.id } },
+    ]);
+    expect(game.getState().rulesStack).toHaveLength(0);
     game.closeCombat({ optionals: "decline", ordering: "listed" });
 
     expectFabPlayer(Dash).toHaveLife(19); // 4 vs 3{d}

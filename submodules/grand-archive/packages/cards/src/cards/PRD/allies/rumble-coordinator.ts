@@ -113,8 +113,9 @@ export const rumbleCoordinator: GrandArchiveCard<GrandArchiveAbilityDefinition, 
                 left: {
                   kind: "counter-count",
                   subject: {
-                    kind: "event-source",
+                    kind: "source",
                   },
+                  basis: "last-known",
                   counter: "static",
                 },
                 operator: "gte",

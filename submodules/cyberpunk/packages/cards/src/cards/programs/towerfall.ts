@@ -14,7 +14,7 @@ export const welcomeToNightCityRetailTowerfall = defineCyberpunkCard(
       name: "Welcome to Night City — Retail",
     },
     printNumber: "138",
-    artist: "Mooncolony",
+    artist: "Dardo Studios",
     imageUrl: "https://cdn.tcg.online/public/cyberpunk/cards/welcometonightcityretail/138.webp",
     rarity: "Epic",
     legality: "legal",

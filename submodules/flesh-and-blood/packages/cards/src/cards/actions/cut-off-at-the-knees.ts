@@ -1,29 +1,11 @@
+import { extraPowerWhileAboveBase } from "../../authoring/attack-patterns.ts";
 import { definePitchFamily } from "../../authoring/pitch-family.ts";
 
 import { fabPitchFamilies } from "../../generated/card-identities/actions/cut-off-at-the-knees.generated.ts";
 
 export const cutOffAtTheKnees = definePitchFamily(fabPitchFamilies["cut-off-at-the-knees"], {
   abilities: () => ({
-    ifHasGreaterThanBaseGets1: {
-      kind: "resolution",
-      condition: {
-        type: "object-numeric-comparison",
-        property: "power",
-        left: "current",
-        op: "gt",
-        right: "base",
-      },
-      effect: {
-        type: "modify-numeric",
-        property: "power",
-        op: "add",
-        amount: 1,
-        target: {
-          selector: "self",
-        },
-        duration: "this-turn",
-      },
-    },
+    ifHasGreaterThanBaseGets1: extraPowerWhileAboveBase,
     ifHas13MoreGetsWhenHitsHeroDestroy: {
       kind: "static",
       staticKind: "continuous",

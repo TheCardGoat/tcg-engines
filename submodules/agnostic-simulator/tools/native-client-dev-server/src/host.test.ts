@@ -103,6 +103,8 @@ describe("native loopback public socket", () => {
         expect(nextA.sequence).toBeGreaterThan(sa.sequence);
         expect(nextB.sequence).toBeGreaterThan(sb.sequence);
         expect(nextA.stateVersion).toBeGreaterThan(sa.stateVersion);
+        expect(nextB.stateVersion).toBe(nextA.stateVersion);
+        expect(nextA.stateVersion).toBe(engine.getStateID());
         sa = nextA;
         sb = nextB;
         privacy(sa, "p1");
@@ -112,9 +114,16 @@ describe("native loopback public socket", () => {
       expect((await a.wait("action_result")).accepted).toBe(true);
       await updates();
       b.send(submission(sb, pass(sb), "pregame-p2"));
-      expect((await b.wait("action_result")).accepted).toBe(true);
+      const pregame = await b.wait("action_result");
+      expect(pregame.accepted).toBe(true);
       await updates();
-      expect(sa.stateVersion).toBe(28);
+      expect(sa.stateVersion).toBe(pregame.stateVersion);
+      expect(engine.replayJournal.commands.at(-1)?.resultingStateVersion).toBe(sa.stateVersion);
+      expect(engine.runtime.state.eventHistory.slice(-3).map((event) => event.type)).toEqual([
+        "pregame-completed",
+        "phase-changed",
+        "opportunity-opened",
+      ]);
       function checkDrawProjection(snapshot: Snapshot) {
         if (snapshot.type !== "state_update") throw new Error("Expected opening-hand update");
         const draws = snapshot
@@ -202,9 +211,15 @@ describe("native loopback public socket", () => {
       );
       expect((await a.wait("error")).code).toBe("correlation_conflict");
       a.send(
-        submission({ ...sa, stateVersion: 28 }, action, "stale-play", { [input.id]: payment }),
+        submission({ ...sa, stateVersion: pregame.stateVersion }, action, "stale-play", {
+          [input.id]: payment,
+        }),
       );
-      expect((await a.wait("action_result")).accepted).toBe(false);
+      expect(await a.wait("action_result")).toMatchObject({
+        accepted: false,
+        code: "stale_interaction",
+        stateVersion: activatedVersion,
+      });
       expect(engine.getStateID()).toBe(activatedVersion);
       // Lose a result intentionally: send the opportunity pass, close without consuming it.
       const uncertain = submission(sa, pass(sa), "uncertain-pass");

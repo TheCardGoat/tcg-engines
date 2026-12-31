@@ -1,0 +1,8 @@
+node_modules/
+dist/
+build/
+.turbo/
+.vite/
+coverage/
+*.tsbuildinfo
+pnpm-lock.yaml.bak

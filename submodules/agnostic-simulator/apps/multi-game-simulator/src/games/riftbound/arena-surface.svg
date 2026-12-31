@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000">
+  <defs>
+    <radialGradient id="felt" cx="50%" cy="44%" r="72%">
+      <stop stop-color="#103338"/>
+      <stop offset=".6" stop-color="#07252b"/>
+      <stop offset="1" stop-color="#03191f"/>
+    </radialGradient>
+  </defs>
+  <path fill="url(#felt)" d="M0 0h1600v1000H0z"/>
+  <g fill="none" stroke="#b4a36a" stroke-width="1" stroke-opacity=".12">
+    <path d="M0 98L178 0M0 196L206 104 280 0M0 212L222 118 306 0"/>
+    <path d="M1600 98L1422 0M1600 196L1394 104 1320 0M1600 212L1378 118 1294 0"/>
+    <path d="M0 858L178 914 252 1000M0 880L166 930 224 1000M115 1000L92 950 0 910"/>
+    <path d="M1600 858L1422 914 1348 1000M1600 880L1434 930 1376 1000M1485 1000L1508 950 1600 910"/>
+    <path d="M290 867L520 908 670 1000M1310 867L1080 908 930 1000" stroke-opacity=".06"/>
+  </g>
+</svg>

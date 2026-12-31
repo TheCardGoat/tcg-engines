@@ -76,7 +76,7 @@
   "lorcana.outcome.loreLost": "{playerId} a perdu {amount} lore.",
   "lorcana.outcome.inkDropsGained": "{playerId} a gagne {amount} goutte(s) d'encre.",
   "lorcana.outcome.inkDropsRemoved": "{playerId} a retire {amount} goutte(s) d'encre.",
-  "lorcana.outcome.triggeredAbilitySkipped": "{abilityName} sur {sourceCardId} a ete ignoree : aucune cible valide.",
+  "lorcana.outcome.triggeredAbilitySkipped": "{playerId} n’avait aucune cible valide pour la capacité {abilityName} de {sourceCardId}. La capacité a donc été ignorée.",
   "lorcana.outcome.cardExerted": "{cardId} a ete incline.",
   "lorcana.outcome.inkwellCardsExerted": "{playerId} a incline {amount} carte(s) dans l'encrier.",
   "lorcana.outcome.cardReadied": "{cardId} a ete redresse.",
@@ -93,6 +93,6 @@
   "lorcana.private.setup.mulligan.detail": "Mulliganed {mulliganed}. A pioche {drawn}.",
   "lorcana.private.effect.lookAtInkwell.detail": "A vu {cardIds}.",
   "lorcana.private.effect.resolve.scrySelection.detail": "A termine l'ordre des cartes pour {sourceCardId} : {selection}.",
-  "lorcana.outcome.revealedCardToHand": "{revealedCardId} révélé et mis dans la main de {targetPlayerId}.",
+  "lorcana.outcome.revealedCardToHand": "Pour résoudre l’effet de {playerId}, {targetPlayerId} a révélé la carte {revealedCardId} et l’a ajoutée à sa main.",
   "lorcana.effect.resolve.optionalSelection.freePlay.named": "A résolu {abilityName} de {sourceCardId}, jouant {targets} gratuitement."
 }

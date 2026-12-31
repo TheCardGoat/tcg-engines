@@ -1,4 +1,7 @@
-import { welcomeToNightCityRetailSwordwiseHuscle } from "@tcg/cyberpunk-cards";
+import {
+  welcomeToNightCityRetailSwordwiseHuscle,
+  welcomeToNightCityRetailZetatechFaceplate,
+} from "@tcg/cyberpunk-cards";
 
 import { CYBERPUNK_P1 } from "../cyberpunk-simulator-pom";
 import {
@@ -26,7 +29,13 @@ export const gearZetatechFaceplateBehavior: CyberpunkFixtureBehavior = {
     await pom.expectGigValue(d8.id, 3);
     await pom.expectFieldCardAttachedGearCount(CYBERPUNK_P1, host.instanceId, 1);
 
+    const faceplate = await pom.getCardInZoneByDefinitionId(
+      "field",
+      CYBERPUNK_P1,
+      welcomeToNightCityRetailZetatechFaceplate.id,
+    );
     await pom.attackRival(host.instanceId, CYBERPUNK_P1);
+    await pom.resolveTriggerForCard(faceplate.instanceId, CYBERPUNK_P1);
     await pom.expectPendingChoiceType(CYBERPUNK_P1, "chooseTarget");
 
     const eligible = await pom.getEligibleTargetIds(CYBERPUNK_P1);
@@ -39,6 +48,6 @@ export const gearZetatechFaceplateBehavior: CyberpunkFixtureBehavior = {
 
     await pom.expectPendingChoiceType(CYBERPUNK_P1, null);
     await pom.expectGigValue(d8.id, 4);
-    await pom.expectHandSize(CYBERPUNK_P1, 2);
+    await pom.expectHandSize(CYBERPUNK_P1, 3);
   },
 };

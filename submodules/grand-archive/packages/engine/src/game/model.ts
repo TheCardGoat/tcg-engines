@@ -1,4 +1,5 @@
 import type {
+  GrandArchivePrintedCost,
   GrandArchiveExecutableAbility,
   GrandArchiveObjectState,
   GrandArchivePhase,
@@ -13,11 +14,19 @@ import type {
   GrandArchiveTargetId,
 } from "./identity.ts";
 
+/** Resolved, effect-owned payer for reserve costs; clients cannot choose another object. */
+export interface GrandArchiveReserveCounterPayment {
+  readonly kind: "remove-counter";
+  readonly objectId: GrandArchiveObjectId;
+  readonly incarnation: number;
+  readonly counter: import("@tcg/grand-archive-types").GrandArchiveCounterKind;
+}
+
 export type GrandArchiveGameMode = "standard" | "draft" | "pantheon";
 export type GrandArchiveMatchStatus = "pregame" | "playing" | "finished";
 
 export interface GrandArchivePregameState {
-  readonly stage: "player-actions" | "starting-champions";
+  readonly stage: "pre-shuffle" | "player-actions" | "starting-champions";
   readonly currentPlayerIndex: number;
   readonly startingChampionIds: Readonly<Record<GrandArchivePlayerId, GrandArchiveObjectId>>;
   readonly pantheonBarrierDefinitionIds: Readonly<Partial<Record<GrandArchivePlayerId, string>>>;
@@ -50,10 +59,16 @@ export interface GrandArchiveCardInstance {
   readonly controllerId: GrandArchivePlayerId;
   readonly zone: GrandArchiveZone;
   readonly hostId?: GrandArchiveObjectId;
+  /** The source that set Marked. Cleared when the mark expires or the object changes zone. */
+  readonly markedBy?: {
+    readonly sourceId: GrandArchiveObjectId;
+    readonly sourceIncarnation: number;
+  };
   /** Source card/object whose effect or explicit additional cost put this card in banishment. */
   readonly banishedBy?: {
     readonly sourceId: GrandArchiveObjectId;
     readonly sourceIncarnation: number;
+    readonly untilSourceLeavesField?: { readonly returnTo: "graveyard" | "memory" };
   };
   readonly face: "default" | "transformed";
   readonly facing: "face-up" | "face-down";
@@ -74,7 +89,10 @@ export interface GrandArchiveCardInstance {
   /** Per-ability Cascade progress for this object instance; reset by every zone change. */
   readonly cascadeCounts: Readonly<Record<string, number>>;
   readonly counters: Readonly<Record<string, number>>;
+  /** Permanent damage counters; counters on non-champions have no inherent effect. */
   readonly damage: number;
+  /** Temporary damage marked on allies, distinct from damage counters. */
+  readonly temporaryDamage: number;
   /** Changes only when this card changes zones and becomes a new rules object. */
   readonly incarnation: number;
   /** Changes when this object's represented characteristics or facing changes. */
@@ -172,7 +190,7 @@ interface GrandArchiveStackItemBase {
 interface GrandArchiveCardStackItemBase extends GrandArchiveStackItemBase {
   readonly cardId: GrandArchiveObjectId;
   readonly originZone: GrandArchiveZone;
-  readonly paidCostKind: "reserve" | "memory" | "none";
+  readonly paidCostKind: GrandArchivePrintedCost["kind"];
   /** Elysian Aura status used for level-dependent announcement information. */
   readonly elysianAuraActiveAtAnnouncement: boolean;
   /**
@@ -197,6 +215,8 @@ interface GrandArchiveCardStackItemBase extends GrandArchiveStackItemBase {
 export type GrandArchiveStackItem =
   | (GrandArchiveCardStackItemBase & {
       readonly kind: "card-activation";
+      /** The activation was announced for a compiled card in banishment. */
+      readonly fromCompiled?: true;
     })
   | (GrandArchiveCardStackItemBase & {
       readonly kind: "materialization";
@@ -227,6 +247,8 @@ export type GrandArchiveStackItem =
 export interface GrandArchiveReplacementFollowUp {
   readonly kind: "effect";
   readonly effect: import("@tcg/grand-archive-types").GrandArchiveEffect;
+  /** Select the second recipient before the original damage transaction resumes. */
+  readonly additionalDamageRecipientBinding?: string;
   readonly controllerId: GrandArchivePlayerId;
   readonly sourceId?: GrandArchiveObjectId;
   readonly sourceIncarnation?: number;
@@ -297,6 +319,20 @@ export interface GrandArchiveReplacementContinuation {
   readonly startedEventHistoryIndex: number;
   /** Set after an ordering choice when the selected replacement is itself optional. */
   readonly selectedCandidateId?: string;
+}
+
+export interface GrandArchiveReserveOffer {
+  readonly playerId: GrandArchivePlayerId;
+  readonly sourceIds: readonly GrandArchiveObjectId[];
+}
+
+export interface GrandArchiveSharedReserveContinuation {
+  readonly command: Extract<
+    import("../commands/commands.ts").GrandArchiveCommand,
+    { move: "activate-card" }
+  >;
+  readonly offers: readonly GrandArchiveReserveOffer[];
+  readonly amount: number;
 }
 
 export type GrandArchiveDecision =
@@ -373,11 +409,29 @@ export type GrandArchiveDecision =
       readonly additionalTargetIds: readonly GrandArchiveObjectId[];
       readonly attackCardId?: GrandArchiveObjectId;
       readonly weaponIds: readonly GrandArchiveObjectId[];
-      readonly reservePayment?: readonly import("../commands/commands.ts").GrandArchiveReservePaymentSource[];
-      readonly costSelections?: readonly (readonly GrandArchiveObjectId[])[];
-      readonly costPaymentOrders?: readonly import("../commands/commands.ts").GrandArchiveCostPaymentOrder[];
-      readonly costOptionIndex?: number;
-      readonly payOptionalCost?: boolean;
+      readonly resolvedAttack: boolean;
+      readonly stateVersion: number;
+    }
+  | {
+      readonly id: GrandArchiveDecisionId;
+      readonly kind: "share-reserve";
+      readonly playerId: GrandArchivePlayerId;
+      readonly controllerId: GrandArchivePlayerId;
+      readonly cardName: string;
+      readonly targetIds: readonly GrandArchiveTargetId[];
+      readonly candidateIds: readonly GrandArchiveObjectId[];
+      readonly remaining: number;
+      readonly continuation: GrandArchiveSharedReserveContinuation;
+      readonly stateVersion: number;
+    }
+  | {
+      readonly id: GrandArchiveDecisionId;
+      readonly kind: "pay-delegated-attack";
+      readonly playerId: GrandArchivePlayerId;
+      readonly attackerId: GrandArchiveObjectId;
+      readonly targetIds: readonly GrandArchiveObjectId[];
+      readonly weaponIds: readonly GrandArchiveObjectId[];
+      readonly attackCardId?: GrandArchiveObjectId;
       readonly resolvedAttack: boolean;
       readonly stateVersion: number;
     }
@@ -432,6 +486,14 @@ export type GrandArchiveDecision =
       readonly playerId: GrandArchivePlayerId;
       readonly stackItemId: GrandArchiveStackItemId;
       readonly selection: import("@tcg/grand-archive-types").GrandArchiveResolutionChoice;
+      /** Public roll associated with a decision to order or apply modifiers. */
+      readonly die?: {
+        readonly sides: number;
+        readonly rolled: number;
+        readonly current: number;
+        readonly index: number;
+        readonly count: number;
+      };
       /** CR Searching and Finding 1.1: a filtered private-zone search may select nothing. */
       readonly mayFailToFind?: true;
       /** Earlier public simultaneous choices, disclosed in turn order under CR Simultaneous Selections 1. */
@@ -571,6 +633,9 @@ export type GrandArchiveDecision =
       readonly cardId: GrandArchiveObjectId;
       readonly mayDecline?: true;
       readonly payCosts: boolean;
+      readonly asSongCopy?: true;
+      readonly waiveReserveCost?: true;
+      readonly reservePaymentMethod?: GrandArchiveReserveCounterPayment;
       readonly ignoreElementRequirements: boolean;
       readonly speed?: "fast" | "slow";
       readonly costModifiers: readonly {
@@ -598,6 +663,8 @@ export const GRAND_ARCHIVE_DECISION_KINDS = {
   "resolve-critical": true,
   "declare-resolved-attack": true,
   "choose-delegated-defender": true,
+  "pay-delegated-attack": true,
+  "share-reserve": true,
   "discard-to-influence-limit": true,
   "choose-recollection": true,
   "announce-triggered-ability": true,
@@ -643,6 +710,8 @@ export type GrandArchiveResolutionFrame =
     }
   | {
       readonly kind: "effect";
+      /** One in-progress die expression, resumed across player decisions. */
+      readonly dice?: import("../procedures/effects/die-results.ts").GrandArchiveDiceProgress;
       /** An accepted optional play stays optional until its declaration is committed. */
       readonly mayDeclinePlay?: true;
       /** Suppress replacement admission has already completed for this object. */
@@ -675,6 +744,8 @@ export type GrandArchiveResolutionFrame =
       readonly operation: "reserve" | "discard" | "banish" | "reveal" | "look-at" | "search";
       readonly playerIds: readonly [GrandArchivePlayerId, ...GrandArchivePlayerId[]];
       readonly revealSearch?: boolean;
+      /** Keep a private failure-to-find choice open through its immediately following play declaration. */
+      readonly mayFailToFind?: true;
       readonly faceDown?: boolean;
       readonly bindResultAs?: string;
     }
@@ -709,6 +780,9 @@ export type GrandArchiveResolutionFrame =
       readonly cardId: GrandArchiveObjectId;
       readonly mayDecline?: true;
       readonly payCosts: boolean;
+      readonly asSongCopy?: true;
+      readonly waiveReserveCost?: true;
+      readonly reservePaymentMethod?: GrandArchiveReserveCounterPayment;
       readonly ignoreElementRequirements: boolean;
       readonly speed?: "fast" | "slow";
       readonly costModifiers: readonly {
@@ -719,6 +793,7 @@ export type GrandArchiveResolutionFrame =
   | {
       readonly kind: "finish-reflexive";
       readonly actionAlreadyPerformed?: true;
+      readonly requiredResult?: { readonly kind: "destroyed"; readonly binding: string };
       readonly startedEventHistoryIndex: number;
       readonly targets?: readonly import("@tcg/grand-archive-types").GrandArchiveTargetDeclaration[];
       readonly cardinality?: "each-result-object";
@@ -751,6 +826,11 @@ export type GrandArchiveResolutionFrame =
         >;
         readonly variables: Readonly<Partial<Record<"X" | "Y" | "Z", number>>>;
       };
+    }
+  | {
+      readonly kind: "resolve-selected-modes";
+      readonly selectionId: string;
+      readonly modes: readonly import("@tcg/grand-archive-types").GrandArchiveModeEffect[];
     }
   | {
       readonly kind: "track-selected-characteristic";
@@ -898,6 +978,9 @@ export interface GrandArchiveEffectResolution {
     readonly cardId: GrandArchiveObjectId;
     readonly mayDecline?: true;
     readonly payCosts: boolean;
+    readonly asSongCopy?: true;
+    readonly waiveReserveCost?: true;
+    readonly reservePaymentMethod?: GrandArchiveReserveCounterPayment;
     readonly ignoreElementRequirements: boolean;
     readonly speed?: "fast" | "slow";
     readonly costModifiers: readonly {
@@ -967,9 +1050,8 @@ export type GrandArchivePendingTrigger = GrandArchivePendingTriggerBase &
       }
   );
 
-export interface GrandArchiveGeneratedTrigger {
+interface GrandArchiveGeneratedTriggerBase {
   readonly id: string;
-  readonly sourceId: GrandArchiveObjectId;
   readonly controllerId: GrandArchivePlayerId;
   readonly ability: Extract<GrandArchiveExecutableAbility, { readonly kind: "triggered" }>;
   readonly bindings: Readonly<
@@ -978,6 +1060,15 @@ export interface GrandArchiveGeneratedTrigger {
   readonly variables: Readonly<Partial<Record<"X" | "Y" | "Z", number>>>;
   readonly createdAtVersion: number;
 }
+
+export type GrandArchiveGeneratedTrigger = GrandArchiveGeneratedTriggerBase &
+  (
+    | { readonly sourceId: GrandArchiveObjectId; readonly masterySource?: never }
+    | {
+        readonly sourceId?: never;
+        readonly masterySource: NonNullable<GrandArchiveStackItem["masterySource"]>;
+      }
+  );
 
 export interface GrandArchiveDelayedTriggerInstance {
   readonly id: string;
@@ -1002,6 +1093,8 @@ export interface GrandArchiveDelayedTriggerInstance {
   readonly createdTurnNumber: number;
   readonly createdPhase: GrandArchivePhase;
   readonly notBeforeTurnNumber: number;
+  /** Wait for this player’s actual turn, even when extra turns change turn order. */
+  readonly startsOnNextTurnOf?: GrandArchivePlayerId;
   readonly remainingUses?: number;
 }
 
@@ -1016,6 +1109,8 @@ export interface GrandArchiveCombatState {
   readonly weaponIds: readonly GrandArchiveObjectId[];
   readonly intentIds: readonly GrandArchiveObjectId[];
   readonly step: "declaration" | "retaliation" | "damage" | "end";
+  /** Cleanup is dispatched once; replacements can suspend its event continuation. */
+  readonly cleanupStarted?: true;
 }
 
 /** A resolving effect finishes before this requested rules procedure is applied. */
@@ -1029,6 +1124,11 @@ export type GrandArchivePendingGameOutcome =
   | { readonly kind: "wins"; readonly playerIds: readonly GrandArchivePlayerId[] };
 
 export interface GrandArchiveTurnState {
+  /** The normal turn cursor stays fixed until all granted turns have finished. */
+  readonly extraTurns?: {
+    readonly resumeAfter: GrandArchivePlayerId;
+    readonly pending: readonly GrandArchivePlayerId[];
+  };
   readonly number: number;
   readonly playerId: GrandArchivePlayerId;
   readonly phase: GrandArchivePhase;
@@ -1145,8 +1245,11 @@ export interface GrandArchiveRuleModificationInstance {
   readonly createdPhase: GrandArchivePhase;
 }
 
-/** Resolution-time player identities used by temporal duration boundaries. */
+/** Resolution-time identities used by temporal duration boundaries. */
 export interface GrandArchiveDurationAnchors {
+  /** The source must have stayed on the field continuously since this ability. */
+  readonly sourceIncarnation?: number;
+  readonly attacker?: { readonly id: GrandArchiveObjectId; readonly incarnation: number };
   readonly whosePlayerIds?: readonly GrandArchivePlayerId[];
   readonly startsPlayerIds?: readonly GrandArchivePlayerId[];
   readonly expires?: GrandArchiveDurationAnchors;

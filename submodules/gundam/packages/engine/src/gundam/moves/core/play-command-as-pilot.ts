@@ -69,11 +69,9 @@ export const playCommandAsPilot: GundamMoveDefinition<"playCommandAsPilot"> = {
     }
 
     const battlefield = framework.zones.getCards({ zone: "battleArea", playerId });
-    const candidateIds = battlefield.filter((unitId) => {
-      const def = framework.cards.getDefinition(unitId) as Card | undefined;
-      if (!def || def.type !== "unit") return false;
-      return !(unitId in g.pilotAssignments);
-    });
+    const candidateIds = battlefield.filter(
+      (unitId) => validatePilotPairingTarget(unitId, playerId, g, framework).valid,
+    );
     return [
       {
         kind: "selectTarget",
@@ -89,11 +87,9 @@ export const playCommandAsPilot: GundamMoveDefinition<"playCommandAsPilot"> = {
     if (framework.state.status.phase !== "main-phase") return [];
     const g = G;
     const battlefieldUnitIds = framework.zones.getCards({ zone: "battleArea", playerId });
-    const hasPairableUnit = battlefieldUnitIds.some((unitId) => {
-      const def = framework.cards.getDefinition(unitId) as Card | undefined;
-      if (!def || def.type !== "unit") return false;
-      return !(unitId in g.pilotAssignments);
-    });
+    const hasPairableUnit = battlefieldUnitIds.some(
+      (unitId) => validatePilotPairingTarget(unitId, playerId, g, framework).valid,
+    );
     if (!hasPairableUnit) return [];
 
     // Defensive: a card whose instance is already assigned as a pilot

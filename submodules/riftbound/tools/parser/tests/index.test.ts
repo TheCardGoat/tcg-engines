@@ -18,6 +18,8 @@ import {
   sanitizeRiftboundDisplayHtml,
 } from "../src/index.ts";
 
+import { mirroredFiles, reconcileGallery } from "../src/mirror.ts";
+
 const galleryContext: RiftboundImportContext = {
   source: "riot-card-gallery",
   sourceUrl: "https://playriftbound.com/en-us/card-gallery/",
@@ -81,7 +83,7 @@ describe("Riftbound catalog normalization", () => {
     expect(catalog.provenance).toMatchObject({
       source: "riot-card-gallery",
       locale: "en-US",
-      productionEligible: false,
+      productionEligible: true,
     });
     expect(catalog.cards[0]).toMatchObject({
       canonicalId: "ogn-001-298",
@@ -100,6 +102,49 @@ describe("Riftbound catalog normalization", () => {
     expect(catalog.cards[0]).not.toHaveProperty("ability");
     expect(catalog.cards[0]).not.toHaveProperty("trigger");
     expect(catalog.cards[0]).not.toHaveProperty("effects");
+  });
+
+  it("preserves missing upstream artist credits as empty text", () => {
+    const card = normalizeRiftboundCatalog(
+      galleryPayload([galleryCard({ illustrator: { values: [] } })]),
+      galleryContext,
+    ).cards[0];
+    expect(card?.printings[0]?.artist).toBe("");
+  });
+
+  it.each([
+    "https://example.com/en-us/card-gallery/",
+    "https://playriftbound.com.evil.example/en-us/card-gallery/",
+    "http://playriftbound.com/en-us/card-gallery/",
+    "https://playriftbound.com/en-us/news/",
+    "https://playriftbound.com/en-us/card-gallery/?source=other",
+    "https://user:password@playriftbound.com/en-us/card-gallery/",
+    "invalid-url",
+  ])("rejects unapproved gallery provenance: %s", (sourceUrl) => {
+    const catalog = normalizeRiftboundCatalog(galleryPayload(), { ...galleryContext, sourceUrl });
+    expect(catalog.provenance.productionEligible).toBe(false);
+    expect(() => assertProductionEligibleRiftboundCatalog(catalog)).toThrow(
+      "official Card Gallery",
+    );
+  });
+
+  it("uses official image accessibility text when structured types are missing", () => {
+    const card = galleryCard();
+    const image = {
+      url: "https://cmsassets.rgpub.io/card.png",
+      accessibilityText: "Riftbound Gear: Test Unit. Printed text.",
+    };
+    const catalog = normalizeRiftboundCatalog(
+      galleryPayload([{ ...card, cardType: { type: [] }, cardImage: image }]),
+      galleryContext,
+    );
+    expect(catalog.cards[0]?.cardType).toBe("gear");
+    expect(() =>
+      normalizeRiftboundCatalog(
+        galleryPayload([{ ...card, cardType: { type: [] } }]),
+        galleryContext,
+      ),
+    ).toThrow("at least one type required");
   });
 
   it("keeps absent statistics absent instead of coercing them to zero", () => {
@@ -132,7 +177,7 @@ describe("Riftbound catalog normalization", () => {
       const rarity = rarities[index % rarities.length]!;
       const card = galleryCard({
         id: `card-${index}`,
-        publicCode: `OGN-${index + 1}/001`,
+        publicCode: "OGN-001/001",
         cardType: { type: [{ id: type, label: type }] },
         domain: { values: [{ id: domain, label: domain }] },
         rarity: { value: { id: rarity, label: rarity } },
@@ -146,14 +191,16 @@ describe("Riftbound catalog normalization", () => {
 
     const token = galleryCard({
       id: "token-card",
-      publicCode: "UNL-T01",
+      publicCode: "OGN-T01",
       cardType: {
         type: [],
         superType: [{ id: "token", label: "Token" }],
       },
     });
     expect(
-      normalizeRiftboundCatalog(galleryPayload([token]), galleryContext).cards[0]?.cardType,
+      normalizeRiftboundCatalog(galleryPayload([galleryCard(), token]), galleryContext).cards.find(
+        (card) => card.canonicalId === "token-card",
+      )?.cardType,
     ).toBe("token");
   });
 
@@ -204,7 +251,7 @@ describe("Riftbound catalog normalization", () => {
 
   it("rejects a gallery payload missing base collector numbers of a declared set", () => {
     const payload = {
-      ...galleryPayload(),
+      ...galleryPayload([galleryCard({ publicCode: "OGN-001/002" })]),
       sets: [{ id: "OGN", name: "Origins", collectorNumberMax: 2 }],
     };
     expect(() => normalizeRiftboundCatalog(payload, galleryContext)).toThrow(
@@ -212,11 +259,18 @@ describe("Riftbound catalog normalization", () => {
     );
   });
 
-  it("rejects gallery catalogs at the production gate", () => {
+  it.each(["OGN-T01", "OGN-R01a", "OGN-SP1/001", "OGN-001a/001"])(
+    "keeps %s out of the base collector range",
+    (publicCode) => {
+      expect(() =>
+        normalizeRiftboundCatalog(galleryPayload([galleryCard({ publicCode })]), galleryContext),
+      ).toThrow("missing base collector numbers 1");
+    },
+  );
+
+  it("accepts official gallery catalogs at the production gate", () => {
     const catalog = normalizeRiftboundCatalog(galleryPayload(), galleryContext);
-    expect(() => assertProductionEligibleRiftboundCatalog(catalog)).toThrow(
-      "authenticated Riot content API provenance",
-    );
+    expect(() => assertProductionEligibleRiftboundCatalog(catalog)).not.toThrow();
   });
 
   it("accepts a versioned authenticated Riot API fixture", () => {
@@ -301,9 +355,70 @@ describe("Riftbound catalog normalization", () => {
           outputDirectory,
           production: true,
         }),
-      ).rejects.toThrow("authenticated Riot content API provenance");
+      ).resolves.toEqual(catalog);
     } finally {
       await rm(outputDirectory, { recursive: true, force: true });
     }
+  });
+});
+
+describe("Riftbound bundled gallery refresh", () => {
+  const base = "https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/";
+  const priorFile = "a".repeat(40) + "-744x1039.png";
+  const nextFile = "b".repeat(40) + "-1488x2078.png";
+  const from = (file: string, scale: number, overrides: Record<string, unknown> = {}) =>
+    normalizeRiftboundCatalog(
+      galleryPayload([
+        galleryCard({
+          cardImage: { url: base + file, dimensions: { width: 744 * scale, height: 1039 * scale } },
+          ...overrides,
+        }),
+      ]),
+      { ...galleryContext, sha256: file.substring(0, 1).repeat(64) },
+    );
+  const prior = from(priorFile, 1);
+  const next = from(nextFile, 2);
+  const face = { file: priorFile, sha256: "c".repeat(64), bytes: 312 };
+  const files = mirroredFiles({ assets: [face] });
+  it("retains a verified face, repeats exactly, then promotes the verified replacement", () => {
+    const deferred = reconcileGallery(next, prior, files);
+    const printing = deferred.cards[0]!.printings[0]!;
+    expect(printing.imageUrl).toBe(base + priorFile);
+    expect(printing.artId).toBe(prior.cards[0]!.printings[0]!.artId);
+    expect(printing.imageDimensions?.width).toBe(744);
+    expect(printing.pendingFace).toMatchObject({
+      imageUrl: base + nextFile,
+      imageDimensions: { width: 1488 },
+    });
+    const fresh = {
+      ...next,
+      provenance: { ...next.provenance, fetchedAt: "2026-10-11T00:00:00Z" },
+    };
+    expect(reconcileGallery(fresh, deferred, files)).toEqual(deferred);
+    expect(reconcileGallery(fresh, deferred)).toEqual(deferred);
+    expect(reconcileGallery(fresh, deferred, new Set([nextFile]))).toEqual(next);
+  });
+  it("requires the same printing and a verified local face", () => {
+    expect(() => reconcileGallery(next, prior)).toThrow(/asset-manifest/);
+    expect(() => reconcileGallery(next, prior, new Set())).toThrow(/No verified face/);
+    expect(() => reconcileGallery({ ...next, cards: [] }, prior, files)).toThrow(
+      /remove Riftbound printings/,
+    );
+    expect(() =>
+      reconcileGallery(
+        { ...next, cards: next.cards.map((card) => ({ ...card, canonicalId: "different" })) },
+        prior,
+        files,
+      ),
+    ).toThrow(/identity/);
+    expect(() =>
+      reconcileGallery(
+        { ...next, provenance: { ...next.provenance, locale: "de-DE" } },
+        prior,
+        files,
+      ),
+    ).toThrow(/locale/);
+    expect(() => mirroredFiles({ assets: [face, face] })).toThrow(/Duplicate/);
+    expect(() => mirroredFiles({ assets: [{ ...face, sha256: "short" }] })).toThrow();
   });
 });

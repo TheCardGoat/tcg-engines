@@ -45,11 +45,8 @@ export const blessingOfVynserakai = definePitchFamily(fabPitchFamilies["blessing
                   },
                   duration: "this-turn",
                   appliesTo: {
-                    next: {
-                      typeBox: {
-                        subtypes: ["Attack"],
-                      },
-                    },
+                    next: {},
+                    events: ["attack"],
                   },
                 },
                 {
@@ -62,11 +59,8 @@ export const blessingOfVynserakai = definePitchFamily(fabPitchFamilies["blessing
                   },
                   duration: "this-turn",
                   appliesTo: {
-                    next: {
-                      typeBox: {
-                        subtypes: ["Attack"],
-                      },
-                    },
+                    next: {},
+                    events: ["attack"],
                   },
                 },
               ],

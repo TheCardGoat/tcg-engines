@@ -38,10 +38,10 @@ export const peterPansShadowNotSewnOnI18n: Record<Languages, I18nProperties> = {
     version: "Décousue",
     text: [
       {
-        title: "<Insaisissable>",
+        title: "<Charge>",
       },
       {
-        title: "<Charge>",
+        title: "<Insaisissable>",
       },
       {
         title: "Sur la pointe des pieds",
@@ -50,18 +50,18 @@ export const peterPansShadowNotSewnOnI18n: Record<Languages, I18nProperties> = {
     ],
   },
   it: {
-    name: "Peter Pan's Shadow",
-    version: "Not Sewn On",
+    name: "Ombra di Peter Pan",
+    version: "Non Cucita",
     text: [
       {
-        title: "<Evasive> (Only characters with Evasive can challenge this character.)",
+        title: "<Lesto> (Questo personaggio può sfidare nel turno in cui è stato giocato.)",
       },
       {
-        title: "<Rush> (This character can challenge the turn they're played.)",
+        title: "<Sfuggente>",
       },
       {
-        title: "Tiptoe",
-        description: "Your other characters with <Rush> gain <Evasive>.",
+        title: "In Punta di Piedi",
+        description: "I tuoi altri personaggi con <Lesto> ottengono <Sfuggente>.",
       },
     ],
   },

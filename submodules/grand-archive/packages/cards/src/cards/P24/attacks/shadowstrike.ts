@@ -25,7 +25,7 @@ export const shadowstrike: GrandArchiveCard<GrandArchiveAbilityDefinition, "card
         power: 4,
       },
       rulesText:
-        "Prepare X. X can't be 0.\n\nShadowstrike gets +X POWER.\n\n[Class Bonus] If Shadowstrike was prepared, it has unblockable. (An attack with unblockable can't be intercepted and ignores taunt.)",
+        "Prepare X. X can't be 0.\n\nAs long as Shadowstrike was prepared, Shadowstrike get +X POWER.\n\n[Class Bonus] As long as Shadowstrike was prepared, it has unblockable. (An attack with unblockable can't be intercepted and ignores taunt.)",
       abilities: [
         {
           id: "o191zv86la-a1",
@@ -51,7 +51,7 @@ export const shadowstrike: GrandArchiveCard<GrandArchiveAbilityDefinition, "card
           id: "o191zv86la-a2",
           kind: "static",
           staticKind: "effects",
-          text: "Shadowstrike gets +X POWER.",
+          text: "As long as Shadowstrike was prepared, Shadowstrike get +X POWER.",
           effects: [
             {
               kind: "continuous",
@@ -59,6 +59,10 @@ export const shadowstrike: GrandArchiveCard<GrandArchiveAbilityDefinition, "card
                 kind: "source",
               },
               affectedSet: "dynamic",
+              condition: {
+                kind: "activation-state",
+                state: "prepared",
+              },
               duration: {
                 kind: "while-source-in-functional-zone",
               },
@@ -83,7 +87,7 @@ export const shadowstrike: GrandArchiveCard<GrandArchiveAbilityDefinition, "card
           id: "o191zv86la-a3",
           kind: "static",
           staticKind: "effects",
-          text: "[Class Bonus] If Shadowstrike was prepared, it has unblockable. (An attack with unblockable can't be intercepted and ignores taunt.)",
+          text: "[Class Bonus] As long as Shadowstrike was prepared, it has unblockable. (An attack with unblockable can't be intercepted and ignores taunt.)",
           restrictions: [
             {
               kind: "static",

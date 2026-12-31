@@ -84,43 +84,40 @@ export const zhangLiaoBloodmonger: GrandArchiveCard<GrandArchiveAbilityDefinitio
             },
           ],
           effect: {
-            kind: "conditional",
-            condition: {
-              kind: "compare",
-              comparison: {
-                left: {
-                  kind: "counter-count",
-                  subject: {
-                    kind: "champion",
-                    player: "controller",
-                  },
-                  counter: "damage",
+            kind: "sequence",
+            effects: [
+              {
+                kind: "deal-damage",
+                source: {
+                  kind: "source",
                 },
-                operator: "eq",
-                right: 0,
-              },
-            },
-            then: {
-              kind: "sequence",
-              effects: [
-                {
-                  kind: "deal-damage",
-                  source: {
-                    kind: "source",
-                  },
-                  recipient: {
-                    kind: "champion",
-                    player: "controller",
-                  },
-                  amount: 20,
-                  preventable: false,
-                },
-                {
-                  kind: "draw",
+                recipient: {
+                  kind: "champion",
                   player: "controller",
-                  amount: 3,
                 },
-              ],
+                amount: 20,
+                preventable: false,
+              },
+              {
+                kind: "draw",
+                player: "controller",
+                amount: 3,
+              },
+            ],
+          },
+          interveningCondition: {
+            kind: "compare",
+            comparison: {
+              left: {
+                kind: "counter-count",
+                subject: {
+                  kind: "champion",
+                  player: "controller",
+                },
+                counter: "damage",
+              },
+              operator: "eq",
+              right: 0,
             },
           },
         },

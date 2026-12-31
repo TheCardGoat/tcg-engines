@@ -37,6 +37,22 @@ export const swuDeathTrooperSquad = {
       rarity: "common",
       imageUrl: "https://cdn.starwarsunlimited.com//08010242_EN_Death_Trooper_Squad_acaee8940c.png",
     },
+    {
+      id: "0101529616",
+      artId: "swu-db:0101529616",
+      setCode: "ASH",
+      collectorNumber: "506",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/506.png",
+    },
+    {
+      id: "4885151170",
+      artId: "swu-db:4885151170",
+      setCode: "ASH",
+      collectorNumber: "744",
+      rarity: "common",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/744.png",
+    },
   ],
 } satisfies SwuUnitCard;
 

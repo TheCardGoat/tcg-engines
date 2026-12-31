@@ -1,5 +1,8 @@
 import { useEffect, type ReactNode } from "react";
 
+import { SimulatorEntityVisualProvider } from "@tcg/simulator-ui";
+import { NarutoCardFace } from "./board/NarutoCardImage";
+
 export interface NarutoSimulatorProvidersProps {
   children: ReactNode;
 }
@@ -22,7 +25,9 @@ export function NarutoSimulatorProviders({ children }: NarutoSimulatorProvidersP
 
   return (
     <div className="naruto-root" data-game="naruto">
-      {children}
+      <SimulatorEntityVisualProvider renderer={NarutoCardFace}>
+        {children}
+      </SimulatorEntityVisualProvider>
     </div>
   );
 }

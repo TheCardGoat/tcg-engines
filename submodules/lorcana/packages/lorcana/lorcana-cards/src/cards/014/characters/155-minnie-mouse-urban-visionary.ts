@@ -1,6 +1,9 @@
-import type { CharacterCard, Effect } from "@tcg/lorcana-types";
-import { ward } from "../../../helpers/abilities";
+import type { CharacterCard } from "@tcg/lorcana-types";
 import { minnieMouseUrbanVisionaryI18n } from "./155-minnie-mouse-urban-visionary.i18n";
+
+import type { Effect } from "@tcg/lorcana-types";
+
+import { ward } from "../../../helpers/abilities";
 
 const returnOneInk: Effect = {
   type: "optional",
@@ -44,6 +47,7 @@ export const minnieMouseUrbanVisionary: CharacterCard = {
   inkable: true,
   externalIds: {
     lorcast: "crd_3c5e60f59da54544b4757e8f00d5c902",
+    tcgPlayer: "722505",
   },
   text: [
     {

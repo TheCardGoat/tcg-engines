@@ -167,7 +167,7 @@ export const devisedConspiracy: GrandArchiveCard<GrandArchiveAbilityDefinition, 
                         effects: [
                           {
                             kind: "banish",
-                            player: "event-recipient-controller",
+                            player: "controller",
                             selection: {
                               id: "banished-hit-card",
                               kind: "choice",

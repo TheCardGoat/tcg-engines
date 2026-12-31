@@ -6,9 +6,9 @@ export const missBiancaUnwaveringAgentI18n: Record<Languages, I18nProperties> = 
     version: "Unwavering Agent",
     text: [
       {
-        title: "HAVE",
+        title: "HAVE A LITTLE FAITH",
         description:
-          "A LITTLE FAITH If you have an Ally character in play, you pay 2 {I} less to play this character.",
+          "If you have an Ally character in play, you pay 2 {I} less to play this character.",
       },
     ],
   },

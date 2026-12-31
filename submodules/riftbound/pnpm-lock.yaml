@@ -18,6 +18,9 @@ catalogs:
     '@typescript/native-preview':
       specifier: npm:typescript@7.0.2
       version: 7.0.2
+    edmonds-blossom-fixed:
+      specifier: 1.0.1
+      version: 1.0.1
     sanitize-html:
       specifier: ^2.17.0
       version: 2.17.6
@@ -96,6 +99,34 @@ importers:
         specifier: npm:@voidzero-dev/vite-plus-test@0.1.24
         version: '@voidzero-dev/vite-plus-test@0.1.24(patch_hash=f54f4f3c30095637c7c946ca4e37e64c4f09dfee2c1c28ddbdab2bf6af337d39)(@types/node@24.13.3)(@typescript/typescript6@6.0.2)(vite@8.1.5(@types/node@24.13.3))'
 
+  packages/engine:
+    dependencies:
+      '@tcg/riftbound-cards':
+        specifier: workspace:*
+        version: link:../cards
+      '@tcg/riftbound-types':
+        specifier: workspace:*
+        version: link:../types
+      edmonds-blossom-fixed:
+        specifier: 'catalog:'
+        version: 1.0.1
+    devDependencies:
+      '@types/node':
+        specifier: 'catalog:'
+        version: 24.13.3
+      '@typescript/native':
+        specifier: 'catalog:'
+        version: typescript@7.0.2
+      typescript:
+        specifier: 'catalog:'
+        version: '@typescript/typescript6@6.0.2'
+      vite-plus:
+        specifier: 'catalog:'
+        version: 0.2.4(@types/node@24.13.3)(@typescript/typescript6@6.0.2)(vite@8.1.5(@types/node@24.13.3))
+      vitest:
+        specifier: npm:@voidzero-dev/vite-plus-test@0.1.24
+        version: '@voidzero-dev/vite-plus-test@0.1.24(patch_hash=f54f4f3c30095637c7c946ca4e37e64c4f09dfee2c1c28ddbdab2bf6af337d39)(@types/node@24.13.3)(@typescript/typescript6@6.0.2)(vite@8.1.5(@types/node@24.13.3))'
+
   packages/types:
     dependencies:
       '@tcg/card-model':
@@ -111,6 +142,24 @@ importers:
       vite-plus:
         specifier: 'catalog:'
         version: 0.2.4(@types/node@24.13.3)(@typescript/typescript6@6.0.2)(vite@8.1.5(@types/node@24.13.3))
+
+  tools/openspiel:
+    devDependencies:
+      '@types/node':
+        specifier: 'catalog:'
+        version: 24.13.3
+      '@typescript/native':
+        specifier: 'catalog:'
+        version: typescript@7.0.2
+      typescript:
+        specifier: 'catalog:'
+        version: '@typescript/typescript6@6.0.2'
+      vite-plus:
+        specifier: 'catalog:'
+        version: 0.2.4(@types/node@24.13.3)(@typescript/typescript6@6.0.2)(vite@8.1.5(@types/node@24.13.3))
+      vitest:
+        specifier: npm:@voidzero-dev/vite-plus-test@0.1.24
+        version: '@voidzero-dev/vite-plus-test@0.1.24(patch_hash=f54f4f3c30095637c7c946ca4e37e64c4f09dfee2c1c28ddbdab2bf6af337d39)(@types/node@24.13.3)(@typescript/typescript6@6.0.2)(vite@8.1.5(@types/node@24.13.3))'
 
   tools/parser:
     dependencies:
@@ -995,6 +1044,9 @@ packages:
     resolution: {integrity: sha512-qI4JLRKnSzqFqr7hAlS5xQDusBCjKSEG4t4+7aNrIQMHBcsC2TGEhuyABJdYkgSewL57PNLYEiibY2iPKhKpaA==}
     engines: {node: '>=20.19.0'}
 
+  edmonds-blossom-fixed@1.0.1:
+    resolution: {integrity: sha512-wtpraSt4yJeUpNU8RGC4q2JBxsJbHFxI7/htm/mS4FgxSN90WBwmgE7QZwpcY70KJRqmfLCNxU49UIc+DfzLKQ==}
+
   entities@4.5.0:
     resolution: {integrity: sha512-V0hjH4dGPh9Ao5p0MoRY6BVqtwCjhz6vI5LT8AJ55H+4g9/4vbHx1I54fS0XuclLhDHArPQCiMjDxjaL8fPxhw==}
     engines: {node: '>=0.12'}
@@ -1873,6 +1925,8 @@ snapshots:
       dom-serializer: 3.1.1
       domelementtype: 3.0.0
       domhandler: 6.0.1
+
+  edmonds-blossom-fixed@1.0.1: {}
 
   entities@4.5.0: {}
 

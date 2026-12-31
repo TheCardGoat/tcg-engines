@@ -1,3 +1,8 @@
+import { spiritOfFire, lorraineWanderingWarrior, lorraineBlademaster } from "../../../index.ts";
+import {
+  restoreGrandArchiveMatchSnapshot,
+  serializeGrandArchiveMatchSnapshot,
+} from "@tcg/grand-archive-engine/simulator";
 import type { GrandArchiveAbilityDefinition, GrandArchiveCard } from "@tcg/grand-archive-types";
 import { GrandArchiveTestEngine } from "@tcg/grand-archive-engine/testing";
 import { describe, expect, it } from "vitest";
@@ -265,3 +270,128 @@ describe("Ignis Deus — paid level-one materialization and lasting level restri
         ).toBe(spirit ? two.canonicalId : one.canonicalId);
       });
 });
+
+for (const actor of ["p1", "p2"]) {
+  for (const declineAt of ["search", "announcement"] as const) {
+    it(`${actor}: private Ignis Deus ${declineAt} decline does not impose its conditional restriction`, () => {
+      const game = GrandArchiveTestEngine.startFixture({
+        playerOne: {
+          id: actor,
+          champion: spiritOfFire,
+          zones: {
+            hand: [ignisDeus, woodlandSquirrels, woodlandSquirrels],
+            "material-deck": [lorraineWanderingWarrior, lorraineBlademaster],
+            "main-deck": Array.from({ length: 8 }, () => woodlandSquirrels),
+            graveyard: [idleThoughts, idleThoughts, idleThoughts],
+          },
+        },
+        playerTwo: {
+          id: actor === "p1" ? "p2" : "p1",
+          champion: spiritOfFire,
+          zones: { "main-deck": Array.from({ length: 8 }, () => woodlandSquirrels) },
+        },
+      });
+      const player = game.player(actor);
+      player.activate(ignisDeus, {
+        reservePayment: player
+          .cards(woodlandSquirrels, { zone: "hand" })
+          .map((c) => ({ kind: "card", cardId: c.objectId })),
+      });
+      passEffectsStack(game);
+      if (declineAt === "announcement") {
+        answerDecision(game, "resolve-effect-choice", [
+          player.card(lorraineWanderingWarrior).objectId,
+        ]);
+        expect(game.state.decision?.kind).toBe("announce-effect-materialization");
+      }
+      const restored = GrandArchiveTestEngine.fromState(
+        game.program,
+        restoreGrandArchiveMatchSnapshot(
+          game.program,
+          JSON.parse(JSON.stringify(serializeGrandArchiveMatchSnapshot(game.state))),
+        ),
+      );
+      answerDecision(
+        restored,
+        declineAt === "search" ? "resolve-effect-choice" : "announce-effect-materialization",
+        declineAt === "search" ? [] : false,
+      );
+      passEffectsStack(restored);
+      const p = restored.player(actor);
+      expect(restored.state.decision).toBeNull();
+      expect(p.cards(lorraineWanderingWarrior, { zone: "material-deck" })).toHaveLength(1);
+      expect(p.zone("memory")).toHaveLength(2);
+      expect(p.cards(ignisDeus, { zone: "graveyard" })).toHaveLength(1);
+      // Later ordinary level-ups prove that declining the attempt did not install its rule.
+      for (const [card, cost] of [
+        [lorraineWanderingWarrior, 1],
+        [lorraineBlademaster, 2],
+      ] as const) {
+        reachMaterialization(restored, actor);
+        p.materialize(card, {
+          floatingMemoryCardIds: p
+            .cards(idleThoughts, { zone: "graveyard" })
+            .slice(0, cost)
+            .map((c) => c.objectId),
+        });
+        passEffectsStack(restored);
+      }
+      expect(restored.state.objects[p.card(spiritOfFire).objectId]?.activeDefinitionId).toBe(
+        lorraineBlademaster.canonicalId,
+      );
+    });
+  }
+}
+
+for (const actor of ["p1", "p2"]) {
+  it(`${actor}: a revealed legal Ignis champion is mandatory despite outcome tracking`, () => {
+    const base = GrandArchiveTestEngine.startFixture({
+      playerOne: {
+        id: actor,
+        champion: spiritOfFire,
+        zones: {
+          hand: [ignisDeus, woodlandSquirrels, woodlandSquirrels],
+          "material-deck": [lorraineWanderingWarrior],
+        },
+      },
+      playerTwo: { id: actor === "p1" ? "p2" : "p1", champion: spiritOfFire },
+    });
+    const selected = base.player(actor).card(lorraineWanderingWarrior).objectId;
+    // Explicit public-card setup exercises Searching and Finding 1.1.1.
+    const game = GrandArchiveTestEngine.fromState(base.program, {
+      ...base.state,
+      objects: {
+        ...base.state.objects,
+        [selected]: { ...base.state.objects[selected]!, facing: "face-up" },
+      },
+    });
+    const p = game.player(actor);
+    p.activate(ignisDeus, {
+      reservePayment: p
+        .cards(woodlandSquirrels, { zone: "hand" })
+        .map((c) => ({ kind: "card", cardId: c.objectId })),
+    });
+    passEffectsStack(game);
+    const atSearch = game.state;
+    expect(() => answerDecision(game, "resolve-effect-choice", [])).toThrow();
+    expect(game.state).toEqual(atSearch);
+    answerDecision(game, "resolve-effect-choice", [selected]);
+    const restored = GrandArchiveTestEngine.fromState(
+      game.program,
+      restoreGrandArchiveMatchSnapshot(
+        game.program,
+        JSON.parse(JSON.stringify(serializeGrandArchiveMatchSnapshot(game.state))),
+      ),
+    );
+    const atAnnouncement = restored.state;
+    expect(() => answerDecision(restored, "announce-effect-materialization", false)).toThrow();
+    expect(restored.state).toEqual(atAnnouncement);
+    answerDecision(restored, "announce-effect-materialization", {});
+    passEffectsStack(restored);
+    expect(
+      restored.state.objects[restored.player(actor).card(spiritOfFire).objectId]
+        ?.activeDefinitionId,
+    ).toBe(lorraineWanderingWarrior.canonicalId);
+    expect(restored.state.decision).toBeNull();
+  });
+}

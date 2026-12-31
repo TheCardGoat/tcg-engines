@@ -186,7 +186,7 @@ it("inspects only authorized Main Deck reveals without implying deck order", asy
   });
   fireEvent.click(
     within(screen.getByRole("region", { name: "Your arena" })).getByRole("button", {
-      name: /Deck,/,
+      name: "Deck, 40 cards",
     }),
   );
   const dialog = await screen.findByRole("dialog");
@@ -207,7 +207,15 @@ it("keeps a rejected pregame completion visible and retryable", () => {
   expect(submit).not.toHaveBeenCalled();
   fireEvent.click(screen.getByRole("button", { name: "Continue to starting champions" }));
   expect(submit).toHaveBeenCalled();
-  expect(screen.getByTestId("interaction-resolution-prompt")).toBeTruthy();
+  expect(submit).toHaveBeenCalledTimes(1);
+  const retry = within(screen.getByRole("region", { name: "Current game prompt" })).getByRole(
+    "button",
+    { name: "Retry choice" },
+  );
+  expect(retry.hasAttribute("disabled")).toBe(false);
+  fireEvent.click(retry);
+  expect(submit).toHaveBeenCalledTimes(2);
+  expect(submit.mock.calls[1]).toEqual(submit.mock.calls[0]);
 });
 
 it("allows retrying a pregame action rejected asynchronously at the same state version", () => {
@@ -262,7 +270,7 @@ it.each(["main-deck", "material-deck"] as const)(
     const view = render(element([zeta.id, alpha.id]));
     fireEvent.click(
       within(screen.getByRole("region", { name: "Your arena" })).getByRole("button", {
-        name: zoneName === "main-deck" ? /Deck,/ : /Material,/,
+        name: zoneName === "main-deck" ? "Deck, 40 cards" : "Material, 40 cards",
       }),
     );
     const dialog = await screen.findByRole("dialog");

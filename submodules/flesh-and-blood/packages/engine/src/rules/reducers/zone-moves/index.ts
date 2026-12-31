@@ -34,6 +34,7 @@ export function reduceZoneMoveEvent(
     case "draw":
     case "reveal":
     case "look":
+    case "cut":
     case "opt":
       return reduceDrawDiscard(state, event);
     case "create":

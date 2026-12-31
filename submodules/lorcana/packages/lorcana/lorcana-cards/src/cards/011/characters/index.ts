@@ -195,3 +195,4 @@ export { angelExperiment624Enchanted } from "./238-angel-experiment-624-enchante
 export { darkwingDuckCoolUnderPressureEnchanted } from "./239-darkwing-duck-cool-under-pressure-enchanted";
 export { pocahontasPeacekeeperIconic } from "./241-pocahontas-peacekeeper-iconic";
 export { moanaCuriousExplorerIconic } from "./242-moana-curious-explorer-iconic";
+export { svenLeapingReindeerIconic } from "./243-sven-leaping-reindeer-iconic";

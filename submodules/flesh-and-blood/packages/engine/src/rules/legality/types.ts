@@ -48,10 +48,7 @@ export interface FabPlayRequest {
    * procedure; other values are opaque continuous-effect permission ids. */
   readonly playPermissionId?: string;
   readonly attackTargetId?: string | null;
-  /**
-   * Optional additional opposing hero (player id) when an additional-hero
-   * attack-target rule applies to this attack (Bolfar multi-target).
-   */
+  /** Second opposing target in controller-selected damage order (CR 7.5.2c). */
   readonly additionalAttackTargetId?: string | null;
   /** Required declaration for split cards; absent for ordinary cards. */
   readonly playMethod?: FabSplitPlayMethod;
@@ -69,6 +66,7 @@ export interface FabPlayQuoteBase {
   }[];
   /** Permission chosen for this exact quote, including ordinary base play. */
   readonly selectedPlayPermissionId: string | null;
+  readonly playLimits?: readonly import("../ability-limits.ts").FabPlayLimit[];
   readonly requiredDeclarations: readonly ("mode" | "target" | "effect-cost")[];
   readonly alternativeCosts: readonly string[];
   readonly additionalCosts: readonly string[];
@@ -77,13 +75,20 @@ export interface FabPlayQuoteBase {
     | { readonly reduce: import("@tcg/flesh-and-blood-types").FabAmount }
     | { readonly increase: number }
     | null;
+  /** CR 5.1.3a. Signed constant before the cost floor, or a waived X cost. */
+  readonly variableCostBase?: number | "free";
   readonly resourceCost: number | null;
   readonly actionPointCost: number | null;
   readonly effectIds: readonly string[];
   readonly isAttack: boolean;
   readonly timing: FabPlayTiming | null;
   readonly attackTarget: FabAttackTarget | null;
-  /** Extra hero targets when additional-hero grant is active and requested. */
+  /** Fixed optional resource payment tied to declaring a second target. */
+  readonly extraTargetCost?: {
+    readonly abilityId: string;
+    readonly resources: number;
+    readonly selected: boolean;
+  };
   readonly additionalAttackTargets: readonly FabAttackTarget[];
   /** Captured declaration, persisted into the play procedure and layer LKI. */
   readonly splitPlayMethod: FabSplitPlayMethod | null;

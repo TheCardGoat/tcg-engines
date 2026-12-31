@@ -84,36 +84,33 @@ export const leranPastoralHymns: GrandArchiveCard<GrandArchiveAbilityDefinition,
             },
           ],
           effect: {
-            kind: "conditional",
-            condition: {
-              kind: "player-property-compare",
-              players: "event-actor",
-              quantifier: "any",
-              property: "influence",
-              operator: "gte",
-              value: 8,
+            kind: "deal-damage",
+            source: {
+              kind: "source",
             },
-            then: {
-              kind: "deal-damage",
-              source: {
-                kind: "source",
-              },
-              recipient: {
-                kind: "champion",
-                player: "event-actor",
-              },
-              amount: {
-                kind: "calculate",
-                operator: "subtract",
-                operands: [
-                  {
-                    kind: "variable",
-                    symbol: "X",
-                  },
-                  7,
-                ],
-              },
+            recipient: {
+              kind: "champion",
+              player: "event-actor",
             },
+            amount: {
+              kind: "calculate",
+              operator: "subtract",
+              operands: [
+                {
+                  kind: "variable",
+                  symbol: "X",
+                },
+                7,
+              ],
+            },
+          },
+          interveningCondition: {
+            kind: "player-property-compare",
+            players: "event-actor",
+            quantifier: "any",
+            property: "influence",
+            operator: "gte",
+            value: 8,
           },
         },
       ],

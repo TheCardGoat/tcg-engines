@@ -41,6 +41,22 @@ export const swuAlphabetSquadronUwingQuietDevotion = {
       imageUrl:
         "https://cdn.starwarsunlimited.com//08010159_EN_Alphabet_Squadron_U_Wing_aed62d89b2.png",
     },
+    {
+      id: "5585857508",
+      artId: "swu-db:5585857508",
+      setCode: "ASH",
+      collectorNumber: "661",
+      rarity: "uncommon",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/661.png",
+    },
+    {
+      id: "6913380459",
+      artId: "swu-db:6913380459",
+      setCode: "ASH",
+      collectorNumber: "423",
+      rarity: "uncommon",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/423.png",
+    },
   ],
   abilities: [
     {

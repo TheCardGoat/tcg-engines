@@ -1,6 +1,7 @@
 import type { CharacterCard } from "@tcg/lorcana-types";
-import { resist } from "../../../helpers/abilities/resist";
 import { flashEfficientClerkI18n } from "./171-flash-efficient-clerk.i18n";
+
+import { resist } from "../../../helpers/abilities/resist";
 
 export const flashEfficientClerk: CharacterCard = {
   id: "Kk7",
@@ -30,12 +31,16 @@ export const flashEfficientClerk: CharacterCard = {
   willpower: 2,
   lore: 2,
   inkable: false,
+  externalIds: {
+    lorcast: "crd_9c9c93aa9ff74b5087878c605929edaf",
+    tcgPlayer: "722521",
+  },
   text: [
     {
       title: "Resist +1",
     },
     {
-      title: "Take... Your... Time",
+      title: "TAKE... YOUR... TIME",
       description: "All characters lose Rush and can't gain Rush.",
     },
   ],

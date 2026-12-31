@@ -8,18 +8,18 @@ export const gastonArrogantHunterI18n: Record<Languages, I18nProperties> = {
   },
   de: {
     name: "Gaston",
-    version: "Arrogant Hunter",
-    text: "<Reckless> (This character can't quest and must challenge each turn if able.)",
+    version: "Arroganter Jäger",
+    text: "<Impulsiv>",
   },
   fr: {
     name: "Gaston",
-    version: "Arrogant Hunter",
-    text: "<Reckless> (This character can't quest and must challenge each turn if able.)",
+    version: "Chasseur arrogant",
+    text: "<Combattant>",
   },
   it: {
     name: "Gaston",
-    version: "Arrogant Hunter",
-    text: "<Reckless> (This character can't quest and must challenge each turn if able.)",
+    version: "Cacciatore Arrogante",
+    text: "<Attaccabrighe>",
   },
   es: {
     name: "Gastón",

@@ -8,6 +8,7 @@ export const swuNavalIntelligenceHq = {
   id: "2696059415",
   rarity: "common",
   aspects: ["aggression"],
+  traits: ["coruscant"],
   types: ["base"],
   setId: {
     set: "SEC",

@@ -586,11 +586,11 @@ const grandArchiveCardChunk0: GrandArchiveCatalog["cards"] = [
     durability: null,
     speed: "slow",
     effect:
-      "Your champion gains **taunt** until the beginning of your next turn. *(While awake, this unit must be targeted before other units you control during your opponents' attack declarations if able.)*\n\n[Class Bonus] **Floating Memory**",
+      "Your champion gains **taunt** until the beginning of your next turn. *(While awake, this unit must be targeted before other objects you control during your opponents' attack declarations if able.)*\n\n[Class Bonus] **Floating Memory**",
     effectRaw:
-      "Your champion gains taunt until the beginning of your next turn. (While awake, this unit must be targeted before other units you control during your opponents' attack declarations if able.)\n\n[Class Bonus] Floating Memory",
+      "Your champion gains taunt until the beginning of your next turn. (While awake, this unit must be targeted before other objects you control during your opponents' attack declarations if able.)\n\n[Class Bonus] Floating Memory",
     effectHtml:
-      '<span class="effect__block">Your champion gains <span class="effect__label">taunt</span> until the beginning of your next turn. <span class="effect__reminder">(While awake, this unit must be targeted before other units you control during your opponents\' attack declarations if able.)</span></span><span class="effect__bubble">Class Bonus</span>  <span class="effect__label">Floating Memory</span>',
+      '<span class="effect__block">Your champion gains <span class="effect__label">taunt</span> until the beginning of your next turn. <span class="effect__reminder">(While awake, this unit must be targeted before other objects you control during your opponents\' attack declarations if able.)</span></span><span class="effect__bubble">Class Bonus</span>  <span class="effect__label">Floating Memory</span>',
     legality: null,
     references: [],
     referencedBy: [],
@@ -1402,7 +1402,7 @@ const grandArchiveCardChunk0: GrandArchiveCatalog["cards"] = [
       "Intercept\n\nOn Enter: You may reveal two Slime cards from your hand and/or memory. If you do, draw a card.",
     effectHtml:
       '<span class="effect__block"><span class="effect__label">Intercept</span></span><span class="effect__label">On Enter:</span> You may reveal two Slime cards from your hand and&#47;or memory. If you do, draw a card.',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -3768,7 +3768,7 @@ const grandArchiveCardChunk0: GrandArchiveCatalog["cards"] = [
       "(Attack cards allow your champion to perform an attack with up to one weapon. Rest your champion as an additional cost to activate this card.)\n\n[Class Bonus] On Attack: You may discard a card. If you do, draw a card.",
     effectHtml:
       '<span class="effect__block"><span class="effect__reminder">(Attack cards allow your champion to perform an attack with up to one weapon. Rest your champion as an additional cost to activate this card.)</span></span><span class="effect__bubble">Class Bonus</span>  <span class="effect__label">On Attack: </span>You may discard a card. If you do, draw a card.',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -4493,7 +4493,7 @@ const grandArchiveCardChunk0: GrandArchiveCatalog["cards"] = [
       "Recover 3. (To recover, remove that many damage counters from your champion.)\n\n[Class Bonus] [Level 5+] Recover 3.\n\n[Class Bonus] Floating Memory",
     effectHtml:
       '<span class="effect__block"><span class="effect__label">Recover 3</span>. <span class="effect__reminder">(To <span class="effect__label">recover</span>, remove that many damage counters from your champion.)</span></span><span class="effect__block"><span class="effect__bubble">Class Bonus</span>  <span class="effect__bubble">Level 5+</span>  <span class="effect__label">Recover 3</span>.</span><span class="effect__bubble">Class Bonus</span>  <span class="effect__label">Floating Memory</span>',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -5170,7 +5170,7 @@ const grandArchiveCardChunk0: GrandArchiveCatalog["cards"] = [
       "(Exalted — This element is enabled for you as long as you have another advanced element enabled.)\n\nElysian Aura\n\n[Dante Bonus] On Enter: Put the top three cards of your deck into your graveyard. Then empower X, where X is the amount of water element cards in your graveyard.",
     effectHtml:
       '<span class="effect__block"><span class="effect__reminder">(Exalted — This element is enabled for you as long as you have another advanced element enabled.)</span></span><span class="effect__block"><span class="effect__label">Elysian Aura</span></span><span class="effect__bubble">Dante Bonus</span>  <span class="effect__label">On Enter:</span> Put the top three cards of your deck into your graveyard. Then <span class="effect__label">empower X</span>, where <span class="effect__label">X</span> is the amount of water element cards in your graveyard.',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -6522,7 +6522,7 @@ const grandArchiveCardChunk0: GrandArchiveCatalog["cards"] = [
       "Non-Champion Object Link\n\nOn Enter: Put two static counters on linked object. Then if there are four or more static counters on it, draw a card into your memory.",
     effectHtml:
       '<span class="effect__block"><span class="effect__label">Non-Champion Object Link</span></span><span class="effect__label">On Enter:</span> Put two <span class="effect__label">static</span> counters on linked object. Then if there are four or more <span class="effect__label">static</span> counters on it, draw a card into your memory.',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -9251,7 +9251,7 @@ const grandArchiveCardChunk1: GrandArchiveCatalog["cards"] = [
       "[Class Bonus] Fast Activation (You may activate this card at fast speed.)\n\nPut a buff counter on each Human ally you control. Until end of turn, Human allies that enter the field under your control enter with an additional buff counter on them.",
     effectHtml:
       '<span class="effect__block"><span class="effect__bubble">Class Bonus</span>  <span class="effect__label">Fast Activation</span> <span class="effect__reminder">(You may activate this card at fast speed.)</span></span>Put a <span class="effect__label">buff</span> counter on each Human ally you control. Until end of turn, Human allies that enter the field under your control enter with an additional <span class="effect__label">buff</span> counter on them.',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -13168,7 +13168,7 @@ const grandArchiveCardChunk1: GrandArchiveCatalog["cards"] = [
       "On Enter: The next VelTech item card you activate targeting VelTech QA Tester this turn costs 3 less to activate. ",
     effectHtml:
       '<span class="effect__label">On Enter:</span> The next VelTech item card you activate targeting VelTech QA Tester this turn costs 3 less to activate. ',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -13226,7 +13226,7 @@ const grandArchiveCardChunk1: GrandArchiveCatalog["cards"] = [
       "On Enter: If you control an Elysian object, Blightheart Thaumaturge gets +2POWER until end of turn.",
     effectHtml:
       '<span class="effect__label">On Enter: </span>If you control an Elysian object, Blightheart Thaumaturge gets +2<span class="effect__icon effect__icon--sword"></span> until end of turn.',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -13588,7 +13588,7 @@ const grandArchiveCardChunk1: GrandArchiveCatalog["cards"] = [
       "Sword Weapon Link\n\n[Lorraine Bonus] Linked weapon has spellshroud and gets +1POWER for each static counter on it.\n\n[Lorraine Bonus] [Element Bonus] At the beginning of your end phase, if this card is in your banishment, put a static counter on a Sword weapon you control and each object linked to it.",
     effectHtml:
       '<span class="effect__block"><span class="effect__label">Sword Weapon Link</span></span><span class="effect__block"><span class="effect__bubble">Lorraine Bonus</span>  Linked weapon has <span class="effect__label">spellshroud</span> and gets +1<span class="effect__icon effect__icon--sword"></span> for each <span class="effect__label">static</span> counter on it.</span><span class="effect__bubble">Lorraine Bonus</span>  <span class="effect__bubble">Element Bonus</span>  At the beginning of your end phase, if this card is in your banishment, put a <span class="effect__label">static</span> counter on a Sword weapon you control and each object linked to it.',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -14185,7 +14185,7 @@ const grandArchiveCardChunk1: GrandArchiveCatalog["cards"] = [
       "Elysian Aura (As long as you control an object with Elysian Aura, Aenean Spell cards you own activate and resolve as if your champion got +2 level. Does not stack.)\n\nStealth (This unit can’t be targeted by attacks unless permitted by true sight.)",
     effectHtml:
       '<span class="effect__block"><span class="effect__label">Elysian Aura</span> <span class="effect__reminder">(As long as you control an object with <span class="effect__label">Elysian Aura</span>, Aenean Spell cards you own activate and resolve as if your champion got +2 level. Does not stack.)</span></span><span class="effect__label">Stealth</span> <span class="effect__reminder">(This unit can’t be targeted by attacks unless permitted by <span class="effect__label">true sight.</span>)</span>',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [
       {
@@ -14280,7 +14280,7 @@ const grandArchiveCardChunk1: GrandArchiveCatalog["cards"] = [
     effectRaw: "VelTech Gear Hoarder gets +1POWER and +1LIFE for each VelTech item linked to it.",
     effectHtml:
       'VelTech Gear Hoarder gets +1<span class="effect__icon effect__icon--sword"></span> and +1<span class="effect__icon effect__icon--heart"></span> for each VelTech item linked to it.',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -14594,7 +14594,7 @@ const grandArchiveCardChunk1: GrandArchiveCatalog["cards"] = [
       "[Class Bonus] [Level 3+] This card costs 2 less to activate.\n\nReturn target Spell card from your graveyard to your memory.\n\n[Class Bonus] [Level 5+] Reveal up to two wind element cards from your memory and return them to your hand. Then empower 2.",
     effectHtml:
       '<span class="effect__block"><span class="effect__bubble">Class Bonus</span>  <span class="effect__bubble">Level 3+</span>  This card costs 2 less to activate.</span><span class="effect__block">Return target Spell card from your graveyard to your memory.</span><span class="effect__bubble">Class Bonus</span>  <span class="effect__bubble">Level 5+</span>  Reveal up to two wind element cards from your memory and return them to your hand. Then <span class="effect__label">empower 2</span>.',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -14652,7 +14652,7 @@ const grandArchiveCardChunk1: GrandArchiveCatalog["cards"] = [
       'Ally Link\n\nLinked ally gets +2POWER and has "On Attack: Banish a card at random from your memory. If you do, draw a card."',
     effectHtml:
       '<span class="effect__block"><span class="effect__label">Ally Link</span></span>Linked ally gets +2<span class="effect__icon effect__icon--sword"></span> and has "<span class="effect__label">On Attack: </span>Banish a card at random from your memory. If you do, draw a card."',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -14791,7 +14791,7 @@ const grandArchiveCardChunk1: GrandArchiveCatalog["cards"] = [
       "Fanned Synchron can't be suppressed.\n\nWhenever an on enter ability of a non-champion object you don't control triggers, that object deals 1 damage to its controller’s champion. If that object is wind element, that object deals 3 damage to its controller's champion instead. ",
     effectHtml:
       '<span class="effect__block">Fanned Synchron can\'t be <span class="effect__label">suppressed</span>.</span>Whenever an <span class="effect__label">on enter</span> ability of a non-champion object you don\'t control triggers, that object deals 1 damage to its controller’s champion. If that object is wind element, that object deals 3 damage to its controller\'s champion instead. ',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -15534,7 +15534,7 @@ const grandArchiveCardChunk1: GrandArchiveCatalog["cards"] = [
       "Deluge 3 — As long as you have three or more water element cards in your graveyard, Current Groover gets +1POWER.\n\nWhenever you activate a Harmony or Melody card, target player puts the top three cards of their deck into their graveyard.",
     effectHtml:
       '<span class="effect__block"><span class="effect__label"><span class="effect__reminder">Deluge 3 —</span></span> As long as you have three or more water element cards in your graveyard, Current Groover gets +1<span class="effect__icon effect__icon--sword"></span>.</span>Whenever you activate a Harmony or Melody card, target player puts the top three cards of their deck into their graveyard.',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -16172,7 +16172,7 @@ const grandArchiveCardChunk1: GrandArchiveCatalog["cards"] = [
       "Deluge 3 — As long as there are three or more water element cards in your graveyard, Fountain Bladehand gets +1POWER and +1LIFE.\n\nFloating Memory (While paying for a memory cost, you may banish this card from your graveyard to pay for 1 of that cost.)",
     effectHtml:
       '<span class="effect__block"><span class="effect__label"><span class="effect__reminder">Deluge 3 —</span></span> As long as there are three or more water element cards in your graveyard, Fountain Bladehand gets +1<span class="effect__icon effect__icon--sword"></span> and +1<span class="effect__icon effect__icon--heart"></span>.</span><span class="effect__label">Floating Memory</span> <span class="effect__reminder">(While paying for a memory cost, you may banish this card from your graveyard to pay for 1 of that cost.)</span>',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -17043,7 +17043,7 @@ const grandArchiveCardChunk2: GrandArchiveCatalog["cards"] = [
       "[Class Bonus] On Attack: You may remove a durability counter from a weapon you control. If you do, this attack gets +1POWER. (Apply this effect only if your champion's class matches this card's class.)",
     effectHtml:
       '<span class="effect__bubble">Class Bonus</span>  <span class="effect__label">On Attack: </span>You may remove a <span class="effect__label">durability</span> counter from a weapon you control. If you do, this attack gets +1<span class="effect__icon effect__icon--sword"></span>. <span class="effect__reminder">(Apply this effect only if your champion\'s class matches this card\'s class.)</span>',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -19378,7 +19378,7 @@ const grandArchiveCardChunk2: GrandArchiveCatalog["cards"] = [
       "Dante Lineage\n\nWhenever an empowered Spell action source you control deals damage for the first time, you may recover 2.\n\n(X), REST: Deal X unpreventable damage to Dante and empower X. X can't be 0 or greater than 4.",
     effectHtml:
       '<span class="effect__block"><span class="effect__label">Dante Lineage</span></span><span class="effect__block">Whenever an <span class="effect__label">empowered</span> Spell action source you control deals damage for the first time, you may <span class="effect__label">recover 2</span>.</span><span class="effect__bubble effect__bubble--yellow ml-2">X</span>,<span class="effect__icon effect__icon--rest"></span>: Deal <span class="effect__label">X</span> unpreventable damage to Dante and <span class="effect__label">empower X</span>. <span class="effect__label">X</span> can\'t be 0 or greater than 4.',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -19818,7 +19818,7 @@ const grandArchiveCardChunk2: GrandArchiveCatalog["cards"] = [
       "[Class Bonus] This card costs 1 less to activate. \n\nScavenge 6 for an ally card. (To scavenge an amount, reveal cards from the top of your deck until you reveal that many cards or until you reveal the specified card. Put the specified card into your hand and the rest on the bottom of your deck in a random order.)",
     effectHtml:
       '<span class="effect__block"><span class="effect__bubble">Class Bonus</span>  This card costs 1 less to activate. </span><span class="effect__label">Scavenge 6</span> for an ally card. <span class="effect__reminder">(To <span class="effect__label">scavenge</span> an amount, reveal cards from the top of your deck until you reveal that many cards or until you reveal the specified card. Put the specified card into your hand and the rest on the bottom of your deck in a random order.)</span>',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -21311,11 +21311,11 @@ const grandArchiveCardChunk2: GrandArchiveCatalog["cards"] = [
     durability: null,
     speed: "slow",
     effect:
-      "This card costs 2 more to activate if it targets a regalia.\n\nDestroy target item or weapon.",
+      "This card costs 2 more to activate if its activation targets a regalia.\n\nDestroy target item or weapon.",
     effectRaw:
-      "This card costs 2 more to activate if it targets a regalia.\n\nDestroy target item or weapon.",
+      "This card costs 2 more to activate if its activation targets a regalia.\n\nDestroy target item or weapon.",
     effectHtml:
-      '<span class="effect__block">This card costs 2 more to activate if it targets a regalia.</span>Destroy target item or weapon.',
+      '<span class="effect__block">This card costs 2 more to activate if its activation targets a regalia.</span>Destroy target item or weapon.',
     legality: null,
     references: [],
     referencedBy: [],
@@ -23002,7 +23002,7 @@ const grandArchiveCardChunk2: GrandArchiveCatalog["cards"] = [
       "Deal 2 damage to target unit.\n\n[Class Bonus] [Level 3+] Deal 4 damage to that unit instead.\n\n[Class Bonus] [Level 6+] Deal 6 damage to that unit instead.",
     effectHtml:
       '<span class="effect__block">Deal 2 damage to target unit.</span><span class="effect__block"><span class="effect__bubble">Class Bonus</span>  <span class="effect__bubble">Level 3+</span>  Deal 4 damage to that unit instead.</span><span class="effect__bubble">Class Bonus</span>  <span class="effect__bubble">Level 6+</span>  Deal 6 damage to that unit instead.',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -24813,7 +24813,7 @@ const grandArchiveCardChunk3: GrandArchiveCatalog["cards"] = [
       "Sacrifice Exquisite Dessert: Recover 4.\n\n(1), Sacrifice Exquisite Dessert: Put a buff counter on target ally.",
     effectHtml:
       '<span class="effect__block"><span class="effect__label">Sacrifice Exquisite Dessert:</span> <span class="effect__label">Recover 4.</span></span><span class="effect__bubble effect__bubble--yellow ml-2">1</span>, <span class="effect__label">Sacrifice Exquisite Dessert:</span> Put a <span class="effect__label">buff</span> counter on target ally.',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -25010,7 +25010,7 @@ const grandArchiveCardChunk3: GrandArchiveCatalog["cards"] = [
       "[Class Bonus] Vigor\n\nREST: Cascade— \n• 1— Put a bulwark counter on Lucca.\n• 2— Put a buff counter on Lucca.\n• 3— Put a buff counter on Lucca. Then she gains spellshroud and taunt. ",
     effectHtml:
       '<span class="effect__block"><span class="effect__bubble">Class Bonus</span>  <span class="effect__label">Vigor</span></span><span class="effect__label"><span class="effect__icon effect__icon--rest"></span>: </span><span class="effect__label">Cascade</span>— \n• 1— Put a <span class="effect__label">bulwark</span> counter on Lucca.\n• 2— Put a <span class="effect__label">buff</span> counter on Lucca.\n• 3— Put a <span class="effect__label">buff</span> counter on Lucca. Then she gains <span class="effect__label">spellshroud</span> and <span class="effect__label">taunt</span>. ',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -25601,7 +25601,7 @@ const grandArchiveCardChunk3: GrandArchiveCatalog["cards"] = [
       "[Class Bonus] On Attack: Target player puts the top two cards of their deck into their graveyard. (Apply this effect only if your champion's class matches this card's class.)",
     effectHtml:
       '<span class="effect__bubble">Class Bonus</span>  <span class="effect__label">On Attack:</span> Target player puts the top two cards of their deck into their graveyard. <span class="effect__reminder">(Apply this effect only if your champion\'s class matches this card\'s class.)</span>',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -26552,7 +26552,7 @@ const grandArchiveCardChunk3: GrandArchiveCatalog["cards"] = [
       "[Ciel Bonus] As long as this card is an omen, allies named Vacuous Servants you control have vigor. (Apply this effect only if your champion is Ciel.)",
     effectHtml:
       '<span class="effect__bubble">Ciel Bonus</span>  As long as this card is an <span class="effect__label">omen</span>, allies named Vacuous Servants you control have <span class="effect__label">vigor</span>. <span class="effect__reminder">(Apply this effect only if your champion is Ciel.)</span>',
-    legality: {},
+    legality: null,
     references: [
       {
         kind: "REFERENCE",
@@ -26894,7 +26894,7 @@ const grandArchiveCardChunk3: GrandArchiveCatalog["cards"] = [
       "Ranged 3 (As long as this unit is distant, its attacks get +3POWER.)\n\n[Class Bonus] Whenever VelTech Armiger becomes linked to a VelTech item, VelTech Armiger becomes distant. (Units stay distant until the end of their controller’s turn.)",
     effectHtml:
       '<span class="effect__block"><span class="effect__label">Ranged 3</span> <span class="effect__reminder">(As long as this unit is <span class="effect__label">distant</span>, its attacks get +3<span class="effect__icon effect__icon--sword"></span>.)</span></span><span class="effect__bubble">Class Bonus</span>  Whenever VelTech Armiger becomes linked to a VelTech item, VelTech Armiger becomes <span class="effect__label">distant</span>. <span class="effect__reminder">(Units stay <span class="effect__label">distant</span> until the end of their controller’s turn.)</span>',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -27444,7 +27444,7 @@ const grandArchiveCardChunk3: GrandArchiveCatalog["cards"] = [
       "[Class Bonus] This card costs 3 less to activate.\n\nOn Enter: Move all damage counters from your champion onto Cardiac Vessel. If fifteen or more counters were moved this way, draw a card.\n\nOn Leave: Put the damage counters that were on Cardiac Vessel onto your champion.",
     effectHtml:
       '<span class="effect__block"><span class="effect__bubble">Class Bonus</span>  This card costs 3 less to activate.</span><span class="effect__block"><span class="effect__label">On Enter: </span>Move all damage counters from your champion onto Cardiac Vessel. If fifteen or more counters were moved this way, draw a card.</span><span class="effect__label">On Leave:</span> Put the damage counters that were on Cardiac Vessel onto your champion.',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -28556,11 +28556,7 @@ const grandArchiveCardChunk3: GrandArchiveCatalog["cards"] = [
       "Immortality, Spellshroud\n\n[Guo Jia Bonus] At the beginning of your end phase, you may banish a card at random from your memory. If you do, draw a card.\n\n[Guo Jia Bonus] Whenever you banish a card from your memory, put a quest counter on your champion. \n\nREST: You may remove ten quest counters from your champion. If you do, wake up and transform Fabled Azurite Fatestone.",
     effectHtml:
       '<span class="effect__block"><span class="effect__label">Immortality</span>, <span class="effect__label">Spellshroud</span></span><span class="effect__block"><span class="effect__bubble">Guo Jia Bonus</span>  At the beginning of your end phase, you may banish a card at random from your memory. If you do, draw a card.</span><span class="effect__block"><span class="effect__bubble">Guo Jia Bonus</span>  Whenever you banish a card from your memory, put a <span class="effect__label">quest</span> counter on your champion. </span><span class="effect__icon effect__icon--rest"></span>: You may remove ten <span class="effect__label">quest</span> counters from your champion. If you do, wake up and transform Fabled Azurite Fatestone.',
-    legality: {
-      STANDARD: {
-        limit: 0,
-      },
-    },
+    legality: null,
     references: [
       {
         kind: "GENERATE",
@@ -29006,7 +29002,7 @@ const grandArchiveCardChunk3: GrandArchiveCatalog["cards"] = [
       "[Class Bonus] On Enter: Put LV+X-3 static counters on Surged Coordinator, where X is the amount of other objects you control with one or more static counters on them. (Whenever an arcane element unit deals combat damage to an object, you may remove a static counter from this unit and deal 1 damage to the object that was dealt damage.)",
     effectHtml:
       '<span class="effect__bubble">Class Bonus</span>  <span class="effect__label">On Enter: </span>Put <span class="effect__label">LV</span>+<span class="effect__label">X</span>-3 <span class="effect__label">static</span> counters on Surged Coordinator, where <span class="effect__label">X</span> is the amount of other objects you control with one or more <span class="effect__label">static</span> counters on them. <span class="effect__reminder">(Whenever an arcane element unit deals combat damage to an object, you may remove a <span class="effect__label">static</span> counter from this unit and deal 1 damage to the object that was dealt damage.)</span>',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -29064,7 +29060,7 @@ const grandArchiveCardChunk3: GrandArchiveCatalog["cards"] = [
       "Scavenge 6 for an ally card. If the scavenged card is Elysian, draw a card into your memory.",
     effectHtml:
       '<span class="effect__label">Scavenge 6</span> for an ally card. If the <span class="effect__label">scavenged </span>card is Elysian, draw a card into your memory.',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -29250,7 +29246,7 @@ const grandArchiveCardChunk3: GrandArchiveCatalog["cards"] = [
       "Put a bulwark counter on target ally or Siegeable domain. (If combat damage would be dealt to an object with any bulwark counters on it, remove one and prevent that damage instead.)\n\n[Class Bonus] Floating Memory",
     effectHtml:
       '<span class="effect__block">Put a <span class="effect__label">bulwark</span> counter on target ally or Siegeable domain. <span class="effect__reminder">(If combat damage would be dealt to an object with any <span class="effect__label">bulwark</span> counters on it, remove one and prevent that damage instead.)</span></span><span class="effect__bubble">Class Bonus</span>  <span class="effect__label">Floating Memory</span>',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -30340,7 +30336,7 @@ const grandArchiveCardChunk3: GrandArchiveCatalog["cards"] = [
       "Activate this card only during your recollection phase.\n\nTarget opponent skips their next draw phase. Look at the top four cards of that player's deck and banish a card from among them. Put the rest on the bottom of their deck in any order. Until the end of that player's next turn, they may activate the banished card, ignoring its elemental requirements.",
     effectHtml:
       "<span class=\"effect__block\">Activate this card only during your recollection phase.</span>Target opponent skips their next draw phase. Look at the top four cards of that player's deck and banish a card from among them. Put the rest on the bottom of their deck in any order. Until the end of that player's next turn, they may activate the banished card, ignoring its elemental requirements.",
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -30768,7 +30764,7 @@ const grandArchiveCardChunk3: GrandArchiveCatalog["cards"] = [
       "As long as you control one or more Fractal phantasias, Lacunarity Guide has stealth. \n\nYou may sacrifice two Fractal phantasias rather than pay the memory cost of champion cards you materialize.",
     effectHtml:
       '<span class="effect__block">As long as you control one or more Fractal phantasias, Lacunarity Guide has <span class="effect__label">stealth</span>. </span>You may sacrifice two Fractal phantasias rather than pay the memory cost of champion cards you materialize.',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -30890,7 +30886,7 @@ const grandArchiveCardChunk3: GrandArchiveCatalog["cards"] = [
       "Deal 1 damage to target unit twice.\n\n[Class Bonus] [Level 5+] Deal 1 damage to that unit two more times.",
     effectHtml:
       '<span class="effect__block">Deal 1 damage to target unit twice.</span><span class="effect__bubble">Class Bonus</span>  <span class="effect__bubble">Level 5+</span>  Deal 1 damage to that unit two more times.',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -31030,7 +31026,7 @@ const grandArchiveCardChunk3: GrandArchiveCatalog["cards"] = [
       "Ally Link (This object enters the field linked to target ally. If the link is broken, sacrifice this object.)\n\nLinked ally gets +1POWER.",
     effectHtml:
       '<span class="effect__block"><span class="effect__label">Ally Link</span> <span class="effect__reminder">(This object enters the field linked to target ally. If the link is broken, sacrifice this object.)</span></span>Linked ally gets +1<span class="effect__icon effect__icon--sword"></span>.',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -31456,7 +31452,7 @@ const grandArchiveCardChunk3: GrandArchiveCatalog["cards"] = [
       "[Class Bonus] On Attack: You may banish two fire element cards from your graveyard. If you do, allies you control get +1POWER until end of turn. (Apply this effect only if your champion's class matches this card's class.)",
     effectHtml:
       '<span class="effect__bubble">Class Bonus</span>  <span class="effect__label">On Attack:</span> You may banish two fire element cards from your graveyard. If you do, allies you control get +1<span class="effect__icon effect__icon--sword"></span> until end of turn. <span class="effect__reminder">(Apply this effect only if your champion\'s class matches this card\'s class.)</span>',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -31537,7 +31533,7 @@ const grandArchiveCardChunk3: GrandArchiveCatalog["cards"] = [
       "Deluge 2 — As long as there are two or more water element cards in your graveyard, Soaked Slash gets +2POWER.\n\n[Class Bonus] On Attack: Target player puts the top two cards of their deck into their graveyard.",
     effectHtml:
       '<span class="effect__block"><span class="effect__label"><span class="effect__reminder">Deluge 2 — </span></span>As long as there are two or more water element cards in your graveyard, Soaked Slash gets +2<span class="effect__icon effect__icon--sword"></span>.</span><span class="effect__bubble">Class Bonus</span>  <span class="effect__label">On Attack:</span> Target player puts the top two cards of their deck into their graveyard.',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -31676,7 +31672,7 @@ const grandArchiveCardChunk3: GrandArchiveCatalog["cards"] = [
       "[Class Bonus] This card costs 2 less to activate. (Apply this effect only if your champion's class matches this card's class.)\n\nWake up your champion.",
     effectHtml:
       '<span class="effect__block"><span class="effect__bubble">Class Bonus</span>  This card costs 2 less to activate. <span class="effect__reminder">(Apply this effect only if your champion\'s class matches this card\'s class.)</span></span>Wake up your champion.',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -31898,7 +31894,7 @@ const grandArchiveCardChunk3: GrandArchiveCatalog["cards"] = [
       "[Class Bonus] On Enter: If you control an Elysian object, draw a card into your memory. (Apply this effect only if your champion's class matches this card's class.)",
     effectHtml:
       '<span class="effect__bubble">Class Bonus</span>  <span class="effect__label">On Enter:</span> If you control an Elysian object, draw a card into your memory. <span class="effect__reminder">(Apply this effect only if your champion\'s class matches this card\'s class.)</span>',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -32443,7 +32439,7 @@ const grandArchiveCardChunk3: GrandArchiveCatalog["cards"] = [
       "Fulgurite Coordinator enters the field with a static counter on it.\n\n[Element Bonus] (1), Banish this card from your graveyard: Put a static counter on target arcane element object you control and each object linked to it.",
     effectHtml:
       '<span class="effect__block">Fulgurite Coordinator enters the field with a <span class="effect__label">static</span> counter on it.</span><span class="effect__bubble">Element Bonus</span>  <span class="effect__bubble effect__bubble--yellow ml-2">1</span><span class="effect__label">, Banish this card from your graveyard:</span> Put a <span class="effect__label">static</span> counter on target arcane element object you control and each object linked to it.',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -33373,7 +33369,7 @@ const grandArchiveCardChunk4: GrandArchiveCatalog["cards"] = [
       "[Dante Bonus] (3), Banish Gencode Womb: If you don't control an Elysian object, summon an Elysian Test Subject token. Otherwise, draw a card into your memory. (Activate this ability only if your champion is Dante.)",
     effectHtml:
       '<span class="effect__bubble">Dante Bonus</span>  <span class="effect__bubble effect__bubble--yellow ml-2">3</span><span class="effect__label">, Banish Gencode Womb:</span> If you don\'t control an Elysian object, <span class="effect__label">summon</span> an Elysian Test Subject token. Otherwise, draw a card into your memory. <span class="effect__reminder">(Activate this ability only if your champion is Dante.)</span>',
-    legality: {},
+    legality: null,
     references: [
       {
         kind: "SUMMON",
@@ -33494,7 +33490,11 @@ const grandArchiveCardChunk4: GrandArchiveCatalog["cards"] = [
       'Recover 8+X, where X is twice the amount of Curse cards in your champion\'s lineage.\n\n[Alice Bonus] As long as a card activation you controlled was negated this turn, this card in your graveyard has "Ephemerate — (2)".',
     effectHtml:
       '<span class="effect__block"><span class="effect__label">Recover 8+X</span>, where <span class="effect__label">X</span> is twice the amount of Curse cards in your champion\'s lineage.</span><span class="effect__bubble">Alice Bonus</span>  As long as a card activation you controlled was <span class="effect__label">negated</span> this turn, this card in your graveyard has "<span class="effect__label">Ephemerate — </span><span class="effect__bubble effect__bubble--yellow ml-2">2</span>".',
-    legality: null,
+    legality: {
+      STANDARD: {
+        limit: 0,
+      },
+    },
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -34509,7 +34509,7 @@ const grandArchiveCardChunk4: GrandArchiveCatalog["cards"] = [
       "As an additional cost to activate this card, sacrifice a weapon.\n\nDeal 2+X damage to target unit, where X is the amount of durability counters that was on the sacrificed weapon.\n",
     effectHtml:
       '<span class="effect__block">As an additional cost to activate this card, sacrifice a weapon.</span>Deal 2+<span class="effect__label">X</span> damage to target unit, where <span class="effect__label">X</span> is the amount of <span class="effect__label">durability</span> counters that was on the sacrificed weapon.\n',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -34689,7 +34689,7 @@ const grandArchiveCardChunk4: GrandArchiveCatalog["cards"] = [
       "Target ally gets +2LIFE until end of turn.\n\n[Class Bonus] The next Harmony card you activate this turn costs 2 less to activate. (Apply this effect only if your champion's class matches this card's class.)",
     effectHtml:
       '<span class="effect__block">Target ally gets +2<span class="effect__icon effect__icon--heart"></span> until end of turn.</span><span class="effect__bubble">Class Bonus</span>  The next Harmony card you activate this turn costs 2 less to activate. <span class="effect__reminder">(Apply this effect only if your champion\'s class matches this card\'s class.)</span>',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -35759,7 +35759,7 @@ const grandArchiveCardChunk4: GrandArchiveCatalog["cards"] = [
       "On Enter: Look at the top four cards of your deck and then put them back in any order.\n\n(2), Sacrifice SignalTech One: Draw a card into your memory.",
     effectHtml:
       '<span class="effect__block"><span class="effect__label">On Enter:</span> Look at the top four cards of your deck and then put them back in any order.</span><span class="effect__label"><span class="effect__bubble effect__bubble--yellow ml-2">2</span>, Sacrifice SignalTech One: </span>Draw a card into your memory.',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -36659,7 +36659,7 @@ const grandArchiveCardChunk4: GrandArchiveCatalog["cards"] = [
       "Automaton allies you control have true sight. (They can attack units with stealth.)\n\n[Class Bonus] Whenever you activate an ability of a Powercell item that targets another ally you control, Trained Birdroid gets +1POWER until end of turn.",
     effectHtml:
       '<span class="effect__block">Automaton allies you control have <span class="effect__label">true sight</span>. <span class="effect__reminder">(They can attack units with <span class="effect__label">stealth</span>.)</span></span><span class="effect__bubble">Class Bonus</span>  Whenever you activate an ability of a Powercell item that targets another ally you control, Trained Birdroid gets +1<span class="effect__icon effect__icon--sword"></span> until end of turn.',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -36717,7 +36717,7 @@ const grandArchiveCardChunk4: GrandArchiveCatalog["cards"] = [
       "Dante Lineage\n\nOn Enter: Scavenge 10 for an Aenean Spell card. (To scavenge an amount, reveal cards from the top of your deck until you reveal that many cards or until you reveal the specified card. Put the specified card into your hand and the rest on the bottom of your deck in a random order.)",
     effectHtml:
       '<span class="effect__block"><span class="effect__label">Dante Lineage</span></span><span class="effect__label">On Enter:</span> <span class="effect__label">Scavenge 10 </span>for an Aenean Spell card. <span class="effect__reminder">(To <span class="effect__label">scavenge</span> an amount, reveal cards from the top of your deck until you reveal that many cards or until you reveal the specified card. Put the specified card into your hand and the rest on the bottom of your deck in a random order.)</span>',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -37952,7 +37952,7 @@ const grandArchiveCardChunk4: GrandArchiveCatalog["cards"] = [
       "Reservable (While paying for a reserve cost, you may rest this object to pay for 1 of that cost.)",
     effectHtml:
       '<span class="effect__label">Reservable</span> <span class="effect__reminder">(While paying for a reserve cost, you may rest this object to pay for 1 of that cost.)</span>',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [
       {
@@ -39600,7 +39600,7 @@ const grandArchiveCardChunk4: GrandArchiveCatalog["cards"] = [
       "Ambush (This ally may retaliate against attackers while not defending.)\n\n[Class Bonus] Stealth (This unit can’t be targeted by attacks unless permitted by true sight.)",
     effectHtml:
       '<span class="effect__block"><span class="effect__label">Ambush</span> <span class="effect__reminder">(This ally may retaliate against attackers while not defending.)</span></span><span class="effect__bubble">Class Bonus</span>  <span class="effect__label">Stealth</span> <span class="effect__reminder">(This unit can’t be targeted by attacks unless permitted by<span class="effect__label"> true sight</span>.)</span>',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -40225,7 +40225,7 @@ const grandArchiveCardChunk4: GrandArchiveCatalog["cards"] = [
       "Recover 1+X, where X is twice the amount of cards named Another Round in all graveyards. Then draw a card into your memory.\n",
     effectHtml:
       '<span class="effect__label">Recover 1+X</span>, where <span class="effect__label">X</span> is twice the amount of cards named Another Round in all graveyards. Then draw a card into your memory.\n',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -41341,7 +41341,7 @@ const grandArchiveCardChunk5: GrandArchiveCatalog["cards"] = [
       "Prevent the next X damage that would be dealt to target unit this turn, where X is the amount of static counters on that unit. (X is calculated only as this card resolves.)\n\n[Class Bonus] [Element Bonus] (1), Banish this card from your graveyard: Put a static counter on target arcane element object you control and each object linked to it.",
     effectHtml:
       '<span class="effect__block">Prevent the next <span class="effect__label">X</span> damage that would be dealt to target unit this turn, where <span class="effect__label">X</span> is the amount of <span class="effect__label">static</span> counters on that unit. <span class="effect__reminder">(<span class="effect__label">X</span> is calculated only as this card resolves.)</span></span><span class="effect__bubble">Class Bonus</span>  <span class="effect__bubble">Element Bonus</span>  <span class="effect__label"><span class="effect__bubble effect__bubble--yellow ml-2">1</span>, Banish this card from your graveyard:</span> Put a <span class="effect__label">static</span> counter on target arcane element object you control and each object linked to it.',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -41642,7 +41642,7 @@ const grandArchiveCardChunk5: GrandArchiveCatalog["cards"] = [
       "Ranged 3 (As long as this unit is distant, its attacks get +3POWER.)\n\n[Class Bonus] On Enter: If you control another DisCorp ally, Acheron Express Officer becomes distant. (Units stay distant until the end of their controller’s turn.)",
     effectHtml:
       '<span class="effect__block"><span class="effect__label">Ranged 3</span> (As long as this unit is distant, its attacks get +3<span class="effect__icon effect__icon--sword"></span>.)</span><span class="effect__bubble">Class Bonus</span>  <span class="effect__label">On Enter:</span> If you control another DisCorp ally, Acheron Express Officer becomes <span class="effect__label">distant</span>. <span class="effect__reminder">(Units stay <span class="effect__label">distant</span> until the end of their controller’s turn.)</span>',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -45046,7 +45046,7 @@ const grandArchiveCardChunk5: GrandArchiveCatalog["cards"] = [
       "[Class Bonus] This card costs 2 less to activate.\n\nHuman ally cards you activate enter the field with an additional buff counter on them.",
     effectHtml:
       '<span class="effect__block"><span class="effect__bubble">Class Bonus</span>  This card costs 2 less to activate.</span>Human ally cards you activate enter the field with an additional <span class="effect__label">buff</span> counter on them.',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -45104,7 +45104,7 @@ const grandArchiveCardChunk5: GrandArchiveCatalog["cards"] = [
       'Sword Weapon Link (This object enters the field linked to target Sword weapon. If the link is broken, sacrifice this object.)\n\n[Lorraine Bonus] Link Shield (If linked object would be destroyed, remove all temporary damage from it and destroy this object instead.)\n\nLinked weapon gets +2POWER and has "Whenever you discard a fire element card, put a durability counter on this weapon."\n',
     effectHtml:
       '<span class="effect__block"><span class="effect__label">Sword Weapon Link</span> <span class="effect__reminder">(This object enters the field linked to target Sword weapon. If the link is broken, sacrifice this object.)</span></span><span class="effect__block"><span class="effect__bubble">Lorraine Bonus</span>  <span class="effect__label">Link Shield</span> <span class="effect__reminder">(If linked object would be destroyed, remove all temporary damage from it and destroy this object instead.)</span></span>Linked weapon gets +2<span class="effect__icon effect__icon--sword"></span> and has "Whenever you discard a fire element card, put a <span class="effect__label">durability</span> counter on this weapon."\n',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -45249,7 +45249,7 @@ const grandArchiveCardChunk5: GrandArchiveCatalog["cards"] = [
       "Whenever a player sacrifices an ally, put a buff counter on Judas.\n\n[Class Bonus] Sacrifice another ally: Judas gains spellshroud until end of turn.\n\n[Class Bonus] (2), Sacrifice another ally: Draw a card into your memory and empower 2.",
     effectHtml:
       '<span class="effect__block">Whenever a player sacrifices an ally, put a <span class="effect__label">buff</span> counter on Judas.</span><span class="effect__block"><span class="effect__bubble">Class Bonus</span>  <span class="effect__label">Sacrifice another ally:</span> Judas gains <span class="effect__label">spellshroud</span> until end of turn.</span><span class="effect__bubble">Class Bonus</span>  <span class="effect__label"><span class="effect__bubble effect__bubble--yellow ml-2">2</span>, Sacrifice another ally:</span> Draw a card into your memory and <span class="effect__label">empower 2</span>.',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -47777,7 +47777,7 @@ const grandArchiveCardChunk5: GrandArchiveCatalog["cards"] = [
     effectRaw: "On Enter: Summon an Elysian Test Subject token.",
     effectHtml:
       '<span class="effect__label">On Enter:</span> <span class="effect__label">Summon</span> an Elysian Test Subject token.',
-    legality: {},
+    legality: null,
     references: [
       {
         kind: "SUMMON",
@@ -48541,7 +48541,7 @@ const grandArchiveCardChunk6: GrandArchiveCatalog["cards"] = [
     effectRaw: "On Enter: Summon two Powercell tokens.",
     effectHtml:
       '<span class="effect__label">On Enter:</span> <span class="effect__label">Summon</span> two Powercell tokens.',
-    legality: {},
+    legality: null,
     references: [
       {
         kind: "SUMMON",
@@ -48978,7 +48978,7 @@ const grandArchiveCardChunk6: GrandArchiveCatalog["cards"] = [
       "At the beginning of each player's recollection phase, put a static counter on target object with one or more static counters on it.",
     effectHtml:
       'At the beginning of each player\'s recollection phase, put a <span class="effect__label">static</span> counter on target object with one or more <span class="effect__label">static</span> counters on it.',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -49037,7 +49037,7 @@ const grandArchiveCardChunk6: GrandArchiveCatalog["cards"] = [
       "(Siegeable — This domain can be attacked. It takes damage in the form of removing durability counters.)\n\nAt the beginning of your recollection phase, sacrifice Epicurean Institute and draw a card.\n\nOn Destroy: Summon an Elysian Test Subject token.",
     effectHtml:
       '<span class="effect__block"><span class="effect__reminder">(Siegeable — This domain can be attacked. It takes damage in the form of removing <span class="effect__label">durability</span> counters.)</span></span><span class="effect__block">At the beginning of your recollection phase, sacrifice Epicurean Institute and draw a card.</span><span class="effect__label">On Destroy:</span> <span class="effect__label">Summon</span> an Elysian Test Subject token.',
-    legality: {},
+    legality: null,
     references: [
       {
         kind: "SUMMON",
@@ -52104,7 +52104,7 @@ const grandArchiveCardChunk6: GrandArchiveCatalog["cards"] = [
       "As an additional cost to activate this card, discard a card.\n\n[Class Bonus] As long as your influence is four or less, Plutus gets +2POWER and damage dealt by Plutus is unpreventable. (A player’s influence is equal to the total amount of cards in their hand and memory.)",
     effectHtml:
       '<span class="effect__block">As an additional cost to activate this card, discard a card.</span><span class="effect__bubble">Class Bonus</span>  As long as your <span class="effect__label">influence</span> is four or less, Plutus gets +2<span class="effect__icon effect__icon--sword"></span> and damage dealt by Plutus is unpreventable. <span class="effect__reminder">(A player’s <span class="effect__label">influence</span> is equal to the total amount of cards in their hand and memory.)</span>',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -52872,7 +52872,7 @@ const grandArchiveCardChunk6: GrandArchiveCatalog["cards"] = [
       "[Class Bonus] On Enter: If you control a VelTech item, draw a card into your memory. ",
     effectHtml:
       '<span class="effect__bubble">Class Bonus</span>  <span class="effect__label">On Enter: </span>If you control a VelTech item, draw a card into your memory. ',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -53335,7 +53335,7 @@ const grandArchiveCardChunk6: GrandArchiveCatalog["cards"] = [
       "Whenever you activate a Harmony or Melody card, you may rest Forese. If you do, scavenge 5 for a non-advanced element Resonator ally card with reserve cost 3 or less. Put the scavenged card onto the field rather than into your hand.",
     effectHtml:
       'Whenever you activate a Harmony or Melody card, you may rest Forese. If you do, <span class="effect__label">scavenge 5</span> for a non-advanced element Resonator ally card with reserve cost 3 or less. Put the <span class="effect__label">scavenged </span>card onto the field rather than into your hand.',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -53416,7 +53416,7 @@ const grandArchiveCardChunk6: GrandArchiveCatalog["cards"] = [
       "On Enter: Put a buff counter on target ally.\n\n(3), REST: Summon a Delicious Pastry token. This ability costs (1) less to activate for each Kitchen item you control.",
     effectHtml:
       '<span class="effect__block"><span class="effect__label">On Enter:</span> Put a <span class="effect__label">buff</span> counter on target ally.</span><span class="effect__bubble effect__bubble--yellow ml-2">3</span>,<span class="effect__icon effect__icon--rest"></span>: <span class="effect__label">Summon</span> a Delicious Pastry token. This ability costs <span class="effect__bubble effect__bubble--yellow ml-2">1</span>less to activate for each Kitchen item you control.',
-    legality: {},
+    legality: null,
     references: [
       {
         kind: "SUMMON",
@@ -54265,7 +54265,7 @@ const grandArchiveCardChunk6: GrandArchiveCatalog["cards"] = [
       "[Level 3+] This card costs 2 less to activate.\n\nDeal 4 damage to target champion.",
     effectHtml:
       '<span class="effect__block"><span class="effect__bubble">Level 3+</span>  This card costs 2 less to activate.</span>Deal 4 damage to target champion.',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -56259,7 +56259,7 @@ const grandArchiveCardChunk6: GrandArchiveCatalog["cards"] = [
       "Ally Link\n\nLink Shield \n\nFloating Memory (While paying for a memory cost, you may banish this card from your graveyard to pay for 1 of that cost.)",
     effectHtml:
       '<span class="effect__block"><span class="effect__label">Ally Link</span></span><span class="effect__block"><span class="effect__label">Link Shield </span></span><span class="effect__label">Floating Memory</span> <span class="effect__reminder">(While paying for a memory cost, you may banish this card from your graveyard to pay for 1 of that cost.)</span>',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -56575,7 +56575,7 @@ const grandArchiveCardChunk7: GrandArchiveCatalog["cards"] = [
       "[Class Bonus] As long as your champion has leveled up this turn, this card costs 2 less to activate.\n\nUntil end of turn, whenever an ally dies, empower 2.\n\n[Level 7+] Deal 3 damage to all allies.",
     effectHtml:
       '<span class="effect__block"><span class="effect__bubble">Class Bonus</span>  As long as your champion has leveled up this turn, this card costs 2 less to activate.</span><span class="effect__block">Until end of turn, whenever an ally dies, <span class="effect__label">empower 2.</span></span><span class="effect__bubble">Level 7+</span>  Deal 3 damage to all allies.',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -56857,7 +56857,7 @@ const grandArchiveCardChunk7: GrandArchiveCatalog["cards"] = [
       "Sword Weapon Link\n\n[Class Bonus] Linked weapon gets +2POWER.\n\nWhenever your champion levels up, put a durability counter on linked weapon.",
     effectHtml:
       '<span class="effect__block"><span class="effect__label">Sword Weapon Link</span></span><span class="effect__block"><span class="effect__bubble">Class Bonus</span>  Linked weapon gets +2<span class="effect__icon effect__icon--sword"></span>.</span>Whenever your champion levels up, put a <span class="effect__label">durability</span> counter on linked weapon.',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -57153,7 +57153,7 @@ const grandArchiveCardChunk7: GrandArchiveCatalog["cards"] = [
       "[Class Bonus] This card costs X less to activate, where X is the amount of durability counters on a weapon you control with the most durability counters on it.\n\n[Class Bonus] Floating Memory\n\n",
     effectHtml:
       '<span class="effect__block"><span class="effect__bubble">Class Bonus</span>  This card costs <span class="effect__label">X</span> less to activate, where<span class="effect__label"> X</span> is the amount of <span class="effect__label">durability</span> counters on a weapon you control with the most <span class="effect__label">durability</span> counters on it.</span><span class="effect__block"><span class="effect__bubble">Class Bonus</span>  <span class="effect__label">Floating Memory</span></span>',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -57405,7 +57405,7 @@ const grandArchiveCardChunk7: GrandArchiveCatalog["cards"] = [
       "As long as your influence is four or less, this card costs 6 less to activate.\n\nAt the beginning of each player's end phase, if that player's influence is eight or more, deal X-7 damage to that player's champion, where X is that player's influence.",
     effectHtml:
       '<span class="effect__block">As long as your <span class="effect__label">influence</span> is four or less, this card costs 6 less to activate.</span>At the beginning of each player\'s end phase, if that player\'s <span class="effect__label">influence</span> is eight or more, deal <span class="effect__label">X</span>-7 damage to that player\'s champion, where <span class="effect__label">X</span> is that player\'s <span class="effect__label">influence</span>.',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -58063,7 +58063,7 @@ const grandArchiveCardChunk7: GrandArchiveCatalog["cards"] = [
       "Target player can't recover until end of turn.\n\nEphemerate — (3) (You may activate this card from your graveyard by paying this cost. Action cards played this way become ephemeral on the effects stack.)",
     effectHtml:
       '<span class="effect__block">Target player can\'t <span class="effect__label">recover</span> until end of turn.</span><span class="effect__label">Ephemerate —</span> <span class="effect__bubble effect__bubble--yellow ml-2">3</span><span class="effect__reminder">(You may activate this card from your graveyard by paying this cost. Action cards played this way become <span class="effect__label">ephemeral</span> on the effects stack.)</span>',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -58551,7 +58551,7 @@ const grandArchiveCardChunk7: GrandArchiveCatalog["cards"] = [
       "Deal 2 unpreventable damage to target unit.\n\n[Class Bonus][Level 3+] Deal 3 unpreventable damage to that unit instead.\n\n[Class Bonus][Level 6+] Draw a card into your memory.",
     effectHtml:
       '<span class="effect__block">Deal 2 unpreventable damage to target unit.</span><span class="effect__block"><span class="effect__bubble">Class Bonus</span> <span class="effect__bubble">Level 3+</span>  Deal 3 unpreventable damage to that unit instead.</span><span class="effect__bubble">Class Bonus</span> <span class="effect__bubble">Level 6+</span>  Draw a card into your memory.',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -59606,7 +59606,7 @@ const grandArchiveCardChunk7: GrandArchiveCatalog["cards"] = [
       "[Class Bonus] This card costs 2 less to activate.\n\nThe next time damage would be dealt to your champion this turn, prevent that damage and recover X instead, where X is the amount of damage prevented this way.",
     effectHtml:
       '<span class="effect__block"><span class="effect__bubble">Class Bonus</span>  This card costs 2 less to activate.</span>The next time damage would be dealt to your champion this turn, prevent that damage and <span class="effect__label">recover X</span> instead, where <span class="effect__label">X</span> is the amount of damage prevented this way.',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -63048,7 +63048,7 @@ const grandArchiveCardChunk7: GrandArchiveCatalog["cards"] = [
       "Return target ally you control to its owner’s hand.\n\n[Class Bonus] [Level 3+] Draw a card into your memory.",
     effectHtml:
       '<span class="effect__block">Return target ally you control to its owner’s hand.</span><span class="effect__bubble">Class Bonus</span>  <span class="effect__bubble">Level 3+</span>  Draw a card into your memory.',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -63330,7 +63330,7 @@ const grandArchiveCardChunk7: GrandArchiveCatalog["cards"] = [
       "Conductive Strike gets +XPOWER, where X is the amount of objects you control with one or more static counters on them.\n\n[Class Bonus] On Hit: You may pay (2). If you do, put a static counter on each arcane element object you control.",
     effectHtml:
       '<span class="effect__block">Conductive Strike gets <span class="effect__label">+X</span><span class="effect__icon effect__icon--sword"></span>, where <span class="effect__label">X</span> is the amount of objects you control with one or more <span class="effect__label">static</span> counters on them.</span><span class="effect__bubble">Class Bonus</span>  <span class="effect__label">On Hit:</span> You may pay <span class="effect__bubble effect__bubble--yellow ml-2">2</span>. If you do, put a <span class="effect__label">static</span> counter on each arcane element object you control.',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -68567,11 +68567,11 @@ const grandArchiveCardChunk8: GrandArchiveCatalog["cards"] = [
     durability: 2,
     speed: null,
     effect:
-      "[Class Bonus] **True Sight** *(Attacks using this weapon can target units with **stealth**. Apply this effect only if your champion's class matches this card's class.)* ",
+      "[Class Bonus] **True Sight** *(Attacks while wielding this weapon can target units with **stealth**. Apply this effect only if your champion's class matches this card's class.)* ",
     effectRaw:
-      "[Class Bonus] True Sight (Attacks using this weapon can target units with stealth. Apply this effect only if your champion's class matches this card's class.) ",
+      "[Class Bonus] True Sight (Attacks while wielding this weapon can target units with stealth. Apply this effect only if your champion's class matches this card's class.) ",
     effectHtml:
-      '<span class="effect__bubble">Class Bonus</span>  <span class="effect__label">True Sight</span> <span class="effect__reminder">(Attacks using this weapon can target units with <span class="effect__label">stealth</span>. Apply this effect only if your champion\'s class matches this card\'s class.)</span> ',
+      '<span class="effect__bubble">Class Bonus</span>  <span class="effect__label">True Sight</span> <span class="effect__reminder">(Attacks while wielding this weapon can target units with <span class="effect__label">stealth</span>. Apply this effect only if your champion\'s class matches this card\'s class.)</span> ',
     legality: null,
     references: [],
     referencedBy: [],
@@ -69103,7 +69103,7 @@ const grandArchiveCardChunk8: GrandArchiveCatalog["cards"] = [
       "Scavenge 8 for a domain card. When the next domain with the same name as the scavenged card enters the field under your control this turn, draw a card into your memory.",
     effectHtml:
       '<span class="effect__label">Scavenge 8</span> for a domain card. When the next domain with the same name as the <span class="effect__label">scavenged</span> card enters the field under your control this turn, draw a card into your memory.',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -70375,7 +70375,7 @@ const grandArchiveCardChunk8: GrandArchiveCatalog["cards"] = [
       "[Class Bonus] (5), REST: Summon a Powercell token rested. This ability costs (1) less to activate for each water element card in your graveyard.",
     effectHtml:
       '<span class="effect__bubble">Class Bonus</span>  <span class="effect__bubble effect__bubble--yellow ml-2">5</span>,<span class="effect__icon effect__icon--rest"></span>: <span class="effect__label">Summon</span> a Powercell token rested. This ability costs <span class="effect__bubble effect__bubble--yellow ml-2">1</span>less to activate for each water element card in your graveyard.',
-    legality: {},
+    legality: null,
     references: [
       {
         kind: "SUMMON",
@@ -70577,7 +70577,7 @@ const grandArchiveCardChunk8: GrandArchiveCatalog["cards"] = [
       "[Class Bonus] Efficiency (This card costs LV less to activate. LV refers to your champion’s level.)\n\nSuppress any amount of target non-champion objects. Banish Aenean Cyclone.",
     effectHtml:
       '<span class="effect__block"><span class="effect__bubble">Class Bonus</span>  <span class="effect__label">Efficiency</span> <span class="effect__reminder">(This card costs <span class="effect__label">LV</span> less to activate. <span class="effect__label">LV</span> refers to your champion’s level.)</span></span><span class="effect__label">Suppress</span> any amount of target non-champion objects. Banish Aenean Cyclone.',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -74449,7 +74449,7 @@ const grandArchiveCardChunk9: GrandArchiveCatalog["cards"] = [
       "Target ally's next attack this turn gets +XPOWER, where X is the amount of items linked to that ally plus 1.\n\nFloating Memory (While paying for a memory cost, you may banish this card from your graveyard to pay for 1 of that cost.)",
     effectHtml:
       '<span class="effect__block">Target ally\'s next attack this turn gets +<span class="effect__label">X</span><span class="effect__icon effect__icon--sword"></span>, where <span class="effect__label">X</span> is the amount of items linked to that ally plus 1.</span><span class="effect__label">Floating Memory</span> <span class="effect__reminder">(While paying for a memory cost, you may banish this card from your graveyard to pay for 1 of that cost.)</span>',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -75308,7 +75308,7 @@ const grandArchiveCardChunk9: GrandArchiveCatalog["cards"] = [
       "[Lorraine Bonus] Fulminator enters the field with LV-2 static counters on it. (LV refers to your champion's level. Whenever an arcane element unit deals combat damage to an object, you may remove a static counter from this weapon and deal 1 damage to the object that was dealt damage.)",
     effectHtml:
       '<span class="effect__bubble">Lorraine Bonus</span>  Fulminator enters the field with <span class="effect__label">LV</span>-2 <span class="effect__label">static</span> counters on it. <span class="effect__reminder">(<span class="effect__label">LV</span> refers to your champion\'s level. Whenever an arcane element unit deals combat damage to an object, you may remove a <span class="effect__label">static</span> counter from this weapon and deal 1 damage to the object that was dealt damage.)</span>',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -76192,7 +76192,7 @@ const grandArchiveCardChunk9: GrandArchiveCatalog["cards"] = [
       "Hindered (This object enters the field rested.)\n\nREST, Banish Spellward Scepter: The activation of the next card you activate this turn can't be negated.",
     effectHtml:
       '<span class="effect__block"><span class="effect__label">Hindered</span> <span class="effect__reminder">(This object enters the field rested.)</span></span><span class="effect__icon effect__icon--rest"></span>, <span class="effect__label">Banish Spellward Scepter</span>: The activation of the next card you activate this turn can\'t be <span class="effect__label">negated</span>.',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -77471,7 +77471,7 @@ const grandArchiveCardChunk9: GrandArchiveCatalog["cards"] = [
       "As long as you've activated a Harmony or Melody card this turn, this card costs 3 less to activate.",
     effectHtml:
       "As long as you've activated a Harmony or Melody card this turn, this card costs 3 less to activate.",
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -77669,7 +77669,7 @@ const grandArchiveCardChunk9: GrandArchiveCatalog["cards"] = [
       "[Class Bonus] Whenever your champion levels up, sacrifice Martial Flowstate, draw a card into your memory, and your champion's next attack this turn gets +2POWER.\n\n[Class Bonus] Floating Memory",
     effectHtml:
       '<span class="effect__block"><span class="effect__bubble">Class Bonus</span>  Whenever your champion levels up, sacrifice Martial Flowstate, draw a card into your memory, and your champion\'s next attack this turn gets +2<span class="effect__icon effect__icon--sword"></span>.</span><span class="effect__bubble">Class Bonus</span>  <span class="effect__label">Floating Memory</span>',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -78329,7 +78329,7 @@ const grandArchiveCardChunk9: GrandArchiveCatalog["cards"] = [
       "Elysian Aura, Stealth\n\n[Dante Bonus] Your champion's activated abilities cost (2) less to activate.\n\n[Class Bonus] On Enter: Look at the top six cards of your deck. You may reveal a Spell card from among them and put it into your memory. Put the rest on the bottom of your deck in any order.\n\n",
     effectHtml:
       '<span class="effect__block"><span class="effect__label">Elysian Aura</span>, <span class="effect__label">Stealth</span></span><span class="effect__block"><span class="effect__bubble">Dante Bonus</span>  Your champion\'s activated abilities cost <span class="effect__bubble effect__bubble--yellow ml-2">2</span>less to activate.</span><span class="effect__block"><span class="effect__bubble">Class Bonus</span>  <span class="effect__label">On Enter:</span> Look at the top six cards of your deck. You may reveal a Spell card from among them and put it into your memory. Put the rest on the bottom of your deck in any order.</span>',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -78504,7 +78504,7 @@ const grandArchiveCardChunk9: GrandArchiveCatalog["cards"] = [
       "[Lorraine Bonus] As long as there are six or more arcane element cards in your banishment, you may activate this card from your material deck. If you do, it enters the field rested.\n\n[Lorraine Bonus] Non-combat damage dealt by sources you control is unpreventable.\n\nAs long as Capacitance X Psycho is awake, if a source you control would deal exactly 1 non-combat damage, it deals that much damage plus 1 instead.",
     effectHtml:
       '<span class="effect__block"><span class="effect__bubble">Lorraine Bonus</span>  As long as there are six or more arcane element cards in your banishment, you may activate this card from your material deck. If you do, it enters the field rested.</span><span class="effect__block"><span class="effect__bubble">Lorraine Bonus</span>  Non-combat damage dealt by sources you control is unpreventable.</span>As long as Capacitance X Psycho is awake, if a source you control would deal exactly 1 non-combat damage, it deals that much damage plus 1 instead.',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -78759,7 +78759,7 @@ const grandArchiveCardChunk9: GrandArchiveCatalog["cards"] = [
       "If a unit is attacking, end the combat phase. (As a phase ends, banish all triggers, activations, and materializations on the effects stack.)\n\n[Class Bonus] [Level 4+] Draw a card into your memory.",
     effectHtml:
       '<span class="effect__block">If a unit is attacking, end the combat phase. <span class="effect__reminder">(As a phase ends, banish all triggers, activations, and materializations on the effects stack.)</span></span><span class="effect__bubble">Class Bonus</span>  <span class="effect__bubble">Level 4+</span>  Draw a card into your memory.',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -79786,7 +79786,7 @@ const grandArchiveCardChunk9: GrandArchiveCatalog["cards"] = [
       "Whenever an ally enters the field, you may sacrifice Hot Cake. If you do, that ally's next attack this turn gets +3POWER.\n\nFloating Memory (While paying for a memory cost, you may banish this card from your graveyard to pay for 1 of that cost.)",
     effectHtml:
       '<span class="effect__block">Whenever an ally enters the field, you may sacrifice Hot Cake. If you do, that ally\'s next attack this turn gets +3<span class="effect__icon effect__icon--sword"></span>.</span><span class="effect__label">Floating Memory</span> <span class="effect__reminder">(While paying for a memory cost, you may banish this card from your graveyard to pay for 1 of that cost.)</span>',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -80238,7 +80238,7 @@ const grandArchiveCardChunk9: GrandArchiveCatalog["cards"] = [
       "Ranged 2 (As long as this unit is distant, its attacks get +2POWER.)\n\n[Class Bonus] Signal Gunner has ranged 2 for each VelTech item linked to it. (Multiple instances of ranged stack.)",
     effectHtml:
       '<span class="effect__block"><span class="effect__label">Ranged 2</span> <span class="effect__reminder">(As long as this unit is <span class="effect__label">distant</span>, its attacks get +2<span class="effect__icon effect__icon--sword"></span>.)</span></span><span class="effect__bubble">Class Bonus</span>  Signal Gunner has <span class="effect__label">ranged 2</span> for each VelTech item linked to it. <span class="effect__reminder">(Multiple instances of <span class="effect__label">ranged</span> stack.)</span>',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -80893,7 +80893,7 @@ const grandArchiveCardChunk9: GrandArchiveCatalog["cards"] = [
       "As an additional cost to activate this card, sacrifice an ally.\n\nSummon a Core Fractal token.\n\nFloating Memory (While paying for a memory cost, you may banish this card from your graveyard to pay for 1 of that cost.)",
     effectHtml:
       '<span class="effect__block">As an additional cost to activate this card, sacrifice an ally.</span><span class="effect__block"><span class="effect__label">Summon</span> a Core Fractal token.</span><span class="effect__label">Floating Memory</span> <span class="effect__reminder">(While paying for a memory cost, you may banish this card from your graveyard to pay for 1 of that cost.)</span>',
-    legality: {},
+    legality: null,
     references: [
       {
         kind: "SUMMON",
@@ -81203,7 +81203,7 @@ const grandArchiveCardChunk9: GrandArchiveCatalog["cards"] = [
       "Whenever you activate a Harmony or Melody card, if there are no buff counters on Performance Enthusiast, put a buff counter on Performance Enthusiast. (Allies get +1POWER and +1LIFE for each buff counter on them.)",
     effectHtml:
       'Whenever you activate a Harmony or Melody card, if there are no <span class="effect__label">buff</span> counters on Performance Enthusiast, put a <span class="effect__label">buff</span> counter on Performance Enthusiast. <span class="effect__reminder">(Allies get +1<span class="effect__icon effect__icon--sword"></span> and +1<span class="effect__icon effect__icon--heart"></span> for each <span class="effect__label">buff</span> counter on them.)</span>',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -81599,7 +81599,7 @@ const grandArchiveCardChunk10: GrandArchiveCatalog["cards"] = [
       "[Class Bonus] On Enter: Empower 2. (Apply this effect only if your champion's class matches this card's class.)\n\nOn Death: Draw a card.",
     effectHtml:
       '<span class="effect__block"><span class="effect__bubble">Class Bonus</span>  <span class="effect__label">On Enter: Empower 2.</span> <span class="effect__reminder">(Apply this effect only if your champion\'s class matches this card\'s class.)</span></span><span class="effect__label">On Death:</span> Draw a card.',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -82481,7 +82481,7 @@ const grandArchiveCardChunk10: GrandArchiveCatalog["cards"] = [
       "This card costs 2 less to activate for each Raccoon ally you control.\n\nBanish up to one target card from a graveyard. Draw a card into your memory.",
     effectHtml:
       '<span class="effect__block">This card costs 2 less to activate for each Raccoon ally you control.</span>Banish up to one target card from a graveyard. Draw a card into your memory.',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -83487,7 +83487,7 @@ const grandArchiveCardChunk10: GrandArchiveCatalog["cards"] = [
       "On Enter: If you have one or more cards with floating memory in your graveyard, Hydrocask Droid gets +2POWER until end of turn.",
     effectHtml:
       '<span class="effect__label">On Enter:</span> If you have one or more cards with <span class="effect__label">floating memory</span> in your graveyard, Hydrocask Droid gets +2<span class="effect__icon effect__icon--sword"></span> until end of turn.',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -83832,7 +83832,7 @@ const grandArchiveCardChunk10: GrandArchiveCatalog["cards"] = [
       "REST, Sacrifice a Powercell: Cascade— \n• 1— Draw a card.\n• 2— Put a buff counter on each Automaton ally you control.\n• 3— Wake up Sinon. Their base power becomes 4.\n(This ability changes each cascade.)",
     effectHtml:
       '<span class="effect__label"><span class="effect__icon effect__icon--rest"></span>, Sacrifice a Powercell:</span> <span class="effect__label">Cascade</span>— \n• 1— Draw a card.\n• 2— Put a <span class="effect__label">buff</span> counter on each Automaton ally you control.\n• 3— Wake up Sinon. Their base power becomes 4.\n<span class="effect__reminder">(This ability changes each <span class="effect__label">cascade</span>.)</span>',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -84293,7 +84293,7 @@ const grandArchiveCardChunk10: GrandArchiveCatalog["cards"] = [
       "REST: Cascade— \n• 1— Recover 1.\n• 2— Recover 2.\n• 3— Sacrifice Revitalizer X Ultra, recover 3, and draw a card into your memory. \n(This ability changes each cascade.)",
     effectHtml:
       '<span class="effect__icon effect__icon--rest"></span><span class="effect__label">:</span> <span class="effect__label">Cascade</span>— \n• 1— <span class="effect__label">Recover 1</span>.\n• 2— <span class="effect__label">Recover 2</span>.\n• 3— Sacrifice Revitalizer X Ultra, <span class="effect__label">recover 3</span>, and draw a card into your memory. \n<span class="effect__reminder">(This ability changes each <span class="effect__label">cascade</span>.)</span>',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -85591,6 +85591,11 @@ const grandArchiveCardChunk10: GrandArchiveCatalog["cards"] = [
       },
       {
         kind: "STATUS",
+        name: "Sound Barrier",
+        slug: "sound-barrier",
+      },
+      {
+        kind: "STATUS",
         name: "Surprise Reveal",
         slug: "surprise-reveal",
       },
@@ -85949,7 +85954,7 @@ const grandArchiveCardChunk10: GrandArchiveCatalog["cards"] = [
       "Prevent the next 2 damage that would be dealt to target unit this turn.\n\n[Class Bonus] [Level 3+] Draw a card. (Apply this effect only if your champion’s class matches this card’s class and only if your champion is level 3 or higher.)",
     effectHtml:
       '<span class="effect__block">Prevent the next 2 damage that would be dealt to target unit this turn.</span><span class="effect__bubble">Class Bonus</span>  <span class="effect__bubble">Level 3+</span>  Draw a card. <span class="effect__reminder">(Apply this effect only if your champion’s class matches this card’s class and only if your champion is level 3 or higher.)</span>',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -87458,7 +87463,7 @@ const grandArchiveCardChunk10: GrandArchiveCatalog["cards"] = [
       "(2), REST: Cascade—\n• 1, 2, and 3— Summon a Powercell token rested.\n• 4— Sacrifice Bedlam Borough and draw a card.",
     effectHtml:
       '<span class="effect__bubble effect__bubble--yellow ml-2">2</span>,<span class="effect__icon effect__icon--rest"></span>: <span class="effect__label">Cascade</span>—\n• 1, 2, and 3— <span class="effect__label">Summon</span> a Powercell token rested.\n• 4— Sacrifice Bedlam Borough and draw a card.',
-    legality: {},
+    legality: null,
     references: [
       {
         kind: "SUMMON",
@@ -88253,7 +88258,7 @@ const grandArchiveCardChunk10: GrandArchiveCatalog["cards"] = [
       "[Class Bonus] Whenever an ally that Turbulent Bounty Hunter has dealt damage to this turn dies, put a buff counter on Turbulent Bounty Hunter. ",
     effectHtml:
       '<span class="effect__bubble">Class Bonus</span>  Whenever an ally that Turbulent Bounty Hunter has dealt damage to this turn dies, put a <span class="effect__label">buff</span> counter on Turbulent Bounty Hunter. ',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -88768,7 +88773,7 @@ const grandArchiveCardChunk10: GrandArchiveCatalog["cards"] = [
       "As long as you control two or more Powercell items, Overcharged Droid gets +1POWER and +1LIFE.",
     effectHtml:
       'As long as you control two or more Powercell items, Overcharged Droid gets +1<span class="effect__icon effect__icon--sword"></span> and +1<span class="effect__icon effect__icon--heart"></span>.',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -88824,7 +88829,7 @@ const grandArchiveCardChunk10: GrandArchiveCatalog["cards"] = [
     effect: "Whenever you sacrifice CARDNAME, draw two cards into your memory.",
     effectRaw: "Whenever you sacrifice Ischemic Soldier, draw two cards into your memory.",
     effectHtml: "Whenever you sacrifice Ischemic Soldier, draw two cards into your memory.",
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -89777,7 +89782,7 @@ const grandArchiveCardChunk10: GrandArchiveCatalog["cards"] = [
       "Elysian Aura\n\nIf an Aenean Spell source you control would deal damage to one or more units, it deals that much damage plus 1 to those units instead.\n\nOn Death: You may have Elysian Aspirant deal 2 unpreventable damage to your champion. If you do, draw a card.",
     effectHtml:
       '<span class="effect__block"><span class="effect__label">Elysian Aura</span></span><span class="effect__block">If an Aenean Spell source you control would deal damage to one or more units, it deals that much damage plus 1 to those units instead.</span><span class="effect__label">On Death:</span> You may have Elysian Aspirant deal 2 unpreventable damage to your champion. If you do, draw a card.',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -90891,7 +90896,7 @@ const grandArchiveCardChunk11: GrandArchiveCatalog["cards"] = [
       "Deal 1 damage to target unit. If you control a Fractal object, deal 3 damage to that unit instead.",
     effectHtml:
       "Deal 1 damage to target unit. If you control a Fractal object, deal 3 damage to that unit instead.",
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -91458,7 +91463,7 @@ const grandArchiveCardChunk11: GrandArchiveCatalog["cards"] = [
       "[Class Bonus] Stealth (This unit can’t be targeted by attacks unless permitted by true sight.)\n\nREST, Sacrifice a Food item: Deal 3 damage to target champion. ",
     effectHtml:
       '<span class="effect__block"><span class="effect__bubble">Class Bonus</span>  <span class="effect__label">Stealth</span> <span class="effect__reminder">(This unit can’t be targeted by attacks unless permitted by <span class="effect__label">true sight</span>.)</span></span><span class="effect__label"><span class="effect__icon effect__icon--rest"></span>, Sacrifice a Food item:</span> Deal 3 damage to target champion. ',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -92034,7 +92039,7 @@ const grandArchiveCardChunk11: GrandArchiveCatalog["cards"] = [
       "[Level 1+] On Enter: Return target Harmony or Melody card from your graveyard to your memory.",
     effectHtml:
       '<span class="effect__bubble">Level 1+</span>  <span class="effect__label">On Enter:</span> Return target Harmony or Melody card from your graveyard to your memory.',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -92816,7 +92821,7 @@ const grandArchiveCardChunk11: GrandArchiveCatalog["cards"] = [
       "You may banish a champion card with base level 3 or higher from your material deck. If you do, draw a card into your memory.\n\nFloating Memory (While paying for a memory cost, you may banish this card from your graveyard to pay for 1 of that cost.)",
     effectHtml:
       '<span class="effect__block">You may banish a champion card with base level 3 or higher from your material deck. If you do, draw a card into your memory.</span><span class="effect__label">Floating Memory</span> <span class="effect__reminder">(While paying for a memory cost, you may banish this card from your graveyard to pay for 1 of that cost.)</span>',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -93159,7 +93164,7 @@ const grandArchiveCardChunk11: GrandArchiveCatalog["cards"] = [
       "(Siegeable — This domain can be attacked. It takes damage in the form of removing durability counters.)\n\nDisCorp Automaton allies you control get +1POWER and +1LIFE.",
     effectHtml:
       '<span class="effect__block"><span class="effect__reminder">(Siegeable — This domain can be attacked. It takes damage in the form of removing <span class="effect__label">durability</span> counters.)</span></span>DisCorp Automaton allies you control get +1<span class="effect__icon effect__icon--sword"></span> and +1<span class="effect__icon effect__icon--heart"></span>.',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -96449,7 +96454,7 @@ const grandArchiveCardChunk11: GrandArchiveCatalog["cards"] = [
       "As an additional cost to activate this card, banish a card with floating memory from your graveyard.\n\nDraw two cards.",
     effectHtml:
       '<span class="effect__block">As an additional cost to activate this card, banish a card with <span class="effect__label">floating memory</span> from your graveyard.</span>Draw two cards.',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -98872,7 +98877,7 @@ const grandArchiveCardChunk12: GrandArchiveCatalog["cards"] = [
       "Banish up to two target cards from a single graveyard. If the total reserve cost of the banished cards is 15 or greater, draw a card into your memory.",
     effectHtml:
       "Banish up to two target cards from a single graveyard. If the total reserve cost of the banished cards is 15 or greater, draw a card into your memory.",
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -99910,11 +99915,11 @@ const grandArchiveCardChunk12: GrandArchiveCatalog["cards"] = [
     durability: null,
     speed: "fast",
     effect:
-      "Activate this card only during an opponent's recollection phase.\n\nUntil end of turn, players can't declare attacks with allies unless they pay (X) for each attack declaration, where **X** is the highest [POWER] among fire element allies you control.",
+      "Activate this card only during an opponent's recollection phase.\n\nUntil end of turn, players can't declare attacks with allies unless they pay (X) for each attack declaration, where **X** is the highest power among fire element allies you control.",
     effectRaw:
-      "Activate this card only during an opponent's recollection phase.\n\nUntil end of turn, players can't declare attacks with allies unless they pay (X) for each attack declaration, where X is the highest POWER among fire element allies you control.",
+      "Activate this card only during an opponent's recollection phase.\n\nUntil end of turn, players can't declare attacks with allies unless they pay (X) for each attack declaration, where X is the highest power among fire element allies you control.",
     effectHtml:
-      '<span class="effect__block">Activate this card only during an opponent\'s recollection phase.</span>Until end of turn, players can\'t declare attacks with allies unless they pay <span class="effect__bubble effect__bubble--yellow ml-2">X</span>for each attack declaration, where <span class="effect__label">X</span> is the highest<span class="effect__icon effect__icon--sword"></span> among fire element allies you control.',
+      '<span class="effect__block">Activate this card only during an opponent\'s recollection phase.</span>Until end of turn, players can\'t declare attacks with allies unless they pay <span class="effect__bubble effect__bubble--yellow ml-2">X</span>for each attack declaration, where <span class="effect__label">X</span> is the highest power among fire element allies you control.',
     legality: null,
     references: [],
     referencedBy: [],
@@ -101300,7 +101305,7 @@ const grandArchiveCardChunk12: GrandArchiveCatalog["cards"] = [
       "[Class Bonus] [Level 3+] This card costs 2 less to activate.\n\nOn Enter: Draw a card, then discard a card.\n\n[Class Bonus] If a fire element Aenean Spell source you control would deal damage, it deals that much damage plus 1 instead.",
     effectHtml:
       '<span class="effect__block"><span class="effect__bubble">Class Bonus</span>  <span class="effect__bubble">Level 3+</span>  This card costs 2 less to activate.</span><span class="effect__block"><span class="effect__label">On Enter: </span>Draw a card, then discard a card.</span><span class="effect__bubble">Class Bonus</span>  If a fire element Aenean Spell source you control would deal damage, it deals that much damage plus 1 instead.',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -101486,7 +101491,7 @@ const grandArchiveCardChunk12: GrandArchiveCatalog["cards"] = [
       "As long as an opponent has no cards in their graveyard, Sneaky Raccoon has stealth. (This unit can’t be targeted by attacks unless permitted by true sight.)",
     effectHtml:
       'As long as an opponent has no cards in their graveyard, Sneaky Raccoon has <span class="effect__label">stealth</span>. <span class="effect__reminder">(This unit can’t be targeted by attacks unless permitted by <span class="effect__label">true sight</span>.)</span>',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -102034,7 +102039,7 @@ const grandArchiveCardChunk12: GrandArchiveCatalog["cards"] = [
       "At the beginning of your end phase, you may rest an ally you control with base power 0. If you do, put a training counter on Where Futures Stir.\n\n(2), Sacrifice Where Futures Stir: Draw two cards. Activate this ability only if there are three or more training counters on Where Futures Stir.",
     effectHtml:
       '<span class="effect__block">At the beginning of your end phase, you may rest an ally you control with base power 0. If you do, put a <span class="effect__label">training </span>counter on Where Futures Stir.</span><span class="effect__label"><span class="effect__bubble effect__bubble--yellow ml-2">2</span>, Sacrifice Where Futures Stir:</span> Draw two cards. Activate this ability only if there are three or more <span class="effect__label">training </span>counters on Where Futures Stir.',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -103048,7 +103053,7 @@ const grandArchiveCardChunk12: GrandArchiveCatalog["cards"] = [
       "Elysian Aura, Spellshroud, Taunt\n\n[Class Bonus] Bulwark (This ally enters the field with a bulwark counter on it. If combat damage would be dealt to an ally with any bulwark counters on it, remove one and prevent that damage instead.)",
     effectHtml:
       '<span class="effect__block"><span class="effect__label">Elysian Aura</span>, <span class="effect__label">Spellshroud</span>, <span class="effect__label">Taunt</span></span><span class="effect__bubble">Class Bonus</span>  <span class="effect__label">Bulwark</span> <span class="effect__reminder">(This ally enters the field with a <span class="effect__label">bulwark</span> counter on it. If combat damage would be dealt to an ally with any <span class="effect__label">bulwark</span> counters on it, remove one and prevent that damage instead.)</span>',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -103367,7 +103372,11 @@ const grandArchiveCardChunk12: GrandArchiveCatalog["cards"] = [
       "[Damage 25+] This card costs 2 less to activate. (Apply this effect only if there are twenty-five or more damage counters on your champion.)\n\nRecover 8. (To recover, remove that many damage counters from your champion.)",
     effectHtml:
       '<span class="effect__block"><span class="effect__bubble">Damage 25+</span>  This card costs 2 less to activate. <span class="effect__reminder">(Apply this effect only if there are twenty-five or more damage counters on your champion.)</span></span><span class="effect__label">Recover 8</span>. <span class="effect__reminder">(To <span class="effect__label">recover</span>, remove that many damage counters from your champion.)</span>',
-    legality: null,
+    legality: {
+      STANDARD: {
+        limit: 0,
+      },
+    },
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -104092,7 +104101,7 @@ const grandArchiveCardChunk12: GrandArchiveCatalog["cards"] = [
       "[Class Bonus] As long as you control a unit with taunt, this card costs 2 less to activate. (Apply this effect only if your champion's class matches this card's class.)",
     effectHtml:
       '<span class="effect__bubble">Class Bonus</span>  As long as you control a unit with <span class="effect__label">taunt</span>, this card costs 2 less to activate. <span class="effect__reminder">(Apply this effect only if your champion\'s class matches this card\'s class.)</span>',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -105224,7 +105233,7 @@ const grandArchiveCardChunk12: GrandArchiveCatalog["cards"] = [
       "[Class Bonus] Updraft Slice gets +1POWER. \n\n[Class Bonus] Floating Memory (While paying for a memory cost, you may banish this card from your graveyard to pay for 1 of that cost.)",
     effectHtml:
       '<span class="effect__block"><span class="effect__bubble">Class Bonus</span>  Updraft Slice gets +1<span class="effect__icon effect__icon--sword"></span>. </span><span class="effect__bubble">Class Bonus</span>  <span class="effect__label">Floating Memory</span> <span class="effect__reminder">(While paying for a memory cost, you may banish this card from your graveyard to pay for 1 of that cost.)</span>',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -106564,7 +106573,7 @@ const grandArchiveCardChunk12: GrandArchiveCatalog["cards"] = [
     effect: "Draw two cards, then discard a card.",
     effectRaw: "Draw two cards, then discard a card.",
     effectHtml: "Draw two cards, then discard a card.",
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -106703,7 +106712,7 @@ const grandArchiveCardChunk12: GrandArchiveCatalog["cards"] = [
       "REST: Cascade—\n• 1—  Up to one target object loses spellshroud and stealth until the end of your next turn. Glimpse 2.\n• 2— As a Spell, destroy target item or weapon with memory cost 0 or reserve cost 4 or less. If you do, its controller summons a Core Fractal token.\n(This ability changes each cascade.)",
     effectHtml:
       '<span class="effect__label"><span class="effect__icon effect__icon--rest"></span>: </span><span class="effect__label">Cascade</span>—\n• 1—  Up to one target object loses <span class="effect__label">spellshroud</span> and <span class="effect__label">stealth</span> until the end of your next turn. <span class="effect__label">Glimpse 2</span>.\n• 2— As a Spell, destroy target item or weapon with memory cost 0 or reserve cost 4 or less. If you do, its controller <span class="effect__label">summons</span> a Core Fractal token.\n<span class="effect__reminder">(This ability changes each <span class="effect__label">cascade</span>.)</span>',
-    legality: {},
+    legality: null,
     references: [
       {
         kind: "SUMMON",
@@ -106793,7 +106802,7 @@ const grandArchiveCardChunk13: GrandArchiveCatalog["cards"] = [
       "Whenever you discard a fire element card, if there are no buff counters on Tindered Soldier, put a buff counter on Tindered Soldier. (Allies get +1POWER and +1LIFE for each buff counter on them.)",
     effectHtml:
       'Whenever you discard a fire element card, if there are no <span class="effect__label">buff</span> counters on Tindered Soldier, put a <span class="effect__label">buff</span> counter on Tindered Soldier. <span class="effect__reminder">(Allies get +1<span class="effect__icon effect__icon--sword"></span> and +1<span class="effect__icon effect__icon--heart"></span> for each <span class="effect__label">buff</span> counter on them.)</span>',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -107137,7 +107146,7 @@ const grandArchiveCardChunk13: GrandArchiveCatalog["cards"] = [
       "Deal LV+X damage to target unit, where X is two times the amount of Elysian objects you control.",
     effectHtml:
       'Deal <span class="effect__label">LV</span>+<span class="effect__label">X</span> damage to target unit, where <span class="effect__label">X</span> is two times the amount of Elysian objects you control.',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -107320,9 +107329,9 @@ const grandArchiveCardChunk13: GrandArchiveCatalog["cards"] = [
     elements: ["NORM"],
     cost: {
       type: "memory",
-      value: "2",
+      value: "1",
     },
-    memoryCost: 2,
+    memoryCost: 1,
     reserveCost: null,
     level: null,
     power: 1,
@@ -107330,13 +107339,19 @@ const grandArchiveCardChunk13: GrandArchiveCatalog["cards"] = [
     durability: 3,
     speed: null,
     effect:
-      "[Lorraine Bonus] While paying for this card's memory cost, you may banish a card named Clarent, Sword of Peace and up to one other Sword Regalia card from your material deck. Each card banished this way pays for 1 of that cost.\n\n[Lorraine Bonus] **Remove a durability counter from Clarent:** If target unit would be dealt non-combat damage this turn, prevent 1 of that damage. Clarent gains **spellshroud** until end of turn.",
+      "[Lorraine Bonus] While paying for this card's memory cost, you may banish a card named Clarent, Sword of Peace and pay for 1 of that cost.\n\n[Lorraine Bonus] **Remove a durability counter from Clarent:** If target unit would be dealt non-combat damage this turn, prevent 1 of that damage. CARDNAME gains **spellshroud** until end of turn.",
     effectRaw:
-      "[Lorraine Bonus] While paying for this card's memory cost, you may banish a card named Clarent, Sword of Peace and up to one other Sword Regalia card from your material deck. Each card banished this way pays for 1 of that cost.\n\n[Lorraine Bonus] Remove a durability counter from Clarent: If target unit would be dealt non-combat damage this turn, prevent 1 of that damage. Clarent gains spellshroud until end of turn.",
+      "[Lorraine Bonus] While paying for this card's memory cost, you may banish a card named Clarent, Sword of Peace and pay for 1 of that cost.\n\n[Lorraine Bonus] Remove a durability counter from Clarent: If target unit would be dealt non-combat damage this turn, prevent 1 of that damage. Clarent gains spellshroud until end of turn.",
     effectHtml:
-      '<span class="effect__block"><span class="effect__bubble">Lorraine Bonus</span>  While paying for this card\'s memory cost, you may banish a card named Clarent, Sword of Peace and up to one other Sword Regalia card from your material deck. Each card banished this way pays for 1 of that cost.</span><span class="effect__bubble">Lorraine Bonus</span>  <span class="effect__label">Remove a durability counter from Clarent:</span> If target unit would be dealt non-combat damage this turn, prevent 1 of that damage. Clarent gains <span class="effect__label">spellshroud</span> until end of turn.',
+      '<span class="effect__block"><span class="effect__bubble">Lorraine Bonus</span>  While paying for this card\'s memory cost, you may banish a card named Clarent, Sword of Peace and pay for 1 of that cost.</span><span class="effect__bubble">Lorraine Bonus</span>  <span class="effect__label">Remove a durability counter from Clarent:</span> If target unit would be dealt non-combat damage this turn, prevent 1 of that damage. Clarent gains <span class="effect__label">spellshroud</span> until end of turn.',
     legality: null,
-    references: [],
+    references: [
+      {
+        kind: "REFERENCE",
+        name: "Clarent, Sword of Peace",
+        slug: "clarent-sword-of-peace",
+      },
+    ],
     referencedBy: [],
     relatedFaces: [],
     printings: [
@@ -107391,7 +107406,7 @@ const grandArchiveCardChunk13: GrandArchiveCatalog["cards"] = [
     effectRaw: "On Enter: You may discard a card. If you do, draw a card.",
     effectHtml:
       '<span class="effect__label">On Enter:</span> You may discard a card. If you do, draw a card.',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -108346,7 +108361,7 @@ const grandArchiveCardChunk13: GrandArchiveCatalog["cards"] = [
       "Put a buff counter on target ally. (Allies get +1POWER and +1LIFE for each buff counter on them.)",
     effectHtml:
       'Put a <span class="effect__label">buff</span> counter on target ally. <span class="effect__reminder">(Allies get +1<span class="effect__icon effect__icon--sword"></span> and +1<span class="effect__icon effect__icon--heart"></span> for each <span class="effect__label">buff</span> counter on them.)</span>',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -110427,7 +110442,7 @@ const grandArchiveCardChunk13: GrandArchiveCatalog["cards"] = [
       "On Enter: Choose Harmony or Melody. Scavenge 12 for a card of that subtype. (To scavenge an amount, reveal cards from the top of your deck until you reveal that many cards or until you reveal the specified card. Put the specified card into your hand and the rest on the bottom of your deck in a random order.)",
     effectHtml:
       '<span class="effect__label">On Enter:</span> Choose Harmony or Melody. <span class="effect__label">Scavenge 12 </span>for a card of that subtype. <span class="effect__reminder">(To <span class="effect__label">scavenge</span> an amount, reveal cards from the top of your deck until you reveal that many cards or until you reveal the specified card. Put the specified card into your hand and the rest on the bottom of your deck in a random order.)</span>',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -111560,7 +111575,7 @@ const grandArchiveCardChunk13: GrandArchiveCatalog["cards"] = [
       "Whenever your champion levels up, recover 1.\n\nReservable (While paying for a reserve cost, you may rest this object to pay for 1 of that cost.)",
     effectHtml:
       '<span class="effect__block">Whenever your champion levels up, <span class="effect__label">recover 1</span>.</span><span class="effect__label">Reservable</span> <span class="effect__reminder">(While paying for a reserve cost, you may rest this object to pay for 1 of that cost.)</span>',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -111741,7 +111756,7 @@ const grandArchiveCardChunk13: GrandArchiveCatalog["cards"] = [
       "[Class Bonus] On Attack: Cascade— \n• 1— Empower 1. \n• 2— Empower 2.\n• 3— This attack gets +3POWER.\n(This ability changes each cascade.)",
     effectHtml:
       '<span class="effect__bubble">Class Bonus</span>  <span class="effect__label">On Attack</span>: <span class="effect__label">Cascade</span>— \n• 1— <span class="effect__label">Empower 1</span>. \n• 2— <span class="effect__label">Empower 2</span>.\n• 3— This attack gets +3<span class="effect__icon effect__icon--sword"></span>.\n<span class="effect__reminder">(This ability changes each <span class="effect__label">cascade</span>.)</span>',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -112078,7 +112093,7 @@ const grandArchiveCardChunk13: GrandArchiveCatalog["cards"] = [
       "Draw a card, then discard a card.\n\n[Class Bonus] Put a buff counter on each damaged ally you control.",
     effectHtml:
       '<span class="effect__block">Draw a card, then discard a card.</span><span class="effect__bubble">Class Bonus</span>  Put a <span class="effect__label">buff </span>counter on each damaged ally you control.',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -113613,7 +113628,7 @@ const grandArchiveCardChunk13: GrandArchiveCatalog["cards"] = [
     effectRaw: "Put LV static counters on target arcane element object you control.",
     effectHtml:
       'Put <span class="effect__label">LV</span> <span class="effect__label">static</span> counters on target arcane element object you control.',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -114794,7 +114809,7 @@ const grandArchiveCardChunk13: GrandArchiveCatalog["cards"] = [
       "[Class Bonus] As long as you have three or more advanced element cards in your banishment, Reliable Blade has spellshroud. (An object with spellshroud can't be targeted by Spells.)",
     effectHtml:
       '<span class="effect__bubble">Class Bonus</span>  As long as you have three or more advanced element cards in your banishment, Reliable Blade has <span class="effect__label">spellshroud</span>. <span class="effect__reminder">(An object with <span class="effect__label">spellshroud</span> can\'t be targeted by Spells.)</span>',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -115002,7 +115017,7 @@ const grandArchiveCardChunk13: GrandArchiveCatalog["cards"] = [
       "As Business Card enters the field, choose an ally card name.\n\n(2), Sacrifice Business Card: Scavenge 8 for an ally card with the chosen name. If you control a Phone item, scavenge 20 for an ally card with the chosen name instead.",
     effectHtml:
       '<span class="effect__block">As Business Card enters the field, choose an ally card name.</span><span class="effect__label"><span class="effect__bubble effect__bubble--yellow ml-2">2</span>, Sacrifice Business Card:</span> <span class="effect__label">Scavenge 8</span> for an ally card with the chosen name. If you control a Phone item, <span class="effect__label">scavenge 20</span> for an ally card with the chosen name instead.',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -116249,7 +116264,13 @@ const grandArchiveCardChunk14: GrandArchiveCatalog["cards"] = [
       '<span class="effect__bubble">Class Bonus</span>  <span class="effect__label">Remove a durability counter from Clarent:</span> Prevent the next 1 non-combat damage that would be dealt to each unit you control this turn. <span class="effect__reminder">(Activate this ability only if your champion\'s class matches this card\'s class.)</span>',
     legality: null,
     references: [],
-    referencedBy: [],
+    referencedBy: [
+      {
+        kind: "REFERENCE",
+        name: "Clarent, Reimagined",
+        slug: "clarent-reimagined",
+      },
+    ],
     relatedFaces: [],
     printings: [
       {
@@ -117112,7 +117133,7 @@ const grandArchiveCardChunk14: GrandArchiveCatalog["cards"] = [
     effect: "**Summon** two Powercell tokens rested.",
     effectRaw: "Summon two Powercell tokens rested.",
     effectHtml: '<span class="effect__label">Summon</span> two Powercell tokens rested.',
-    legality: {},
+    legality: null,
     references: [
       {
         kind: "SUMMON",
@@ -117416,11 +117437,11 @@ const grandArchiveCardChunk14: GrandArchiveCatalog["cards"] = [
     durability: null,
     speed: null,
     effect:
-      "[Ciel Bonus] This card costs 1 less to activate for each omen you have.  \n\n**On Champion Hit**: The first card that opponent activates during their next turn costs 2 more to activate. ",
+      "[Ciel Bonus] This card costs 1 less to activate for each **omen** you have.  \n\n**On Champion Hit**: The first card that opponent activates during their next turn costs 2 more to activate. ",
     effectRaw:
       "[Ciel Bonus] This card costs 1 less to activate for each omen you have.  \n\nOn Champion Hit: The first card that opponent activates during their next turn costs 2 more to activate. ",
     effectHtml:
-      '<span class="effect__block"><span class="effect__bubble">Ciel Bonus</span>  This card costs 1 less to activate for each omen you have.  </span><span class="effect__label">On Champion Hit</span>: The first card that opponent activates during their next turn costs 2 more to activate. ',
+      '<span class="effect__block"><span class="effect__bubble">Ciel Bonus</span>  This card costs 1 less to activate for each <span class="effect__label">omen</span> you have.  </span><span class="effect__label">On Champion Hit</span>: The first card that opponent activates during their next turn costs 2 more to activate. ',
     legality: null,
     references: [],
     referencedBy: [],
@@ -117687,7 +117708,7 @@ const grandArchiveCardChunk14: GrandArchiveCatalog["cards"] = [
       "As long as each player has four or less cards in their material deck, Biding Endroid gets +3POWER and +3LIFE.",
     effectHtml:
       'As long as each player has four or less cards in their material deck, Biding Endroid gets +3<span class="effect__icon effect__icon--sword"></span> and +3<span class="effect__icon effect__icon--heart"></span>.',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -118475,11 +118496,11 @@ const grandArchiveCardChunk14: GrandArchiveCatalog["cards"] = [
     durability: null,
     speed: "fast",
     effect:
-      "The next time your champion would take damage this turn, double that damage.\n\n[Damage 40+] (2)**, Banish this card from your graveyard:** Wake up your champion.",
+      "The next time your champion would take damage this turn, they take double that damage instead.\n\n[Damage 40+] (2)**, Banish this card from your graveyard:** Wake up your champion.",
     effectRaw:
-      "The next time your champion would take damage this turn, double that damage.\n\n[Damage 40+] (2), Banish this card from your graveyard: Wake up your champion.",
+      "The next time your champion would take damage this turn, they take double that damage instead.\n\n[Damage 40+] (2), Banish this card from your graveyard: Wake up your champion.",
     effectHtml:
-      '<span class="effect__block">The next time your champion would take damage this turn, double that damage.</span><span class="effect__bubble">Damage 40+</span>  <span class="effect__bubble effect__bubble--yellow ml-2">2</span><span class="effect__label">, Banish this card from your graveyard:</span> Wake up your champion.',
+      '<span class="effect__block">The next time your champion would take damage this turn, they take double that damage instead.</span><span class="effect__bubble">Damage 40+</span>  <span class="effect__bubble effect__bubble--yellow ml-2">2</span><span class="effect__label">, Banish this card from your graveyard:</span> Wake up your champion.',
     legality: null,
     references: [],
     referencedBy: [],
@@ -118596,7 +118617,7 @@ const grandArchiveCardChunk14: GrandArchiveCatalog["cards"] = [
       'Dante Lineage\n\nOn Enter: You gain the Divine Comedy mastery. For the rest of the game, Dante has "At the beginning of your end phase, sacrifice an Elysian object or banish an Elysian card from your hand or memory. If you do neither, destroy Dante."\n\nAt the beginning of each player\'s end phase, if Dante was dealt damage this turn, recover 7.',
     effectHtml:
       '<span class="effect__block"><span class="effect__label">Dante Lineage</span></span><span class="effect__block"><span class="effect__label">On Enter:</span> You gain the Divine Comedy mastery. For the rest of the game, Dante has "At the beginning of your end phase, sacrifice an Elysian object or banish an Elysian card from your hand or memory. If you do neither, destroy Dante."</span>At the beginning of each player\'s end phase, if Dante was dealt damage this turn, <span class="effect__label">recover 7</span>.',
-    legality: {},
+    legality: null,
     references: [
       {
         kind: "MASTERY",
@@ -119211,7 +119232,7 @@ const grandArchiveCardChunk14: GrandArchiveCatalog["cards"] = [
       "Reservable\n\n[Class Bonus] (3), REST, Sacrifice Bifurcating Fractal: Summon two Core Fractal tokens rested. (Activate this ability only if your champion's class matches this card's class.)",
     effectHtml:
       '<span class="effect__block"><span class="effect__label">Reservable</span></span><span class="effect__bubble">Class Bonus</span>  <span class="effect__label"><span class="effect__bubble effect__bubble--yellow ml-2">3</span>,<span class="effect__icon effect__icon--rest"></span>, Sacrifice Bifurcating Fractal: </span><span class="effect__label">Summon</span> two Core Fractal tokens rested. <span class="effect__reminder">(Activate this ability only if your champion\'s class matches this card\'s class.)</span>',
-    legality: {},
+    legality: null,
     references: [
       {
         kind: "SUMMON",
@@ -119437,7 +119458,7 @@ const grandArchiveCardChunk14: GrandArchiveCatalog["cards"] = [
       'Elysian Aura\n\n[Damage 10+] On Enter: Target Aenean Spell card in your graveyard gains "Ephemerate — (X)", where X is that card’s reserve cost. (You may activate cards with ephemerate from your graveyard by paying that cost. Action cards played this way become ephemeral on the effects stack.)',
     effectHtml:
       '<span class="effect__block"><span class="effect__label">Elysian Aura</span></span><span class="effect__bubble">Damage 10+</span>  <span class="effect__label">On Enter: </span>Target Aenean Spell card in your graveyard gains "<span class="effect__label">Ephemerate — <span class="effect__bubble effect__bubble--yellow ml-2">X</span></span>", where <span class="effect__label">X</span> is that card’s reserve cost. <span class="effect__reminder">(You may activate cards with <span class="effect__label">ephemerate</span> from your graveyard by paying that cost. Action cards played this way become <span class="effect__label">ephemeral</span> on the effects stack.)</span>',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -120403,7 +120424,7 @@ const grandArchiveCardChunk14: GrandArchiveCatalog["cards"] = [
       "Anointed Purifier enters the field with two additional buff counters on it.\n\nREST, Remove two buff counters from Anointed Purifier:  Destroy target phantasia.",
     effectHtml:
       '<span class="effect__block">Anointed Purifier enters the field with two additional <span class="effect__label">buff</span> counters on it.</span><span class="effect__icon effect__icon--rest"></span>, <span class="effect__label">Remove two buff counters from Anointed Purifier: </span> Destroy target phantasia.',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -120542,7 +120563,7 @@ const grandArchiveCardChunk14: GrandArchiveCatalog["cards"] = [
       "Ally Link\n\nLink Shield \n\nLinked ally has vigor. (At the beginning of the end phase, wake up allies with vigor.)",
     effectHtml:
       '<span class="effect__block"><span class="effect__label">Ally Link</span></span><span class="effect__block"><span class="effect__label">Link Shield </span></span>Linked ally has <span class="effect__label">vigor</span>. <span class="effect__reminder">(At the beginning of the end phase, wake up allies with <span class="effect__label">vigor</span>.)</span>',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -120969,7 +120990,7 @@ const grandArchiveCardChunk14: GrandArchiveCatalog["cards"] = [
       "For each player, that player may rest any amount of allies they control. Put a buff counter on each ally rested this way.\n\nFloating Memory (While paying for a memory cost, you may banish this card from your graveyard to pay for 1 of that cost.)",
     effectHtml:
       '<span class="effect__block">For each player, that player may rest any amount of allies they control. Put a <span class="effect__label">buff</span> counter on each ally rested this way.</span><span class="effect__label">Floating Memory</span> <span class="effect__reminder">(While paying for a memory cost, you may banish this card from your graveyard to pay for 1 of that cost.)</span>',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -122312,11 +122333,7 @@ const grandArchiveCardChunk14: GrandArchiveCatalog["cards"] = [
       "As an additional cost to activate this card, return a Sword regalia you own to your material deck.\n\nChoose a Sword regalia card from your material deck or banishment and put it onto the field.",
     effectHtml:
       '<span class="effect__block">As an additional cost to activate this card, return a Sword regalia you own to your material deck.</span>Choose a Sword regalia card from your material deck or banishment and put it onto the field.',
-    legality: {
-      STANDARD: {
-        limit: 0,
-      },
-    },
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -123046,7 +123063,7 @@ const grandArchiveCardChunk14: GrandArchiveCatalog["cards"] = [
       "Scavenge 5 for a VelTech item card twice. (To scavenge an amount, reveal cards from the top of your deck until you reveal that many cards or until you reveal the specified card. Put the specified card into your hand and the rest on the bottom of your deck in a random order.)",
     effectHtml:
       '<span class="effect__label">Scavenge 5</span> for a VelTech item card twice. <span class="effect__reminder">(To <span class="effect__label">scavenge</span> an amount, reveal cards from the top of your deck until you reveal that many cards or until you reveal the specified card. Put the specified card into your hand and the rest on the bottom of your deck in a random order.)</span>',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -123761,7 +123778,7 @@ const grandArchiveCardChunk15: GrandArchiveCatalog["cards"] = [
       "[Class Bonus] [Level 3+] This card costs 2 less to activate.\n\nDeal X damage to target unit, where X is the amount of wind element objects you control.\n\n[Class Bonus] [Level 5+] Draw a card into your memory.",
     effectHtml:
       '<span class="effect__block"><span class="effect__bubble">Class Bonus</span>  <span class="effect__bubble">Level 3+</span>  This card costs 2 less to activate.</span><span class="effect__block">Deal <span class="effect__label">X</span> damage to target unit, where <span class="effect__label">X</span> is the amount of wind element objects you control.</span><span class="effect__bubble">Class Bonus</span>  <span class="effect__bubble">Level 5+</span>  Draw a card into your memory.',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -123907,7 +123924,7 @@ const grandArchiveCardChunk15: GrandArchiveCatalog["cards"] = [
       "Taunt\n\nOn Enter: You may banish a card with floating memory from your graveyard. If you do, draw a card and put a bulwark counter on Tidewall Sentinel. (If combat damage would be dealt to an ally with any bulwark counters on it, remove one and prevent that damage instead.)",
     effectHtml:
       '<span class="effect__block"><span class="effect__label">Taunt</span></span><span class="effect__label">On Enter:</span> You may banish a card with <span class="effect__label">floating memory</span> from your graveyard. If you do, draw a card and put a <span class="effect__label">bulwark</span> counter on Tidewall Sentinel. <span class="effect__reminder">(If combat damage would be dealt to an ally with any <span class="effect__label">bulwark</span> counters on it, remove one and prevent that damage instead.)</span>',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -124266,7 +124283,7 @@ const grandArchiveCardChunk15: GrandArchiveCatalog["cards"] = [
       "[Level 1+] On Enter: Reveal the top five cards of your deck. You may activate a non-advanced element Harmony or Melody card from among the revealed cards or your memory. That card costs (3) less to activate this way. Put the rest of the revealed cards on the bottom of your deck in any order.",
     effectHtml:
       '<span class="effect__bubble">Level 1+</span>  <span class="effect__label">On Enter:</span> Reveal the top five cards of your deck. You may activate a non-advanced element Harmony or Melody card from among the revealed cards or your memory. That card costs <span class="effect__bubble effect__bubble--yellow ml-2">3</span>less to activate this way. Put the rest of the revealed cards on the bottom of your deck in any order.',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -124661,7 +124678,7 @@ const grandArchiveCardChunk15: GrandArchiveCatalog["cards"] = [
       "[Class Bonus] [Level 5+] Until end of turn, if a Fractal source you control would deal damage, it deals that much damage plus 1 instead. \n\nEach Fractal object you control deals 1 damage to target unit.",
     effectHtml:
       '<span class="effect__block"><span class="effect__bubble">Class Bonus</span>  <span class="effect__bubble">Level 5+</span>  Until end of turn, if a Fractal source you control would deal damage, it deals that much damage plus 1 instead. </span>Each Fractal object you control deals 1 damage to target unit.',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -125323,7 +125340,7 @@ const grandArchiveCardChunk15: GrandArchiveCatalog["cards"] = [
       "[Class Bonus] As long as you've activated a Melody card this turn, this card costs 3 less to activate.\n\nTarget ally's next attack this turn gets +6POWER.",
     effectHtml:
       '<span class="effect__block"><span class="effect__bubble">Class Bonus</span>  As long as you\'ve activated a Melody card this turn, this card costs 3 less to activate.</span>Target ally\'s next attack this turn gets +6<span class="effect__icon effect__icon--sword"></span>.',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -125659,7 +125676,7 @@ const grandArchiveCardChunk15: GrandArchiveCatalog["cards"] = [
       "[Class Bonus] On Enter: Empower 2.\n\n[Class Bonus] Whenever you empower, put a buff counter on another target ally. Trigger this ability only once per turn.",
     effectHtml:
       '<span class="effect__block"><span class="effect__bubble">Class Bonus</span>  <span class="effect__label">On Enter:</span> <span class="effect__label">Empower 2</span>.</span><span class="effect__bubble">Class Bonus</span>  Whenever you <span class="effect__label">empower</span>, put a <span class="effect__label">buff</span> counter on another target ally. Trigger this ability only once per turn.',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -125863,7 +125880,7 @@ const grandArchiveCardChunk15: GrandArchiveCatalog["cards"] = [
       "Command Automaton (An Automaton ally you control performs this attack.)\n\nAs long as a unique ally is attacking with Uncanny Realization, it gets +2POWER.",
     effectHtml:
       '<span class="effect__block"><span class="effect__label">Command Automaton</span> <span class="effect__reminder">(An Automaton ally you control performs this attack.)</span></span>As long as a unique ally is attacking with Uncanny Realization, it gets +2<span class="effect__icon effect__icon--sword"></span>.',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -126060,7 +126077,7 @@ const grandArchiveCardChunk15: GrandArchiveCatalog["cards"] = [
       "(Exalted — This element is enabled for you as long as you have another advanced element enabled.)\n\nGain control of target ally you don't control unless its controller has you draw two cards.",
     effectHtml:
       '<span class="effect__block"><span class="effect__reminder">(Exalted — This element is enabled for you as long as you have another advanced element enabled.)</span></span>Gain control of target ally you don\'t control unless its controller has you draw two cards.',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -126754,7 +126771,7 @@ const grandArchiveCardChunk15: GrandArchiveCatalog["cards"] = [
     effectRaw: "Stealth (This unit can’t be targeted by attacks unless permitted by true sight.)",
     effectHtml:
       '<span class="effect__label">Stealth</span> <span class="effect__reminder">(This unit can’t be targeted by attacks unless permitted by <span class="effect__label">true sight</span>.)</span>',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -126975,7 +126992,7 @@ const grandArchiveCardChunk15: GrandArchiveCatalog["cards"] = [
       "Deal 2 damage to target unit.\n\n[Class Bonus] [Level 3+] If that unit is rested, deal 4 damage to it instead.\n\n[Class Bonus] [Level 6+] If that unit is rested, deal 8 damage to it instead.",
     effectHtml:
       '<span class="effect__block">Deal 2 damage to target unit.</span><span class="effect__block"><span class="effect__bubble">Class Bonus</span>  <span class="effect__bubble">Level 3+</span>  If that unit is rested, deal 4 damage to it instead.</span><span class="effect__bubble">Class Bonus</span>  <span class="effect__bubble">Level 6+</span>  If that unit is rested, deal 8 damage to it instead.',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -127914,11 +127931,11 @@ const grandArchiveCardChunk15: GrandArchiveCatalog["cards"] = [
     durability: null,
     speed: null,
     effect:
-      "**Prepare X**. **X** can't be 0.\n\nCARDNAME gets **+X** [POWER].\n\n[Class Bonus] If CARDNAME was **prepared**, it has **unblockable**. *(An attack with **unblockable** can't be intercepted and ignores **taunt**.)*",
+      "**Prepare X**. **X** can't be 0.\n\nAs long as CARDNAME was **prepared**, CARDNAME get **+X** [POWER].\n\n[Class Bonus] As long as CARDNAME was **prepared**, it has **unblockable.** *(An attack with **unblockable** can't be intercepted and ignores **taunt**.)*",
     effectRaw:
-      "Prepare X. X can't be 0.\n\nShadowstrike gets +X POWER.\n\n[Class Bonus] If Shadowstrike was prepared, it has unblockable. (An attack with unblockable can't be intercepted and ignores taunt.)",
+      "Prepare X. X can't be 0.\n\nAs long as Shadowstrike was prepared, Shadowstrike get +X POWER.\n\n[Class Bonus] As long as Shadowstrike was prepared, it has unblockable. (An attack with unblockable can't be intercepted and ignores taunt.)",
     effectHtml:
-      '<span class="effect__block"><span class="effect__label">Prepare X</span>. <span class="effect__label">X</span> can\'t be 0.</span><span class="effect__block">Shadowstrike gets <span class="effect__label">+X</span><span class="effect__icon effect__icon--sword"></span>.</span><span class="effect__bubble">Class Bonus</span>  If Shadowstrike was <span class="effect__label">prepared</span>, it has <span class="effect__label">unblockable</span>. <span class="effect__reminder">(An attack with <span class="effect__label">unblockable</span> can\'t be intercepted and ignores <span class="effect__label">taunt</span>.)</span>',
+      '<span class="effect__block"><span class="effect__label">Prepare X</span>. <span class="effect__label">X</span> can\'t be 0.</span><span class="effect__block">As long as Shadowstrike was <span class="effect__label">prepared</span>, Shadowstrike get <span class="effect__label">+X</span><span class="effect__icon effect__icon--sword"></span>.</span><span class="effect__bubble">Class Bonus</span>  As long as Shadowstrike was <span class="effect__label">prepared</span>, it has <span class="effect__label">unblockable.</span> <span class="effect__reminder">(An attack with <span class="effect__label">unblockable</span> can\'t be intercepted and ignores <span class="effect__label">taunt</span>.)</span>',
     legality: null,
     references: [],
     referencedBy: [],
@@ -128353,7 +128370,7 @@ const grandArchiveCardChunk15: GrandArchiveCatalog["cards"] = [
       "[Class Bonus] This card costs 3 less to activate.\n\nObjects you don't control enter the field rested.\n\nRested non-champion objects you don't control lose all activated abilities and can't be used for an attack.\n\nAt the beginning of your main phase, cascade—\n• 1—  Pay (4) or sacrifice Total Whiteout. \n• 2— Sacrifice Total Whiteout.",
     effectHtml:
       '<span class="effect__block"><span class="effect__bubble">Class Bonus</span>  This card costs 3 less to activate.</span><span class="effect__block">Objects you don\'t control enter the field rested.</span><span class="effect__block">Rested non-champion objects you don\'t control lose all activated abilities and can\'t be used for an attack.</span>At the beginning of your main phase, <span class="effect__label">cascade</span>—\n• 1—  Pay <span class="effect__bubble effect__bubble--yellow ml-2">4</span>or sacrifice Total Whiteout. \n• 2— Sacrifice Total Whiteout.',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -128510,11 +128527,11 @@ const grandArchiveCardChunk15: GrandArchiveCatalog["cards"] = [
     durability: null,
     speed: "fast",
     effect:
-      "Up to one target ally gets -1 [POWER] until end of turn. If that ally is an Automaton, put two **debuff** counters on it instead. *(Allies get -1 power and -1 life for each **debuff** counter on them.)*\n\n**Floating Memory**",
+      "Up to one target ally gets -1 [POWER] until end of turn. If that ally is an Automaton, put two **debuff** counters on it instead. *(Allies get -1[POWER] and -1[LIFE] for each **debuff** counter on them.)*\n\n**Floating Memory**",
     effectRaw:
-      "Up to one target ally gets -1 POWER until end of turn. If that ally is an Automaton, put two debuff counters on it instead. (Allies get -1 power and -1 life for each debuff counter on them.)\n\nFloating Memory",
+      "Up to one target ally gets -1 POWER until end of turn. If that ally is an Automaton, put two debuff counters on it instead. (Allies get -1POWER and -1LIFE for each debuff counter on them.)\n\nFloating Memory",
     effectHtml:
-      '<span class="effect__block">Up to one target ally gets -1<span class="effect__icon effect__icon--sword"></span> until end of turn. If that ally is an Automaton, put two <span class="effect__label">debuff</span> counters on it instead. <span class="effect__reminder">(Allies get -1 power and -1 life for each <span class="effect__label">debuff</span> counter on them.)</span></span><span class="effect__label">Floating Memory</span>',
+      '<span class="effect__block">Up to one target ally gets -1<span class="effect__icon effect__icon--sword"></span> until end of turn. If that ally is an Automaton, put two <span class="effect__label">debuff</span> counters on it instead. <span class="effect__reminder">(Allies get -1<span class="effect__icon effect__icon--sword"></span> and -1<span class="effect__icon effect__icon--heart"></span> for each <span class="effect__label">debuff</span> counter on them.)</span></span><span class="effect__label">Floating Memory</span>',
     legality: null,
     references: [],
     referencedBy: [],
@@ -129060,7 +129077,7 @@ const grandArchiveCardChunk15: GrandArchiveCatalog["cards"] = [
       "On Enter: Draw a card into your memory.\n\n[Class Bonus] Whenever you activate an empowered Aenean Spell card, you may rest Aenean Flux Generator. When you do, as a Spell, deal 2 damage to target champion.\n\n",
     effectHtml:
       '<span class="effect__block"><span class="effect__label">On Enter: </span>Draw a card into your memory.</span><span class="effect__block"><span class="effect__bubble">Class Bonus</span>  Whenever you activate an <span class="effect__label">empowered</span> Aenean Spell card, you may rest Aenean Flux Generator. When you do, as a Spell, deal 2 damage to target champion.</span>',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -129558,7 +129575,7 @@ const grandArchiveCardChunk15: GrandArchiveCatalog["cards"] = [
       "Ally Link (This object enters the field linked to target ally. If the link is broken, sacrifice this object.)\n\nLinked ally gets +2LIFE.",
     effectHtml:
       '<span class="effect__block"><span class="effect__label">Ally Link</span> <span class="effect__reminder">(This object enters the field linked to target ally. If the link is broken, sacrifice this object.)</span></span>Linked ally gets +2<span class="effect__icon effect__icon--heart"></span>.',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -129917,7 +129934,7 @@ const grandArchiveCardChunk15: GrandArchiveCatalog["cards"] = [
       "[Class Bonus] On Attack: You may pay (3). If you do, recover 3+LV. (To recover, remove that many damage counters from your champion. LV refers to your champion’s level.)",
     effectHtml:
       '<span class="effect__bubble">Class Bonus</span>  <span class="effect__label">On Attack: </span>You may pay <span class="effect__bubble effect__bubble--yellow ml-2">3</span>. If you do, <span class="effect__label">recover 3</span>+<span class="effect__label">LV</span>. <span class="effect__reminder">(To <span class="effect__label">recover</span>, remove that many damage counters from your champion. <span class="effect__label">LV</span> refers to your champion’s level.)</span>',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -130462,7 +130479,7 @@ const grandArchiveCardChunk15: GrandArchiveCatalog["cards"] = [
       "While paying for this card’s reserve cost, you may remove up to four static counters from among objects you control. Each counter removed this way pays for 1 of that cost.\n\n[Class Bonus] Spellshroud, Stealth\n\nAs long as Piccarda is attacking a champion, she gets +4POWER.",
     effectHtml:
       '<span class="effect__block">While paying for this card’s reserve cost, you may remove up to four <span class="effect__label">static</span> counters from among objects you control. Each counter removed this way pays for 1 of that cost.</span><span class="effect__block"><span class="effect__bubble">Class Bonus</span>  <span class="effect__label">Spellshroud</span>, <span class="effect__label">Stealth</span></span>As long as Piccarda is attacking a champion, she gets +4<span class="effect__icon effect__icon--sword"></span>.',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -130911,7 +130928,7 @@ const grandArchiveCardChunk15: GrandArchiveCatalog["cards"] = [
       "Hindered (This object enters the field rested.)\n\nREST, Banish Battery Core X: Target ally's next attack against a champion this turn gets +2POWER for each VelTech item linked to that ally.",
     effectHtml:
       '<span class="effect__block"><span class="effect__label">Hindered</span> <span class="effect__reminder">(This object enters the field rested.)</span></span><span class="effect__icon effect__icon--rest"></span>, <span class="effect__label">Banish Battery Core X:</span> Target ally\'s next attack against a champion this turn gets +2<span class="effect__icon effect__icon--sword"></span> for each VelTech item linked to that ally.',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -131808,7 +131825,7 @@ const grandArchiveCardChunk16: GrandArchiveCatalog["cards"] = [
       "[Class Bonus] Fast Activation (You may activate this card at fast speed.)\n\nOn Enter: You may rest Corrosive Juggler. When you do, deal 1 damage to target unit. That unit's attacks get -2POWER until end of turn.",
     effectHtml:
       '<span class="effect__block"><span class="effect__bubble">Class Bonus</span>  <span class="effect__label">Fast Activation</span> <span class="effect__reminder">(You may activate this card at fast speed.)</span></span><span class="effect__label">On Enter:</span> You may rest Corrosive Juggler. When you do, deal 1 damage to target unit. That unit\'s attacks get -2<span class="effect__icon effect__icon--sword"></span> until end of turn.',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -132003,7 +132020,7 @@ const grandArchiveCardChunk16: GrandArchiveCatalog["cards"] = [
       "As an additional cost to activate this card, sacrifice X Powercell items. X can't be more than 3.\n\nDeal 2 damage to target unit X times. If X is 3, draw a card into your memory.",
     effectHtml:
       '<span class="effect__block">As an additional cost to activate this card, sacrifice <span class="effect__label">X</span> Powercell items. <span class="effect__label">X</span> can\'t be more than 3.</span>Deal 2 damage to target unit <span class="effect__label">X</span> times. If <span class="effect__label">X</span> is 3, draw a card into your memory.',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -132251,18 +132268,14 @@ const grandArchiveCardChunk16: GrandArchiveCatalog["cards"] = [
     power: null,
     life: null,
     durability: null,
-    speed: null,
+    speed: "fast",
     effect:
       "[Ciel Bonus] This card costs 2 less to activate.\n\nDeal **X** damage to all units except for your champion, where **X** is the lowest reserve cost among your **omens**.",
     effectRaw:
       "[Ciel Bonus] This card costs 2 less to activate.\n\nDeal X damage to all units except for your champion, where X is the lowest reserve cost among your omens.",
     effectHtml:
       '<span class="effect__block"><span class="effect__bubble">Ciel Bonus</span>  This card costs 2 less to activate.</span>Deal <span class="effect__label">X</span> damage to all units except for your champion, where <span class="effect__label">X</span> is the lowest reserve cost among your <span class="effect__label">omens</span>.',
-    legality: {
-      STANDARD: {
-        limit: 0,
-      },
-    },
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -134298,7 +134311,7 @@ const grandArchiveCardChunk16: GrandArchiveCatalog["cards"] = [
       "Ally Link\n\nLinked ally has ranged 2 and true sight.\n\n(3), REST: If linked ally is a Ranger, it becomes distant. (Units stay distant until the end of their controller’s turn.)",
     effectHtml:
       '<span class="effect__block"><span class="effect__label">Ally Link</span></span><span class="effect__block">Linked ally has <span class="effect__label">ranged 2</span> and <span class="effect__label">true sight</span>.</span><span class="effect__bubble effect__bubble--yellow ml-2">3</span>,<span class="effect__icon effect__icon--rest"></span>: If linked ally is a Ranger, it becomes <span class="effect__label">distant</span>. <span class="effect__reminder">(Units stay <span class="effect__label">distant</span> until the end of their controller’s turn.)</span>',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -134356,7 +134369,7 @@ const grandArchiveCardChunk16: GrandArchiveCatalog["cards"] = [
       "Fast Activation, Ally Link\n\nOn Enter: For each activation and trigger targeting linked ally, negate it unless the controller of the activation or trigger pays (3). \n\nWhenever you activate a fast speed action card or a card with fast activation, you may put a buff counter on linked ally if it has two or less buff counters on it.",
     effectHtml:
       '<span class="effect__block"><span class="effect__label">Fast Activation</span>, <span class="effect__label">Ally Link</span></span><span class="effect__block"><span class="effect__label">On Enter:</span> For each activation and trigger targeting linked ally, <span class="effect__label">negate</span> it unless the controller of the activation or trigger pays <span class="effect__bubble effect__bubble--yellow ml-2">3</span>. </span>Whenever you activate a fast speed action card or a card with <span class="effect__label">fast activation</span>, you may put a <span class="effect__label">buff</span> counter on linked ally if it has two or less <span class="effect__label">buff</span> counters on it.',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -135202,7 +135215,7 @@ const grandArchiveCardChunk16: GrandArchiveCatalog["cards"] = [
       "REST, Sacrifice a Powercell: Put a buff counter on target Automaton ally. (Allies get +1POWER and +1LIFE for each buff counter on them.)",
     effectHtml:
       '<span class="effect__label"><span class="effect__icon effect__icon--rest"></span>, Sacrifice a Powercell:</span> Put a <span class="effect__label">buff</span> counter on target Automaton ally. <span class="effect__reminder">(Allies get +1<span class="effect__icon effect__icon--sword"></span> and +1<span class="effect__icon effect__icon--heart"></span> for each <span class="effect__label">buff</span> counter on them.)</span>',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -137199,7 +137212,7 @@ const grandArchiveCardChunk16: GrandArchiveCatalog["cards"] = [
       "On Enter: Destroy up to one target item or weapon with memory cost 0 or reserve cost 3 or less.",
     effectHtml:
       '<span class="effect__label">On Enter:</span> Destroy up to one target item or weapon with memory cost 0 or reserve cost 3 or less.',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -138647,7 +138660,7 @@ const grandArchiveCardChunk16: GrandArchiveCatalog["cards"] = [
       "As an additional cost to activate this card, sacrifice a Food item.\n\nDeal 4 damage to target unit.",
     effectHtml:
       '<span class="effect__block">As an additional cost to activate this card, sacrifice a Food item.</span>Deal 4 damage to target unit.',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -140833,7 +140846,7 @@ const grandArchiveCardChunk17: GrandArchiveCatalog["cards"] = [
       "On Attack: You may put a non-advanced element VelTech item card with ally link from your hand or memory onto the field linked to Camil. Then if Camil is linked to three or more objects, draw a card into your memory.\n\nOn Leave: Put the items that were linked to Camil into your memory.",
     effectHtml:
       '<span class="effect__block"><span class="effect__label">On Attack:</span> You may put a non-advanced element VelTech item card with <span class="effect__label">ally link</span> from your hand or memory onto the field linked to Camil. Then if Camil is linked to three or more objects, draw a card into your memory.</span><span class="effect__label">On Leave:</span> Put the items that were linked to Camil into your memory.',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -141490,7 +141503,7 @@ const grandArchiveCardChunk17: GrandArchiveCatalog["cards"] = [
       "As long as you control two or more Resonator allies, this card costs 1 less to materialize.\n\nREST: Glimpse 1. The next Harmony or Melody card you activate this turn costs 1 less to activate.",
     effectHtml:
       '<span class="effect__block">As long as you control two or more Resonator allies, this card costs 1 less to materialize.</span><span class="effect__icon effect__icon--rest"></span><span class="effect__label">: Glimpse 1</span>. The next Harmony or Melody card you activate this turn costs 1 less to activate.',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -141687,7 +141700,7 @@ const grandArchiveCardChunk17: GrandArchiveCatalog["cards"] = [
       "Taunt (While awake, this ally must be targeted before other objects you control during your opponents’ attack declarations if able.)\n\nFloating Memory (While paying for a memory cost, you may banish this card from your graveyard to pay for 1 of that cost.)",
     effectHtml:
       '<span class="effect__block"><span class="effect__label">Taunt</span> <span class="effect__reminder">(While awake, this ally must be targeted before other objects you control during your opponents’ attack declarations if able.)</span></span><span class="effect__label">Floating Memory</span> <span class="effect__reminder">(While paying for a memory cost, you may banish this card from your graveyard to pay for 1 of that cost.)</span>',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -142058,7 +142071,7 @@ const grandArchiveCardChunk17: GrandArchiveCatalog["cards"] = [
       "Prevent the next 2 damage that would be dealt to target unit this turn. \n\n[Class Bonus] If that unit is distant, draw a card into your memory. Otherwise, it becomes distant.",
     effectHtml:
       '<span class="effect__block">Prevent the next 2 damage that would be dealt to target unit this turn. </span><span class="effect__bubble">Class Bonus</span>  If that unit is <span class="effect__label">distant</span>, draw a card into your memory. Otherwise, it becomes <span class="effect__label">distant</span>.',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -142884,7 +142897,7 @@ const grandArchiveCardChunk17: GrandArchiveCatalog["cards"] = [
       "Destroy target item or weapon with memory cost 0 or reserve cost 3 or less. If that object was linked to a unit, deal 3 damage to that unit.",
     effectHtml:
       "Destroy target item or weapon with memory cost 0 or reserve cost 3 or less. If that object was linked to a unit, deal 3 damage to that unit.",
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -143586,7 +143599,7 @@ const grandArchiveCardChunk17: GrandArchiveCatalog["cards"] = [
       "True Sight (This ally can attack units with stealth.)\n\n[Class Bonus] On Enter: You may sacrifice a Powercell. If you do, put a buff counter on Gray Lupindroid and draw a card into your memory.",
     effectHtml:
       '<span class="effect__block"><span class="effect__label">True Sight</span> <span class="effect__reminder">(This ally can attack units with <span class="effect__label">stealth</span>.)</span></span><span class="effect__bubble">Class Bonus</span>  <span class="effect__label">On Enter: </span>You may sacrifice a Powercell. If you do, put a <span class="effect__label">buff</span> counter on Gray Lupindroid and draw a card into your memory.',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -145164,12 +145177,12 @@ const grandArchiveCardChunk17: GrandArchiveCatalog["cards"] = [
     durability: null,
     speed: null,
     effect:
-      "[Class Bonus] CARDNAME enters the field with three **blood** counters on it.\n\nWhenever you **recover**, put a **blood** counter on CARDNAME.\n\nYour champion gets +**X**[LIFE], where **X** is the amount of **blood** counters on CARDNAME.\n\n\n\n",
+      "[Class Bonus] CARDNAME enters the field with three **blood** counters on it.\n\nWhenever you **recover**, put a **blood** counter on CARDNAME.\n\nYour champion gets +**X**[LIFE], where **X** is the amount of **blood** counters on CARDNAME.",
     effectRaw:
-      "[Class Bonus] Crimson Vein enters the field with three blood counters on it.\n\nWhenever you recover, put a blood counter on Crimson Vein.\n\nYour champion gets +XLIFE, where X is the amount of blood counters on Crimson Vein.\n\n\n\n",
+      "[Class Bonus] Crimson Vein enters the field with three blood counters on it.\n\nWhenever you recover, put a blood counter on Crimson Vein.\n\nYour champion gets +XLIFE, where X is the amount of blood counters on Crimson Vein.",
     effectHtml:
-      '<span class="effect__block"><span class="effect__bubble">Class Bonus</span>  Crimson Vein enters the field with three <span class="effect__label">blood</span> counters on it.</span><span class="effect__block">Whenever you <span class="effect__label">recover</span>, put a <span class="effect__label">blood</span> counter on Crimson Vein.</span><span class="effect__block">Your champion gets +<span class="effect__label">X</span><span class="effect__icon effect__icon--heart"></span>, where <span class="effect__label">X</span> is the amount of <span class="effect__label">blood</span> counters on Crimson Vein.</span><span class="effect__block"></span>',
-    legality: {},
+      '<span class="effect__block"><span class="effect__bubble">Class Bonus</span>  Crimson Vein enters the field with three <span class="effect__label">blood</span> counters on it.</span><span class="effect__block">Whenever you <span class="effect__label">recover</span>, put a <span class="effect__label">blood</span> counter on Crimson Vein.</span>Your champion gets +<span class="effect__label">X</span><span class="effect__icon effect__icon--heart"></span>, where <span class="effect__label">X</span> is the amount of <span class="effect__label">blood</span> counters on Crimson Vein.',
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -145411,7 +145424,7 @@ const grandArchiveCardChunk17: GrandArchiveCatalog["cards"] = [
       "Put the top card of your deck into your graveyard. Then draw a card into your memory.",
     effectHtml:
       "Put the top card of your deck into your graveyard. Then draw a card into your memory.",
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -146374,7 +146387,7 @@ const grandArchiveCardChunk17: GrandArchiveCatalog["cards"] = [
       'Ally Link\n\nLinked ally gets +2LIFE and has "On Attack: Recover 2."\n\n[Class Bonus] Floating Memory',
     effectHtml:
       '<span class="effect__block"><span class="effect__label">Ally Link</span></span><span class="effect__block">Linked ally gets +2<span class="effect__icon effect__icon--heart"></span> and has "<span class="effect__label">On Attack: Recover 2.</span>"</span><span class="effect__bubble">Class Bonus</span>  <span class="effect__label">Floating Memory</span>',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -146583,6 +146596,11 @@ const grandArchiveCardChunk17: GrandArchiveCatalog["cards"] = [
       },
       {
         kind: "SUMMON",
+        name: "Cognoid Energizer",
+        slug: "cognoid-energizer",
+      },
+      {
+        kind: "SUMMON",
         name: "Delivery Droid",
         slug: "delivery-droid",
       },
@@ -146590,6 +146608,11 @@ const grandArchiveCardChunk17: GrandArchiveCatalog["cards"] = [
         kind: "SUMMON",
         name: "Harvester Mk II",
         slug: "harvester-mk-ii",
+      },
+      {
+        kind: "SUMMON",
+        name: "Instantiation",
+        slug: "instantiation",
       },
       {
         kind: "SUMMON",
@@ -146638,8 +146661,18 @@ const grandArchiveCardChunk17: GrandArchiveCatalog["cards"] = [
       },
       {
         kind: "SUMMON",
+        name: "Sordelle's Optimization",
+        slug: "sordelles-optimization",
+      },
+      {
+        kind: "SUMMON",
         name: "Sordelle, Unmoored Exception",
         slug: "sordelle-unmoored-exception",
+      },
+      {
+        kind: "SUMMON",
+        name: "Surveillance Module",
+        slug: "surveillance-module",
       },
       {
         kind: "SUMMON",
@@ -147100,11 +147133,11 @@ const grandArchiveCardChunk17: GrandArchiveCatalog["cards"] = [
     durability: null,
     speed: null,
     effect:
-      "**On Champion Hit**: That opponent banishes a card from their material deck.\n\nOn Death: If there are seven or more regalia cards among all banishments, return Crossroads Specter to the field with a **buff** counter on it. It becomes **ephemeral**. ",
+      "**On Champion Hit**: The hit opponent banishes a card from their material deck.\n\n**On Death:** If there are seven or more regalia cards among all banishments, return Crossroads Specter to the field with a **buff** counter on it. It becomes **ephemeral**. ",
     effectRaw:
-      "On Champion Hit: That opponent banishes a card from their material deck.\n\nOn Death: If there are seven or more regalia cards among all banishments, return Crossroads Specter to the field with a buff counter on it. It becomes ephemeral. ",
+      "On Champion Hit: The hit opponent banishes a card from their material deck.\n\nOn Death: If there are seven or more regalia cards among all banishments, return Crossroads Specter to the field with a buff counter on it. It becomes ephemeral. ",
     effectHtml:
-      '<span class="effect__block"><span class="effect__label">On Champion Hit</span>: That opponent banishes a card from their material deck.</span>On Death: If there are seven or more regalia cards among all banishments, return Crossroads Specter to the field with a <span class="effect__label">buff</span> counter on it. It becomes <span class="effect__label">ephemeral</span>. ',
+      '<span class="effect__block"><span class="effect__label">On Champion Hit</span>: The hit opponent banishes a card from their material deck.</span><span class="effect__label">On Death:</span> If there are seven or more regalia cards among all banishments, return Crossroads Specter to the field with a <span class="effect__label">buff</span> counter on it. It becomes <span class="effect__label">ephemeral</span>. ',
     legality: null,
     references: [],
     referencedBy: [],
@@ -148209,7 +148242,7 @@ const grandArchiveCardChunk18: GrandArchiveCatalog["cards"] = [
       "Whenever a water element card with floating memory is banished from an opponent's graveyard, put a refinement counter on Evaporation Synchron.\n\nWhile paying for a memory cost, you may remove any amount of refinement counters from Evaporation Synchron. Each counter removed this way pays for 1 of that cost.",
     effectHtml:
       '<span class="effect__block">Whenever a water element card with <span class="effect__label">floating memory</span> is banished from an opponent\'s graveyard, put a <span class="effect__label">refinement</span> counter on Evaporation Synchron.</span>While paying for a memory cost, you may remove any amount of <span class="effect__label">refinement</span> counters from Evaporation Synchron. Each counter removed this way pays for 1 of that cost.',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -148524,7 +148557,7 @@ const grandArchiveCardChunk18: GrandArchiveCatalog["cards"] = [
       "Ally Link\n\nOn Enter: If you control the linked ally, draw a card into your memory.\n\n(1), Sacrifice StrideTech W: Return the linked ally to its owner's memory.",
     effectHtml:
       '<span class="effect__block"><span class="effect__label">Ally Link</span></span><span class="effect__block"><span class="effect__label">On Enter:</span> If you control the linked ally, draw a card into your memory.</span><span class="effect__label"><span class="effect__bubble effect__bubble--yellow ml-2">1</span>, Sacrifice StrideTech W: </span>Return the linked ally to its owner\'s memory.',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -150125,7 +150158,7 @@ const grandArchiveCardChunk18: GrandArchiveCatalog["cards"] = [
       "Elysian Aura (As long as you control an object with Elysian Aura, Aenean Spell cards you own activate and resolve as if your champion got +2 level. Does not stack.)\n\nStealth (This unit can’t be targeted by attacks unless permitted by true sight.)",
     effectHtml:
       '<span class="effect__block"><span class="effect__label">Elysian Aura</span> <span class="effect__reminder">(As long as you control an object with <span class="effect__label">Elysian Aura</span>, Aenean Spell cards you own activate and resolve as if your champion got +2 level. Does not stack.)</span></span><span class="effect__label">Stealth</span> <span class="effect__reminder">(This unit can’t be targeted by attacks unless permitted by <span class="effect__label">true sight</span>.)</span>',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -150332,7 +150365,7 @@ const grandArchiveCardChunk18: GrandArchiveCatalog["cards"] = [
       "On Enter: Summon a Powercell token rested. \n\n(3), REST, Sacrifice a Powercell: Scavenge 6 for an Automaton card.",
     effectHtml:
       '<span class="effect__block"><span class="effect__label">On Enter:</span> <span class="effect__label">Summon</span> a Powercell token rested. </span><span class="effect__label"><span class="effect__bubble effect__bubble--yellow ml-2">3</span>,<span class="effect__icon effect__icon--rest"></span>, Sacrifice a Powercell: </span><span class="effect__label">Scavenge 6</span> for an Automaton card.',
-    legality: {},
+    legality: null,
     references: [
       {
         kind: "SUMMON",
@@ -151326,7 +151359,7 @@ const grandArchiveCardChunk18: GrandArchiveCatalog["cards"] = [
       "On Enter: Draw a card into your memory.\n\n[Class Bonus] Sacrifice ChannelTech Charm S: Empower 2. (The next Spell card you activate this turn activates and resolves as if your champion got +2 level. Activate this ability only if your champion's class matches this card's class.)",
     effectHtml:
       '<span class="effect__block"><span class="effect__label">On Enter:</span> Draw a card into your memory.</span><span class="effect__bubble">Class Bonus</span>  <span class="effect__label">Sacrifice ChannelTech Charm S:</span> <span class="effect__label">Empower 2</span>. <span class="effect__reminder">(The next Spell card you activate this turn activates and resolves as if your champion got +2 level. Activate this ability only if your champion\'s class matches this card\'s class.)</span>',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -151384,7 +151417,7 @@ const grandArchiveCardChunk18: GrandArchiveCatalog["cards"] = [
       "Perfusive Envelopment enters the field with a blood counter on it.\n\nWhenever a player sacrifices an ally, put a blood counter on Perfusive Envelopment.\n\nAt the beginning of your recollection phase, recover X, where X is the amount of blood counters on Perfusive Envelopment.",
     effectHtml:
       '<span class="effect__block">Perfusive Envelopment enters the field with a <span class="effect__label">blood</span> counter on it.</span><span class="effect__block">Whenever a player sacrifices an ally, put a <span class="effect__label">blood</span> counter on Perfusive Envelopment.</span>At the beginning of your recollection phase, <span class="effect__label">recover X</span>, where <span class="effect__label">X</span> is the amount of <span class="effect__label">blood</span> counters on Perfusive Envelopment.',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -153440,7 +153473,7 @@ const grandArchiveCardChunk18: GrandArchiveCatalog["cards"] = [
       "(3), Sacrifice Vel-ocity Punch:  Deal 3 unpreventable damage to your champion. Draw two cards into your memory.",
     effectHtml:
       '<span class="effect__label"><span class="effect__bubble effect__bubble--yellow ml-2">3</span>, Sacrifice Vel-ocity Punch: </span> Deal 3 unpreventable damage to your champion. Draw two cards into your memory.',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -153498,7 +153531,11 @@ const grandArchiveCardChunk18: GrandArchiveCatalog["cards"] = [
       "[Class Bonus] This card costs 2 less to activate.\n\nDeal 2 damage to target unit. Then you may sacrifice any amount of Fractals. For each Fractal sacrificed this way, deal an additional 2 damage to that unit.",
     effectHtml:
       '<span class="effect__block"><span class="effect__bubble">Class Bonus</span>  This card costs 2 less to activate.</span>Deal 2 damage to target unit. Then you may sacrifice any amount of Fractals. For each Fractal sacrificed this way, deal an additional 2 damage to that unit.',
-    legality: null,
+    legality: {
+      STANDARD: {
+        limit: 0,
+      },
+    },
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -153579,7 +153616,7 @@ const grandArchiveCardChunk18: GrandArchiveCatalog["cards"] = [
       "[Class Bonus] This card costs 2 less to activate.\n\nMultistrike 1 (You may assign up to one additional target as you declare this attack.)",
     effectHtml:
       '<span class="effect__block"><span class="effect__bubble">Class Bonus</span>  This card costs 2 less to activate.</span><span class="effect__label">Multistrike 1</span> <span class="effect__reminder">(You may assign up to one additional target as you declare this attack.)</span>',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -154413,7 +154450,7 @@ const grandArchiveCardChunk18: GrandArchiveCatalog["cards"] = [
       "[Class Bonus] Whenever you activate an attack card, if Cutthroat Operative has less than two buff counters on it, put a buff counter on it. (Allies get +1POWER and +1LIFE for each buff counter on them.)",
     effectHtml:
       '<span class="effect__bubble">Class Bonus</span>  Whenever you activate an attack card, if Cutthroat Operative has less than two <span class="effect__label">buff</span> counters on it, put a <span class="effect__label">buff</span> counter on it. <span class="effect__reminder">(Allies get +1<span class="effect__icon effect__icon--sword"></span> and +1<span class="effect__icon effect__icon--heart"></span> for each <span class="effect__label">buff</span> counter on them.)</span>',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -154646,7 +154683,7 @@ const grandArchiveCardChunk18: GrandArchiveCatalog["cards"] = [
       "Divine Relic\n\nVelTech cards you activate cost 1 less to activate.\n\nWhile paying for a VelTech card's memory cost, you may banish VelTech Presidential Card to pay for 1 of that cost.",
     effectHtml:
       '<span class="effect__block"><span class="effect__label">Divine Relic</span></span><span class="effect__block">VelTech cards you activate cost 1 less to activate.</span>While paying for a VelTech card\'s memory cost, you may banish VelTech Presidential Card to pay for 1 of that cost.',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -158694,7 +158731,7 @@ const grandArchiveCardChunk19: GrandArchiveCatalog["cards"] = [
       "Activate this card only if an Elysian ally you controlled died this turn.\n\n[Dante Bonus] You may banish a card at random from your memory. If you do, level up your champion and deal 4 unpreventable damage to them. (Your champion levels up into a compatible champion card from your material deck, ignoring materialization costs.)",
     effectHtml:
       '<span class="effect__block">Activate this card only if an Elysian ally you controlled died this turn.</span><span class="effect__bubble">Dante Bonus</span>  You may banish a card at random from your memory. If you do, level up your champion and deal 4 unpreventable damage to them. <span class="effect__reminder">(Your champion levels up into a compatible champion card from your material deck, ignoring materialization costs.)</span>',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -159659,7 +159696,7 @@ const grandArchiveCardChunk19: GrandArchiveCatalog["cards"] = [
       "Sword Weapon Link (This object enters the field linked to target Sword weapon. If the link is broken, sacrifice this object.)\n\nOn Enter: Put a durability counter on linked weapon. Then if that weapon has one or more static counters on it, put two static counters on Jovian Hilt X Ultra.\n\nLinked weapon gets +2POWER.",
     effectHtml:
       '<span class="effect__block"><span class="effect__label">Sword Weapon Link</span> <span class="effect__reminder">(This object enters the field linked to target Sword weapon. If the link is broken, sacrifice this object.)</span></span><span class="effect__block"><span class="effect__label">On Enter:</span> Put a <span class="effect__label">durability</span> counter on linked weapon. Then if that weapon has one or more <span class="effect__label">static</span> counters on it, put two <span class="effect__label">static</span> counters on Jovian Hilt X Ultra.</span>Linked weapon gets +2<span class="effect__icon effect__icon--sword"></span>.',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -160530,7 +160567,7 @@ const grandArchiveCardChunk19: GrandArchiveCatalog["cards"] = [
       "Aenean Progression (This card costs (2) more to activate for each time you've resolved a card with Aenean progression this game.)\n\nEach player discards all but seven cards from their hand and/or memory. If you control an Elysian object, each opponent discards an additional card.",
     effectHtml:
       '<span class="effect__block"><span class="effect__label">Aenean Progression</span> <span class="effect__reminder">(This card costs <span class="effect__bubble effect__bubble--yellow ml-2">2</span>more to activate for each time you\'ve resolved a card with <span class="effect__label">Aenean progression</span> this game.)</span></span>Each player discards all but seven cards from their hand and&#47;or memory. If you control an Elysian object, each opponent discards an additional card.',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -161482,13 +161519,28 @@ const grandArchiveCardChunk19: GrandArchiveCatalog["cards"] = [
       "Sacrifice Delicious Pastry: Recover 2.\n\n(2), Sacrifice Delicious Pastry: Put a buff counter on target ally.",
     effectHtml:
       '<span class="effect__block"><span class="effect__label">Sacrifice Delicious Pastry:</span> <span class="effect__label">Recover 2.</span></span><span class="effect__label"><span class="effect__bubble effect__bubble--yellow ml-2">2</span>, Sacrifice Delicious Pastry</span>: Put a <span class="effect__label">buff</span> counter on target ally.',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [
       {
         kind: "SUMMON",
+        name: "Cafe Host",
+        slug: "cafe-host",
+      },
+      {
+        kind: "SUMMON",
+        name: "Feed the Hungry",
+        slug: "feed-the-hungry",
+      },
+      {
+        kind: "SUMMON",
         name: "Golden Measure Patisserie",
         slug: "golden-measure-patisserie",
+      },
+      {
+        kind: "SUMMON",
+        name: "Klutzy Waiter",
+        slug: "klutzy-waiter",
       },
     ],
     relatedFaces: [],
@@ -161886,7 +161938,7 @@ const grandArchiveCardChunk19: GrandArchiveCatalog["cards"] = [
       "As an additional cost to activate this card, sacrifice an ally. \n\nRecover 4 and empower 4.",
     effectHtml:
       '<span class="effect__block">As an additional cost to activate this card, sacrifice an ally. </span><span class="effect__label">Recover 4</span> and <span class="effect__label">empower 4</span>.',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -162403,7 +162455,7 @@ const grandArchiveCardChunk19: GrandArchiveCatalog["cards"] = [
       "Until the beginning of your next turn, whenever a champion levels up, deal 4 damage to that champion.\n\nFloating Memory (While paying for a memory cost, you may banish this card from your graveyard to pay for 1 of that cost.)",
     effectHtml:
       '<span class="effect__block">Until the beginning of your next turn, whenever a champion levels up, deal 4 damage to that champion.</span><span class="effect__label">Floating Memory</span> <span class="effect__reminder">(While paying for a memory cost, you may banish this card from your graveyard to pay for 1 of that cost.)</span>',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -162904,7 +162956,7 @@ const grandArchiveCardChunk19: GrandArchiveCatalog["cards"] = [
       "Put a durability counter on target Sword weapon you control. It gets +1POWER until end of turn.\n\nFloating Memory (While paying for a memory cost, you may banish this card from your graveyard to pay for 1 of that cost.)",
     effectHtml:
       '<span class="effect__block">Put a <span class="effect__label">durability</span> counter on target Sword weapon you control. It gets +1<span class="effect__icon effect__icon--sword"></span> until end of turn.</span><span class="effect__label">Floating Memory</span> <span class="effect__reminder">(While paying for a memory cost, you may banish this card from your graveyard to pay for 1 of that cost.)</span>',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -164692,7 +164744,7 @@ const grandArchiveCardChunk19: GrandArchiveCatalog["cards"] = [
       "[Class Bonus] This card costs 1 less to activate. (Apply this effect only if your champion's class matches this card's class.)\n\nUp to two target Human allies get +2POWER and +2LIFE until end of turn.",
     effectHtml:
       '<span class="effect__block"><span class="effect__bubble">Class Bonus</span>  This card costs 1 less to activate. <span class="effect__reminder">(Apply this effect only if your champion\'s class matches this card\'s class.)</span></span>Up to two target Human allies get +2<span class="effect__icon effect__icon--sword"></span> and +2<span class="effect__icon effect__icon--heart"></span> until end of turn.',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -164750,7 +164802,7 @@ const grandArchiveCardChunk19: GrandArchiveCatalog["cards"] = [
       "[Dante Bonus] (4): Activate this ability only once per turn, and only at slow speed. This ability costs (4) less to activate the first time you activate it. This ability's activation can't be negated. Cascade— (Each page represents one effect of the cascade ability.)\n• 1— Until the beginning of your next turn, your opponents can't activate cards with an even reserve cost. (Zero is considered even.)\n• 2— As a Spell, destroy target non-champion object. When that object is destroyed this way, recover 4.\n• 3— Until the beginning of your next turn, your opponents can't activate cards with an even reserve cost. (Zero is considered even.)\n• 4— Remove all damage counters from your champion, then deal 20+X unpreventable damage to each champion your opponents control, where X is ten times the amount of damage counters removed this way.",
     effectHtml:
       '<span class="effect__bubble">Dante Bonus</span>  <span class="effect__label"><span class="effect__bubble effect__bubble--yellow ml-2">4</span>:</span> Activate this ability only once per turn, and only at slow speed. This ability costs <span class="effect__bubble effect__bubble--yellow ml-2">4</span>less to activate the first time you activate it. This ability\'s activation can\'t be <span class="effect__label">negated</span>. <span class="effect__label">Cascade—</span> <span class="effect__reminder">(Each page represents one effect of the <span class="effect__label">cascade</span> ability.)</span>\n• 1— Until the beginning of your next turn, your opponents can\'t activate cards with an even reserve cost. <span class="effect__reminder">(Zero is considered even.)</span>\n• 2— As a Spell, destroy target non-champion object. When that object is destroyed this way, <span class="effect__label">recover 4</span>.\n• 3— Until the beginning of your next turn, your opponents can\'t activate cards with an even reserve cost. <span class="effect__reminder">(Zero is considered even.)</span>\n• 4— Remove all damage counters from your champion, then deal 20+<span class="effect__label">X</span> unpreventable damage to each champion your opponents control, where <span class="effect__label">X</span> is ten times the amount of damage counters removed this way.',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [
       {
@@ -164816,7 +164868,7 @@ const grandArchiveCardChunk20: GrandArchiveCatalog["cards"] = [
     effectRaw: "[Class Bonus] This card costs 2 less to activate.\n\nAmbush, Retort 2, Stealth",
     effectHtml:
       '<span class="effect__block"><span class="effect__bubble">Class Bonus</span>  This card costs 2 less to activate.</span><span class="effect__label">Ambush</span>, <span class="effect__label">Retort 2</span>, <span class="effect__label">Stealth</span>',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -165066,7 +165118,7 @@ const grandArchiveCardChunk20: GrandArchiveCatalog["cards"] = [
       "[Class Bonus] Fast Activation (You may activate this card at fast speed.)\n\nWhenever an amount of damage is dealt to your champion, put that many blood counters on Varicose Amplification.\n\nAt the beginning of your main phase, sacrifice Varicose Amplification and empower 3+X, where X is the amount of blood counters that was on Varicose Amplification.",
     effectHtml:
       '<span class="effect__block"><span class="effect__bubble">Class Bonus</span>  <span class="effect__label">Fast Activation</span> <span class="effect__reminder">(You may activate this card at fast speed.)</span></span><span class="effect__block">Whenever an amount of damage is dealt to your champion, put that many <span class="effect__label">blood</span> counters on Varicose Amplification.</span>At the beginning of your main phase, sacrifice Varicose Amplification and <span class="effect__label">empower 3+X</span>, where <span class="effect__label">X</span> is the amount of <span class="effect__label">blood</span> counters that was on Varicose Amplification.',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -165186,7 +165238,7 @@ const grandArchiveCardChunk20: GrandArchiveCatalog["cards"] = [
       "Deal 2 damage to target rested unit. If that unit is an Automaton, deal 4 damage to it instead.",
     effectHtml:
       "Deal 2 damage to target rested unit. If that unit is an Automaton, deal 4 damage to it instead.",
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -165682,7 +165734,7 @@ const grandArchiveCardChunk20: GrandArchiveCatalog["cards"] = [
       "Target unit becomes distant. (Units stay distant until the end of their controller’s turn.)\n\n[Class Bonus] You may sacrifice a VelTech item. If you do, that unit's next attack this turn gets +3POWER.",
     effectHtml:
       '<span class="effect__block">Target unit becomes <span class="effect__label">distant</span>. <span class="effect__reminder">(Units stay <span class="effect__label">distant</span> until the end of their controller’s turn.)</span></span><span class="effect__bubble">Class Bonus</span>  You may sacrifice a VelTech item. If you do, that unit\'s next attack this turn gets +3<span class="effect__icon effect__icon--sword"></span>.',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -165822,7 +165874,7 @@ const grandArchiveCardChunk20: GrandArchiveCatalog["cards"] = [
       "Whenever your champion is dealt non-combat damage by a fire element source, put a refinement counter on Extinguishing Synchron.\n\nSacrifice Extinguishing Synchron: Recover 2+X, where X is the amount of refinement counters that was on Extinguishing Synchron.",
     effectHtml:
       '<span class="effect__block">Whenever your champion is dealt non-combat damage by a fire element source, put a <span class="effect__label">refinement</span> counter on Extinguishing Synchron.</span><span class="effect__label">Sacrifice Extinguishing Synchron:</span> <span class="effect__label">Recover 2+X</span>, where <span class="effect__label">X</span> is the amount of <span class="effect__label">refinement</span> counters that was on Extinguishing Synchron.',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -166361,7 +166413,7 @@ const grandArchiveCardChunk20: GrandArchiveCatalog["cards"] = [
       "[Class Bonus] Return Stroke gets +LVPOWER. (LV refers to your champion's level.)\n\nFloating Memory (While paying for a memory cost, you may banish this card from your graveyard to pay for 1 of that cost.) ",
     effectHtml:
       '<span class="effect__block"><span class="effect__bubble">Class Bonus</span>  Return Stroke gets <span class="effect__label">+LV</span><span class="effect__icon effect__icon--sword"></span>. <span class="effect__reminder">(<span class="effect__label">LV</span> refers to your champion\'s level.)</span></span><span class="effect__label">Floating Memory</span> <span class="effect__reminder">(While paying for a memory cost, you may banish this card from your graveyard to pay for 1 of that cost.)</span> ',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -166824,7 +166876,7 @@ const grandArchiveCardChunk20: GrandArchiveCatalog["cards"] = [
       "Vigor (This unit wakes up at the beginning of your end phase.)\n\n[Class Bonus] Rumble Coordinator gets +1POWER for each static counter on it.\n\n[Class Bonus] On Death: If there were one or more static counters on Rumble Coordinator, draw a card into your memory.",
     effectHtml:
       '<span class="effect__block"><span class="effect__label">Vigor</span> <span class="effect__reminder">(This unit wakes up at the beginning of your end phase.)</span></span><span class="effect__block"><span class="effect__bubble">Class Bonus</span>  Rumble Coordinator gets +1<span class="effect__icon effect__icon--sword"></span> for each <span class="effect__label">static</span> counter on it.</span><span class="effect__bubble">Class Bonus</span>  <span class="effect__label">On Death:</span> If there were one or more <span class="effect__label">static</span> counters on Rumble Coordinator, draw a card into your memory.',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -167337,7 +167389,7 @@ const grandArchiveCardChunk20: GrandArchiveCatalog["cards"] = [
       "Whenever you activate a Harmony or Melody card, Resonator allies you control get +1POWER until end of turn.",
     effectHtml:
       'Whenever you activate a Harmony or Melody card, Resonator allies you control get +1<span class="effect__icon effect__icon--sword"></span> until end of turn.',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -167395,7 +167447,7 @@ const grandArchiveCardChunk20: GrandArchiveCatalog["cards"] = [
       "Ally Link\n\nLink Shield (If linked object would be destroyed, remove all temporary damage from it and destroy this object instead.)\n\nOn Enter: Draw a card, then discard a card.",
     effectHtml:
       '<span class="effect__block"><span class="effect__label">Ally Link</span></span><span class="effect__block"><span class="effect__label">Link Shield </span><span class="effect__reminder">(If linked object would be destroyed, remove all temporary damage from it and destroy this object instead.)</span></span><span class="effect__label">On Enter: </span>Draw a card, then discard a card.',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -169550,7 +169602,11 @@ const grandArchiveCardChunk20: GrandArchiveCatalog["cards"] = [
       "Banish Chalice of Blood: Draw two cards. Activate this ability only if your champion has twenty or more damage counters on them.",
     effectHtml:
       '<span class="effect__label">Banish Chalice of Blood:</span> Draw two cards. Activate this ability only if your champion has twenty or more damage counters on them.',
-    legality: null,
+    legality: {
+      STANDARD: {
+        limit: 0,
+      },
+    },
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -169689,7 +169745,7 @@ const grandArchiveCardChunk20: GrandArchiveCatalog["cards"] = [
       "Remove up to three static counters from among objects you control. Deal X damage to target unit, where X is the amount of counters removed this way. Then put X durability counters on a Warrior weapon you control.",
     effectHtml:
       'Remove up to three <span class="effect__label">static</span> counters from among objects you control. Deal <span class="effect__label">X</span> damage to target unit, where <span class="effect__label">X</span> is the amount of counters removed this way. Then put <span class="effect__label">X</span> <span class="effect__label">durability</span> counters on a Warrior weapon you control.',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -170478,13 +170534,13 @@ const grandArchiveCardChunk20: GrandArchiveCatalog["cards"] = [
     power: null,
     life: null,
     durability: null,
-    speed: null,
+    speed: "slow",
     effect:
-      "Discard up to three cards. **Recover** 3+**X**, where **X** is three times amount of cards discarded this way. Put Malevolent Vow on the bottom of your champion's lineage.\n\n**Inherited Effect** — This object gets -2[LIFE]. *(Champions have this ability as long as this card is part of its lineage.)* ",
+      "Discard up to three cards. **Recover 3**+**X**, where **X** is three times amount of cards discarded this way. Put Malevolent Vow on the bottom of your champion's lineage.\n\n**Inherited Effect** — This object gets -2[LIFE]. *(Champions have this ability as long as this card is part of its lineage.)* ",
     effectRaw:
       "Discard up to three cards. Recover 3+X, where X is three times amount of cards discarded this way. Put Malevolent Vow on the bottom of your champion's lineage.\n\nInherited Effect — This object gets -2LIFE. (Champions have this ability as long as this card is part of its lineage.) ",
     effectHtml:
-      '<span class="effect__block">Discard up to three cards. <span class="effect__label">Recover</span> 3+<span class="effect__label">X</span>, where <span class="effect__label">X</span> is three times amount of cards discarded this way. Put Malevolent Vow on the bottom of your champion\'s lineage.</span><span class="effect__label">Inherited Effect</span> — This object gets -2<span class="effect__icon effect__icon--heart"></span>. <span class="effect__reminder">(Champions have this ability as long as this card is part of its lineage.)</span> ',
+      '<span class="effect__block">Discard up to three cards. <span class="effect__label">Recover 3</span>+<span class="effect__label">X</span>, where <span class="effect__label">X</span> is three times amount of cards discarded this way. Put Malevolent Vow on the bottom of your champion\'s lineage.</span><span class="effect__label">Inherited Effect</span> — This object gets -2<span class="effect__icon effect__icon--heart"></span>. <span class="effect__reminder">(Champions have this ability as long as this card is part of its lineage.)</span> ',
     legality: null,
     references: [],
     referencedBy: [],
@@ -171428,7 +171484,7 @@ const grandArchiveCardChunk20: GrandArchiveCatalog["cards"] = [
       "Lorraine Lineage\n\nOn Enter: Banish up to three cards at random from your memory. For each card banished this way, draw a card into your memory. If that card is advanced element, put a durability counter on a Sword weapon you control and it gets +1POWER until end of turn.",
     effectHtml:
       '<span class="effect__block"><span class="effect__label">Lorraine Lineage</span></span><span class="effect__label">On Enter:</span> Banish up to three cards at random from your memory. For each card banished this way, draw a card into your memory. If that card is advanced element, put a <span class="effect__label">durability</span> counter on a Sword weapon you control and it gets +1<span class="effect__icon effect__icon--sword"></span> until end of turn.',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -173564,7 +173620,7 @@ const grandArchiveCardChunk21: GrandArchiveCatalog["cards"] = [
       "REST: If you control an Elysian object, cascade— \n• 1— Prevent the next 2 damage that would be dealt to target unit this turn.\n• 2 and 3— Put a buff counter on target ally.\n(This ability changes each cascade.)",
     effectHtml:
       '<span class="effect__icon effect__icon--rest"></span><span class="effect__label">:</span> If you control an Elysian object, <span class="effect__label">cascade</span>— \n• 1— Prevent the next 2 damage that would be dealt to target unit this turn.\n• 2 and 3— Put a <span class="effect__label">buff</span> counter on target ally.\n<span class="effect__reminder">(This ability changes each <span class="effect__label">cascade</span>.)</span>',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -176234,7 +176290,7 @@ const grandArchiveCardChunk21: GrandArchiveCatalog["cards"] = [
       "REST: Look at the top three cards of your deck. You may reveal an ally card from among them and put it into your hand. Put the rest on the bottom of your deck in any order. If a card was put into your hand this way, sacrifice SignalTech X Ultra.",
     effectHtml:
       '<span class="effect__icon effect__icon--rest"></span>: Look at the top three cards of your deck. You may reveal an ally card from among them and put it into your hand. Put the rest on the bottom of your deck in any order. If a card was put into your hand this way, sacrifice SignalTech X Ultra.',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -176684,7 +176740,7 @@ const grandArchiveCardChunk21: GrandArchiveCatalog["cards"] = [
       "[Class Bonus] On Enter: You may banish a fire element card from your graveyard. If you do, empower 2. (The next Spell card you activate this turn activates and resolves as if your champion got +2 level.)",
     effectHtml:
       '<span class="effect__bubble">Class Bonus</span>  <span class="effect__label">On Enter:</span> You may banish a fire element card from your graveyard. If you do, <span class="effect__label">empower 2</span>. <span class="effect__reminder">(The next Spell card you activate this turn activates and resolves as if your champion got +2 level.)</span>',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -177091,7 +177147,7 @@ const grandArchiveCardChunk21: GrandArchiveCatalog["cards"] = [
       "[Class Bonus] On Enter: You may banish two fire element cards from your graveyard. When you do, as a Spell, deal 3 damage to target ally. (Apply this effect only if your champion's class matches this card's class.)",
     effectHtml:
       '<span class="effect__bubble">Class Bonus</span>  <span class="effect__label">On Enter:</span> You may banish two fire element cards from your graveyard. When you do, as a Spell, deal 3 damage to target ally. <span class="effect__reminder">(Apply this effect only if your champion\'s class matches this card\'s class.)</span>',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -177474,7 +177530,7 @@ const grandArchiveCardChunk21: GrandArchiveCatalog["cards"] = [
       "Intercept (Whenever your champion is attacked while this ally is awake, you may redirect that attack to this ally.)\n\n[Class Bonus] As long as you control a weapon, Hardy Veteran has retort 3. (As long as an ally with retort 3 is retaliating, it gets +3POWER.)",
     effectHtml:
       '<span class="effect__block"><span class="effect__label">Intercept</span> <span class="effect__reminder">(Whenever your champion is attacked while this ally is awake, you may redirect that attack to this ally.)</span></span><span class="effect__bubble">Class Bonus</span>  As long as you control a weapon, Hardy Veteran has <span class="effect__label">retort 3</span>. <span class="effect__reminder">(As long as an ally with <span class="effect__label">retort 3</span> is retaliating, it gets +3<span class="effect__icon effect__icon--sword"></span>.)</span>',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -177648,7 +177704,7 @@ const grandArchiveCardChunk21: GrandArchiveCatalog["cards"] = [
       "Wake up target ally. \n\n[Class Bonus] [Level 6+] That ally's next attack this turn gets +4POWER. (Apply this effect only if your champion’s class matches this card’s class and only if your champion is level 6 or higher.)",
     effectHtml:
       '<span class="effect__block">Wake up target ally. </span><span class="effect__bubble">Class Bonus</span>  <span class="effect__bubble">Level 6+</span>  That ally\'s next attack this turn gets +4<span class="effect__icon effect__icon--sword"></span>. <span class="effect__reminder">(Apply this effect only if your champion’s class matches this card’s class and only if your champion is level 6 or higher.)</span>',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -177939,7 +177995,7 @@ const grandArchiveCardChunk21: GrandArchiveCatalog["cards"] = [
     power: null,
     life: null,
     durability: null,
-    speed: null,
+    speed: "slow",
     effect:
       "Draw a card, then discard a card. \n\n[Class Bonus] You may banish two fire element cards from your graveyard. If you do, your champion's next attack this turn using an Aetherwing weapon gains ”Combat damage dealt by this attack is unpreventable.”",
     effectRaw:
@@ -179462,7 +179518,7 @@ const grandArchiveCardChunk21: GrandArchiveCatalog["cards"] = [
       "Activate this card only during a combat phase.\n\nYou may banish a Warrior champion card from your material deck. If you do, end the combat phase. (As a phase ends, banish all triggers, activations, and materializations on the effects stack.)",
     effectHtml:
       '<span class="effect__block">Activate this card only during a combat phase.</span>You may banish a Warrior champion card from your material deck. If you do, end the combat phase. <span class="effect__reminder">(As a phase ends, banish all triggers, activations, and materializations on the effects stack.)</span>',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -179520,7 +179576,7 @@ const grandArchiveCardChunk21: GrandArchiveCatalog["cards"] = [
       "While paying for this card's reserve cost, you may banish up to two Harmony and/or Melody cards from your graveyard. Each card banished this way pays for 2 of that cost.\n\n[Level 1+] Vigor (This ally wakes up at the beginning of your end phase.)",
     effectHtml:
       '<span class="effect__block">While paying for this card\'s reserve cost, you may banish up to two Harmony and&#47;or Melody cards from your graveyard. Each card banished this way pays for 2 of that cost.</span><span class="effect__bubble">Level 1+</span>  <span class="effect__label">Vigor</span> <span class="effect__reminder">(This ally wakes up at the beginning of your end phase.)</span>',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -181848,7 +181904,7 @@ const grandArchiveCardChunk22: GrandArchiveCatalog["cards"] = [
       "Choose one—\n• Destroy target non-champion object. \n• [Level 9+] Destroy two target non-champion objects.\n• [Level 15+] Destroy all non-champion objects.",
     effectHtml:
       'Choose one—\n• Destroy target non-champion object. \n• <span class="effect__bubble">Level 9+</span>  Destroy two target non-champion objects.\n• <span class="effect__bubble">Level 15+</span>  Destroy all non-champion objects.',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -181904,7 +181960,7 @@ const grandArchiveCardChunk22: GrandArchiveCatalog["cards"] = [
     effectRaw: "Banish Discharger: Remove four static counters from target object.",
     effectHtml:
       '<span class="effect__label">Banish Discharger:</span> Remove four <span class="effect__label">static</span> counters from target object.',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -182794,7 +182850,7 @@ const grandArchiveCardChunk22: GrandArchiveCatalog["cards"] = [
       "[Class Bonus] On Enter: You may pay (3). If you do, Windstrike Soldier gains multistrike 2 until end of turn. (You may assign up to two additional targets as you declare an attack with an ally with multistrike 2.)",
     effectHtml:
       '<span class="effect__bubble">Class Bonus</span>  <span class="effect__label">On Enter: </span>You may pay <span class="effect__bubble effect__bubble--yellow ml-2">3</span>. If you do, Windstrike Soldier gains <span class="effect__label">multistrike 2</span> until end of turn. <span class="effect__reminder">(You may assign up to two additional targets as you declare an attack with an ally with <span class="effect__label">multistrike 2</span>.)</span>',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -182933,7 +182989,7 @@ const grandArchiveCardChunk22: GrandArchiveCatalog["cards"] = [
       "On Enter: Summon a Powercell token rested.\n\n(4), REST: Summon a Powercell token rested.",
     effectHtml:
       '<span class="effect__block"><span class="effect__label">On Enter:</span> <span class="effect__label">Summon</span> a Powercell token rested.</span><span class="effect__bubble effect__bubble--yellow ml-2">4</span><span class="effect__label">,<span class="effect__icon effect__icon--rest"></span>:</span> <span class="effect__label">Summon</span> a Powercell token rested.',
-    legality: {},
+    legality: null,
     references: [
       {
         kind: "SUMMON",
@@ -183183,7 +183239,7 @@ const grandArchiveCardChunk22: GrandArchiveCatalog["cards"] = [
       "As long as you control a VelTech item, this card costs 1 less to materialize.\n\n[Class Bonus] REST, Banish a card with floating memory from your graveyard: Cascade— \n• 1— AquaTech Blade X gets +3POWER until end of turn. \n• 2— Recover 4. \n• 3— AquaTech Blade X gets +5POWER until end of turn. Then recover 5.",
     effectHtml:
       '<span class="effect__block">As long as you control a VelTech item, this card costs 1 less to materialize.</span><span class="effect__bubble">Class Bonus</span>  <span class="effect__label"><span class="effect__icon effect__icon--rest"></span>, Banish a card with floating memory from your graveyard:</span> <span class="effect__label">Cascade—</span> \n• 1— AquaTech Blade X gets +3<span class="effect__icon effect__icon--sword"></span> until end of turn. \n• 2— <span class="effect__label">Recover 4</span>. \n• 3— AquaTech Blade X gets +5<span class="effect__icon effect__icon--sword"></span> until end of turn. Then <span class="effect__label">recover 5</span>.',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -185113,7 +185169,7 @@ const grandArchiveCardChunk22: GrandArchiveCatalog["cards"] = [
       "[Class Bonus] On Attack: Target player banishes a card from their graveyard. If a fire element card was banished this way, you empower 3.",
     effectHtml:
       '<span class="effect__bubble">Class Bonus</span>  <span class="effect__label">On Attack:</span> Target player banishes a card from their graveyard. If a fire element card was banished this way, you <span class="effect__label">empower 3</span>.',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -186092,7 +186148,7 @@ const grandArchiveCardChunk22: GrandArchiveCatalog["cards"] = [
       "(1), Banish this card from your graveyard: Put a static counter on target arcane element object you control and each object linked to it.",
     effectHtml:
       '<span class="effect__bubble effect__bubble--yellow ml-2">1</span><span class="effect__label">, Banish this card from your graveyard:</span> Put a <span class="effect__label">static</span> counter on target arcane element object you control and each object linked to it.',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -186383,7 +186439,7 @@ const grandArchiveCardChunk22: GrandArchiveCatalog["cards"] = [
       "At the beginning of your recollection phase, cascade— \n• 1— Recover 2.\n• 2— Recover 1.\n• 3— Each player chooses an ally they control and returns it to its owner's memory. Sacrifice Bygone Days.\n(This ability changes each cascade.)",
     effectHtml:
       'At the beginning of your recollection phase, <span class="effect__label">cascade</span>— \n• 1— <span class="effect__label">Recover 2</span>.\n• 2— <span class="effect__label">Recover 1</span>.\n• 3— Each player chooses an ally they control and returns it to its owner\'s memory. Sacrifice Bygone Days.\n<span class="effect__reminder">(This ability changes each <span class="effect__label">cascade</span>.)</span>',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -186845,7 +186901,7 @@ const grandArchiveCardChunk22: GrandArchiveCatalog["cards"] = [
       "[Class Bonus] REST, Banish a fire element card from your graveyard: Cascade— \n• 1— Deal 2 damage to target champion.\n• 2— Empower 2. \n• 3— Sacrifice FlameTech Manual and empower 2. Then draw a card into your memory.",
     effectHtml:
       '<span class="effect__bubble">Class Bonus</span> <span class="effect__icon effect__icon--rest"></span><span class="effect__label">, Banish a fire element card from your graveyard: Cascade— </span>\n• 1— Deal 2 damage to target champion.\n• 2— <span class="effect__label">Empower 2</span>. \n• 3— Sacrifice FlameTech Manual and <span class="effect__label">empower 2</span>. Then draw a card into your memory.',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -187945,7 +188001,7 @@ const grandArchiveCardChunk22: GrandArchiveCatalog["cards"] = [
       "Lorraine Lineage\n\nOn Enter: Put LV static counters on Lorraine. Then for each of up to seven arcane element cards in your banishment, put another static counter on Lorraine. (Whenever an arcane element unit deals combat damage to an object, you may remove a static counter from this unit and deal 1 damage to the object that was dealt damage.)",
     effectHtml:
       '<span class="effect__block"><span class="effect__label">Lorraine Lineage</span></span><span class="effect__label">On Enter:</span> Put <span class="effect__label">LV</span> <span class="effect__label">static</span> counters on Lorraine. Then for each of up to seven arcane element cards in your banishment, put another <span class="effect__label">static</span> counter on Lorraine. <span class="effect__reminder">(Whenever an arcane element unit deals combat damage to an object, you may remove a <span class="effect__label">static</span> counter from this unit and deal 1 damage to the object that was dealt damage.)</span>',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -188153,7 +188209,7 @@ const grandArchiveCardChunk22: GrandArchiveCatalog["cards"] = [
       "At the beginning of your recollection phase, put a refinement counter on Seed of Empowerment.\n\nBanish Seed of Empowerment: Empower X, where X is the amount of refinement counters that was on Seed of Empowerment.",
     effectHtml:
       '<span class="effect__block">At the beginning of your recollection phase, put a <span class="effect__label">refinement</span> counter on Seed of Empowerment.</span><span class="effect__label">Banish Seed of Empowerment:</span> <span class="effect__label">Empower X</span>, where <span class="effect__label">X</span> is the amount of <span class="effect__label">refinement</span> counters that was on Seed of Empowerment.',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -188317,7 +188373,7 @@ const grandArchiveCardChunk22: GrandArchiveCatalog["cards"] = [
       "Fast Activation\n\n[Level 1+]Virgil gets +1POWER and +1LIFE for each of up to two Powercell items you control.\n\nProgram cards you activate cost 1 less to activate if their activation targets Virgil.",
     effectHtml:
       '<span class="effect__block"><span class="effect__label">Fast Activation</span></span><span class="effect__block"><span class="effect__bubble">Level 1+</span> Virgil gets +1<span class="effect__icon effect__icon--sword"></span> and +1<span class="effect__icon effect__icon--heart"></span> for each of up to two Powercell items you control.</span>Program cards you activate cost 1 less to activate if their activation targets Virgil.',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -189070,7 +189126,7 @@ const grandArchiveCardChunk23: GrandArchiveCatalog["cards"] = [
       "Whenever your champion attacks for the first time each turn, Blistering Insurgent gets +1POWER until end of turn.",
     effectHtml:
       'Whenever your champion attacks for the first time each turn, Blistering Insurgent gets +1<span class="effect__icon effect__icon--sword"></span> until end of turn.',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -193236,7 +193292,7 @@ const grandArchiveCardChunk23: GrandArchiveCatalog["cards"] = [
       "Target unit becomes distant. If that unit is a Ranger, draw a card into your memory. (Units stay distant until the end of their controller’s turn.)",
     effectHtml:
       'Target unit becomes <span class="effect__label">distant</span>. If that unit is a Ranger, draw a card into your memory. <span class="effect__reminder">(Units stay <span class="effect__label">distant</span> until the end of their controller’s turn.)</span>',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -195134,7 +195190,7 @@ const grandArchiveCardChunk23: GrandArchiveCatalog["cards"] = [
       "[Class Bonus] (4), REST: Put a buff counter on target ally without a buff counter on it. As long as you've activated an Aenean Spell card this turn, this ability costs (4) less to activate. (Activate this ability only if your champion's class matches this card's class.)",
     effectHtml:
       '<span class="effect__bubble">Class Bonus</span>  <span class="effect__bubble effect__bubble--yellow ml-2">4</span>,<span class="effect__icon effect__icon--rest"></span>: Put a <span class="effect__label">buff</span> counter on target ally without a <span class="effect__label">buff</span> counter on it. As long as you\'ve activated an Aenean Spell card this turn, this ability costs <span class="effect__bubble effect__bubble--yellow ml-2">4</span>less to activate. <span class="effect__reminder">(Activate this ability only if your champion\'s class matches this card\'s class.)</span>',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -195856,7 +195912,7 @@ const grandArchiveCardChunk23: GrandArchiveCatalog["cards"] = [
       "(Exalted — This element is enabled for you as long as you have another advanced element enabled.)\n\nDestroy target rested ally.\n\n[Class Bonus] [Level 6+] Summon a Core Fractal token.",
     effectHtml:
       '<span class="effect__block"><span class="effect__reminder">(Exalted — This element is enabled for you as long as you have another advanced element enabled.)</span></span><span class="effect__block">Destroy target rested ally.</span><span class="effect__bubble">Class Bonus</span>  <span class="effect__bubble">Level 6+</span>  <span class="effect__label">Summon</span> a Core Fractal token.',
-    legality: {},
+    legality: null,
     references: [
       {
         kind: "SUMMON",
@@ -196448,7 +196504,7 @@ const grandArchiveCardChunk23: GrandArchiveCatalog["cards"] = [
       "Revoker Bell can't wake up.\n\nREST: Banish target card in a graveyard until Revoker Bell leaves the field.",
     effectHtml:
       '<span class="effect__block">Revoker Bell can\'t wake up.</span><span class="effect__icon effect__icon--rest"></span>: Banish target card in a graveyard until Revoker Bell leaves the field.',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -196784,7 +196840,7 @@ const grandArchiveCardChunk23: GrandArchiveCatalog["cards"] = [
       "[Class Bonus] Draw a card.\n\n[Level 5+] [Damage 10+] Draw a card.\n\n[Level 9+] [Damage 20+] Draw a card.\n\nUntil end of turn, you can't draw cards.",
     effectHtml:
       '<span class="effect__block"><span class="effect__bubble">Class Bonus</span>  Draw a card.</span><span class="effect__block"><span class="effect__bubble">Level 5+</span>  <span class="effect__bubble">Damage 10+</span>  Draw a card.</span><span class="effect__block"><span class="effect__bubble">Level 9+</span>  <span class="effect__bubble">Damage 20+</span>  Draw a card.</span>Until end of turn, you can\'t draw cards.',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -197994,7 +198050,7 @@ const grandArchiveCardChunk24: GrandArchiveCatalog["cards"] = [
       "[Class Bonus] Vigor (At the beginning of your end phase, wake this ally up. Apply this effect only if your champion’s class matches this card’s class.)\n",
     effectHtml:
       '<span class="effect__bubble">Class Bonus</span>  <span class="effect__label">Vigor</span> <span class="effect__reminder">(At the beginning of your end phase, wake this ally up. Apply this effect only if your champion’s class matches this card’s class.)</span>\n',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -198836,7 +198892,7 @@ const grandArchiveCardChunk24: GrandArchiveCatalog["cards"] = [
       "As an additional cost to materialize this card, sacrifice an Elysian ally.\n\nElysian Aura\n\nYour champion gets +5LIFE.\n\n[Dante Bonus] [Damage 25+] Aenean Spell card activations you control can't be negated.",
     effectHtml:
       '<span class="effect__block">As an additional cost to materialize this card, sacrifice an Elysian ally.</span><span class="effect__block"><span class="effect__label">Elysian Aura</span></span><span class="effect__block">Your champion gets +5<span class="effect__icon effect__icon--heart"></span>.</span><span class="effect__bubble">Dante Bonus</span>  <span class="effect__bubble">Damage 25+</span>  Aenean Spell card activations you control can\'t be <span class="effect__label">negated</span>.',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -199471,7 +199527,7 @@ const grandArchiveCardChunk24: GrandArchiveCatalog["cards"] = [
       "REST: The next Food card you activate this turn costs 2 less to activate.\n\nSacrifice CookTech Mixer and a Powercell: Deal 3 damage to each champion and draw a card into your memory.",
     effectHtml:
       '<span class="effect__block"><span class="effect__icon effect__icon--rest"></span>: The next Food card you activate this turn costs 2 less to activate.</span><span class="effect__label">Sacrifice CookTech Mixer and a Powercell:</span> Deal 3 damage to each champion and draw a card into your memory.',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -199529,7 +199585,7 @@ const grandArchiveCardChunk24: GrandArchiveCatalog["cards"] = [
       "[Class Bonus] Whenever an object becomes linked to Outfitted Ravager, draw a card and discard a card. (Apply this effect only if your champion’s class matches this card’s class.)",
     effectHtml:
       '<span class="effect__bubble">Class Bonus</span>  Whenever an object becomes linked to Outfitted Ravager, draw a card and discard a card. <span class="effect__reminder">(Apply this effect only if your champion’s class matches this card’s class.)</span>',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -199587,7 +199643,7 @@ const grandArchiveCardChunk24: GrandArchiveCatalog["cards"] = [
       "As long as an opponent has influence nine or more, Wicked Gildbreaker has stealth and vigor. (A player’s influence is equal to the total amount of cards in their hand and memory.)\n\nOn Enter: If an opponent has influence eight or more, put a buff counter on Wicked Gildbreaker.",
     effectHtml:
       '<span class="effect__block">As long as an opponent has <span class="effect__label">influence</span> nine or more, Wicked Gildbreaker has <span class="effect__label">stealth</span> and <span class="effect__label">vigor</span>. <span class="effect__reminder">(A player’s <span class="effect__label">influence</span> is equal to the total amount of cards in their hand and memory.)</span></span><span class="effect__label">On Enter:</span> If an opponent has <span class="effect__label">influence</span> eight or more, put a <span class="effect__label">buff</span> counter on Wicked Gildbreaker.',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -202367,7 +202423,7 @@ const grandArchiveCardChunk24: GrandArchiveCatalog["cards"] = [
       "Deal up to 7 unpreventable damage to your champion. Then scavenge 2+X for an exia element card, where X is the amount of damage dealt to your champion this way. ",
     effectHtml:
       'Deal up to 7 unpreventable damage to your champion. Then <span class="effect__label">scavenge 2+X</span> for an exia element card, where <span class="effect__label">X</span> is the amount of damage dealt to your champion this way. ',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -202854,7 +202910,7 @@ const grandArchiveCardChunk24: GrandArchiveCatalog["cards"] = [
       "[Class Bonus] [Damage 20+] This card costs 3 less to activate. (Apply this effect only if there are twenty or more damage counters on your champion.)\n\nDeal LV damage to target unit. Then recover X, where X is the amount of damage dealt this way.",
     effectHtml:
       '<span class="effect__block"><span class="effect__bubble">Class Bonus</span>  <span class="effect__bubble">Damage 20+</span>  This card costs 3 less to activate. <span class="effect__reminder">(Apply this effect only if there are twenty or more damage counters on your champion.)</span></span>Deal <span class="effect__label">LV</span> damage to target unit. Then <span class="effect__label">recover X</span>, where <span class="effect__label">X</span> is the amount of damage dealt this way.',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -202952,10 +203008,12 @@ const grandArchiveCardChunk24: GrandArchiveCatalog["cards"] = [
     life: null,
     durability: null,
     speed: "slow",
-    effect: "Destroy target phantasia.\n\n**Floating Memory**",
-    effectRaw: "Destroy target phantasia.\n\nFloating Memory",
+    effect:
+      "Destroy target phantasia.\n\n**Floating Memory** *(While paying for a memory cost, you may banish this card from your graveyard to pay for 1 of that cost.)*",
+    effectRaw:
+      "Destroy target phantasia.\n\nFloating Memory (While paying for a memory cost, you may banish this card from your graveyard to pay for 1 of that cost.)",
     effectHtml:
-      '<span class="effect__block">Destroy target phantasia.</span><span class="effect__label">Floating Memory</span>',
+      '<span class="effect__block">Destroy target phantasia.</span><span class="effect__label">Floating Memory</span> <span class="effect__reminder">(While paying for a memory cost, you may banish this card from your graveyard to pay for 1 of that cost.)</span>',
     legality: null,
     references: [],
     referencedBy: [],
@@ -203082,7 +203140,7 @@ const grandArchiveCardChunk24: GrandArchiveCatalog["cards"] = [
     effectRaw: "On Death: Summon a Powercell token.",
     effectHtml:
       '<span class="effect__label">On Death:</span> <span class="effect__label">Summon</span> a Powercell token.',
-    legality: {},
+    legality: null,
     references: [
       {
         kind: "SUMMON",
@@ -203211,7 +203269,7 @@ const grandArchiveCardChunk24: GrandArchiveCatalog["cards"] = [
       "[Class Bonus] This card costs 1 less to activate. (Apply this effect only if your champion's class matches this card's class.)\n\nDeal 6 damage to target ally if it's damaged. Otherwise, deal 2 damage to it.",
     effectHtml:
       '<span class="effect__block"><span class="effect__bubble">Class Bonus</span>  This card costs 1 less to activate. <span class="effect__reminder">(Apply this effect only if your champion\'s class matches this card\'s class.)</span></span>Deal 6 damage to target ally if it\'s damaged. Otherwise, deal 2 damage to it.',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -203350,7 +203408,7 @@ const grandArchiveCardChunk24: GrandArchiveCatalog["cards"] = [
       "[Class Bonus] Whenever you empower for the first time each turn, Keen Tidebinder gets +2POWER until end of turn.\n\n[Class Bonus] Floating Memory",
     effectHtml:
       '<span class="effect__block"><span class="effect__bubble">Class Bonus</span>  Whenever you <span class="effect__label">empower</span> for the first time each turn, Keen Tidebinder gets +2<span class="effect__icon effect__icon--sword"></span> until end of turn.</span><span class="effect__bubble">Class Bonus</span>  <span class="effect__label">Floating Memory</span>',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -203706,7 +203764,7 @@ const grandArchiveCardChunk24: GrandArchiveCatalog["cards"] = [
       "Bulwark  (This ally enters the field with a bulwark counter on it. If combat damage would be dealt to an ally with any bulwark counters on it, remove one and prevent that damage instead.)\n\n[Class Bonus] Ranged 3 (As long as this unit is distant, its attacks get +3POWER.)",
     effectHtml:
       '<span class="effect__block"><span class="effect__label">Bulwark</span>  <span class="effect__reminder">(This ally enters the field with a <span class="effect__label">bulwark</span> counter on it. If combat damage would be dealt to an ally with any <span class="effect__label">bulwark</span> counters on it, remove one and prevent that damage instead.)</span></span><span class="effect__bubble">Class Bonus</span>  <span class="effect__label">Ranged 3</span> <span class="effect__reminder">(As long as this unit is <span class="effect__label">distant</span>, its attacks get +3<span class="effect__icon effect__icon--sword"></span>.)</span>',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -204621,7 +204679,7 @@ const grandArchiveCardChunk24: GrandArchiveCatalog["cards"] = [
   {
     canonicalId: "zRG5hmBcsP",
     slug: "tidal-fractal",
-    name: "Tidal Fractal ",
+    name: "Tidal Fractal",
     externalIds: {
       gatcgIndex: "zRG5hmBcsP",
     },
@@ -204646,7 +204704,7 @@ const grandArchiveCardChunk24: GrandArchiveCatalog["cards"] = [
       "On Enter: Target player puts the top two cards of their deck into their graveyard.\n\nReservable (While paying for a reserve cost, you may rest this object to pay for 1 of that cost.)",
     effectHtml:
       '<span class="effect__block"><span class="effect__label">On Enter: </span>Target player puts the top two cards of their deck into their graveyard.</span><span class="effect__label">Reservable</span> <span class="effect__reminder">(While paying for a reserve cost, you may rest this object to pay for 1 of that cost.)</span>',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -205181,11 +205239,11 @@ const grandArchiveCardChunk24: GrandArchiveCatalog["cards"] = [
     durability: null,
     speed: null,
     effect:
-      "**True Sight** *(This attack can target units with **stealth**.)*\n\n[Class Bonus] **On Kill:** Put a **preparation** counter on your champion. *(Apply this effect only if your champion’s class matches this card’s class.)*",
+      "**True Sight** *(This attack can target objects with **stealth**.)*\n\n[Class Bonus] **On Kill:** Put a **preparation** counter on your champion. *(Apply this effect only if your champion’s class matches this card’s class.)*",
     effectRaw:
-      "True Sight (This attack can target units with stealth.)\n\n[Class Bonus] On Kill: Put a preparation counter on your champion. (Apply this effect only if your champion’s class matches this card’s class.)",
+      "True Sight (This attack can target objects with stealth.)\n\n[Class Bonus] On Kill: Put a preparation counter on your champion. (Apply this effect only if your champion’s class matches this card’s class.)",
     effectHtml:
-      '<span class="effect__block"><span class="effect__label">True Sight</span> <span class="effect__reminder">(This attack can target units with <span class="effect__label">stealth</span>.)</span></span><span class="effect__bubble">Class Bonus</span>  <span class="effect__label">On Kill:</span> Put a <span class="effect__label">preparation</span> counter on your champion. <span class="effect__reminder">(Apply this effect only if your champion’s class matches this card’s class.)</span>',
+      '<span class="effect__block"><span class="effect__label">True Sight</span> <span class="effect__reminder">(This attack can target objects with <span class="effect__label">stealth</span>.)</span></span><span class="effect__bubble">Class Bonus</span>  <span class="effect__label">On Kill:</span> Put a <span class="effect__label">preparation</span> counter on your champion. <span class="effect__reminder">(Apply this effect only if your champion’s class matches this card’s class.)</span>',
     legality: null,
     references: [],
     referencedBy: [],
@@ -206428,7 +206486,7 @@ const grandArchiveCardChunk24: GrandArchiveCatalog["cards"] = [
       "[Class Bonus]Whenever your champion attacks, Inflamed Bladehand gets +2POWER until end of turn. (Apply this effect only if your champion’s class matches this card’s class.)",
     effectHtml:
       '<span class="effect__bubble">Class Bonus</span> Whenever your champion attacks, Inflamed Bladehand gets +2<span class="effect__icon effect__icon--sword"></span> until end of turn. <span class="effect__reminder">(Apply this effect only if your champion’s class matches this card’s class.)</span>',
-    legality: {},
+    legality: null,
     references: [],
     referencedBy: [],
     relatedFaces: [],
@@ -206497,6 +206555,13 @@ export const grandArchiveCatalog: GrandArchiveCatalog = {
     openApiUrl: "https://api.gatcg.com/openapi.json",
     fetchedAt: "2026-08-22T21:53:23.690Z",
     sha256: "dfcb3e5edaa77e0b34e8ac8a35d7065bf5c67aaa358604f6d4f478b1fbbe4af8",
+  },
+  rulesProvenance: {
+    source: "gatcg-index-api",
+    sourceUrl: "https://api.gatcg.com/cards/search",
+    openApiUrl: "https://api.gatcg.com/openapi.json",
+    fetchedAt: "2026-12-20T10:15:04.183Z",
+    sha256: "3502b2e402ef185fc3e4c183e54f430992d349a9154ff1cda1d71b9258de2c0d",
   },
   cards: grandArchiveCards,
 };

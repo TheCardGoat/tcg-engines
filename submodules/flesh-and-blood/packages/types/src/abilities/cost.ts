@@ -73,8 +73,12 @@ export type FabCost = FabCostBase &
     | {
         class: "effect";
         type: "destroy";
+        /** Controller of the permanents paid for an activation. */
+        player?: "controller" | "opponent";
         filter?: FabCardFilter;
         count?: FabSelectionCount;
+        /** Each hero independently chooses one matching permanent if able. */
+        eachHeroIfAble?: true;
         /** "Destroy a card under this" (Evo Instant). Hosted sub-cards, CR 3.0.14. */
         from?: "under-this";
       }

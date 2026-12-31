@@ -40,6 +40,22 @@ export const swuHelgaitDookuWasAVisionary = {
       rarity: "rare",
       imageUrl: "https://cdn.starwarsunlimited.com//08010195_EN_Helgait_664d595bb3.png",
     },
+    {
+      id: "8879834183",
+      artId: "swu-db:8879834183",
+      setCode: "ASH",
+      collectorNumber: "459",
+      rarity: "rare",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/459.png",
+    },
+    {
+      id: "9895831997",
+      artId: "swu-db:9895831997",
+      setCode: "ASH",
+      collectorNumber: "697",
+      rarity: "rare",
+      imageUrl: "https://cdn.swu-db.com/images/cards/ASH/697.png",
+    },
   ],
   abilities: [
     ability.triggered(

@@ -21,6 +21,11 @@ export interface RiftboundPrinting extends Printing {
   upstreamPrintingId: string;
   artist: string;
   imageDimensions?: RiftboundImageDimensions;
+  /** New image for this printing awaiting verification in the project mirror.
+   * Keep the existing art ID, dimensions and face URL together until then. */
+  pendingFace?: Pick<Printing, "imageUrl" | "artId"> & {
+    imageDimensions?: RiftboundImageDimensions;
+  };
 }
 
 export interface RiftboundSetDefinition {
@@ -30,6 +35,7 @@ export interface RiftboundSetDefinition {
 }
 
 export interface RiftboundCardDefinition extends BaseCardDefinition {
+  subtitle?: string;
   printings: readonly RiftboundPrinting[];
   cardType: string;
   domains: readonly string[];
@@ -131,3 +137,7 @@ export interface RiftboundDeckDocument {
     chosenChampionId?: string;
   };
 }
+
+export * from "./gameplay.ts";
+
+export * from "./constructed.ts";

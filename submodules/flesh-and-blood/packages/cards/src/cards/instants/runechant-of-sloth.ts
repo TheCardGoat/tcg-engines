@@ -31,7 +31,8 @@ export const runechantOfSloth = definePitchFamily(fabPitchFamilies["runechant-of
             kind: "any",
           },
           observes: {
-            kind: "none",
+            kind: "source",
+            selector: "object",
           },
         },
       },
@@ -44,7 +45,8 @@ export const runechantOfSloth = definePitchFamily(fabPitchFamilies["runechant-of
             keyword: goAgain,
           },
           target: {
-            selector: "self",
+            selector: "binding",
+            binding: "attack",
           },
           duration: "this-turn",
         },

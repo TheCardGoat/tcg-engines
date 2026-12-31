@@ -29,9 +29,13 @@ export const edgarBalthazarLongsufferingButler: CharacterCard = {
   willpower: 6,
   lore: 2,
   inkable: true,
+  externalIds: {
+    lorcast: "crd_32b5e5a43a574fe3971d8a7ddf50d274",
+    tcgPlayer: "722523",
+  },
   text: [
     {
-      title: "Trusty Umbrella",
+      title: "TRUSTY UMBRELLA",
       description: "While this character has no damage, he gains Resist +2.",
     },
   ],

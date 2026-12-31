@@ -5,15 +5,21 @@ description: Official Star Wars Unlimited comprehensive rules, glossary, keyword
 
 # SWU Rules
 
-Use the official Star Wars: Unlimited Comprehensive Rules v2.0, dated June 21,
-2024, as the rules source of truth.
+Use the Fantasy Flight Games Comprehensive Rules v9.0, dated October 9, 2026.
+Check the [publisher's rules page](https://www.starwarsunlimited.com/game-tournament-rules)
+for a newer English edition before each release.
 
 ## Workflow
 
 - Read `references/glossary.md` first for project lingo and common citations.
 - Start at `indexes/master-index.md` to choose the smallest relevant rule file.
-- Load `references/comprehensive-rules.md` only when the topic file is too
-  shallow or an exact rule quote/citation is needed.
+- For exact wording, use the linked current PDF. The local v2.0 extraction
+  is an archive. Its section numbers and card pool have changed.
+- For imports, follow `../../../tools/import-card-data/README.md`. Check
+  generated behavior separately from coverage of printed metadata.
+  Use the [action and projection cases](../../../TESTING.md) to check
+  full card text, private choices, effect order and reprints. Keep prefix
+  parser suggestions in the report until a complete effect has a test.
 - Cite official section numbers such as `1.3.2`, `6.3`, or `7.5.5` in rules
   answers and implementation handoffs.
 - Distinguish confirmed official rules from repo inference or engine design
@@ -42,7 +48,7 @@ Use the official Star Wars: Unlimited Comprehensive Rules v2.0, dated June 21,
   prevent, search, take control, unique, capture, and other special terms.
 - `references/formats.md` - constructed and limited deckbuilding.
 - `references/multiplayer.md` - multiplayer and Twin Suns rules.
-- `references/comprehensive-rules.md` - full extracted official rules text.
+- `references/comprehensive-rules.md` - historical v2.0 extraction, for comparisons only.
 
 ## Output Modes
 
@@ -61,5 +67,8 @@ For implementation handoffs, return:
 
 ## Source
 
-- Official PDF: `https://cdn.starwarsunlimited.com//SWH_Comp_Rules_2_0_abd621bde5.pdf`
-- Version/date: `6/21/24 - V 2.0`
+- Official PDF: `https://cdn.svc.asmodee.net/production-payload-swu/media/SWH_Comp_Rules_v9_0.pdf`
+- Edition 9.0 dated October 9, 2026. SHA-256 `12dee36d42f6d313c3ea1aca3d2c32a8bcd00afd4b9d2a276234ecaa5a225b6f`.
+- [Event Guide v1.6](https://cdn.svc.asmodee.net/production-payload-swu/media/IC27%20Comprehensive%20Event%20Guide%20v1.6_FINAL.pdf) dated November 20, 2026.
+- [Live format suspensions](https://www.starwarsunlimited.com/set-rotation-and-card-legality) checked December 16, 2026. Select each format and
+  compare the suspended card links with current notices. See `references/formats.md`.

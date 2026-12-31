@@ -84,58 +84,6 @@ export const harbingerOfLightning: GrandArchiveCard<GrandArchiveAbilityDefinitio
               },
             },
           },
-          targets: [
-            {
-              id: "target-champion",
-              kind: "target",
-              declared: "announcement",
-              chooser: "controller",
-              count: {
-                kind: "exactly",
-                amount: 1,
-              },
-              unique: true,
-              candidates: {
-                kind: "object",
-                zones: ["field"],
-                filter: {
-                  kind: "type",
-                  oneOf: ["CHAMPION"],
-                },
-              },
-            },
-          ],
-          variables: [
-            {
-              symbol: "X",
-              kind: "derived",
-              amount: {
-                kind: "calculate",
-                operator: "add",
-                operands: [
-                  {
-                    kind: "property",
-                    subject: {
-                      kind: "source",
-                    },
-                    property: "reserve-cost",
-                    basis: "last-known",
-                    missing: "zero",
-                  },
-                  {
-                    kind: "aggregate-property",
-                    operation: "sum",
-                    collection: {
-                      binding: "random-banished-card",
-                    },
-                    property: "reserve-cost",
-                    basis: "base",
-                    emptyValue: 0,
-                  },
-                ],
-              },
-            },
-          ],
           restrictions: [
             {
               kind: "static",
@@ -147,79 +95,133 @@ export const harbingerOfLightning: GrandArchiveCard<GrandArchiveAbilityDefinitio
             },
           ],
           effect: {
-            kind: "reflexive",
-            action: {
-              kind: "sequence",
-              effects: [
-                {
-                  kind: "banish-object",
-                  subject: {
-                    kind: "source",
-                  },
-                },
-                {
-                  kind: "banish",
-                  player: "controller",
-                  selection: {
-                    id: "random-banished-card",
-                    kind: "choice",
-                    declared: "resolution",
-                    chooser: "controller",
-                    count: {
-                      kind: "exactly",
-                      amount: 1,
-                    },
-                    candidates: {
-                      kind: "card",
-                      zones: ["memory"],
-                      relationship: "zone-of",
-                      player: "controller",
-                    },
-                    method: "random",
-                  },
-                  bindResultAs: "random-banished-card",
-                },
-              ],
-            },
-            consequence: {
-              kind: "perform-as",
-              sourceKind: "spell",
-              effect: {
-                kind: "deal-damage",
-                source: {
+            kind: "sequence",
+            effects: [
+              {
+                kind: "banish-object",
+                subject: {
                   kind: "source",
                 },
-                recipient: {
-                  kind: "bound",
-                  binding: "target-champion",
+                from: "graveyard",
+                bindResultAs: "banished-source",
+              },
+              {
+                kind: "banish",
+                player: "controller",
+                selection: {
+                  id: "random-banished-card",
+                  kind: "choice",
+                  declared: "resolution",
+                  chooser: "controller",
+                  count: {
+                    kind: "exactly",
+                    amount: 1,
+                  },
+                  candidates: {
+                    kind: "card",
+                    zones: ["memory"],
+                    relationship: "zone-of",
+                    player: "controller",
+                  },
+                  method: "random",
                 },
-                amount: {
-                  kind: "calculate",
-                  operator: "add",
-                  operands: [
+                bindResultAs: "random-banished-card",
+              },
+              {
+                kind: "conditional",
+                condition: {
+                  kind: "all",
+                  conditions: [
                     {
-                      kind: "property",
-                      subject: {
-                        kind: "source",
+                      kind: "collection-exists",
+                      collection: {
+                        binding: "banished-source",
+                        zones: ["banishment"],
                       },
-                      property: "reserve-cost",
-                      basis: "last-known",
-                      missing: "zero",
                     },
                     {
-                      kind: "aggregate-property",
-                      operation: "sum",
+                      kind: "collection-exists",
                       collection: {
                         binding: "random-banished-card",
+                        zones: ["banishment"],
                       },
-                      property: "reserve-cost",
-                      basis: "base",
-                      emptyValue: 0,
                     },
                   ],
                 },
+                then: {
+                  kind: "bind-value",
+                  bindAs: "banished-reserve-total",
+                  value: {
+                    kind: "calculate",
+                    operator: "add",
+                    operands: [
+                      {
+                        kind: "aggregate-property",
+                        operation: "sum",
+                        collection: {
+                          binding: "banished-source",
+                        },
+                        property: "reserve-cost",
+                        basis: "base",
+                        emptyValue: 0,
+                      },
+                      {
+                        kind: "aggregate-property",
+                        operation: "sum",
+                        collection: {
+                          binding: "random-banished-card",
+                        },
+                        property: "reserve-cost",
+                        basis: "base",
+                        emptyValue: 0,
+                      },
+                    ],
+                  },
+                  effect: {
+                    kind: "create-reflexive-trigger",
+                    targets: [
+                      {
+                        id: "target-champion",
+                        kind: "target",
+                        declared: "announcement",
+                        chooser: "controller",
+                        count: {
+                          kind: "exactly",
+                          amount: 1,
+                        },
+                        unique: true,
+                        candidates: {
+                          kind: "object",
+                          zones: ["field"],
+                          filter: {
+                            kind: "type",
+                            oneOf: ["CHAMPION"],
+                          },
+                        },
+                      },
+                    ],
+                    effect: {
+                      kind: "perform-as",
+                      sourceKind: "spell",
+                      effect: {
+                        kind: "deal-damage",
+                        source: {
+                          kind: "source",
+                        },
+                        recipient: {
+                          kind: "bound",
+                          binding: "target-champion",
+                        },
+                        amount: {
+                          kind: "binding",
+                          binding: "banished-reserve-total",
+                        },
+                      },
+                    },
+                  },
+                },
               },
-            },
+            ],
           },
         },
       ],

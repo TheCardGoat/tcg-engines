@@ -222,19 +222,32 @@ describe("p-117-nami", () => {
     expect(bad.rules.find((r) => r.kind === "leader-restrictions")?.passed).toBe(false);
   });
   test("full fifty-card EastBlue deck is valid and replacing one slot with other type is invalid", () => {
-    const cards = getAllCards()
-      .filter(
-        (c) =>
-          c.cardType === "character" && c.color.includes("blue") && c.traits?.includes("East Blue"),
-      )
-      .slice(0, 13);
+    // Current blue East Blue pool includes two Events, a Stage and two
+    // older Characters with updated block numbers.
+    const cards = getAllCards().filter((card) =>
+      [
+        "EB01-029",
+        "EB01-030",
+        "EB02-022",
+        "EB02-029",
+        "EB03-023",
+        "EB03-028",
+        "EB05-030",
+        "OP03-044",
+        "OP03-048",
+        "OP06-048",
+        "OP09-050",
+        "ST12-013",
+        "ST12-015",
+      ].includes(card.id),
+    );
     expect(cards).toHaveLength(13);
     const deck = [
       { cardId: "P-117", quantity: 1 },
       ...cards.map((c, i) => ({ cardId: c.id, quantity: i === 12 ? 2 : 4 })),
     ];
     expect(validateDeckForFormat("standard", deck).valid).toBe(true);
-    const changed = deck.map((c, i) => (i === 1 ? { cardId: "P-012", quantity: 4 } : c));
+    const changed = deck.map((c, i) => (i === 1 ? { cardId: "OP16-042", quantity: 4 } : c));
     expect(validateDeckForFormat("standard", changed).valid).toBe(false);
   });
 });

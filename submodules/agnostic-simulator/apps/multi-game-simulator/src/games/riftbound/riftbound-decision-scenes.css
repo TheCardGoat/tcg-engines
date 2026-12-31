@@ -1,0 +1,102 @@
+.riftbound-decision-scene {
+  --decision-accent: #c9b47b;
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid #8aa8b333;
+  border-radius: 10px;
+  background: linear-gradient(145deg, #182b34, #111e26);
+  color: #eef2f3;
+  animation: riftbound-decision-appear var(--tcg-motion-panel, 160ms) ease-out;
+}
+.riftbound-decision-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.riftbound-decision-heading strong {
+  font-size: 13px;
+}
+.riftbound-decision-heading > span {
+  color: var(--decision-accent);
+  font-size: 11px;
+  white-space: nowrap;
+}
+.riftbound-opening-cards {
+  max-height: 360px;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  padding: 4px;
+}
+.riftbound-opening-cards button {
+  transition:
+    opacity var(--tcg-motion-control, 140ms),
+    outline-color var(--tcg-motion-control, 140ms);
+}
+.riftbound-opening-cards button:disabled {
+  opacity: 0.5;
+}
+.riftbound-opening-cards button[aria-pressed="true"] {
+  outline: 2px solid var(--decision-accent);
+  outline-offset: 2px;
+  border-radius: 5px;
+}
+.riftbound-opening-cards button:focus-visible {
+  outline: 2px solid #99d9f2;
+  outline-offset: 3px;
+}
+.riftbound-damage-order,
+.riftbound-chain-order {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 6px;
+  max-height: 240px;
+  overflow-y: auto;
+}
+.riftbound-damage-order li,
+.riftbound-chain-order li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 4px;
+  border-bottom: 1px solid #ffffff12;
+  font-size: 12px;
+}
+.riftbound-order-number,
+.riftbound-chain-order li > span {
+  color: var(--decision-accent);
+  font-variant-numeric: tabular-nums;
+}
+.riftbound-order-name,
+.riftbound-chain-order strong {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.riftbound-damage-order button {
+  min-width: 30px;
+  min-height: 32px;
+}
+.riftbound-chain-order small {
+  color: #a5b5be;
+}
+@keyframes riftbound-decision-appear {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .riftbound-decision-scene {
+    animation: none;
+  }
+  .riftbound-opening-cards button {
+    transition: none;
+  }
+}

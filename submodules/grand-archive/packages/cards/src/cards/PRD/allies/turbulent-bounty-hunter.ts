@@ -43,6 +43,18 @@ export const turbulentBountyHunter: GrandArchiveCard<GrandArchiveAbilityDefiniti
                   oneOf: ["ALLY"],
                 },
               },
+              condition: {
+                kind: "history",
+                event: "damage-dealt",
+                window: "this-turn",
+                source: {
+                  kind: "source",
+                },
+                recipient: {
+                  kind: "event-subject",
+                },
+                minimum: 1,
+              },
             },
           },
           restrictions: [
