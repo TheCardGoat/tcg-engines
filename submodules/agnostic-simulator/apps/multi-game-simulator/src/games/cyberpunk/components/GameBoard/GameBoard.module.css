@@ -1,0 +1,485 @@
+.board {
+  /* A seated playmat sets these on the seat so the field can show the art. */
+  --board-bg: var(--cp-seat-board-bg, #07090c);
+  --board-zone: var(--cp-seat-board-zone, #090b0f);
+  --board-surface: #0c0f14;
+  --neon-yellow: #f5e642;
+  --neon-yellow-dim: rgb(245 230 66 / 30%);
+  --neon-yellow-glow: 0 0 8px rgb(245 230 66 / 40%);
+  --neon-cyan: #4ad9ff;
+  --neon-cyan-dim: rgb(74 217 255 / 35%);
+  --neon-magenta: #ff3d8a;
+  --neon-magenta-dim: rgb(255 61 138 / 35%);
+
+  /* Per-side accent — overridden on .opponent. Used by zone borders to
+     visually differentiate the two halves. */
+  --side-accent: var(--neon-cyan);
+  --side-accent-dim: var(--neon-cyan-dim);
+  --side-accent-rgb: 74 217 255;
+
+  --fixer-col-w: var(--side-col-w);
+
+  display: grid;
+  grid-template: "fixer mid stack" 100% / var(--fixer-col-w) 1fr var(--side-col-w);
+  width: 100%;
+  height: 100%;
+  background: var(--board-bg);
+  transition: box-shadow 0.25s;
+}
+
+.board::before {
+  content: "";
+  position: absolute;
+  top: 10px;
+  right: 7px;
+  bottom: 10px;
+  z-index: 6;
+  width: 2px;
+  pointer-events: none;
+  background: transparent;
+  box-shadow: none;
+  opacity: 0;
+  transition:
+    background 0.18s,
+    box-shadow 0.18s,
+    opacity 0.18s;
+}
+
+.board.opponent {
+  --eddies-justify: flex-end;
+  --side-accent: var(--neon-magenta);
+  --side-accent-dim: var(--neon-magenta-dim);
+  --side-accent-rgb: 255 61 138;
+
+  grid-template: "stack mid fixer" 100% / var(--side-col-w) 1fr var(--fixer-col-w);
+}
+
+.board.opponent::before {
+  right: auto;
+  left: 7px;
+}
+
+.board.fixerCollapsed {
+  --fixer-col-w: clamp(28px, 3.1cqh, 38px);
+}
+
+/* Inactive half stays visually readable; action focus is handled by highlights. */
+.board.inactive {
+  box-shadow: none;
+}
+
+/* Active half is marked by surface energy instead of a fragile full outline. */
+.board.active {
+  box-shadow: none;
+}
+
+.board.active::before {
+  opacity: 1;
+  background: linear-gradient(
+    180deg,
+    transparent,
+    rgb(var(--side-accent-rgb) / 70%) 18%,
+    rgb(var(--side-accent-rgb) / 70%) 82%,
+    transparent
+  );
+  box-shadow:
+    0 0 10px rgb(var(--side-accent-rgb) / 44%),
+    0 0 22px rgb(var(--side-accent-rgb) / 18%);
+}
+
+.board.active .midCol {
+  background: radial-gradient(
+    ellipse at 50% 50%,
+    rgb(var(--side-accent-rgb) / 5%),
+    transparent 56%
+  );
+}
+
+/* Keep active-turn decoration on the board surface and perimeter. Filtering
+   whole columns also rasterizes their card artwork into an offscreen layer. */
+
+/* ── Board UI modes ──────────────────────────────────────────────────────
+   Three discrete states map 1:1 to engine PlayerPromptStatus:
+
+   - .modeView          — `waiting`/`idle`. Read-only; cards are inert.
+   - .modeSelectAction  — `action`. Engine wants the player to pick a move.
+                          Frame highlights, ambient pulse.
+   - .modeSelectTarget  — `choice`. An action is mid-resolution; valid
+                          targets pulse while cards remain readable.
+
+   These layer on top of .active/.inactive so side-ownership is preserved
+   in every mode.
+*/
+
+.board.modeView {
+  box-shadow: none;
+}
+
+.board.modeSelectAction {
+  box-shadow: 0 0 18px rgb(var(--side-accent-rgb) / 14%);
+  animation: board-action-pulse 1.6s ease-in-out infinite;
+}
+
+.board.modeSelectTarget {
+  box-shadow: 0 0 18px rgb(245 230 66 / 14%);
+}
+
+@keyframes board-action-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 12px rgb(var(--side-accent-rgb) / 10%);
+  }
+
+  50% {
+    box-shadow: 0 0 26px rgb(var(--side-accent-rgb) / 22%);
+  }
+}
+
+.boardWithBanner {
+  position: relative;
+}
+
+/* Middle column: Field takes leftover space. Legends + Eddies are one identity
+   row whose height comes from the Legend slots, not a percentage of the seat. */
+.midCol {
+  grid-area: mid;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-areas: "field" "identity";
+  min-width: 0;
+  min-height: 0;
+}
+
+.board.opponent .midCol {
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-areas: "identity" "field";
+}
+
+.identityRow {
+  /* Extra horizontal breathing room between Legend slots so the glow of two
+     adjacent highlighted slots stays visually separate. */
+  --legend-slot-gap: 8px;
+
+  grid-area: identity;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas: "legends eddies";
+  align-items: stretch;
+  box-sizing: border-box;
+  /* Legends and Eddies are a stable secondary row. Attached Gear layers
+     toward Field instead of reallocating the board during play. */
+  height: calc(var(--unit-card-h) + 2 * var(--zone-gutter) + 2 * var(--zone-pad) + 2px);
+  min-width: 0;
+  min-height: 0;
+  overflow: visible;
+}
+
+.board.opponent .identityRow {
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "eddies legends";
+}
+
+.stackCol {
+  grid-area: stack;
+  display: grid;
+  grid-template-rows: 50% 25% 25%;
+  grid-template-areas:
+    "pinfo"
+    "deck"
+    "trash";
+  min-width: 0;
+  min-height: 0;
+  background: linear-gradient(rgb(245 230 66 / 6%), rgb(245 230 66 / 0%) 34%), var(--board-bg);
+}
+
+.board.opponent .stackCol {
+  grid-template-rows: 25% 25% 50%;
+  grid-template-areas:
+    "trash"
+    "deck"
+    "pinfo";
+}
+
+.statusDock,
+.actionDock {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+}
+
+.statusDock {
+  align-items: flex-end;
+  justify-content: stretch;
+}
+
+.actionDock {
+  align-items: flex-start;
+  justify-content: stretch;
+}
+
+.confirmDialogContent {
+  overflow: hidden;
+  border: 1px solid rgb(var(--cp-signal-magenta-rgb, 255 61 138) / 36%);
+  border-radius: 6px;
+  --modal-bg: #0b0e15;
+  background: #0b0e15;
+  color: var(--cp-fg, #fff);
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 70%),
+    0 22px 56px rgb(0 0 0 / 75%);
+}
+
+.confirmDialogHeader {
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  padding: 20px 20px 0;
+  background: transparent;
+}
+
+.confirmDialogTitleRow {
+  display: inline-flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.confirmDialogIcon {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid rgb(var(--cp-signal-magenta-rgb, 255 61 138) / 34%);
+  border-radius: 4px;
+  background: rgb(var(--cp-signal-magenta-rgb, 255 61 138) / 10%);
+  color: rgb(255 119 151);
+}
+
+.confirmDialogTitle {
+  margin: 0;
+  color: rgb(255 154 175);
+  font-family: Rajdhani, sans-serif;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.confirmDialogBody {
+  padding: 0;
+}
+
+.confirmDialogText {
+  margin: 10px 20px 0 62px;
+  color: rgb(210 232 238 / 78%);
+  font-family: "Share Tech Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.confirmDialogActions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 22px 20px 20px;
+  padding-top: 16px;
+  border-top: 1px solid rgb(var(--cp-signal-magenta-rgb, 255 61 138) / 18%);
+}
+
+.confirmDialogPrimary,
+.confirmDialogSecondary {
+  appearance: none;
+  min-height: 38px;
+  border-radius: 4px;
+  padding: 0 16px;
+  font-family: Rajdhani, sans-serif;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease,
+    color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.confirmDialogPrimary {
+  border: 1px solid rgb(255 119 168 / 70%);
+  background: rgb(var(--cp-signal-magenta-rgb, 255 61 138));
+  color: #16020b;
+  box-shadow: 0 0 14px rgb(var(--cp-signal-magenta-rgb, 255 61 138) / 28%);
+}
+
+.confirmDialogPrimary:hover {
+  border-color: rgb(255 134 178 / 90%);
+  background: rgb(255 77 150);
+  box-shadow: 0 0 18px rgb(var(--cp-signal-magenta-rgb, 255 61 138) / 42%);
+}
+
+.confirmDialogPrimary:active {
+  background: rgb(240 52 128);
+}
+
+.confirmDialogSecondary {
+  border: 1px solid rgb(255 255 255 / 16%);
+  background: rgb(255 255 255 / 4%);
+  color: rgb(210 232 238 / 85%);
+}
+
+.confirmDialogSecondary:hover {
+  border-color: rgb(255 255 255 / 36%);
+  background: rgb(255 255 255 / 8%);
+  color: #fff;
+}
+
+.confirmDialogPrimary:focus-visible,
+.confirmDialogSecondary:focus-visible {
+  outline: 2px solid rgb(var(--cp-signal-magenta-rgb, 255 61 138) / 60%);
+  outline-offset: 2px;
+}
+
+@media (max-width: 30em) {
+  .confirmDialogText {
+    margin-right: 16px;
+    margin-left: 58px;
+  }
+
+  .confirmDialogActions {
+    grid-template-columns: 1fr;
+    margin-right: 16px;
+    margin-left: 16px;
+  }
+}
+
+.trashViewerBackdrop {
+  z-index: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgb(7 9 12 / 42%);
+  backdrop-filter: blur(1px);
+}
+
+.trashViewerSheet {
+  position: relative;
+  width: min(1040px, calc(100vw - 40px));
+  min-width: 360px;
+  max-width: min(1040px, calc(100vw - 40px));
+  max-height: min(86vh, 680px);
+  border: 1px solid rgb(245 230 66 / 60%);
+  border-radius: 8px;
+  background: rgb(12 15 20 / 96%);
+  color: #e6f4fb;
+  box-shadow:
+    0 8px 40px rgb(0 0 0 / 70%),
+    0 0 24px rgb(245 230 66 / 18%);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.trashViewerHeader {
+  display: block;
+  padding: 18px 46px 0 22px;
+  border-bottom: 0;
+}
+
+.trashViewerTitle {
+  margin: 0 0 4px;
+  color: rgb(245 230 66 / 85%);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.trashViewerSubtitle {
+  margin: 0 0 14px;
+  color: rgb(207 232 246 / 85%);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.35;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.trashViewerCloseButton {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  width: 24px;
+  height: 24px;
+  border: 1px solid rgb(74 217 255 / 32%);
+  border-radius: 3px;
+  background: rgb(7 9 12 / 60%);
+  color: rgb(230 244 251 / 90%);
+}
+
+.trashViewerCloseButton:hover {
+  border-color: rgb(74 217 255 / 70%);
+  background: rgb(74 217 255 / 14%);
+  color: #fff;
+}
+
+.trashViewerCloseButton:focus-visible {
+  outline: none;
+  border-color: rgb(74 217 255 / 90%);
+  box-shadow: 0 0 0 2px rgb(74 217 255 / 30%);
+}
+
+.trashViewerBody {
+  padding: 0 22px 18px;
+}
+
+.trashViewerBody :global(.card-grid),
+.trashViewerBody :global(.target-filter-modal-grid) {
+  min-height: 180px;
+  max-height: min(52vh, 420px);
+  grid-template-columns: repeat(auto-fit, minmax(150px, max-content));
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 10px 12px 14px;
+  border-block: 1px solid rgb(74 217 255 / 18%);
+  background:
+    linear-gradient(90deg, rgb(74 217 255 / 6%) 1px, transparent 1px) 0 0 / 64px 64px,
+    linear-gradient(180deg, rgb(74 217 255 / 5%) 1px, transparent 1px) 0 0 / 64px 64px,
+    rgb(0 0 0 / 18%);
+}
+
+.trashViewerBody :global(.card-grid > [data-sim-entity-id]) {
+  justify-self: center;
+}
+
+.trashViewerBody :global(.target-filter-modal-grid > [data-sim-entity-id]) {
+  justify-self: center;
+}
+
+.trashViewerCard {
+  width: min(126px, 100%);
+}
+
+.trashViewerBody :global([data-testid="card"]) {
+  border-color: rgb(74 217 255 / 30%);
+  background: rgb(74 217 255 / 4%);
+}
+
+.trashViewerBody :global([data-testid="target-filter-modal-empty"]) {
+  margin: 0;
+  border: 1px solid rgb(74 217 255 / 30%);
+  border-radius: 6px;
+  background:
+    linear-gradient(90deg, rgb(74 217 255 / 6%) 1px, transparent 1px) 0 0 / 64px 64px,
+    linear-gradient(180deg, rgb(74 217 255 / 5%) 1px, transparent 1px) 0 0 / 64px 64px,
+    rgb(0 0 0 / 18%);
+  color: rgb(207 232 246 / 85%);
+  font-size: 12px;
+  font-weight: 400;
+}

@@ -1,0 +1,85 @@
+import type { CardEffect, UnitCard } from "@tcg/gundam-types";
+
+export const betaDarilbalde075: UnitCard = {
+  cardNumber: "GD01-075",
+  name: "Darilbalde",
+  type: "unit",
+  battlefieldZones: ["space", "earth"],
+  color: "white",
+  traits: ["academy"],
+  id: "GD01-075_p1",
+  canonicalId: "GD01-075",
+  externalIds: { bandai: "gundam:gd01-075_p1" },
+  slug: "darilbalde/gd01-075",
+  displayName: "Darilbalde",
+  set: { code: "BETA", name: "Edition Beta", packageId: "616000" },
+  printNumber: "GD01-075_p1",
+  printings: [
+    {
+      id: "GD01-075",
+      artId: "GD01-075",
+      setCode: "GD01",
+      collectorNumber: "GD01-075",
+      cardNumber: "GD01-075",
+      set: {
+        code: "GD01",
+        name: "Newtype Rising [GD01]",
+        packageId: "616101",
+      },
+      rarity: "uncommon",
+      finish: "standard",
+      imageUrl: "https://cdn.tcg.online/public/gundam/cards/gd01/GD01-075.webp",
+      productName: "Newtype Rising [GD01]",
+    },
+    {
+      id: "GD01-075_p1",
+      artId: "GD01-075_p1",
+      setCode: "BETA",
+      collectorNumber: "GD01-075_p1",
+      cardNumber: "GD01-075",
+      set: {
+        code: "BETA",
+        name: "Edition Beta",
+        packageId: "616000",
+      },
+      rarity: "uncommon",
+      finish: "parallel",
+      imageUrl: "https://cdn.tcg.online/public/gundam/cards/beta/GD01-075_p1.webp",
+      productName: "Edition Beta",
+    },
+  ],
+  reprints: ["GD01-075", "GD01-075_p1"],
+  selectedPrintingId: "GD01-075_p1",
+  imageUrl: "https://cdn.tcg.online/public/gundam/cards/beta/GD01-075_p1.webp",
+  legality: "legal",
+  level: 3,
+  cost: 2,
+  ap: 4,
+  hp: 2,
+  linkCondition: "(Academy) Trait",
+  effect: "【Deploy】Choose 1 enemy Unit with 1 HP. Return it to its owner's hand.<br>",
+  effects: [
+    {
+      type: "triggered",
+      activation: {
+        timing: ["deploy"],
+      },
+      directives: [
+        {
+          action: {
+            action: "returnToHand",
+            target: {
+              owner: "opponent",
+              cardType: "unit",
+              count: 1,
+              attributeFilters: [{ attribute: "hp", comparison: "lte", value: 1 }],
+            },
+          },
+        },
+      ],
+      sourceText: "【Deploy】Choose 1 enemy Unit with 1 HP. Return it to its owner's hand.",
+    },
+  ] as CardEffect[],
+  keywordEffects: [],
+  rarity: "uncommon",
+};

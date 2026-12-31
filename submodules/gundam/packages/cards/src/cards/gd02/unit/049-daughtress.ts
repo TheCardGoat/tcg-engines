@@ -1,0 +1,47 @@
+import type { UnitCard } from "@tcg/gundam-types";
+
+export const gd02Daughtress049: UnitCard = {
+  cardNumber: "GD02-049",
+  name: "Daughtress",
+  type: "unit",
+  battlefieldZones: ["space", "earth"],
+  color: "red",
+  traits: ["new une"],
+  id: "GD02-049",
+  canonicalId: "GD02-049",
+  externalIds: { bandai: "gundam:gd02-049" },
+  slug: "daughtress/gd02-049",
+  displayName: "Daughtress",
+  set: { code: "GD02", name: "Dual Impact [GD02]", packageId: "616102" },
+  printNumber: "GD02-049",
+  printings: [
+    {
+      id: "GD02-049",
+      artId: "GD02-049",
+      setCode: "GD02",
+      collectorNumber: "GD02-049",
+      cardNumber: "GD02-049",
+      set: {
+        code: "GD02",
+        name: "Dual Impact [GD02]",
+        packageId: "616102",
+      },
+      rarity: "common",
+      finish: "standard",
+      imageUrl: "https://cdn.tcg.online/public/gundam/cards/gd02/GD02-049.webp",
+      productName: "Dual Impact [GD02]",
+    },
+  ],
+  reprints: ["GD02-049"],
+  selectedPrintingId: "GD02-049",
+  imageUrl: "https://cdn.tcg.online/public/gundam/cards/gd02/GD02-049.webp",
+  legality: "legal",
+  level: 1,
+  cost: 1,
+  ap: 1,
+  hp: 1,
+  effect:
+    "【Activate･Main】&lt;Support 1&gt; (Rest this Unit. 1 other friendly Unit gets AP+(specified amount) during this turn.)<br>",
+  keywordEffects: [{ keyword: "Support", value: 1 }],
+  rarity: "common",
+};

@@ -1,0 +1,43 @@
+import type { ResourceCard } from "@tcg/gundam-types";
+
+export const rpResource004: ResourceCard = {
+  cardNumber: "RP-004",
+  name: "Resource",
+  type: "resource",
+  traits: [],
+  id: "RP-004",
+  canonicalId: "RP-004",
+  externalIds: { bandai: "gundam:rp-004" },
+  slug: "resource/rp-004",
+  displayName: "Resource",
+  set: { code: "RP", name: "Anime Expo 2025, other events", packageId: "616901" },
+  printNumber: "RP-004",
+  printings: [
+    {
+      id: "RP-004",
+      artId: "RP-004",
+      setCode: "RP",
+      collectorNumber: "RP-004",
+      cardNumber: "RP-004",
+      set: {
+        code: "RP",
+        name: "Anime Expo 2025, other events",
+        packageId: "616901",
+      },
+      rarity: "promo",
+      finish: "standard",
+      imageUrl: "https://cdn.tcg.online/public/gundam/cards/rp/RP-004.webp",
+      productName: "Anime Expo 2025, other events",
+    },
+  ],
+  reprints: ["RP-004"],
+  selectedPrintingId: "RP-004",
+  imageUrl: "https://cdn.tcg.online/public/gundam/cards/rp/RP-004.webp",
+  legality: "legal",
+  level: 0,
+  cost: 0,
+  effect: "(Rest a Resource when paying a cost.)",
+  effects: [],
+  keywordEffects: [],
+  rarity: "promo",
+};

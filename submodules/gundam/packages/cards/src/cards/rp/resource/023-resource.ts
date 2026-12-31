@@ -1,0 +1,43 @@
+import type { ResourceCard } from "@tcg/gundam-types";
+
+export const rpResource023: ResourceCard = {
+  cardNumber: "RP-023",
+  name: "Resource",
+  type: "resource",
+  traits: [],
+  id: "RP-023",
+  canonicalId: "RP-023",
+  externalIds: { bandai: "gundam:rp-023" },
+  slug: "resource/rp-023",
+  displayName: "Resource",
+  set: { code: "RP", name: "Events", packageId: "616901" },
+  printNumber: "RP-023",
+  printings: [
+    {
+      id: "RP-023",
+      artId: "RP-023",
+      setCode: "RP",
+      collectorNumber: "RP-023",
+      cardNumber: "RP-023",
+      set: {
+        code: "RP",
+        name: "Events",
+        packageId: "616901",
+      },
+      rarity: "promo",
+      finish: "standard",
+      imageUrl: "https://cdn.tcg.online/public/gundam/cards/rp/RP-023.webp",
+      productName: "Events",
+    },
+  ],
+  reprints: ["RP-023"],
+  selectedPrintingId: "RP-023",
+  imageUrl: "https://cdn.tcg.online/public/gundam/cards/rp/RP-023.webp",
+  legality: "legal",
+  level: 0,
+  cost: 0,
+  effect: "(Rest a Resource when paying a cost.)",
+  effects: [],
+  keywordEffects: [],
+  rarity: "promo",
+};

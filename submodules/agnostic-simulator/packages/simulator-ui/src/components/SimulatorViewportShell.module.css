@@ -1,0 +1,237 @@
+.root {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100svh;
+  height: 100dvh;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: var(--board-bg, var(--surface-soft, #0b1220));
+  color: var(--board-text, var(--text, #f8fbff));
+}
+
+.desktop {
+  --simulator-sidebar-control-size: 2rem;
+  --simulator-sidebar-control-inset: 0.75rem;
+  --simulator-sidebar-control-gap: 0.25rem;
+
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.desktopCollapsed {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.desktopExpanded {
+  grid-template-columns: clamp(12.5rem, 20vw, 16rem) minmax(0, 1fr);
+}
+
+.desktopSidebar,
+.tabletop {
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.desktopSidebar {
+  --simulator-sidebar-collapse-inset: calc(
+    var(--simulator-sidebar-control-size) + var(--simulator-sidebar-control-inset) + 0.25rem
+  );
+
+  position: relative;
+  z-index: 2;
+  container: simulator-sidebar / inline-size;
+  overflow: visible;
+  border-right: 1px solid var(--board-border, var(--border, rgba(216, 229, 247, 0.22)));
+  background: var(--board-surface, var(--surface, #0f172a));
+}
+
+.mobileMenuButton,
+.closeButton {
+  display: inline-flex;
+  min-width: 44px;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--board-border, var(--border, rgba(216, 229, 247, 0.22)));
+  border-radius: 0.5rem;
+  background: var(--board-surface-soft, rgba(216, 229, 247, 0.08));
+  color: inherit;
+  cursor: pointer;
+}
+
+.desktopToggle {
+  color: inherit;
+}
+
+.desktopCollapse {
+  position: absolute;
+  z-index: 4;
+  top: var(--simulator-sidebar-control-inset);
+  right: var(--simulator-sidebar-control-inset);
+  box-shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.28);
+}
+
+.desktopSidebar:has([data-role="opponent"] [data-participant-actions]) .desktopCollapse {
+  top: calc(
+    var(--simulator-sidebar-control-inset) + var(--simulator-sidebar-control-size) +
+      var(--simulator-sidebar-control-gap)
+  );
+}
+
+.desktopReopen {
+  position: absolute;
+  z-index: 4;
+  top: var(--simulator-sidebar-control-inset);
+  left: var(--simulator-sidebar-control-inset);
+  box-shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.28);
+}
+
+.sidebarScroller {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.sidebarLayout {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+
+.sidebarPrimary {
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.sidebarTools {
+  border-top: 1px solid var(--board-border, var(--border, rgba(216, 229, 247, 0.22)));
+  padding: var(--simulator-surface-inset, 0.65rem 0.75rem);
+  background: var(--board-surface, var(--surface, #0f172a));
+}
+
+.desktopSidebar .sidebarScroller {
+  overflow: hidden;
+}
+
+.drawer .sidebarScroller {
+  overflow: hidden;
+}
+
+.drawer .sidebarPrimary {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.tabletop {
+  position: relative;
+  isolation: isolate;
+}
+
+.overlayLayer {
+  position: absolute;
+  z-index: 30;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.overlayLayer > * {
+  pointer-events: auto;
+}
+
+.mobile {
+  --simulator-mobile-rail-height: clamp(44px, 6dvh, 48px);
+
+  display: grid;
+  /* The viewport shell owns the stable frame. Stateful rail content must never
+     resize the tabletop when priority or turn ownership changes. */
+  grid-template-rows:
+    calc(var(--simulator-mobile-rail-height) + env(safe-area-inset-top, 0px))
+    minmax(0, 1fr)
+    calc(var(--simulator-mobile-rail-height) + env(safe-area-inset-bottom, 0px));
+}
+
+.mobileTopRail,
+.mobileBottomRail,
+.mobileMenuButton {
+  box-sizing: border-box;
+  z-index: 3;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--board-surface, var(--surface, #0f172a));
+}
+
+.mobileTopRail {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.mobileBottomRail {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.mobileMenuButton {
+  width: 100%;
+  border-radius: 0;
+  padding-top: calc(0.5rem + env(safe-area-inset-top, 0px));
+}
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  border: 0;
+  background: rgba(0, 0, 0, 0.58);
+}
+
+.drawer {
+  position: fixed;
+  top: calc(var(--mobile-top-hud-height, 0px) + env(safe-area-inset-top, 0px));
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 50;
+  display: grid;
+  width: 100%;
+  height: auto;
+  grid-template-rows: auto minmax(0, 1fr);
+  border-top: 1px solid var(--board-border, var(--border, rgba(216, 229, 247, 0.22)));
+  border-radius: 0.75rem 0.75rem 0 0;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  background: var(--board-surface, var(--surface, #0f172a));
+  box-shadow: 0 -1rem 3rem rgba(0, 0, 0, 0.38);
+}
+
+.closeButton {
+  justify-self: end;
+  margin: 0.5rem;
+  padding-inline: 0.75rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .drawer {
+    animation: simulator-drawer-in 160ms ease-out;
+  }
+}
+
+@media (pointer: coarse) {
+  .desktop {
+    --simulator-sidebar-control-size: 44px;
+  }
+}
+
+@keyframes simulator-drawer-in {
+  from {
+    translate: 0 100%;
+  }
+}

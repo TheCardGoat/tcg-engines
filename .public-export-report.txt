@@ -1,0 +1,20 @@
+Public export generated from:
+  private repository: /private/tmp/tcg-sync-w41.cpkFO0/private-main
+  private commit: 2081d71d65cb301111749374f2d8055fa9f14b57
+  export branch: public-sync/2026-W41
+  generated at: 2026-10-09T08:36:50Z
+
+Allowlisted source:
+  - submodules/agnostic-simulator
+  - submodules/lorcana
+  - submodules/cyberpunk
+  - submodules/gundam
+  - submodules/one-piece
+  - submodules/star-wars-unlimited
+  - submodules/naruto
+  - submodules/flesh-and-blood
+  - submodules/grand-archive
+  - submodules/riftbound
+
+Forbidden private path verified absent:
+  - submodules/platform

@@ -1,0 +1,429 @@
+.root {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  background: #07090c;
+  overflow: hidden;
+  font-family: "Share Tech Mono", monospace;
+}
+
+:global(html[data-cyberpunk-card-renderer] [data-animation-label]),
+:global(html[data-cyberpunk-card-renderer] [data-animation-label-only]) {
+  display: none !important;
+}
+
+.boardWrap {
+  /* Hand-anchoring bleed shared by .handTop/.handBottom (which are siblings
+     of .boardShell, so vars defined only on .boardShell do not cascade to
+     them). Declaring it here makes the hands resolve the offset correctly and
+     keeps a single source of truth for overlays anchored above the hand. */
+  --hand-arc-bleed: 32px;
+  --side-col-w: clamp(92px, calc(8.7cqh + 14px), 118px);
+  --zone-gutter: 4px;
+  --zone-pad: 6px;
+  --self-hand-bottom: 0px;
+  /* A compact dock prevents overlap without taking a full board lane away
+     from Field, Legends, and Eddies. */
+  --self-hand-zone-h: clamp(110px, 12.5cqh, 122px);
+  --opponent-hand-zone-h: 13.5cqh;
+  position: absolute;
+  inset: 0;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.boardShell {
+  --hand-arc-bleed: 32px;
+  --zone-gutter: 4px;
+  --zone-pad: 6px;
+  --zone-border: 1px solid rgb(245 230 66 / 32%);
+  --unit-card-h: 15cqh;
+  --center-row-h: minmax(58px, 5.4%);
+
+  position: absolute;
+  top: 0;
+  right: 0;
+  /* Reserve a physical dock for the local hand. The board never extends
+     into this space, keeping Eddies and return-to-hand drop targets clear. */
+  bottom: var(--self-hand-zone-h);
+  left: 0;
+  border: 1px solid rgb(245 230 66 / 82%);
+  border-right-color: rgb(74 217 255 / 18%);
+  background: #07090c;
+  display: grid;
+  container-type: size;
+  grid-template-rows: minmax(0, 1fr) var(--center-row-h) minmax(0, 1fr);
+}
+
+.root[data-field-card-size="compact"] .boardShell {
+  --unit-card-h: clamp(112px, 13.5cqh, 132px);
+  --field-unit-card-h-low-count: clamp(112px, 14.2cqh, 136px);
+}
+
+.root[data-field-card-size="large"] .boardShell {
+  --unit-card-h: clamp(132px, 17cqh, 168px);
+  --field-unit-card-h-low-count: clamp(140px, 18.5cqh, 176px);
+}
+
+.opponentSide {
+  grid-row: 1;
+  --priority-rgb: 255 61 138;
+}
+
+.centerWrapper {
+  grid-row: 2;
+  position: relative;
+  z-index: 70;
+  min-height: 0;
+  margin: 4px 0;
+  background:
+    radial-gradient(ellipse at 50% 50%, rgb(245 230 66 / 6%), transparent 58%),
+    linear-gradient(
+      90deg,
+      rgb(245 230 66 / 8%) 0,
+      rgb(245 230 66 / 8%) 1px,
+      transparent 1px,
+      transparent calc(100% - 1px),
+      rgb(245 230 66 / 8%) calc(100% - 1px)
+    ),
+    repeating-linear-gradient(
+      90deg,
+      transparent 0,
+      transparent 42px,
+      rgb(245 230 66 / 5%) 42px,
+      rgb(245 230 66 / 5%) 43px
+    ),
+    #07090c;
+}
+
+.playerSide {
+  grid-row: 3;
+  --priority-rgb: 74 217 255;
+}
+
+.opponentSide,
+.playerSide {
+  position: relative;
+  min-height: 0;
+  isolation: isolate;
+  overflow: hidden;
+  transition: box-shadow 0.18s ease;
+}
+
+.opponentSide > *,
+.playerSide > * {
+  position: relative;
+  z-index: 1;
+}
+
+.playmat {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(180deg, rgb(7 9 12 / 16%), rgb(7 9 12 / 28%)), var(--cp-playmat-image);
+  background-repeat: no-repeat;
+  background-position: right center;
+  background-size: contain;
+}
+
+.opponentSide > .playmat,
+.playerSide > .playmat {
+  position: absolute;
+  z-index: 0;
+}
+
+/* Mirror around the seat so the art stays on the opponent Eddie side. */
+.playmatMirrored {
+  transform: scaleX(-1);
+}
+
+.opponentSide::before,
+.playerSide::before,
+.opponentSide::after,
+.playerSide::after {
+  content: "";
+  position: absolute;
+  inset: -3px 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+
+.opponentSide::before,
+.playerSide::before {
+  z-index: 2;
+  background:
+    linear-gradient(
+      90deg,
+      rgb(var(--priority-rgb) / 14%),
+      rgb(var(--priority-rgb) / 4%) 18%,
+      transparent 78%
+    ),
+    radial-gradient(ellipse at 18% 50%, rgb(var(--priority-rgb) / 8%), transparent 58%);
+  box-shadow:
+    inset 0 0 0 1px rgb(var(--priority-rgb) / 34%),
+    inset 4px 0 0 rgb(var(--priority-rgb) / 88%),
+    inset 0 0 30px rgb(var(--priority-rgb) / 12%);
+}
+
+.opponentSide::before {
+  background:
+    linear-gradient(
+      270deg,
+      rgb(var(--priority-rgb) / 16%),
+      rgb(var(--priority-rgb) / 4%) 18%,
+      transparent 78%
+    ),
+    radial-gradient(ellipse at 82% 50%, rgb(var(--priority-rgb) / 9%), transparent 58%);
+  box-shadow:
+    inset 0 0 0 1px rgb(var(--priority-rgb) / 34%),
+    inset 0 4px 0 rgb(var(--priority-rgb) / 88%),
+    inset 0 0 26px rgb(var(--priority-rgb) / 8%);
+}
+
+.opponentSide::after,
+.playerSide::after {
+  inset: -3px 0 auto;
+  z-index: 3;
+  height: 4px;
+  background: linear-gradient(
+    90deg,
+    transparent 6%,
+    rgb(var(--priority-rgb) / 85%),
+    transparent 94%
+  );
+  box-shadow:
+    0 0 12px rgb(var(--priority-rgb) / 34%),
+    0 0 22px rgb(var(--priority-rgb) / 14%);
+}
+
+.playerSide::after {
+  inset: auto 0 -3px;
+}
+
+/* Quiet turn-player perimeter — deliberately fainter than the priority edge
+   so the two states read as different intensities when they coincide. Declared
+   before the priority block so the priority shadow wins when both apply. */
+.opponentSide[data-turn="true"],
+.playerSide[data-turn="true"] {
+  box-shadow:
+    inset 0 0 0 1px rgb(var(--priority-rgb) / 18%),
+    inset 0 0 34px rgb(var(--priority-rgb) / 5%);
+}
+
+.opponentSide[data-priority="true"],
+.playerSide[data-priority="true"] {
+  /* Priority belongs to the perimeter; keep card artwork unfiltered. */
+  box-shadow:
+    inset 0 0 0 1px rgb(var(--priority-rgb) / 30%),
+    0 0 18px rgb(var(--priority-rgb) / 14%);
+}
+
+.opponentSide[data-priority="true"]::before,
+.playerSide[data-priority="true"]::before,
+.opponentSide[data-priority="true"]::after,
+.playerSide[data-priority="true"]::after {
+  opacity: 1;
+}
+
+/*
+  Priority cue rail: mounts on whichever half holds priority and hugs that
+  half's center-facing edge — a bright rail plus a triangle pointing into the
+  acting side. Remounts on every priority flip (see CyberpunkBoard), which
+  replays the sweep entrance; the pointer keeps a soft idle pulse afterwards.
+*/
+.priorityCue {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 4;
+  height: 4px;
+  pointer-events: none;
+}
+
+.opponentSide .priorityCue {
+  top: auto;
+  bottom: 0;
+}
+
+.playerSide .priorityCue {
+  top: 0;
+  bottom: auto;
+}
+
+.priorityCue::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 4%,
+    rgb(var(--priority-rgb) / 90%) 30% 70%,
+    transparent 96%
+  );
+  box-shadow:
+    0 0 12px rgb(var(--priority-rgb) / 38%),
+    0 0 26px rgb(var(--priority-rgb) / 16%);
+  transform-origin: 50% 50%;
+  animation: priority-cue-sweep 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.priorityCue::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  width: 18px;
+  height: 9px;
+  background: rgb(var(--priority-rgb));
+  filter: drop-shadow(0 0 6px rgb(var(--priority-rgb) / 70%));
+  animation: priority-cue-pulse 2.4s ease-in-out 0.4s infinite;
+}
+
+/* Opponent half: cue sits at its bottom edge, triangle pointing up into it. */
+.opponentSide .priorityCue::after {
+  bottom: 4px;
+  transform: translateX(-50%);
+  clip-path: polygon(50% 0, 0 100%, 100% 100%);
+}
+
+/* Player half: cue sits at its top edge, triangle pointing down into it. */
+.playerSide .priorityCue::after {
+  top: 4px;
+  transform: translateX(-50%);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+
+@keyframes priority-cue-sweep {
+  from {
+    opacity: 0;
+    transform: scaleX(0.35);
+  }
+
+  to {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}
+
+@keyframes priority-cue-pulse {
+  0%,
+  100% {
+    opacity: 0.72;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .priorityCue::before {
+    animation: none;
+  }
+
+  .priorityCue::after {
+    animation: none;
+    opacity: 1;
+  }
+}
+
+.handTop {
+  position: absolute;
+  top: var(--hand-arc-bleed);
+  /* Rival hand remains an overlay, but begins after its left-side Trash and
+     Deck rail so those zones stay visible and reachable. */
+  left: calc(var(--side-col-w) + var(--zone-gutter) + var(--zone-pad));
+  right: 0;
+  height: var(--opponent-hand-zone-h);
+  z-index: 50;
+  pointer-events: none;
+}
+
+.handBottom {
+  position: absolute;
+  bottom: var(--self-hand-bottom);
+  left: 0;
+  right: 0;
+  height: var(--self-hand-zone-h);
+  z-index: 180;
+  pointer-events: none;
+  border-top: 1px solid rgb(74 217 255 / 72%);
+  background:
+    radial-gradient(ellipse at 50% 100%, rgb(74 217 255 / 12%), transparent 62%), rgb(7 9 12 / 96%);
+  box-shadow: 0 -10px 24px rgb(0 0 0 / 38%);
+}
+
+/*
+  Floating action panel re-homed from the former right-hand interactions
+  column. Anchored just above the self hand (.handBottom): hand bottom offset
+  + hand height + a small gap. Centered horizontally over the self hand with a
+  capped width so it never spans the whole board. The self-hand variables live
+  on .boardWrap so the hand, prompt, and staged-program anchor move together.
+*/
+.actionPanelFloating {
+  position: absolute;
+  bottom: calc(var(--self-hand-bottom) + var(--self-hand-zone-h) + 10px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 190;
+  width: min(560px, calc(100% - 32px));
+  pointer-events: auto;
+  transition:
+    top 180ms ease-out,
+    bottom 180ms ease-out,
+    transform 180ms ease-out;
+}
+
+.actionPanelFloating[data-prompt-placement="rival"] {
+  top: calc(var(--hand-arc-bleed) + var(--opponent-hand-zone-h) + 10px);
+  bottom: auto;
+  z-index: 195;
+}
+
+.pendingProgramAnchor {
+  position: absolute;
+  right: clamp(10px, 1.7cqw, 22px);
+  bottom: calc(var(--self-hand-bottom) + var(--self-hand-zone-h) + 20px);
+  z-index: 170;
+  width: clamp(70px, 7cqh, 96px);
+  pointer-events: auto;
+}
+
+.pendingProgramAnchor::before {
+  content: "";
+  position: absolute;
+  inset: -8px;
+  z-index: -1;
+  border: 1px solid rgb(245 230 66 / 38%);
+  border-radius: 6px;
+  background:
+    linear-gradient(180deg, rgb(245 230 66 / 10%), rgb(74 217 255 / 8%)), rgb(7 9 12 / 82%);
+  box-shadow:
+    0 0 18px rgb(245 230 66 / 14%),
+    inset 0 0 18px rgb(74 217 255 / 7%);
+}
+
+.pendingProgramCard {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 0.714;
+  filter: drop-shadow(0 8px 16px rgb(0 0 0 / 52%));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .opponentSide,
+  .playerSide {
+    transition: none;
+  }
+
+  .opponentSide::before,
+  .playerSide::before,
+  .opponentSide::after,
+  .playerSide::after,
+  .actionPanelFloating {
+    transition: none;
+  }
+}

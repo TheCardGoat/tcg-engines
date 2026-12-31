@@ -1,0 +1,43 @@
+import type { ResourceCard } from "@tcg/gundam-types";
+
+export const rpResource008: ResourceCard = {
+  cardNumber: "RP-008",
+  name: "Resource",
+  type: "resource",
+  traits: [],
+  id: "RP-008",
+  canonicalId: "RP-008",
+  externalIds: { bandai: "gundam:rp-008" },
+  slug: "resource/rp-008",
+  displayName: "Resource",
+  set: { code: "RP", name: "Resource pack", packageId: "616901" },
+  printNumber: "RP-008",
+  printings: [
+    {
+      id: "RP-008",
+      artId: "RP-008",
+      setCode: "RP",
+      collectorNumber: "RP-008",
+      cardNumber: "RP-008",
+      set: {
+        code: "RP",
+        name: "Resource pack",
+        packageId: "616901",
+      },
+      rarity: "promo",
+      finish: "standard",
+      imageUrl: "https://cdn.tcg.online/public/gundam/cards/rp/RP-008.webp",
+      productName: "Resource pack",
+    },
+  ],
+  reprints: ["RP-008"],
+  selectedPrintingId: "RP-008",
+  imageUrl: "https://cdn.tcg.online/public/gundam/cards/rp/RP-008.webp",
+  legality: "legal",
+  level: 0,
+  cost: 0,
+  effect: "(Rest a Resource when paying a cost.)",
+  effects: [],
+  keywordEffects: [],
+  rarity: "promo",
+};

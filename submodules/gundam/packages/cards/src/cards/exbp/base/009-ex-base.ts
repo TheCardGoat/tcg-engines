@@ -1,0 +1,48 @@
+import type { BaseCard } from "@tcg/gundam-types";
+
+export const exbpExBase009: BaseCard = {
+  cardNumber: "EXBP-009",
+  name: "EX Base",
+  type: "base",
+  traits: [],
+  id: "EXBP-009",
+  canonicalId: "EXBP-009",
+  externalIds: { bandai: "gundam:exbp-009" },
+  slug: "ex-base/exbp-009",
+  displayName: "EX Base",
+  set: {
+    code: "EXBP",
+    name: "SD Gundam G Generation ETERNAL Collaboration Pack",
+    packageId: "616901",
+  },
+  printNumber: "EXBP-009",
+  printings: [
+    {
+      id: "EXBP-009",
+      artId: "EXBP-009",
+      setCode: "EXBP",
+      collectorNumber: "EXBP-009",
+      cardNumber: "EXBP-009",
+      set: {
+        code: "EXBP",
+        name: "SD Gundam G Generation ETERNAL Collaboration Pack",
+        packageId: "616901",
+      },
+      rarity: "promo",
+      finish: "standard",
+      imageUrl: "https://cdn.tcg.online/public/gundam/cards/exbp/EXBP-009.webp",
+      productName: "SD Gundam G Generation ETERNAL Collaboration Pack",
+    },
+  ],
+  reprints: ["EXBP-009"],
+  selectedPrintingId: "EXBP-009",
+  imageUrl: "https://cdn.tcg.online/public/gundam/cards/exbp/EXBP-009.webp",
+  legality: "legal",
+  level: 0,
+  cost: 0,
+  hp: 3,
+  effect: "(At the start of the game, place 1 active EX Base as your shield area's base.)",
+  effects: [],
+  keywordEffects: [],
+  rarity: "promo",
+};

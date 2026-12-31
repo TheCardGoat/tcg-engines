@@ -1,0 +1,48 @@
+import type { UnitCard } from "@tcg/gundam-types";
+
+export const gd02DeltaPlusWaveriderMode017: UnitCard = {
+  cardNumber: "GD02-017",
+  name: "Delta Plus (Waverider Mode)",
+  type: "unit",
+  color: "blue",
+  battlefieldZones: ["space", "earth"],
+  traits: ["earth federation"],
+  id: "GD02-017",
+  canonicalId: "GD02-017",
+  externalIds: { bandai: "gundam:gd02-017" },
+  slug: "delta-plus-waverider-mode/gd02-017",
+  displayName: "Delta Plus (Waverider Mode)",
+  set: { code: "GD02", name: "Dual Impact [GD02]", packageId: "616102" },
+  printNumber: "GD02-017",
+  printings: [
+    {
+      id: "GD02-017",
+      artId: "GD02-017",
+      setCode: "GD02",
+      collectorNumber: "GD02-017",
+      cardNumber: "GD02-017",
+      set: {
+        code: "GD02",
+        name: "Dual Impact [GD02]",
+        packageId: "616102",
+      },
+      rarity: "common",
+      finish: "standard",
+      imageUrl: "https://cdn.tcg.online/public/gundam/cards/gd02/GD02-017.webp",
+      productName: "Dual Impact [GD02]",
+    },
+  ],
+  reprints: ["GD02-017"],
+  selectedPrintingId: "GD02-017",
+  imageUrl: "https://cdn.tcg.online/public/gundam/cards/gd02/GD02-017.webp",
+  legality: "legal",
+  level: 3,
+  cost: 2,
+  ap: 2,
+  hp: 3,
+  linkCondition: "[Riddhe Marcenas]",
+  effect:
+    "&lt;Repair 2&gt; (At the end of your turn, this Unit recovers the specified number of HP.)<br>",
+  keywordEffects: [{ keyword: "Repair", value: 2 }],
+  rarity: "common",
+};

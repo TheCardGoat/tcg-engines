@@ -1,0 +1,118 @@
+import type { CardEffect, CommandCard } from "@tcg/gundam-types";
+
+export const st07TacticalVisionary014: CommandCard = {
+  cardNumber: "ST07-014",
+  name: "Tactical Visionary",
+  type: "command",
+  color: "green",
+  traits: [],
+  id: "ST07-014",
+  canonicalId: "ST07-014",
+  externalIds: { bandai: "gundam:st07-014" },
+  slug: "tactical-visionary/st07-014",
+  displayName: "Tactical Visionary",
+  set: { code: "ST07", name: "Celestial Drive [ST07]", packageId: "616007" },
+  printNumber: "ST07-014",
+  printings: [
+    {
+      id: "ST07-014",
+      artId: "ST07-014",
+      setCode: "ST07",
+      collectorNumber: "ST07-014",
+      cardNumber: "ST07-014",
+      set: {
+        code: "ST07",
+        name: "Celestial Drive [ST07]",
+        packageId: "616007",
+      },
+      rarity: "common",
+      finish: "standard",
+      imageUrl: "https://cdn.tcg.online/public/gundam/cards/st07/ST07-014.webp",
+      productName: "Celestial Drive [ST07]",
+    },
+    {
+      id: "ST07-014_p1",
+      artId: "ST07-014_p1",
+      setCode: "ST07",
+      collectorNumber: "ST07-014_p1",
+      cardNumber: "ST07-014",
+      set: {
+        code: "ST07",
+        name: "Celestial Drive [ST07] Bonus Pack",
+        packageId: "616007",
+      },
+      rarity: "common",
+      finish: "parallel",
+      imageUrl: "https://cdn.tcg.online/public/gundam/cards/st07/ST07-014_p1.webp",
+      productName: "Celestial Drive [ST07] Bonus Pack",
+    },
+    {
+      id: "ST07-014_p2",
+      artId: "ST07-014_p2",
+      setCode: "ST07",
+      collectorNumber: "ST07-014_p2",
+      cardNumber: "ST07-014",
+      set: {
+        code: "ST07",
+        name: "Store Tournament Participant Pack 03",
+        packageId: "616901",
+      },
+      rarity: "common",
+      finish: "parallel",
+      imageUrl: "https://cdn.tcg.online/public/gundam/cards/st07/ST07-014_p2.webp",
+      productName: "Store Tournament Participant Pack 03",
+    },
+    {
+      id: "ST07-014_p3",
+      artId: "ST07-014_p3",
+      setCode: "ST07",
+      collectorNumber: "ST07-014_p3",
+      cardNumber: "ST07-014",
+      set: {
+        code: "ST07",
+        name: "Store Tournament Winner Pack 03",
+        packageId: "616901",
+      },
+      rarity: "common",
+      finish: "parallel",
+      imageUrl: "https://cdn.tcg.online/public/gundam/cards/st07/ST07-014_p3.webp",
+      productName: "Store Tournament Winner Pack 03",
+    },
+  ],
+  reprints: ["ST07-014", "ST07-014_p1", "ST07-014_p2", "ST07-014_p3"],
+  selectedPrintingId: "ST07-014",
+  imageUrl: "https://cdn.tcg.online/public/gundam/cards/st07/ST07-014.webp",
+  legality: "legal",
+  level: 1,
+  cost: 1,
+  effect:
+    "【Main】Look at the top 3 cards of your deck. You may reveal 1 (CB) Unit card/Pilot card among them and add it to your hand. Return the remaining cards randomly to the bottom of your deck.",
+  effects: [
+    {
+      type: "command",
+      activation: {
+        timing: ["main"],
+      },
+      directives: [
+        {
+          action: {
+            action: "lookAtTopDeck",
+            count: 3,
+            return: "chooseTop",
+            randomizeRemainingToBottom: true,
+            tutorFilter: {
+              count: 1,
+              owner: "friendly",
+              cardType: ["unit", "pilot"],
+              attributeFilters: [{ attribute: "trait", comparison: "includes", value: "cb" }],
+            },
+          },
+        },
+      ],
+      sourceText:
+        "【Main】Look at the top 3 cards of your deck. You may reveal 1 (CB) Unit card/Pilot card among them and add it to your hand. Return the remaining cards randomly to the bottom of your deck.",
+    },
+  ] as CardEffect[],
+  keywordEffects: [],
+  rarity: "common",
+};

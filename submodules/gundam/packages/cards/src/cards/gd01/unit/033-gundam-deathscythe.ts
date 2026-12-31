@@ -1,0 +1,48 @@
+import type { UnitCard } from "@tcg/gundam-types";
+
+export const gd01GundamDeathscythe033: UnitCard = {
+  cardNumber: "GD01-033",
+  name: "Gundam Deathscythe",
+  type: "unit",
+  battlefieldZones: ["earth"],
+  color: "green",
+  traits: ["operation meteor"],
+  id: "GD01-033",
+  canonicalId: "GD01-033",
+  externalIds: { bandai: "gundam:gd01-033" },
+  slug: "gundam-deathscythe/gd01-033",
+  displayName: "Gundam Deathscythe",
+  set: { code: "GD01", name: "Newtype Rising [GD01]", packageId: "616101" },
+  printNumber: "GD01-033",
+  printings: [
+    {
+      id: "GD01-033",
+      artId: "GD01-033",
+      setCode: "GD01",
+      collectorNumber: "GD01-033",
+      cardNumber: "GD01-033",
+      set: {
+        code: "GD01",
+        name: "Newtype Rising [GD01]",
+        packageId: "616101",
+      },
+      rarity: "uncommon",
+      finish: "standard",
+      imageUrl: "https://cdn.tcg.online/public/gundam/cards/gd01/GD01-033.webp",
+      productName: "Newtype Rising [GD01]",
+    },
+  ],
+  reprints: ["GD01-033"],
+  selectedPrintingId: "GD01-033",
+  imageUrl: "https://cdn.tcg.online/public/gundam/cards/gd01/GD01-033.webp",
+  legality: "legal",
+  level: 4,
+  cost: 2,
+  ap: 4,
+  hp: 3,
+  linkCondition: "[Duo Maxwell]",
+  effect:
+    "&lt;Repair 1&gt; (At the end of your turn, this Unit recovers the specified number of HP.)<br>",
+  keywordEffects: [{ keyword: "Repair", value: 1 }],
+  rarity: "uncommon",
+};
